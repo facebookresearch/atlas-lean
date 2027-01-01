@@ -107,7 +107,7 @@ example : HasDerivAt (fun t : ℝ => 16 * t + 11 * t + 7 * t)
     (mo := fun _ => 2) (eo := fun _ => 1) (po := fun _ => 3) (ρo := fun _ => 3)
     (vo := fun _ => 2) (zo := fun _ => 1) (g := 2) (Q := 5) (w := -3) (t := 0)
     (U := fun t => 16 * t) (K := fun t => 11 * t) (Φ := fun t => 7 * t)
-    (by intro; norm_num) (by intro; norm_num) (by intro; norm_num) (by intro; norm_num) (by
+    (by intro; norm_num) (by intro; norm_num) (by
       convert storage_rate using 1
       norm_num [Fin.sum_univ_one, portEnergyRate_eq_massFlow two_ne_zero,
         portEnergyRate_eq_massFlow (by norm_num : (3 : ℝ) ≠ 0), dotProduct,
@@ -128,7 +128,6 @@ example :
     (mo := Fin.elim0) (eo := Fin.elim0) (po := Fin.elim0) (ρo := Fin.elim0)
     (vo := Fin.elim0) (zo := Fin.elim0) (g := 0) (Q := 5) (w := -3) (t := 0)
     (U := fun t => 2 * t) (K := fun _ => 0) (Φ := fun _ => 0)
-    (fun i => Fin.elim0 i) (fun o => Fin.elim0 o)
     (fun i => Fin.elim0 i) (fun o => Fin.elim0 o) (by
       simp only [Fin.sum_univ_zero, sub_zero, zero_add, add_zero]
       convert hU using 1

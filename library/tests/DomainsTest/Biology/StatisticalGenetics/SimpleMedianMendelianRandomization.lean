@@ -14,6 +14,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the simple median Mendelian randomization estimator
 
+* With no variants the estimator is `0`, by convention.
 * The simple median of a constant tuple of odd or even length is that constant.
 * On a one-point probability space, with three variants of which two are valid, with ratio
   estimates `β`, and the third has the ratio estimate `N` at sample size `N`, the estimator
@@ -26,6 +27,9 @@ namespace DomainsTest.Biology.StatisticalGenetics.SimpleMedianMendelianRandomiza
 open MeasureTheory Filter
 open WantedExt.Biology.StatisticalGenetics.SimpleMedianMendelianRandomizationWanted
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization (ratioEstimate)
+
+example (bX bY : Fin 0 → ℝ) : simpleMedianMREstimator bX bY = 0 := by
+  simp [simpleMedianMREstimator, simpleMedian]
 
 example : simpleMedian (fun _ : Fin 3 => (2 : ℝ)) = 2 := by
   simp [simpleMedian, Nat.odd_iff]

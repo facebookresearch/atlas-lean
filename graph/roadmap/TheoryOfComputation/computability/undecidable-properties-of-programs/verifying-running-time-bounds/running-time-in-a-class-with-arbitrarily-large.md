@@ -20,16 +20,21 @@ $T(n) = \Omega(1)$ are undecidable: no algorithm decides whether a Turing machin
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Transfer of multi-stack decidability along many-one reductions](../halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Closure of multi-stack decidability under complement](../../decidable-and-recognizable-predicates/not.md)
+- [The multi-tape reduction for a fixed bound $T(n) \ge n+1$ at every length](multi-tape-linear-step-reduction.md)
+- [The one-tape reduction for a fixed bound $T(n) \ge n+1$ at every length with $T(n) = \Omega(n\log n)$](one-tape-halting-reduction-for-n-log-n-time-bounds.md)
 
 ## Expansion
 
-Suppose a machine decides $\mathrm{HALT}_{\mathcal{F}}$ and let $F$ be the set of $T \in \mathcal{F}$ with $T(n) \ge n + 1$
-for all $n$. If $F$ is empty, build from a one-tape machine $H$ a machine $\tilde{H}$ that on input $w$ simulates $|w|$
-steps of $H$ on the empty input and halts at once if $H$ has halted, and otherwise makes an extra step; then $H$ halts on the
-empty input iff $\tilde{H}$ runs in constant time iff $\tilde{H}$ runs in time $T(n)$ for some $T \in \mathcal{F}$, so halting
-would be decidable. If $F$ is nonempty, the machine $\tilde{H}$ of the reduction for a single bound $T(n) \ge n + 1$ runs in
-time $n + 1$ iff it always halts iff $H$ never halts. The one-tape case is the same with an extra $|w| \log |w|$ steps in the
-first construction and a one-tape counting construction for bounds that are $\Omega(n \log n)$.
+- Undecidability of halting on the empty input for a one-tape machine given by its code, rather than halting on a
+  given word for a fixed machine.
+- A computable map from a one-tape machine $H$ to a step-counting machine in each model. Both counters halt on all
+  inputs, in constant time if $H$ halts on the empty input. Otherwise each takes at least $n+1$ steps on every input
+  of length $n$, and the one-tape counter also takes $\Omega(n\log n)$ steps.
+- The totality guarantee of the fixed-bound reductions in their respective ranges. If $H$ does not halt on the empty
+  input, the output machine runs within $n+1$ steps on multiple tapes and within $T(n)$ steps on one tape. If $H$
+  halts on the empty input, each output machine diverges on some input.
 
 ## Sources
 

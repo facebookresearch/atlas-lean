@@ -45,5 +45,28 @@ example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
   · rw [← h]
     exact satDec_of_decodeCNF_eq_none rfl
 
+open MetaMathlibExt.Complexity.NPComplete.O3UnitChainsNoWaitLateJobs
+
+/-- A full cyclic batch starts at six. Only the job due at eight finishes late. -/
+example : O3UnitChainsNoWaitLateJobsFeasible ([8, 9, 9], [], 1) := by
+  refine ⟨fun _ => 6, fun a j => 6 + (a.val + j.val) % 3, ⟨?_, by decide⟩, by decide⟩
+  unfold MetaMathlibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLateness.IsUnitOpenShopSchedule
+    MetaMathlibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespan.Prec
+  decide
+
+/-- The same no-wait reduction handles the empty conjunction, an empty clause and bad framing. -/
+example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
+    o3UnitChainsNoWaitLateJobsDec (f (encodeCNF [])) = true ∧
+    o3UnitChainsNoWaitLateJobsDec (f (encodeCNF [[]])) = false ∧
+    o3UnitChainsNoWaitLateJobsDec (f []) = false := by
+  obtain ⟨f, hf, h⟩ := satDec_polyManyOneRed_o3UnitChainsNoWaitLateJobs
+  refine ⟨f, hf, ?_, ?_, ?_⟩
+  · rw [← h, satDec_encodeCNF]
+    exact ⟨fun _ => false, by simp⟩
+  · rw [← h, Bool.eq_false_iff, ne_eq, satDec_encodeCNF]
+    simp [CNFSat]
+  · rw [← h]
+    exact satDec_of_decodeCNF_eq_none rfl
+
 end O3UnitChainsLateJobsSatDecPolyManyOneRedO3UnitChainsLateJobs
 end CSLibExtTest.Complexity.NPComplete

@@ -12,4 +12,4 @@ splits over its derived subgroup.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.37 (G. A. Noskov); resolution: D. H. Kochloukova, Groups with finitely generated integral homologies, in: Groups St. Andrews 2001 in Oxford, Vol. II, Cambridge Univ. Press, 2003, 332-343, Kourovka Archive, Problem 10.37 ("Yes, it is").
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue (2026), Archive of Solved Problems, Problem 10.37 (G. A. Noskov); resolution: D. H. Kochloukova, Groups with finitely generated integral homologies, in: Groups St. Andrews 2001 in Oxford, Vol. II, Cambridge Univ. Press, 2003, 332-343, Kourovka Archive, Problem 10.37.

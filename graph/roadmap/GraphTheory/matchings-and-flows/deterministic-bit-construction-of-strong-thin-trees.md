@@ -22,3 +22,4 @@ Treat the explicit and compressed encodings separately and show the binary path 
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/174.md)
 - [Encoding, table lookup, stack actions and execution](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AlgorithmicThinTrees.lean#L35-L95)
 - [Input, selected edges and exact output predicate](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AlgorithmicThinTrees.lean#L101-L189)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstant
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -62,7 +63,8 @@ private theorem overlap_eq_integral (x : ℝ) :
   setIntegral_eq_integral_of_forall_compl_eq_zero
     (fun t ht ↦ by simp [continuousOverlapIntegrand, h.zero_outside_f t ht])
 
-private theorem overlap_zero (x : ℝ) (hx : x ∉ continuousTranslationInterval) :
+/-- The overlap of an admissible pair `(f, g)` vanishes outside `[-2, 2]`. -/
+theorem overlap_zero (x : ℝ) (hx : x ∉ continuousTranslationInterval) :
     continuousOverlap f g x = 0 := by
   apply setIntegral_eq_zero_of_forall_eq_zero
   intro t ht
@@ -72,7 +74,9 @@ private theorem overlap_zero (x : ℝ) (hx : x ∉ continuousTranslationInterval
   simp [continuousOverlapIntegrand, h.zero_outside_g _ hout]
 
 -- The map (x, t) ↦ (t, x + t) turns translation x into the difference of two coordinates.
-private theorem overlap_weight {w : ℝ → ℝ} (hw : Continuous w) :
+/-- For an admissible pair `(f, g)` and a continuous weight `w`, the weighted overlap is integrable
+and its integral equals the integral of `f x * g y * w (y - x)` over pairs `(x, y)`. -/
+theorem overlap_weight {w : ℝ → ℝ} (hw : Continuous w) :
     Integrable (fun x ↦ continuousOverlap f g x * w x) ∧
       (∫ x, continuousOverlap f g x * w x) =
         ∫ p : ℝ × ℝ, f p.1 * g p.2 * w (p.2 - p.1) ∂volume.prod volume := by
@@ -107,21 +111,24 @@ private theorem overlap_weight {w : ℝ → ℝ} (hw : Continuous w) :
   · simp_rw [← hinner]
     exact (integral_prod (k ∘ e) hke).symm.trans (he.integral_comp' k)
 
-private theorem integrable_overlap : Integrable (continuousOverlap f g) := by
+/-- An admissible pair has integrable overlap. -/
+theorem integrable_overlap : Integrable (continuousOverlap f g) := by
   simpa using (overlap_weight h (continuous_const (y := (1 : ℝ)))).1
 
 /-- For a continuous admissible pair `(f, g)` and continuous `w`, `f * w` is integrable. -/
-private theorem integrable_f_mul {w : ℝ → ℝ} (hw : Continuous w) :
+theorem integrable_f_mul {w : ℝ → ℝ} (hw : Continuous w) :
     Integrable (fun x ↦ f x * w x) :=
   integrable_mul_continuous_on_support h.integrable_f isCompact_Icc h.zero_outside_f hw
 
 /-- For a continuous admissible pair `(f, g)` and continuous `w`, `g * w` is integrable. -/
-private theorem integrable_g_mul {w : ℝ → ℝ} (hw : Continuous w) :
+theorem integrable_g_mul {w : ℝ → ℝ} (hw : Continuous w) :
     Integrable (fun x ↦ g x * w x) :=
   integrable_mul_continuous_on_support h.integrable_g isCompact_Icc h.zero_outside_g hw
 
 -- Complementarity identifies the sum of the weighted masses with an interval integral.
-private theorem integral_weight_sum {w : ℝ → ℝ} (hw : Continuous w) :
+/-- For an admissible pair `(f, g)` and a continuous weight `w`, the integrals of `f * w` and
+`g * w` sum to the integral of `w` over `[-1, 1]`. -/
+theorem integral_weight_sum {w : ℝ → ℝ} (hw : Continuous w) :
     (∫ x, f x * w x) + (∫ x, g x * w x) = ∫ x in (-1 : ℝ)..1, w x := by
   rw [← integral_add (integrable_f_mul h hw) (integrable_g_mul h hw),
     intervalIntegral.integral_of_le (by norm_num),
@@ -134,17 +141,20 @@ private theorem integral_weight_sum {w : ℝ → ℝ} (hw : Continuous w) :
   · intro x hx
     simp [h.zero_outside_f x hx, h.zero_outside_g x hx]
 
-private theorem integral_g : (∫ x, g x) = 1 := by
+/-- The second function in an admissible pair also has mass one. -/
+theorem integral_g : (∫ x, g x) = 1 := by
   have hsum := integral_weight_sum h (continuous_const (y := (1 : ℝ)))
   norm_num [h.integral_f, intervalIntegral.integral_const] at hsum
   linarith
 
-private theorem integral_overlap : (∫ x, continuousOverlap f g x) = 1 := by
+/-- The overlap of an admissible pair has mass one. -/
+theorem integral_overlap : (∫ x, continuousOverlap f g x) = 1 := by
   simpa [integral_prod_mul, h.integral_f, integral_g h] using
     (overlap_weight h (continuous_const (y := (1 : ℝ)))).2
 
--- If the mean difference is m, the second moment about c is 2/3 + m²/2 - 2cm + c².
-private theorem overlap_quadratic (c : ℝ) :
+/-- For an admissible pair `(f, g)`, let `m` be the first moment of `g` minus the first moment
+of `f`. The second moment of the overlap about `c` is `2 / 3 + m ^ 2 / 2 - 2 * c * m + c ^ 2`. -/
+theorem overlap_quadratic (c : ℝ) :
     (∫ x, continuousOverlap f g x * (x - c) ^ 2) =
       2 / 3 + ((∫ x, g x * x) - (∫ x, f x * x)) ^ 2 / 2
         - 2 * c * ((∫ x, g x * x) - (∫ x, f x * x)) + c ^ 2 := by

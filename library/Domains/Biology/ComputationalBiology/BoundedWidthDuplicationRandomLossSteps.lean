@@ -41,7 +41,21 @@ open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted (HasPattern)
 open Domains.Biology.ComputationalBiology.WholeGenomeDuplicationRandomLoss
 open Excluded
 
--- The least number of steps of width at most `K` that give `σ` from the identity.
+/-- **Number of steps of bounded width.** For a permutation $\sigma$ of $\{0, \dots, n - 1\}$, the
+least number of tandem duplication–random loss steps of width at most $K$ that lead from the
+identity genome to the one-line notation of $\sigma$.
+
+Allowing every $K$ is introduced here; the page's $K$ is at least $2$. When no number of such
+steps leads to $\sigma$, the value is $0$.
+
+Source: as defined on the repository page `tandem-duplication-random-loss-with-bounded-width.md`
+in the folder `permutation-classes-from-genome-rearrangement-operations/` of
+`graph/roadmap/Biology/bioinformatics/genome-rearrangements/`, which credits [M. Bouvel and
+D. Rossin, *A variant of the tandem duplication - random loss model of genome
+rearrangement*][bouvel2008variant] (Section 2.1 (whole-genome theorem and its pattern class),
+Section 2.2 (one-step basis $\{321,3142,2143\}\cup D$), Section 2.3 (finite basis of size bound
+$(Kp+2)^2-2$), Section 3 (upper and lower bounds on the number of steps: Algorithm 2 and
+Propositions 20 to 23)) (not read; unverified). -/
 noncomputable def widthDistance (K : ℕ∞) {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
   sInf {k | WidthObtainable K n k (List.ofFn σ)}
 
@@ -87,16 +101,12 @@ theorem four_mul_listInv_le_of_reach {K : ℕ} :
     have : W.length ^ 2 ≤ K ^ 2 := Nat.pow_le_pow_left hw' 2
     nlinarith
 
-theorem listInv_vals {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    listInv (vals σ) = permInversionCount σ :=
-  listInv_map_val_ofFn σ
-
 -- A permutation obtainable in `k` steps of width at most `K` has at most `k K ^ 2 / 4` inversions.
 theorem four_mul_permInversionCount_le {K n k : ℕ} {σ : Equiv.Perm (Fin n)}
     (h : WidthObtainable K n k (List.ofFn σ)) : 4 * permInversionCount σ ≤ k * K ^ 2 := by
   have := four_mul_listInv_le_of_reach ((widthObtainable_iff_reach_vals σ).1 h)
-  rwa [listInv_vals, listInv_eq_zero_of_pairwise List.pairwise_lt_range, mul_zero, zero_add]
-    at this
+  rwa [show listInv (vals σ) = permInversionCount σ from listInv_map_val_ofFn σ,
+    listInv_eq_zero_of_pairwise List.pairwise_lt_range, mul_zero, zero_add] at this
 
 /-! ### A scenario that moves blocks to the front -/
 

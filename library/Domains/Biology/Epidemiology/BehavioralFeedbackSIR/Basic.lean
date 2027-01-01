@@ -113,11 +113,6 @@ theorem infected_rhs_eq (hγ : γ ≠ 0) (x y : ℝ) :
   · simp only [reproductionNumber]
     field_simp
 
--- When `R(x, y) > 0`, `ρ(x, y) ≥ 0` if and only if `R(x, y) ≥ 1`.
-theorem rho_nonneg_iff {x y : ℝ} (hR : 0 < reproductionNumber b a γ x y) :
-    0 ≤ rho b a γ x y ↔ 1 ≤ reproductionNumber b a γ x y := by
-  rw [rho, sub_nonneg, div_le_one hR]
-
 /-! ### Linear equations along a curve -/
 
 -- A curve continuous on `[t₀, T]` with right derivative `u' = k u` on `[t₀, T)`, `k` continuous

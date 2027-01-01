@@ -14,8 +14,6 @@ import all CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs
 
-open BitstringEncoding
-
 example : uniformMachinesWeightedLateJobsDec 2 ∈ Cslib.Complexity.NP :=
   uniformMachinesWeightedLateJobs_mem_NP 2 (by decide +kernel)
 
@@ -24,20 +22,23 @@ example : uniformMachinesWeightedLateJobsDec 2 ∈ Cslib.Complexity.NP :=
 private def jobs : UniformMachinesWeightedLateJobsInstance :=
   ((([3, 3], [(3, 2)], 2), [2, 2]), [5, 2])
 
-private def witness (r : List ℕ) := delimit (bitEncode [0, 0]) ++ bitEncode r
+private def witness (r : List ℕ) : Cert := ([0, 0], r)
 
-example : verify 1 (bitEncode jobs, witness [1, 2]) = true := by decide +kernel
-example : verify 1 (bitEncode jobs, witness [2, 1]) = false := by decide +kernel
-example : verify 1 (bitEncode jobs, witness [1, 1]) = false := by decide +kernel
-example : verify 2 (bitEncode jobs, witness [1, 2]) = false := by decide +kernel
+example : verify 1 (jobs, witness [1, 2]) = true := by decide +kernel
+example : verify 1 (jobs, witness [2, 1]) = false := by decide +kernel
+example : verify 1 (jobs, witness [1, 1]) = false := by decide +kernel
+example : verify 2 (jobs, witness [1, 2]) = false := by decide +kernel
+
+-- Missing entries and out-of-range machines default to zero.
+example : verify 1 (jobs, ([2], [1, 2])) = true := by decide +kernel
+example : verify 1 (jobs, ([], [1])) = false := by decide +kernel
 
 -- Tied priorities on different machines must not add to one another's load.
-example : verify 2 (bitEncode ((([3, 4], [(3, 2), (2, 1)], 1), [2, 2]), [5, 2]),
-    delimit (bitEncode [0, 1]) ++ bitEncode [1, 1]) = true := by decide +kernel
+example : verify 2 (((([3, 4], [(3, 2), (2, 1)], 1), [2, 2]), [5, 2]),
+    ([0, 1], [1, 1])) = true := by decide +kernel
 
-example : verify 1 ([], []) = false := by decide +kernel
-example : verify 1 (bitEncode ((([1], [(1, 0)], 1), [1]), [1]), []) = false := by decide +kernel
-example : verify 1 (bitEncode (((([], [(1, 1)], 1), []), []) : Inst), []) = true := by
-  decide +kernel
+example : uniformMachinesWeightedLateJobsDec 1 [] = false := by rfl
+example : verify 1 (((([1], [(1, 0)], 1), [1]), [1]), ([], [])) = false := by decide +kernel
+example : verify 1 (((([], [(1, 1)], 1), []), []), ([], [])) = true := by decide +kernel
 
 end MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs

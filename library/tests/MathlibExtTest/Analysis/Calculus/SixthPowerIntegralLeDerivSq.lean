@@ -31,4 +31,4 @@ example : ∃ C : ℝ, 0 < C ∧ ∀ (c : ℝ) (b : ContDiffBump c),
     simp_rw [div_pow, Real.sq_sqrt hm.le, integral_div]
     exact div_self hm.ne'
   exact ⟨hnorm, hbound _ (b.contDiff.div_const _) (b.hasCompactSupport.comp_left
-    (g := fun z ↦ z / √m) (zero_div _)) hnorm⟩
+    (g := fun z ↦ z / √m) (zero_div _)) hnorm.le⟩

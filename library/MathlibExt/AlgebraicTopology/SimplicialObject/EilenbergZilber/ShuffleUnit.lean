@@ -164,15 +164,4 @@ theorem shuffleSummand_rightUnitShuffle (X : SimplicialObject C) (p : ℕ) :
   simp [shuffleSummand, Shuffle.rightUnitShuffle_leftHom,
     Shuffle.rightUnitShuffle_rightHom]
 
-theorem shuffleBidegree_left_unit (X : SimplicialObject C) (q : ℕ) :
-    shuffleBidegree (𝟙_ (SimplicialObject C)) X 0 q =
-      (𝟙 (𝟙_ C) ⊗ₘ X.map
-        (eqToHom (by simp : ⦋0 + q⦌ = ⦋q⦌)).op) := by
-  rw [shuffleBidegree_left_zero_eq_summand, shuffleSummand_leftUnitShuffle]
-
-theorem shuffleBidegree_right_unit (X : SimplicialObject C) (p : ℕ) :
-    shuffleBidegree X (𝟙_ (SimplicialObject C)) p 0 =
-      (X.map (eqToHom (by simp : ⦋p + 0⦌ = ⦋p⦌)).op ⊗ₘ 𝟙 (𝟙_ C)) := by
-  rw [shuffleBidegree_right_zero_eq_summand, shuffleSummand_rightUnitShuffle]
-
 end AlgebraicTopology.EilenbergZilber

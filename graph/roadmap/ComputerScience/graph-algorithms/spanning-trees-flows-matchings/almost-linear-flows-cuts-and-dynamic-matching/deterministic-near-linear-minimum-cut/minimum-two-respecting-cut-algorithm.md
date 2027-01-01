@@ -8,11 +8,13 @@ Root $T$ and let $T_v$ be the vertex set of the subtree below $v$ and $C(v) = w(
 
 ## Depends on
 
-- [Cuts that k-respect a spanning tree](cuts-k-respecting-a-spanning-tree.md)
+- [Is Minimum Two Respecting Cut Weight](is-minimum-two-respecting-cut-weight.md)
+- [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/spanning-trees-electrical-networks-and-sandpiles/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 - [The word-RAM model](../../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 
+- [Tree Cut characterization](tree-cut-characterization.md)
 - [Lowest common ancestors from Euler-tour depth minima](../../../../data-structures/range-query-and-spatial-structures/advanced-data-structures/lowest-common-ancestors-from-euler-tour-depth-minima.md)
 - [Sparse tables give constant-time lowest common ancestor queries](../../../../data-structures/range-query-and-spatial-structures/advanced-data-structures/sparse-table-lowest-common-ancestor-cost.md)
 

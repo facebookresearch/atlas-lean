@@ -471,12 +471,12 @@ Theorem 19.3). For a probability law `D` on the Euclidean Borel unit cube and bi
 let `η` be a `c`-Lipschitz version of the conditional probability of label `true`, specified
 by its integral over every measurable feature set. The expected 0-1 risk of the least-index
 1-nearest-neighbor rule on `m ≥ 1` independent draws from `D` is at most twice the risk of the
-binary Bayes threshold plus `4 c √d m^(-1/(d+1))`. The positive dimension and positive
-Lipschitz constant are the hypotheses of the textbook statement; the proof also allows
-zero in either case. -/
-public theorem expected_error_oneNearestNeighbor_le {d m : ℕ} (_hd : 0 < d) [NeZero m]
+binary Bayes threshold plus `4 c √d m^(-1/(d+1))`. Shalev-Shwartz and Ben-David (Theorem 19.3)
+assume positive dimension `d > 0` and positive
+Lipschitz constant `c > 0`; the general statement allowing `d = 0` or `c = 0` is proved here. -/
+public theorem expected_error_oneNearestNeighbor_le {d m : ℕ} [NeZero m]
     (D : Measure (NearestNeighborCube d × Bool)) [IsProbabilityMeasure D]
-    (η : NearestNeighborCube d → unitInterval) {c : ℝ≥0} (_hc : 0 < c) (hLip : LipschitzWith c η)
+    (η : NearestNeighborCube d → unitInterval) {c : ℝ≥0} (hLip : LipschitzWith c η)
     (hη : ∀ A : Set (NearestNeighborCube d), MeasurableSet A →
       D (A ×ˢ {true}) = ∫⁻ x in A, ENNReal.ofReal (η x : ℝ) ∂D.fst) :
     (∫ S, (error D (oneNearestNeighbor S)).toReal ∂(Measure.pi fun _ : Fin m => D)) ≤

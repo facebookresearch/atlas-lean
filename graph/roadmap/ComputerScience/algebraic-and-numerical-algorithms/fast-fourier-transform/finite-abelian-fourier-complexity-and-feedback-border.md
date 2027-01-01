@@ -31,3 +31,4 @@ Separate realizability and free readouts from the feedback and geometric-border 
 ## Sources
 
 - OpenAI, [ExactFourier.lean, binary linear and feedback models, and `fourierComplexity`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactFourier.lean#L64-L246).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

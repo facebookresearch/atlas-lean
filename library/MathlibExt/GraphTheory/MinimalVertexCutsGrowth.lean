@@ -72,13 +72,10 @@ private lemma preconnected_iff_constant (G : SimpleGraph V) (T : Set V) :
       ∀ f, LocallyConstantOff G T f → ∀ x ∉ T, ∀ y ∉ T, f x = f y := by
   constructor
   · intro h f hf x hx y hy
-    suffices ∀ u v : ↥Tᶜ, (G.induce Tᶜ).Reachable u v → f u = f v from
-      this ⟨x, hx⟩ ⟨y, hy⟩ (h _ _)
-    intro u v huv
-    rw [reachable_iff_reflTransGen] at huv
-    induction huv with
-    | refl => rfl
-    | @tail v w _ edge ih => exact ih.trans (hf v v.2 w w.2 edge)
+    by_contra hn
+    obtain ⟨p⟩ := h ⟨x, hx⟩ ⟨y, hy⟩
+    obtain ⟨d, -, hd, hd'⟩ := p.exists_boundary_dart {z | f z = f x} rfl (Ne.symm hn)
+    exact hd' ((hf _ d.snd.2 _ d.fst.2 d.adj.symm).trans hd)
   · intro h u v
     let f (x : V) := ∃ hx : x ∈ Tᶜ, (G.induce Tᶜ).Reachable u ⟨x, hx⟩
     have hf : LocallyConstantOff G T f := by
@@ -147,32 +144,26 @@ private lemma small_sets_bound (n : ℕ) :
     ({A : Set (Fin n) | 3 * A.ncard ≤ n}.ncard : ℝ) ≤ (35 / 18 : ℝ) ^ n := by
   classical
   let F := Finset.univ.filter fun A : Finset (Fin n) => 3 * A.card ≤ n
-  have hF : {A : Set (Fin n) | 3 * A.ncard ≤ n}.ncard ≤ F.card := by
-    rw [← Set.ncard_coe_finset]
-    refine Set.ncard_le_ncard_of_injOn (fun A => A.toFinset) ?_ ?_
-    · intro A hA
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
-        simpa only [Set.mem_ofPred_eq, Set.ncard_eq_toFinset_card'] using hA⟩
-    · intro A _ B _ h
-      simpa using congrArg (fun s : Finset (Fin n) => (s : Set (Fin n))) h
-  let w (A : Finset (Fin n)) := (4 / 9 : ℝ) ^ A.card * (3 / 2 : ℝ) ^ Aᶜ.card
+  have hF : {A : Set (Fin n) | 3 * A.ncard ≤ n} ⊆ (↑) '' (F : Set (Finset (Fin n))) :=
+    fun A hA => ⟨A.toFinset, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by
+      simpa only [Set.mem_ofPred_eq, Set.ncard_eq_toFinset_card'] using hA⟩, by simp⟩
+  let w (A : Finset (Fin n)) := (4 / 9 : ℝ) ^ A.card * (3 / 2 : ℝ) ^ (n - A.card)
   have hw (A : Finset (Fin n)) (hA : A ∈ F) : 1 ≤ w A := by
     have h := (Finset.mem_filter.mp hA).2
-    have hc : 2 * A.card ≤ Aᶜ.card := by rw [Finset.card_compl, Fintype.card_fin]; omega
     calc
       (1 : ℝ) = (4 / 9 : ℝ) ^ A.card * (3 / 2 : ℝ) ^ (2 * A.card) := by
         rw [pow_mul, ← mul_pow]
         norm_num
-      _ ≤ w A := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num) hc) (by positivity)
+      _ ≤ w A := mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num) (by omega))
+        (by positivity)
   calc
-    _ ≤ (F.card : ℝ) := by exact_mod_cast hF
+    _ ≤ (F.card : ℝ) := by
+      exact_mod_cast (Set.ncard_le_ncard hF).trans
+        (Set.ncard_image_le (Finset.finite_toSet F) |>.trans_eq (Set.ncard_coe_finset F))
     _ ≤ ∑ A ∈ F, w A := by simpa using F.card_nsmul_le_sum w 1 hw
     _ ≤ ∑ A, w A := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ F)
       fun A _ _ => by unfold w; positivity
-    _ = _ := by
-      simpa only [w, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-        show (4 / 9 : ℝ) + 3 / 2 = 35 / 18 by norm_num] using
-        (Fintype.prod_add (fun _ : Fin n => (4 / 9 : ℝ)) (fun _ => 3 / 2)).symm
+    _ = _ := by rw [Fin.sum_pow_mul_eq_add_pow]; norm_num
 
 private lemma cuts_bound (n : ℕ) : (maxMinimalCuts n : ℝ) ≤ 2 * (35 / 18 : ℝ) ^ n := by
   obtain ⟨G, hG⟩ := exists_maximizer n
@@ -206,31 +197,30 @@ private def TerminalCut (G : SimpleGraph V) (L R T : Set V) : Prop :=
 private def sumSet (A : Set V) (B : Set W) : Set (V ⊕ W) :=
   {z | Sum.elim (· ∈ A) (· ∈ B) z}
 
+/-- For all graphs `G` and `H`, all vertex sets `L`, `R` of `G` and `L'`, `R'` of `H`, every set `S`
+of vertices of the disjoint union, every colouring `f` and all colours `a`, `b`: `f` fits the
+disjoint union off `S`, for the sets `sumSet L L'` and `sumSet R R'`, exactly when its restrictions
+to `G` and `H` fit them off the parts of `S` there, for `L`, `R` and `L'`, `R'`. -/
+private lemma fits_sum {G : SimpleGraph V} {H : SimpleGraph W} {L R : Set V} {L' R' : Set W}
+    {S : Set (V ⊕ W)} {f : V ⊕ W → Prop} {a b : Prop} :
+    Fits (G ⊕g H) (sumSet L L') (sumSet R R') S f a b ↔
+      Fits G L R (Sum.inl ⁻¹' S) (f ∘ Sum.inl) a b ∧
+        Fits H L' R' (Sum.inr ⁻¹' S) (f ∘ Sum.inr) a b := by
+  simp only [Fits, LocallyConstantOff, sum_adj, Sum.forall, forall_and, IsEmpty.forall_iff,
+    implies_true, and_true, true_and, sumSet, Set.mem_ofPred_eq, Sum.elim_inl, Sum.elim_inr,
+    Set.mem_preimage, Function.comp_apply]
+  tauto
+
 private lemma parallel {G : SimpleGraph V} {H : SimpleGraph W} {L R T : Set V} {L' R' T' : Set W}
     (h : TerminalCut G L R T) (h' : TerminalCut H L' R' T') :
     TerminalCut (G ⊕g H) (sumSet L L') (sumSet R R') (sumSet T T') := by
   constructor
   · obtain ⟨f, hf⟩ := h.1
     obtain ⟨g, hg⟩ := h'.1
-    refine ⟨Sum.elim f g, ?_, ?_, ?_⟩
-    · rintro (x | x) hx (y | y) hy hxy
-      · exact hf.1 x hx y hy hxy
-      · simp at hxy
-      · simp at hxy
-      · exact hg.1 x hx y hy hxy
-    · rintro (x | x) hx
-      · exact hf.2.1 x hx
-      · exact hg.2.1 x hx
-    · rintro (x | x) hx
-      · exact hf.2.2 x hx
-      · exact hg.2.2 x hx
+    exact ⟨Sum.elim f g, fits_sum.mpr ⟨hf, hg⟩⟩
   · intro S hS f a b hf hc
-    have left := h.2 (Sum.inl ⁻¹' S) (fun _ hx => hS hx) (f ∘ Sum.inl) a b
-      ⟨fun x hx y hy => hf.1 (.inl x) hx (.inl y) hy, fun x => hf.2.1 (.inl x),
-        fun x => hf.2.2 (.inl x)⟩
-    have right := h'.2 (Sum.inr ⁻¹' S) (fun _ hx => hS hx) (f ∘ Sum.inr) a b
-      ⟨fun x hx y hy => hf.1 (.inr x) hx (.inr y) hy, fun x => hf.2.1 (.inr x),
-        fun x => hf.2.2 (.inr x)⟩
+    have left := h.2 _ (fun _ hx => hS hx) _ a b (fits_sum.mp hf).1
+    have right := h'.2 _ (fun _ hx => hS hx) _ a b (fits_sum.mp hf).2
     have hab : a = b := by
       by_contra hn
       apply hc.resolve_left hn
@@ -239,10 +229,7 @@ private lemma parallel {G : SimpleGraph V} {H : SimpleGraph W} {L R T : Set V} {
         exact hn (left (.inr fun sub => nx (sub hx))).1
       · by_contra nx
         exact hn (right (.inr fun sub => nx (sub hx))).1
-    refine ⟨hab, ?_⟩
-    rintro (x | x) hx
-    · exact (left (.inl hab)).2 x hx
-    · exact (right (.inl hab)).2 x hx
+    exact ⟨hab, Sum.forall.mpr ⟨(left (.inl hab)).2, (right (.inl hab)).2⟩⟩
 
 -- Maximise over arbitrary finite types of the right size so composition needs no relabelling.
 private def terminalCounts (n : ℕ) : Set ℕ :=
@@ -316,39 +303,40 @@ private def withTerminals (G : SimpleGraph V) (L R : Set V) : SimpleGraph (V ⊕
     · exact G.loopless.irrefl x
     all_goals exact id⟩
 
+/-- Let `S` be a set of vertices of `withTerminals G L R` that contains neither terminal. A
+colouring `g` is constant along the edges off `S` exactly when its restriction to `G` fits `G`, `L`
+and `R` off the part of `S` in `G`, where the two colours are those `g` gives the terminal joined
+to `L` and the terminal joined to `R`. -/
+private lemma constant_withTerminals {G : SimpleGraph V} {L R : Set V} {S : Set (V ⊕ Bool)}
+    {g : V ⊕ Bool → Prop} (hS : ∀ b, Sum.inr b ∉ S) :
+    LocallyConstantOff (withTerminals G L R) S g ↔
+      Fits G L R (Sum.inl ⁻¹' S) (g ∘ Sum.inl) (g (.inr false)) (g (.inr true)) := by
+  constructor
+  · exact fun h => ⟨fun x hx y hy => h (.inl x) hx (.inl y) hy,
+      fun x hx => h (.inl x) hx _ (hS false), fun x hx => h (.inl x) hx _ (hS true)⟩
+  · rintro ⟨h, hL, hR⟩ (x | _ | _) hx (y | _ | _) hy hxy
+    exacts [h x hx y hy hxy, hL x hx hxy, hR x hx hxy, (hL y hy hxy).symm, hxy.elim, hxy.elim,
+      (hR y hy hxy).symm, hxy.elim, hxy.elim]
+
 private lemma terminal_is_cut {G : SimpleGraph V} {L R T : Set V} (h : TerminalCut G L R T) :
     IsMinimalCut (withTerminals G L R) (sumSet T ∅) := by
   constructor
   · obtain ⟨f, hf⟩ := h.1
-    let g := Sum.elim f (fun b : Bool => b = false)
-    have hg : LocallyConstantOff (withTerminals G L R) (sumSet T ∅) g := by
-      rintro (x | _ | _) hx (y | _ | _) hy hxy
-      · exact hf.1 x hx y hy hxy
-      · simpa [g] using hf.2.1 x hx hxy
-      · simpa [g] using hf.2.2 x hx hxy
-      · simpa [g] using (hf.2.1 y hy hxy).symm
-      · exact False.elim hxy
-      · exact False.elim hxy
-      · simpa [g] using (hf.2.2 y hy hxy).symm
-      · exact False.elim hxy
-      · exact False.elim hxy
     intro hc
-    have := (preconnected_iff_constant _ _).mp hc g hg (.inr false) (fun h => h)
-      (.inr true) (fun h => h)
-    simp [g] at this
+    have he : True = False := (preconnected_iff_constant _ _).mp hc
+      (Sum.elim f fun b => cond b False True) ((constant_withTerminals fun _ h => h).mpr hf)
+      (.inr false) (fun h => h) (.inr true) (fun h => h)
+    exact he.mp trivial
   · intro S hS
     rw [preconnected_iff_constant]
     intro g hg
-    have hm (b : Bool) : Sum.inr b ∉ S := fun h => hS.1 h
     have hs : Sum.inl ⁻¹' S ⊂ T := by
       refine ⟨fun _ hx => hS.1 hx, fun hsub => hS.2 ?_⟩
       rintro (x | b) hx
       · exact hsub hx
       · exact False.elim hx
-    obtain ⟨he, hconst⟩ := h.2 _ hs.1 (g ∘ Sum.inl) (g (.inr false)) (g (.inr true))
-      ⟨fun x hx y hy => hg (.inl x) hx (.inl y) hy,
-        fun x hx => hg (.inl x) hx _ (hm false), fun x hx => hg (.inl x) hx _ (hm true)⟩
-      (.inr hs.2)
+    obtain ⟨he, hconst⟩ := h.2 _ hs.1 _ _ _
+      ((constant_withTerminals fun _ h => hS.1 h).mp hg) (.inr hs.2)
     have all (x : V ⊕ Bool) (hx : x ∉ S) : g x = g (.inr false) := by
       rcases x with x | (_ | _)
       · exact hconst x hx
@@ -364,49 +352,40 @@ private lemma best_le_cuts (n : ℕ) : best n ≤ maxMinimalCuts (n + 2) := by
   intro T _ U _ h
   exact congrArg (fun S => Sum.inl ⁻¹' S) h
 
--- Find the first initial segment meeting every component of the graph left by T.
+-- Find an initial segment meeting every component of the graph left by T, such that the segment
+-- one vertex shorter does not.
 -- A segment does so exactly when constancy on it implies constancy everywhere.
 private lemma cut_to_terminal {G : SimpleGraph (Fin n)} {T : Set (Fin n)} (h : IsMinimalCut G T) :
     ∃ q, TerminalCut G (Set.Iio q) {q} T := by
-  classical
   let covers (k : ℕ) := ∀ f, LocallyConstantOff G T f → ∀ a : Prop,
     (∀ x ∉ T, x.val < k → f x = a) → ∀ x ∉ T, f x = a
-  have hn : covers n := fun _ _ _ hp x hx => hp x hx x.isLt
-  have ex : ∃ k, covers k := ⟨n, hn⟩
   have hz : ¬ covers 0 := by
     intro h0
     apply h.1
     rw [preconnected_iff_constant]
     exact fun f hf x hx y _ => h0 f hf (f y) (fun _ _ hlt => (Nat.not_lt_zero _ hlt).elim) x hx
-  obtain ⟨k, he⟩ := Nat.exists_eq_succ_of_ne_zero
-    (show Nat.find ex ≠ 0 from fun he => hz (he ▸ Nat.find_spec ex))
-  have hc : covers k.succ := he ▸ Nat.find_spec ex
-  have hprev : ¬ covers k := Nat.find_min ex (by omega)
-  have hk : k < n := by have := Nat.find_min' ex hn; omega
+  obtain ⟨k, hprev, hc⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists hz
+    ⟨n, fun _ _ _ hp x hx => hp x hx x.isLt⟩
+  have hk : k < n := lt_of_not_ge fun hk =>
+    hprev fun _ _ _ hp x hx => hp x hx (x.isLt.trans_le hk)
   let q : Fin n := ⟨k, hk⟩
-  have split (x : Fin n) (hx : x.val < k + 1) : x < q ∨ x = q :=
-    lt_or_eq_of_le (show x.val ≤ q.val from Nat.le_of_lt_succ hx)
+  replace hc (g) (hg : LocallyConstantOff G T g) (a : Prop) (hlt : ∀ x ∉ T, x < q → g x = a)
+      (hq : q ∉ T → g q = a) : ∀ x ∉ T, g x = a := by
+    refine hc g hg a fun x hx hxk => ?_
+    rcases lt_or_eq_of_le (show x ≤ q from Nat.le_of_lt_succ hxk) with lt | rfl
+    exacts [hlt x hx lt, hq hx]
   unfold covers at hprev
   push Not at hprev
   obtain ⟨f, hf, a, ha, y, hy, hne⟩ := hprev
   have hq : q ∉ T ∧ f q ≠ a := by
     by_contra bad
-    apply hne
-    refine hc f hf a ?_ y hy
-    intro x hx hlt
-    rcases split x hlt with lt | rfl
-    · exact ha x hx lt
-    · exact by_contra fun hne => bad ⟨hx, hne⟩
+    exact hne (hc f hf a ha (fun hq => by_contra fun hne => bad ⟨hq, hne⟩) y hy)
   have earlier : ∃ x ∉ T, x < q := by
     by_contra hn
     apply h.1
     rw [preconnected_iff_constant]
     intro g hg x hx y hy
-    have hg' := hc g hg (g q) (by
-      intro z hz hlt
-      rcases split z hlt with lt | rfl
-      · exact (hn ⟨z, hz, lt⟩).elim
-      · rfl)
+    have hg' := hc g hg (g q) (fun z hz lt => (hn ⟨z, hz, lt⟩).elim) fun _ => rfl
     exact (hg' x hx).trans (hg' y hy).symm
   obtain ⟨u, hu, huq⟩ := earlier
   refine ⟨q, ⟨fun x => f x = a, ?_, ?_, ?_⟩, ?_⟩
@@ -419,11 +398,7 @@ private lemma cut_to_terminal {G : SimpleGraph (Fin n)} {T : Set (Fin n)} (h : I
     by_cases hts : T ⊆ S
     · obtain rfl := hs.antisymm hts
       have heq := cond.resolve_right (not_not.mpr hts)
-      refine ⟨heq, hc g hg.1 b ?_⟩
-      intro x hx hlt
-      rcases split x hlt with lt | rfl
-      · exact hg.2.1 x hx lt
-      · exact (hg.2.2 _ hx rfl).trans heq.symm
+      exact ⟨heq, hc g hg.1 b hg.2.1 fun hx => (hg.2.2 q hx rfl).trans heq.symm⟩
     · have con := (preconnected_iff_constant _ _).mp (h.2 _ ⟨hs, hts⟩) g hg.1
       have hu' : u ∉ S := fun hu' => hu (hs hu')
       have hq' : q ∉ S := fun hq' => hq.1 (hs hq')
@@ -447,25 +422,18 @@ private lemma cuts_le_best (n : ℕ) : maxMinimalCuts n ≤ n * best n := by
 
 private lemma best_limit :
     ∃ α : ℝ, Tendsto (fun n : ℕ => (best n : ℝ) ^ (1 / (n : ℝ))) atTop (nhds α) := by
-  let u (n : ℕ) := -Real.log (best n)
   have hp (n : ℕ) : 0 < (best n : ℝ) := by exact_mod_cast best_pos n
-  have hu : Subadditive u := by
-    intro m n
-    dsimp only [u]
-    rw [← neg_add, ← Real.log_mul (hp m).ne' (hp n).ne']
-    exact neg_le_neg (Real.log_le_log (mul_pos (hp m) (hp n)) (by exact_mod_cast best_mul_le m n))
-  have hb : BddBelow (Set.range fun n : ℕ => u n / n) := by
-    refine ⟨-Real.log 2, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    by_cases hn : n = 0
-    · simpa [hn] using Real.log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)
-    have h : (best n : ℝ) ≤ 2 ^ n := by exact_mod_cast counts_bound n (best_mem n)
-    have hl := Real.log_le_log (hp n) h
-    rw [Real.log_pow, mul_comm] at hl
-    rw [le_div_iff₀ (by positivity : 0 < (n : ℝ)), neg_mul]
-    exact neg_le_neg hl
-  refine ⟨_, (hu.tendsto_lim hb).neg.rexp.congr fun n => ?_⟩
-  simp [u, Real.rpow_def_of_pos (hp n), div_eq_mul_inv]
+  have hu : Submultiplicative fun n => (best n : ℝ)⁻¹ := fun m n => by
+    rw [← mul_inv]
+    exact inv_anti₀ (mul_pos (hp m) (hp n)) (by exact_mod_cast best_mul_le m n)
+  have ht := hu.tendsto_lim fun n => (inv_pos.mpr (hp n)).le
+  have h : (2 : ℝ)⁻¹ ≤ hu.lim := by
+    refine ge_of_tendsto ht ((eventually_gt_atTop 0).mono fun n hn => ?_)
+    rw [Real.le_rpow_inv_iff_of_pos (by norm_num) (inv_pos.mpr (hp n)).le (by exact_mod_cast hn),
+      Real.rpow_natCast, inv_pow]
+    exact inv_anti₀ (hp n) (by exact_mod_cast counts_bound n (best_mem n))
+  refine ⟨_, (ht.inv₀ (by linarith)).congr fun n => ?_⟩
+  rw [Real.inv_rpow (hp n).le, inv_inv, one_div]
 
 private lemma cuts_limit {α : ℝ}
     (hb : Tendsto (fun n : ℕ => (best n : ℝ) ^ (1 / (n : ℝ))) atTop (nhds α)) :
@@ -473,19 +441,13 @@ private lemma cuts_limit {α : ℝ}
   have upper : Tendsto (fun n : ℕ => ((n : ℝ) * best n) ^ (1 / (n : ℝ))) atTop (nhds α) := by
     simpa only [Function.comp_def, Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _), one_mul]
       using (tendsto_rpow_div.comp tendsto_natCast_atTop_atTop).mul hb
-  have ratio : Tendsto (fun n : ℕ => 1 - 2 / ((n : ℝ) + 2)) atTop (nhds 1) := by
-    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub
-      ((tendsto_const_nhds (x := (2 : ℝ))).div_atTop
-        (tendsto_atTop_add_const_right _ 2 tendsto_natCast_atTop_atTop))
   have lower : Tendsto (fun n : ℕ => (best n : ℝ) ^ (1 / ((n + 2 : ℕ) : ℝ))) atTop (nhds α) := by
-    have t := hb.rpow ratio (.inr zero_lt_one)
+    have t := hb.rpow (tendsto_natCast_div_add_atTop (2 : ℝ)) (.inr zero_lt_one)
     rw [Real.rpow_one] at t
     refine t.congr' ((eventually_ne_atTop 0).mono fun n hn => ?_)
     rw [← Real.rpow_mul (Nat.cast_nonneg _)]
-    congr 1
     push_cast
     field_simp
-    ring
   apply (tendsto_add_atTop_iff_nat 2).mp
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' lower
     ((tendsto_add_atTop_iff_nat 2).mpr upper) ?_ ?_
@@ -505,9 +467,8 @@ public theorem minimalCutsExponentialRateBelowTwo_holds : minimalCutsExponential
   refine ⟨α, ?_, hc⟩
   have t : Tendsto (fun n : ℕ => (2 : ℝ) ^ (1 / (n : ℝ)) * (35 / 18)) atTop
       (nhds (35 / 18)) := by
-    have h : Tendsto (fun n : ℕ => 1 / (n : ℝ)) atTop (nhds 0) :=
-      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-    have ht := (tendsto_const_nhds (x := (2 : ℝ))).rpow h (.inl (by norm_num))
+    have ht := (tendsto_const_nhds (x := (2 : ℝ))).rpow tendsto_one_div_atTop_nhds_zero_nat
+      (.inl (by norm_num))
     simpa using ht.mul_const (35 / 18)
   refine lt_of_le_of_lt (le_of_tendsto_of_tendsto hc t ?_) (by norm_num)
   filter_upwards [eventually_ne_atTop 0] with n hn

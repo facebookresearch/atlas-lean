@@ -62,8 +62,10 @@ private theorem cubic_arc (z : ℝ) :
   have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
   simpa only [zero_pow (by decide : 3 ≠ 0), zero_div] using ((ht.pow 3).div_const z).prodMk_nhds ht
 
-private theorem cubic_limit {z : ℝ} (hz : z ≠ 0) :
+private theorem cubic_limit (z : ℝ) :
     Tendsto (fun t : ℝ => quotient (t ^ 3 / z, t)) (𝓝[>] 0) (𝓝 z) := by
+  rcases eq_or_ne z 0 with rfl | hz
+  · simp [quotient]
   have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
   have h : Tendsto (fun t : ℝ => t ^ 4 / z + z) (𝓝[>] 0) (𝓝 z) := by
     simpa using ((ht.pow 4).div_const z).add_const z
@@ -105,9 +107,7 @@ theorem closure_graph : closure (univ.graphOn quotient) =
     · obtain ⟨(hx : x = 0), (hz : z = 0)⟩ := h; left
       exact mem_graphOn.mpr ⟨mem_univ _, by simp [quotient, hx, hz]⟩
   · rintro ⟨p, z⟩ (rfl : p = 0)
-    by_cases hz : z = 0
-    · exact subset_closure (mem_graphOn.mpr ⟨mem_univ _, by simp [quotient, hz]⟩)
-    exact mem_closure_of_tendsto ((cubic_arc z).prodMk_nhds (cubic_limit hz))
+    exact mem_closure_of_tendsto ((cubic_arc z).prodMk_nhds (cubic_limit z))
       (Eventually.of_forall fun t => mem_graphOn.mpr ⟨mem_univ _, rfl⟩)
 
 /-- **Continuity and smoothness hold precisely off the vertical axis.**
@@ -127,7 +127,7 @@ theorem regularity (p : ℝ × ℝ) : (ContinuousAt quotient p ↔ p.1 ≠ 0) �
   have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
   by_cases hy : y = 0
   · subst y
-    have H := tendsto_nhds_unique (hc.tendsto.comp (cubic_arc 1)) (cubic_limit one_ne_zero)
+    have H := tendsto_nhds_unique (hc.tendsto.comp (cubic_arc 1)) (cubic_limit 1)
     norm_num [quotient] at H
   · have hlim := hc.tendsto.comp (ht.prodMk_nhds (tendsto_const_nhds (x := y)))
     have hzero := ht.mul hlim

@@ -29,10 +29,14 @@ The same $D$ is used in both inequalities. The conclusion requires stability und
 - Proposition 2.1 bounds the order of the derived Lie subring in terms of a uniform bound on the additive indices of element centralizers.
 - In the proof of Theorem 1.1, counting commuting pairs gives a large set of elements with bounded centralizer index, and Eberhard’s lemma, as recalled in Lemma 2.2, expresses members of the additive subgroup they generate as sums of bounded length.
 - Theorem 1.1 applies to the commutator Lie ring because its zero-bracket pairs are exactly the ordered pairs counted by $\operatorname{cp}(R)$.
+- [Many elements have small centralizer index](many-elements-have-small-centralizer-index.md) gives the density estimate from the commuting-pair count.
+- [A large additive subgroup with bounded bracket images](large-additive-subgroup-with-bounded-bracket-images.md) passes from the dense set to an additive subgroup of bounded index.
+- [Uniform centralizer-index bounds control the derived Lie subring](uniform-centralizer-index-bounds-control-derived-lie-subring.md) gives the derived-order bound once the centralizer indices are uniformly bounded.
 
 ## Expansion
 
-Formalize the commuting-pair count and exhibit a Lie ideal of the commutator Lie ring with both its index and the order of its derived additive subgroup controlled by that probability.
+
+The centralizer count and bounded-sum argument give an additive subgroup $B_0$ of $L$ with bounded index $m$ and bounded bracket images. The remaining closure step is to bound the successive enlargements $B_{i+1}=B_i+\langle [y,b]:y\in L,\ b\in B_i\rangle$ until stabilization. Each strict enlargement decreases the positive index, so there are at most $m-1$ strict steps. If $|[L,b]|\le K_i$ on $B_i$, use Jacobi to put $[L,[y,b]]$ inside $[L,b]+[y,[L,b]]$, of size at most $K_i^2$. In $B_{i+1}/B_i$ each coset is a sum of at most $m-1$ bracket generators: a shortest sum has distinct partial sums, including zero. Thus one can use $K_{i+1}=K_i(K_i^2)^{m-1}$. At stabilization $D=B_i$ is a Lie ideal of index at most $m$. For $x\in D$, use $[D:C_D(x)]=|[D,x]|\le |[L,x]|$ before applying the derived-order bound inside $D$. This closure step still needs to be formalized.
 
 ## Sources
 

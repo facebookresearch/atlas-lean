@@ -8,6 +8,7 @@ mixing examples.
 
 - [Strong mixing](is-mixing.md)
 - [Circle measures for Koopman correlations](circle-measures-for-koopman-correlations.md)
+- [A simple Lebesgue spectrum has a real generating function](simple-lebesgue-spectrum-has-a-real-generating-function.md)
 - [Ordinary mixing and mixing of every finite order](mixing-of-every-finite-order.md)
 - [Mixing implies ergodicity](ergodic.md)
 - [Powers of a mixing map are mixing](iterate.md)
@@ -23,6 +24,8 @@ mixing examples.
 - [Bernoulli shifts are ergodic](ergodic-shift.md)
 - [Correlations under factors and products](correlation-transfer/README.md)
 - [Toral endomorphisms](toral-endomorphisms/README.md)
+- [Inverse of the Koopman isometry](inverse-of-koopman-isometry.md)
+- [Strong mixing via mixed L² correlations](strong-mixing-mixed-l2-correlations.md)
 
 ## Related topics
 

@@ -1,0 +1,273 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Combinatorics.Enumerative.Partition.GenFun
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.NumberTheory.ModularForms.QExpansion
+
+/-!
+# Signed counts of partitions into distinct parts
+
+`NyirendaDistinctPartsModFour` and `NyirendaDistinctPartsModOdd` use the same generating-function
+argument for different sets of allowed parts. The coefficients of the truncated products stabilize,
+and at each point of the open unit disc one summable geometric sequence bounds the terms of all the
+truncated products.
+-/
+
+open Filter Topology
+open scoped Polynomial PowerSeries PowerSeries.WithPiTopology
+
+namespace MetaMathlibExt.SignedDistinctParts
+
+section Bridge
+
+variable (P : ℕ → Prop) [decP : DecidablePred P]
+
+@[expose] public def eps (i : ℕ) : ℤ := if P (i + 1) then 1 else 0
+
+private noncomputable def negFac (i : ℕ) : ℤ[X] :=
+  1 + Polynomial.C (-eps P i) * Polynomial.X ^ (i + 1)
+
+private noncomputable def negProd (N : ℕ) : ℤ[X] := ∏ i ∈ Finset.range N, negFac P i
+
+private lemma negProd_succ_coeff (N n : ℕ) :
+    (negProd P (N + 1)).coeff n = (negProd P N).coeff n +
+      (-eps P N) * (if N + 1 ≤ n then (negProd P N).coeff (n - (N + 1)) else 0) := by
+  rw [negProd, negProd, Finset.prod_range_succ, negFac, mul_add, mul_one, mul_left_comm,
+    Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_mul_X_pow']
+
+/-- For a real `r` with `0 ≤ r` and any `N` and `n`, the `n`-th coefficient `c` of `negProd P N`
+satisfies `|c| * r ^ n ≤ ∏ i ∈ range N, (1 + r ^ (i + 1))`. -/
+private lemma abs_negProd_coeff_mul_pow_le {r : ℝ} (h0 : 0 ≤ r) (N n : ℕ) :
+    |((negProd P N).coeff n : ℝ)| * r ^ n ≤ ∏ i ∈ Finset.range N, (1 + r ^ (i + 1)) := by
+  induction N generalizing n with
+  | zero => by_cases h : n = 0 <;> simp [negProd, Polynomial.coeff_one, h]
+  | succ N ih =>
+    rw [negProd_succ_coeff, Finset.prod_range_succ, mul_add, mul_one, eps]
+    split_ifs with _ hn
+    · refine le_trans ?_ (add_le_add (ih n) (mul_le_mul_of_nonneg_right (ih (n - (N + 1)))
+        (pow_nonneg h0 (N + 1))))
+      rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hn, ← add_mul]
+      gcongr
+      simpa [sub_eq_add_neg] using abs_sub ((negProd P N).coeff n : ℝ) _
+    all_goals simpa using le_add_of_le_of_nonneg (ih n) (by positivity)
+
+private lemma negProd_coeff_stable {n N : ℕ} (h : n ≤ N) :
+    (negProd P N).coeff n = (negProd P n).coeff n := by
+  induction N, h using Nat.le_induction with
+  | base => rfl
+  | succ N hN ih => rw [negProd_succ_coeff, ih, ite_eq_right (by omega), mul_zero, add_zero]
+
+/-! ### Analytic side -/
+
+private lemma hasSum_eval₂ (p : ℤ[X]) (q : ℂ) :
+    HasSum (fun n : ℕ => (p.coeff n : ℂ) * q ^ n) (p.eval₂ (Int.castRingHom ℂ) q) := by
+  rw [Polynomial.eval₂_eq_sum_range' (Int.castRingHom ℂ) (Nat.lt_succ_self p.natDegree)]
+  refine hasSum_sum_of_ne_finset_zero fun n hn => ?_
+  have : p.coeff n = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by
+    simpa [Finset.mem_range] using hn)
+  simp [this]
+
+private lemma eval₂_negFac (A : Type*) [ringA : CommRing A] (x : A) (i : ℕ) :
+    (negFac P i).eval₂ (Int.castRingHom A) x = 1 - (eps P i : A) * x ^ (i + 1) := by
+  rw [negFac, Polynomial.eval₂_add, Polynomial.eval₂_one, Polynomial.eval₂_mul,
+    Polynomial.eval₂_C, Polynomial.eval₂_X_pow]
+  simp [sub_eq_add_neg]
+
+private lemma eval₂_negProd (N : ℕ) (q : ℂ) :
+    (negProd P N).eval₂ (Int.castRingHom ℂ) q =
+      ∏ i ∈ Finset.range N, (1 - (eps P i : ℂ) * q ^ (i + 1)) := by
+  rw [negProd, Polynomial.eval₂_finsetProd]
+  exact Finset.prod_congr rfl fun i _ => eval₂_negFac P ℂ q i
+
+open Complex in
+private theorem tendsto_prod_negProd {q : ℂ} (hq : ‖q‖ < 1) :
+    Summable (fun n : ℕ => ((negProd P n).coeff n : ℂ) * q ^ n) ∧
+    Tendsto (fun N : ℕ => ∏ i ∈ Finset.range N, (1 - (eps P i : ℂ) * q ^ (i + 1))) atTop
+      (𝓝 (∑' n : ℕ, ((negProd P n).coeff n : ℂ) * q ^ n)) := by
+  obtain ⟨r, hqr, hr1⟩ := exists_between hq
+  have hr0 : 0 < r := (norm_nonneg q).trans_lt hqr
+  have hgeo : Summable fun i : ℕ => r ^ (i + 1) :=
+    (summable_nat_add_iff 1).2 (summable_geometric_of_lt_one hr0.le hr1)
+  have hb : Summable fun n : ℕ => Real.exp (∑' i : ℕ, r ^ (i + 1)) * (‖q‖ / r) ^ n :=
+    (summable_geometric_of_lt_one (by positivity) ((div_lt_one hr0).2 hqr)).mul_left _
+  have hbound : ∀ N n : ℕ, ‖((negProd P N).coeff n : ℂ) * q ^ n‖ ≤
+      Real.exp (∑' i : ℕ, r ^ (i + 1)) * (‖q‖ / r) ^ n := by
+    intro N n
+    rw [norm_mul, norm_pow, Complex.norm_intCast, div_pow, mul_div_assoc',
+      le_div_iff₀ (by positivity), mul_right_comm]
+    gcongr
+    exact (abs_negProd_coeff_mul_pow_le P hr0.le N n).trans <|
+      (Real.prod_one_add_le_exp_sum _ fun i => by positivity).trans <|
+        Real.exp_le_exp.2 (hgeo.sum_le_tsum _ fun i _ => by positivity)
+  refine ⟨hb.of_norm_bounded fun n => ?_, ?_⟩
+  · simpa using hbound n n
+  · have key := tendsto_tsum_of_dominated_convergence (𝓕 := atTop)
+      (f := fun N n => ((negProd P N).coeff n : ℂ) * q ^ n)
+      (g := fun n => ((negProd P n).coeff n : ℂ) * q ^ n) hb
+      (fun n => tendsto_atTop_of_eventually_const (i₀ := n) fun N hN => by
+        rw [negProd_coeff_stable P hN])
+      (Eventually.of_forall hbound)
+    refine key.congr fun N => ?_
+    rw [(hasSum_eval₂ (negProd P N) q).tsum_eq, eval₂_negProd]
+
+/-! ### The generating function -/
+
+open Nat.Partition
+
+private def sgn (i c : ℕ) : ℤ := if P i ∧ c = 1 then -1 else 0
+
+private theorem prod_sgn {n : ℕ} (p : n.Partition) :
+    p.parts.toFinsupp.prod (sgn P) =
+      if p.parts.Nodup ∧ ∀ a ∈ p.parts, P a then (-1) ^ p.parts.card else 0 := by
+  rw [Finsupp.prod]
+  split_ifs with h
+  · obtain ⟨hn, hP⟩ := h
+    rw [Finset.prod_congr rfl (g := fun _ => (-1 : ℤ))]
+    · simp [Multiset.toFinset_card_of_nodup hn]
+    · intro i hi
+      have hi' : i ∈ p.parts := by simpa using hi
+      have hc : p.parts.count i = 1 := by
+        have := Multiset.nodup_iff_count_le_one.1 hn i
+        have h2 : 0 < p.parts.count i := Multiset.count_pos.2 hi'
+        omega
+      simp [sgn, hc, hP i hi']
+  · rw [not_and_or] at h
+    rcases h with h | h
+    · rw [Multiset.nodup_iff_count_le_one] at h
+      push Not at h
+      obtain ⟨i, hi⟩ := h
+      refine Finset.prod_eq_zero (i := i) ?_ ?_
+      · simpa [Multiset.count_pos] using (by omega : 0 < p.parts.count i)
+      · simp [sgn]
+        omega
+    · push Not at h
+      obtain ⟨i, hi, hPi⟩ := h
+      refine Finset.prod_eq_zero (i := i) (by simpa using hi) ?_
+      simp [sgn, hPi]
+
+private theorem coeff_genFun_sgn (n : ℕ) :
+    (genFun (sgn P) : ℤ⟦X⟧).coeff n =
+      ∑ p ∈ (distincts n).filter (fun p => ∀ a ∈ p.parts, P a), (-1 : ℤ) ^ p.parts.card := by
+  rw [coeff_genFun]
+  simp_rw [prod_sgn]
+  rw [← Finset.sum_filter]
+  simp only [distincts, Finset.filter_filter]
+
+private theorem term_sgn (i : ℕ) :
+    (1 : ℤ⟦X⟧) + ∑' j : ℕ, sgn P (i + 1) (j + 1) • (PowerSeries.X : ℤ⟦X⟧) ^ ((i + 1) * (j + 1)) =
+      ((negFac P i : ℤ[X]) : ℤ⟦X⟧) := by
+  rw [tsum_eq_single 0 fun j hj => by simp [sgn, hj]]
+  by_cases h : P (i + 1)
+  · simp [sgn, negFac, eps, h]
+  · simp [sgn, negFac, eps, h]
+
+private theorem coeff_genFun_eq_negProd (n : ℕ) :
+    (genFun (sgn P) : ℤ⟦X⟧).coeff n = (negProd P n).coeff n := by
+  have h := (hasProd_genFun (sgn P)).tendsto_prod_nat
+  have h2 : ∀ N, ∏ i ∈ Finset.range N,
+      ((1 : ℤ⟦X⟧) + ∑' j : ℕ, sgn P (i + 1) (j + 1) •
+        (PowerSeries.X : ℤ⟦X⟧) ^ ((i + 1) * (j + 1))) = ((negProd P N : ℤ[X]) : ℤ⟦X⟧) := by
+    intro N
+    simp_rw [term_sgn, negProd]
+    have := map_prod (Polynomial.coeToPowerSeries.ringHom (R := ℤ)) (negFac P)
+      (Finset.range N)
+    simpa only [Polynomial.coeToPowerSeries.ringHom_apply] using this.symm
+  have h' : Tendsto (fun N => ((negProd P N : ℤ[X]) : ℤ⟦X⟧)) atTop (𝓝 (genFun (sgn P))) :=
+    h.congr h2
+  have h3 := (PowerSeries.WithPiTopology.tendsto_iff_coeff_tendsto _ _ _ _).1 h' n
+  refine tendsto_nhds_unique h3 (tendsto_atTop_of_eventually_const (i₀ := n) fun N hN => ?_)
+  rw [Polynomial.coeff_coe, negProd_coeff_stable P hN]
+
+end Bridge
+
+open UpperHalfPlane Function in
+private lemma eq_zero_of_hasSum_zero (c : ℕ → ℤ)
+    (h : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → HasSum (fun n => (c n : ℂ) * q ^ n) 0) (n : ℕ) :
+    c n = 0 := by
+  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
+    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
+  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
+  let c' (m : ℕ) : ℂ := (c m : ℂ)
+  have hh := hasFPowerSeriesOnBall_cuspFunction (c := c') one_pos han (fun τ ↦ by
+    simpa [c', smul_eq_mul] using
+      h _ (Periodic.qParam_ne_zero _) (Periodic.norm_qParam_lt_one one_pos τ.im_pos))
+  rw [hzero] at hh
+  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
+  have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) (c := c') n).mp
+    (congrFun hz n)
+  simpa [c'] using hc
+
+open Classical in
+public theorem sum_distincts_of_tendsto_prod (P : ℕ → Prop) [decP : DecidablePred P]
+    (m : ℕ) (hm : 0 < m) (e : ℤ → ℕ)
+    (he : Function.Injective e) (s : ℤ → ℤ)
+    (hjtp : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 →
+      Summable (fun j : ℤ => (s j : ℂ) * q ^ e j) ∧
+      Tendsto (fun N : ℕ => ∏ i ∈ Finset.range (m * N), (1 - (eps P i : ℂ) * q ^ (i + 1)))
+        atTop (𝓝 (∑' j : ℤ, (s j : ℂ) * q ^ e j))) (n : ℕ) :
+    (∀ j : ℤ, e j = n →
+      ∑ p ∈ (Nat.Partition.distincts n).filter (fun p => ∀ a ∈ p.parts, P a),
+        (-1 : ℤ) ^ p.parts.card = s j) ∧
+    ((∀ j : ℤ, e j ≠ n) →
+      ∑ p ∈ (Nat.Partition.distincts n).filter (fun p => ∀ a ∈ p.parts, P a),
+        (-1 : ℤ) ^ p.parts.card = 0) := by
+  let g : ℕ → ℤ := fun k => if h : ∃ j, e j = k then s h.choose else 0
+  have hg : ∀ j, g (e j) = s j := fun j => by
+    have h : ∃ j', e j' = e j := ⟨j, rfl⟩
+    have hc := he h.choose_spec
+    simp only [g, h, dite_true]
+    rw [hc]
+  have hg0 : ∀ k, (∀ j, e j ≠ k) → g k = 0 := fun k hk => by
+    have h : ¬ ∃ j, e j = k := by push Not; exact hk
+    simp [g, h]
+  have key : ∀ k, (∑ p ∈ (Nat.Partition.distincts k).filter (fun p => ∀ a ∈ p.parts, P a),
+      (-1 : ℤ) ^ p.parts.card) = g k := by
+    intro k
+    refine (sub_eq_zero.mp ?_)
+    refine eq_zero_of_hasSum_zero (fun k => (∑ p ∈ (Nat.Partition.distincts k).filter
+      (fun p => ∀ a ∈ p.parts, P a), (-1 : ℤ) ^ p.parts.card) - g k) ?_ k
+    intro q hq0 hq1
+    obtain ⟨hs, hT⟩ := tendsto_prod_negProd P hq1
+    obtain ⟨hsum, hlim⟩ := hjtp q hq0 hq1
+    have hT' := hT.comp (tendsto_id.const_mul_atTop' hm)
+    have hL : ∑' n : ℕ, ((negProd P n).coeff n : ℂ) * q ^ n = ∑' j : ℤ, (s j : ℂ) * q ^ e j :=
+      tendsto_nhds_unique hT' hlim
+    have h1 : HasSum (fun n : ℕ => ((negProd P n).coeff n : ℂ) * q ^ n)
+        (∑' j : ℤ, (s j : ℂ) * q ^ e j) := hL ▸ hs.hasSum
+    have h2 : HasSum (fun k : ℕ => (g k : ℂ) * q ^ k) (∑' j : ℤ, (s j : ℂ) * q ^ e j) := by
+      rw [← he.hasSum_iff]
+      · simpa [Function.comp_def, hg] using hsum.hasSum
+      · intro k hk
+        have : g k = 0 := hg0 k fun j hj => hk ⟨j, hj⟩
+        simp [this]
+    have h3 := h1.sub h2
+    rw [sub_self] at h3
+    refine h3.congr_fun fun k => ?_
+    rw [← coeff_genFun_eq_negProd, coeff_genFun_sgn]
+    push_cast
+    ring
+  refine ⟨fun j hj => ?_, fun hn => ?_⟩
+  · rw [key, ← hj, hg]
+  · rw [key, hg0 n hn]
+
+public lemma prod_three {M a b c : ℕ} (hab : a < b) (hbc : b < c) (hcM : c < M) (g : ℕ → ℂ) :
+    ∏ x ∈ Finset.range M, (if x = a ∨ x = b ∨ x = c then g x else 1) = g a * g b * g c := by
+  rw [← Finset.prod_filter]
+  have : (Finset.range M).filter (fun x => x = a ∨ x = b ∨ x = c) = {a, b, c} := by
+    ext x
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton]
+    omega
+  rw [this, Finset.prod_insert (by simp; omega), Finset.prod_insert (by simp; omega),
+    Finset.prod_singleton, mul_assoc]
+
+end MetaMathlibExt.SignedDistinctParts

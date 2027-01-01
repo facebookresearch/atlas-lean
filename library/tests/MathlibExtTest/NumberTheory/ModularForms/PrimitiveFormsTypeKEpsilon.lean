@@ -18,6 +18,7 @@ open CongruenceSubgroup ModularFormClass UpperHalfPlane CuspForm
 #check @CuspForm.oldSubmodule
 #check @CuspForm.MemNewSubspace
 #check @CuspForm.IsNormalizedNewform
+#check @CuspForm.liAtkinLehner_sq
 
 -- Both pairings can be used side by side: `CuspForm.petersson` on `Γ₀(N)` and
 -- `CuspForm.peterssonGamma1` on `Γ₁(N)`.
@@ -43,3 +44,14 @@ example (N : ℕ) (k : ℤ) (g : CuspForm (Gamma1 N) k) (τ : ℍ) :
     levelRaise one_ne_zero (by rw [mul_one]) g τ = g τ := by
   rw [levelRaise_apply, ModularForm.heckeDiagMatrix_one, one_smul]
   simp
+
+-- With `p = 2`, `M = 1`, weight `2` and the trivial character, Li's normalization is the weight-2
+-- Atkin–Lehner slash itself (`2 ^ (1 - 2 / 2) = 1`), and it squares to the identity on `S₂(2, 1)`.
+example (W : ModularForm.AtkinLehnerDatum (2 * 1) 2) (f : CuspForm (Gamma1 (2 * 1)) 2)
+    (hf : f ∈ typeSubmodule (2 * 1) 2
+      ((1 : DirichletCharacter ℂ 1).changeLevel (Dvd.intro_left 2 rfl))) :
+    ModularForm.alSlash W 2 (ModularForm.alSlash W 2 ⇑f) = ⇑f := by
+  have h := liAtkinLehner_sq (p := 2) (M := 1) (by norm_num) (by norm_num) 1
+    (by simp) W f hf
+  norm_num [MulChar.one_apply, isUnit_of_subsingleton] at h
+  exact h

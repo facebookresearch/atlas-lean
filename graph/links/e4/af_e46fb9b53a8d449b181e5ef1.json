@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/edge-covers/join-hypergraph.md"}], "id": "af_e46fb9b53a8d449b181e5ef1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.JoinHypergraph"}}]}

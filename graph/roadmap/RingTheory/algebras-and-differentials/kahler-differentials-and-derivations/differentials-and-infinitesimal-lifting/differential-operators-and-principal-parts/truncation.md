@@ -6,15 +6,21 @@ Let $A\to B$ be a map of commutative rings with identity and $M$ a $B$-module. F
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../../Algebra/modules/module.md)
+- [Linear map](../../../../../Algebra/modules/linear-map.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
+- [Transition maps between module quotients by ideal powers](ideal-power-transitions.md)
 
 ## Proof depends on
 
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
+- [Transition maps between module quotients by ideal powers](ideal-power-transitions.md)
+- [Composition of quotient maps for nested submodules](quotient-map-composition.md)
 
 ## Expansion
 
-The remaining inputs are the transition maps of quotients by descending ideal powers and their compatibility with the two actions.
+The remaining input is the diagonal quotient for the powers $J^{n+1}$ and
+$J^{m+1}$ of the kernel $J$ of multiplication $B\otimes_A B\to B$, with the
+two actions of $b\in B$ through $b\otimes 1$ and $1\otimes b$ on each quotient.
 
 ## Related results
 

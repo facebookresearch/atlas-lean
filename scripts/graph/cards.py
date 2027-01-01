@@ -36,7 +36,7 @@ page, `planned`. With --base-ledger (a folder holding the base commit's card-mov
 scripts/ does), --base-links (a copy of the base commit's graph/links/, named links) and --renames (`git diff
 --name-status -M BASE HEAD -- graph/roadmap`), the ledger is held to the base's (base_problems, guard) and every change
 since the base commit is checked against the rows of the fragments the base does not have. Run with a Python that has
-Autoform and the site's Markdown extensions installed (AutoformBot's locked environment has them).
+Autoform and the site's Markdown extensions installed (autoform's locked environment has them).
 
 rollup removes its output first and writes it, whole, only once the check passed, so an error leaves no card data.
 
@@ -1117,6 +1117,38 @@ def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: ca
     ids_at = {node_id(page): annotation.get("id") for page, annotation in annotations.items() if page.is_file()}
     # The row that moves each address, which a message about the address names: an address moves once.
     moved_by = {(row.kind, row.left): row.where for row in rows if row.kind in ("page", "folder")}
+    # A folder that moves out of a retired statement's last address takes the statement's redirect with it
+    # (card_moves.handovers): the site must serve where the redirects lead, the folder while its folder page stays where
+    # it ends and, once a retirement replaces its id, the live card its replacements end at (handovers: by the address
+    # it leaves, where it ends and its id).
+    handed_over: dict[str, str] = {}
+    for statement, (_, address) in sorted(statements.items()):
+        handed_over.setdefault(address, statement)
+    handovers: dict[str, tuple[str, str]] = {}
+    site: list[set[str] | str] = []
+
+    def unserved(folder: str) -> str | None:
+        """Why the site has no page for the folder ``folder``, or None when render publishes its folder page: the
+        folder pages render publishes are those of ``graph``, Autoform's graph of the checkout, loaded when first
+        needed, that it does not leave out (withheld), as render_index finds them; Autoform reads no hidden directory,
+        nor anything below one."""
+        nonlocal graph
+        if not site:
+            try:
+                graph = load_graph() if graph is None else graph
+            except Exception as error:  # noqa: BLE001 - said, not raised: Autoform refuses the wiki
+                site.append(f"whose publication cannot be told: Autoform cannot load the wiki: {error}")
+            else:
+                site.append({node for node, article in graph.nodes.items()
+                             if Path(article.path).name == "README.md" and not withheld(graph, article.path)})
+        if isinstance(site[0], str):
+            return site[0]
+        if folder in site[0]:
+            return None
+        if withheld(graph, wiki.ROADMAP / folder / "README.md"):
+            return ("which a folder page saying `published: false` leaves out of the site, so the redirects there "
+                    "would lead nowhere")
+        return "which is no folder page Autoform reads, so the redirects there would lead nowhere"
     for kind, chain in chains.items():
         for old in sorted(chain):
             here = (wiki.ROADMAP / (f"{old}/README.md" if kind == "folder" else f"{old}.md"))
@@ -1146,6 +1178,10 @@ def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: ca
                     if live is None or page.name != "README.md" or live != at:
                         errors.append(f"{MOVES}: the folder {old} ends at {at}, but {article_id} is "
                                       f"{live or 'no folder page'}")
+                    elif old in handed_over:
+                        handovers[old] = (at, article_id)
+                elif kind == "folder" and old in handed_over:
+                    handovers[old] = (at, article_id)
     finals: dict[str, str | None] = {}
     for old in sorted(retired):
         page = by_id.get(old)
@@ -1178,6 +1214,18 @@ def check_moves(annotations: dict[Path, dict], cards: dict[Path, Card], base: ca
                           "no id")
         elif occupant is not None and occupant != successors[statement]:
             errors.append(f"{MOVES}: the retired statement {statement}'s address {address} is held by another article")
+    for old, (at, article_id) in sorted(handovers.items()):
+        # Both ends, each when it is one: the folder page that stays where the folder ends, which its folder route
+        # leads to, and, once the moved id is retired, the folder of the live card its replacements end at, which the
+        # statement's route leads to (a retirement that ends at no card is said above).
+        ends = [(at, at)] if by_id.get(article_id) is not None else []
+        if article_id in retired and finals[article_id] is not None:
+            folder = node_id(by_id[finals[article_id]])
+            ends.append((folder, f"{at}, where the card {article_id} is replaced by {finals[article_id]}, at {folder}"))
+        for folder, end in ends:
+            if (problem := unserved(folder)) is not None:
+                errors.append(f"{moved_by.get(('folder', old), MOVES)}: the folder {old}, the last address of the "
+                              f"retired statement {handed_over[old]}, ends at {end}, {problem}")
     if base_annotations is not None:
         # The base's rows are published history: the ids they name were articles' (reconcile's `used`). A file the
         # base has that the checkout lacks or changed is an error above; the checkout's identical copy stands for one

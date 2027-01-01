@@ -10,7 +10,18 @@ For each integer $r\ge 1$ and integers $k,d\ge 0$, there is a finite $D(r,k,d)$ 
 
 ## Expansion
 
-Separate the density reduction for variable-length subdivisions to **induced exact** subdivisions (Lemma 6.5 and Corollary 6.6) from the runner strategy on an exact subdivision of a graph of large minimum degree (Proposition 6.7). The latter alone does not bound the density of all shallow topological minors.
+For the density reduction, supply the one-depth comparison of Lemma 6.5 and its iteration as in Corollary 6.6, retaining the depth-zero contribution. At radius $r=1$, depth zero is the entire bound.
+
+For Proposition 6.7, supply the matching preservation and layered-path reachability steps (Corollary F.2 and Lemma F.3), then verify that in every $k$-flip of the exact subdivision, all but at most $k$ principal vertices can reach strictly more than $k$ principal vertices within radius $r$, counting the starting vertex only once. The general hideout lemma then gives the runner win.
+
+To combine the two steps, pass from large average degree to large minimum degree in the base graph while retaining an induced exact subdivision at each positive depth $t<r$. Apply the runner obstruction at radius $t+1$ using monotonicity in the radius and under induced subgraphs, then apply the density reduction. The runner obstruction alone does not bound shallow topological minors whose edge paths have varying lengths.
+
+## Proof depends on
+
+- [Induced exact-subdivision density](induced-exact-subdivision-density.md)
+- [A hideout gives a flip-width lower bound](hideout-implies-large-flip-width.md)
+- [Neighborhood transfer under a flip of a bipartite graph](bipartite-flip-neighbor-transfer.md)
+- [Flip-width does not increase on induced subgraphs](../flip-width-induced-subgraphs.md)
 
 ## Sources
 

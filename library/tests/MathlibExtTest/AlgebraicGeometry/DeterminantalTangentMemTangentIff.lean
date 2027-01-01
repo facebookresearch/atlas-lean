@@ -22,10 +22,9 @@ open WantedExt.AlgebraicGeometry.DeterminantalTangentWanted
 open scoped Matrix
 
 theorem zero_mem_tangent {K : Type*} [Field K] {m n r : ℕ}
-    (A : Matrix (Fin m) (Fin n) K) (hA : Matrix.rank A = r)
-    (hrm : r < m) (hrn : r < n) :
+    (A : Matrix (Fin m) (Fin n) K) (hA : Matrix.rank A = r) :
     (fun ij ↦ (0 : Matrix (Fin m) (Fin n) K) ij.1 ij.2) ∈ tangent r A := by
-  rw [mem_tangent_iff A 0 hA hrm hrn]
+  rw [mem_tangent_iff A 0 hA]
   intro v _
   simp
 
@@ -50,7 +49,7 @@ theorem rank_one_mem_tangent {K : Type*} [Field K]
       intro hz
       exact hAne ((Matrix.rank_eq_zero_iff A).mp hz)
     omega
-  rw [mem_tangent_iff A B hA1 (by norm_num) (by norm_num)]
+  rw [mem_tangent_iff A B hA1]
   intro v hv
   have hv0 : v 0 = 0 := by
     have h0 := congrFun hv 0

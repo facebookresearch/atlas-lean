@@ -19,7 +19,7 @@ printed, that relation is not preserved: it has no rule for the checked subset v
 predicates of the target types of casts, which the cast rule for subset types then exposes as tests, and after that rule its encoding of $\mathrm{let}$ requires an open
 test to reduce to $\mathrm{true}$.
 
-The corresponding result for the cast calculus of the gradually typed λ-calculus is [the blame-subtyping theorem for the GTLC](blame-subtyping-theorem-for-the-gtlc.md).
+For the corresponding question about cast insertion, see [Blame-subtyping at a GTLC application label](gtlc-blame-at-an-application-label.md).
 
 ## Depends on
 

@@ -107,14 +107,13 @@ private theorem nondegenerate₁ : IsNondegenerateLucasPair 7 2 :=
 
 /-- The first conjunct: the rank of `9 = 3²`, the exact power of `3` in `45`, is `ρ(3) = 4`. -/
 example : lucasRankOfAppearance L₁ 9 = 4 := by
-  have h := (isStrongLucasPseudoprime_iff_padicValNat_two_eq L₁ nondegenerate₁ 45 pseudoprime₁
-    (by decide)).1 3 (by rw [primeFactors_fortyFive]; decide)
+  have h := (isStrongLucasPseudoprime_iff_padicValNat_two_eq L₁ 45 pseudoprime₁).1 3
+    (by rw [primeFactors_fortyFive]; decide)
   rwa [factorization_fortyFive, show (3 : ℕ) ^ 2 = 9 by norm_num, rank₁_three] at h
 
 /-- The reverse implication: equal `2`-adic valuations of `ρ(3)` and `ρ(5)` make `45` strong. -/
 example : IsStrongLucasPseudoprime L₁ 45 := by
-  apply (isStrongLucasPseudoprime_iff_padicValNat_two_eq L₁ nondegenerate₁ 45 pseudoprime₁
-    (by decide)).2.mpr
+  apply (isStrongLucasPseudoprime_iff_padicValNat_two_eq L₁ 45 pseudoprime₁).2.mpr
   rw [primeFactors_fortyFive]
   simp only [Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq, rank₁_three,
     rank₁_five, and_self]
@@ -159,9 +158,8 @@ private theorem padicValNat_two_six : padicValNat 2 6 = 1 := by
 /-- The forward implication: `ν₂(ρ(5)) = 0` and `ν₂(ρ(7)) = 1` differ, so `35` is not strong. -/
 example : ¬ IsStrongLucasPseudoprime L₂ 35 := by
   intro h
-  have hv := (isStrongLucasPseudoprime_iff_padicValNat_two_eq L₂
-    (nondegenerate_of_positive_discriminant L₂ (by decide) (by decide)) 35 pseudoprime₂
-    (by decide)).2.mp h 5 (by rw [primeFactors_thirtyFive]; decide) 7
+  have hv := (isStrongLucasPseudoprime_iff_padicValNat_two_eq L₂ 35 pseudoprime₂).2.mp h 5
+    (by rw [primeFactors_thirtyFive]; decide) 7
     (by rw [primeFactors_thirtyFive]; decide)
   rw [rank₂_five, rank₂_seven, padicValNat_two_three, padicValNat_two_six] at hv
   exact absurd hv (by decide)

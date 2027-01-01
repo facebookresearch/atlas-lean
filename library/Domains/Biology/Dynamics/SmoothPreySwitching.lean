@@ -249,8 +249,6 @@ private theorem coexistenceState_one : coexistenceState r₁ r₂ m e q₁ q₂ 
     (m * (r₁ + r₂) - e * q₁ * r₁ * artanh ((r₁ - r₂) / (r₁ + r₂)) / k) /
       (e * (q₁ * aq * r₁ + q₂ * r₂)) := rfl
 
-private theorem coexistenceState_two : coexistenceState r₁ r₂ m e q₁ q₂ aq k 2 = r₁ + r₂ := rfl
-
 -- The coexistence state lies on the line `k (p₁ - a_q p₂) = artanh ρ`.
 private theorem coexistenceState_diff (hk : k ≠ 0) (he : e ≠ 0)
     (hD : q₁ * aq * r₁ + q₂ * r₂ ≠ 0) :

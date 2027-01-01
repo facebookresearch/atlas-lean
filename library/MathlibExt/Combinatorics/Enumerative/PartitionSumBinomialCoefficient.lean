@@ -10,525 +10,60 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Data.Nat.Choose.Multinomial
 import Mathlib.Tactic.Ring
 
 @[expose] public section
 
 namespace MetaMathlibExt
 
-open Finset
+open Finset Polynomial
 
-
--- Part A: generating functions
-
-private lemma one_add_X_pow_eq (m : ℕ) :
-    (1 + Polynomial.X : Polynomial ℕ) ^ m =
-      ∑ i : Fin (m + 1), Polynomial.C (m.choose (i : ℕ)) * Polynomial.X ^ (i : ℕ) := by
-  have hbase : (Polynomial.X + 1 : Polynomial ℕ) ^ m =
-      ∑ i : Fin (m + 1), Polynomial.C (m.choose (i : ℕ)) * Polynomial.X ^ (i : ℕ) := by
-    have h0 := (Commute.all (Polynomial.X : Polynomial ℕ) 1).add_pow m
-    rw [Fin.sum_univ_eq_sum_range
-      (fun i => Polynomial.C (m.choose i) * Polynomial.X ^ i) (m + 1)] at *
-    rw [h0]
-    apply Finset.sum_congr rfl
-    intro i hi
-    simp only [Finset.mem_range] at hi
-    simp [one_pow, mul_comm]
-  rwa [add_comm] at hbase
-
-private lemma pow_term_eq (m : ℕ) (k : Fin (m + 1) → ℕ) :
-    (∏ i : Fin (m + 1), ((Polynomial.C (m.choose (i : ℕ)) * Polynomial.X ^ (i : ℕ) : Polynomial ℕ))
-        ^ k i) =
-      Polynomial.C (∏ i : Fin (m + 1), (m.choose (i : ℕ)) ^ k i) *
-        Polynomial.X ^ (∑ i : Fin (m + 1), (i : ℕ) * k i) := by
-  have h1 : ∀ i : Fin (m + 1),
-      ((Polynomial.C (m.choose (i : ℕ)) * Polynomial.X ^ (i : ℕ) : Polynomial ℕ)) ^ k i =
-        Polynomial.C (((m.choose (i : ℕ)) ^ k i)) * Polynomial.X ^ ((i : ℕ) * k i) := by
-    intro i
-    rw [mul_pow, ← pow_mul, Polynomial.C_pow]
-  rw [Finset.prod_congr rfl (fun i _ => h1 i)]
-  rw [Finset.prod_mul_distrib]
-  congr 1
-  · rw [← map_prod (Polynomial.C : ℕ →+* Polynomial ℕ)]
-  · exact Finset.prod_pow_eq_pow_sum Finset.univ
-      (fun i : Fin (m + 1) => (i : ℕ) * k i) Polynomial.X
-
-private noncomputable def wgt (m : ℕ) (k : Fin (m + 1) → ℕ) : ℕ :=
-  ∑ i : Fin (m + 1), (i : ℕ) * k i
-
-private noncomputable def summand (m : ℕ) (k : Fin (m + 1) → ℕ) : ℕ :=
-  Nat.multinomial Finset.univ k * ∏ i : Fin (m + 1), (m.choose (i : ℕ)) ^ k i
-
-private lemma choose_eq_filtered_sum (n m l : ℕ) :
-    Nat.choose (n * m) l =
-      ∑ k ∈ ((Finset.univ : Finset (Fin (m + 1))).piAntidiag n).filter
-        (fun k : Fin (m + 1) → ℕ => wgt m k = l), summand m k := by
-  have hcoeff : ((1 + Polynomial.X : Polynomial ℕ) ^ (n * m)).coeff l
-      = (Nat.choose (n * m) l : ℕ) := by
-    rw [Polynomial.coeff_one_add_X_pow]
-    simp
-  rw [← hcoeff]
-  have hpow : (1 + Polynomial.X : Polynomial ℕ) ^ (n * m) =
-      (((1 + Polynomial.X : Polynomial ℕ) ^ m)) ^ n := by
-    rw [← pow_mul, Nat.mul_comm m n]
-  rw [hpow, one_add_X_pow_eq m]
-  have hmulti := Finset.sum_pow_eq_sum_piAntidiag (Finset.univ : Finset (Fin (m + 1)))
-    (fun i : Fin (m + 1) => Polynomial.C (m.choose (i : ℕ)) * Polynomial.X ^ (i : ℕ)) n
-  rw [hmulti, Polynomial.finsetSum_coeff]
-  have each : ∀ k : Fin (m + 1) → ℕ,
-      k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n →
-      (((↑(Nat.multinomial (Finset.univ : Finset (Fin (m + 1))) k) : Polynomial ℕ) *
-        ∏ i ∈ (Finset.univ : Finset (Fin (m + 1))),
-          (Polynomial.C (m.choose (i : ℕ)) * Polynomial.X ^ (i : ℕ)) ^ k i).coeff l =
-      (if (∑ i : Fin (m + 1), (i : ℕ) * k i) = l then
-        Nat.multinomial (Finset.univ : Finset (Fin (m + 1))) k *
-          ∏ i : Fin (m + 1), (m.choose (i : ℕ)) ^ k i else 0 : ℕ)) := by
-    intro k hk
-    have hprod : (∏ i ∈ (Finset.univ : Finset (Fin (m + 1))),
-          (Polynomial.C (m.choose (i : ℕ)) * Polynomial.X ^ (i : ℕ) : Polynomial ℕ) ^ k i) =
-        (∏ i : Fin (m + 1), (Polynomial.C (m.choose (i : ℕ)) * Polynomial.X ^ (i : ℕ) :
-          Polynomial ℕ) ^ k i) := rfl
-    rw [hprod, pow_term_eq]
-    have hcast : (↑(Nat.multinomial (Finset.univ : Finset (Fin (m + 1))) k) :
-        Polynomial ℕ) =
-        Polynomial.C (Nat.multinomial (Finset.univ : Finset (Fin (m + 1))) k) := by
-      simp
-    rw [hcast, ← mul_assoc, ← Polynomial.C_mul]
-    rw [Polynomial.coeff_C_mul_X_pow]
-    by_cases h : (∑ i : Fin (m + 1), (i : ℕ) * k i) = l
-    · subst h; simp
-    · simp [h, Ne.symm h]
-  rw [Finset.sum_congr rfl (fun k hk => each k hk)]
-  have hfold : (∀ k : Fin (m + 1) → ℕ,
-      (if (∑ i : Fin (m + 1), (i : ℕ) * k i) = l then
-        Nat.multinomial (Finset.univ : Finset (Fin (m + 1))) k *
-          ∏ i : Fin (m + 1), (m.choose (i : ℕ)) ^ k i else 0 : ℕ) =
-      (if wgt m k = l then summand m k else 0 : ℕ)) := by
-    intro k
-    rfl
-  simp only [hfold]
-  rw [Finset.sum_filter]
-
--- Part B: nested binomial products
-
-private noncomputable def suffixSum {m : ℕ} (s : Fin m → ℕ) (j : Fin m) : ℕ :=
-  ∑ i : Fin m, if j < i then s i else 0
-
-private noncomputable def nestProd {m : ℕ} (n : ℕ) (s : Fin m → ℕ) : ℕ :=
-  ∏ j : Fin m, Nat.choose (n - suffixSum s j) (s j)
-
-private lemma suffix_zero_eq {m : ℕ} (s : Fin (m + 1) → ℕ) :
-    suffixSum s 0 = ∑ i : Fin m, Fin.tail s i := by
-  have : NeZero (m + 1) := ⟨Nat.succ_ne_zero m⟩
-  unfold suffixSum
-  rw [Fin.sum_univ_succ (fun i => if (0 : Fin (m + 1)) < i then s i else 0)]
-  simp only [lt_irrefl, ↓reduceIte, zero_add]
-  apply Finset.sum_congr rfl
-  intro i' _
-  have hpos : (0 : Fin (m + 1)) < i'.succ := by
-    rw [Fin.lt_def, Fin.val_zero, Fin.val_succ]
-    omega
-  simp only [hpos, ↓reduceIte]
-  rfl
-
-private lemma suffix_succ_eq {m : ℕ} (s : Fin (m + 1) → ℕ) (j' : Fin m) :
-    suffixSum s j'.succ = suffixSum (Fin.tail s) j' := by
-  have : NeZero (m + 1) := ⟨Nat.succ_ne_zero m⟩
-  unfold suffixSum
-  rw [Fin.sum_univ_succ (fun i => if j'.succ < i then s i else 0)]
-  have hhead : (if j'.succ < (0 : Fin (m + 1)) then s 0 else 0) = 0 := by
-    have hneg : ¬ j'.succ < (0 : Fin (m + 1)) := by
-      rw [Fin.lt_def, Fin.val_zero]
-      omega
-    simp [hneg]
-  rw [hhead, zero_add]
-  apply Finset.sum_congr rfl
-  intro i' _
-  by_cases h : j' < i'
-  · have hs : j'.succ < i'.succ := Fin.succ_lt_succ_iff.mpr h
-    simp only [hs, h, ↓reduceIte]
-    rfl
-  · have hs : ¬ j'.succ < i'.succ := fun hh => h (Fin.succ_lt_succ_iff.mp hh)
-    simp [hs, h]
-
-private lemma suffix_zero_add_head {m : ℕ} (s : Fin (m + 1) → ℕ) :
-    suffixSum s 0 + s 0 = ∑ i : Fin (m + 1), s i := by
-  rw [suffix_zero_eq]
-  have h := Fin.sum_univ_succ s
-  have htail : (∑ i : Fin m, Fin.tail s i) = (∑ i : Fin m, s i.succ) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    rfl
-  omega
-
-private lemma tail_sum_le {m : ℕ} (s : Fin (m + 1) → ℕ) :
-    ∑ i : Fin m, Fin.tail s i ≤ ∑ i : Fin (m + 1), s i := by
-  have h := suffix_zero_add_head s
-  have h2 := suffix_zero_eq s
-  omega
-
-private lemma sum_head_add_tail {m : ℕ} (s : Fin (m + 1) → ℕ) :
-    s 0 + ∑ i : Fin m, Fin.tail s i = ∑ i : Fin (m + 1), s i := by
-  have h := Fin.sum_univ_succ s
-  have htail : (∑ i : Fin m, Fin.tail s i) = (∑ i : Fin m, s i.succ) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    rfl
-  omega
-
-private lemma nest_succ_eq {m : ℕ} (n : ℕ) (s : Fin (m + 1) → ℕ) :
-    nestProd n s =
-      Nat.choose (n - suffixSum s 0) (s 0) * nestProd n (Fin.tail s) := by
-  unfold nestProd
-  rw [Fin.prod_univ_succ (fun j => Nat.choose (n - suffixSum s j) (s j))]
-  congr 1
-  apply Finset.prod_congr rfl
-  intro j' _
-  rw [suffix_succ_eq]
-  rfl
-
-private lemma nest_eq_zero : ∀ (m : ℕ) (s : Fin m → ℕ) (n : ℕ),
-    ∑ i : Fin m, s i > n → nestProd n s = 0 := by
-  intro m
-  induction m with
-  | zero =>
-    intro s n h
-    have hS : ∑ i : Fin 0, s i = 0 := by simp
-    omega
+/-- For `a : ℕ → ℕ` and natural numbers `L`, `m`, `n`, `l` with `l ≤ L`, the coefficient of `X ^ l`
+in `(1 + ∑ j : Fin m, a j * X ^ (j + 1)) ^ n` is the sum, over all `s : Fin m → Fin (L + 1)` with
+`∑ k, (k + 1) * s k = l`, of the product over `k : Fin m` of
+`(n - ∑ i with k < i, s i).choose (s k) * a k ^ s k`, with truncated subtraction. The proof is by
+induction on `m`: split off the last summand and expand with the binomial theorem `add_pow`. -/
+private lemma coeff_one_add_sum_pow (a : ℕ → ℕ) (L m n l : ℕ) (hl : l ≤ L) :
+    ((1 + ∑ j : Fin m, C (a j) * X ^ ((j : ℕ) + 1) : ℕ[X]) ^ n).coeff l =
+      ∑ s : Fin m → Fin (L + 1),
+        if ∑ k : Fin m, ((k : ℕ) + 1) * (s k : ℕ) = l then
+          ∏ k : Fin m, (n - ∑ i : Fin m, if k < i then (s i : ℕ) else 0).choose (s k : ℕ) *
+            a k ^ (s k : ℕ)
+        else 0 := by
+  induction m generalizing n l with
+  | zero => simp [coeff_one, eq_comm]
   | succ m ih =>
-    intro s n h
-    rw [nest_succ_eq]
-    by_cases ht : ∑ i : Fin m, Fin.tail s i > n
-    · rw [ih _ _ ht, mul_zero]
-    · have ht' : ∑ i : Fin m, Fin.tail s i ≤ n := Nat.le_of_not_gt ht
-      have hS := sum_head_add_tail s
-      have h0 := suffix_zero_eq s
-      have hlt : n - suffixSum s 0 < s 0 := by omega
-      rw [Nat.choose_eq_zero_of_lt hlt, zero_mul]
-
-private lemma prod_fact_cons {m : ℕ} (x : ℕ) (t : Fin m → ℕ) :
-    ∏ i : Fin (m + 1), Nat.factorial ((Fin.cons x t : Fin (m + 1) → ℕ) i) =
-      x.factorial * ∏ i : Fin m, Nat.factorial (t i) := by
-  rw [Fin.prod_univ_succ]
-  simp [Fin.cons_zero, Fin.cons_succ]
-
-/-- For `x : ℕ` and `t : Fin m → ℕ`, the multinomial coefficient of `Fin.cons x t` over
-`Finset.univ` equals `(x + ∑ i, t i).choose x` times the multinomial coefficient of `t`. -/
-private lemma multinomial_fin_cons {m : ℕ} (x : ℕ) (t : Fin m → ℕ) :
-    Nat.multinomial Finset.univ (Fin.cons x t : Fin (m + 1) → ℕ) =
-      (x + ∑ i : Fin m, t i).choose x * Nat.multinomial Finset.univ t := by
-  rw [Fin.univ_succ, Nat.multinomial_cons]
-  simp [Nat.multinomial]
-
-private lemma nest_eq_multinomial : ∀ (m : ℕ) (s : Fin m → ℕ) (n : ℕ),
-    ∑ i : Fin m, s i ≤ n →
-    nestProd n s =
-      Nat.multinomial Finset.univ
-        ((Fin.cons (n - ∑ i : Fin m, s i) s : Fin (m + 1) → ℕ)) := by
-  intro m
-  induction m with
-  | zero =>
-    intro s n h
-    unfold nestProd
-    simp
-  | succ m ih =>
-    intro s n h
-    rw [nest_succ_eq]
-    have hSt : ∑ i : Fin m, Fin.tail s i ≤ n :=
-      le_trans (tail_sum_le s) h
-    rw [ih _ _ hSt]
-    have hS : s 0 + ∑ i : Fin m, Fin.tail s i = ∑ i : Fin (m + 1), s i :=
-      sum_head_add_tail s
-    have h0 : suffixSum s 0 = ∑ i : Fin m, Fin.tail s i := suffix_zero_eq s
-    have hs := multinomial_fin_cons (s 0) (Fin.tail s)
-    rw [Fin.cons_self_tail, Nat.choose_symm_add, hS] at hs
-    set T : ℕ := ∑ i : Fin m, Fin.tail s i
-    set S : ℕ := ∑ i : Fin (m + 1), s i
-    have hsum_u : (n - T) + T = n := by omega
-    have hsum_v : (n - S) + S = n := by omega
-    have hTS : T ≤ S := by omega
-    have hST : S - T = s 0 := by omega
-    rw [h0, multinomial_fin_cons, multinomial_fin_cons, hs, hsum_u, hsum_v,
-      Nat.choose_symm hSt, Nat.choose_symm h, ← mul_assoc, ← mul_assoc,
-      Nat.choose_mul hTS, hST, mul_comm ((n - T).choose (s 0)) (n.choose T)]
-
--- Part C: bijection between multinomial indices and target partitions
-
-private noncomputable def tgt (m l : ℕ) : Type := Fin m → Fin (l + 1)
-
-private noncomputable def tgtPred (m l : ℕ) (s : tgt m l) : Prop :=
-  ∑ k : Fin m, ((k : ℕ) + 1) * ((s k : Fin (l + 1)) : ℕ) = l
-
-private noncomputable def tgtValSum (m l : ℕ) (s : tgt m l) : ℕ :=
-  ∑ j : Fin m, (((s j : Fin (l + 1))) : ℕ)
-
-private noncomputable def tgtTerm (n m l : ℕ) (s : tgt m l) : ℕ :=
-  ∏ k : Fin m,
-    Nat.choose (n - ∑ i : Fin m, if k < i then (((s i : Fin (l + 1))) : ℕ) else 0)
-      ((((s k : Fin (l + 1))) : ℕ)) *
-    Nat.choose m ((k : ℕ) + 1) ^ ((((s k : Fin (l + 1))) : ℕ))
-
-private noncomputable def fwd (m l : ℕ) (k : Fin (m + 1) → ℕ) : tgt m l :=
-  fun j => ⟨min (k j.succ) l, Nat.lt_succ_of_le (Nat.min_le_right _ _)⟩
-
-private noncomputable def bwd (n m l : ℕ) (s : tgt m l) : Fin (m + 1) → ℕ :=
-  (Fin.cons (n - ∑ j : Fin m, (((s j : Fin (l + 1))) : ℕ))
-    (fun j : Fin m => (((s j : Fin (l + 1))) : ℕ)) : Fin (m + 1) → ℕ)
-
-private lemma k_succ_le_of_wgt {m l : ℕ} (k : Fin (m + 1) → ℕ)
-    (hw : wgt m k = l) (j : Fin m) : k j.succ ≤ l := by
-  have h1 : ((j.succ : Fin (m + 1)) : ℕ) * k j.succ ≤ wgt m k := by
-    apply Finset.single_le_sum (s := (Finset.univ : Finset (Fin (m + 1))))
-      (f := fun i : Fin (m + 1) => (i : ℕ) * k i)
-    · intro i _
-      exact Nat.zero_le _
-    · exact Finset.mem_univ _
-  have h2 : ((j.succ : Fin (m + 1)) : ℕ) = (j : ℕ) + 1 := Fin.val_succ j
-  rw [h2] at h1
-  have h3 : k j.succ ≤ ((j : ℕ) + 1) * k j.succ :=
-    Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-  omega
-
-private lemma fwd_val_eq {m l : ℕ} (k : Fin (m + 1) → ℕ)
-    (hw : wgt m k = l) (j : Fin m) :
-    (((fwd m l k j : Fin (l + 1))) : ℕ) = k j.succ := by
-  unfold fwd
-  simp only
-  have hle := k_succ_le_of_wgt k hw j
-  rw [Nat.min_eq_left hle]
-
-private lemma wgt_eq_succ_sum {m : ℕ} (k : Fin (m + 1) → ℕ) :
-    wgt m k = ∑ j : Fin m, ((j : ℕ) + 1) * k j.succ := by
-  unfold wgt
-  rw [Fin.sum_univ_succ (fun i : Fin (m + 1) => (i : ℕ) * k i)]
-  simp only [Fin.val_zero, Nat.zero_mul, zero_add]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [Fin.val_succ]
-
-private lemma fwd_pred {m l : ℕ} (k : Fin (m + 1) → ℕ) (hw : wgt m k = l) :
-    tgtPred m l (fwd m l k) := by
-  unfold tgtPred
-  have hval : ∀ j : Fin m, (((fwd m l k j : Fin (l + 1))) : ℕ) = k j.succ :=
-    fun j => fwd_val_eq k hw j
-  simp only [hval]
-  rw [← wgt_eq_succ_sum]
-  exact hw
-
-private lemma fwd_sum_eq {m l : ℕ} (k : Fin (m + 1) → ℕ) (hw : wgt m k = l) :
-    tgtValSum m l (fwd m l k) = ∑ j : Fin m, k j.succ := by
-  unfold tgtValSum
-  apply Finset.sum_congr rfl
-  intro j _
-  exact fwd_val_eq k hw j
-
-private lemma bwd_zero {n m l : ℕ} (s : tgt m l) :
-    bwd n m l s 0 = n - ∑ j : Fin m, (((s j : Fin (l + 1))) : ℕ) := by
-  unfold bwd
-  simp [Fin.cons_zero]
-
-private lemma bwd_succ {n m l : ℕ} (s : tgt m l) (j : Fin m) :
-    bwd n m l s j.succ = (((s j : Fin (l + 1))) : ℕ) := by
-  unfold bwd
-  simp [Fin.cons_succ]
-
-private lemma bwd_sum {n m l : ℕ} (s : tgt m l)
-    (hS : ∑ j : Fin m, (((s j : Fin (l + 1))) : ℕ) ≤ n) :
-    ∑ i : Fin (m + 1), bwd n m l s i = n := by
-  have hcons : (∑ i : Fin (m + 1), bwd n m l s i) =
-      (n - ∑ j : Fin m, (((s j : Fin (l + 1))) : ℕ)) +
-        ∑ j : Fin m, (((s j : Fin (l + 1))) : ℕ) := by
-    unfold bwd
-    simp
-  omega
-
-private lemma bwd_mem {n m l : ℕ} (s : tgt m l)
-    (hS : ∑ j : Fin m, (((s j : Fin (l + 1))) : ℕ) ≤ n) :
-    bwd n m l s ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n := by
-  rw [Finset.mem_piAntidiag]
-  constructor
-  · simpa using bwd_sum s hS
-  · intro i _
-    exact Finset.mem_univ i
-
-private lemma bwd_wgt {n m l : ℕ} (s : tgt m l) (hp : tgtPred m l s) :
-    wgt m (bwd n m l s) = l := by
-  unfold wgt tgtPred at *
-  rw [Fin.sum_univ_succ (fun i : Fin (m + 1) => (i : ℕ) * bwd n m l s i)]
-  simp only [Fin.val_zero, Nat.zero_mul, zero_add]
-  have htail : (∑ j : Fin m, ((j.succ : Fin (m + 1)) : ℕ) * bwd n m l s j.succ) =
-      (∑ k : Fin m, ((k : ℕ) + 1) * (((s k : Fin (l + 1))) : ℕ)) := by
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Fin.val_succ, bwd_succ]
-  rw [htail]
-  exact hp
-
-/-- If `k : Fin (m + 1) → ℕ` lies in `Finset.univ.piAntidiag n`, i.e. its values sum to `n`,
-then its head `k 0` plus the sum of its tail values `k j.succ` (for `j : Fin m`) equals `n`. -/
-private lemma head_add_tail_of_mem {n m : ℕ} {k : Fin (m + 1) → ℕ}
-    (hmem : k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n) :
-    k 0 + ∑ j : Fin m, k j.succ = n := by
-  rw [← Fin.sum_univ_succ k]
-  simpa using (Finset.mem_piAntidiag.mp hmem).1
-
-private lemma roundtrip_bwd_fwd {n m l : ℕ} (k : Fin (m + 1) → ℕ)
-    (hmem : k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n)
-    (hw : wgt m k = l) : bwd n m l (fwd m l k) = k := by
-  have hsum := head_add_tail_of_mem hmem
-  have hvals_sum : ∑ j : Fin m, (((fwd m l k j : Fin (l + 1))) : ℕ) = n - k 0 := by
-    have hcongr : (∑ j : Fin m, (((fwd m l k j : Fin (l + 1))) : ℕ)) =
-        (∑ j : Fin m, k j.succ) := by
-      apply Finset.sum_congr rfl
-      intro j _
-      exact fwd_val_eq k hw j
-    omega
-  have hhead : n - ∑ j : Fin m, (((fwd m l k j : Fin (l + 1))) : ℕ) = k 0 := by omega
-  have htail_eq : (fun j : Fin m => (((fwd m l k j : Fin (l + 1))) : ℕ)) =
-      Fin.tail k := by
-    funext j
-    rw [fwd_val_eq k hw j]
-    rfl
-  unfold bwd
-  rw [hhead, htail_eq]
-  exact Fin.cons_self_tail k
-
-private lemma roundtrip_fwd_bwd {n m l : ℕ} (s : tgt m l) :
-    fwd m l (bwd n m l s) = s := by
-  funext j
-  apply Fin.ext
-  change min (((s j : Fin (l + 1))) : ℕ) l = (((s j : Fin (l + 1))) : ℕ)
-  have hj : (((s j : Fin (l + 1))) : ℕ) ≤ l := by
-    have hlt := (s j).is_lt
-    omega
-  rw [Nat.min_eq_left hj]
-
-private lemma tgtTerm_split (n m l : ℕ) (s : tgt m l) :
-    tgtTerm n m l s =
-      nestProd n (fun j : Fin m => (((s j : Fin (l + 1))) : ℕ)) *
-        ∏ j : Fin m, Nat.choose m ((j : ℕ) + 1) ^ ((((s j : Fin (l + 1))) : ℕ)) := by
-  unfold tgtTerm nestProd suffixSum
-  rw [Finset.prod_mul_distrib]
-
-private lemma prod_choose_eq {m l : ℕ} (k : Fin (m + 1) → ℕ) (hw : wgt m k = l) :
-    ∏ i : Fin (m + 1), Nat.choose m (i : ℕ) ^ k i =
-      ∏ j : Fin m, Nat.choose m ((j : ℕ) + 1) ^
-        ((((fwd m l k j : Fin (l + 1))) : ℕ)) := by
-  rw [Fin.prod_univ_succ (fun i => Nat.choose m (i : ℕ) ^ k i)]
-  have h0 : Nat.choose m ((0 : Fin (m + 1)) : ℕ) ^ k 0 = 1 := by
-    have hv : ((0 : Fin (m + 1)) : ℕ) = 0 := by
-      have : NeZero (m + 1) := ⟨Nat.succ_ne_zero m⟩
-      exact Fin.val_zero _
-    rw [hv, Nat.choose_zero_right, one_pow]
-  rw [h0, one_mul]
-  apply Finset.prod_congr rfl
-  intro j _
-  rw [Fin.val_succ, fwd_val_eq k hw j]
-
-private lemma fwd_sum_le {n m l : ℕ} (k : Fin (m + 1) → ℕ)
-    (hmem : k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n)
-    (hw : wgt m k = l) :
-    tgtValSum m l (fwd m l k) ≤ n := by
-  have hsum := head_add_tail_of_mem hmem
-  have hcongr : tgtValSum m l (fwd m l k) = ∑ j : Fin m, k j.succ := by
-    exact fwd_sum_eq k hw
-  omega
-
-private lemma multinomial_eq_nest {n m l : ℕ} (k : Fin (m + 1) → ℕ)
-    (hmem : k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n)
-    (hw : wgt m k = l) :
-    Nat.multinomial Finset.univ k =
-      nestProd n (fun j : Fin m => ((((fwd m l k j : Fin (l + 1))) : ℕ))) := by
-  have hS_le : ∑ j : Fin m, ((((fwd m l k j : Fin (l + 1))) : ℕ)) ≤ n := by
-    have hle := fwd_sum_le k hmem hw
-    simpa [tgtValSum] using hle
-  have hnest := nest_eq_multinomial m
-    (fun j : Fin m => ((((fwd m l k j : Fin (l + 1))) : ℕ))) n hS_le
-  calc Nat.multinomial Finset.univ k
-      = Nat.multinomial Finset.univ (bwd n m l (fwd m l k)) := by
-          rw [roundtrip_bwd_fwd k hmem hw]
-    _ = nestProd n (fun j : Fin m => ((((fwd m l k j : Fin (l + 1))) : ℕ))) :=
-          hnest.symm
-
-private lemma value_eq {n m l : ℕ} (k : Fin (m + 1) → ℕ)
-    (hmem : k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n)
-    (hw : wgt m k = l) :
-    summand m k = tgtTerm n m l (fwd m l k) := by
-  unfold summand
-  rw [tgtTerm_split, multinomial_eq_nest k hmem hw, prod_choose_eq k hw]
-private instance tgtFintype (m l : ℕ) : Fintype (tgt m l) := by unfold tgt; infer_instance
-
-private instance tgtDecEq (m l : ℕ) : DecidableEq (tgt m l) := by unfold tgt; infer_instance
-
-private instance decPredAnd (n m l : ℕ) :
-    DecidablePred (fun s : tgt m l => tgtPred m l s ∧ tgtValSum m l s ≤ n) := by
-  intro s
-  unfold tgtPred tgtValSum
-  infer_instance
-
-private instance tgtSubtypeFintype (m l : ℕ) : Fintype (Subtype (tgtPred m l)) := by
-  unfold tgtPred tgt
-  infer_instance
-
-private instance decPredSingle (m l : ℕ) :
-    DecidablePred (fun s : tgt m l => tgtPred m l s) := by
-  intro s
-  unfold tgtPred
-  infer_instance
-
-private lemma tgtTerm_zero (n m l : ℕ) (s : tgt m l)
-    (h : tgtValSum m l s > n) : tgtTerm n m l s = 0 := by
-  rw [tgtTerm_split]
-  have hS : ∑ j : Fin m, ((((s j : Fin (l + 1))) : ℕ)) > n := by
-    simpa [tgtValSum] using h
-  rw [nest_eq_zero m _ n hS, zero_mul]
-
-private lemma bijection_sums (n m l : ℕ) :
-    ∑ k ∈ ((Finset.univ : Finset (Fin (m + 1))).piAntidiag n).filter
-      (fun k : Fin (m + 1) → ℕ => wgt m k = l), summand m k =
-    ∑ s ∈ ((Finset.univ : Finset (tgt m l))).filter
-      (fun s : tgt m l => tgtPred m l s ∧ tgtValSum m l s ≤ n), tgtTerm n m l s := by
-  apply Finset.sum_nbij' (fun k : Fin (m + 1) → ℕ => fwd m l k)
-    (fun s : tgt m l => bwd n m l s)
-  · intro a ha
-    simp only [Finset.mem_filter] at ha
-    obtain ⟨hmem, hw⟩ := ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨fwd_pred a hw, fwd_sum_le a hmem hw⟩
-  · intro a ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
-    obtain ⟨hp, hle⟩ := ha
-    have hS : ∑ j : Fin m, ((((a j : Fin (l + 1))) : ℕ)) ≤ n := by
-      simpa [tgtValSum] using hle
-    simp only [Finset.mem_filter]
-    exact ⟨bwd_mem a hS, bwd_wgt a hp⟩
-  · intro a ha
-    simp only [Finset.mem_filter] at ha
-    obtain ⟨hmem, hw⟩ := ha
-    exact roundtrip_bwd_fwd a hmem hw
-  · intro a ha
-    exact roundtrip_fwd_bwd a
-  · intro a ha
-    simp only [Finset.mem_filter] at ha
-    obtain ⟨hmem, hw⟩ := ha
-    exact value_eq a hmem hw
-
-private lemma subset_sums (n m l : ℕ) :
-    ∑ s ∈ ((Finset.univ : Finset (tgt m l))).filter
-      (fun s : tgt m l => tgtPred m l s ∧ tgtValSum m l s ≤ n), tgtTerm n m l s =
-    ∑ s ∈ ((Finset.univ : Finset (tgt m l))).filter
-      (fun s : tgt m l => tgtPred m l s), tgtTerm n m l s := by
-  apply Finset.sum_subset
-  · intro s hs
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
-    exact hs.1
-  · intro s hs hnmem
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs hnmem
-    have hle : ¬ tgtValSum m l s ≤ n := fun hle => hnmem ⟨hs, hle⟩
-    have hgt : tgtValSum m l s > n := Nat.lt_of_not_ge hle
-    exact tgtTerm_zero n m l s hgt
+    trans ∑ t ∈ range (L + 1), if (m + 1) * t ≤ l then
+        ((1 + ∑ j : Fin m, C (a j) * X ^ ((j : ℕ) + 1) : ℕ[X]) ^ (n - t)).coeff (l - (m + 1) * t) *
+          (n.choose t * a m ^ t) else 0
+    · have h (t : ℕ) (p : ℕ[X]) : ((C (a m) * X ^ (m + 1)) ^ t * p * (n.choose t : ℕ[X])).coeff l =
+          if (m + 1) * t ≤ l then p.coeff (l - (m + 1) * t) * (n.choose t * a m ^ t) else 0 := by
+        rw [← coeff_mul_C, ← coeff_mul_X_pow', C_mul, C_pow, ← C_eq_natCast, Nat.cast_id]
+        exact congrArg (fun q : ℕ[X] => q.coeff l) (by ring)
+      rw [Fin.sum_univ_castSucc, ← add_assoc, add_comm, add_pow, finsetSum_coeff]
+      simp only [Fin.val_last, Fin.val_castSucc, h]
+      refine sum_congr_of_eq_on_inter (fun t _ ht => ite_eq_right ?_) (fun t _ ht => ?_)
+        fun _ _ _ => rfl
+      · rw [mem_range] at ht
+        nlinarith
+      · rw [mem_range, not_lt] at ht
+        simp [Nat.choose_eq_zero_of_lt ht]
+    · rw [← (Fin.snocEquiv fun _ => Fin (L + 1)).sum_comp, Fintype.sum_prod_type,
+        ← Fin.sum_univ_eq_sum_range (n := L + 1)
+          (fun t => if (m + 1) * t ≤ l then _ * (n.choose t * a m ^ t) else 0)]
+      refine sum_congr rfl fun t _ => ?_
+      split_ifs with ht
+      · rw [ih _ _ ((l.sub_le _).trans hl), sum_mul]
+        simp only [ite_mul, zero_mul, Fin.snocEquiv_apply, Fin.sum_univ_castSucc,
+          Fin.prod_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last, Fin.val_castSucc, Fin.val_last,
+          Fin.castSucc_lt_castSucc_iff, Fin.castSucc_lt_last, (Fin.le_last _).not_gt, ↓reduceIte,
+          sum_const_zero, add_zero, tsub_zero, Nat.sub_sub, add_comm (t : ℕ),
+          eq_tsub_iff_add_eq_of_le ht]
+      · refine (sum_eq_zero fun s _ => ite_eq_right ?_).symm
+        simp only [Fin.snocEquiv_apply, Fin.sum_univ_castSucc, Fin.snoc_last, Fin.val_last]
+        omega
 
 /--
 **Partition-sum expansion of $\binom{nm}{l}$, unconditional form.** For all natural numbers $n$,
@@ -548,16 +83,14 @@ theorem choose_mul_eq_partition_sum_unconditional
               (n - ∑ i : Fin m, if k < i then (s.1 i : ℕ) else 0)
               (s.1 k : ℕ) *
             Nat.choose m ((k : ℕ) + 1) ^ (s.1 k : ℕ) := by
-  rw [choose_eq_filtered_sum n m l, bijection_sums n m l, subset_sums n m l]
-  have hmem : ∀ x : tgt m l,
-      x ∈ Finset.univ.filter (fun s : tgt m l => tgtPred m l s) ↔ tgtPred m l x := by
-    intro x
-    simp
-  have hsub := @Finset.sum_subtype _ _ _ _ (tgtSubtypeFintype m l)
-    (Finset.univ.filter (fun s : tgt m l => tgtPred m l s)) hmem
-    (fun s : tgt m l => tgtTerm n m l s)
-  rw [hsub]
-  rfl
+  have hm : (1 + X : ℕ[X]) ^ m =
+      1 + ∑ j : Fin m, C (m.choose ((j : ℕ) + 1)) * X ^ ((j : ℕ) + 1) := by
+    rw [Fin.sum_univ_eq_sum_range (fun j => C (m.choose (j + 1)) * X ^ (j + 1) : ℕ → ℕ[X]),
+      add_comm, add_pow, sum_range_succ', add_comm]
+    simp [mul_comm]
+  rw [← Nat.cast_id (Nat.choose _ _), ← coeff_one_add_X_pow, mul_comm, pow_mul, hm,
+    coeff_one_add_sum_pow (fun j => m.choose (j + 1)) l m n l le_rfl, ← sum_filter]
+  exact sum_subtype _ (by simp) _
 
 /--
 **Partition-sum expansion of $\binom{nm}{l}$.** Let $n$ and $m$ be positive natural numbers and

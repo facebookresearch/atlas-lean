@@ -8,40 +8,44 @@ finite $K$-multiplicities, at most $\dim V_i$ for an irreducible representation 
 connected semisimple with finite centre. The setting is that page's: $G$ the real points of a
 Zariski-connected reductive group over $\mathbb{R}$, $K$ a maximal compact subgroup.
 
-- **The route usually quoted.** (a) On the smooth vectors of an irreducible unitary representation the
-  centre $Z(\mathfrak{g})$ of the enveloping algebra acts by scalars (Segal; Harish-Chandra's
-  quasi-simplicity). This is not the bounded Schur lemma applied verbatim: the elements of
-  $Z(\mathfrak{g})$ act by unbounded operators, and one needs a domain argument for them on the smooth
-  vectors. (b) Harish-Chandra's theorem that an irreducible quasi-simple representation of a connected
-  semisimple group with finite centre on a Hilbert space has each $K$-type with multiplicity at most its
-  dimension. (c) The passage from that case to the real points of a Zariski-connected reductive group,
-  through the centre and the derived group, and the distinction between topological and infinitesimal
-  irreducibility, which must not be exchanged silently.
-- **A worked alternative.** Garrett gives a different proof for real linear reductive groups. The
-  expansion should take one route with its exact hypotheses, sources and locators.
-
 ## Expansion
 
-A good expansion has pages for the action of $Z(\mathfrak{g})$ by scalars on the smooth vectors of an
-irreducible unitary representation, for Harish-Chandra's bound on $K$-multiplicities of quasi-simple
-irreducible representations, and for the reduction to the stated real points, each with its group and
-domain hypotheses and a pinned source.
-
-It also writes out these steps of its own proof:
-
-- the action of $Z(\mathfrak{g})$ by scalars on the smooth vectors of an irreducible unitary representation (Segal; Harish-Chandra), with its domain argument.
-- Harish-Chandra's bound $n_i \le \dim V_i$ for irreducible quasi-simple representations of connected semisimple groups with finite centre.
-- the reduction (c) from connected semisimple groups with finite centre to the real points of a Zariski-connected reductive group, through the centre, the derived group and the finitely many components, for the theorem in the stated generality.
+- **Central operators on smooth vectors.** For a topologically irreducible unitary representation
+  $(\pi,H)$ of $G$ or of a connected semisimple real Lie group with finite centre, closability and
+  equivariance of $d\pi(z)$ on the domain of smooth vectors $H^\infty$, for every $z$ in the centre
+  $Z(\mathfrak{g})$ of the enveloping algebra of the group's complexified Lie algebra $\mathfrak{g}$.
+- **Quasi-simplicity (Segal; Harish-Chandra).** Scalar action of $Z(\mathfrak{g})$ on $H^\infty$
+  under the same hypotheses.
+- **Harish-Chandra's multiplicity bound.** For a connected semisimple real Lie group with finite
+  centre and maximal compact subgroup $K$, multiplicity at most $\dim V_i$ for each irreducible
+  $K$-type $V_i$ in a topologically irreducible continuous Hilbert space representation that is
+  quasi-simple (the group centre acts by scalars on the space and $Z(\mathfrak{g})$ by scalars on
+  its smooth vectors).
+- **Restriction to the identity component.** A finite orthogonal decomposition of the restriction
+  of an irreducible unitary representation of $G$ to $G^\circ$ into irreducible unitary representations
+  of $G^\circ$.
+- **Structure of the identity component.** The factorisation $G^\circ = Z(G^\circ)^\circ D$ with
+  $D = [G^\circ,G^\circ]$ closed, connected and semisimple with finite centre, and maximal compactness
+  of $K \cap D$ in $D$.
 
 ## Depends on
 
 - [Linear algebraic groups over local fields and their groups of rational points](../linear-algebraic-groups-over-local-fields.md), for the real points of a Zariski-connected reductive group and their maximal compact subgroups
+- [Unitary representations of locally compact groups and representations of compact groups](../../lie-and-topological-representations/unitary-representations-and-representations-of-compact-groups.md), for strongly continuous unitary representations
 - [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md), for smooth vectors and $K$-multiplicities
-- [Universal enveloping algebra of a Lie algebra](../../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md), for the enveloping algebra of $\mathfrak{g}$ and its centre $Z(\mathfrak{g})$, for quasi-simplicity
+- [Universal enveloping algebra of a Lie algebra](../../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md), for $U(\mathfrak{g})$
 
 ## Proof depends on
 
-Its proof consists of the steps listed under Expansion.
+- [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md), for the density and group invariance of the smooth vectors and their Lie algebra action
+- [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](g-k-modules-and-harish-chandra-homomorphism.md), for the description of $Z(\mathfrak{g})$ as the $\mathrm{ad}\,\mathfrak{g}$-invariants of $U(\mathfrak{g})$
+- [Closedness of the adjoint, and the closure as the double adjoint](../../../Analysis/operator-theory/symmetric-and-closed-unbounded-operators/adjoint-is-closed-and-closure-is-double-adjoint.md), for the dense adjoint domain criterion for closability on a separable complex Hilbert space
+- [Closed-graph transform](../../../Analysis/operator-theory/closed-graph-transform/closed-graph-transform.md), for the continuous linear map sending $x$ to the orthogonal projection of $(x,0)$ onto a closed operator graph
+- [Domain and value of the closed-graph transforms](../../../Analysis/operator-theory/closed-graph-transform/closed-graph-transforms-domain-value.md), for membership of the first coordinate in the domain and the operator's value there
+- [Injectivity of the first closed-graph transform](../../../Analysis/operator-theory/closed-graph-transform/closed-graph-first-transform-injective.md), for injectivity of the first coordinate map when the domain is dense
+- [Coefficient maps of square-integrable representations](../../lie-and-topological-representations/coefficients-of-square-integrable-representations.md), for Schur's lemma for bounded intertwiners of irreducible unitary representations of unimodular locally compact groups
+- [Finiteness of the connected components of real algebraic varieties and groups](../connected-components-of-real-algebraic-groups.md), for finiteness of $G/G^\circ$
+- [Unitary representations of locally compact groups and representations of compact groups](../../lie-and-topological-representations/unitary-representations-and-representations-of-compact-groups.md), for finite dimensionality of irreducible unitary representations of second-countable compact groups and the isotypic decomposition for such groups
 
 ## Sources
 

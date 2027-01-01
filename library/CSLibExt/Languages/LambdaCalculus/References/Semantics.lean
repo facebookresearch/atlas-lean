@@ -137,56 +137,8 @@ length of $\mu$; with TAPL's arbitrary choice of fresh location only the result 
 locations is unique. -/
 theorem deterministic {t t₁ t₂ : Term Base} {μ μ₁ μ₂ : Store Base}
     (h₁ : Step t μ t₁ μ₁) (h₂ : Step t μ t₂ μ₂) : t₁ = t₂ ∧ μ₁ = μ₂ := by
-  induction h₁ generalizing t₂ μ₂ with
-  | appLeft h ih =>
-      cases h₂ with
-      | appLeft h' => obtain ⟨rfl, rfl⟩ := ih h'; exact ⟨rfl, rfl⟩
-      | appRight hv _ => exact absurd h (not_of_value hv)
-      | appAbs _ => exact absurd h (not_of_value (.lam _ _))
-  | appRight hv h ih =>
-      cases h₂ with
-      | appLeft h' => exact absurd h' (not_of_value hv)
-      | appRight _ h' => obtain ⟨rfl, rfl⟩ := ih h'; exact ⟨rfl, rfl⟩
-      | appAbs hv' => exact absurd h (not_of_value hv')
-  | appAbs hv =>
-      cases h₂ with
-      | appLeft h' => exact absurd h' (not_of_value (.lam _ _))
-      | appRight _ h' => exact absurd h' (not_of_value hv)
-      | appAbs _ => exact ⟨rfl, rfl⟩
-  | ref h ih =>
-      cases h₂ with
-      | ref h' => obtain ⟨rfl, rfl⟩ := ih h'; exact ⟨rfl, rfl⟩
-      | refValue hv => exact absurd h (not_of_value hv)
-  | refValue hv =>
-      cases h₂ with
-      | ref h' => exact absurd h' (not_of_value hv)
-      | refValue _ => exact ⟨rfl, rfl⟩
-  | deref h ih =>
-      cases h₂ with
-      | deref h' => obtain ⟨rfl, rfl⟩ := ih h'; exact ⟨rfl, rfl⟩
-      | derefLoc _ => exact absurd h (not_of_value (.loc _))
-  | derefLoc hl =>
-      cases h₂ with
-      | deref h' => exact absurd h' (not_of_value (.loc _))
-      | derefLoc hl' =>
-          rw [hl] at hl'
-          cases hl'
-          exact ⟨rfl, rfl⟩
-  | assignLeft h ih =>
-      cases h₂ with
-      | assignLeft h' => obtain ⟨rfl, rfl⟩ := ih h'; exact ⟨rfl, rfl⟩
-      | assignRight hv _ => exact absurd h (not_of_value hv)
-      | assignLoc _ _ => exact absurd h (not_of_value (.loc _))
-  | assignRight hv h ih =>
-      cases h₂ with
-      | assignLeft h' => exact absurd h' (not_of_value hv)
-      | assignRight _ h' => obtain ⟨rfl, rfl⟩ := ih h'; exact ⟨rfl, rfl⟩
-      | assignLoc hv' _ => exact absurd h (not_of_value hv')
-  | assignLoc hv hl =>
-      cases h₂ with
-      | assignLeft h' => exact absurd h' (not_of_value (.loc _))
-      | assignRight _ h' => exact absurd h' (not_of_value hv)
-      | assignLoc _ _ => exact ⟨rfl, rfl⟩
+  induction h₁ generalizing t₂ μ₂ <;> cases h₂ <;>
+    grind only [not_of_value, Term.Value.lam, Term.Value.loc]
 
 end Step
 

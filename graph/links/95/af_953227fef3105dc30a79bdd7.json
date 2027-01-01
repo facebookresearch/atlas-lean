@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/encoded-quantum-circuit-semantics/initial-state-norm.md"}], "id": "af_953227fef3105dc30a79bdd7", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.sqNorm_bqpInitState"}}]}

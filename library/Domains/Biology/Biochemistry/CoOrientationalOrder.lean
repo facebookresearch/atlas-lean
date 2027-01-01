@@ -71,7 +71,20 @@ variable {n : ℕ}
 
 /-! ### Pseudo-vectors and the mean order tensor -/
 
--- The unit pseudo-vector `(cos φ, sin φ)` of a fiber with orientation angle `φ`.
+/-- **Unit pseudo-vector of a planar fiber.** A fiber with orientation angle $\varphi$ has the unit
+pseudo-vector $k = (\cos \varphi, \sin \varphi)$.
+
+Source: as defined on the repository page `orientational-and-co-orientational-order.md` in the
+folder `co-orientational-order-of-cytoskeletal-fibers/` of `graph/roadmap/Biology/biochemistry/`
+`molecular-foundations/`, which credits [N. K. Drew, M. A. Eagleson, D. B. Baldo, K. K. Parker and
+A. Grosberg, *Metrics for assessing cytoskeletal orientational correlations and
+consistency*][Drew2015Metrics] (Results ("Theoretical Results"): the definitions (Eqs. (1)–(6)),
+items 6 and 7 (Eqs. (8) and (7)), the invariance of `COOP` under sign changes and swapping
+(Theorem 1) and under a rotation of `Q` (Theorem 2), and `COOP = 1` for a family compared with
+itself (Theorem 3); it states that `OOP` ranges from `0`, for isotropic fibers, to `1`, for aligned
+ones, and that `COOP` was designed to range between `0` and `1`. Its Supplemental Text S1 writes
+`OOP = ⟨cos 2(φᵢ - ψ)⟩` for the angle `ψ` of a director, identifies `OOP` with
+`√(⟨sin 2φᵢ⟩² + ⟨cos 2φᵢ⟩²)` and shows its invariance under sign changes) (not read; unverified). -/
 noncomputable def pseudoVector (φ : ℝ) : Fin 2 → ℝ :=
   ![cos φ, sin φ]
 
@@ -108,7 +121,25 @@ theorem isHermitian_meanOrderTensor (v : Fin n → Fin 2 → ℝ) :
   refine IsHermitian.ext fun a b ↦ ?_
   fin_cases a <;> fin_cases b <;> simp
 
--- The relative orientation `f = (p · q, p_x q_y - p_y q_x)` of two planar vectors `p` and `q`.
+/-- **Relative orientation of two planar fibers.** For two fiber families at the same sites, with
+unit pseudo-vectors $p_i$ and $q_i$ at the site $i$, the relative orientation of the two fibers at
+that site is $f_i = (p_i \cdot q_i,\ p_{i,x} q_{i,y} - p_{i,y} q_{i,x})$.
+
+Here the relative orientation $f = (p \cdot q,\ p_x q_y - p_y q_x)$ is defined for any two vectors
+$p$ and $q$ of $\mathbb{R}^2$. Allowing vectors other than unit pseudo-vectors is introduced here;
+the pseudo-vectors of two fibers at a site are the intended ones.
+
+Source: as defined on the repository page `orientational-and-co-orientational-order.md` in the
+folder `co-orientational-order-of-cytoskeletal-fibers/` of `graph/roadmap/Biology/biochemistry/`
+`molecular-foundations/`, which credits [N. K. Drew, M. A. Eagleson, D. B. Baldo, K. K. Parker and
+A. Grosberg, *Metrics for assessing cytoskeletal orientational correlations and
+consistency*][Drew2015Metrics] (Results ("Theoretical Results"): the definitions (Eqs. (1)–(6)),
+items 6 and 7 (Eqs. (8) and (7)), the invariance of `COOP` under sign changes and swapping
+(Theorem 1) and under a rotation of `Q` (Theorem 2), and `COOP = 1` for a family compared with
+itself (Theorem 3); it states that `OOP` ranges from `0`, for isotropic fibers, to `1`, for aligned
+ones, and that `COOP` was designed to range between `0` and `1`. Its Supplemental Text S1 writes
+`OOP = ⟨cos 2(φᵢ - ψ)⟩` for the angle `ψ` of a director, identifies `OOP` with
+`√(⟨sin 2φᵢ⟩² + ⟨cos 2φᵢ⟩²)` and shows its invariance under sign changes) (not read; unverified). -/
 noncomputable def relativeOrientation (p q : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![p ⬝ᵥ q, p 0 * q 1 - p 1 * q 0]
 

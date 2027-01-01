@@ -137,7 +137,8 @@ monomorphism $A \to R\Gamma(\mathcal{O}_X)$ in the bounded-below derived categor
 $A$-modules.
 
 Source: see manifest Via leanprover/lean-eval@38361be, problem `direct_summand`. -/
-public theorem_wanted derived_direct_summand [HasDerivedCategory (ModuleCat A)]
+public theorem_wanted derived_direct_summand (A : Type*) [CommRing A] [IsRegularRing A]
+    [HasDerivedCategory (ModuleCat A)]
     (X : Scheme) (f : X ⟶ Spec (.of A)) [IsProper f] (surj : Function.Surjective f)
     [HasDerivedCategory (SheafOfModules X.ringCatSheaf)] :
     let φ : A →+* Γ(X, ⊤) := ((ΓSpec.adjunction.homEquiv _ _).symm f).unop.hom
@@ -148,16 +149,6 @@ public theorem_wanted derived_direct_summand [HasDerivedCategory (ModuleCat A)]
       (rightDerivedFunctorPlusUnit' (SheafOfModules.evaluation X.ringCatSheaf ⟨⊤⟩ ⋙
         ModuleCat.restrictScalars φ) 0).app (SheafOfModules.unit X.ringCatSheaf)
 
-/-- **Direct summand theorem.** Let $A$ be a regular commutative ring and let $B$ be a commutative
-$A$-algebra that is finitely generated as an $A$-module and on which $A$ acts faithfully
-(equivalently, the structure map $A \to B$ is injective). Then there is an $A$-linear map
-$\pi \colon B \to A$ with $\pi(a \cdot 1) = a$ for every $a \in A$; that is, $A$ is a direct
-summand of $B$ as an $A$-module.
-
-Source: see manifest Via leanprover/lean-eval@38361be, problem `direct_summand`. -/
-public theorem_wanted direct_summand (B : Type*) [CommRing B] [Algebra A B]
-    [Module.Finite A B] [FaithfulSMul A B] :
-    ∃ π : B →ₗ[A] A, π ∘ₗ Algebra.linearMap A B = .id
 
 end AlgebraicGeometry.DirectSummand
 

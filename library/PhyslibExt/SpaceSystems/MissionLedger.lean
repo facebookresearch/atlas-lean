@@ -333,7 +333,7 @@ lemma netVelocityChange_staged_collinear {E : Type*} [NormedAddCommGroup E] [Nor
       ‖netVelocityChange (fun i => (v i (tb i) - v i 0) • u) (n + 1)‖ =
         burnCost (fun i => (v i (tb i) - v i 0) • u) (n + 1) := by
   have hstaged := PhyslibExt.Mechanics.PropulsionPorts.staged_velocity_increment n htb hm hv hpos
-    hlaw hdrop hjet
+    hlaw hjet
   have hinc : ∀ i ≤ n, v i (tb i) - v i 0 = ve i * Real.log (m i 0 / m i (tb i)) := fun i hi =>
     PhyslibExt.Mechanics.PropulsionPorts.velocity_increment_eq_log (htb i hi) (hm i hi) (hv i hi)
       (hpos i hi) (hlaw i hi)

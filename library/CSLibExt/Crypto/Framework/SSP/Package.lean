@@ -119,27 +119,28 @@ section Simulate
 
 variable {Smp : SampleFam.{u}} {P Q : PFunctor.{u, u}} {α : Type*}
 
+-- Programs that make the same first draw or call and continue alike on every answer are equal.
+private theorem freeM_liftBind_congr {a : P.A} {k k' : P.B a → P.FreeM α} (h : ∀ b, k b = k' b) :
+    PFunctor.FreeM.liftBind a k = PFunctor.FreeM.liftBind a k' :=
+  congrArg _ (funext h)
+
+-- Programs that run the same program first and continue alike on every output are equal.
+private theorem freeM_bind_congr {β : Type*} (c : P.FreeM α) {g g' : α → P.FreeM β}
+    (h : ∀ x, g x = g' x) : c.bind g = c.bind g' :=
+  congrArg _ (funext h)
+
 -- Simulating a sequenced computation simulates each part.
 theorem simulate_bind {β : Type*} (h : (a : P.A) → (WithSample Smp Q).FreeM (P.B a))
     (g : α → (WithSample Smp P).FreeM β) :
     ∀ c : (WithSample Smp P).FreeM α,
       simulate h (c.bind g) = (simulate h c).bind fun x => simulate h (g x)
   | .pure _ => rfl
-  | .liftBind (.inl i) k => by
-    change (PFunctor.FreeM.liftBind (P := WithSample Smp Q) (Sum.inl i)
-        fun b => simulate h ((k b).bind g)) =
-      PFunctor.FreeM.liftBind (P := WithSample Smp Q) (Sum.inl i)
-        fun b => (simulate h (k b)).bind fun x => simulate h (g x)
-    congr 1
-    funext b
-    exact simulate_bind h g (k b)
+  | .liftBind (.inl _) k => freeM_liftBind_congr fun b => simulate_bind h g (k b)
   | .liftBind (.inr a) k => by
     change ((h a).bind fun b => simulate h ((k b).bind g)) =
       ((h a).bind fun b => simulate h (k b)).bind fun x => simulate h (g x)
     rw [PFunctor.FreeM.bind_assoc]
-    congr 1
-    funext b
-    exact simulate_bind h g (k b)
+    exact freeM_bind_congr _ fun b => simulate_bind h g (k b)
 
 -- Simulation commutes with mapping the output.
 theorem simulate_map {β : Type*} (h : (a : P.A) → (WithSample Smp Q).FreeM (P.B a))
@@ -152,18 +153,8 @@ theorem simulate_map {β : Type*} (h : (a : P.A) → (WithSample Smp Q).FreeM (P
 theorem simulate_queryThen_pure :
     ∀ c : (WithSample Smp P).FreeM α, simulate (fun a => queryThen a pure) c = c
   | .pure _ => rfl
-  | .liftBind (.inl i) k => by
-    change (PFunctor.FreeM.liftBind (P := WithSample Smp P) (Sum.inl i)
-        fun b => simulate (fun a => queryThen a pure) (k b)) = _
-    congr 1
-    funext b
-    exact simulate_queryThen_pure (k b)
-  | .liftBind (.inr a) k => by
-    change (PFunctor.FreeM.liftBind (P := WithSample Smp P) (Sum.inr a)
-        fun b => simulate (fun a => queryThen a pure) (k b)) = _
-    congr 1
-    funext b
-    exact simulate_queryThen_pure (k b)
+  | .liftBind (.inl _) k => freeM_liftBind_congr fun b => simulate_queryThen_pure (k b)
+  | .liftBind (.inr _) k => freeM_liftBind_congr fun b => simulate_queryThen_pure (k b)
 
 -- Two simulations in a row are one simulation by the simulated subroutines.
 theorem simulate_simulate {Q' : PFunctor.{u, u}} (h : (a : P.A) → (WithSample Smp Q).FreeM (P.B a))
@@ -171,20 +162,12 @@ theorem simulate_simulate {Q' : PFunctor.{u, u}} (h : (a : P.A) → (WithSample 
     ∀ c : (WithSample Smp P).FreeM α,
       simulate h' (simulate h c) = simulate (fun a => simulate h' (h a)) c
   | .pure _ => rfl
-  | .liftBind (.inl i) k => by
-    change (PFunctor.FreeM.liftBind (P := WithSample Smp Q') (Sum.inl i)
-        fun b => simulate h' (simulate h (k b))) =
-      PFunctor.FreeM.liftBind (P := WithSample Smp Q') (Sum.inl i) fun b => simulate _ (k b)
-    congr 1
-    funext b
-    exact simulate_simulate h h' (k b)
+  | .liftBind (.inl _) k => freeM_liftBind_congr fun b => simulate_simulate h h' (k b)
   | .liftBind (.inr a) k => by
     change simulate h' ((h a).bind fun b => simulate h (k b)) =
       (simulate h' (h a)).bind fun b => simulate _ (k b)
     rw [simulate_bind]
-    congr 1
-    funext b
-    exact simulate_simulate h h' (k b)
+    exact freeM_bind_congr _ fun b => simulate_simulate h h' (k b)
 
 end Simulate
 
@@ -279,19 +262,12 @@ theorem inlineCalls_bind (g : α → (WithSample Smp I).FreeM β) :
     ∀ (c : (WithSample Smp I).FreeM α) (t : τ),
       inlineCalls h (c.bind g) t = (inlineCalls h c t).bind fun p => inlineCalls h (g p.1) p.2
   | .pure _, _ => rfl
-  | .liftBind (.inl i) k, t => by
-    change FreeM.liftBind (Sum.inl i) (fun b => inlineCalls h ((k b).bind g) t) =
-      FreeM.liftBind (Sum.inl i) (fun b => (inlineCalls h (k b) t).bind _)
-    congr 1
-    funext b
-    exact inlineCalls_bind g (k b) t
+  | .liftBind (.inl _) k, t => freeM_liftBind_congr fun b => inlineCalls_bind g (k b) t
   | .liftBind (.inr q) k, t => by
     change ((h q t).bind fun p => inlineCalls h ((k p.1).bind g) p.2) =
       ((h q t).bind fun p => inlineCalls h (k p.1) p.2).bind _
     rw [FreeM.bind_assoc]
-    congr 1
-    funext p
-    exact inlineCalls_bind g (k p.1) p.2
+    exact freeM_bind_congr _ fun p => inlineCalls_bind g (k p.1) p.2
 
 theorem inlineCalls_map (f : α → β) (c : (WithSample Smp I).FreeM α) (t : τ) :
     inlineCalls h (c.map f) t = (inlineCalls h c t).map (Prod.map f id) := by
@@ -315,22 +291,14 @@ theorem inlineCalls_inlineCalls {τ ρ : Type u} {α : Type*}
         (inlineCalls (fun q tr => (inlineCalls h₂ (h₁ q tr.1) tr.2).map
           fun p => (p.1.1, p.1.2, p.2)) c (t, r)).map fun p => ((p.1, p.2.1), p.2.2)
   | .pure _, _, _ => rfl
-  | .liftBind (.inl i) k, t, r => by
-    change (FreeM.liftBind (P := WithSample Smp K) (Sum.inl i)
-        fun b => inlineCalls h₂ (inlineCalls h₁ (k b) t) r) =
-      FreeM.liftBind (P := WithSample Smp K) (Sum.inl i)
-        fun b => (inlineCalls _ (k b) (t, r)).map _
-    congr 1
-    funext b
-    exact inlineCalls_inlineCalls h₁ h₂ (k b) t r
+  | .liftBind (.inl _) k, t, r =>
+    freeM_liftBind_congr fun b => inlineCalls_inlineCalls h₁ h₂ (k b) t r
   | .liftBind (.inr q) k, t, r => by
     change inlineCalls h₂ ((h₁ q t).bind fun p => inlineCalls h₁ (k p.1) p.2) r =
       ((((inlineCalls h₂ (h₁ q t) r).map fun p => (p.1.1, p.1.2, p.2)).bind
         fun p => inlineCalls _ (k p.1) p.2)).map _
     rw [inlineCalls_bind, FreeM.map_bind, freeM_map_bind']
-    congr 1
-    funext p
-    exact inlineCalls_inlineCalls h₁ h₂ (k p.1.1) p.1.2 p.2
+    exact freeM_bind_congr _ fun p => inlineCalls_inlineCalls h₁ h₂ (k p.1.1) p.1.2 p.2
 
 section Simulate
 
@@ -341,60 +309,36 @@ theorem inlineCalls_simulate {τ : Type u} (f : (q : I.A) → (WithSample Smp J)
     ∀ (c : (WithSample Smp I).FreeM α) (t : τ),
       inlineCalls h (simulate f c) t = inlineCalls (fun q t => inlineCalls h (f q) t) c t
   | .pure _, _ => rfl
-  | .liftBind (.inl i) k, t => by
-    change (FreeM.liftBind (P := WithSample Smp K) (Sum.inl i)
-        fun b => inlineCalls h (simulate f (k b)) t) =
-      FreeM.liftBind (P := WithSample Smp K) (Sum.inl i) fun b => inlineCalls _ (k b) t
-    congr 1
-    funext b
-    exact inlineCalls_simulate f h (k b) t
+  | .liftBind (.inl _) k, t => freeM_liftBind_congr fun b => inlineCalls_simulate f h (k b) t
   | .liftBind (.inr q) k, t => by
     change inlineCalls h ((f q).bind fun b => simulate f (k b)) t =
       (inlineCalls h (f q) t).bind fun p => inlineCalls _ (k p.1) p.2
     rw [inlineCalls_bind]
-    congr 1
-    funext p
-    exact inlineCalls_simulate f h (k p.1) p.2
+    exact freeM_bind_congr _ fun p => inlineCalls_simulate f h (k p.1) p.2
 
 theorem simulate_inlineCalls {τ : Type u} (h : (q : I.A) → τ → (WithSample Smp J).FreeM (I.B q × τ))
     (f : (q : J.A) → (WithSample Smp K).FreeM (J.B q)) :
     ∀ (c : (WithSample Smp I).FreeM α) (t : τ),
       simulate f (inlineCalls h c t) = inlineCalls (fun q t => simulate f (h q t)) c t
   | .pure _, _ => rfl
-  | .liftBind (.inl i) k, t => by
-    change (FreeM.liftBind (P := WithSample Smp K) (Sum.inl i)
-        fun b => simulate f (inlineCalls h (k b) t)) =
-      FreeM.liftBind (P := WithSample Smp K) (Sum.inl i) fun b => inlineCalls _ (k b) t
-    congr 1
-    funext b
-    exact simulate_inlineCalls h f (k b) t
+  | .liftBind (.inl _) k, t => freeM_liftBind_congr fun b => simulate_inlineCalls h f (k b) t
   | .liftBind (.inr q) k, t => by
     change simulate f ((h q t).bind fun p => inlineCalls h (k p.1) p.2) =
       (simulate f (h q t)).bind fun p => inlineCalls _ (k p.1) p.2
     rw [simulate_bind]
-    congr 1
-    funext p
-    exact simulate_inlineCalls h f (k p.1) p.2
+    exact freeM_bind_congr _ fun p => simulate_inlineCalls h f (k p.1) p.2
 
 -- Inlining a stateless handler is relabelling the calls.
 theorem inlineCalls_stateless {τ : Type u} (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q)) :
     ∀ (c : (WithSample Smp I).FreeM α) (t : τ),
       inlineCalls (fun q t => (f q).map fun b => (b, t)) c t = (simulate f c).map fun x => (x, t)
   | .pure _, _ => rfl
-  | .liftBind (.inl i) k, t => by
-    change (FreeM.liftBind (P := WithSample Smp J) (Sum.inl i)
-        fun b => inlineCalls _ (k b) t) =
-      FreeM.liftBind (P := WithSample Smp J) (Sum.inl i) fun b => (simulate f (k b)).map _
-    congr 1
-    funext b
-    exact inlineCalls_stateless f (k b) t
+  | .liftBind (.inl _) k, t => freeM_liftBind_congr fun b => inlineCalls_stateless f (k b) t
   | .liftBind (.inr q) k, t => by
     change (((f q).map fun b => (b, t)).bind fun p => inlineCalls _ (k p.1) p.2) =
       ((f q).bind fun b => simulate f (k b)).map _
     rw [freeM_map_bind', FreeM.map_bind]
-    congr 1
-    funext b
-    exact inlineCalls_stateless f (k b) t
+    exact freeM_bind_congr _ fun b => inlineCalls_stateless f (k b) t
 
 -- A single forwarded call is answered by the handler.
 theorem inlineCalls_queryThen_pure {τ : Type u}
@@ -415,21 +359,16 @@ theorem inlineCalls_lens {τ τ' : Type u} (get : τ' → τ) (set : τ' → τ 
   | .pure x, s => by
     change FreeM.pure (x, s) = FreeM.pure (x, set s (get s))
     rw [set_get]
-  | .liftBind (.inl i) k, s => by
-    change (FreeM.liftBind (P := WithSample Smp J) (Sum.inl i)
-        fun b => inlineCalls h' (k b) s) =
-      FreeM.liftBind (P := WithSample Smp J) (Sum.inl i) fun b => (inlineCalls h (k b) _).map _
-    congr 1
-    funext b
-    exact inlineCalls_lens get set get_set set_get set_set h h' hh (k b) s
+  | .liftBind (.inl _) k, s =>
+    freeM_liftBind_congr fun b =>
+      inlineCalls_lens get set get_set set_get set_set h h' hh (k b) s
   | .liftBind (.inr q) k, s => by
     change ((h' q s).bind fun p => inlineCalls h' (k p.1) p.2) =
       ((h q (get s)).bind fun p => inlineCalls h (k p.1) p.2).map _
     rw [hh, freeM_map_bind', FreeM.map_bind]
-    congr 1
-    funext p
-    simp only [Function.comp_apply]
-    rw [inlineCalls_lens get set get_set set_get set_set h h' hh (k p.1), get_set]
+    refine freeM_bind_congr _ fun p => ?_
+    rw [Function.comp_apply, inlineCalls_lens get set get_set set_get set_set h h' hh (k p.1),
+      get_set]
     simp only [set_set]
 
 end Simulate
@@ -558,6 +497,21 @@ theorem comp_stateless (P : Package Smp E I) (f : (q : I.A) → (WithSample Smp 
     rw [inlineCalls_stateless, ← FreeM.comp_map, ← FreeM.comp_map]
     exact FreeM.id_map _
 
+-- `P` is code equivalent to `stateless f ◦ Q` when a bijection of the states maps the initial
+-- distribution of `P` to that of `Q` and the code of `P` for `a` to `f a` run against `Q`.
+private theorem codeEquiv_stateless_comp {P : Package Smp E J} {Q : Package Smp I J}
+    (f : (a : E.A) → (WithSample Smp I).FreeM (E.B a)) (e : P.State ≃ Q.State)
+    (hi : P.init.map e = Q.init)
+    (hc : ∀ a s, (P.code a s).map (fun p => (p.1, e p.2)) = inlineCalls Q.code (f a) (e s)) :
+    P ≡ᶜ stateless f ◦ Q := by
+  refine ⟨e.trans (Equiv.punitProd _).symm, ?_, fun a s => ?_⟩
+  · simp only [comp, stateless, PMF.pure_bind, ← hi, PMF.map_comp]
+    rfl
+  · change _ = (inlineCalls Q.code ((f a).map _) (e s)).map _
+    rw [inlineCalls_map, ← hc]
+    simp only [← FreeM.comp_map]
+    rfl
+
 /-- **Left identity rule for SSP packages.** For every package `P` with exports `E`, the package
 `identity E ◦ P`, Brzuska et al.'s $\mathrm{ID}_{\mathrm{out}(P)} \circ P$, is code equivalent to
 `P`.
@@ -566,13 +520,8 @@ Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss,
 for Code-Based Game-Playing Proofs", ASIACRYPT 2018, LNCS 11274, pp. 222–249, numbering of the full
 version, IACR ePrint 2018/306, dated 5 December 2018 (the version read): Lemma 11. -/
 theorem identity_comp (P : Package Smp E I) : identity E ◦ P ≡ᶜ P := by
-  refine ⟨Equiv.punitProd _, ?_, ?_⟩
-  · simp only [comp, identity, stateless, PMF.pure_bind, PMF.map_comp]
-    exact PMF.map_id _
-  · rintro a ⟨⟨⟩, s⟩
-    simp only [comp, identity, stateless]
-    rw [inlineCalls_map, inlineCalls_queryThen_pure, ← FreeM.comp_map, ← FreeM.comp_map]
-    exact FreeM.id_map _
+  refine (codeEquiv_stateless_comp _ (Equiv.refl _) (PMF.map_id _) fun _ _ => ?_).symm
+  exact (FreeM.id_map _).trans (inlineCalls_queryThen_pure _ _ _).symm
 
 /-- **Right identity rule for SSP packages.** For every package `P` with imports `I`, the package
 `P ◦ identity I`, Brzuska et al.'s $P \circ \mathrm{ID}_{\mathrm{in}(P)}$, is code equivalent to
@@ -649,15 +598,11 @@ for Code-Based Game-Playing Proofs", ASIACRYPT 2018, LNCS 11274, pp. 222–249, 
 version, IACR ePrint 2018/306, dated 5 December 2018 (the version read): Lemma 8. -/
 theorem par_comm (P : Package Smp E₁ I) (Q : Package Smp E₂ I) :
     P ∥ Q ≡ᶜ idSwap ◦ (Q ∥ P) := by
-  refine ⟨Equiv.mk (fun st => (PUnit.unit, st.2, st.1)) (fun x => (x.2.2, x.2.1))
-    (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
-  · simp only [par, comp, idSwap, stateless, PMF.pure_bind, PMF.map_bind, PMF.map_comp,
-      Function.comp_def]
+  refine codeEquiv_stateless_comp _ (Equiv.prodComm _ _) ?_ ?_
+  · simp only [par, PMF.map_bind, PMF.map_comp]
     exact pmf_bind_map_comm _ _ _
   · rintro (a | a) ⟨s, t⟩ <;>
-    · simp only [par, comp, idSwap, stateless]
-      rw [inlineCalls_map, inlineCalls_queryThen_pure]
-      simp only [← FreeM.comp_map]
+    · simp only [par, inlineCalls_queryThen_pure, ← FreeM.comp_map]
       rfl
 
 /-- **Associativity of SSP parallel composition.** For packages `P`, `Q` and `R` with exports `E₁`,
@@ -673,15 +618,11 @@ for Code-Based Game-Playing Proofs", ASIACRYPT 2018, LNCS 11274, pp. 222–249, 
 version, IACR ePrint 2018/306, dated 5 December 2018 (the version read): Lemma 8. -/
 theorem par_assoc (P : Package Smp E₁ I) (Q : Package Smp E₂ I) (R : Package Smp E₃ I) :
     (P ∥ Q) ∥ R ≡ᶜ idAssoc ◦ (P ∥ (Q ∥ R)) := by
-  refine ⟨Equiv.mk (fun x => (PUnit.unit, x.1.1, x.1.2, x.2))
-    (fun y => ((y.2.1, y.2.2.1), y.2.2.2)) (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
-  · simp only [par, comp, idAssoc, stateless, PMF.pure_bind, PMF.map_bind, PMF.bind_bind,
-      PMF.bind_map, PMF.map_comp, Function.comp_def]
+  refine codeEquiv_stateless_comp _ (Equiv.prodAssoc _ _ _) ?_ ?_
+  · simp only [par, PMF.map_bind, PMF.bind_bind, PMF.bind_map, PMF.map_comp, Function.comp_def]
     rfl
   · rintro ((a | a) | a) ⟨⟨s, t⟩, r⟩ <;>
-    · simp only [par, comp, idAssoc, stateless]
-      rw [inlineCalls_map, inlineCalls_queryThen_pure]
-      simp only [← FreeM.comp_map]
+    · simp only [par, inlineCalls_queryThen_pure, ← FreeM.comp_map]
       rfl
 
 -- The parallel composition of `P` and `R` whose imports are side by side: `P` calls the oracles
@@ -802,6 +743,24 @@ private def unzipEquiv (σ τ : Type u) : (Fin m → σ × τ) ≃ (Fin m → σ
   Equiv.mk (fun s => (fun i => (s i).1, fun i => (s i).2)) (fun st i => (st.1 i, st.2 i))
     (fun _ => rfl) (fun _ => rfl)
 
+-- `m` independent draws of independent pairs, unzipped, are two independent tuples of `m` draws.
+private theorem pmfIID_map_unzipEquiv {σ τ : Type u} (μ : PMF σ) (ν : PMF τ) :
+    (pmfIID (μ.bind fun s => ν.map fun t => (s, t)) m).map (unzipEquiv σ τ) =
+      (pmfIID μ m).bind fun xs => (pmfIID ν m).map fun ys => (xs, ys) := by
+  rw [pmfIID_prod, PMF.map_bind]
+  simp only [PMF.map_comp]
+  rfl
+
+-- Updating the `i`-th pair of states and unzipping the tuple updates the `i`-th entry of both
+-- unzipped tuples.
+private theorem map_unzipEquiv_update {β σ τ : Type u} (c : (WithSample Smp I).FreeM (β × σ × τ))
+    (s : Fin m → σ × τ) (i : Fin m) :
+    (c.map fun r => (r.1, Function.update s i r.2)).map (fun p => (p.1, unzipEquiv σ τ p.2)) =
+      c.map fun r => (r.1, Function.update (fun j => (s j).1) i r.2.1,
+        Function.update (fun j => (s j).2) i r.2.2) := by
+  simp only [← FreeM.comp_map, Function.comp_def, unzipEquiv, Equiv.coe_fn_mk,
+    Function.apply_update (fun _ => Prod.fst), Function.apply_update (fun _ => Prod.snd)]
+
 /-- **Multi-instance interchange law for SSP sequential composition.** For a package `M` with
 exports `E` and imports `I`, a package `N` with exports `I` and imports `J`, and a number `m`,
 $\prod_{i} (M \circ N)_i$ is code equivalent to $\prod_{i} M_i \circ \prod_{i} N_i$:
@@ -812,46 +771,32 @@ for Code-Based Game-Playing Proofs", ASIACRYPT 2018, LNCS 11274, pp. 222–249, 
 version, IACR ePrint 2018/306, dated 5 December 2018 (the version read): Lemma 27, first law. -/
 theorem sessionsIndexed_comp (M : Package Smp E I) (N : Package Smp I J) :
     sessionsIndexed m (M ◦ N) ≡ᶜ sessionsIndexed m M ◦ sessionsIndexed m N := by
-  refine ⟨unzipEquiv M.State N.State, ?_, ?_⟩
-  · change (pmfIID (M.init.bind fun s => N.init.map fun t => (s, t)) m).map _ =
-      (pmfIID M.init m).bind fun xs => (pmfIID N.init m).map fun ys => (xs, ys)
-    rw [pmfIID_prod, PMF.map_bind]
-    simp only [PMF.map_comp]
-    rfl
-  · rintro ⟨i, a⟩ s
-    change FreeM.map _ ((simulate _ ((inlineCalls N.code (M.code a (s i).1) (s i).2).map _)).map
-      _) = (inlineCalls (sessionsIndexed m N).code ((simulate _ (M.code a (s i).1)).map _)
-        (fun j => (s j).2)).map _
-    rw [simulate_map, simulate_inlineCalls, inlineCalls_map, inlineCalls_simulate]
-    simp only [inlineCalls_queryThen_pure]
-    rw [inlineCalls_sessionsIndexed]
-    simp only [← FreeM.comp_map]
-    congr 1
-    funext p
-    simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, unzipEquiv, Equiv.coe_fn_mk,
-      Function.apply_update (fun _ => Prod.fst), Function.apply_update (fun _ => Prod.snd), id_eq]
+  refine ⟨unzipEquiv M.State N.State, pmfIID_map_unzipEquiv _ _, ?_⟩
+  rintro ⟨i, a⟩ s
+  change FreeM.map _ ((simulate _ ((inlineCalls N.code (M.code a (s i).1) (s i).2).map _)).map
+    _) = (inlineCalls (sessionsIndexed m N).code ((simulate _ (M.code a (s i).1)).map _)
+      (fun j => (s j).2)).map _
+  rw [simulate_map, simulate_inlineCalls, inlineCalls_map, inlineCalls_simulate]
+  simp only [inlineCalls_queryThen_pure]
+  rw [inlineCalls_sessionsIndexed]
+  refine (map_unzipEquiv_update _ s i).trans ?_
+  simp only [← FreeM.comp_map]
+  rfl
 
 -- The interchange law for the sessions of `M ◦ N` that share the imports of `N`.
 theorem sessions_comp (M : Package Smp E I) (N : Package Smp I J) :
     sessions m (M ◦ N) ≡ᶜ sessionsIndexed m M ◦ sessions m N := by
-  refine ⟨unzipEquiv M.State N.State, ?_, ?_⟩
-  · change (pmfIID (M.init.bind fun s => N.init.map fun t => (s, t)) m).map _ =
-      (pmfIID M.init m).bind fun xs => (pmfIID N.init m).map fun ys => (xs, ys)
-    rw [pmfIID_prod, PMF.map_bind]
-    simp only [PMF.map_comp]
-    rfl
-  · rintro ⟨i, a⟩ s
-    change FreeM.map _ (((inlineCalls N.code (M.code a (s i).1) (s i).2).map _).map _) =
-      (inlineCalls (sessions m N).code ((simulate _ (M.code a (s i).1)).map _)
-        (fun j => (s j).2)).map _
-    rw [inlineCalls_map, inlineCalls_simulate]
-    simp only [inlineCalls_queryThen_pure]
-    rw [inlineCalls_sessions]
-    simp only [← FreeM.comp_map]
-    congr 1
-    funext p
-    simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, unzipEquiv, Equiv.coe_fn_mk,
-      Function.apply_update (fun _ => Prod.fst), Function.apply_update (fun _ => Prod.snd), id_eq]
+  refine ⟨unzipEquiv M.State N.State, pmfIID_map_unzipEquiv _ _, ?_⟩
+  rintro ⟨i, a⟩ s
+  change FreeM.map _ (((inlineCalls N.code (M.code a (s i).1) (s i).2).map _).map _) =
+    (inlineCalls (sessions m N).code ((simulate _ (M.code a (s i).1)).map _)
+      (fun j => (s j).2)).map _
+  rw [inlineCalls_map, inlineCalls_simulate]
+  simp only [inlineCalls_queryThen_pure]
+  rw [inlineCalls_sessions]
+  refine (map_unzipEquiv_update _ s i).trans ?_
+  simp only [← FreeM.comp_map]
+  rfl
 
 /-- **Multi-instance identity law for SSP packages.** For an interface `E` and a number `m`, the
 identity package of `m` sessions of `E` is code equivalent to `m` sessions of the identity package
@@ -895,78 +840,25 @@ for Code-Based Game-Playing Proofs", ASIACRYPT 2018, LNCS 11274, pp. 222–249, 
 version, IACR ePrint 2018/306, dated 5 December 2018 (the version read): Lemma 27, third law. -/
 theorem sessionsIndexed_par (M : Package Smp E₁ I) (P : Package Smp E₂ I) :
     sessionsIndexed m (M ∥ P) ≡ᶜ idSplit ◦ (sessionsIndexed m M ∥ sessionsIndexed m P) := by
-  refine ⟨Equiv.mk (fun s => (PUnit.unit, fun i => (s i).1, fun i => (s i).2))
-    (fun x i => (x.2.1 i, x.2.2 i)) (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
-  · change (pmfIID (M.init.bind fun s => P.init.map fun t => (s, t)) m).map _ =
-      (PMF.pure PUnit.unit).bind fun u =>
-        ((pmfIID M.init m).bind fun xs => (pmfIID P.init m).map fun ys => (xs, ys)).map
-          fun st => (u, st)
-    rw [pmfIID_prod, PMF.pure_bind, PMF.map_bind, PMF.map_bind]
-    simp only [PMF.map_comp]
+  refine codeEquiv_stateless_comp _ (unzipEquiv M.State P.State) (pmfIID_map_unzipEquiv _ _) ?_
+  rintro ⟨i, a | a⟩ s <;>
+  · simp only [inlineCalls_queryThen_pure]
+    change FreeM.map _ ((simulate _ (FreeM.map _ _)).map _) = FreeM.map _ (FreeM.map _ _)
+    rw [simulate_map]
+    refine (map_unzipEquiv_update _ s i).trans ?_
+    simp only [← FreeM.comp_map, Function.comp_def, Function.update_eq_self]
     rfl
-  · rintro ⟨i, a | a⟩ s
-    · change FreeM.map _ ((simulate _ ((M.code a (s i).1).map _)).map _) =
-        (inlineCalls ((sessionsIndexed m M).par (sessionsIndexed m P)).code
-          ((queryThen (Sum.inl (i, a)) pure).map _) _).map _
-      rw [inlineCalls_map, inlineCalls_queryThen_pure, simulate_map]
-      change FreeM.map _ ((FreeM.map _ (simulate _ (M.code a (s i).1))).map _) =
-        FreeM.map _ (FreeM.map _ ((FreeM.map _ (simulate _ (M.code a (s i).1))).map _))
-      simp only [← FreeM.comp_map]
-      congr 1
-      funext p
-      simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.map_fst, Prod.map_snd,
-        Function.apply_update (fun _ => Prod.fst), Function.apply_update (fun _ => Prod.snd), id_eq,
-        Function.update_eq_self]
-    · change FreeM.map _ ((simulate _ ((P.code a (s i).2).map _)).map _) =
-        (inlineCalls ((sessionsIndexed m M).par (sessionsIndexed m P)).code
-          ((queryThen (Sum.inr (i, a)) pure).map _) _).map _
-      rw [inlineCalls_map, inlineCalls_queryThen_pure, simulate_map]
-      change FreeM.map _ ((FreeM.map _ (simulate _ (P.code a (s i).2))).map _) =
-        FreeM.map _ (FreeM.map _ ((FreeM.map _ (simulate _ (P.code a (s i).2))).map _))
-      simp only [← FreeM.comp_map]
-      congr 1
-      funext p
-      simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.map_fst, Prod.map_snd,
-        Function.apply_update (fun _ => Prod.fst), Function.apply_update (fun _ => Prod.snd), id_eq,
-        Function.update_eq_self]
 
 -- The interchange law for the sessions of `M ∥ P` that share the imports.
 theorem sessions_par (M : Package Smp E₁ I) (P : Package Smp E₂ I) :
     sessions m (M ∥ P) ≡ᶜ idSplit ◦ (sessions m M ∥ sessions m P) := by
-  refine ⟨Equiv.mk (fun s => (PUnit.unit, fun i => (s i).1, fun i => (s i).2))
-    (fun x i => (x.2.1 i, x.2.2 i)) (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
-  · change (pmfIID (M.init.bind fun s => P.init.map fun t => (s, t)) m).map _ =
-      (PMF.pure PUnit.unit).bind fun u =>
-        ((pmfIID M.init m).bind fun xs => (pmfIID P.init m).map fun ys => (xs, ys)).map
-          fun st => (u, st)
-    rw [pmfIID_prod, PMF.pure_bind, PMF.map_bind, PMF.map_bind]
-    simp only [PMF.map_comp]
+  refine codeEquiv_stateless_comp _ (unzipEquiv M.State P.State) (pmfIID_map_unzipEquiv _ _) ?_
+  rintro ⟨i, a | a⟩ s <;>
+  · simp only [inlineCalls_queryThen_pure]
+    change FreeM.map _ ((FreeM.map _ _).map _) = FreeM.map _ (FreeM.map _ _)
+    refine (map_unzipEquiv_update _ s i).trans ?_
+    simp only [← FreeM.comp_map, Function.comp_def, Function.update_eq_self]
     rfl
-  · rintro ⟨i, a | a⟩ s
-    · change FreeM.map _ (((M.code a (s i).1).map _).map _) =
-        (inlineCalls ((sessions m M).par (sessions m P)).code
-          ((queryThen (Sum.inl (i, a)) pure).map _) _).map _
-      rw [inlineCalls_map, inlineCalls_queryThen_pure]
-      change FreeM.map _ ((FreeM.map _ (M.code a (s i).1)).map _) =
-        FreeM.map _ (FreeM.map _ ((FreeM.map _ (M.code a (s i).1)).map _))
-      simp only [← FreeM.comp_map]
-      congr 1
-      funext p
-      simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.map_fst, Prod.map_snd,
-        Function.apply_update (fun _ => Prod.fst), Function.apply_update (fun _ => Prod.snd), id_eq,
-        Function.update_eq_self]
-    · change FreeM.map _ (((P.code a (s i).2).map _).map _) =
-        (inlineCalls ((sessions m M).par (sessions m P)).code
-          ((queryThen (Sum.inr (i, a)) pure).map _) _).map _
-      rw [inlineCalls_map, inlineCalls_queryThen_pure]
-      change FreeM.map _ ((FreeM.map _ (P.code a (s i).2)).map _) =
-        FreeM.map _ (FreeM.map _ ((FreeM.map _ (P.code a (s i).2)).map _))
-      simp only [← FreeM.comp_map]
-      congr 1
-      funext p
-      simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.map_fst, Prod.map_snd,
-        Function.apply_update (fun _ => Prod.fst), Function.apply_update (fun _ => Prod.snd), id_eq,
-        Function.update_eq_self]
 
 -- The identity package that forgets the session index of `m` sessions of `E`.
 @[implicit_reducible] noncomputable def idForget : Package Smp (Sessions m E) E :=
@@ -984,24 +876,17 @@ for Code-Based Game-Playing Proofs", ASIACRYPT 2018, LNCS 11274, pp. 222–249, 
 version, IACR ePrint 2018/306, dated 5 December 2018 (the version read): Lemma 27, fourth law. -/
 theorem sessions_one (P : Package Smp E I) :
     sessions 1 P ≡ᶜ idForget (m := 1) ◦ P := by
-  refine ⟨Equiv.mk (fun s => (PUnit.unit, s 0)) (fun x _ => x.2) (fun s => ?_) (fun _ => rfl),
-    ?_, ?_⟩
-  · funext i
-    rw [Subsingleton.elim i 0]
-  · change (pmfIID P.init 1).map _ = (PMF.pure PUnit.unit).bind fun u => P.init.map fun t => (u, t)
-    rw [PMF.pure_bind]
-    change (P.init.bind fun a => (PMF.pure Fin.elim0).map
+  refine codeEquiv_stateless_comp _ (Equiv.funUnique (Fin 1) P.State) ?_ ?_
+  · change (P.init.bind fun a => (PMF.pure Fin.elim0).map
       (Fin.cons (n := 0) (α := fun _ => P.State) a)).map _ = _
     simp only [PMF.pure_map, PMF.map_bind]
-    rw [← PMF.bind_pure_comp]
-    rfl
+    exact PMF.bind_pure _
   · rintro ⟨i, a⟩ s
     obtain rfl : i = 0 := Subsingleton.elim i 0
-    change FreeM.map _ ((P.code a (s 0)).map _) =
-      (inlineCalls P.code ((queryThen a pure).map _) (s 0)).map _
-    rw [inlineCalls_map, inlineCalls_queryThen_pure]
-    simp only [← FreeM.comp_map]
-    congr 1
+    simp only [inlineCalls_queryThen_pure]
+    change FreeM.map _ ((P.code a (s 0)).map _) = P.code a (s 0)
+    rw [← FreeM.comp_map]
+    exact FreeM.id_map _
 
 -- Sessions that share the imports are sessions with indexed imports that forget the index:
 -- Brzuska et al.'s two multi-instance operators of their Definition 26.
@@ -1088,47 +973,27 @@ theorem par {E₁ E₂ : PFunctor.{u, u}} {P P' : Package Smp E₁ I} {Q Q' : Pa
 theorem sessions {P P' : Package Smp E I} (hP : CodeEquiv P P') (m : ℕ) :
     CodeEquiv (Package.sessions m P) (Package.sessions m P') := by
   obtain ⟨e, hi, hc⟩ := hP
-  refine ⟨Equiv.mk (fun s i => e (s i)) (fun s i => e.symm (s i))
-    (fun s => funext fun i => e.symm_apply_apply (s i))
-    (fun s => funext fun i => e.apply_symm_apply (s i)), ?_, ?_⟩
-  · change (pmfIID P.init m).map _ = pmfIID P'.init m
-    rw [← hi, pmfIID_map]
-    rfl
-  · rintro ⟨i, a⟩ s
-    change FreeM.map _ ((P.code a (s i)).map _) = (P'.code a (e (s i))).map _
-    rw [← hc]
-    simp only [← FreeM.comp_map]
-    congr 1
-    funext p
-    simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.mk.injEq, true_and]
-    funext j
-    by_cases h : j = i
-    · subst h
-      simp
-    · simp [h]
+  refine ⟨Equiv.piCongrRight fun _ => e,
+    (pmfIID_map _ _ _).symm.trans (congrArg (pmfIID · m) hi), ?_⟩
+  rintro ⟨i, a⟩ s
+  change FreeM.map _ ((P.code a (s i)).map _) = (P'.code a (e (s i))).map _
+  rw [← hc]
+  simp only [← FreeM.comp_map]
+  exact congrArg (FreeM.map · _) (funext fun p => congrArg (Prod.mk _)
+    (funext fun j => Function.apply_update (fun _ => e) s i p.2 j))
 
 theorem sessionsIndexed {P P' : Package Smp E I} (hP : CodeEquiv P P') (m : ℕ) :
     CodeEquiv (Package.sessionsIndexed m P) (Package.sessionsIndexed m P') := by
   obtain ⟨e, hi, hc⟩ := hP
-  refine ⟨Equiv.mk (fun s i => e (s i)) (fun s i => e.symm (s i))
-    (fun s => funext fun i => e.symm_apply_apply (s i))
-    (fun s => funext fun i => e.apply_symm_apply (s i)), ?_, ?_⟩
-  · change (pmfIID P.init m).map _ = pmfIID P'.init m
-    rw [← hi, pmfIID_map]
-    rfl
-  · rintro ⟨i, a⟩ s
-    change FreeM.map _ ((simulate _ (P.code a (s i))).map _) =
-      (simulate _ (P'.code a (e (s i)))).map _
-    rw [← hc, simulate_map]
-    simp only [← FreeM.comp_map]
-    congr 1
-    funext p
-    simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.mk.injEq, true_and]
-    funext j
-    by_cases h : j = i
-    · subst h
-      simp
-    · simp [h]
+  refine ⟨Equiv.piCongrRight fun _ => e,
+    (pmfIID_map _ _ _).symm.trans (congrArg (pmfIID · m) hi), ?_⟩
+  rintro ⟨i, a⟩ s
+  change FreeM.map _ ((simulate _ (P.code a (s i))).map _) =
+    (simulate _ (P'.code a (e (s i)))).map _
+  rw [← hc, simulate_map]
+  simp only [← FreeM.comp_map]
+  exact congrArg (FreeM.map · _) (funext fun p => congrArg (Prod.mk _)
+    (funext fun j => Function.apply_update (fun _ => e) s i p.2 j))
 
 theorem mapImports {P P' : Package Smp E I} (hP : CodeEquiv P P')
     (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q)) :

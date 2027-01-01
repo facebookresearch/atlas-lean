@@ -1,14 +1,14 @@
 # Setwise stable and bargaining-set matchings are fixed points
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market with arbitrary strict preferences,
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) with arbitrary strict preferences,
 
 $$\mathrm{SW}(P) \subseteq \mathcal E(P) \qquad \text{and} \qquad \mathcal B(P) \subseteq \mathcal E(P),$$
 
-where $\mathcal E(P)$ is the [fix-point set](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md), $\mathrm{SW}(P)$ the setwise stable matchings and $\mathcal B(P)$ the [bargaining set](the-individually-rational-core-and-the-bargaining-set-of-many-to-many-matching.md).
+where $\mathcal E(P)$ is the [fix-point set](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md), $\mathrm{SW}(P)$ the setwise stable matchings and $\mathcal B(P)$ the [bargaining set](the-individually-rational-core-and-the-bargaining-set-of-many-to-many-matching.md).
 
 ## Depends on
 
-- [The fixed-point operator of many-to-many matching](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md)
+- [The fixed-point set of the many-to-many operator](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md)
 - [The individually rational core and the bargaining set of many-to-many matching](the-individually-rational-core-and-the-bargaining-set-of-many-to-many-matching.md)
 
 ## Proof depends on

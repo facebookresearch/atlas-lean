@@ -28,10 +28,6 @@ where $c^*$ are the coefficients of the inverse transformation. If every segment
 
 **Limit.** $p_t\to R_L(p_0)=\bigotimes_{i=0}^n\pi_ip_0$ (linkage equilibrium) exponentially fast.
 
-## Depends on
-
-## Proof depends on
-
 ## Expansion
 
 In continuous time the flow commutes with every recombinator and the solution is $\sum_G\tilde a_G(t)R_G(p_0)$ with product-form coefficients $\prod_{\alpha\notin G}e^{-\tilde\rho_\alpha t}\prod_{\beta\in G}(1-e^{-\tilde\rho_\beta t})$. In discrete time $[R_G,\Phi]\ne0$ unless $L\setminus G$ is contiguous, because two crossovers in one generation cannot occur but can occur over two generations. The commutator is computed explicitly, giving the triangular linear system in the $T_G$; triangularity and distinct eigenvalues make the diagonalisation possible, though the coefficients $c(G,H)$ must be computed recursively rather than in closed form.

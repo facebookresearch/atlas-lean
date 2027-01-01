@@ -23,12 +23,9 @@ In particular, $\operatorname{ann}_R(x)$ is an associated prime of $R$ as a modu
 - [Over a Noetherian ring, the annihilator of a nonzero element lies in an associated prime](../associated-primes-nonempty.md), to identify maximal element annihilators.
 - [Equal annihilators preserve the zero-product test](zero-product-under-equal-annihilators.md)
 - [Degree comparison under inclusion of annihilators](degree-under-annihilator-inclusion.md)
+- [Strictly nested annihilators at a finite degree tie have zero product](annihilator-product-at-a-degree-tie.md)
 - [Short paths between zero-divisor classes](short-paths-between-classes.md)
 - [A missing edge among zero-divisor classes](nonadjacent-classes.md)
-
-## Expansion
-
-Handle tied maxima. For a chosen maximum-degree class $[x]$, take $\operatorname{ann}_R(y)$ maximal in $\mathcal F$ above $\operatorname{ann}_R(x)$. Compare the neighborhoods after deleting the opposite endpoint from each, accounting for the possible edge between $[x]$ and $[y]$. Under strict containment, split a witness in $\operatorname{ann}_R(y)\setminus\operatorname{ann}_R(x)$ according to whether its class is neither endpoint, $[y]$, or $[x]$. For each endpoint case check the sums with common neighbors, including nonvanishing and equality of classes. In the adjacent case, rule out a complete subgraph of size one more than the maximum degree using connectivity and non-completeness.
 
 ## Sources
 

@@ -6,4 +6,4 @@ five binary NAND gates, with neither constants nor separate inversion gates.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The arithmetic identity and five-gate size of the half-adder are proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The arithmetic identity and five-gate size of the half-adder are proved here.

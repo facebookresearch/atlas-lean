@@ -1,16 +1,21 @@
 # Distinct inversion and transposition actions on a circular genome
 
-**Setting.** As in [the count of k-cut rearrangements of a circular genome](number-of-k-cut-rearrangements-of-a-circular-genome.md), a signed circular genome with $n$ oriented regions is a dihedral coset of signed permutations. Because both the genome and the reference circle have dihedral symmetry, the physical *action* of a rearrangement $\alpha$ is the double coset $\mathcal{D}_n\alpha\mathcal{D}_n$, encoded by the symmetric algebra element $\mathbf{z}\alpha\mathbf{z}$ with $\mathbf{z} = \frac{1}{2n}\sum_{d \in \mathcal{D}_n} d$ in the group algebra $\mathbb{C}[H_n]$. If $\mathbf{z}\alpha\mathbf{z} = \mathbf{z}\alpha'\mathbf{z}$ then the cut sets of $\alpha$ and $\alpha'$ are dihedrally related, so $|\mathrm{cuts}(\alpha)|$ is well defined on actions.
+**Setting.** Let $n \ge 1$ be the number of oriented regions. As in [the count of $k$-cut rearrangements](number-of-k-cut-rearrangements-of-a-circular-genome.md), a signed circular genome is a coset $\mathcal D_n\sigma$, where $\sigma$ belongs to the group $H_n$ of signed permutations of the positions and $\mathcal D_n$ consists of the rotations and flips of the circle. Number the positions modulo $n$. The [signed successor](next-pos.md) $s$ sends $i$ to $i+1$ and its inverted copy $\bar i$ to $\overline{i-1}$. For $\alpha \in H_n$, the [cut set](cuts.md) $\mathrm{cuts}(\alpha)$ consists of the junctions $i$ with $\alpha(s(i))\ne s(\alpha(i))$.
 
-**Proposition.**
-1. The number of distinct rearrangement actions applying exactly $2$ cuts (inversions) is $\lfloor n/2 \rfloor$.
-2. The number of distinct rearrangement actions applying exactly $3$ cuts (signed transpositions) is
+Allowing for symmetries of both the genome and the reference circle gives the [action](rearrangement-action.md) $A(\alpha)=\mathcal D_n\alpha\mathcal D_n$. In the group algebra $\mathbb C[H_n]$, let
 
-$$\left\lfloor \frac{n^2}{3} \right\rfloor - \left\lfloor \frac{n}{2} \right\rfloor.$$
+$$\mathbf z = \frac{1}{2n}\sum_{d \in \mathcal D_n} d.$$
 
-## Depends on
+**Proposition.** For all $\alpha,\beta \in H_n$,
 
-- [Number of k-cut rearrangements of a circular genome](number-of-k-cut-rearrangements-of-a-circular-genome.md)
+$$\mathbf z\alpha\mathbf z = \mathbf z\beta\mathbf z \quad\Longleftrightarrow\quad A(\alpha)=A(\beta).$$
+
+When these elements of the group algebra agree, $\mathrm{cuts}(\beta)$ is the image of $\mathrm{cuts}(\alpha)$ under $i\mapsto i+c$ or $i\mapsto c-i$ for some $c$ modulo $n$. Thus the [cut count](cut-count.md) of an action is well defined by $k(A(\alpha))=|\mathrm{cuts}(\alpha)|$.
+
+1. $k(A(\alpha))=2$ exactly when $\alpha$ is a [signed inversion](is-signed-inversion.md): up to left multiplication by $\mathcal D_n$, it reverses a nonempty proper segment and flips its orientations. There are $\lfloor n/2 \rfloor$ distinct such actions.
+2. $k(A(\alpha))=3$ exactly when $\alpha$ is a [signed transposition](is-signed-transposition.md): up to the same symmetry, it exchanges two adjacent nonempty segments, inverting at most one and leaving at least one region outside them. There are $\lfloor n^2/3 \rfloor - \lfloor n/2 \rfloor$ distinct such actions.
+
+Here $\lfloor n/2 \rfloor \le \lfloor n^2/3 \rfloor$. Both counts vanish for $n=1$, and the second also vanishes for $n=2$.
 
 ## Proof sketch
 

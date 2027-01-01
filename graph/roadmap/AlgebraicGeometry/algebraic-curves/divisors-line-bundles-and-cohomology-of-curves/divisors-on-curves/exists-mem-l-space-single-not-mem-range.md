@@ -1,15 +1,16 @@
 # A nonconstant function in $L(P)$ on a curve of genus $0$
 
-Let `F` be the function field
-of a curve over `K` of genus `genusFF K F = 0`, and assume the Riemann–Roch formula
+Let `F` be a field
+extension of `K` of genus `genusFF K F = 0`, and assume the Riemann–Roch formula
 `ℓ(D) - ℓ(W - D) = deg D + 1 - g` for some divisor `W` and all `D` (the hypothesis `hRR` of
 `AlgebraicCurve.exists_LPolynomial_of_finite_of_riemannRoch`). For a place `P` of degree $1$,
 some `x ∈ L(P)`, a function with at most a simple pole at `P` and no other pole, is not a
-constant.
+constant. No curve hypothesis on `F / K` is needed; the classical statement, for the function
+field of a curve of genus $0$ with a rational place, is the special case `IsCurveOver K F`.
 
-The proof: `ℓ(P) = deg P + 1 - g = 2` by Riemann's equality in large degree, while the constants
-form a space of dimension $1$. (In genus $0$ the hypothesis `hRR` also gives `ℓ(0) = 1`, so the
-constants are all of `L(0)`.)
+The proof: the formula `hRR` at `D = P` gives `ℓ(P) = deg P + 1 - g + ℓ(W - P) ≥ 2`, while the
+constants form a space of dimension $1$. (In genus $0$ the hypothesis `hRR` also gives
+`ℓ(0) = 1`, so the constants are all of `L(0)`.)
 
 ## Sources
 

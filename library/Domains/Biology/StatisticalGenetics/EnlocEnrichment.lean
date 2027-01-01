@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.StatisticalGenetics.FineMapping
+public import MathlibExt.Analysis.SpecialFunctions.SigmoidLogOdds
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 /-!
@@ -58,7 +59,7 @@ noncomputable def conditionalComplex (P : ColocPrior Unit) (d : Bool) : ℝ :=
   snpMass P true d / molecularMass P d
 
 /-- Log odds, used on probabilities strictly between zero and one. -/
-noncomputable def logOdds (p : ℝ) : ℝ := Real.log (p / (1 - p))
+noncomputable abbrev logOdds (p : ℝ) : ℝ := Real.logOdds p
 
 /-- The per-SNP prior `P` follows ENLOC's logistic enrichment model with real parameters `α₀` and `α₁`: for each molecular-trait indicator `d`, the marginal `molecularMass P d` is positive and the conditional complex-trait probability `conditionalComplex P d` equals `sigmoid (α₀ + α₁ d)`, with `d` read as 0 or 1. -/
 def HasEnrichment (P : ColocPrior Unit) (α₀ α₁ : ℝ) : Prop :=
@@ -124,7 +125,7 @@ private theorem complexMass_true (P : ColocPrior Unit) :
 /-- The log odds of a sigmoid value recovers its argument, since
 `sigmoid x / (1 - sigmoid x) = exp x`. -/
 private theorem logOdds_sigmoid (x : ℝ) : logOdds (Real.sigmoid x) = x := by
-  unfold logOdds
+  unfold logOdds Real.logOdds
   have h1 : Real.sigmoid x * Real.exp (-x) = Real.sigmoid (-x) :=
     Real.sigmoid_mul_rexp_neg x
   have h2 : Real.sigmoid (-x) = 1 - Real.sigmoid x := Real.sigmoid_neg x
@@ -141,7 +142,7 @@ private theorem logOdds_sigmoid (x : ℝ) : logOdds (Real.sigmoid x) = x := by
 one, since `exp (log (p / (1 - p))) = p / (1 - p)`. -/
 private theorem sigmoid_logOdds (p : ℝ) (h0 : 0 < p) (h1 : p < 1) :
     Real.sigmoid (logOdds p) = p := by
-  unfold logOdds
+  unfold logOdds Real.logOdds
   have hratio_pos : 0 < p / (1 - p) := by positivity
   have hexp : Real.exp (Real.log (p / (1 - p))) = p / (1 - p) :=
     Real.exp_log hratio_pos
@@ -187,7 +188,7 @@ private theorem logOdds_add_ratio (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
   have h1sub : 1 - a / (a + b) = b / (a + b) := by
     field_simp
     ring
-  unfold logOdds
+  unfold logOdds Real.logOdds
   rw [h1sub]
   have hratio : a / (a + b) / (b / (a + b)) = a / b := by
     field_simp

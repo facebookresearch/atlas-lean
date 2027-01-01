@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.GridReflectionTilings
-import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -25,10 +24,8 @@ must carry a fixed tile. Exactly one quarter of shifts have two odd coordinates.
 * Peter Kagey and William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
   Journal of Integer Sequences 27 (2024), Article 24.6.1, Lemma 25 (pp. 16–17) and Theorem 35,
   equation (32a) (p. 23). <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
-* The representative count extends the cardinality argument of `fixedTilingCount_shiftedHalfTurn`
-  in `MathlibExt.Combinatorics.Enumerative.CylinderHalfTurnEven` to allow fixed cells. Choosing the
-  smaller of two finite labels as representative also appears in `rectangularGrid_r2_even`
-  (https://github.com/facebookresearch/atlas-lean/pull/12970).
+* The orbit count is `fixedTilingCount_of_involution` in
+  `MathlibExt.Combinatorics.Enumerative.GridReflectionTilings`.
 -/
 
 open scoped BigOperators
@@ -99,43 +96,14 @@ namespace MetaMathlibExt
 
 private theorem fixedTilingCount_torusHalfTurn {T : Type*} [Fintype T] [DecidableEq T]
     (n m : ℕ) [NeZero n] [NeZero m] (hn : Even n) (hm : Even m) (a : ZMod n) (b : ZMod m)
-    (σ : Equiv.Perm T) (hσ : Function.Involutive σ) :
+    (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
     fixedTilingCount (fun c => cellR2 n m (c.1 + a, c.2 + b)) σ =
       if Odd a.val ∧ Odd b.val then
         Fintype.card T ^ (n * m / 2 - 2) * tileFixedCount σ 1 ^ 4
       else Fintype.card T ^ (n * m / 2) := by
-  classical
-  let α := ZMod n × ZMod m
-  let φ (c : α) := cellR2 n m (c.1 + a, c.2 + b)
+  let φ (c : ZMod n × ZMod m) := cellR2 n m (c.1 + a, c.2 + b)
   have hφ : Function.Involutive φ := fun c => Prod.ext
     (by dsimp [φ, cellR2]; ring) (by dsimp [φ, cellR2]; ring)
-  let label := Fintype.equivFin α
-  let p (c : α) : Prop := label c < label (φ c)
-  let q (c : α) : Prop := label (φ c) < label c
-  have hfixed (c) (h : φ c = c) : ¬p c := by simp [p, h]
-  have hflip (c) (h : φ c ≠ c) : p (φ c) ↔ ¬p c := by
-    have hne : label (φ c) ≠ label c := fun he => h (label.injective he)
-    simp only [p, hφ c, not_lt]
-    exact lt_iff_le_and_ne.trans (and_iff_left hne)
-  -- The nonfixed cells split into the smaller and larger representatives of each pair.
-  have hq : Fintype.card (Subtype q) = Fintype.card (Subtype p) :=
-    Fintype.card_congr ((hφ.toPerm φ).subtypeEquiv fun c => by
-      change label (φ c) < label c ↔ label (φ c) < label (φ (φ c))
-      rw [hφ c])
-  have hreps : Fintype.card (Subtype p) = (n * m - Fintype.card {c // φ c = c}) / 2 := by
-    have hdisj : Disjoint p q := fun _ hp hq c hc => (lt_asymm (hp c hc) (hq c hc)).elim
-    have he : {c // φ c ≠ c} ≃ {c // p c ∨ q c} := Equiv.subtypeEquivRight fun c => by
-      dsimp [p, q]
-      rw [← ne_iff_lt_or_gt]
-      exact ⟨fun h he => h (label.injective he.symm), fun h he => h (congrArg label he.symm)⟩
-    have hα : Fintype.card α = n * m := by simp [α, Fintype.card_prod, ZMod.card]
-    have hcard := Fintype.card_subtype_compl (fun c => φ c = c)
-    rw [Fintype.card_congr he, Fintype.card_subtype_or_disjoint p q hdisj, hq] at hcard
-    calc
-      Fintype.card (Subtype p) =
-          (Fintype.card (Subtype p) + Fintype.card (Subtype p)) / 2 := by omega
-      _ = (Fintype.card α - Fintype.card {c // φ c = c}) / 2 := congrArg (· / 2) hcard
-      _ = _ := congrArg (fun k => (k - Fintype.card {c // φ c = c}) / 2) hα
   have hcell : Fintype.card {c // φ c = c} = if Odd a.val ∧ Odd b.val then 4 else 0 := by
     let e : {c // φ c = c} ≃
         ({x : ZMod n // x = -1 - x - a} × {y : ZMod m // y = -1 - y - b}) :=
@@ -145,15 +113,10 @@ private theorem fixedTilingCount_torusHalfTurn {T : Type*} [Fintype T] [Decidabl
     rw [Fintype.card_congr e, Fintype.card_prod, card_reflection_shift_solutions_even n hn,
       card_reflection_shift_solutions_even m hm]
     by_cases ha : Odd a.val <;> by_cases hb : Odd b.val <;> simp [ha, hb]
-  have htile : Fintype.card {d : T // σ d = d} = tileFixedCount σ 1 := by
-    rw [tileFixedCount]
-    exact Fintype.card_congr (Equiv.subtypeEquivRight fun x => by rw [pow_one])
-  change fixedTilingCount φ σ = _
-  rw [fixedTilingCount, Fintype.card_congr (fixedTilingsEquiv φ hφ p hfixed hflip σ hσ),
-    Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, hreps, htile, hcell]
-  by_cases h : Odd a.val ∧ Odd b.val
-  · simp only [ite_eq_left h, show (n * m - 4) / 2 = n * m / 2 - 2 by omega]
-  · simp only [ite_eq_right h, Nat.sub_zero, pow_zero, mul_one]
+  rw [fixedTilingCount_of_involution φ hφ σ hσ, hcell, Fintype.card_prod, ZMod.card, ZMod.card]
+  split_ifs
+  · rw [show (n * m - 4) / 2 = n * m / 2 - 2 by omega]
+  · rw [Nat.sub_zero, pow_zero, mul_one]
 
 /-- **Half-turn fixed points on the rectangular torus, both sides even.** Let $T$ be a finite
 set of tile designs, $\sigma$ a permutation of $T$ with $\sigma^2 = 1$, and $n, m$ positive even
@@ -173,7 +136,6 @@ public theorem rectangularTorus_r2_even_even {T : Type*} [Fintype T] [DecidableE
     4 * torusShiftSum n m (cellR2 n m) σ =
       n * m * (3 * Fintype.card T ^ (n * m / 2) +
         Fintype.card T ^ (n * m / 2 - 2) * tileFixedCount σ 1 ^ 4) := by
-  have htiles : Function.Involutive σ := fun t => by simpa [sq] using DFunLike.congr_fun hσ t
   let p (ab : ZMod n × ZMod m) : Prop := Odd ab.1.val ∧ Odd ab.2.val
   let s : Finset (ZMod n × ZMod m) := Finset.univ
   have hs : s.card = n * m := by simp [s, Fintype.card_prod, ZMod.card]
@@ -192,7 +154,7 @@ public theorem rectangularTorus_r2_even_even {T : Type*} [Fintype T] [DecidableE
     have := Finset.card_filter_add_card_filter_not (s := s) (p := p)
     omega
   rw [torusShiftSum, ← Finset.sum_product', Finset.univ_product_univ]
-  simp_rw [fixedTilingCount_torusHalfTurn n m hn hm _ _ σ htiles]
+  simp_rw [fixedTilingCount_torusHalfTurn n m hn hm _ _ σ hσ]
   change 4 * (∑ ab ∈ s, if p ab then _ else _) = _
   rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, Nat.nsmul_eq_mul, Nat.nsmul_eq_mul, hp,
     hnotp, ← hfour]

@@ -319,7 +319,7 @@ theorem smoothLocalDistance {η : EuclideanSpace ℝ (Fin 2) → ℝ} (hc : Cont
     (hJ : ∀ h, ‖J h‖ ^ 2 = -(iteratedFDeriv ℝ 2 η 0 (fun _ ↦ h)) / 2) :
     (fun h ↦ η 0 - η h - ‖J h‖ ^ 2) =O[nhds 0] fun h ↦ ‖h‖ ^ 3 := by
   simpa only [hJ, neg_div, sub_neg_eq_add, sub_zero] using
-    MathlibExt.Analysis.Calculus.quadraticLossAtMax hc hm
+    MathlibExt.Analysis.Calculus.quadraticLossAtMax hc hm.fderiv_eq_zero
 
 /-- Conditional diploid genotype law for an allele frequency `q ∈ [0,1]`: `Binomial(2,q)`
 recorded in `Fin 3`. The binomial law is supported on `{0, 1, 2}`, where reduction modulo three

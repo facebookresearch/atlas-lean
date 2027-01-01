@@ -230,22 +230,6 @@ private theorem eq_zero_of_integrable_Iio {f : ℝ → ℝ} (hf : Integrable f) 
   have k2 : |A| * exp (φ₁ * (x - c)) ≤ |A| := mul_le_of_le_one_right (abs_nonneg A) e1
   nlinarith
 
--- A function continuous at `c` that agrees on `(c, ∞)` with a function continuous at `c` agrees
--- with it at `c`.
-private theorem eq_of_eqOn_Ioi {f g : ℝ → ℝ} {c : ℝ} (hf : ContinuousAt f c)
-    (hg : ContinuousAt g c) (h : EqOn f g (Ioi c)) : f c = g c :=
-  tendsto_nhds_unique (hf.tendsto.mono_left nhdsWithin_le_nhds)
-    ((hg.tendsto.mono_left nhdsWithin_le_nhds).congr'
-      (eventually_nhdsWithin_of_forall fun _ hx => (h hx).symm))
-
--- A function continuous at `c` that agrees on `(-∞, c)` with a function continuous at `c` agrees
--- with it at `c`.
-private theorem eq_of_eqOn_Iio {f g : ℝ → ℝ} {c : ℝ} (hf : ContinuousAt f c)
-    (hg : ContinuousAt g c) (h : EqOn f g (Iio c)) : f c = g c :=
-  tendsto_nhds_unique (hf.tendsto.mono_left nhdsWithin_le_nhds)
-    ((hg.tendsto.mono_left nhdsWithin_le_nhds).congr'
-      (eventually_nhdsWithin_of_forall fun _ hx => (h hx).symm))
-
 -- `K e^{φ (x - c)}` as a constant times `e^{φ x}`.
 private theorem mul_exp_mul_sub (K φ c x : ℝ) :
     K * exp (φ * (x - c)) = K * exp (-(φ * c)) * exp (φ * x) := by
@@ -370,11 +354,8 @@ theorem exists_roots_and_stationary_density_iff (δ a₀ b₀ x₀ : ℝ) (hδ :
       (fun x hx => hode' x (ne_of_lt (mem_Iio.mp hx)))
     have hA := eq_zero_of_integrable_Ioi hint h₁ h₂ hAB
     have hB' := eq_zero_of_integrable_Iio hint h₁ h₂ hAB'
-    have hcont' : ∀ A B : ℝ,
-        Continuous fun x => A * exp (φ₁ * (x - x₀)) + B * exp (φ₂ * (x - x₀)) :=
-      fun A B => by fun_prop
-    have hR := eq_of_eqOn_Ioi hcont.continuousAt (hcont' A B).continuousAt hAB
-    have hL := eq_of_eqOn_Iio hcont.continuousAt (hcont' A' B').continuousAt hAB'
+    have hR := EqOn.closure hAB hcont (by fun_prop) (closure_Ioi x₀ ▸ self_mem_Ici)
+    have hL := EqOn.closure hAB' hcont (by fun_prop) (closure_Iio x₀ ▸ self_mem_Iic)
     simp only [sub_self, mul_zero, exp_zero, mul_one] at hR hL
     have hfK : f = fun x => if x ≤ x₀ then f x₀ * exp (φ₁ * (x - x₀))
         else f x₀ * exp (φ₂ * (x - x₀)) := by

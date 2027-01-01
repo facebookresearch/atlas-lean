@@ -13,6 +13,9 @@ public import MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaite
 public import MathlibExt.GameTheory.Matching.ManyToOneDemandTypes
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # The domination graph of a candidate
@@ -34,6 +37,9 @@ perfect matching, and that such a candidate has metric distortion at most $3$.
 * `exists_equiv_of_isPerfectMatching_and_exists_isPerfectMatching`: the perfect matchings of the
   domination graph of $a$ are the bijections $\pi : V \to V$ with $a \succeq_v \mathrm{top}(\pi(v))$
   for every voter $v$.
+* `socialCost_le_three_mul_of_isPerfectMatching`: if the domination graph of $a$ has a perfect
+  matching, then under every pseudometric consistent with the profile the social cost of $a$ is at
+  most three times that of every candidate.
 
 ## Implementation notes
 
@@ -52,7 +58,8 @@ perfect matching, and that such a candidate has metric distortion at most $3$.
 * V. Gkatzelis, D. Halpern and N. Shah, *Resolving the optimal metric distortion conjecture*,
   FOCS 2020, arXiv:2004.07447v2 (the version read): Section 2 (p. 4), the top choice
   $\mathrm{top}(i)$ and weak defeat; Section 3, Definition 5 (p. 9), the integral domination graph,
-  and Corollary 1 (p. 9), its perfect matchings as bijections.
+  and Corollary 1 (p. 9), its perfect matchings as bijections; Section 4, the proof of Theorem 1
+  (pp. 9–10), the bound on the social cost.
 -/
 
 @[expose] public section
@@ -244,5 +251,52 @@ theorem exists_equiv_of_isPerfectMatching_and_exists_isPerfectMatching [Finite C
         subst this
         simp
       · exact hy.elim
+
+/-! ### The distortion certificate -/
+
+/-- **A perfect matching in the domination graph certifies distortion three.** For a finite type
+$V$ of voters, finitely many candidates $C$ (at least one), a ranking profile $\sigma$, giving each
+voter $v$ a strict total ranking $\succ_v$ of $C$, and a candidate $a$, let $G_\sigma(a)$ be the
+domination graph of $a$: the bipartite graph on two copies of $V$ with an edge between $v$ on the
+left and $v'$ on the right exactly when $v$ ranks $a$ at least as high as the candidate that $v'$
+ranks first. If $G_\sigma(a)$ has a perfect matching, then for every pseudometric $d$ on
+$V \sqcup C$ consistent with $\sigma$ (whenever $d(v, c) < d(v, c')$, voter $v$ ranks $c$ above
+$c'$) and every candidate $b$,
+$$\mathrm{SC}(a, d) \le 3\, \mathrm{SC}(b, d),$$
+where $\mathrm{SC}(c, d) = \sum_{v \in V} d(v, c)$ is the social cost of $c$.
+
+Source: V. Gkatzelis, D. Halpern and N. Shah, *Resolving the optimal metric distortion
+conjecture*, FOCS 2020 (not read; unverified), read in arXiv:2004.07447v2: the upper bound in the
+proof of Theorem 1 (Section 4, pp. 9–10) at $\alpha = 1$, which bounds there, by $2 + \alpha$ times
+the cost of any candidate, the cost of a candidate with a perfect matching in its integral
+domination graph, for metrics on finite sets of voters and candidates; every metric is
+$1$-decisive (Section 4, p. 9). -/
+theorem socialCost_le_three_mul_of_isPerfectMatching [Fintype V] [Finite C] [Nonempty C]
+    {σ : Profile C V} {a : C} {M : (dominationGraph σ a).Subgraph} (hM : M.IsPerfectMatching)
+    {d : PseudoMetric (V ⊕ C) ℝ} (hd : IsConsistent σ d) (b : C) :
+    socialCost d a ≤ 3 * socialCost d b := by
+  obtain ⟨π, hπ, -⟩ := (exists_equiv_of_isPerfectMatching_and_exists_isPerfectMatching σ a).1 M hM
+  -- Each voter is at most as far from `a` as from the top choice of its partner `π v`, which in
+  -- turn is at most as far from `π v` as `b` is.
+  have hle : ∀ v, d (.inl v) (.inr a) ≤ d (.inl v) (.inr b) + 2 * d (.inl (π v)) (.inr b) := by
+    intro v
+    have h1 : d (.inl v) (.inr a) ≤ d (.inl v) (.inr (topChoice σ (π v))) := by
+      rcases hπ v with h | h
+      · exact (congrArg (fun c => d (.inl v) (.inr c)) h).le
+      · exact not_lt.1 fun h' => (σ v).irrefl a ((σ v).trans h (hd v _ _ h'))
+    have h2 := d.triangle (.inl v) (.inr b) (.inr (topChoice σ (π v)))
+    have h3 := d.triangle (.inr b) (.inl (π v)) (.inr (topChoice σ (π v)))
+    have h4 := dist_topChoice_le hd (π v) b
+    rw [d.symm (.inr b) (.inl (π v))] at h3
+    linarith
+  have hsum : ∑ v, d (.inl (π v)) (.inr b) = ∑ v, d (.inl v) (.inr b) :=
+    Equiv.sum_comp π fun w => d (.inl w) (.inr b)
+  unfold socialCost
+  calc ∑ v, d (.inl v) (.inr a)
+      ≤ ∑ v, (d (.inl v) (.inr b) + 2 * d (.inl (π v)) (.inr b)) :=
+        Finset.sum_le_sum fun v _ => hle v
+    _ = 3 * ∑ v, d (.inl v) (.inr b) := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, hsum]
+        ring
 
 end MathlibExt.GameTheory.SocialChoice.MetricDistortion

@@ -10,61 +10,45 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimesDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
-import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
-import CSLibExt.Computability.Complexity.PairEncodingConverter
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Logics.Propositional.CookReckhowProperties
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # SEQUENCING WITH DEADLINES AND SET-UP TIMES belongs to NP
 
-A certificate lists the tasks in the order in which they run, one entry `(t, c, g)` per task: the
-task `t` completes at time `c`, and `g` is the idle time between the completion of `t`, followed by
-the set-up time that the next task needs, and the start of the next task. The check `check i C`
-asks that the instance is well formed, that there are as many entries as tasks, that each entry
-names a task and completes it no earlier than its length and no later than its deadline, that two
-entries naming the same task give the same completion time, and that each entry after the first
-completes exactly the length of its task after the completion time of the entry before it, the
-set-up time due between the two tasks (that of the compiler of the later task when the compilers
-differ, none otherwise) and the idle time of the entry before it. Times are only compared and
-added, never enumerated, so the certificate stays short when the deadlines are large.
+A witness for a feasible schedule lists the tasks in execution order, one entry `(t, c, g)` per
+task. Task `t` completes at time `c`, and `g` is the idle time left before the next task starts
+after accounting for its set-up time. The check ignores the last entry's `g`; the witness built
+by `entriesOf` sets it to zero.
+
+`check i C` requires a well-formed instance and as many entries as tasks. Each entry must name
+a task and give a completion time between its length and its deadline, inclusive. Entries naming
+the same task must agree on its completion time. For consecutive entries the check adds the
+first completion time, the set-up time (that of the later compiler if the compilers differ,
+zero otherwise), the first entry's idle time and the next task's length, and compares the result
+with the next completion time. It never enumerates the time slots.
 
 * `check_sound`: completion times increase strictly along a passing certificate, so its entries name
   distinct tasks, hence every task once; starting each task its length before its completion time
   gives a one-processor schedule that meets the deadlines, and two tasks that run consecutively in
   it are consecutive entries, which leave the set-up time between them.
-* `check_complete`: the entries of the tasks sorted by the start times of a feasible schedule, with
-  their completion times and the idle times before the next task (`entriesOf`), pass the check;
-  their encoding has at most `10 (|x| + 1)²` bits on an encoding `x` of the instance
-  (`length_bitEncode_le`).
-* `checkRaw`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`, with the SUBSET-SUM verifier
-  `Cslib.Complexity.Karp.SSVerify.ssCheck` and the full mask as the test of a sum of binary
-  payloads; it also tests that both bit strings decode. `checkRaw_eq` relates it to `check`, and
-  `polyCheckRaw` shows that it is polynomial-time.
-* `sequencingWithDeadlinesAndSetUpTimes_mem_NP`: SEQUENCING WITH DEADLINES AND SET-UP TIMES
-  belongs to NP.
-
-The layout of the proof (a check on decoded values, its raw reading through `FrameLoop`, and the
-verifier assembled from the raw check) follows `ConjunctiveBooleanQueryMemNP`; the test of a sum
-with the SUBSET-SUM verifier on normalized payloads follows `KAnonymityMemNP`.
+* `check_complete`: given a well-formed instance and a feasible schedule, sort the tasks by
+  start time and use `entriesOf` to supply the completion and idle times. The resulting list
+  passes the check. Its encoding has at most `n (10 n + 5)` bits, where `n` is the length of
+  the canonical instance encoding (`length_bitEncode_le`).
+* `polyCheck`: the check runs in polynomial time on encoded pairs. Zipping the list with its tail
+  gives exactly the consecutive entries needed for the set-up test.
+* `sequencingWithDeadlinesAndSetUpTimes_mem_NP`: `mem_NP_of_polyRaw` turns this check on decoded
+  values into an NP verifier, rejecting inputs that fail to decode.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimes
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### The check on decoded instances -/
 
@@ -385,359 +369,49 @@ private theorem check_complete {i : SequencingWithDeadlinesAndSetUpTimesInstance
     · have := hdl' _ (hMlt _ hbM)
       omega
 
-/-! ### The certificate is short -/
+/-! ### Encoded length of the witness from completeness -/
 
-/-- **The certificate is short.** A certificate with one entry per task, whose entries name tasks
-and whose times are `0` or at most a deadline, has at most `10 (|x| + 1)²` bits on an encoding
-`x` of the instance. -/
-private theorem length_bitEncode_le {x : List Bool}
-    {i : SequencingWithDeadlinesAndSetUpTimesInstance} (hx : bitDecode x = some i)
+private theorem length_bitEncode_le {i : SequencingWithDeadlinesAndSetUpTimesInstance}
     {C : Certificate} (hlen : C.length = i.2.length)
     (hC : ∀ e ∈ C, e.1 < i.2.length ∧ (∃ τ ∈ i.2, e.2.1 ≤ τ.2.1) ∧
       (e.2.2 = 0 ∨ ∃ τ ∈ i.2, e.2.2 ≤ τ.2.1)) :
-    (bitEncode C).length ≤ 10 * (x.length + 1) ^ 2 := by
-  obtain ⟨S, ts⟩ := i
-  have hn : ts.length ≤ x.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hx
-  -- Every deadline has at most `|x|` bits.
-  have hd : ∀ τ ∈ ts, τ.2.1.size ≤ x.length := by
-    have hT := (decode_pair_fields hx).2
-    have hsum := sum_le_of_decode (fun τ : ℕ × ℕ × ℕ => τ.2.1.size) (fun b a hb => by
-      obtain ⟨l, d, k⟩ := a
-      obtain ⟨p, r, rfl, -, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hb
-      obtain ⟨q, r', rfl, hq, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
-      have hdq : decodeNat q = d := Option.some.inj hq
-      have h₁ := Cslib.Complexity.FramedCNF.length_normalizeNat_le q
-      rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hdq,
-        BinaryNatEncoding.length_encodeNat] at h₁
-      simp only [List.length_append, length_delimit]
-      omega) hT
-    have hT' := length_afterFrame_le x
-    intro τ hτ
-    have := List.le_sum_of_mem (List.mem_map_of_mem (f := fun τ : ℕ × ℕ × ℕ => τ.2.1.size) hτ)
-    omega
-  have hsz : ∀ v, (v = 0 ∨ ∃ τ ∈ ts, v ≤ τ.2.1) → v.size ≤ x.length := by
-    rintro v (rfl | ⟨τ, hτ, hv⟩)
+    (bitEncode C).length ≤ (bitEncode i).length * (10 * (bitEncode i).length + 5) := by
+  let n := (bitEncode i).length
+  have hn : i.2.length ≤ n :=
+    (PolyRaw.length_le_encode_list i.2).trans (PolyRaw.length_encode_snd_le i)
+  -- Each nonzero time in the constructed witness is bounded by a listed deadline.
+  have htime (v : ℕ) (hv : v = 0 ∨ ∃ τ ∈ i.2, v ≤ τ.2.1) : (bitEncode v).length ≤ n := by
+    rcases hv with rfl | ⟨τ, hτ, hv⟩
     · simp
-    · exact (Nat.size_le_size hv).trans (hd τ hτ)
-  have hentry : ∀ e ∈ C, (bitEncode e).length ≤ 5 * x.length + 2 := by
-    intro e he
-    obtain ⟨h₁, ⟨τ, hτ, h₂⟩, h₃⟩ := hC e he
-    have h₁' : e.1 < ts.length := h₁
-    have ht : e.1.size ≤ x.length :=
-      (Nat.size_le.mpr Nat.lt_two_pow_self).trans (by omega)
-    have hc := hsz e.2.1 (Or.inr ⟨τ, hτ, h₂⟩)
-    have hg := hsz e.2.2 h₃
-    change (delimit (bitEncode e.1) ++ bitEncode e.2).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.bitEncode_pair_nat_length]
-    omega
-  rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, List.length_flatMap]
-  have hle := List.sum_le_length_nsmul (C.map fun e => (delimit (bitEncode e)).length)
-    (2 * (5 * x.length + 2) + 1) (fun v hv => by
-      obtain ⟨e, he, rfl⟩ := List.mem_map.mp hv
-      have := hentry e he
-      rw [length_delimit]
-      omega)
-  simp only [List.length_map, smul_eq_mul] at hle
-  rw [hlen] at hle
-  have : ts.length * (2 * (5 * x.length + 2) + 1) ≤ x.length * (10 * x.length + 5) :=
-    Nat.mul_le_mul hn (by omega)
-  nlinarith
-
-/-! ### The check on raw bit strings -/
-
-/-- A raw entry `e`, read against the raw tasks `T`. -/
-private def entryFitsRaw (T e : List Bool) : Bool :=
-  let c := decodeNat (firstFrame (afterFrame e))
-  let τ := frameAt (firstFrame e) T
-  frameLt (firstFrame e) T && !decide (c < decodeNat (firstFrame τ)) &&
-    !decide (decodeNat (firstFrame (afterFrame τ)) < c)
-
-/-- The raw entry `e'` directly follows the raw entry `e`, read on `delimit T ++ S` for the raw
-tasks `T` and set-up times `S`. The sum is tested by the SUBSET-SUM verifier with the full mask on
-the instance whose target is the completion time of `e'` and whose numbers are the completion time
-of `e`, the set-up time due, the length of the task of `e'` and the idle time of `e`. -/
-private def followsRaw (c e e' : List Bool) : Bool :=
-  let T := firstFrame c
-  let S := afterFrame c
-  let τ' := frameAt (firstFrame e') T
-  let k' := afterFrame (afterFrame τ')
-  let su := if decide (decodeNat (afterFrame (afterFrame (frameAt (firstFrame e) T))) =
-    decodeNat k') then [] else frameAt k' S
-  frameLt (firstFrame e) T && frameLt (firstFrame e') T && frameLt k' S &&
-    Cslib.Complexity.Karp.SSVerify.ssCheck
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (firstFrame (afterFrame e'))) ++
-        (delimit (Cslib.Complexity.FramedCNF.normalizeNat (firstFrame (afterFrame e))) ++
-          (delimit (Cslib.Complexity.FramedCNF.normalizeNat su) ++
-            (delimit (Cslib.Complexity.FramedCNF.normalizeNat (firstFrame τ')) ++
-              delimit (Cslib.Complexity.FramedCNF.normalizeNat (afterFrame (afterFrame e)))))))
-      [true, true, true, true]
-
-/-- The check on a raw instance `x` and a raw certificate `w`: both decode, and the check passes,
-read on the raw input. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  (bitDecode (α := SequencingWithDeadlinesAndSetUpTimesInstance) x).isSome &&
-    (bitDecode (α := Certificate) w).isSome &&
-    allF (fun S τ => frameLt (afterFrame (afterFrame τ)) S && !(firstFrame τ).isEmpty &&
-      !(firstFrame (afterFrame τ)).isEmpty) (firstFrame x) (afterFrame x) &&
-    all2 (fun _ _ _ => true) [] w (afterFrame x) &&
-    allF entryFitsRaw (afterFrame x) w &&
-    allF (fun W e => allF (fun e e' =>
-      !decide (decodeNat (firstFrame e) = decodeNat (firstFrame e')) ||
-        decide (decodeNat (firstFrame (afterFrame e)) = decodeNat (firstFrame (afterFrame e'))))
-      e W) w w &&
-    (w.isEmpty || all2 (fun c e e' => e'.isEmpty || followsRaw c e e')
-      (delimit (afterFrame x) ++ firstFrame x) w (afterFrame w ++ delimit []))
-
-/-! ### The raw check reads the decoded instance -/
-
-/-- The fields of the task that a payload `p` names, read in the raw tasks `T`. -/
-private theorem raw_task_fields {T p : List Bool} {ts : List (ℕ × ℕ × ℕ)}
-    (hT : bitDecode T = some ts) (hp : decodeNat p < ts.length) :
-    decodeNat (firstFrame (frameAt p T)) = (taskAt ts (decodeNat p)).1 ∧
-      decodeNat (firstFrame (afterFrame (frameAt p T))) = (taskAt ts (decodeNat p)).2.1 ∧
-      decodeNat (afterFrame (afterFrame (frameAt p T))) = (taskAt ts (decodeNat p)).2.2 := by
-  have h := frameAt_decode hT hp
-  rw [List.getD_eq_getElem _ _ hp]
-  generalize ts[decodeNat p] = τ at h ⊢
-  obtain ⟨l, d, k⟩ := τ
-  obtain ⟨hl, hdk⟩ := decode_pair_fields h
-  obtain ⟨hd, hk⟩ := decode_pair_fields hdk
-  exact ⟨Option.some.inj hl, Option.some.inj hd, Option.some.inj hk⟩
-
-/-- A raw task `τ`, read against the raw set-up times `S`: a positive length, a positive deadline,
-and a compiler below the number of set-up times. -/
-private theorem taskOkRaw_eq {S τ : List Bool} {Sl : List ℕ} {a : ℕ × ℕ × ℕ}
-    (hS : bitDecode S = some Sl) (hτ : bitDecode τ = some a) :
-    (frameLt (afterFrame (afterFrame τ)) S && !(firstFrame τ).isEmpty &&
-      !(firstFrame (afterFrame τ)).isEmpty) =
-      (decide (0 < a.1) && decide (0 < a.2.1) && decide (a.2.2 < Sl.length)) := by
-  obtain ⟨l, d, k⟩ := a
-  obtain ⟨hl, hdk⟩ := decode_pair_fields hτ
-  obtain ⟨hd, hk⟩ := decode_pair_fields hdk
-  have el : decodeNat (firstFrame τ) = l := Option.some.inj hl
-  have ed : decodeNat (firstFrame (afterFrame τ)) = d := Option.some.inj hd
-  have ek : decodeNat (afterFrame (afterFrame τ)) = k := Option.some.inj hk
-  have pos (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
-    cases p with
-    | nil => rfl
-    | cons b p => simp [Nat.pos_iff_ne_zero, decodeNat_eq_zero_iff]
-  simp only [frameLt_decode hS, pos, el, ed, ek]
-  cases decide (0 < l) <;> cases decide (0 < d) <;> cases decide (k < Sl.length) <;> rfl
-
-private theorem entryFitsRaw_eq {T e : List Bool} {ts : List (ℕ × ℕ × ℕ)} {a : Entry}
-    (hT : bitDecode T = some ts) (he : bitDecode e = some a) :
-    entryFitsRaw T e = entryFits ts a := by
-  obtain ⟨t, c, g⟩ := a
-  obtain ⟨ht, hcg⟩ := decode_pair_fields he
-  obtain ⟨hc, -⟩ := decode_pair_fields hcg
-  have et : decodeNat (firstFrame e) = t := Option.some.inj ht
-  have ec : decodeNat (firstFrame (afterFrame e)) = c := Option.some.inj hc
-  simp only [entryFitsRaw, entryFits, frameLt_decode hT, et, ec]
-  by_cases hlt : t < ts.length
-  · obtain ⟨h₁, h₂, -⟩ := raw_task_fields hT (p := firstFrame e) (by rw [et]; exact hlt)
-    rw [h₁, h₂, et]
-  · simp [hlt]
-
-/-- The SUBSET-SUM verifier with the full mask, on the normalized payloads `q` (the target) and
-`p₁`, …, `p₄` (the numbers), tests `p₁ + p₂ + p₃ + p₄ = q` on the values of the payloads. -/
-private theorem ssCheck_four (q p₁ p₂ p₃ p₄ : List Bool) :
-    Cslib.Complexity.Karp.SSVerify.ssCheck
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat q) ++
-        (delimit (Cslib.Complexity.FramedCNF.normalizeNat p₁) ++
-          (delimit (Cslib.Complexity.FramedCNF.normalizeNat p₂) ++
-            (delimit (Cslib.Complexity.FramedCNF.normalizeNat p₃) ++
-              delimit (Cslib.Complexity.FramedCNF.normalizeNat p₄))))) [true, true, true, true] =
-      decide (decodeNat p₁ + decodeNat p₂ + decodeNat p₃ + decodeNat p₄ = decodeNat q) := by
-  have h := Cslib.Complexity.Karp.SSVerify.ssCheck_encode
-    [decodeNat p₁, decodeNat p₂, decodeNat p₃, decodeNat p₄] (decodeNat q) [true, true, true, true]
-  simp only [Cslib.Complexity.Karp.encodeSS, List.flatMap_cons, List.flatMap_nil, List.append_nil,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode] at h
-  rw [Bool.eq_iff_iff, h, decide_eq_true_iff]
-  simp only [Cslib.Complexity.Karp.SSVerify.pick, List.headD_cons, List.tail_cons, ↓reduceIte,
-    List.sum_cons, List.sum_nil]
+    · have hτ' := (PolyRaw.length_encode_mem_le hτ).trans (PolyRaw.length_encode_snd_le i)
+      exact (PolyRaw.length_encode_nat_mono hv).trans <|
+        (PolyRaw.length_encode_fst_le τ.2).trans ((PolyRaw.length_encode_snd_le τ).trans hτ')
+  refine (PolyRaw.length_encode_list_le C (5 * n + 2) ?_).trans
+    (Nat.mul_le_mul (hlen.le.trans hn) (by omega))
+  intro e he
+  obtain ⟨ht, hc, hg⟩ := hC e he
+  have ht' : e.1.size ≤ n := (Nat.size_le.mpr Nat.lt_two_pow_self).trans (ht.le.trans hn)
+  have hc' := htime _ (.inr hc)
+  have hg' := htime _ hg
+  rw [PolyRaw.length_encode_prod, PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
-private theorem followsRaw_eq {T Sr e e' : List Bool} {Sl : List ℕ} {ts : List (ℕ × ℕ × ℕ)}
-    {a b : Entry} (hS : bitDecode Sr = some Sl) (hT : bitDecode T = some ts)
-    (he : bitDecode e = some a) (he' : bitDecode e' = some b) :
-    followsRaw (delimit T ++ Sr) e e' = follows Sl ts a b := by
-  obtain ⟨t, c, g⟩ := a
-  obtain ⟨t', c', g'⟩ := b
-  obtain ⟨ht, hcg⟩ := decode_pair_fields he
-  obtain ⟨hc, hg⟩ := decode_pair_fields hcg
-  obtain ⟨ht', hcg'⟩ := decode_pair_fields he'
-  obtain ⟨hc', -⟩ := decode_pair_fields hcg'
-  have et : decodeNat (firstFrame e) = t := Option.some.inj ht
-  have ec : decodeNat (firstFrame (afterFrame e)) = c := Option.some.inj hc
-  have eg : decodeNat (afterFrame (afterFrame e)) = g := Option.some.inj hg
-  have et' : decodeNat (firstFrame e') = t' := Option.some.inj ht'
-  have ec' : decodeNat (firstFrame (afterFrame e')) = c' := Option.some.inj hc'
-  simp only [followsRaw, follows, firstFrame_delimit, afterFrame_delimit, ssCheck_four]
-  by_cases hlt : t < ts.length
-  · by_cases hlt' : t' < ts.length
-    · obtain ⟨-, -, hk⟩ := raw_task_fields hT (p := firstFrame e) (by rw [et]; exact hlt)
-      obtain ⟨hl', -, hk'⟩ := raw_task_fields hT (p := firstFrame e') (by rw [et']; exact hlt')
-      rw [et] at hk
-      rw [et'] at hl' hk'
-      by_cases hks : (taskAt ts t').2.2 < Sl.length
-      · have hsu : decodeNat (if decide (decodeNat (afterFrame (afterFrame
-              (frameAt (firstFrame e) T))) = decodeNat (afterFrame (afterFrame
-              (frameAt (firstFrame e') T)))) then [] else
-              frameAt (afterFrame (afterFrame (frameAt (firstFrame e') T))) Sr) =
-            changeover Sl ts t t' := by
-          rw [hk, hk', changeover]
-          by_cases h : (taskAt ts t).2.2 = (taskAt ts t').2.2
-          · simp only [h, decide_true, ↓reduceIte]
-            rfl
-          · have hf := frameAt_decode hS
-              (j := afterFrame (afterFrame (frameAt (firstFrame e') T))) (by rw [hk']; exact hks)
-            simp only [h, decide_false, Bool.false_eq_true, ↓reduceIte]
-            rw [List.getD_eq_getElem _ _ hks]
-            simpa [hk'] using Option.some.inj hf
-        rw [hsu]
-        simp only [frameLt_decode hT, frameLt_decode hS, et, et', ec, ec', eg, hl', hk', hlt, hlt',
-          hks, decide_true, Bool.true_and]
-      · simp only [frameLt_decode hT, frameLt_decode hS, et, et', hk', hks, decide_false,
-          Bool.and_false, Bool.false_and]
-    · simp [frameLt_decode hT, et', hlt']
-  · simp [frameLt_decode hT, et, hlt]
+/-! ### Polynomial time on decoded values -/
 
-/-- The chain of raw entries: on a certificate `w` that decodes, the test that each entry is
-followed directly by the next reads as the chain condition of the decoded entries. -/
-private theorem chainRaw_eq {c w : List Bool} {C : Certificate} {R : Entry → Entry → Bool}
-    (hw : bitDecode w = some C)
-    (hR : ∀ e e' a b, bitDecode e = some a → bitDecode e' = some b → followsRaw c e e' = R a b) :
-    (w.isEmpty || all2 (fun c e e' => e'.isEmpty || followsRaw c e e') c w
-      (afterFrame w ++ delimit [])) = decide (C.IsChain fun a b => R a b = true) := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some C at hw
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp hw
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps]
-  clear hw hps hm
-  cases hf with
-  | nil => simp
-  | @cons p a ps C hpa hf =>
-    have hne : ((p :: ps).map delimit).flatten.isEmpty = false := by
-      simp [Cslib.Complexity.Karp.SSVerify.delimit_ne_nil]
-    have htail : afterFrame ((p :: ps).map delimit).flatten ++ delimit [] =
-        ((ps ++ [[]]).map delimit).flatten := by
-      simp
-    rw [hne, Bool.false_or, htail, all2_frames]
-    simp only [List.length_cons, List.length_append, List.length_nil, Nat.zero_add, decide_true,
-      Bool.true_and]
-    clear hne htail
-    induction hf generalizing p a with
-    | nil => simp
-    | @cons p' a' ps C' hpa' hf ih =>
-      have hne' : p'.isEmpty = false := by
-        obtain ⟨q, r, rfl, -, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hpa'
-        simp [Cslib.Complexity.Karp.SSVerify.delimit_ne_nil]
-      simp only [List.cons_append, List.zip_cons_cons, List.all_cons, hne', Bool.false_or,
-        hR _ _ _ _ hpa hpa', ih hpa', List.isChain_cons_cons, Bool.decide_and]
-      cases R a a' <;> simp
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : SequencingWithDeadlinesAndSetUpTimesInstance}
-    {C : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some C) :
-    checkRaw x w = check i C := by
-  obtain ⟨S, ts⟩ := i
-  obtain ⟨hS, hT⟩ := decode_pair_fields hx
-  simp only [checkRaw, check, hx, hw, Option.isSome_some, Bool.true_and]
-  rw [allF_decode hT (fun τ a hτ => taskOkRaw_eq hS hτ),
-    all2_decode hw hT (fun _ _ _ _ _ _ => rfl),
-    allF_decode hw (fun e a he => entryFitsRaw_eq hT he),
-    allF_decode hw (fun e a he => by
-      rw [allF_decode hw (fun e' b he' => by
-        obtain ⟨ht, hcg⟩ := decode_pair_fields he
-        obtain ⟨hc, -⟩ := decode_pair_fields hcg
-        obtain ⟨ht', hcg'⟩ := decode_pair_fields he'
-        obtain ⟨hc', -⟩ := decode_pair_fields hcg'
-        have e₁ : decodeNat (firstFrame e) = a.1 := Option.some.inj ht
-        have e₂ : decodeNat (firstFrame (afterFrame e)) = a.2.1 := Option.some.inj hc
-        have e₃ : decodeNat (firstFrame e') = b.1 := Option.some.inj ht'
-        have e₄ : decodeNat (firstFrame (afterFrame e')) = b.2.1 := Option.some.inj hc'
-        rw [e₁, e₂, e₃, e₄])]),
-    chainRaw_eq hw (fun e e' a b he he' => followsRaw_eq hS hT he he')]
-  have hz : ((C.zip ts).all fun _ => true) = true := List.all_eq_true.mpr fun _ _ => rfl
-  rw [hz, Bool.and_true]
-
-/-! ### The raw check is polynomial-time -/
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hN := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hE := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
-  have hinst : PolyDecodable SequencingWithDeadlinesAndSetUpTimesInstance :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-        (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  have hTask : IsPolyTime fun s =>
-      frameLt (afterFrame (afterFrame (afterFrame s))) (firstFrame s) &&
-        !(firstFrame (afterFrame s)).isEmpty && !(firstFrame (afterFrame (afterFrame s))).isEmpty :=
-    combine Bool.and (combine Bool.and (polyFrameLt ((hA.comp hA).comp hA) hF)
-      (polyNotB ((hA.comp hF).comp polyIsEmpty)))
-      (polyNotB (((hA.comp hA).comp hF).comp polyIsEmpty))
-  have hτ := polyFrameAt (hA.comp hF) hF
-  have hEnt : IsPolyTime fun s => entryFitsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (polyFrameLt (hA.comp hF) hF)
-      (polyNotB (polyNatLt ((hA.comp hA).comp hF) (hτ.comp hF))))
-      (polyNotB (polyNatLt ((hτ.comp hA).comp hF) ((hA.comp hA).comp hF)))
-  have hCons : IsPolyTime fun s =>
-      (!decide (decodeNat (firstFrame (firstFrame s)) = decodeNat (firstFrame (afterFrame s))) ||
-        decide (decodeNat (firstFrame (afterFrame (firstFrame s))) =
-          decodeNat (firstFrame (afterFrame (afterFrame s))))) :=
-    combine Bool.or (polyNotB (polyNatEq (hF.comp hF) (hA.comp hF)))
-      (polyNatEq ((hF.comp hA).comp hF) ((hA.comp hA).comp hF))
-  have hRow := polyAllF (P := fun e e' =>
-      !decide (decodeNat (firstFrame e) = decodeNat (firstFrame e')) ||
-        decide (decodeNat (firstFrame (afterFrame e)) = decodeNat (firstFrame (afterFrame e'))))
-    hCons hA hF
-  -- The step between consecutive entries, on `delimit c ++ delimit e ++ e'`.
-  have hT := hF.comp hF
-  have hSr := hF.comp hA
-  have hte := (hA.comp hF).comp hF
-  have hte' := (hA.comp hA).comp hF
-  have hτe := polyFrameAt hte hT
-  have hτe' := polyFrameAt hte' hT
-  have hk := (hτe.comp hA).comp hA
-  have hk' := (hτe'.comp hA).comp hA
-  have hsu := polyIte (polyNatEq hk hk') hE (polyFrameAt hk' hSr)
-  have hss := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
-    (polyPack ((((hA.comp hA).comp hA).comp hF).comp hN)
-      (polyPack ((((hA.comp hF).comp hA).comp hF).comp hN)
-        (polyPack (hsu.comp hN)
-          (polyPack ((hτe'.comp hF).comp hN)
-            (((((hA.comp hF).comp hA).comp hA).comp hN).comp
-              Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit)))))
-    (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true, true, true])).comp
-    Cslib.Complexity.Karp.isPolyTime_ssCheck
-  have hFol : IsPolyTime fun s =>
-      followsRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (polyFrameLt hte hT)
-      (polyFrameLt hte' hT)) (polyFrameLt hk' hSr)) hss
-  have hStep := combine Bool.or ((hA.comp hA).comp polyIsEmpty) hFol
-  have hchain := combine Bool.or (hW.comp polyIsEmpty)
-    (polyAll2 (P := fun c e e' => e'.isEmpty || followsRaw c e e') hStep
-      (polyPack (hX.comp hA) (hX.comp hF)) hW
-      (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend (hW.comp hA)
-        (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (delimit []))))
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW))
-      (polyAllF (P := fun S τ => frameLt (afterFrame (afterFrame τ)) S &&
-        !(firstFrame τ).isEmpty && !(firstFrame (afterFrame τ)).isEmpty) hTask
-        (hX.comp hF) (hX.comp hA)))
-      (polyAll2 (P := fun _ _ _ => true)
-        (Cslib.Complexity.isPolyTime_const (α := List Bool) true)
-        (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) hW (hX.comp hA)))
-      (polyAllF hEnt (hX.comp hA) hW))
-      (polyAllF hRow hW hW)) hchain
+private theorem polyCheck :
+    PolyRaw (fun z : SequencingWithDeadlinesAndSetUpTimesInstance × Certificate =>
+      check z.1 z.2) := by
+  have hchain (i : SequencingWithDeadlinesAndSetUpTimesInstance) (C : Certificate) :
+      decide (C.IsChain fun e e' => follows i.1 i.2 e e' = true) =
+        (C.zip C.tail).all (fun p => follows i.1 i.2 p.1 p.2) := by
+    rw [Bool.eq_iff_iff, decide_eq_true_iff]
+    induction C using List.twoStepInduction <;> simp_all
+  have hz : PolyRaw (fun z : SequencingWithDeadlinesAndSetUpTimesInstance × Certificate =>
+      z.2.zip z.2.tail) :=
+    PolyRaw.comp (PolyRaw.pair PolyRaw.snd (PolyRaw.comp PolyRaw.snd PolyRaw.tail)) PolyRaw.zip
+  simp only [check, hchain]
+  unfold entryFits follows changeover
+  fun_prop
 
 /-! ### Membership in NP -/
 
@@ -745,33 +419,23 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem sequencingWithDeadlinesAndSetUpTimes_mem_NP :
     sequencingWithDeadlinesAndSetUpTimesDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hv : IsPolyTime fun q : List Bool × List Bool => checkRaw q.1 q.2 := by
-    have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-      Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-    refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-      (polyCheckRaw (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)) fun q => ?_
-    obtain ⟨x, w⟩ := q
-    have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode]
-  refine ⟨Polynomial.C 10 * (Polynomial.X + 1) ^ 2, fun q => checkRaw q.1 q.2, hv, fun x => ?_⟩
-  cases hx : bitDecode (α := SequencingWithDeadlinesAndSetUpTimesInstance) x with
-  | none => simp [sequencingWithDeadlinesAndSetUpTimesDec, hx, checkRaw]
-  | some i =>
-    simp only [sequencingWithDeadlinesAndSetUpTimesDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨C, hC, hlen, hb⟩ := check_complete hw hf
-      refine ⟨bitEncode C, ?_, ?_⟩
-      · simpa using length_bitEncode_le hx hlen hb
-      · rw [checkRaw_eq hx (bitDecode_bitEncode C)]
-        exact hC
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [checkRaw, hw] at hv
-      | some C =>
-        rw [checkRaw_eq hx hw] at hv
-        exact check_sound hv
+  have hcan : PolyCanonical Certificate :=
+    polyCanonical_list (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod polyCanonical_nat polyCanonical_nat))
+  have hdec : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ SequencingWithDeadlinesAndSetUpTimesFeasible i)
+    (polyCanonical_prod (polyCanonical_list polyCanonical_nat) hcan)
+    (polyDecodable_prod (polyDecodable_list polyDecodable_nat) hdec)
+    hcan hdec ?_ polyCheck (fun _ _ => check_sound)
+    (Polynomial.X * (Polynomial.C 10 * Polynomial.X + Polynomial.C 5)) ?_
+  · intro x
+    cases hx : bitDecode (α := SequencingWithDeadlinesAndSetUpTimesInstance) x <;>
+      simp [sequencingWithDeadlinesAndSetUpTimesDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨C, hC, hlen, hb⟩ := check_complete hw hf
+    exact ⟨C, hC, by simpa using length_bitEncode_le (i := i) hlen hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimes

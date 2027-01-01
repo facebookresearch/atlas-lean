@@ -9,8 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.EarthScience.HerglotzWiechert
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -20,19 +22,18 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
+public import Mathlib.Probability.Moments.Variance
 
 /-!
 # Seismic and electromagnetic inverse theory
 
-Formal target statements for four inverse theorems of solid-Earth geophysics:
+Formal target statements for three inverse theorems of solid-Earth geophysics:
 
-1. **Herglotz–Wiechert Abel inversion** of travel times in a spherically
-   symmetric Earth without low-velocity zones.
-2. **Gerver–Markushevich non-uniqueness** of the velocity inside
+1. **Gerver–Markushevich non-uniqueness** of the velocity inside
    low-velocity zones, with the corrected depth formula beneath them.
-3. **Backus–Gilbert linear inverse theory**: non-uniqueness, averaging
+2. **Backus–Gilbert linear inverse theory**: non-uniqueness, averaging
    kernels and the resolution–variance trade-off.
-4. **Weidelt–Parker `D⁺` theorem** for the one-dimensional magnetotelluric
+3. **Weidelt–Parker `D⁺` theorem** for the one-dimensional magnetotelluric
    inverse problem.
 -/
 
@@ -45,99 +46,6 @@ namespace WantedExt.EarthScience.SeismicElectromagneticInverseTheoryWanted
 noncomputable section
 
 /-! ## Travel-time inversion -/
-
--- Turning radius. The turning radius of the ray with ray parameter $p$ in
--- the modified-slowness profile $\eta(r) = r/v(r)$ on $[r_0, R]$:
--- $r_p = \inf\{r \in [r_0, R] : \eta(s) > p \text{ for all } s \in (r, R]\}$.
-private def turningRadius (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
-  sInf {r : ℝ | r ∈ Icc r₀ R ∧ ∀ s ∈ Ioc r R, p < η s}
-
--- Epicentral distance. The epicentral distance (in radians) of the ray with
--- ray parameter $p$ turning at $r_p$:
--- $\Delta(p) = 2 \int_{r_p}^{R} \frac{p}{r \sqrt{\eta(r)^2 - p^2}} \, dr$.
-private def epicentralDistance (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
-  2 * ∫ r in turningRadius η r₀ R p..R, p / (r * Real.sqrt (η r ^ 2 - p ^ 2))
-
--- Travel time. The travel time of the ray with ray parameter $p$ turning at
--- $r_p$: $T(p) = 2 \int_{r_p}^{R} \frac{\eta(r)^2}{r \sqrt{\eta(r)^2 - p^2}} \, dr$.
-private def travelTime (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
-  2 * ∫ r in turningRadius η r₀ R p..R, η r ^ 2 / (r * Real.sqrt (η r ^ 2 - p ^ 2))
-
--- Inverse hyperbolic cosine. $\cosh^{-1} x = \ln(x + \sqrt{x^2 - 1})$ for
--- $x \ge 1$.
-private def arcosh (x : ℝ) : ℝ :=
-  Real.log (x + Real.sqrt (x ^ 2 - 1))
-
-/-- **Herglotz–Wiechert seismic velocity Abel inversion.**
-Let $0 < r_0 < R$, let $v > 0$ on $[r_0, R]$ and $\eta(r) = r/v(r)$ with
-$\eta \in C^1$ and $\eta' > 0$ on $[r_0, R]$ (no low-velocity zone). For a ray parameter $p$, the
-turning radius is $r_p = \inf\{r \in [r_0, R] : \eta(s) > p \text{ for all } s \in (r, R]\}$, the
-epicentral distance (in radians) is
-$\Delta(p) = 2 \int_{r_p}^{R} \frac{p}{r \sqrt{\eta(r)^2 - p^2}} \, dr$, and the travel time is
-$T(p) = 2 \int_{r_p}^{R} \frac{\eta(r)^2}{r \sqrt{\eta(r)^2 - p^2}} \, dr$; the same definitions,
-with $r/w(r)$ in place of $\eta$, apply to another speed profile $w$. For every ray parameter
-$p \in (\eta(r_0), \eta(R))$:
-0. the turning radius $r_p \in (r_0, R)$ satisfies $\eta(r_p) = p$;
-1. (Benndorf) $\tau(p) = T(p) - p \Delta(p)$ has derivative $-\Delta(p)$, hence
-   $dT/dp = p \, d\Delta/dp$ wherever $\Delta$ is differentiable;
-2. $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta(p)}{\sqrt{p^2 - p_1^2}} \, dp$
-   and $v(r_{p_1}) = r_{p_1}/p_1$ for every $p_1 \in (\eta(r_0), \eta(R))$;
-3. if moreover $\Delta$ is strictly decreasing and $C^1$ on $(\eta(r_0), \eta(R))$
-   with $\Delta(p) \to 0$ as $p \to \eta(R)^-$, and $P$ inverts $\Delta$ there
-   ($P(\Delta(p)) = p$), then for every $p_1 \in (\eta(r_0), \eta(R))$,
-   $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_0^{\Delta(p_1)} \cosh^{-1}(P(\Delta)/p_1) \, d\Delta$, where
-   $\cosh^{-1} x = \ln(x + \sqrt{x^2 - 1})$;
-4. consequently, if a second speed profile $w$ satisfies the same hypotheses ($w > 0$ on
-   $[r_0, R]$, and $r/w(r)$ of class $C^1$ with positive derivative on $[r_0, R]$), the epicentral
-   distances of both profiles are strictly decreasing on their ray-parameter intervals
-   $(\eta(r_0), \eta(R))$ and $(r_0/w(r_0), R/w(R))$, and the two travel-time curves
-   $\{(\Delta(p), T(p))\}$ over those intervals are the same set, then $w = v$ on $[r_0, R]$.
-
-Sources:
-- G. Herglotz, Über das Benndorfsche Problem der Fortpflanzungsgeschwindigkeit der Erdbebenstrahlen,
-  *Physikalische Zeitschrift* 8 (1907), pp. 145–147, credited for items 2 and 3, as presented in
-  K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002),
-  §9.4.1 and Box 9.3, pp. 414–423 (not read; unverified).
-- E. Wiechert and K. Zoeppritz, Über Erdbebenwellen, *Nachrichten von der Königlichen Gesellschaft
-  der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1907), pp. 415–549, credited
-  for items 2 and 3, as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed.,
-  University Science Books (2002), §9.4.1 and Box 9.3, pp. 414–423 (not read; unverified).
-- K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002),
-  §9.3, pp. 407–413, for item 1, and §9.4.1 with Box 9.3, pp. 414–423, for items 2 and 3
-  (not read; unverified). -/
-public theorem_wanted herglotz_wiechert_seismic_abel_inversion
-    (R r₀ : ℝ) (v : ℝ → ℝ) (hr₀ : 0 < r₀) (hR : r₀ < R)
-    (hv : ∀ r ∈ Icc r₀ R, 0 < v r)
-    (hη : ContDiffOn ℝ 1 (fun r => r / v r) (Icc r₀ R))
-    (hη' : ∀ r ∈ Icc r₀ R, 0 < derivWithin (fun r => r / v r) (Icc r₀ R) r) :
-    let η : ℝ → ℝ := fun r => r / v r
-    let Δ : ℝ → ℝ := epicentralDistance η r₀ R
-    let T : ℝ → ℝ := travelTime η r₀ R
-    (∀ p ∈ Ioo (η r₀) (η R),
-      turningRadius η r₀ R p ∈ Ioo r₀ R ∧ η (turningRadius η r₀ R p) = p) ∧
-    (∀ p ∈ Ioo (η r₀) (η R),
-      HasDerivAt (fun q => T q - q * Δ q) (-Δ p) p ∧
-      (DifferentiableAt ℝ Δ p → HasDerivAt T (p * deriv Δ p) p)) ∧
-    (∀ p₁ ∈ Ioo (η r₀) (η R),
-      Real.log (R / turningRadius η r₀ R p₁) =
-        (1 / Real.pi) * ∫ p in p₁..η R, Δ p / Real.sqrt (p ^ 2 - p₁ ^ 2) ∧
-      v (turningRadius η r₀ R p₁) = turningRadius η r₀ R p₁ / p₁) ∧
-    (StrictAntiOn Δ (Ioo (η r₀) (η R)) → ContDiffOn ℝ 1 Δ (Ioo (η r₀) (η R)) →
-      Tendsto Δ (nhdsWithin (η R) (Iio (η R))) (nhds 0) →
-      ∀ P : ℝ → ℝ, (∀ p ∈ Ioo (η r₀) (η R), P (Δ p) = p) →
-      ∀ p₁ ∈ Ioo (η r₀) (η R),
-        Real.log (R / turningRadius η r₀ R p₁) =
-          (1 / Real.pi) * ∫ d in (0 : ℝ)..Δ p₁, arcosh (P d / p₁)) ∧
-    (∀ w : ℝ → ℝ, (∀ r ∈ Icc r₀ R, 0 < w r) →
-      ContDiffOn ℝ 1 (fun r => r / w r) (Icc r₀ R) →
-      (∀ r ∈ Icc r₀ R, 0 < derivWithin (fun r => r / w r) (Icc r₀ R) r) →
-      StrictAntiOn Δ (Ioo (η r₀) (η R)) →
-      StrictAntiOn (epicentralDistance (fun r => r / w r) r₀ R)
-        (Ioo (r₀ / w r₀) (R / w R)) →
-      ((fun p => (Δ p, T p)) '' Ioo (η r₀) (η R) =
-        (fun p => (epicentralDistance (fun r => r / w r) r₀ R p,
-          travelTime (fun r => r / w r) r₀ R p)) '' Ioo (r₀ / w r₀) (R / w R)) →
-      ∀ r ∈ Icc r₀ R, w r = v r)
 
 -- Gerver–Markushevich correction term. The correction for the waveguide
 -- $(a, b)$ with edge slowness $q$:
@@ -294,24 +202,37 @@ private def tradeoffCoeffs {N : ℕ} (S E : Matrix (Fin N) (Fin N) ℝ) (u : Fin
   let y := Matrix.mulVec (tradeoffMatrix S E w θ)⁻¹ u
   fun i => y i / ∑ j, u j * y j
 
+open scoped ProbabilityTheory in
 /-- **Backus–Gilbert linear inverse theory.**
-For linearly independent kernels $G_1, \dots, G_N \in L^2(a, b)$ (nonsingular
-Gram matrix $\Gamma$) and error covariance $E \succ 0$:
-1. the minimum-norm fitting model is $m_0 = \sum_j \alpha_j G_j$ with
-   $\Gamma \alpha = d$; the annihilator of the kernels contains $n$ independent
-   functions for every $n$; $\int f m$ is constant on fitting models iff
-   $f \in \operatorname{span}\{G_i\}$ almost everywhere;
-2. for $r_0 \in [a,b]$ and $u = (\int_a^b G_i)_i \ne 0$: for $u^\top c = 1$ the
-   kernel $A = \sum_i c_i G_i$ is unimodular with spread
-   $12 \int (r - r_0)^2 A^2 = c^\top S c$, $S \succ 0$, and a boxcar of height $1/L$ and width $L$
-   centered at $r_0$ inside $[a,b]$ has spread $L$;
-3. for the same $r_0$ and $u$, $w > 0$ and $\theta \in [0, \pi/2]$, with
-   $Q_\theta = \cos\theta \, S + w \sin\theta \, E$ and
-   $c(\theta) = Q_\theta^{-1} u/(u^\top Q_\theta^{-1} u)$:
-   $Q_\theta \succ 0$ and $c(\theta)$ is the unique minimizer of $c^\top Q_\theta c$
-   on $u^\top c = 1$ with minimum $1/(u^\top Q_\theta^{-1} u)$; spread is
-   nondecreasing and variance nonincreasing in $\theta$; the curve is the whole
-   Pareto frontier and the region above it is convex.
+Let $a < b$ be real and $N$ a natural number. Let $G_1, \dots, G_N$ be linearly independent
+in real $L^2(a,b)$ and $E$ a real symmetric positive definite matrix of size $N$. Write
+$\langle f,g\rangle = \int_a^b f g\,dr$ and identify functions equal almost everywhere.
+For $N=0$ only item 1 applies, since the vector $u$ of item 2 is then zero.
+
+1. The Gram matrix $\Gamma_{ij} = \langle G_i,G_j\rangle$ is nonsingular. For each
+   $d \in \mathbb R^N$, the models satisfying $\langle G_i,m\rangle=d_i$ are exactly
+   $m_0 + \{G_i\}^\perp$, where $m_0 = \sum_j \alpha_j G_j$ and $\Gamma\alpha=d$.
+   Only $m_0$ has minimum norm. The orthogonal complement contains $n$ independent
+   functions for every $n$. For $f\in L^2(a,b)$, $\langle f,m\rangle$ is constant on
+   this set of fitting models iff $f \in \operatorname{span}\{G_i\}$.
+2. Fix $r_0 \in [a,b]$ and suppose $u = (\int_a^b G_i\,dr)_i \ne 0$. The matrix
+   $S_{ij} = 12\int_a^b (r-r_0)^2 G_i G_j\,dr$ is positive definite. For $u^\top c = 1$,
+   $A = \sum_i c_i G_i$ integrates to one and has spread
+   $s(c) = 12\int_a^b (r-r_0)^2 A^2\,dr = c^\top S c$. For any model $m\in L^2(a,b)$
+   and square-integrable errors $e_i$ on a common probability space with zero means
+   and covariance matrix $E$, put $d_i = \langle G_i,m\rangle + e_i$. The estimate
+   $\sum_i c_i d_i$ equals $\langle A,m\rangle + \sum_i c_i e_i$ and has variance
+   $\sigma^2(c) = c^\top E c$. A boxcar of width $L>0$ and height $1/L$ centered at
+   $r_0$ inside $[a,b]$ has spread $L$.
+3. For the same $r_0$ and $u$, take $w > 0$ and $0 \le \theta \le \pi/2$. Then
+   $Q_\theta = \cos\theta \, S + w \sin\theta \, E$ is positive definite and
+   $c(\theta) = Q_\theta^{-1}u/(u^\top Q_\theta^{-1}u)$ uniquely minimizes
+   $c^\top Q_\theta c$ on $u^\top c = 1$, with minimum $1/(u^\top Q_\theta^{-1}u)$.
+   Spread is nondecreasing and variance nonincreasing in $\theta$. The resulting pairs
+   are exactly the coordinatewise minimal attainable pairs: neither coordinate can be
+   improved without worsening the other. Each attainable pair lies weakly above and
+   to the right of a point on the curve. Variance on the curve is a convex function
+   of spread, and the upward closure of the attainable set is convex.
 
 Sources:
 - G. Backus and F. Gilbert, The resolving power of gross Earth data, *Geophysical Journal of the
@@ -330,55 +251,64 @@ Sources:
 public theorem_wanted backus_gilbert_linear_inverse_theory
     {N : ℕ} (a b : ℝ) (hab : a < b) (G : Fin N → ℝ → ℝ)
     (hG : ∀ i, IsL2On a b (G i))
-    (hΓ : (Matrix.of fun i j => l2inner a b (G i) (G j)).det ≠ 0)
+    (hIndep : ∀ c : Fin N → ℝ,
+      (fun r => ∑ i, c i * G i r) =ᵐ[volume.restrict (Ioc a b)] 0 → c = 0)
     (E : Matrix (Fin N) (Fin N) ℝ) (hE : E.PosDef) :
     let Γ : Matrix (Fin N) (Fin N) ℝ := Matrix.of fun i j => l2inner a b (G i) (G j)
+    Γ.det ≠ 0 ∧
     (∀ d : Fin N → ℝ,
-      let m₀ : ℝ → ℝ := fun r => ∑ j, Matrix.mulVec Γ⁻¹ d j * G j r
-      (∀ i, l2inner a b (G i) m₀ = d i) ∧
-      ∀ m, IsL2On a b m → (∀ i, l2inner a b (G i) m = d i) →
-        l2inner a b m₀ m₀ ≤ l2inner a b m m ∧
+      let α := Matrix.mulVec Γ⁻¹ d
+      let m₀ : ℝ → ℝ := fun r => ∑ j, α j * G j r
+      let fits := fun m => IsL2On a b m ∧ ∀ i, l2inner a b (G i) m = d i
+      Matrix.mulVec Γ α = d ∧ fits m₀ ∧
+      (∀ m, fits m ↔ IsL2On a b (m - m₀) ∧ ∀ i, l2inner a b (G i) (m - m₀) = 0) ∧
+      (∀ m, fits m → l2inner a b m₀ m₀ ≤ l2inner a b m m ∧
         (l2inner a b m m = l2inner a b m₀ m₀ → m =ᵐ[volume.restrict (Ioc a b)] m₀)) ∧
+      ∀ f, IsL2On a b f →
+        ((∀ m m', fits m → fits m' → l2inner a b f m = l2inner a b f m') ↔
+          ∃ c : Fin N → ℝ, f =ᵐ[volume.restrict (Ioc a b)] fun r => ∑ i, c i * G i r)) ∧
     (∀ n : ℕ, ∃ h : Fin n → ℝ → ℝ, (∀ k, IsL2On a b (h k)) ∧
       (∀ k i, l2inner a b (G i) (h k) = 0) ∧
       (Matrix.of fun k l => l2inner a b (h k) (h l)).det ≠ 0) ∧
-    (∀ f, IsL2On a b f →
-      ((∀ m m', IsL2On a b m → IsL2On a b m' →
-          (∀ i, l2inner a b (G i) m = l2inner a b (G i) m') →
-          l2inner a b f m = l2inner a b f m') ↔
-        ∃ c : Fin N → ℝ, f =ᵐ[volume.restrict (Ioc a b)] fun r => ∑ i, c i * G i r)) ∧
     (∀ r₀ ∈ Icc a b,
       let u : Fin N → ℝ := fun i => ∫ r in a..b, G i r
       let S := spreadMatrix a b r₀ G
       u ≠ 0 →
       S.PosDef ∧
       (∀ c : Fin N → ℝ, ∑ i, u i * c i = 1 →
-        (∫ r in a..b, ∑ i, c i * G i r) = 1 ∧
-        12 * (∫ r in a..b, (r - r₀) ^ 2 * (∑ i, c i * G i r) ^ 2) = quadForm S c) ∧
+        let A : ℝ → ℝ := fun r => ∑ i, c i * G i r
+        (∫ r in a..b, A r) = 1 ∧
+        12 * (∫ r in a..b, (r - r₀) ^ 2 * A r ^ 2) = quadForm S c ∧
+        ∀ m, IsL2On a b m →
+          ∀ {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω) [hμ : IsProbabilityMeasure μ]
+            (e : Fin N → Ω → ℝ),
+            (∀ i, MemLp (e i) 2 μ ∧ (∫ ω, e i ω ∂μ) = 0) →
+            (∀ i j, cov[e i, e j; μ] = E i j) →
+            let d := fun i ω => l2inner a b (G i) m + e i ω
+            let estimate := fun ω => ∑ i, c i * d i ω
+            (∀ ω, estimate ω = l2inner a b A m + ∑ i, c i * e i ω) ∧
+            Var[estimate; μ] = quadForm E c) ∧
       (∀ L : ℝ, 0 < L → a ≤ r₀ - L / 2 → r₀ + L / 2 ≤ b →
         12 * (∫ r in a..b, (r - r₀) ^ 2 *
           (if r ∈ Icc (r₀ - L / 2) (r₀ + L / 2) then 1 / L else 0) ^ 2) = L) ∧
       ∀ w : ℝ, 0 < w →
-        (∀ θ ∈ Icc 0 (Real.pi / 2),
-          (tradeoffMatrix S E w θ).PosDef ∧
-          ∑ i, u i * tradeoffCoeffs S E u w θ i = 1 ∧
-          quadForm (tradeoffMatrix S E w θ) (tradeoffCoeffs S E u w θ) =
-            1 / ∑ j, u j * Matrix.mulVec (tradeoffMatrix S E w θ)⁻¹ u j ∧
-          ∀ c : Fin N → ℝ, ∑ i, u i * c i = 1 → c ≠ tradeoffCoeffs S E u w θ →
-            quadForm (tradeoffMatrix S E w θ) (tradeoffCoeffs S E u w θ) <
-              quadForm (tradeoffMatrix S E w θ) c) ∧
-        MonotoneOn (fun θ => quadForm S (tradeoffCoeffs S E u w θ))
-          (Icc 0 (Real.pi / 2)) ∧
-        AntitoneOn (fun θ => quadForm E (tradeoffCoeffs S E u w θ))
-          (Icc 0 (Real.pi / 2)) ∧
-        (∀ c : Fin N → ℝ, ∑ i, u i * c i = 1 → ∃ θ ∈ Icc 0 (Real.pi / 2),
-          quadForm S (tradeoffCoeffs S E u w θ) ≤ quadForm S c ∧
-          quadForm E (tradeoffCoeffs S E u w θ) ≤ quadForm E c) ∧
-        (∀ θ ∈ Icc 0 (Real.pi / 2), ¬ ∃ c : Fin N → ℝ, ∑ i, u i * c i = 1 ∧
-          quadForm S c < quadForm S (tradeoffCoeffs S E u w θ) ∧
-          quadForm E c < quadForm E (tradeoffCoeffs S E u w θ)) ∧
-        Convex ℝ {z : ℝ × ℝ | ∃ c : Fin N → ℝ, ∑ i, u i * c i = 1 ∧
-          quadForm S c ≤ z.1 ∧ quadForm E c ≤ z.2})
+        let angles := Icc 0 (Real.pi / 2)
+        let opt := tradeoffCoeffs S E u w
+        let pair := fun c => (quadForm S c, quadForm E c)
+        let attainable := pair '' {c | ∑ i, u i * c i = 1}
+        let curve := (pair ∘ opt) '' angles
+        (∀ θ ∈ angles,
+          let Q := tradeoffMatrix S E w θ
+          Q.PosDef ∧ ∑ i, u i * opt θ i = 1 ∧
+          quadForm Q (opt θ) = 1 / ∑ j, u j * Matrix.mulVec Q⁻¹ u j ∧
+          ∀ c : Fin N → ℝ, ∑ i, u i * c i = 1 → c ≠ opt θ →
+            quadForm Q (opt θ) < quadForm Q c) ∧
+        MonotoneOn (fun θ => quadForm S (opt θ)) angles ∧
+        AntitoneOn (fun θ => quadForm E (opt θ)) angles ∧
+        curve = {p | Minimal (· ∈ attainable) p} ∧
+        (∀ p ∈ attainable, ∃ q ∈ curve, q ≤ p) ∧
+        (∃ v : ℝ → ℝ, ConvexOn ℝ (Prod.fst '' curve) v ∧ ∀ p ∈ curve, v p.1 = p.2) ∧
+        Convex ℝ {z | ∃ p ∈ attainable, p ≤ z})
 
 /-! ## Magnetotelluric inverse problem -/
 

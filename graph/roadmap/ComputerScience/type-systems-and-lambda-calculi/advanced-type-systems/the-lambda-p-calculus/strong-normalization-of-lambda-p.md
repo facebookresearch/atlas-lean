@@ -13,7 +13,7 @@ In the Church-style presentation of λP without λ-abstractions in constructors,
 
 ## Related topics
 
-- [Pure type systems and the calculus of constructions](../pure-type-systems-and-the-calculus-of.md): strong normalization for every system of the λ-cube
+- [Pure type systems and the calculus of constructions](../pure-type-systems-and-the-calculus-of.md): its Remarks summarize strong normalization for every system of the λ-cube
 - [Beta reduction on pure type system pseudo-terms is confluent](../../calculus-of-constructions/beta-reduction-on-pure-type-system-pseudo-terms.md)
 
 ## Expansion

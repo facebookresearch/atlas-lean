@@ -216,16 +216,12 @@ theorem continuousBeamStiffness_quad_form_split
   · rw [Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
     rw [spanTwoGather_mulVec]
 
-/-- The supported quadratic form in factored form, transported
-from the canonical element two-square factorization supplied as
-`hfactor`: only rotational squares survive the support
-injection. -/
-private theorem supportedStiffness_quad_form_factor_of
-    (hfactor : ∀ (EI L : ℝ) (d : Fin 4 → ℝ),
-      d ⬝ᵥ (beamStiffness EI L *ᵥ d)
-        = (EI / L ^ 3) * (12 * ((d 0 - d 2) + (L / 2) * (d 1 + d 3)) ^ 2
-          + L ^ 2 * (d 1 - d 3) ^ 2))
-    (EI1 L1 EI2 L2 : ℝ) (w : Fin 3 → ℝ) :
+/-! ## C. Supported stiffness and rigid modes -/
+
+/-- The supported quadratic form in factored form: only rotational squares survive the support
+injection. A span of length `0` contributes `0` (`x / 0 = 0`). -/
+theorem supportedStiffness_quad_form_factor (EI1 L1 EI2 L2 : ℝ)
+    (w : Fin 3 → ℝ) :
     w ⬝ᵥ (supportedStiffness EI1 L1 EI2 L2 *ᵥ w)
       = (EI1 / L1 ^ 3) * (12 * ((L1 / 2) * (w 0 + w 1)) ^ 2
           + L1 ^ 2 * (w 0 - w 1) ^ 2)
@@ -255,7 +251,7 @@ private theorem supportedStiffness_quad_form_factor_of
     ext i
     fin_cases i <;> rfl
   rw [e1, e2]
-  rw [hfactor, hfactor]
+  rw [beamStiffness_quad_form_factor, beamStiffness_quad_form_factor]
   have r1 : (![0, w 0, 0, w 1] : Fin 4 → ℝ) 0 = (0:ℝ) := rfl
   have r2 : (![0, w 0, 0, w 1] : Fin 4 → ℝ) 1 = w 0 := rfl
   have r3 : (![0, w 0, 0, w 1] : Fin 4 → ℝ) 2 = (0:ℝ) := rfl
@@ -268,34 +264,26 @@ private theorem supportedStiffness_quad_form_factor_of
 
 /-- With positive flexural rigidities and span lengths, the
 supported stiffness is positive definite: the three simple
-supports exclude every assembled mechanism. Transported from
-the element factorization and symmetry supplied as hypotheses. -/
-private theorem supportedStiffness_posDef_of
-    (hfactor : ∀ (EI L : ℝ) (d : Fin 4 → ℝ),
-      d ⬝ᵥ (beamStiffness EI L *ᵥ d)
-        = (EI / L ^ 3) * (12 * ((d 0 - d 2) + (L / 2) * (d 1 + d 3)) ^ 2
-          + L ^ 2 * (d 1 - d 3) ^ 2))
-    (htransp : ∀ EI L : ℝ,
-      (beamStiffness EI L)ᵀ = beamStiffness EI L)
-    {EI1 L1 EI2 L2 : ℝ} (hEI1 : 0 < EI1) (hL1 : 0 < L1)
-    (hEI2 : 0 < EI2) (hL2 : 0 < L2) :
+supports exclude every assembled mechanism. -/
+theorem supportedStiffness_posDef {EI1 L1 EI2 L2 : ℝ}
+    (hEI1 : 0 < EI1) (hL1 : 0 < L1) (hEI2 : 0 < EI2) (hL2 : 0 < L2) :
     (supportedStiffness EI1 L1 EI2 L2).PosDef := by
   rw [Matrix.posDef_iff_dotProduct_mulVec]
   constructor
   · unfold supportedStiffness continuousBeamStiffness Matrix.IsHermitian
     rw [Matrix.conjTranspose_eq_transpose_of_trivial]
     simp only [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_transpose,
-      htransp, Matrix.mul_assoc]
+      beamStiffness_transpose, Matrix.mul_assoc]
   · intro w hw
     have hstar : star w = w := by
       ext i
       simp [Pi.star_apply, star_trivial]
     rw [hstar]
-    have hfact := supportedStiffness_quad_form_factor_of hfactor EI1 L1 EI2 L2 w
+    have hfact := supportedStiffness_quad_form_factor EI1 L1 EI2 L2 w
     have hsplit : w ⬝ᵥ (supportedStiffness EI1 L1 EI2 L2 *ᵥ w)
         = ![0, w 0, 0, w 1] ⬝ᵥ (beamStiffness EI1 L1 *ᵥ ![0, w 0, 0, w 1])
           + ![0, w 1, 0, w 2] ⬝ᵥ (beamStiffness EI2 L2 *ᵥ ![0, w 1, 0, w 2]) := by
-      rw [hfact, hfactor, hfactor]
+      rw [hfact, beamStiffness_quad_form_factor, beamStiffness_quad_form_factor]
       simp
     rw [hsplit]
     have hK1 := beamStiffness_posSemidef hEI1 hL1
@@ -352,9 +340,7 @@ theorem supportedStiffness_existsUnique
 
 /-- The assembled (unsupported) stiffness kills rigid
 translation. -/
-private theorem continuousBeamStiffness_mulVec_translation_of
-    (htransl : ∀ EI L : ℝ,
-      beamStiffness EI L *ᵥ ![1, 0, 1, 0] = 0)
+theorem continuousBeamStiffness_mulVec_translation
     (EI1 L1 EI2 L2 : ℝ) :
     continuousBeamStiffness EI1 L1 EI2 L2 *ᵥ ![1, 0, 1, 0, 1, 0]
       = 0 := by
@@ -364,18 +350,14 @@ private theorem continuousBeamStiffness_mulVec_translation_of
   have hG2 : spanTwoGather *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ) = ![1, 0, 1, 0] := by
     rw [spanTwoGather_mulVec]
     rfl
-  rw [continuousBeamStiffness_mulVec_gather, hG1, hG2, htransl, htransl,
-    Matrix.mulVec_zero, Matrix.mulVec_zero, add_zero]
+  rw [continuousBeamStiffness_mulVec_gather, hG1, hG2, beamStiffness_mulVec_translation,
+    beamStiffness_mulVec_translation, Matrix.mulVec_zero, Matrix.mulVec_zero, add_zero]
 
 /-- The assembled (unsupported) stiffness kills rigid rotation
 about the left end: with only the left deflection supported,
 this nonzero mode (whose left deflection is zero) is a
 mechanism, so one support is insufficient. -/
-private theorem continuousBeamStiffness_mulVec_rotation_of
-    (htransl : ∀ EI L : ℝ,
-      beamStiffness EI L *ᵥ ![1, 0, 1, 0] = 0)
-    (hrot : ∀ EI L : ℝ,
-      beamStiffness EI L *ᵥ ![0, 1, L, 1] = 0)
+theorem continuousBeamStiffness_mulVec_rotation
     (EI1 L1 EI2 L2 : ℝ) :
     continuousBeamStiffness EI1 L1 EI2 L2
         *ᵥ ![0, 1, L1, 1, L1 + L2, 1] = 0
@@ -400,59 +382,14 @@ private theorem continuousBeamStiffness_mulVec_rotation_of
       ring
   have hK : continuousBeamStiffness EI1 L1 EI2 L2
       *ᵥ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ) = 0 := by
-    rw [continuousBeamStiffness_mulVec_gather, hG1, hG2, hrot, Matrix.mulVec_add,
-      Matrix.mulVec_smul, htransl, hrot, smul_zero, add_zero, Matrix.mulVec_zero,
+    rw [continuousBeamStiffness_mulVec_gather, hG1, hG2, beamStiffness_mulVec_rotation,
+      Matrix.mulVec_add, Matrix.mulVec_smul, beamStiffness_mulVec_translation,
+      beamStiffness_mulVec_rotation, smul_zero, add_zero, Matrix.mulVec_zero,
       Matrix.mulVec_zero, add_zero]
   refine ⟨hK, rfl, ?_⟩
   intro h
   have h10 : (1:ℝ) = 0 := congrFun h 1
   exact one_ne_zero h10
-
-/-! ## C. Supported stiffness and rigid modes -/
-
-/-- The supported quadratic form in factored form: only rotational squares survive the support
-injection. A span of length `0` contributes `0` (`x / 0 = 0`). -/
-theorem supportedStiffness_quad_form_factor (EI1 L1 EI2 L2 : ℝ)
-    (w : Fin 3 → ℝ) :
-    w ⬝ᵥ (supportedStiffness EI1 L1 EI2 L2 *ᵥ w)
-      = (EI1 / L1 ^ 3) * (12 * ((L1 / 2) * (w 0 + w 1)) ^ 2
-          + L1 ^ 2 * (w 0 - w 1) ^ 2)
-        + (EI2 / L2 ^ 3) * (12 * ((L2 / 2) * (w 1 + w 2)) ^ 2
-          + L2 ^ 2 * (w 1 - w 2) ^ 2) :=
-  supportedStiffness_quad_form_factor_of
-    beamStiffness_quad_form_factor EI1 L1 EI2 L2 w
-
-/-- With positive flexural rigidities and span lengths, the
-supported stiffness is positive definite: the three simple
-supports exclude every assembled mechanism. -/
-theorem supportedStiffness_posDef {EI1 L1 EI2 L2 : ℝ}
-    (hEI1 : 0 < EI1) (hL1 : 0 < L1) (hEI2 : 0 < EI2) (hL2 : 0 < L2) :
-    (supportedStiffness EI1 L1 EI2 L2).PosDef :=
-  supportedStiffness_posDef_of beamStiffness_quad_form_factor
-    beamStiffness_transpose hEI1 hL1 hEI2 hL2
-
-/-- The assembled (unsupported) stiffness kills rigid
-translation. -/
-theorem continuousBeamStiffness_mulVec_translation
-    (EI1 L1 EI2 L2 : ℝ) :
-    continuousBeamStiffness EI1 L1 EI2 L2 *ᵥ ![1, 0, 1, 0, 1, 0]
-      = 0 :=
-  continuousBeamStiffness_mulVec_translation_of
-    beamStiffness_mulVec_translation EI1 L1 EI2 L2
-
-/-- The assembled (unsupported) stiffness kills rigid rotation
-about the left end: with only the left deflection supported,
-this nonzero mode (whose left deflection is zero) is a
-mechanism, so one support is insufficient. -/
-theorem continuousBeamStiffness_mulVec_rotation
-    (EI1 L1 EI2 L2 : ℝ) :
-    continuousBeamStiffness EI1 L1 EI2 L2
-        *ᵥ ![0, 1, L1, 1, L1 + L2, 1] = 0
-      ∧ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ) 0 = 0
-      ∧ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ) ≠ 0 :=
-  continuousBeamStiffness_mulVec_rotation_of
-    beamStiffness_mulVec_translation
-    beamStiffness_mulVec_rotation EI1 L1 EI2 L2
 
 /-! ## D. Two-span nodal exactness -/
 
@@ -512,59 +449,6 @@ private lemma supportInjection_mulVec_nodalSlopes
     simp [supportInjection, continuousBeamNodalData, Matrix.mulVec,
       dotProduct, Fin.sum_univ_three, hs0, hs1, hs2]
 
-/-- Conditional form: the exact nodal slopes solve the
-supported finite-element system, given the canonical
-quartic end-force identity. -/
-private lemma supportedStiffness_mulVec_nodalSlopes_of
-    (hquartic : ∀ {EI L w : ℝ}, 0 < EI → 0 < L → ∀ {y : ℝ → ℝ} {a b c d e : ℝ},
-      (∀ x : ℝ, y x = a + b * x + c * x ^ 2 + d * x ^ 3 + e * x ^ 4) →
-      (∀ x ∈ Set.Icc 0 L, EI * iteratedDeriv 4 y x = w) →
-      beamEndForces EI L y
-        = beamStiffness EI L *ᵥ beamEndData L y - uniformLoadVector w L)
-    {EI1 L1 w1 EI2 L2 w2 : ℝ} (hEI1 : 0 < EI1) (hL1 : 0 < L1)
-    (hEI2 : 0 < EI2) (hL2 : 0 < L2)
-    {y1 y2 : ℝ → ℝ} {a1 b1 c1 d1 e1 a2 b2 c2 d2 e2 : ℝ}
-    (hy1 : ∀ x : ℝ, y1 x = a1 + b1 * x + c1 * x ^ 2 + d1 * x ^ 3 + e1 * x ^ 4)
-    (hy2 : ∀ x : ℝ, y2 x = a2 + b2 * x + c2 * x ^ 2 + d2 * x ^ 3 + e2 * x ^ 4)
-    (hload1 : ∀ x ∈ Set.Icc 0 L1, EI1 * iteratedDeriv 4 y1 x = w1)
-    (hload2 : ∀ x ∈ Set.Icc 0 L2, EI2 * iteratedDeriv 4 y2 x = w2)
-    (hv : y1 L1 = y2 0)
-    (hθ : iteratedDeriv 1 y1 L1 = iteratedDeriv 1 y2 0)
-    (hs0 : y1 0 = 0) (hs1 : y1 L1 = 0) (hs2 : y2 L2 = 0)
-    (m : Fin 3 → ℝ)
-    (hm0 : beamEndForces EI1 L1 y1 1 = m 0)
-    (hm1 : beamEndForces EI1 L1 y1 3 + beamEndForces EI2 L2 y2 1 = m 1)
-    (hm2 : beamEndForces EI2 L2 y2 3 = m 2) :
-    supportedStiffness EI1 L1 EI2 L2
-        *ᵥ ![iteratedDeriv 1 y1 0, iteratedDeriv 1 y1 L1, iteratedDeriv 1 y2 L2]
-      = supportInjectionᵀ *ᵥ continuousBeamLoadVector w1 L1 w2 L2 + m := by
-  have hSu := supportInjection_mulVec_nodalSlopes hs0 hs1 hs2
-  have hg := gather_continuousBeamNodalData (L2 := L2) hv hθ
-  have hq1 := hquartic hEI1 hL1 hy1 hload1
-  have hq2 := hquartic hEI2 hL2 hy2 hload2
-  have hB1 : beamStiffness EI1 L1 *ᵥ beamEndData L1 y1
-      = beamEndForces EI1 L1 y1 + uniformLoadVector w1 L1 :=
-    sub_eq_iff_eq_add.mp hq1.symm
-  have hB2 : beamStiffness EI2 L2 *ᵥ beamEndData L2 y2
-      = beamEndForces EI2 L2 y2 + uniformLoadVector w2 L2 :=
-    sub_eq_iff_eq_add.mp hq2.symm
-  have hmeq : ![beamEndForces EI1 L1 y1 1,
-      beamEndForces EI1 L1 y1 3 + beamEndForces EI2 L2 y2 1,
-      beamEndForces EI2 L2 y2 3] = m := by
-    ext i
-    fin_cases i <;> simp [hm0, hm1, hm2]
-  have hK : continuousBeamStiffness EI1 L1 EI2 L2
-        *ᵥ continuousBeamNodalData L1 L2 y1 y2
-      = (spanOneGatherᵀ *ᵥ beamEndForces EI1 L1 y1
-          + spanTwoGatherᵀ *ᵥ beamEndForces EI2 L2 y2)
-        + (spanOneGatherᵀ *ᵥ uniformLoadVector w1 L1
-          + spanTwoGatherᵀ *ᵥ uniformLoadVector w2 L2) := by
-    rw [continuousBeamStiffness_mulVec_gather, hg.1, hg.2, hB1, hB2, Matrix.mulVec_add,
-      Matrix.mulVec_add, add_add_add_comm]
-  unfold supportedStiffness continuousBeamLoadVector
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hSu, hK, Matrix.mulVec_add,
-    supportInjection_transpose_scatter, hmeq, add_comm]
-
 /-- The exact nodal slopes of two quartic span solutions
 solve the supported finite-element system, for positive
 rigidities and lengths, quartic spans with `EI * y'''' = w` on
@@ -588,55 +472,33 @@ theorem supportedStiffness_mulVec_nodalSlopes
     (hm2 : beamEndForces EI2 L2 y2 3 = m 2) :
     supportedStiffness EI1 L1 EI2 L2
         *ᵥ ![iteratedDeriv 1 y1 0, iteratedDeriv 1 y1 L1, iteratedDeriv 1 y2 L2]
-      = supportInjectionᵀ *ᵥ continuousBeamLoadVector w1 L1 w2 L2 + m :=
-  supportedStiffness_mulVec_nodalSlopes_of
-    @quartic_end_force_identity
-    hEI1 hL1 hEI2 hL2 hy1 hy2 hload1 hload2 hv hθ hs0 hs1 hs2
-    m hm0 hm1 hm2
-
-/-- Conditional nodal exactness, given the canonical
-quartic identity, positive definiteness, and unique
-supported response. -/
-private lemma continuousBeam_nodal_exact_of
-    (hquartic : ∀ {EI L w : ℝ}, 0 < EI → 0 < L → ∀ {y : ℝ → ℝ} {a b c d e : ℝ},
-      (∀ x : ℝ, y x = a + b * x + c * x ^ 2 + d * x ^ 3 + e * x ^ 4) →
-      (∀ x ∈ Set.Icc 0 L, EI * iteratedDeriv 4 y x = w) →
-      beamEndForces EI L y
-        = beamStiffness EI L *ᵥ beamEndData L y - uniformLoadVector w L)
-    (hposDef : ∀ {EI1 L1 EI2 L2 : ℝ}, 0 < EI1 → 0 < L1 → 0 < EI2 → 0 < L2 →
-      (supportedStiffness EI1 L1 EI2 L2).PosDef)
-    (hexu : ∀ {EI1 L1 EI2 L2 : ℝ}, (supportedStiffness EI1 L1 EI2 L2).PosDef →
-      ∀ f : Fin 3 → ℝ, ∃! w : Fin 3 → ℝ, supportedStiffness EI1 L1 EI2 L2 *ᵥ w = f)
-    {EI1 L1 w1 EI2 L2 w2 : ℝ} (hEI1 : 0 < EI1) (hL1 : 0 < L1)
-    (hEI2 : 0 < EI2) (hL2 : 0 < L2)
-    {y1 y2 : ℝ → ℝ} {a1 b1 c1 d1 e1 a2 b2 c2 d2 e2 : ℝ}
-    (hy1 : ∀ x : ℝ, y1 x = a1 + b1 * x + c1 * x ^ 2 + d1 * x ^ 3 + e1 * x ^ 4)
-    (hy2 : ∀ x : ℝ, y2 x = a2 + b2 * x + c2 * x ^ 2 + d2 * x ^ 3 + e2 * x ^ 4)
-    (hload1 : ∀ x ∈ Set.Icc 0 L1, EI1 * iteratedDeriv 4 y1 x = w1)
-    (hload2 : ∀ x ∈ Set.Icc 0 L2, EI2 * iteratedDeriv 4 y2 x = w2)
-    (hv : y1 L1 = y2 0)
-    (hθ : iteratedDeriv 1 y1 L1 = iteratedDeriv 1 y2 0)
-    (hs0 : y1 0 = 0) (hs1 : y1 L1 = 0) (hs2 : y2 L2 = 0)
-    (m : Fin 3 → ℝ)
-    (hm0 : beamEndForces EI1 L1 y1 1 = m 0)
-    (hm1 : beamEndForces EI1 L1 y1 3 + beamEndForces EI2 L2 y2 1 = m 1)
-    (hm2 : beamEndForces EI2 L2 y2 3 = m 2)
-    {θ : Fin 3 → ℝ}
-    (hFE : supportedStiffness EI1 L1 EI2 L2 *ᵥ θ
-      = supportInjectionᵀ *ᵥ continuousBeamLoadVector w1 L1 w2 L2 + m) :
-    spanOneGather *ᵥ (supportInjection *ᵥ θ) = beamEndData L1 y1
-      ∧ spanTwoGather *ᵥ (supportInjection *ᵥ θ) = beamEndData L2 y2 := by
-  have hT2 := supportedStiffness_mulVec_nodalSlopes_of hquartic hEI1 hL1 hEI2 hL2
-    hy1 hy2 hload1 hload2 hv hθ hs0 hs1 hs2 m hm0 hm1 hm2
-  have hex := hexu (hposDef hEI1 hL1 hEI2 hL2)
-    (supportInjectionᵀ *ᵥ continuousBeamLoadVector w1 L1 w2 L2 + m)
-  have heq : θ
-      = ![iteratedDeriv 1 y1 0, iteratedDeriv 1 y1 L1, iteratedDeriv 1 y2 L2] :=
-    hex.unique hFE hT2
+      = supportInjectionᵀ *ᵥ continuousBeamLoadVector w1 L1 w2 L2 + m := by
   have hSu := supportInjection_mulVec_nodalSlopes hs0 hs1 hs2
   have hg := gather_continuousBeamNodalData (L2 := L2) hv hθ
-  rw [heq, hSu]
-  exact hg
+  have hq1 := quartic_end_force_identity hEI1 hL1 hy1 hload1
+  have hq2 := quartic_end_force_identity hEI2 hL2 hy2 hload2
+  have hB1 : beamStiffness EI1 L1 *ᵥ beamEndData L1 y1
+      = beamEndForces EI1 L1 y1 + uniformLoadVector w1 L1 :=
+    sub_eq_iff_eq_add.mp hq1.symm
+  have hB2 : beamStiffness EI2 L2 *ᵥ beamEndData L2 y2
+      = beamEndForces EI2 L2 y2 + uniformLoadVector w2 L2 :=
+    sub_eq_iff_eq_add.mp hq2.symm
+  have hmeq : ![beamEndForces EI1 L1 y1 1,
+      beamEndForces EI1 L1 y1 3 + beamEndForces EI2 L2 y2 1,
+      beamEndForces EI2 L2 y2 3] = m := by
+    ext i
+    fin_cases i <;> simp [hm0, hm1, hm2]
+  have hK : continuousBeamStiffness EI1 L1 EI2 L2
+        *ᵥ continuousBeamNodalData L1 L2 y1 y2
+      = (spanOneGatherᵀ *ᵥ beamEndForces EI1 L1 y1
+          + spanTwoGatherᵀ *ᵥ beamEndForces EI2 L2 y2)
+        + (spanOneGatherᵀ *ᵥ uniformLoadVector w1 L1
+          + spanTwoGatherᵀ *ᵥ uniformLoadVector w2 L2) := by
+    rw [continuousBeamStiffness_mulVec_gather, hg.1, hg.2, hB1, hB2, Matrix.mulVec_add,
+      Matrix.mulVec_add, add_add_add_comm]
+  unfold supportedStiffness continuousBeamLoadVector
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hSu, hK, Matrix.mulVec_add,
+    supportInjection_transpose_scatter, hmeq, add_comm]
 
 /-- Main result: for the simply supported two-span beam, with
 positive rigidities and lengths, quartic spans with
@@ -668,12 +530,17 @@ theorem continuousBeam_nodal_exact
     (hFE : supportedStiffness EI1 L1 EI2 L2 *ᵥ θ
       = supportInjectionᵀ *ᵥ continuousBeamLoadVector w1 L1 w2 L2 + m) :
     spanOneGather *ᵥ (supportInjection *ᵥ θ) = beamEndData L1 y1
-      ∧ spanTwoGather *ᵥ (supportInjection *ᵥ θ) = beamEndData L2 y2 :=
-  continuousBeam_nodal_exact_of
-    @quartic_end_force_identity
-    @supportedStiffness_posDef
-    @supportedStiffness_existsUnique
-    hEI1 hL1 hEI2 hL2 hy1 hy2 hload1 hload2 hv hθ hs0 hs1 hs2
-    m hm0 hm1 hm2 hFE
+      ∧ spanTwoGather *ᵥ (supportInjection *ᵥ θ) = beamEndData L2 y2 := by
+  have hT2 := supportedStiffness_mulVec_nodalSlopes hEI1 hL1 hEI2 hL2
+    hy1 hy2 hload1 hload2 hv hθ hs0 hs1 hs2 m hm0 hm1 hm2
+  have hex := supportedStiffness_existsUnique (supportedStiffness_posDef hEI1 hL1 hEI2 hL2)
+    (supportInjectionᵀ *ᵥ continuousBeamLoadVector w1 L1 w2 L2 + m)
+  have heq : θ
+      = ![iteratedDeriv 1 y1 0, iteratedDeriv 1 y1 L1, iteratedDeriv 1 y2 L2] :=
+    hex.unique hFE hT2
+  have hSu := supportInjection_mulVec_nodalSlopes hs0 hs1 hs2
+  have hg := gather_continuousBeamNodalData (L2 := L2) hv hθ
+  rw [heq, hSu]
+  exact hg
 
 end Mechanics.EulerBernoulli

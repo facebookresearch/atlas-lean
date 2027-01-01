@@ -5,4 +5,4 @@ These pages cover length estimates for integrals on circular arcs and evaluation
 - [Quarter-circle bound for a rational integrand](quarter-circle-bound-for-a-rational-integrand.md)
 - [Vanishing upper semicircle integral of a square-root quotient](vanishing-upper-semicircle-integral-of-a-square-root-quotient.md)
 - [Principal square-root integral on an upper semicircle](principal-square-root-integral-on-an-upper-semicircle.md)
-- [Integral of an imaginary power on upper paths](integral-of-an-imaginary-power-on-upper-paths.md)
+- [Integral of an imaginary power on upper paths](imaginary-power-integral-from-minus-one-to-one.md)

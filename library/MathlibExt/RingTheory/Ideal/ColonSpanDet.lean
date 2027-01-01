@@ -32,22 +32,17 @@ module
 public import Mathlib.RingTheory.Regular.RegularSequence
 public import Mathlib.RingTheory.Ideal.Colon
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Order.Hom.Basic
 import Mathlib.RingTheory.Ideal.Span
 import Mathlib.RingTheory.Ideal.Maps
 import Mathlib.Data.Finset.Preimage
 import Mathlib.Order.Sum.Order
-import Mathlib.Algebra.Homology.HomologySequence
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import MathlibExt.Algebra.Homology.KoszulComplexFamily
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
 import Mathlib.Algebra.Module.Torsion.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Algebra.FiveLemma
-import Mathlib.Order.Hom.Set
+import Mathlib.Order.Hom.Lex
 import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.LinearAlgebra.Pi
 import Mathlib.LinearAlgebra.Quotient.Basic
@@ -113,8 +108,19 @@ def C (p : ℕ) : Submodule P (Finset I → M) where
   zero_mem' _ _ := rfl
   smul_mem' c m hm T hT := by simp [hm T hT]
 
-theorem mem_C {p : ℕ} {m : Finset I → M} : m ∈ C (P := P) M p ↔ ∀ T, T.card ≠ p → m T = 0 :=
-  Iff.rfl
+theorem single_mem_C [DecidableEq I] {p : ℕ} (S : Finset I) (hS : S.card = p) (m : M) :
+    Pi.single S m ∈ C (P := P) (I := I) M p :=
+  fun T hT => Pi.single_eq_of_ne (M := fun _ => M) (fun h : T = S => hT (by rw [h, hS])) m
+
+/-- If `S` is the only finite set of cardinality `p`, a chain supported on finite sets of
+cardinality `p` is supported at `S`. -/
+private theorem single_eq_self_of_mem_C [DecidableEq I] {p : ℕ} {S : Finset I}
+    (hS : ∀ T : Finset I, T.card = p → T = S) {m : Finset I → M} (hm : m ∈ C (P := P) M p) :
+    Pi.single S (m S) = m := by
+  funext T
+  by_cases hT : T = S
+  · rw [hT, Pi.single_eq_same]
+  · rw [Pi.single_eq_of_ne hT, hm T (mt (hS T) hT)]
 
 end Chains
 
@@ -197,23 +203,12 @@ end Koszul
 
 namespace Koszul
 
-open CategoryTheory
-
 universe u' v'
 
 section Complex
 
 variable {P : Type u'} [CommRing P] {I : Type} [LinearOrder I] [Fintype I]
 variable (x : I → P) (M : Type v') [AddCommGroup M] [Module P M]
-
-def dC (p : ℕ) : C (P := P) (I := I) M (p + 1) →ₗ[P] C (P := P) (I := I) M p :=
-  (d x M).restrict fun _ hm => d_mem_C x M hm
-
-@[scoped simp] theorem coe_dC_apply (p : ℕ) (m : C (P := P) (I := I) M (p + 1)) :
-    (dC x M p m : Finset I → M) = d x M m := rfl
-
-theorem dC_dC (p : ℕ) (m : C (P := P) (I := I) M (p + 2)) : dC x M p (dC x M (p + 1) m) = 0 := by
-  ext1; simp [d_d]
 
 theorem d_eq_zero_of_mem_C_zero {m : Finset I → M} (hm : m ∈ C (P := P) (I := I) M 0) :
     d x M m = 0 := by
@@ -223,123 +218,6 @@ theorem d_eq_zero_of_mem_C_zero {m : Finset I → M} (hm : m ∈ C (P := P) (I :
   by_cases hi : i ∈ T
   · rw [coef_of_mem x hi, zero_smul]
   · rw [hm _ (by rw [Finset.card_insert_of_notMem hi]; omega), smul_zero]
-
-noncomputable def complex : ChainComplex (ModuleCat.{v'} P) ℕ :=
-  ChainComplex.of (fun p => ModuleCat.of P (C (P := P) (I := I) M p))
-      (fun p => ModuleCat.ofHom (dC x M p))
-    fun p => by ext m : 2; exact dC_dC x M p m
-
-@[scoped simp] theorem complex_X (p : ℕ) : (complex x M).X p = ModuleCat.of P
-    (C (P := P) (I := I) M p) := rfl
-
-theorem complex_d (p : ℕ) : (complex x M).d (p + 1) p = ModuleCat.ofHom (dC x M p) := by
-  simp [complex]
-
-noncomputable def scZ (p : ℕ) : ShortComplex (ModuleCat.{v'} P) :=
-  ShortComplex.mk (ModuleCat.ofHom (dC x M p) : ModuleCat.of P (C (P := P) (I := I) M (p + 1)) ⟶
-      ModuleCat.of P (C (P := P) (I := I) M p))
-    (ModuleCat.ofHom ((d x M).domRestrict (C (P := P) (I := I) M p)) :
-      ModuleCat.of P (C (P := P) (I := I) M p) ⟶ ModuleCat.of P (Finset I → M))
-    (by ext m : 2; simp [d_d])
-
-noncomputable def scToScZ (p : ℕ) :
-    (complex x M).sc' (p + 1) p ((ComplexShape.down ℕ).next p) ⟶ scZ x M p where
-  τ₁ := 𝟙 _
-  τ₂ := 𝟙 _
-  τ₃ := ModuleCat.ofHom (C (P := P) (I := I) M ((ComplexShape.down ℕ).next p)).subtype
-  comm₁₂ := by
-    change 𝟙 _ ≫ ModuleCat.ofHom (dC x M p) = (complex x M).d (p + 1) p ≫ 𝟙 _
-    rw [Category.comp_id, Category.id_comp, complex_d]
-  comm₂₃ := by
-    change 𝟙 _ ≫ ModuleCat.ofHom ((d x M).domRestrict (C (P := P) (I := I) M p)) =
-      (complex x M).d p ((ComplexShape.down ℕ).next p) ≫ _
-    rw [Category.id_comp]
-    cases p with
-    | zero =>
-      rw [(complex x M).shape 0 _ (by simp)]
-      erw [Limits.zero_comp]
-      ext m : 2
-      exact d_eq_zero_of_mem_C_zero x M m.2
-    | succ q =>
-      rw [show (ComplexShape.down ℕ).next (q + 1) = q from ChainComplex.next_nat_succ q, complex_d]
-      rfl
-
-scoped instance (p : ℕ) : Epi (scToScZ x M p).τ₁ := IsIso.epi_of_iso (𝟙 _)
-scoped instance (p : ℕ) : IsIso (scToScZ x M p).τ₂ := IsIso.id _
-scoped instance (p : ℕ) : Mono (scToScZ x M p).τ₃ :=
-  (ModuleCat.mono_iff_injective _).mpr (Submodule.injective_subtype _)
-
-abbrev X₂toC {p : ℕ} (k : (scZ x M p).X₂) : C (P := P) (I := I) M p := k
-
-abbrev X₁toC {p : ℕ} (k : (scZ x M p).X₁) : C (P := P) (I := I) M (p + 1) := k
-
-def kerEquivZ (p : ℕ) : LinearMap.ker (scZ x M p).g.hom ≃ₗ[P] Z x M p where
-  toFun k := ⟨(X₂toC x M k.1).1, (X₂toC x M k.1).2, k.2⟩
-  invFun z := ⟨(⟨z.1, z.2.1⟩ : C (P := P) (I := I) M p), z.2.2⟩
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  left_inv _ := rfl
-  right_inv _ := rfl
-
-theorem map_kerEquivZ_range (p : ℕ) :
-    (LinearMap.range (scZ x M p).moduleCatToCycles).map (kerEquivZ x M p : _ →ₗ[P] Z x M p) =
-      (B x M p).comap (Z x M p).subtype := by
-  ext z
-  simp only [Submodule.mem_map, LinearMap.mem_range, Submodule.mem_comap, Submodule.subtype_apply,
-    B, exists_exists_eq_and]
-  constructor
-  · rintro ⟨m, rfl⟩
-    exact ⟨(X₁toC x M m).1, (X₁toC x M m).2, rfl⟩
-  · rintro ⟨m, hm, hz⟩
-    exact ⟨(⟨m, hm⟩ : C (P := P) (I := I) M (p + 1)), Subtype.ext hz⟩
-
-noncomputable def scZHomologyEquiv (p : ℕ) :
-    (LinearMap.ker (scZ x M p).g.hom ⧸ LinearMap.range (scZ x M p).moduleCatToCycles) ≃ₗ[P] H x M
-        p :=
-  Submodule.Quotient.equiv _ _ (kerEquivZ x M p) (map_kerEquivZ_range x M p)
-
-noncomputable def bridge (p : ℕ) : (complex x M).homology p ≅ ModuleCat.of P (H x M p) :=
-  (complex x M).homologyIsoSc' (p + 1) p _ (ChainComplex.prev ℕ p) rfl ≪≫
-    asIso (ShortComplex.homologyMap (scToScZ x M p)) ≪≫ (scZ x M p).moduleCatHomologyIso ≪≫
-      (scZHomologyEquiv x M p).toModuleIso
-
-noncomputable def ZToCycles (p : ℕ) : ModuleCat.of P (Z x M p) ⟶ (complex x M).cycles p :=
-  (complex x M).liftCycles (ModuleCat.ofHom (Submodule.inclusion inf_le_left :
-    Z x M p →ₗ[P] C (P := P) (I := I) M p)) _ rfl (by
-      cases p with
-      | zero =>
-        rw [(complex x M).shape 0 _ (by simp)]
-        erw [Limits.comp_zero]
-      | succ q =>
-        rw [show (ComplexShape.down ℕ).next (q + 1) = q from ChainComplex.next_nat_succ q,
-            complex_d]
-        ext z : 2
-        exact Subtype.ext (LinearMap.mem_ker.mp z.2.2))
-
-theorem ZToCycles_comp (p : ℕ) :
-    ZToCycles x M p ≫ ((complex x M).cyclesIsoSc' (p + 1) p _ (ChainComplex.prev ℕ p) rfl).hom ≫
-      ShortComplex.cyclesMap (scToScZ x M p) ≫ (scZ x M p).moduleCatCyclesIso.hom =
-        (kerEquivZ x M p).symm.toModuleIso.hom := by
-  rw [← cancel_mono (scZ x M p).moduleCatLeftHomologyData.i, Category.assoc, Category.assoc,
-    Category.assoc, ShortComplex.moduleCatCyclesIso_hom_i, ShortComplex.cyclesMap_i,
-    HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc, ZToCycles]
-  erw [HomologicalComplex.liftCycles_i_assoc]
-  rfl
-
-scoped instance isIso_ZToCycles (p : ℕ) : IsIso (ZToCycles x M p) :=
-  IsIso.of_isIso_fac_right (ZToCycles_comp x M p)
-
-theorem ZToCycles_π_bridge (p : ℕ) :
-    ZToCycles x M p ≫ (complex x M).homologyπ p ≫ (bridge x M p).hom =
-      ModuleCat.ofHom ((B x M p).comap (Z x M p).subtype).mkQ := by
-  rw [bridge, Iso.trans_hom, Iso.trans_hom, Iso.trans_hom, asIso_hom,
-    HomologicalComplex.π_homologyIsoSc'_hom_assoc, ShortComplex.homologyπ_naturality_assoc,
-    ShortComplex.π_moduleCatCyclesIso_hom_assoc, reassoc_of% (ZToCycles_comp x M p)]
-  ext z : 2
-  change scZHomologyEquiv x M p (Submodule.Quotient.mk ((kerEquivZ x M p).symm z)) = _
-  rw [scZHomologyEquiv, Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_coe,
-    LinearEquiv.apply_symm_apply]
-  rfl
 
 end Complex
 
@@ -384,8 +262,6 @@ def comp (g : HMap y N w O) (f : HMap x M y N) : HMap x M w O where
   map_B p _ hz := g.map_B p (f.map_B p hz)
 
 @[scoped simp] theorem id_toLinearMap : (HMap.id x M).toLinearMap = LinearMap.id := rfl
-@[scoped simp] theorem comp_toLinearMap (g : HMap y N w O) (f : HMap x M y N) :
-    (g.comp f).toLinearMap = g.toLinearMap ∘ₗ f.toLinearMap := rfl
 
 theorem mapH_id (p : ℕ) : (HMap.id x M).mapH p = LinearMap.id := by
   ext; rfl
@@ -453,39 +329,6 @@ def comp (g : ChainMap y N w O) (f : ChainMap x M y N) : ChainMap x M w O where
   comm := by rw [LinearMap.comp_assoc, f.comm, ← LinearMap.comp_assoc, g.comm, LinearMap.comp_assoc]
   map_C p _ hm := g.map_C p (f.map_C p hm)
 
-def mapC (f : ChainMap x M y N) (p : ℕ) :
-    C (P := P) (I := I) M p →ₗ[P] C (P := P) (I := J) N p :=
-  f.toLinearMap.restrict fun _ hm => f.map_C p hm
-
-@[scoped simp] theorem coe_mapC (f : ChainMap x M y N) (p : ℕ) (m : C (P := P) (I := I) M p) :
-    (f.mapC p m : Finset J → N) = f.toLinearMap m := rfl
-
-noncomputable def toHom (f : ChainMap x M y N) : complex x M ⟶ complex y N where
-  f p := ModuleCat.ofHom (f.mapC p)
-  comm' i j hij := by
-    obtain rfl : j + 1 = i := hij
-    rw [complex_d, complex_d]
-    ext m : 2
-    apply Subtype.ext
-    exact (f.comm_apply _).symm
-
-theorem ZToCycles_cyclesMap (f : ChainMap x M y N) (p : ℕ) :
-    ZToCycles x M p ≫ HomologicalComplex.cyclesMap f.toHom p =
-      ModuleCat.ofHom (f.toHMap.mapZ p) ≫ ZToCycles y N p := by
-  rw [← cancel_mono ((complex y N).iCycles p), Category.assoc, Category.assoc,
-    HomologicalComplex.cyclesMap_i, ZToCycles, ZToCycles]
-  erw [HomologicalComplex.liftCycles_i_assoc, HomologicalComplex.liftCycles_i]
-  rfl
-
-theorem homologyMap_bridge (f : ChainMap x M y N) (p : ℕ) :
-    HomologicalComplex.homologyMap f.toHom p ≫ (bridge y N p).hom =
-      (bridge x M p).hom ≫ ModuleCat.ofHom (f.mapH p) := by
-  have : Epi (ZToCycles x M p ≫ (complex x M).homologyπ p) := epi_comp _ _
-  rw [← cancel_epi (ZToCycles x M p ≫ (complex x M).homologyπ p), Category.assoc, Category.assoc,
-    HomologicalComplex.homologyπ_naturality_assoc, reassoc_of% (ZToCycles_cyclesMap f p),
-    ZToCycles_π_bridge, reassoc_of% (ZToCycles_π_bridge x M p)]
-  rfl
-
 variable (x) in
 def ofLinearMap {M' : Type v'} [AddCommGroup M'] [Module P M'] (φ : M →ₗ[P] M') :
     ChainMap x M x M' where
@@ -538,171 +381,113 @@ omit [LinearOrder I] [Fintype I] [LinearOrder J] [Fintype J] in
     (reindexLin P M e).symm = reindexLin P M e.symm := rfl
 
 omit [LinearOrder I] [Fintype I] [LinearOrder J] [Fintype J] in
-theorem reindexLin_mem_C_iff (e : I ≃ J) {p : ℕ} {m : Finset J → M} :
-    reindexLin P M e m ∈ C (P := P) (I := I) M p ↔ m ∈ C (P := P) (I := J) M p := by
-  simp only [mem_C, reindexLin_apply]
-  constructor
-  · intro h T hT
-    have h' := h (T.map e.symm.toEmbedding) (by rwa [Finset.card_map])
-    rwa [Finset.map_map, Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding,
-      Finset.map_refl] at h'
-  · intro h S hS
-    exact h _ (by rwa [Finset.card_map])
-
-omit [Fintype I] [Fintype J] in
-theorem sgn_map_orderIso (e : I ≃o J) (i : I) (T : Finset I) :
-    sgn P (e i) (T.map e.toEquiv.toEmbedding) = sgn P i T := by
-  rw [sgn, sgn, Finset.filter_map, Finset.card_map]
-  congr 2
-  exact Finset.filter_congr fun j _ => by simp
-
-theorem d_reindexLin_orderIso (e : I ≃o J) (x : J → P) (m : Finset J → M) :
-    d (x ∘ e) M (reindexLin P M e.toEquiv m) = reindexLin P M e.toEquiv (d x M m) := by
-  funext T
-  rw [d_apply, reindexLin_apply, d_apply]
-  refine Fintype.sum_equiv e.toEquiv _ _ fun i => ?_
-  rw [reindexLin_apply, Finset.map_insert, Equiv.coe_toEmbedding, OrderIso.coe_toEquiv]
-  have hi' : e i ∈ T.map e.toEquiv.toEmbedding ↔ i ∈ T := Finset.mem_map' _
-  by_cases hi : i ∈ T
-  · rw [coef_of_mem _ hi, coef_of_mem _ (hi'.mpr hi)]
-  · rw [coef_of_not_mem _ hi, coef_of_not_mem _ (mt hi'.mp hi), sgn_map_orderIso,
-      Function.comp_apply]
-
-def reindex (e : I ≃o J) (x : J → P) : ChainMap x M (x ∘ e) M where
-  toLinearMap := reindexLin P M e.toEquiv
-  comm := LinearMap.ext fun m => (d_reindexLin_orderIso M e x m).symm
-  map_C p m hm := by
-    change reindexLin P M e.toEquiv m ∈ C (P := P) (I := I) M p
-    exact (reindexLin_mem_C_iff M e.toEquiv).mpr hm
-
-def reindexInv (e : I ≃o J) (x : J → P) : ChainMap (x ∘ e) M x M where
-  toLinearMap := reindexLin P M e.symm.toEquiv
-  comm := by
-    refine LinearMap.ext fun m => ?_
-    have h := d_reindexLin_orderIso M e.symm (x ∘ e) m
-    rw [show (x ∘ e) ∘ e.symm = x from funext fun j => congrArg x (e.apply_symm_apply j)] at h
-    exact h.symm
-  map_C p m hm := by
-    change reindexLin P M e.symm.toEquiv m ∈ C (P := P) (I := J) M p
-    exact (reindexLin_mem_C_iff M e.symm.toEquiv).mpr hm
-
-def reindexH (e : I ≃o J) (x : J → P) (p : ℕ) : H (x ∘ e) M p ≃ₗ[P] H x M p :=
-  ((reindexInv M e x).toHMap.mapHEquiv (reindex M e x).toHMap
-    (LinearMap.ext fun m => (reindexLin P M e.toEquiv).apply_symm_apply m)
-    (LinearMap.ext fun m => (reindexLin P M e.toEquiv).symm_apply_apply m) p)
-
-theorem reindexH_symm_mk (e : I ≃o J) (x : J → P) (p : ℕ) (z : Z x M p) :
-    (reindexH M e x p).symm (Submodule.Quotient.mk z) =
-      Submodule.Quotient.mk ((reindex M e x).toHMap.mapZ p z) := rfl
+/-- Relabelling along an equivalence `e` keeps chains supported on finite sets of cardinality `p`
+supported on finite sets of cardinality `p`. -/
+theorem reindexLin_mem_C (e : I ≃ J) {p : ℕ} {m : Finset J → M}
+    (hm : m ∈ C (P := P) (I := J) M p) : reindexLin P M e m ∈ C (P := P) (I := I) M p :=
+  fun S hS => hm _ (by rwa [Finset.card_map])
 
 private theorem neg_one_pow_mul_self (n : ℕ) : ((-1 : P) ^ n) * (-1) ^ n = 1 := by
   rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
 
-omit [LinearOrder I] [Fintype I] in
-private theorem map_toDual_map_ofDual (S : Finset I) :
-    (S.map OrderDual.toDual.toEmbedding).map OrderDual.ofDual.toEmbedding = S := by
-  rw [Finset.map_map, ← OrderDual.toDual_symm_eq,
-    Function.Embedding.equiv_toEmbedding_trans_symm_toEmbedding, Finset.map_refl]
+omit [Fintype I] [Fintype J] in
+/-- For a strictly monotone embedding `e`, the sign of `e i` relative to the image of `T` under
+`e` is the sign of `i` relative to `T`. -/
+private theorem sgn_map {e : I ↪ J} (he : StrictMono e) (i : I) (T : Finset I) :
+    sgn P (e i) (T.map e) = sgn P i T := by
+  rw [sgn, sgn, Finset.filter_map, Finset.card_map]
+  simp only [Function.comp_def, he.lt_iff_lt]
 
-omit [LinearOrder I] [Fintype I] in
-private theorem map_ofDual_map_toDual (T : Finset Iᵒᵈ) :
-    (T.map OrderDual.ofDual.toEmbedding).map OrderDual.toDual.toEmbedding = T := by
-  rw [Finset.map_map, ← OrderDual.ofDual_symm_eq,
-    Function.Embedding.equiv_toEmbedding_trans_symm_toEmbedding, Finset.map_refl]
+omit [Fintype I] [Fintype J] in
+/-- For a strictly monotone embedding `e` and a family `x` on its codomain, the differential
+coefficient of `x` at `e i` and the image of `T` under `e` is the coefficient of the restricted
+family `x ∘ e` at `i` and `T`. -/
+private theorem coef_map {e : I ↪ J} (he : StrictMono e) (x : J → P) (i : I) (T : Finset I) :
+    coef x (e i) (T.map e) = coef (fun i => x (e i)) i T := by
+  simp only [coef, Finset.mem_map', sgn_map he]
 
-omit [Fintype I] in
-theorem sgn_dual (i : I) (T : Finset I) (hi : i ∉ T) :
-    sgn P (OrderDual.toDual i) (T.map OrderDual.toDual.toEmbedding) =
-      (-1) ^ T.card * sgn P i T := by
+/-- An equivalence `e` of linear orders is sign-compatible over `P` when, for some `ε` with
+`ε * ε = 1`, the sign of `e i` relative to the image of `T` is `ε ^ T.card` times the sign of `i`
+relative to `T`, for every finite `T` and every `i ∉ T`. -/
+private def SgnCompat (P : Type u') [CommRing P] (e : I ≃ J) : Prop :=
+  ∃ ε : P, ε * ε = 1 ∧ ∀ (i : I) (T : Finset I), i ∉ T →
+    sgn P (e i) (T.map e.toEmbedding) = ε ^ T.card * sgn P i T
+
+omit [Fintype I] [Fintype J] in
+/-- A strictly monotone equivalence is sign-compatible, with `ε = 1`. -/
+private theorem SgnCompat.of_strictMono {e : I ≃ J} (he : StrictMono e) : SgnCompat P e :=
+  ⟨1, one_mul 1, fun i T _ => by
+    rw [one_pow, one_mul]; exact sgn_map (e := e.toEmbedding) he i T⟩
+
+omit [Fintype I] [Fintype J] in
+/-- A strictly antitone equivalence is sign-compatible, with `ε = -1`. -/
+private theorem SgnCompat.of_strictAnti {e : I ≃ J} (he : StrictAnti e) : SgnCompat P e := by
+  refine ⟨-1, by simp, fun i T hi => ?_⟩
   have hgt : (T.filter fun j => ¬j < i) = T.filter fun j => i < j :=
     Finset.filter_congr fun j hj =>
       ⟨fun h => lt_of_le_of_ne (not_lt.mp h) (ne_of_mem_of_not_mem hj hi).symm,
         fun h => not_lt.mpr h.le⟩
-  have hcard : (T.filter (· < i)).card + (T.filter fun j => i < j).card = T.card := by
-    rw [← hgt]; exact Finset.card_filter_add_card_filter_not _
   rw [sgn, sgn, Finset.filter_map, Finset.card_map,
-    Finset.filter_congr (q := fun j => i < j) fun j _ => by simp, ← hcard, pow_add,
-    mul_right_comm, neg_one_pow_mul_self, one_mul]
+    ← Finset.card_filter_add_card_filter_not (s := T) (· < i), hgt, pow_add, mul_right_comm,
+    neg_one_pow_mul_self, one_mul]
+  simp only [Function.comp_def, Equiv.coe_toEmbedding, he.lt_iff_gt]
 
-omit [Fintype I] in
-private theorem sgn_ofDual {i : Iᵒᵈ} {T : Finset Iᵒᵈ} (hi : i ∉ T) :
-    sgn P i T =
-      (-1) ^ T.card * sgn P (OrderDual.ofDual i) (T.map OrderDual.ofDual.toEmbedding) := by
-  have h := sgn_dual (P := P) (OrderDual.ofDual i) (T.map OrderDual.ofDual.toEmbedding)
-    fun h => hi ((Finset.mem_map' _).mp h)
-  rw [Finset.card_map, ← OrderDual.ofDual_symm_eq, Equiv.symm_apply_apply, Finset.map_map,
-    Function.Embedding.equiv_toEmbedding_trans_symm_toEmbedding, Finset.map_refl] at h
-  exact h
+omit [Fintype I] [Fintype J] in
+/-- The inverse of a sign-compatible equivalence is sign-compatible. -/
+private theorem SgnCompat.symm {e : I ≃ J} (he : SgnCompat P e) : SgnCompat P e.symm := by
+  obtain ⟨ε, hε, hs⟩ := he
+  refine ⟨ε, hε, fun j S hj => ?_⟩
+  have h := hs (e.symm j) (S.map e.symm.toEmbedding) (mt (Finset.mem_map' _).mp hj)
+  rw [Finset.card_map, Equiv.apply_symm_apply, Finset.map_map,
+    Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding, Finset.map_refl] at h
+  rw [h, ← mul_assoc, pow_mul_pow_eq_one _ hε, one_mul]
 
-theorem d_reindexLin_dual (x : I → P) (m : Finset I → M) (T : Finset Iᵒᵈ) :
-    d (x ∘ OrderDual.ofDual) M (reindexLin P M OrderDual.ofDual m) T =
-      ((-1 : P) ^ T.card) • reindexLin P M OrderDual.ofDual (d x M m) T := by
-  rw [d_apply, reindexLin_apply, d_apply, Finset.smul_sum]
-  refine Fintype.sum_equiv OrderDual.ofDual _ _ fun i => ?_
+/-- If `w = x ∘ e` and `ε` is a sign with which the equivalence `e` is sign-compatible, then
+relabelling chains along `e` commutes with the Koszul differentials of `x` and `w` up to the
+factor `ε ^ T.card` at each finite set `T`. -/
+private theorem d_reindexLin {e : I ≃ J} {ε : P} (hε : ε * ε = 1)
+    (hs : ∀ (i : I) (T : Finset I), i ∉ T →
+      sgn P (e i) (T.map e.toEmbedding) = ε ^ T.card * sgn P i T)
+    {x : J → P} {w : I → P} (hw : ∀ i, w i = x (e i)) (m : Finset J → M) (T : Finset I) :
+    d w M (reindexLin P M e m) T = ε ^ T.card • d x M m (T.map e.toEmbedding) := by
+  rw [d_apply, d_apply, Finset.smul_sum]
+  refine Fintype.sum_equiv e _ _ fun i => ?_
   rw [reindexLin_apply, Finset.map_insert, Equiv.coe_toEmbedding, smul_smul]
-  have hi' : OrderDual.ofDual i ∈ T.map OrderDual.ofDual.toEmbedding ↔ i ∈ T :=
-    Finset.mem_map' _
+  have hi' : e i ∈ T.map e.toEmbedding ↔ i ∈ T := Finset.mem_map' _
   by_cases hi : i ∈ T
   · rw [coef_of_mem _ hi, coef_of_mem _ (hi'.mpr hi), mul_zero]
-  · rw [coef_of_not_mem _ hi, coef_of_not_mem _ (mt hi'.mp hi), sgn_ofDual hi, mul_assoc,
-      Function.comp_apply]
+  · rw [coef_of_not_mem _ hi, coef_of_not_mem _ (mt hi'.mp hi), hs i T hi, hw, ← mul_assoc,
+      ← mul_assoc, pow_mul_pow_eq_one _ hε, one_mul]
 
-private theorem d_reindexLin_toDual (x : I → P) (n : Finset Iᵒᵈ → M) (S : Finset I) :
-    d x M (reindexLin P M OrderDual.toDual n) S =
-      ((-1 : P) ^ S.card) • reindexLin P M OrderDual.toDual (d (x ∘ OrderDual.ofDual) M n) S := by
-  have h := d_reindexLin_dual M x (reindexLin P M OrderDual.toDual n)
-    (S.map OrderDual.toDual.toEmbedding)
-  rw [Finset.card_map, reindexLin_apply, map_toDual_map_ofDual,
-    show reindexLin P M OrderDual.ofDual (reindexLin P M OrderDual.toDual n) = n from
-      (reindexLin P M OrderDual.ofDual).apply_symm_apply n] at h
-  rw [reindexLin_apply, h, smul_smul, neg_one_pow_mul_self, one_smul]
-
-def reverse (x : I → P) : HMap x M (x ∘ OrderDual.ofDual) M where
-  toLinearMap := reindexLin P M (OrderDual.ofDual : Iᵒᵈ ≃ I)
+/-- For a sign-compatible equivalence `e` and families with `w = x ∘ e`, relabelling chains along
+`e` is a map of Koszul homology data from `x` to `w`. -/
+private def reindex (e : I ≃ J) (he : SgnCompat P e) {x : J → P} {w : I → P}
+    (hw : ∀ i, w i = x (e i)) : HMap x M w M where
+  toLinearMap := reindexLin P M e
   map_Z p m hm := by
-    refine ⟨(reindexLin_mem_C_iff M OrderDual.ofDual).mpr hm.1, ?_⟩
-    change d (x ∘ OrderDual.ofDual) M (reindexLin P M OrderDual.ofDual m) = 0
-    funext T
-    rw [Pi.zero_apply, d_reindexLin_dual, reindexLin_apply, LinearMap.mem_ker.mp hm.2,
-      Pi.zero_apply, smul_zero]
+    obtain ⟨ε, hε, hs⟩ := he
+    refine ⟨reindexLin_mem_C M e hm.1, funext fun T => ?_⟩
+    change d w M (reindexLin P M e m) T = 0
+    rw [d_reindexLin M hε hs hw, LinearMap.mem_ker.mp hm.2, Pi.zero_apply, smul_zero]
   map_B p m hm := by
+    obtain ⟨ε, hε, hs⟩ := he
     obtain ⟨m', hm', rfl⟩ := hm
-    refine ⟨((-1 : P) ^ p) • reindexLin P M OrderDual.ofDual m',
-      Submodule.smul_mem _ _ ((reindexLin_mem_C_iff M OrderDual.ofDual).mpr hm'), ?_⟩
-    change d (x ∘ OrderDual.ofDual) M (((-1 : P) ^ p) • reindexLin P M OrderDual.ofDual m') =
-      reindexLin P M OrderDual.ofDual (d x M m')
-    funext T
-    rw [LinearMap.map_smul, Pi.smul_apply, d_reindexLin_dual, smul_smul, reindexLin_apply]
+    refine ⟨ε ^ p • reindexLin P M e m', Submodule.smul_mem _ _ (reindexLin_mem_C M e hm'),
+      funext fun T => ?_⟩
+    rw [LinearMap.map_smul, Pi.smul_apply, d_reindexLin M hε hs hw, smul_smul]
+    change _ = d x M m' (T.map e.toEmbedding)
     by_cases hT : T.card = p
-    · rw [hT, neg_one_pow_mul_self, one_smul]
-    · rw [d_mem_C x M hm' (T.map OrderDual.ofDual.toEmbedding) (by rwa [Finset.card_map]),
-        smul_zero]
+    · rw [hT, pow_mul_pow_eq_one _ hε, one_smul]
+    · rw [d_mem_C x M hm' _ (by rwa [Finset.card_map]), smul_zero]
 
-def reverseInv (x : I → P) : HMap (x ∘ OrderDual.ofDual) M x M where
-  toLinearMap := reindexLin P M (OrderDual.toDual : I ≃ Iᵒᵈ)
-  map_Z p m hm := by
-    refine ⟨(reindexLin_mem_C_iff M OrderDual.toDual).mpr hm.1, ?_⟩
-    change d x M (reindexLin P M OrderDual.toDual m) = 0
-    funext S
-    rw [Pi.zero_apply, d_reindexLin_toDual, reindexLin_apply, LinearMap.mem_ker.mp hm.2,
-      Pi.zero_apply, smul_zero]
-  map_B p m hm := by
-    obtain ⟨m', hm', rfl⟩ := hm
-    refine ⟨((-1 : P) ^ p) • reindexLin P M OrderDual.toDual m',
-      Submodule.smul_mem _ _ ((reindexLin_mem_C_iff M OrderDual.toDual).mpr hm'), ?_⟩
-    change d x M (((-1 : P) ^ p) • reindexLin P M OrderDual.toDual m') =
-      reindexLin P M OrderDual.toDual (d (x ∘ OrderDual.ofDual) M m')
-    funext S
-    rw [LinearMap.map_smul, Pi.smul_apply, d_reindexLin_toDual, smul_smul, reindexLin_apply]
-    by_cases hS : S.card = p
-    · rw [hS, neg_one_pow_mul_self, one_smul]
-    · rw [d_mem_C (x ∘ OrderDual.ofDual) M hm' (S.map OrderDual.toDual.toEmbedding)
-        (by rwa [Finset.card_map]), smul_zero]
-
-def reverseH (x : I → P) (p : ℕ) : H (x ∘ OrderDual.ofDual) M p ≃ₗ[P] H x M p :=
-  (reverseInv M x).mapHEquiv (reverse M x)
-    (LinearMap.ext fun m => (reindexLin P M (OrderDual.ofDual : Iᵒᵈ ≃ I)).apply_symm_apply m)
-    (LinearMap.ext fun m => (reindexLin P M (OrderDual.ofDual : Iᵒᵈ ≃ I)).symm_apply_apply m) p
+/-- For a sign-compatible equivalence `e` and families with `w = x ∘ e`, relabelling along `e` is
+bijective on Koszul homology in every degree. -/
+private theorem reindex_mapH_bijective (e : I ≃ J) (he : SgnCompat P e) {x : J → P} {w : I → P}
+    (hw : ∀ i, w i = x (e i)) (p : ℕ) : Function.Bijective ((reindex M e he hw).mapH p) :=
+  ((reindex M e he hw).mapHEquiv
+    (reindex M e.symm he.symm fun j => by rw [hw, Equiv.apply_symm_apply])
+    (LinearMap.ext fun m => (reindexLin P M e).symm_apply_apply m)
+    (LinearMap.ext fun m => (reindexLin P M e).apply_symm_apply m) p).bijective
 
 end Reindex
 open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
@@ -711,16 +496,6 @@ section Ends
 
 variable {P : Type u'} [CommRing P] {I : Type} [LinearOrder I] [Fintype I]
 variable (x : I → P) (M : Type v') [AddCommGroup M] [Module P M]
-
-def annihilatedBy : Submodule P M where
-  carrier := {m | ∀ i, x i • m = 0}
-  add_mem' ha hb i := by simp [smul_add, ha i, hb i]
-  zero_mem' i := smul_zero _
-  smul_mem' c m hm i := by rw [smul_comm, hm i, smul_zero]
-
-omit [LinearOrder I] [Fintype I] in
-@[scoped simp] theorem mem_annihilatedBy {m : M} : m ∈ annihilatedBy x M ↔ ∀ i, x i • m = 0
-    := Iff.rfl
 
 omit [LinearOrder I] in
 theorem C_eq_bot_of_card_lt {p : ℕ} (hp : Fintype.card I < p) : C (P := P) (I := I) M p = ⊥ := by
@@ -761,57 +536,38 @@ private theorem smul_apply_univ_eq_zero {m : Finset I → M} (hm : d x M m = 0) 
         rw [smul_smul, ← mul_assoc, sgn_mul_self, one_mul]
     _ = 0 := by rw [h, smul_zero]
 
-private def evalTop : Z x M (Fintype.card I) →ₗ[P] annihilatedBy x M where
-  toFun z := ⟨(z : Finset I → M) univ, fun i =>
-    smul_apply_univ_eq_zero x M (LinearMap.mem_ker.mp z.2.2) i⟩
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-private theorem single_univ_mem_C (m : M) :
-    Pi.single (univ : Finset I) m ∈ C (P := P) (I := I) M (Fintype.card I) :=
-  fun _ hT => Pi.single_eq_of_ne (fun h => hT (by rw [h, Finset.card_univ])) _
-
-private theorem d_single_univ (m : annihilatedBy x M) :
+private theorem d_single_univ (m : Submodule.torsionBySet P M (Set.range x)) :
     d x M (Pi.single (univ : Finset I) (m : M)) = 0 := by
   funext T
   rw [d_apply, Pi.zero_apply]
   refine Finset.sum_eq_zero fun i _ => ?_
   by_cases h : insert i T = univ
   · rw [h, Pi.single_eq_same]
-    exact coef_smul_of_forall_smul_eq_zero x M m.2 i T
+    exact coef_smul_of_forall_smul_eq_zero x M
+      (fun j => (Submodule.mem_torsionBySet_iff _ _).mp m.2 ⟨x j, j, rfl⟩) i T
   · rw [Pi.single_eq_of_ne h, smul_zero]
 
-private def topCycle : annihilatedBy x M →ₗ[P] Z x M (Fintype.card I) where
-  toFun m := ⟨Pi.single (univ : Finset I) (m : M), single_univ_mem_C M (m : M),
+/-- Evaluation at the full index set identifies the Koszul cycles of `x` on `M` in the top degree
+`Fintype.card I` with the elements of `M` killed by every member of the family `x`. -/
+private def topCycleEquiv :
+    Z x M (Fintype.card I) ≃ₗ[P] Submodule.torsionBySet P M (Set.range x) where
+  toFun z := ⟨(z : Finset I → M) univ, (Submodule.mem_torsionBySet_iff _ _).mpr (by
+    rintro ⟨_, i, rfl⟩; exact smul_apply_univ_eq_zero x M (LinearMap.mem_ker.mp z.2.2) i)⟩
+  invFun m := ⟨Pi.single (univ : Finset I) (m : M), single_mem_C M univ Finset.card_univ (m : M),
     LinearMap.mem_ker.mpr (d_single_univ x M m)⟩
-  map_add' a b := Subtype.ext (Pi.single_add (f := fun _ : Finset I => M) univ (a : M) (b : M))
-  map_smul' c a := Subtype.ext (Pi.single_smul' (univ : Finset I) c (a : M))
-
-private theorem topCycle_evalTop (z : Z x M (Fintype.card I)) :
-    topCycle x M (evalTop x M z) = z := by
-  refine Subtype.ext (funext fun T => ?_)
-  change (Pi.single univ ((z : Finset I → M) univ) : Finset I → M) T = (z : Finset I → M) T
-  by_cases hT : T = univ
-  · rw [hT, Pi.single_eq_same]
-  · rw [Pi.single_eq_of_ne hT]
-    exact (z.2.1 T fun h => hT (Finset.eq_univ_of_card T h)).symm
-
-private theorem evalTop_topCycle (m : annihilatedBy x M) : evalTop x M (topCycle x M m) = m :=
-  Subtype.ext (Pi.single_eq_same (M := fun _ : Finset I => M) univ (m : M))
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  left_inv z := Subtype.ext (single_eq_self_of_mem_C M (fun _ => Finset.eq_univ_of_card _) z.2.1)
+  right_inv m := Subtype.ext (Pi.single_eq_same (M := fun _ : Finset I => M) univ (m : M))
 
 private theorem comap_B_top_eq_bot :
     (B x M (Fintype.card I)).comap (Z x M (Fintype.card I)).subtype = ⊥ := by
   rw [B, C_eq_bot_of_card_lt M (p := Fintype.card I + 1) (Nat.lt_succ_self _), Submodule.map_bot,
     Submodule.comap_bot, Submodule.ker_subtype]
 
-def HTopEquiv : H x M (Fintype.card I) ≃ₗ[P] annihilatedBy x M := by
-  exact LinearEquiv.ofLinearMap
-    (((B x M (Fintype.card I)).comap (Z x M (Fintype.card I)).subtype).liftQ (evalTop x M)
-      ((comap_B_top_eq_bot x M).le.trans bot_le))
-    (((B x M (Fintype.card I)).comap (Z x M (Fintype.card I)).subtype).mkQ ∘ₗ topCycle x M)
-    (LinearMap.ext (evalTop_topCycle x M))
-    (Submodule.linearMap_qext _ (LinearMap.ext fun z =>
-      congr_arg Submodule.Quotient.mk (topCycle_evalTop x M z)))
+def HTopEquiv :
+    H x M (Fintype.card I) ≃ₗ[P] Submodule.torsionBySet P M (Set.range x) :=
+  (Submodule.quotEquivOfEqBot _ (comap_B_top_eq_bot x M)).trans (topCycleEquiv x M)
 
 theorem HTopEquiv_mk (z : Z x M (Fintype.card I)) :
     (HTopEquiv x M (Submodule.Quotient.mk z) : M) = (z : Finset I → M) Finset.univ := by
@@ -821,29 +577,13 @@ omit [Fintype I] in
 private theorem sgn_emptyset (i : I) : sgn P i ∅ = 1 := by
   simp [sgn]
 
-omit [Fintype I] in
-private theorem single_empty_mem_C (m : M) :
-    Pi.single (∅ : Finset I) m ∈ C (P := P) (I := I) M 0 :=
-  fun _ hT => Pi.single_eq_of_ne (fun h => hT (Finset.card_eq_zero.mpr h)) _
-
-omit [Fintype I] in
-private theorem single_singleton_mem_C (i : I) (n : M) :
-    Pi.single ({i} : Finset I) n ∈ C (P := P) (I := I) M 1 :=
-  fun _ hT => Pi.single_eq_of_ne (fun h => hT (by rw [h, Finset.card_singleton])) _
-
 private def zeroCycleEquiv : Z x M 0 ≃ₗ[P] M where
   toFun z := (z : Finset I → M) ∅
-  invFun m := ⟨Pi.single (∅ : Finset I) m, single_empty_mem_C M m,
-    LinearMap.mem_ker.mpr (d_eq_zero_of_mem_C_zero x M (single_empty_mem_C M m))⟩
+  invFun m := ⟨Pi.single (∅ : Finset I) m, single_mem_C M ∅ Finset.card_empty m,
+    LinearMap.mem_ker.mpr (d_eq_zero_of_mem_C_zero x M (single_mem_C M ∅ Finset.card_empty m))⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  left_inv z := by
-    refine Subtype.ext (funext fun T => ?_)
-    change (Pi.single ∅ ((z : Finset I → M) ∅) : Finset I → M) T = (z : Finset I → M) T
-    by_cases hT : T = ∅
-    · rw [hT, Pi.single_eq_same]
-    · rw [Pi.single_eq_of_ne hT]
-      exact (z.2.1 T fun h => hT (Finset.card_eq_zero.mp h)).symm
+  left_inv z := Subtype.ext (single_eq_self_of_mem_C M (fun _ => Finset.card_eq_zero.mp) z.2.1)
   right_inv m := Pi.single_eq_same (M := fun _ : Finset I => M) ∅ m
 
 private theorem zeroCycleEquiv_apply (z : Z x M 0) :
@@ -854,7 +594,7 @@ private theorem coe_zeroCycleEquiv_symm (m : M) :
 
 private theorem single_empty_smul_mem_B (i : I) (n : M) :
     Pi.single (∅ : Finset I) (x i • n) ∈ B x M 0 := by
-  refine ⟨Pi.single ({i} : Finset I) n, single_singleton_mem_C M i n, ?_⟩
+  refine ⟨Pi.single ({i} : Finset I) n, single_mem_C M {i} (Finset.card_singleton i) n, ?_⟩
   funext T
   by_cases hT : T = ∅
   · rw [hT, Pi.single_eq_same, d_apply, Finset.sum_eq_single i]
@@ -864,7 +604,7 @@ private theorem single_empty_smul_mem_B (i : I) (n : M) :
       rw [Finset.insert_empty, Pi.single_eq_of_ne (Finset.singleton_injective.ne hji), smul_zero]
     · exact fun h => absurd (Finset.mem_univ i) h
   · rw [Pi.single_eq_of_ne hT]
-    exact d_mem_C x M (p := 0) (single_singleton_mem_C M i n) T
+    exact d_mem_C x M (p := 0) (single_mem_C M {i} (Finset.card_singleton i) n) T
       fun h => hT (Finset.card_eq_zero.mp h)
 
 private theorem map_zeroCycleEquiv_comap_B :
@@ -1050,7 +790,9 @@ theorem lex_cases (k : I ⊕ₗ U) : (∃ i, k = inlₗ U i) ∨ k = top I U := 
   · exact Or.inr (by rw [Subsingleton.elim u default]; rfl)
 
 omit [Fintype I] [Fintype U] [Unique U] in
-theorem inlₗ_lt_inlₗ {i j : I} : inlₗ U i < inlₗ U j ↔ i < j := Sum.Lex.inl_lt_inl_iff
+/-- The inclusion of `I` as the left block of the lexicographic sum `I ⊕ₗ U` of two linear orders
+is strictly monotone. -/
+theorem inlₗ_strictMono : StrictMono (inlₗ U : I ↪ I ⊕ₗ U) := fun _ _ => Sum.Lex.inl_lt_inl_iff.mpr
 
 omit [Fintype I] [Fintype U] in
 theorem inlₗ_lt_top (i : I) : inlₗ U i < top I U := Sum.Lex.inl_lt_inr _ _
@@ -1123,31 +865,17 @@ theorem sum_lex {A : Type*} [AddCommMonoid A] (f : I ⊕ₗ U → A) :
   congr 1
   exact Fintype.sum_unique (fun u : U => f (toLex (Sum.inr u)))
 
-omit [Fintype I] [Fintype U] [Unique U] in
-theorem sgn_inlₗ_map (i : I) (T : Finset I) : sgn P (inlₗ U i) (T.map (inlₗ U)) = sgn P i T := by
-  rw [sgn, sgn, Finset.filter_map, Finset.card_map]
-  congr 2
-
 omit [Fintype I] [Fintype U] in
 theorem sgn_inlₗ_insert_top (i : I) (T : Finset I) :
     sgn P (inlₗ U i) (insert (top I U) (T.map (inlₗ U))) = sgn P i T := by
   erw [sgn_insert_of_not_lt P (not_top_lt_inlₗ i)]
-  rw [sgn_inlₗ_map]
+  exact sgn_map inlₗ_strictMono i T
 
 omit [Fintype I] [Fintype U] in
 theorem sgn_top_map (T : Finset I) : sgn P (top I U) (T.map (inlₗ U)) = (-1) ^ T.card := by
   rw [sgn, Finset.filter_true_of_mem, Finset.card_map]
   simp only [Finset.mem_map, forall_exists_index, and_imp]
   rintro _ i _ rfl; exact inlₗ_lt_top i
-
-omit [Fintype I] [Fintype U] [Unique U] in
-theorem coef_snoc_inlₗ_map (x : I → P) (t : P) (i : I) (T : Finset I) :
-    coef (snoc U x t) (inlₗ U i) (T.map (inlₗ U)) = coef x i T := by
-  by_cases hi : i ∈ T
-  · rw [coef_of_mem _ ((Finset.mem_map' _).mpr hi), coef_of_mem _ hi]
-  · rw [coef_of_not_mem _ (fun h => hi ((Finset.mem_map' _).mp h)), coef_of_not_mem _ hi,
-        sgn_inlₗ_map,
-      snoc_inl]
 
 omit [Fintype I] [Fintype U] in
 theorem coef_snoc_inlₗ_insert_top (x : I → P) (t : P) (i : I) (T : Finset I) :
@@ -1171,7 +899,8 @@ theorem d_snoc_apply_map (x : I → P) (t : P) {M : Type v'} [AddCommGroup M] [M
           (insert (top I U) (T.map (inlₗ U))) := by
   rw [d_apply, sum_lex]
   congr 1
-  · exact Finset.sum_congr rfl fun i _ => by rw [coef_snoc_inlₗ_map, map_insert_inlₗ]; rfl
+  · exact Finset.sum_congr rfl fun i _ => by
+      rw [coef_map inlₗ_strictMono, map_insert_inlₗ]; rfl
   · rw [coef_snoc_top_map]; rfl
 
 theorem d_snoc_apply_insert_top (x : I → P) (t : P) {M : Type v'} [AddCommGroup M] [Module P M]
@@ -1442,6 +1171,19 @@ theorem cone_exact₁ (p : ℕ) :
       coneTw_of_mem_C t M z₀.2.1, map_smul, smul_smul, ← mul_assoc, neg_one_pow_mul_self, one_mul,
       map_smul]
 
+/-- A cycle `m` of the family `x` extended by `t` whose components at the finite sets containing the
+added index vanish is the extension by zero of a cycle of `x`. -/
+private theorem exists_coneInclLin_eq {p : ℕ} {m : Finset (I ⊕ₗ U) → M}
+    (hm : m ∈ Z (snoc U x t) M p) (hproj : coneProj P U M m = 0) :
+    ∃ z : Z x M p, coneInclLin P U M z = m := by
+  refine ⟨⟨coneRes P U M m, coneRes_mem_C M hm.1, ?_⟩, ?_⟩
+  · change d x M _ = 0
+    have h1 := coneRes_d' x t M m
+    rw [LinearMap.mem_ker.mp hm.2, map_zero, hproj, map_zero, add_zero] at h1
+    exact h1.symm
+  · have hsplit := coneInclLin_coneRes_add (P := P) M m
+    rwa [hproj, map_zero, add_zero] at hsplit
+
 theorem cone_exact₂ (p : ℕ) :
     Function.Exact ((coneIncl x t M (U := U)).mapH (p + 1)) (coneProjH x t M (U := U) p) := by
   intro h'
@@ -1453,28 +1195,12 @@ theorem cone_exact₂ (p : ℕ) :
     have hm'proj : coneProj P U M
         ((m : Finset (I ⊕ₗ U) → M) - d (snoc U x t) M (coneCoprojLin P U M n)) = 0 := by
       rw [map_sub, coneProj_d, coneProj_coneCoprojLin, hdn]; exact sub_self _
-    have hm'd : d (snoc U x t) M
-        ((m : Finset (I ⊕ₗ U) → M) - d (snoc U x t) M (coneCoprojLin P U M n)) = 0 := by
-      rw [map_sub, d_d, sub_zero]; exact LinearMap.mem_ker.mp m.2.2
-    have hm'C : (m : Finset (I ⊕ₗ U) → M) - d (snoc U x t) M (coneCoprojLin P U M n) ∈
-        C (P := P) (I := I ⊕ₗ U) M (p + 1) :=
-      sub_mem m.2.1 (d_mem_C _ _ (coneCoprojLin_mem_C M hn))
-    have haZ : coneRes P U M ((m : Finset (I ⊕ₗ U) → M) - d (snoc U x t) M (coneCoprojLin P U M n))
-        ∈
-        Z x M (p + 1) := by
-      refine ⟨coneRes_mem_C M hm'C, ?_⟩
-      change d x M _ = 0
-      have h1 := coneRes_d' x t M
-          ((m : Finset (I ⊕ₗ U) → M) - d (snoc U x t) M (coneCoprojLin P U M n))
-      rw [hm'd, map_zero, hm'proj, map_zero, add_zero] at h1
-      exact h1.symm
-    refine ⟨Submodule.Quotient.mk ⟨_, haZ⟩, ?_⟩
-    rw [HMap.mapH_mk, H_mk_eq_mk_iff, coneIncl_coe_mapZ]
-    have hsplit := coneInclLin_coneRes_add (P := P) M
-      ((m : Finset (I ⊕ₗ U) → M) - d (snoc U x t) M (coneCoprojLin P U M n))
-    rw [hm'proj, map_zero, add_zero] at hsplit
-    rw [hsplit, sub_sub_cancel_left]
-    exact Submodule.neg_mem _ ⟨coneCoprojLin P U M n, coneCoprojLin_mem_C M hn, rfl⟩
+    have hB : d (snoc U x t) M (coneCoprojLin P U M n) ∈ B (snoc U x t) M (p + 1) :=
+      ⟨_, coneCoprojLin_mem_C M hn, rfl⟩
+    obtain ⟨z, hz⟩ := exists_coneInclLin_eq x t M (sub_mem m.2 (B_le_Z _ _ _ hB)) hm'proj
+    refine ⟨Submodule.Quotient.mk z, ?_⟩
+    rw [HMap.mapH_mk, H_mk_eq_mk_iff, coneIncl_coe_mapZ, hz, sub_sub_cancel_left]
+    exact Submodule.neg_mem _ hB
   · rintro ⟨h, rfl⟩
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ h
     rw [HMap.mapH_mk, coneProjH_mk, H_mk_eq_zero_iff]
@@ -1485,21 +1211,8 @@ theorem cone_exact₂ (p : ℕ) :
 theorem cone_surjective₀ : Function.Surjective ((coneIncl x t M (U := U)).mapH 0) := by
   intro h'
   obtain ⟨m, rfl⟩ := Submodule.Quotient.mk_surjective _ h'
-  have hproj : coneProj P U M (m : Finset (I ⊕ₗ U) → M) = 0
-      := coneProj_eq_zero_of_mem_C_zero M m.2.1
-  have haZ : coneRes P U M (m : Finset (I ⊕ₗ U) → M) ∈ Z x M 0 := by
-    refine ⟨coneRes_mem_C M m.2.1, ?_⟩
-    change d x M _ = 0
-    have h1 := coneRes_d' x t M (m : Finset (I ⊕ₗ U) → M)
-    rw [LinearMap.mem_ker.mp m.2.2, map_zero, hproj, map_zero, add_zero] at h1
-    exact h1.symm
-  refine ⟨Submodule.Quotient.mk ⟨_, haZ⟩, ?_⟩
-  rw [HMap.mapH_mk]
-  congr 1
-  apply Subtype.ext
-  rw [coneIncl_coe_mapZ]
-  have hsplit := coneInclLin_coneRes_add (P := P) M (m : Finset (I ⊕ₗ U) → M)
-  rwa [hproj, map_zero, add_zero] at hsplit
+  obtain ⟨z, hz⟩ := exists_coneInclLin_eq x t M m.2 (coneProj_eq_zero_of_mem_C_zero M m.2.1)
+  exact ⟨Submodule.Quotient.mk z, congrArg Submodule.Quotient.mk (Subtype.ext hz)⟩
 
 theorem cone_exact₃ (p : ℕ) :
     Function.Exact (coneProjH x t M (U := U) p) (fun h : H x M p => t • h) := by
@@ -1655,150 +1368,58 @@ variable (J) in
 def inrₗ : I ↪ J ⊕ₗ I := ⟨fun i => toLex (Sum.inr i),
     fun _ _ h => Sum.inr_injective (toLex.injective h)⟩
 
-variable (I) in
-def inlₗ' : J ↪ J ⊕ₗ I := ⟨fun j => toLex (Sum.inl j),
-    fun _ _ h => Sum.inl_injective (toLex.injective h)⟩
-
 abbrev ModSpan (y : J → P) (M : Type v') [AddCommGroup M] [Module P M] : Type v' :=
   M ⧸ (Ideal.span (Set.range y) • ⊤ : Submodule P M)
 
-omit [CommRing P] [LinearOrder J] [Fintype J] [LinearOrder I] [Fintype I] in
-@[scoped simp] theorem concat_inlₗ' (j : J) : concat y x (inlₗ' I j) = y j := rfl
-omit [CommRing P] [LinearOrder J] [Fintype J] [LinearOrder I] [Fintype I] in
-@[scoped simp] theorem concat_inrₗ (i : I) : concat y x (inrₗ J i) = x i := rfl
-
-omit [LinearOrder J] [LinearOrder I] in
-theorem sum_lex₂ {A : Type*} [AddCommMonoid A] (f : J ⊕ₗ I → A) :
-    ∑ k, f k = ∑ j, f (inlₗ' I j) + ∑ i, f (inrₗ J i) := by
-  rw [← Fintype.sum_equiv toLex (fun k => f (toLex k)) f (fun _ => rfl), Fintype.sum_sum_type]
-  rfl
-
-omit [Fintype J] [Fintype I] in
-theorem map_insert_inrₗ (i : I) (T : Finset I) :
-    (insert i T).map (inrₗ J) = insert (inrₗ J i) (T.map (inrₗ J)) := Finset.map_insert _ _ _
-
-omit [Fintype J] [Fintype I] in
-theorem map_insert_inlₗ' (j : J) (T : Finset J) :
-    (insert j T).map (inlₗ' I) = insert (inlₗ' I j) (T.map (inlₗ' I)) := Finset.map_insert _ _ _
-
-omit [Fintype J] [Fintype I] in
-theorem sgn_inrₗ_map (i : I) (T : Finset I) : sgn P (inrₗ J i) (T.map (inrₗ J)) = sgn P i T := by
-  rw [sgn, sgn, Finset.filter_map, Finset.card_map]
-  congr 2
-
-omit [Fintype J] [Fintype I] in
-theorem sgn_inlₗ'_map (j : J) (T : Finset J) : sgn P (inlₗ' I j) (T.map (inlₗ' I)) = sgn P j T := by
-  rw [sgn, sgn, Finset.filter_map, Finset.card_map]
-  congr 2
-
-omit [Fintype J] [Fintype I] in
-theorem coef_concat_inrₗ_map (i : I) (T : Finset I) :
-    coef (concat y x) (inrₗ J i) (T.map (inrₗ J)) = coef x i T := by
-  by_cases hi : i ∈ T
-  · rw [coef_of_mem _ ((Finset.mem_map' _).mpr hi), coef_of_mem _ hi]
-  · rw [coef_of_not_mem _ (fun h => hi ((Finset.mem_map' _).mp h)), coef_of_not_mem _ hi,
-        sgn_inrₗ_map,
-      concat_inrₗ]
-
-omit [Fintype J] [Fintype I] in
-theorem coef_concat_inlₗ'_map (j : J) (T : Finset J) :
-    coef (concat y x) (inlₗ' I j) (T.map (inlₗ' I)) = coef y j T := by
-  by_cases hj : j ∈ T
-  · rw [coef_of_mem _ ((Finset.mem_map' _).mpr hj), coef_of_mem _ hj]
-  · rw [coef_of_not_mem _ (fun h => hj ((Finset.mem_map' _).mp h)), coef_of_not_mem _ hj,
-        sgn_inlₗ'_map,
-      concat_inlₗ']
-
-omit [Fintype J] [Fintype I] in
-theorem coef_concat_inlₗ'_smul_mem (j : J) (S : Finset (J ⊕ₗ I)) (v : M) :
-    coef (concat y x) (inlₗ' I j) S • v ∈ (Ideal.span (Set.range y) • ⊤ : Submodule P M) := by
-  by_cases h : inlₗ' I j ∈ S
-  · rw [coef_of_mem _ h, zero_smul]; exact Submodule.zero_mem _
-  · rw [coef_of_not_mem _ h, concat_inlₗ', mul_smul]
-    exact Submodule.smul_mem _ _ (Submodule.smul_mem_smul (Ideal.subset_span ⟨j,
-        rfl⟩) Submodule.mem_top)
-
-omit [Fintype J] [Fintype I] in
-theorem coef_concat_inrₗ_smul_mem (i : I) (S : Finset (J ⊕ₗ I)) (v : M) :
-    coef (concat y x) (inrₗ J i) S • v ∈ (Ideal.span (Set.range x) • ⊤ : Submodule P M) := by
-  by_cases h : inrₗ J i ∈ S
-  · rw [coef_of_mem _ h, zero_smul]; exact Submodule.zero_mem _
-  · rw [coef_of_not_mem _ h, concat_inrₗ, mul_smul]
-    exact Submodule.smul_mem _ _ (Submodule.smul_mem_smul (Ideal.subset_span ⟨i,
-        rfl⟩) Submodule.mem_top)
-
-def peel : ChainMap (concat y x) M x (ModSpan y M) where
+/-- Let `e` be a strictly monotone embedding of index types and let `z` be a family each of whose
+members is either indexed by the image of `e` or a member of the family `y`. Restricting chains
+along `e` and reducing modulo `(y)` is a chain map from the Koszul data of `z` on `M` to that of
+`z ∘ e` on `M / (y) M`. -/
+private def restrictMod {K : Type} [LinearOrder K] [Fintype K] {e : I ↪ K} (he : StrictMono e)
+    (z : K → P) (hz : ∀ k ∉ Set.range e, z k ∈ Set.range y) :
+    ChainMap z M (fun i => z (e i)) (ModSpan y M) where
   toLinearMap :=
-    { toFun := fun m T => Submodule.Quotient.mk (m (T.map (inrₗ J)))
+    { toFun := fun m T => Submodule.Quotient.mk (m (T.map e))
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   comm := by
     refine LinearMap.ext fun m => funext fun T => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, d_apply x (ModSpan y M)]
-    change (Submodule.mkQ (Ideal.span (Set.range y) • ⊤ : Submodule P M))
-        (d (concat y x) M m (T.map (inrₗ J))) =
-      ∑ i, coef x i T •
-        (Submodule.mkQ (Ideal.span (Set.range y) • ⊤ : Submodule P M))
-            (m ((insert i T).map (inrₗ J)))
-    have hcross : ∑ j, (Submodule.mkQ (Ideal.span (Set.range y) • ⊤ : Submodule P M))
-        (coef (concat y x) (inlₗ' I j) (T.map (inrₗ J)) • m (insert (inlₗ' I j) (T.map (inrₗ J))))
-            = 0 :=
-      Finset.sum_eq_zero fun j _ => by
-        rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-        exact coef_concat_inlₗ'_smul_mem y x M j _ _
-    rw [d_apply, sum_lex₂, map_add, map_sum, map_sum]
-    erw [hcross]
-    rw [zero_add]
-    exact Finset.sum_congr rfl fun i _ => by
-      rw [map_smul, coef_concat_inrₗ_map, map_insert_inrₗ]; rfl
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, d_apply _ (ModSpan y M)]
+    change (Ideal.span (Set.range y) • ⊤ : Submodule P M).mkQ (d z M m (T.map e)) = _
+    rw [d_apply, map_sum]
+    refine (Fintype.sum_of_injective e e.injective _ _ (fun k hk => ?_) fun i => ?_).symm
+    · rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, coef]
+      split_ifs
+      · rw [zero_smul]; exact Submodule.zero_mem _
+      · rw [mul_smul]
+        exact Submodule.smul_mem _ _
+          (Submodule.smul_mem_smul (Ideal.subset_span (hz k hk)) Submodule.mem_top)
+    · rw [map_smul, coef_map he, ← Finset.map_insert]; rfl
   map_C p m hm T hT := by
-    change Submodule.Quotient.mk (m (T.map (inrₗ J))) = 0
+    change Submodule.Quotient.mk (m (T.map e)) = 0
     rw [hm _ (by rwa [Finset.card_map]), Submodule.Quotient.mk_zero]
+
+omit [LinearOrder J] [Fintype J] [LinearOrder I] [Fintype I] in
+theorem lex_cases₂ (k : J ⊕ₗ I) : (∃ j, k = inlₗ I j) ∨ ∃ i, k = inrₗ J i := by
+  obtain ⟨k, rfl⟩ := toLex.surjective k
+  rcases k with j | i
+  · exact Or.inl ⟨j, rfl⟩
+  · exact Or.inr ⟨i, rfl⟩
+
+def peel : ChainMap (concat y x) M x (ModSpan y M) :=
+  restrictMod y M (e := inrₗ J) (fun _ _ => Sum.Lex.inr_lt_inr_iff.mpr) (concat y x) fun k hk => by
+    rcases lex_cases₂ k with ⟨j, rfl⟩ | ⟨i, rfl⟩
+    exacts [⟨j, rfl⟩, absurd ⟨i, rfl⟩ hk]
 
 @[scoped simp] theorem peel_apply (m : Finset (J ⊕ₗ I) → M) (T : Finset I) :
     (peel y x M).toLinearMap m T = Submodule.Quotient.mk (m (T.map (inrₗ J))) := rfl
 
+def peelTop : ChainMap (concat y x) M y (ModSpan x M) :=
+  restrictMod x M (e := inlₗ I) inlₗ_strictMono (concat y x) fun k hk => by
+    rcases lex_cases₂ k with ⟨j, rfl⟩ | ⟨i, rfl⟩
+    exacts [absurd ⟨j, rfl⟩ hk, ⟨i, rfl⟩]
+
 end Peel
-open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
-
-section PeelTop
-
-variable {P : Type u'} [CommRing P] {I : Type} [LinearOrder I] [Fintype I] {J : Type}
-    [LinearOrder J] [Fintype J]
-variable (x : I → P) (y : J → P) (M : Type v') [AddCommGroup M] [Module P M]
-
-def peelTop : ChainMap (concat x y) M x (ModSpan y M) where
-  toLinearMap :=
-    { toFun := fun m T => Submodule.Quotient.mk (m (T.map (inlₗ' J)))
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  comm := by
-    refine LinearMap.ext fun m => funext fun T => ?_
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, d_apply x (ModSpan y M)]
-    change (Submodule.mkQ (Ideal.span (Set.range y) • ⊤ : Submodule P M))
-        (d (concat x y) M m (T.map (inlₗ' J))) =
-      ∑ i, coef x i T •
-        (Submodule.mkQ (Ideal.span (Set.range y) • ⊤ : Submodule P M))
-            (m ((insert i T).map (inlₗ' J)))
-    have hcross : ∑ j, (Submodule.mkQ (Ideal.span (Set.range y) • ⊤ : Submodule P M))
-        (coef (concat x y) (inrₗ I j) (T.map (inlₗ' J)) • m (insert (inrₗ I j) (T.map (inlₗ' J))))
-            = 0 :=
-      Finset.sum_eq_zero fun j _ => by
-        rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-        exact coef_concat_inrₗ_smul_mem x y M j _ _
-    rw [d_apply, sum_lex₂, map_add, map_sum, map_sum]
-    erw [hcross]
-    rw [add_zero]
-    exact Finset.sum_congr rfl fun i _ => by
-      rw [map_smul, coef_concat_inlₗ'_map, map_insert_inlₗ']; rfl
-  map_C p m hm T hT := by
-    change Submodule.Quotient.mk (m (T.map (inlₗ' J))) = 0
-    rw [hm _ (by rwa [Finset.card_map]), Submodule.Quotient.mk_zero]
-
-@[scoped simp] theorem peelTop_apply (m : Finset (I ⊕ₗ J) → M) (T : Finset I) :
-    (peelTop x y M).toLinearMap m T = Submodule.Quotient.mk (m (T.map (inlₗ' J))) := rfl
-
-end PeelTop
 open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
 
 end Koszul
@@ -1809,61 +1430,6 @@ namespace Koszul
 open Finset
 
 universe u v
-
-section CastFamily
-
-variable {P : Type u} [CommRing P] {I : Type} [LinearOrder I] [Fintype I]
-variable (M : Type v) [AddCommGroup M] [Module P M]
-
-def castHMap {x x' : I → P} (h : x = x') : HMap x M x' M where
-  toLinearMap := LinearMap.id
-  map_Z p := by subst h; exact fun _ hz => hz
-  map_B p := by subst h; exact fun _ hz => hz
-
-@[scoped simp] theorem castHMap_toLinearMap {x x' : I → P} (h : x = x') :
-    (castHMap M h).toLinearMap = LinearMap.id := rfl
-
-theorem castHMap_bijective {x x' : I → P} (h : x = x') (p : ℕ) :
-    Function.Bijective ((castHMap M h).mapH p) := by
-  subst h
-  rw [HMap.mapH_congr (f := castHMap M rfl) (g := HMap.id x M) rfl, HMap.mapH_id]
-  exact Function.bijective_id
-
-end CastFamily
-open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
-
-section RemoveTop
-
-variable {I : Type} [LinearOrder I] (i₀ : I)
-
-def belowTopFun : {i // i < i₀} ⊕ₗ Unit → I := fun k => Sum.elim Subtype.val (fun _ => i₀) (ofLex k)
-
-theorem belowTopFun_strictMono : StrictMono (belowTopFun i₀) := by
-  intro a b hab
-  obtain ⟨a, rfl⟩ := toLex.surjective a
-  obtain ⟨b, rfl⟩ := toLex.surjective b
-  rcases a with a | a <;> rcases b with b | b
-  · have h : a < b := Sum.Lex.inl_lt_inl_iff.mp hab
-    exact h
-  · change (a : I) < i₀
-    exact a.2
-  · exact absurd hab Sum.Lex.not_inr_lt_inl
-  · have h := Sum.Lex.inr_lt_inr_iff.mp hab
-    rw [Subsingleton.elim a b] at h
-    exact absurd h (lt_irrefl b)
-
-theorem belowTopFun_surjective (hi₀ : ∀ i, i ≤ i₀) : Function.Surjective (belowTopFun i₀) := by
-  intro i
-  by_cases h : i < i₀
-  · exact ⟨toLex (Sum.inl ⟨i, h⟩), rfl⟩
-  · exact ⟨toLex (Sum.inr ()), le_antisymm (not_lt.mp h) (hi₀ i)⟩
-
-noncomputable def removeTopIso (hi₀ : ∀ i, i ≤ i₀) : {i // i < i₀} ⊕ₗ Unit ≃o I :=
-  StrictMono.orderIsoOfSurjective (belowTopFun i₀) (belowTopFun_strictMono i₀)
-      (belowTopFun_surjective i₀ hi₀)
-
-end RemoveTop
-open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
 
 section PeelStep
 
@@ -1877,7 +1443,7 @@ def liftIso (e : I' ⊕ₗ U ≃o I) : (J ⊕ₗ I') ⊕ₗ U ≃o J ⊕ₗ I :=
   (OrderIso.sumLexAssoc J I' U).trans (OrderIso.sumLexCongr (OrderIso.refl J) e)
 
 omit [Fintype J] [Fintype I] [Fintype I'] [Fintype U] [Unique U] in
-theorem liftIso_inl_inl (j : J) : liftIso J e (inlₗ U (inlₗ' I' j)) = inlₗ' I j := rfl
+theorem liftIso_inl_inl (j : J) : liftIso J e (inlₗ U (inlₗ I' j)) = inlₗ I j := rfl
 
 omit [Fintype J] [Fintype I] [Fintype I'] [Fintype U] [Unique U] in
 theorem liftIso_inl_inr (i : I') : liftIso J e (inlₗ U (inrₗ J i)) = inrₗ J (e (inlₗ U i)) := rfl
@@ -1891,13 +1457,6 @@ omit [CommRing P] [Fintype I] [Fintype I'] [Fintype U] in
 theorem comp_eq_snoc : x ∘ e = snoc U (shorten x e) (x (e (top I' U))) := by
   funext k
   rcases lex_cases k with ⟨i, rfl⟩ | rfl <;> rfl
-
-omit [LinearOrder J] [Fintype J] [LinearOrder I'] [Fintype I'] in
-theorem lex_cases₂ (k : J ⊕ₗ I') : (∃ j, k = inlₗ' I' j) ∨ ∃ i, k = inrₗ J i := by
-  obtain ⟨k, rfl⟩ := toLex.surjective k
-  rcases k with j | i
-  · exact Or.inl ⟨j, rfl⟩
-  · exact Or.inr ⟨i, rfl⟩
 
 omit [CommRing P] [Fintype J] [Fintype I] [Fintype I'] [Fintype U] in
 theorem concat_comp_liftIso :
@@ -1966,39 +1525,24 @@ theorem coneMap_mapH_bijective {c : I' → P} (t : P) {N : Type v} [AddCommGroup
           (cone_exact₃ c₂ t N (U := U) p)
       (hf (p + 1)).2 (hf (p + 1)) (hf p) (hf p).1
 
-theorem reindex_mapH_bijective {K L : Type} [LinearOrder K] [Fintype K] [LinearOrder L] [Fintype L]
-    (N : Type v) [AddCommGroup N] [Module P N] (e : K ≃o L) (c : L → P) (p : ℕ) :
-    Function.Bijective ((reindex N e c).toHMap.mapH p) :=
-  (reindexH N e c p).symm.bijective
-
 omit [Fintype U] in
 theorem peel_mapH_bijective_step [Finite U]
     (hIH : ∀ q, Function.Bijective ((peel y (shorten x e) M).mapH q)) (p : ℕ) :
     Function.Bijective ((peel y x M).mapH p) := by
   have := Fintype.ofFinite U
-  have key : ((reindex (ModSpan y M) e x).toHMap.comp (peel y x M).toHMap).toLinearMap =
-      ((castHMap (ModSpan y M) (comp_eq_snoc x e).symm).comp
-        ((coneMap (concat y (shorten x e)) (x (e (top I' U))) M (peel y (shorten x e) M)
-            (U := U)).toHMap.comp
-          ((castHMap M (concat_comp_liftIso y x e)).comp
-            (reindex M (liftIso J e) (concat y x)).toHMap))).toLinearMap := by
-    simp only [HMap.comp_toLinearMap, ChainMap.toHMap_toLinearMap, castHMap_toLinearMap,
-        LinearMap.id_comp]
-    exact LinearMap.ext fun m => reindexLin_peel y x M e m
-  have hH := HMap.mapH_congr key p
-  simp only [HMap.mapH_comp] at hH
-  have hfun := congrArg DFunLike.coe hH
-  simp only [LinearMap.coe_comp] at hfun
-  have hrhs : Function.Bijective (((castHMap (ModSpan y M) (comp_eq_snoc x e).symm).mapH p) ∘
-      ((coneMap (concat y (shorten x e)) (x (e (top I' U))) M (peel y (shorten x e) M)
-          (U := U)).toHMap.mapH p) ∘
-      ((castHMap M (concat_comp_liftIso y x e)).mapH p) ∘
-          ((reindex M (liftIso J e) (concat y x)).toHMap.mapH p)) :=
-    (castHMap_bijective _ _ p).comp
-        ((coneMap_mapH_bijective M _ (peel y (shorten x e) M) hIH p).comp
-      ((castHMap_bijective _ _ p).comp (reindex_mapH_bijective M (liftIso J e) (concat y x) p)))
-  rw [← hfun] at hrhs
-  exact (Function.Bijective.of_comp_iff' (reindex_mapH_bijective (ModSpan y M) e x p) _).mp hrhs
+  let F := (reindex (ModSpan y M) e.toEquiv (.of_strictMono e.strictMono)
+    fun k => (congr_fun (comp_eq_snoc x e) k).symm).comp (peel y x M).toHMap
+  let G := (coneMap (concat y (shorten x e)) (x (e (top I' U))) M (peel y (shorten x e) M)
+    (U := U)).toHMap.comp (reindex M (liftIso J e).toEquiv (.of_strictMono (liftIso J e).strictMono)
+      fun k => (congr_fun (concat_comp_liftIso y x e) k).symm)
+  have hFG : F.mapH p = G.mapH p :=
+    HMap.mapH_congr (LinearMap.ext fun m => reindexLin_peel y x M e m) p
+  have hG : Function.Bijective (F.mapH p) := by
+    rw [hFG, HMap.mapH_comp, LinearMap.coe_comp]
+    exact (coneMap_mapH_bijective M _ (peel y (shorten x e) M) hIH p).comp
+      (reindex_mapH_bijective M _ _ _ p)
+  rw [HMap.mapH_comp, LinearMap.coe_comp] at hG
+  exact (Function.Bijective.of_comp_iff' (reindex_mapH_bijective _ _ _ _ p) _).mp hG
 
 end PeelStep
 open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
@@ -2024,9 +1568,10 @@ theorem peel_mapH_bijective_of_isEmpty [IsEmpty I] (hy : ∀ p,
   cases p with
   | succ p =>
     have : Subsingleton (H (concat y x) M (p + 1)) := by
-      rw [concat_eq_comp_sumLexEmpty y x]
       have := hy (p + 1) p.succ_pos
-      exact (reindexH M (OrderIso.sumLexEmpty : J ⊕ₗ I ≃o J) y (p + 1)).toEquiv.subsingleton
+      exact (reindex_mapH_bijective M (OrderIso.sumLexEmpty : J ⊕ₗ I ≃o J).toEquiv
+        (.of_strictMono (OrderIso.sumLexEmpty : J ⊕ₗ I ≃o J).strictMono)
+        (congr_fun (concat_eq_comp_sumLexEmpty y x)) (p + 1)).2.subsingleton
     have : Subsingleton (H x (ModSpan y M) (p + 1)) :=
       subsingleton_H_of_card_lt x (ModSpan y M) (by rw [Fintype.card_eq_zero]; exact p.succ_pos)
     exact ⟨fun a b _ => Subsingleton.elim a b, fun b => ⟨0, Subsingleton.elim _ _⟩⟩
@@ -2035,7 +1580,7 @@ theorem peel_mapH_bijective_of_isEmpty [IsEmpty I] (hy : ∀ p,
       rw [Set.range_eq_empty x, Ideal.span_empty, Submodule.bot_smul]
     have hle : (Ideal.span (Set.range y) • ⊤ : Submodule P M) ≤ Ideal.span (Set.range (concat y x))
         • ⊤ :=
-      Submodule.smul_mono_left (Ideal.span_mono fun a ⟨j, hj⟩ => ⟨inlₗ' I j, hj⟩)
+      Submodule.smul_mono_left (Ideal.span_mono fun a ⟨j, hj⟩ => ⟨inlₗ I j, hj⟩)
     constructor
     · rw [injective_iff_map_eq_zero]
       intro h hh
@@ -2051,13 +1596,8 @@ theorem peel_mapH_bijective_of_isEmpty [IsEmpty I] (hy : ∀ p,
     · intro h'
       obtain ⟨z', rfl⟩ := Submodule.Quotient.mk_surjective _ h'
       obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective _ ((z' : Finset I → ModSpan y M) ∅)
-      have hC : (Pi.single (∅ : Finset (J ⊕ₗ I)) v : Finset (J ⊕ₗ I) → M) ∈ C (P := P)
-          (I := J ⊕ₗ I) M 0 :=
-        fun T hT => Pi.single_eq_of_ne (M := fun _ => M) (fun h : T = ∅ => hT (by
-          rw [h, Finset.card_empty])) v
-      let z₀ : Z (concat y x) M 0 := ⟨Pi.single ∅ v, hC,
-          LinearMap.mem_ker.mpr (d_eq_zero_of_mem_C_zero _ M hC)⟩
-      refine ⟨Submodule.Quotient.mk z₀, (HZeroEquiv x (ModSpan y M)).injective ?_⟩
+      refine ⟨Submodule.Quotient.mk ((zeroCycleEquiv (concat y x) M).symm v),
+        (HZeroEquiv x (ModSpan y M)).injective ?_⟩
       rw [HMap.mapH_mk, HZeroEquiv_mk, HZeroEquiv_mk, HMap.coe_mapZ, ChainMap.toHMap_toLinearMap,
           peel_apply,
         Finset.map_empty, ← hv]
@@ -2075,10 +1615,13 @@ theorem peel_mapH_bijective_aux (hy : ∀ p, 0 < p → Subsingleton (H y M p)) (
     intro I _ _ x hI p
     have : Nonempty I := Fintype.card_pos_iff.mp (by omega)
     obtain ⟨i₀, -, hi₀⟩ := Finset.exists_max_image (Finset.univ : Finset I) id Finset.univ_nonempty
-    let e := removeTopIso i₀ fun i => hi₀ i (Finset.mem_univ i)
-    have hcard : Fintype.card {i // i < i₀} = k := by
+    let e := OrderIso.sumLexIioIci i₀
+    let _ : Unique (Set.Ici i₀) :=
+      { default := ⟨i₀, le_rfl⟩
+        uniq := fun i => Subtype.ext (le_antisymm (hi₀ i (Finset.mem_univ _)) i.2) }
+    have hcard : Fintype.card (Set.Iio i₀) = k := by
       have hc := Fintype.card_congr e.toEquiv
-      rw [Fintype.card_lex, Fintype.card_sum, Fintype.card_unit] at hc
+      rw [Fintype.card_lex, Fintype.card_sum, Fintype.card_unique (α := Set.Ici i₀)] at hc
       omega
     exact peel_mapH_bijective_step y x M e (fun q => ih (shorten x e) hcard q) p
 
@@ -2095,60 +1638,32 @@ variable {P : Type u} [CommRing P]
 variable {I : Type} [LinearOrder I] [Fintype I] {J : Type} [LinearOrder J] [Fintype J]
 variable (x : I → P) (y : J → P) (M : Type v) [AddCommGroup M] [Module P M]
 
-omit [CommRing P] [Fintype I] [Fintype J] in
-theorem concat_dual :
-    (concat x y ∘ (OrderDual.ofDual : (I ⊕ₗ J)ᵒᵈ ≃ I ⊕ₗ J)) ∘
-        (OrderIso.sumLexDualAntidistrib I J).symm =
-      concat (y ∘ OrderDual.ofDual) (x ∘ OrderDual.ofDual) := by
-  funext k
-  rcases lex_cases₂ k with ⟨j, rfl⟩ | ⟨i, rfl⟩ <;> rfl
-
-omit [Fintype I] [Fintype J] in
-theorem map_dual_chain (T : Finset I) :
-    (((T.map (OrderDual.toDual : I ≃ Iᵒᵈ).toEmbedding).map (inrₗ Jᵒᵈ)).map
-        (OrderIso.sumLexDualAntidistrib I J).symm.toEquiv.toEmbedding).map
-      (OrderDual.ofDual : (I ⊕ₗ J)ᵒᵈ ≃ I ⊕ₗ J).toEmbedding = T.map (inlₗ' J) := by
-  simp only [Finset.map_map]
-  rfl
-
-theorem peelTop_eq_reverse (m : Finset (I ⊕ₗ J) → M) :
-    (peelTop x y M).toLinearMap m =
-      (reverseInv (ModSpan y M) x).toLinearMap
-        ((peel (y ∘ OrderDual.ofDual) (x ∘ OrderDual.ofDual) M).toLinearMap
-          (reindexLin P M (OrderIso.sumLexDualAntidistrib I J).symm.toEquiv
-            (reindexLin P M (OrderDual.ofDual : (I ⊕ₗ J)ᵒᵈ ≃ I ⊕ₗ J) m))) := by
-  funext T
-  change Submodule.Quotient.mk (m (T.map (inlₗ' J))) =
-    Submodule.Quotient.mk (m ((((T.map (OrderDual.toDual : I ≃ Iᵒᵈ).toEmbedding).map (inrₗ Jᵒᵈ)).map
-      (OrderIso.sumLexDualAntidistrib I J).symm.toEquiv.toEmbedding).map
-        (OrderDual.ofDual : (I ⊕ₗ J)ᵒᵈ ≃ I ⊕ₗ J).toEmbedding))
-  rw [map_dual_chain]
-
 theorem peelTop_bijective (hy : ∀ p, 0 < p → Subsingleton (H y M p)) (p : ℕ) :
     Function.Bijective ((peelTop x y M).mapH p) := by
+  have hanti {K : Type} [LinearOrder K] : SgnCompat P (OrderDual.ofDual : Kᵒᵈ ≃ K) :=
+    .of_strictAnti fun _ _ h => h
   have hy' : ∀ q, 0 < q → Subsingleton (H (y ∘ OrderDual.ofDual) M q) := fun q hq =>
     haveI := hy q hq
-    (reverseH M y q).toEquiv.subsingleton
-  let big : HMap (concat x y) M x (ModSpan (y ∘ OrderDual.ofDual) M) :=
-    (reverseInv (ModSpan (y ∘ OrderDual.ofDual) M) x).comp
-      ((peel (y ∘ OrderDual.ofDual) (x ∘ OrderDual.ofDual) M).toHMap.comp
-        ((castHMap M (concat_dual x y)).comp
-          ((reindex M (OrderIso.sumLexDualAntidistrib I J).symm
-              (concat x y ∘ OrderDual.ofDual)).toHMap.comp
-            (reverse M (concat x y)))))
-  have hbig : Function.Bijective (big.mapH p) := by
-    simp only [big, HMap.mapH_comp, LinearMap.coe_comp]
-    exact (reverseH (ModSpan (y ∘ OrderDual.ofDual) M) x p).bijective.comp
-      ((peel_bijective (y ∘ OrderDual.ofDual) (x ∘ OrderDual.ofDual) M hy' p).comp
-        ((castHMap_bijective M _ p).comp
-          ((reindex_mapH_bijective M _ _ p).comp (reverseH M (concat x y) p).symm.bijective)))
-  have key : (peelTop x y M).toHMap.toLinearMap = big.toLinearMap := by
-    simp only [big, HMap.comp_toLinearMap, ChainMap.toHMap_toLinearMap, castHMap_toLinearMap,
-        LinearMap.id_comp]
-    exact LinearMap.ext fun m => peelTop_eq_reverse x y M m
+    (reindex_mapH_bijective M _ hanti (x := y) (fun _ => rfl) q).2.subsingleton
+  let F := reindex (ModSpan (y ∘ OrderDual.ofDual) M) (OrderDual.toDual : I ≃ Iᵒᵈ) hanti.symm
+    (x := x ∘ OrderDual.ofDual) (w := x) fun _ => rfl
+  let G := reindex M ((OrderIso.sumLexDualAntidistrib I J).symm.toEquiv.trans OrderDual.ofDual)
+    (.of_strictAnti fun _ _ h => (OrderIso.sumLexDualAntidistrib I J).symm.strictMono h)
+    (x := concat x y) (w := concat (y ∘ OrderDual.ofDual) (x ∘ OrderDual.ofDual)) fun k => by
+      rcases lex_cases₂ k with ⟨j, rfl⟩ | ⟨i, rfl⟩ <;> rfl
+  have key : (peelTop x y M).toHMap.toLinearMap =
+      (F.comp ((peel (y ∘ OrderDual.ofDual) (x ∘ OrderDual.ofDual) M).toHMap.comp
+        G)).toLinearMap := by
+    refine LinearMap.ext fun m => funext fun T => congrArg (fun S => Submodule.Quotient.mk (m S)) ?_
+    simp only [Finset.map_map]
+    rfl
+  have h := (reindex_mapH_bijective _ _ _ _ p : Function.Bijective (F.mapH p)).comp
+    ((peel_bijective (y ∘ OrderDual.ofDual) (x ∘ OrderDual.ofDual) M hy' p).comp
+      (reindex_mapH_bijective _ _ _ _ p : Function.Bijective (G.mapH p)))
+  rw [← LinearMap.coe_comp, ← LinearMap.coe_comp, ← HMap.mapH_comp, ← HMap.mapH_comp] at h
   change Function.Bijective ((peelTop x y M).toHMap.mapH p)
   rw [HMap.mapH_congr key p]
-  exact hbig
+  exact h
 
 end PeelTopProof
 open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
@@ -2159,7 +1674,7 @@ open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.K
 namespace Koszul
 
 open Finset ExteriorAlgebra Set.powersetCard
-open KoszulComplex (familyComplex familyFunctional familyFunctional_single)
+open KoszulComplex (familyFunctional familyFunctional_single)
 
 universe u v u' v'
 
@@ -2212,10 +1727,6 @@ open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.K
 section Chains
 
 variable {P : Type u} [CommRing P] {I : Type} (M : Type v) [AddCommGroup M] [Module P M]
-
-theorem single_mem_C [DecidableEq I] {p : ℕ} (S : Finset I) (hS : S.card = p) (m : M) :
-    Pi.single S m ∈ C (P := P) (I := I) M p :=
-  fun T hT => Pi.single_eq_of_ne (M := fun _ => M) (fun h : T = S => hT (by rw [h, hS])) m
 
 def C.equivFun (p : ℕ) : C (P := P) (I := I) M p ≃ₗ[P] (Set.powersetCard I p → M) where
   toFun m s := (m : Finset I → M) s
@@ -2287,17 +1798,6 @@ theorem toExterior_symm_basis {p : ℕ} (s : Set.powersetCard I p) :
     (toExterior P I p).symm ((Pi.basisFun P I).exteriorPower p s) =
       ⟨Pi.single (s : Finset I) 1, single_mem_C P (s : Finset I) (mem_iff.mp s.prop) 1⟩ := by
   rw [LinearEquiv.symm_apply_eq, toExterior_single (s : Finset I) (mem_iff.mp s.prop)]
-
--- The differential of `familyComplex P x` from degree `p + 1` to degree `p`, as a linear map
--- between the exterior powers that are its terms.
-abbrev familyComplexD (x : I → P) (p : ℕ) : ⋀[P]^(p + 1) (I → P) →ₗ[P] ⋀[P]^p (I → P) :=
-  ((familyComplex P x).d (p + 1) p).hom
-
-omit [LinearOrder I] in
-theorem familyComplexD_apply (x : I → P) (p : ℕ) (ω : ⋀[P]^(p + 1) (I → P)) :
-    familyComplexD x p ω = KoszulComplex.differential P (I → P) (familyFunctional P x) p ω :=
-  congrArg (fun φ => ModuleCat.Hom.hom φ ω)
-    (KoszulComplex.complex_d_succ P (I → P) (familyFunctional P x) p)
 
 theorem familyDifferential_basisFun (x : I → P) {p : ℕ} (s : Set.powersetCard I (p + 1)) :
     KoszulComplex.differential P (I → P) (familyFunctional P x) p
@@ -2381,8 +1881,9 @@ theorem d_single (x : I → P) {p : ℕ} (s : Set.powersetCard I (p + 1)) :
 theorem toExterior_d (x : I → P) {p : ℕ} (m : Finset I → P)
     (hm : m ∈ C (P := P) (I := I) P (p + 1)) :
     toExterior P I p ⟨d x P m, d_mem_C x P hm⟩ =
-      familyComplexD x p (toExterior P I (p + 1) ⟨m, hm⟩) := by
-  rw [familyComplexD_apply, ← LinearEquiv.eq_symm_apply]
+      KoszulComplex.differential P (I → P) (familyFunctional P x) p
+        (toExterior P I (p + 1) ⟨m, hm⟩) := by
+  rw [← LinearEquiv.eq_symm_apply]
   apply Subtype.ext
   change d x P m = _
   rw [toExterior_apply, map_sum, map_sum]
@@ -2393,7 +1894,8 @@ theorem toExterior_d (x : I → P) {p : ℕ} (m : Finset I → P)
 
 theorem d_toExterior_symm (x : I → P) {p : ℕ} (ω : ⋀[P]^(p + 1) (I → P)) :
     d x P ((toExterior P I (p + 1)).symm ω) =
-      (toExterior P I p).symm (familyComplexD x p ω) := by
+      (toExterior P I p).symm
+        (KoszulComplex.differential P (I → P) (familyFunctional P x) p ω) := by
   have h := toExterior_d x ((toExterior P I (p + 1)).symm ω) ((toExterior P I (p + 1)).symm ω).2
   rw [Subtype.coe_eta, LinearEquiv.apply_symm_apply, ← LinearEquiv.eq_symm_apply] at h
   exact congrArg Subtype.val h
@@ -2424,7 +1926,7 @@ def inrOrderEmb (n : ℕ) : Fin n ↪o Fin n ⊕ₗ Fin n :=
 theorem inlOrderEmb_apply (j : Fin n) : inlOrderEmb n j = toLex (Sum.inl j) := rfl
 theorem inrOrderEmb_apply (i : Fin n) : inrOrderEmb n i = toLex (Sum.inr i) := rfl
 
-def inlBlock (n : ℕ) : Finset (Fin n ⊕ₗ Fin n) := Finset.univ.map (inlₗ' (Fin n))
+def inlBlock (n : ℕ) : Finset (Fin n ⊕ₗ Fin n) := Finset.univ.map (inlₗ (Fin n))
 
 def inrBlock (n : ℕ) : Finset (Fin n ⊕ₗ Fin n) := Finset.univ.map (inrₗ (Fin n))
 
@@ -2456,10 +1958,12 @@ theorem familyFunctional_concat_cycleVec (f x : Fin n → P) (g : Matrix (Fin n)
 noncomputable def tateCycle (g : Matrix (Fin n) (Fin n) P) : ⋀[P]^n (Fin n ⊕ₗ Fin n → P) :=
   exteriorPower.ιMulti P n (cycleVec g)
 
-theorem familyComplexD_tateCycle (f x : Fin (n + 1) → P)
+/-- If `f j = ∑ i, g j i * x i` for every `j`, then the exterior product of the vectors
+`cycleVec g j` is a cycle for the Koszul differential of the family `concat f x`. -/
+theorem differential_tateCycle (f x : Fin (n + 1) → P)
     (g : Matrix (Fin (n + 1)) (Fin (n + 1)) P) (hf : ∀ j, f j = ∑ i, g j i * x i) :
-    familyComplexD (concat f x) n (tateCycle g) = 0 := by
-  rw [familyComplexD_apply, tateCycle, KoszulComplex.differential_apply_ιMulti]
+    KoszulComplex.differential P _ (familyFunctional P (concat f x)) n (tateCycle g) = 0 := by
+  rw [tateCycle, KoszulComplex.differential_apply_ιMulti]
   simp [familyFunctional_concat_cycleVec f x g hf]
 
 noncomputable def tateChain (g : Matrix (Fin n) (Fin n) P) : Finset (Fin n ⊕ₗ Fin n) → P :=
@@ -2477,7 +1981,7 @@ theorem d_tateChain (f x : Fin n → P) (g : Matrix (Fin n) (Fin n) P) (hf : ∀
     rw [d_apply]
     exact Finset.sum_eq_zero fun i _ => isEmptyElim (ofLex i : Fin 0 ⊕ Fin 0)
   | succ n =>
-    rw [tateChain, d_toExterior_symm, familyComplexD_tateCycle f x g hf, map_zero]
+    rw [tateChain, d_toExterior_symm, differential_tateCycle f x g hf, map_zero]
     rfl
 
 theorem tateChain_apply (g : Matrix (Fin n) (Fin n) P) (T : Finset (Fin n ⊕ₗ Fin n))
@@ -2512,145 +2016,80 @@ theorem tateChain_inrBlock (g : Matrix (Fin n) (Fin n) P) : tateChain g (inrBloc
 end Cycle
 open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
 
-section Reg
+section Func
 
 variable {P : Type u} [CommRing P] {I : Type} [LinearOrder I] [Fintype I] (x : I → P)
+variable {N : Type v} [AddCommGroup N] [Module P N] (r : P)
 
-theorem subsingleton_H_of_isWeaklyRegular_of_step
-    (step : ∀ (N : Type v) [AddCommGroup N] [Module P N] (r : P), r ∈ Ideal.span (Set.range x) →
-      IsSMulRegular N r → ∀ p : ℕ, Subsingleton (H x (QuotSMulTop r N) (p + 1)) → Subsingleton
-          (H x N p))
-    (M : Type v) [AddCommGroup M] [Module P M] (rs : List P)
+open scoped Pointwise in
+/-- Suppose `r` is a nonzerodivisor on `N`, multiplication by `r` is zero on the Koszul homology of
+`x` on `N` in degree `p`, and the Koszul homology of `x` on `N / r N` vanishes in degree `p + 1`.
+Then the Koszul homology of `x` on `N` vanishes in degree `p`. -/
+theorem subsingleton_H_of_subsingleton_H_quotSMulTop (hr : IsSMulRegular N r) {p : ℕ}
+    (htpy : ∀ h : H x N p, r • h = 0) (hq : Subsingleton (H x (QuotSMulTop r N) (p + 1))) :
+    Subsingleton (H x N p) := by
+  refine subsingleton_of_forall_eq 0 fun h => ?_
+  obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ h
+  have hz := htpy (Submodule.Quotient.mk z)
+  rw [← Submodule.Quotient.mk_smul, H_mk_eq_zero_iff, Submodule.coe_smul] at hz
+  obtain ⟨w, hw, hdw⟩ := hz
+  let π := ChainMap.ofLinearMap x (r • (⊤ : Submodule P N)).mkQ
+  have hπw : π.toLinearMap w ∈ Z x (QuotSMulTop r N) (p + 1) := by
+    refine ⟨π.map_C _ hw, ?_⟩
+    change d x (QuotSMulTop r N) (π.toLinearMap w) = 0
+    rw [← π.comm_apply, hdw]
+    exact funext fun T => (Submodule.Quotient.mk_eq_zero _).mpr
+      (Submodule.smul_mem_pointwise_smul _ r ⊤ Submodule.mem_top)
+  obtain ⟨v', hv', hdv'⟩ := (H_mk_eq_zero_iff ⟨_, hπw⟩).mp (Subsingleton.elim _ _)
+  have hv : ∀ T, ∃ n, (r • (⊤ : Submodule P N)).mkQ n = v' T ∧ (T.card ≠ p + 2 → n = 0) :=
+    fun T => by
+      by_cases hT : T.card = p + 2
+      · obtain ⟨n, hn⟩ := Submodule.mkQ_surjective _ (v' T)
+        exact ⟨n, hn, fun h => absurd hT h⟩
+      · exact ⟨0, by rw [map_zero, hv' T hT], fun _ => rfl⟩
+  choose v hv hvC using hv
+  have hu : ∀ T, ∃ n, r • n = (w - d x N v) T := fun T => by
+    have h : (r • (⊤ : Submodule P N)).mkQ ((w - d x N v) T) = 0 := by
+      have h1 := congr_fun (π.comm_apply v) T
+      rw [show π.toLinearMap v = v' from funext hv, hdv'] at h1
+      rw [Pi.sub_apply, map_sub]
+      exact sub_eq_zero.mpr h1.symm
+    obtain ⟨n, -, hn⟩ := (Submodule.Quotient.mk_eq_zero _).mp h
+    exact ⟨n, hn⟩
+  choose u hu using hu
+  have hsub := sub_mem hw (d_mem_C x N hvC)
+  refine (H_mk_eq_zero_iff z).mpr ⟨u, fun T hT => hr ?_, funext fun T => hr ?_⟩
+  · dsimp only
+    rw [hu, hsub T hT, smul_zero]
+  · have h : d x N (r • u) = r • (z : Finset I → N) := by
+      rw [show r • u = w - d x N v from funext hu, map_sub, d_d, sub_zero, hdw]
+    rw [map_smul] at h
+    exact congr_fun h T
+
+/-- If `rs` is a weakly regular sequence on `M` whose members lie in the ideal `(x)`, then the
+Koszul homology of `x` on `M` vanishes in every degree `p` with
+`Fintype.card I < p + rs.length`. -/
+theorem subsingleton_H_of_isWeaklyRegular (M : Type v) [AddCommGroup M] [Module P M] (rs : List P)
     (hreg : RingTheory.Sequence.IsWeaklyRegular M rs) (hrs : ∀ r ∈ rs, r ∈ Ideal.span (Set.range x))
     (p : ℕ) (hp : Fintype.card I < p + rs.length) : Subsingleton (H x M p) := by
   induction rs generalizing M p with
   | nil => exact subsingleton_H_of_card_lt x M (by simpa using hp)
   | cons r rs ih =>
     rw [RingTheory.Sequence.isWeaklyRegular_cons_iff] at hreg
-    refine step M r (hrs r List.mem_cons_self) hreg.1 p
+    refine subsingleton_H_of_subsingleton_H_quotSMulTop x r hreg.1
+      (smul_H_eq_zero_of_mem_span r (hrs r List.mem_cons_self))
       (ih (QuotSMulTop r M) hreg.2 (fun s hs => hrs s (List.mem_cons_of_mem r hs)) (p + 1) ?_)
     rw [List.length_cons] at hp
     omega
-
-end Reg
-open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
-
-section Func
-
-open CategoryTheory
-
-variable {P : Type u} [CommRing P] {I : Type} [LinearOrder I] [Fintype I] (x : I → P)
-variable {M₁ M₂ M₃ : Type v} [AddCommGroup M₁] [Module P M₁] [AddCommGroup M₂] [Module P M₂]
-  [AddCommGroup M₃] [Module P M₃] (φ : M₁ →ₗ[P] M₂) (ψ : M₂ →ₗ[P] M₃)
-
-theorem mapC_ofLinearMap_injective (hφ : Function.Injective φ) (p : ℕ) :
-    Function.Injective ((ChainMap.ofLinearMap x φ).mapC p) := fun _ _ h =>
-  Subtype.ext (funext fun T => hφ (congr_fun (congrArg Subtype.val h) T))
-
-theorem mapC_ofLinearMap_surjective (hψ : Function.Surjective ψ) (p : ℕ) :
-    Function.Surjective ((ChainMap.ofLinearMap x ψ).mapC p) := fun m₃ => by
-  refine ⟨⟨fun T => if T.card = p then Function.surjInv hψ ((m₃ : Finset I → M₃) T) else 0,
-    fun T hT => ite_eq_right hT⟩, Subtype.ext (funext fun T => ?_)⟩
-  change ψ (if T.card = p then Function.surjInv hψ ((m₃ : Finset I → M₃) T) else 0) = _
-  by_cases hT : T.card = p
-  · rw [ite_eq_left hT]; exact Function.surjInv_eq hψ _
-  · rw [ite_eq_right hT, map_zero, m₃.2 T hT]
-
-theorem mapC_ofLinearMap_exact (hex : Function.Exact φ ψ) (p : ℕ) :
-    Function.Exact ((ChainMap.ofLinearMap x φ).mapC p) ((ChainMap.ofLinearMap x ψ).mapC p) := by
-  intro m₂
-  constructor
-  · intro hm
-    have hT : ∀ T, ∃ a, φ a = (m₂ : Finset I → M₂) T := fun T =>
-      (hex _).mp (congr_fun (congrArg Subtype.val hm) T)
-    choose m₁ hm₁ using hT
-    refine ⟨⟨fun T => if T.card = p then m₁ T else 0, fun T hT => ite_eq_right hT⟩,
-        Subtype.ext (funext fun T => ?_)⟩
-    change φ (if T.card = p then m₁ T else 0) = _
-    by_cases hT : T.card = p
-    · rw [ite_eq_left hT, hm₁]
-    · rw [ite_eq_right hT, map_zero, m₂.2 T hT]
-  · rintro ⟨m₁, rfl⟩
-    exact Subtype.ext (funext fun T => (hex _).mpr ⟨_, rfl⟩)
-
-noncomputable def mapSC (h : ψ ∘ₗ φ = 0) : ShortComplex (ChainComplex (ModuleCat.{v} P) ℕ) :=
-  ShortComplex.mk (ChainMap.ofLinearMap x φ).toHom (ChainMap.ofLinearMap x ψ).toHom
-    (HomologicalComplex.hom_ext _ _ fun p => by
-      rw [HomologicalComplex.comp_f, HomologicalComplex.zero_f]
-      ext m : 2
-      refine Subtype.ext (funext fun T => ?_)
-      exact congr($h ((show C (P := P) (I := I) M₁ p from m).1 T)))
-
-theorem mapSC_shortExact (h : ψ ∘ₗ φ = 0) (hφ : Function.Injective φ) (hψ : Function.Surjective ψ)
-    (hex : Function.Exact φ ψ) : (mapSC x φ ψ h).ShortExact :=
-  HomologicalComplex.shortExact_of_degreewise_shortExact _ fun p =>
-    ModuleCat.shortComplex_shortExact _ (mapC_ofLinearMap_exact x φ ψ hex p)
-      (mapC_ofLinearMap_injective x φ hφ p) (mapC_ofLinearMap_surjective x ψ hψ p)
-
-variable {N : Type v} [AddCommGroup N] [Module P N] (r : P)
-
-open scoped Pointwise in
-noncomputable def smulSC : ShortComplex (ChainComplex (ModuleCat.{v} P) ℕ) :=
-  mapSC x (r • LinearMap.id : N →ₗ[P] N) (r • (⊤ : Submodule P N)).mkQ (by
-    ext n
-    rw [LinearMap.comp_apply, Submodule.mkQ_apply, LinearMap.zero_apply,
-        Submodule.Quotient.mk_eq_zero]
-    exact Submodule.smul_mem_pointwise_smul n r ⊤ Submodule.mem_top)
-
-open scoped Pointwise in
-theorem smulSC_shortExact (hr : IsSMulRegular N r) : (smulSC x (N := N) r).ShortExact :=
-  mapSC_shortExact x _ _ _ (fun _ _ h => hr h) (Submodule.mkQ_surjective _) fun n => by
-    rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, Submodule.mem_smul_pointwise_iff_exists]
-    constructor
-    · rintro ⟨m, -, rfl⟩; exact ⟨m, rfl⟩
-    · rintro ⟨m, rfl⟩; exact ⟨m, Submodule.mem_top, rfl⟩
-
-theorem mapH_ofLinearMap_smul_id (p : ℕ) (h : H x N p) :
-    (ChainMap.ofLinearMap x (r • LinearMap.id : N →ₗ[P] N)).mapH p h = r • h := by
-  induction h using Submodule.Quotient.induction_on with
-  | H z =>
-    rw [ChainMap.mapH, HMap.mapH_mk, ← Submodule.Quotient.mk_smul]
-    rfl
-
-theorem subsingleton_H_of_subsingleton_H_quotSMulTop (hr : IsSMulRegular N r) {p : ℕ}
-    (htpy : ∀ h : H x N p, r • h = 0) (hq : Subsingleton (H x (QuotSMulTop r N) (p + 1))) :
-    Subsingleton (H x N p) := by
-  have hS := smulSC_shortExact x r hr
-  have hex := hS.homology_exact₁ (p + 1) p rfl
-  have hzero : HomologicalComplex.homologyMap (smulSC x (N := N) r).f p = 0 := by
-    change HomologicalComplex.homologyMap
-        (ChainMap.ofLinearMap x (r • LinearMap.id : N →ₗ[P] N)).toHom p = 0
-    rw [← cancel_mono (bridge x N p).hom, ChainMap.homologyMap_bridge, Limits.zero_comp]
-    have h0 : (ChainMap.ofLinearMap x (r • LinearMap.id : N →ₗ[P] N)).mapH p = 0 :=
-      LinearMap.ext fun h => (mapH_ofLinearMap_smul_id x r p h).trans (htpy h)
-    rw [h0, ModuleCat.ofHom_zero, Limits.comp_zero]
-  have hepi : Epi (hS.δ (p + 1) p rfl) := hex.epi_f hzero
-  have hsurj := (ModuleCat.epi_iff_surjective _).mp hepi
-  have : Subsingleton (ModuleCat.of P (H x (QuotSMulTop r N) (p + 1))) := hq
-  have : Subsingleton ((smulSC x (N := N) r).X₃.homology (p + 1)) :=
-    (bridge x (QuotSMulTop r N) (p + 1)).toLinearEquiv.toEquiv.subsingleton
-  have : Subsingleton (ModuleCat.of P (H x N p)) :=
-    haveI : Subsingleton ((complex x N).homology p) := hsurj.subsingleton
-    (bridge x N p).toLinearEquiv.symm.toEquiv.subsingleton
-  exact this
-
-theorem subsingleton_H_of_isWeaklyRegular (M : Type v) [AddCommGroup M] [Module P M] {r : ℕ}
-    (y : Fin r → P)
-    (hy : RingTheory.Sequence.IsWeaklyRegular M (List.ofFn y)) (hyx : ∀ k,
-        y k ∈ Ideal.span (Set.range x))
-    (p : ℕ) (hp : Fintype.card I < p + r) : Subsingleton (H x M p) :=
-  subsingleton_H_of_isWeaklyRegular_of_step x
-    (fun N _ _ a ha hreg q hq => subsingleton_H_of_subsingleton_H_quotSMulTop x a hreg
-      (fun h => smul_H_eq_zero_of_mem_span a ha h) hq)
-    M (List.ofFn y) hy (fun a ha => by obtain ⟨k, rfl⟩ := List.mem_ofFn.mp ha; exact hyx k) p
-    (by rwa [List.length_ofFn])
 
 theorem subsingleton_H_of_isWeaklyRegular_of_card_eq (M : Type v) [AddCommGroup M] [Module P M]
     {r : ℕ}
     (y : Fin r → P) (hy : RingTheory.Sequence.IsWeaklyRegular M (List.ofFn y))
     (hyx : ∀ k, y k ∈ Ideal.span (Set.range x)) (hr : r = Fintype.card I) (p : ℕ) (hp : 0 < p) :
     Subsingleton (H x M p) :=
-  subsingleton_H_of_isWeaklyRegular x M y hy hyx p (by omega)
+  subsingleton_H_of_isWeaklyRegular x M (List.ofFn y) hy
+    (fun a ha => by obtain ⟨k, rfl⟩ := List.mem_ofFn.mp ha; exact hyx k) p
+    (by rw [List.length_ofFn]; omega)
 
 end Func
 open scoped ColonSpanDet.Koszul.HMap ColonSpanDet.Koszul.ChainMap ColonSpanDet.Koszul
@@ -2810,7 +2249,7 @@ noncomputable def tateClass (hf : ∀ i, f i = ∑ j,
 
 theorem coe_HTopEquiv_peel_smul_tateClass (hf : ∀ i, f i = ∑ j, g i j * x j) (a : P) :
     ((HTopEquiv x (ModSpan f P) ((peel f x P).mapH _ (a • tateClass x f g hf)) :
-        annihilatedBy x (ModSpan f P)) : ModSpan f P) =
+        Submodule.torsionBySet P (ModSpan f P) (Set.range x)) : ModSpan f P) =
       Submodule.Quotient.mk (a * ((-1) ^ n * g.det)) := by
   rw [map_smul, map_smul, Submodule.coe_smul, tateClass, ChainMap.mapH, HMap.mapH_mk, HTopEquiv_mk,
     HMap.coe_mapZ, ChainMap.toHMap_toLinearMap, coe_tateZ]
@@ -2820,7 +2259,7 @@ theorem coe_HTopEquiv_peel_smul_tateClass (hf : ∀ i, f i = ∑ j, g i j * x j)
 
 theorem coe_HTopEquiv_peelTop_smul_tateClass (hf : ∀ i, f i = ∑ j, g i j * x j) (a : P) :
     ((HTopEquiv f (ModSpan x P) ((peelTop f x P).mapH _ (a • tateClass x f g hf)) :
-        annihilatedBy f (ModSpan x P)) : ModSpan x P) =
+        Submodule.torsionBySet P (ModSpan x P) (Set.range f)) : ModSpan x P) =
       Submodule.Quotient.mk a := by
   rw [map_smul, map_smul, Submodule.coe_smul, tateClass, ChainMap.mapH, HMap.mapH_mk, HTopEquiv_mk,
     HMap.coe_mapZ, ChainMap.toHMap_toLinearMap, coe_tateZ]
@@ -2833,7 +2272,7 @@ theorem exists_eq_smul_tateClass (hf : ∀ i, f i = ∑ j, g i j * x j)
     ∃ b : P, h = b • tateClass x f g hf := by
   obtain ⟨b, hb⟩ := Submodule.Quotient.mk_surjective _
     ((HTopEquiv f (ModSpan x P) ((peelTop f x P).mapH (Fintype.card (Fin n)) h) :
-      annihilatedBy f (ModSpan x P)) : ModSpan x P)
+      Submodule.torsionBySet P (ModSpan x P) (Set.range f)) : ModSpan x P)
   refine ⟨b, (peelTop_bijective f x P hxK (Fintype.card (Fin n))).1
     ((HTopEquiv f (ModSpan x P)).injective (Subtype.ext ?_))⟩
   rw [coe_HTopEquiv_peelTop_smul_tateClass]
@@ -2842,11 +2281,11 @@ theorem exists_eq_smul_tateClass (hf : ∀ i, f i = ∑ j, g i j * x j)
 theorem wiebeMap_bijective (hf : ∀ i, f i = ∑ j, g i j * x j)
     (hxK : ∀ p, 0 < p → Subsingleton (H x P p)) (hfK : ∀ p, 0 < p → Subsingleton (H f P p)) :
     Function.Bijective (wiebeMap x f g hf) := by
-  have hu : (-1 : P) ^ n * (-1) ^ n = 1 := by rw [← pow_add, ← two_mul, pow_mul]; simp
-  let E₁ : H (concat f x) P (Fintype.card (Fin n)) ≃ₗ[P] annihilatedBy x (ModSpan f P) :=
+  have hu := neg_one_pow_mul_self (P := P) n
+  let E₁ : H (concat f x) P (Fintype.card (Fin n)) ≃ₗ[P]
+      Submodule.torsionBySet P (ModSpan f P) (Set.range x) :=
     (LinearEquiv.ofBijective _ (peel_bijective f x P hfK _)).trans (HTopEquiv x (ModSpan f P))
-  have hE₁ : ∀ a : P, ((E₁ (a • tateClass x f g hf) : annihilatedBy x (ModSpan f P)) : ModSpan f P)
-      =
+  have hE₁ : ∀ a : P, (E₁ (a • tateClass x f g hf) : ModSpan f P) =
       Submodule.Quotient.mk (a * ((-1) ^ n * g.det)) := fun a =>
     coe_HTopEquiv_peel_smul_tateClass x f g hf a
   constructor
@@ -2870,16 +2309,17 @@ theorem wiebeMap_bijective (hf : ∀ i, f i = ∑ j, g i j * x j)
     rwa [← mul_assoc, hu, one_mul] at h4
   · intro t
     obtain ⟨s, hs⟩ := Ideal.Quotient.mk_surjective (t : P ⧸ Ideal.span (Set.range f))
-    have hs' : (Submodule.Quotient.mk s : ModSpan f P) ∈ annihilatedBy x (ModSpan f P) := by
-      intro i
+    have hs' : (Submodule.Quotient.mk s : ModSpan f P) ∈
+        Submodule.torsionBySet P (ModSpan f P) (Set.range x) := by
+      refine (Submodule.mem_torsionBySet_iff _ _).mpr fun a => ?_
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, mem_smul_top_iff,
           smul_eq_mul]
-      have := (Submodule.mem_torsionBySet_iff _ _).mp t.2 ⟨x i, Set.mem_range_self i⟩
+      have := (Submodule.mem_torsionBySet_iff _ _).mp t.2 a
       rw [← hs, Algebra.smul_def, Ideal.Quotient.algebraMap_eq, ← map_mul,
           Ideal.Quotient.eq_zero_iff_mem] at this
       exact this
     obtain ⟨b, hb⟩ := exists_eq_smul_tateClass x f g hf hxK (E₁.symm ⟨_, hs'⟩)
-    have hb' := congrArg (fun h => ((E₁ h : annihilatedBy x (ModSpan f P)) : ModSpan f P)) hb
+    have hb' := congrArg (fun h => (E₁ h : ModSpan f P)) hb
     simp only [LinearEquiv.apply_symm_apply] at hb'
     rw [hE₁, Submodule.Quotient.eq, mem_smul_top_iff] at hb'
     refine ⟨Ideal.Quotient.mk _ (b * (-1) ^ n), Subtype.ext ?_⟩

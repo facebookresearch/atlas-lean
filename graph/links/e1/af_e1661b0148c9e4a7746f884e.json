@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/positivity-of-matrix-moments/nonneg-coeffs.md"}], "id": "af_e1661b0148c9e4a7746f884e", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MvPolynomial.nonnegCoeffs"}}]}

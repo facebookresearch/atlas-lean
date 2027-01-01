@@ -14,3 +14,8 @@ These pages count pairs of points and lines that meet, then describe how many po
 - [Number of line-incidence sets](line-incidence-set-count.md)
 - [Erdős Problem 607: subexponentially many line-incidence sets](line-incidence-set-count-subexponential.md)
 - [Szemerédi–Trotter bound for line-incidence sets (Erdős Problem 607)](line-incidence-set-count-subexponential-2.md)
+- [Planar halving-pair count](planar-halving-pair-count.md)
+- [Orientation signs determine the planar halving count](planar-orientation-signs-determine-halving-count.md)
+- [Planar configurations off one polynomial hypersurface are generic](generic-planar-configurations-avoid-one-polynomial.md)
+- [Generic perturbation preserves the planar halving count](generic-perturbation-preserves-planar-halving-count.md)
+- [The halving count equals the middle switch count](planar-halving-count-equals-middle-switch-count.md)

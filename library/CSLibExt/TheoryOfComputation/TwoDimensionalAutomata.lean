@@ -737,9 +737,6 @@ private def active (indices : Bool) (a : ℕ) : Bool :=
     active mode (cellCode x y l i) = (if mode then i else l) := by
   cases mode <;> cases l <;> cases i <;> simp [active, cellCode]
 
-private theorem bool_and {a b : Bool} : (a && b) = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
 private def both (f : Bool → Bool) : Bool := f false && f true
 
 private theorem both_true {f : Bool → Bool} : both f = true ↔ ∀ i, f i = true := by
@@ -825,7 +822,7 @@ private theorem correct_iff_grid {W : Words} {k h w : ℕ}
       simpa [neighbor, hc] using ht
     · intro r c hr hc
       have ht := (hlocal r c hr hc).1
-      exact (bool_and.mp ht).2
+      exact (Bool.and_eq_true_iff.mp ht).2
     · intro r c hr hc
       exact (hlocal r c (by omega) (by omega)).2.2 _ (hread (r + 1) (c + 1) hr hc)
   · intro hg
@@ -863,17 +860,17 @@ private theorem correct_iff_grid {W : Words} {k h w : ℕ}
 private theorem adjacent_next {W : Words} {s : Bool} {a : ℕ} {b : Option ℕ}
     (h : adjacent W s a b = true) :
     nextEntry W s (trackValue s a) (b.map (trackValue s)) = true :=
-  (bool_and.mp (bool_and.mp h).1).1
+  (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1).1
 
 private theorem adjacent_other {W : Words} {s : Bool} {a b : ℕ}
     (h : adjacent W s a (some b) = true) :
     trackValue (!s) b = trackValue (!s) a := by
-  simpa using (bool_and.mp (bool_and.mp h).1).2
+  simpa using (Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp h).1).2
 
 private theorem adjacent_active {W : Words} {s m : Bool} {a b : ℕ}
     (h : adjacent W s a (some b) = true)
     (ha : active m a = true) (he : atCell W s m a = none) : active m b = true := by
-  have ht := both_true.mp (bool_and.mp h).2 m
+  have ht := both_true.mp (Bool.and_eq_true_iff.mp h).2 m
   simpa [skipSide, ha, he] using ht
 
 private theorem agree_emitted {W : Words} {a i j : ℕ} {m : Bool} (h : agree W a = true)
@@ -1092,9 +1089,9 @@ private theorem GridRules.solution {W : Words} {h w : ℕ} {g : ℕ → ℕ → 
     exact ⟨(hg.horizontal r c hr hc).trans hxa, (hg.vertical r c hr hc).trans hyb⟩
   have hs (s : Bool) : starts W s (trackValue s (g 0 0)) = true ∧
       tile (trackValue s (g 0 0)) = 0 := by
-    simpa using both_true.mp (bool_and.mp hg.first).1 s
+    simpa using both_true.mp (Bool.and_eq_true_iff.mp hg.first).1 s
   have he (m : Bool) : xs.filterMap (emitted W false m) = ys.filterMap (emitted W true m) := by
-    have hactive := both_true.mp (bool_and.mp hg.first).2 m
+    have hactive := both_true.mp (Bool.and_eq_true_iff.mp hg.first).2 m
     have hgrid : GridRules W ys.length xs.length g := by simpa only [hxl, hyl] using hg
     simpa using equal_from_active hgrid hx hy hp m 0 0 (by rwa [hyl]) (by rwa [hxl]) hactive
   have hx₀ : xs.head? = some (trackValue false (g 0 0)) := by
@@ -1161,7 +1158,7 @@ private theorem gridCode_rules {W : Words} {xs ys : List ℕ}
     · by_cases hi : c + 1 < xs.length <;> simp [neighbor, hi, gridCode_down]
     · intro m
       by_cases hs : skipSide W false m (gridCode W xs ys r c) = true
-      · obtain ⟨ha, he⟩ := bool_and.mp hs
+      · obtain ⟨ha, he⟩ := Bool.and_eq_true_iff.mp hs
         have hem : emitted W false m xs[c] = none := by
           simpa [atCell, (hproj r c hr hc).1] using he
         have hn : c + 1 < xs.length := (linked_end hx hxc).mpr (by
@@ -1180,7 +1177,7 @@ private theorem gridCode_rules {W : Words} {xs ys : List ℕ}
     · by_cases hi : r + 1 < ys.length <;> simp [neighbor, hi, gridCode_right]
     · intro m
       by_cases hs : skipSide W true m (gridCode W xs ys r c) = true
-      · obtain ⟨ha, he⟩ := bool_and.mp hs
+      · obtain ⟨ha, he⟩ := Bool.and_eq_true_iff.mp hs
         have hem : emitted W true m ys[r] = none := by
           simpa [atCell, (hproj r c hr hc).2] using he
         have hn : r + 1 < ys.length := (linked_end hy hyr).mpr (by
@@ -1385,7 +1382,7 @@ private theorem first_of_tracks {W : Words} {ids : List ℕ}
       cases hn : (W s 0).length with
       | zero => omega
       | succ n => simp [Track, hn, block, starts]
-  apply bool_and.mpr
+  apply Bool.and_eq_true_iff.mpr
   refine ⟨both_true.mpr ?_, both_true.mpr ?_⟩
   · intro s
     cases s

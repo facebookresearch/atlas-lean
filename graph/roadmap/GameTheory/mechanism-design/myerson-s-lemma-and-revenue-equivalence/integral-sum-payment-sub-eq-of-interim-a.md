@@ -8,6 +8,5 @@ having a continuous positive density `f i` on `[a i, b i]`, `a i < b i`, integra
 `(interimAlloc μ p₁ i, interimPayment μ x₁ i)` is incentive compatible on every `[a i, b i]`.
 Here `interimAlloc μ p₁ i` is only the totalized integral (zero on a nonintegrable slice), not
 assumed to be a probability; it is assumed to agree on `[a i, b i]` with the interim assignment of
-`p₂`. As economic side conditions both payment rules are integrable jointly and at every legal
-own-report slice. Then the expected revenues differ by the difference of the lowest types' total
+`p₂`. Both payment rules are jointly integrable (no separate slice-integrability hypothesis is needed). Then the expected revenues differ by the difference of the lowest types' total
 utilities: `∫ ∑ᵢ x₁ - ∫ ∑ᵢ x₂ = ∑ᵢ U₂ᵢ(a i) - ∑ᵢ U₁ᵢ(a i)`.

@@ -12,7 +12,9 @@ Under this condition, $X\mapsto MU_*(X)\otimes_{MU_*} R$ is a generalized homolo
 
 ## Expansion
 
-For the $p$-local proof, establish the Landweber filtration theorem for finitely presented $BP_*BP$-comodules, with successive quotients shifted copies of $BP_* /(p,v_1,\ldots,v_{n-1})$. Use the short exact sequences given by multiplication by $v_n$ on these quotients to deduce the required vanishing of $\operatorname{Tor}_1^{BP_*}$. Then pass to all homology comodules using filtered colimits, compare the $BP$ and $MU_{(p)}$ comodule calculations, and check exactness prime by prime for $MU$.
+- Pass from finitely presented $BP_*BP$-comodules to all homology comodules using filtered colimits.
+- Compare the $BP$ and $MU_{(p)}$ comodule calculations, including the change of coefficients to $R_{(p)}$.
+- Check exactness prime by prime for $MU$.
 
 ## Depends on
 
@@ -23,12 +25,18 @@ For the $p$-local proof, establish the Landweber filtration theorem for finitely
 
 ## Proof depends on
 
-- [Complex cobordism cooperations](mu-cooperations.md)
+- [Geometric structure maps for complex cobordism cooperations](complex-cobordism-cooperations/geometric-structure-maps.md)
+- [The Landweber–Novikov theorem on complex cobordism cooperations](complex-cobordism-cooperations/landweber-novikov-theorem.md)
 - [Brown–Peterson cooperations](bp-cooperations.md)
+- [Landweber filtration theorem](formal-group-law-height-and-strict-isomorphisms/landweber-filtration/filtration-theorem.md)
+- [Morava–Landweber invariant prime ideal theorem](formal-group-law-height-and-strict-isomorphisms/landweber-filtration/invariant-prime-ideals.md), for the multiplication sequences.
+- [The Tor test for the Landweber filtration quotients](formal-group-law-height-and-strict-isomorphisms/landweber-filtration/tor-test.md)
+- [Exactness of left derived functors at the middle term](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/left-derived-functors/left-derived-functors-from-projective-resolution/ldexact-b.md), for extensions of filtration factors.
 
 ## Sources
 
 - P. S. Landweber, [“Homological properties of comodules over $MU_*(MU)$ and $BP_*(BP)$”](https://www.jstor.org/stable/2373808), *Amer. J. Math.* **98** (1976), 591–610.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., §4.2, pp. 115–116.
+- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), AMS Chelsea, 2nd ed., online revision of April 29, 2026, §4.2, pp. 115–116, and Theorem 4.3.2(c), p. 118, for the filtration, the Tor test and the multiplication sequences.
 - Jacob Lurie, [*The Landweber Exact Functor Theorem*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture16.pdf), Lecture 16, Theorem 1, for the integral flatness criterion.
 - Jacob Lurie, [*Phantom Maps*](https://www.math.ias.edu/~lurie/252xnotes/Lecture17.pdf), Lecture 17, p. 2, opening paragraph before Theorem 6, for the integral topological functor with an even-graded module and the regularity condition at every prime.

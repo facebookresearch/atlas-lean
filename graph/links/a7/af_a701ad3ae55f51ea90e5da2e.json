@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/free-groups-and-actions-on-trees/group-actions-on-trees-with-a-bounded-orbit.md"}], "id": "af_a701ad3ae55f51ea90e5da2e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "SimpleGraph.IsTree.exists_fixed_vertex_or_edge_of_bddAbove"}}]}

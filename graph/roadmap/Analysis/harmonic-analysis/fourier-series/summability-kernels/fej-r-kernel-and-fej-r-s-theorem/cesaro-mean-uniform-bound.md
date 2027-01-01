@@ -2,8 +2,9 @@
 
 Let $T > 0$, let $f$ be a continuous complex-valued function
 on the circle $\mathbb{R}/T\mathbb{Z}$, and write $\sigma_N f$ for its $N$-th Cesàro–Fourier
-mean. Let $\varepsilon > 0$ and $\delta > 0$ be such that $|f(a) - f(b)| < \varepsilon / 2$ for
-all points $a, b$ of the circle at distance less than $\delta$. Then there is
+mean. Let $\delta > 0$ and $\varepsilon$ be such that $|f(a) - f(b)| < \varepsilon / 2$ for
+all points $a, b$ of the circle at distance less than $\delta$ (taking $a = b$ shows that
+$\varepsilon > 0$, so this is the usual setting $\varepsilon > 0$). Then there is
 $N_0 \in \mathbb{N}$ such that $|f(x) - \sigma_N f(x)| < \varepsilon$ for every $N \ge N_0$ and
 every point $x$ of the circle.
 

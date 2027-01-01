@@ -12,7 +12,7 @@ $$s_t(v) = \sum_{c} \min_{t'} \big(s_{t'}(c) + \bar\delta_{t,t'}\, W(\tau_c)\big
 
 with optimum $\min_t s_t(\mathrm{root})$, in time $O(n d)$ for $n$ leaves and $d$ candidate states.
 
-**Recovering adjacencies.** For each vertex $u$ without a red edge, and each candidate state $t$ (a vertex adjacent to $u$ in some reference), compute $P(u, T)$ with the target leaf fixed to state $t$. Give each candidate edge $\{u, t\}$ the weight $P(u, T \mid t) + P(t, T \mid u)$, remove the vertices already matched by red edges, and choose the missing red edges as a minimum-weight perfect matching of the remaining graph (blossom algorithm, $O(|V|^4)$ in the implementation). This choice minimizes the total half-breakpoint parsimony cost $\sum_u P(u, T)$ over all completions of the red matching that use candidate edges.
+**Recovering adjacencies.** For each vertex $u$ without a red edge, and each candidate state $t$ (a vertex adjacent to $u$ in some reference), compute $P(u, T)$ with the target leaf fixed to state $t$. Give each candidate edge $\{u, t\}$ the weight $P(u, T \mid t) + P(t, T \mid u)$, remove the vertices already matched by red edges, and, when the remaining graph has a perfect matching (the source assumes one: the target genome's adjacencies define a perfect matching of the breakpoint graph), choose the missing red edges as a minimum-weight perfect matching of it (blossom algorithm, $O(|V|^4)$ in the implementation). This choice minimizes the total half-breakpoint parsimony cost $\sum_u P(u, T)$ over all completions of the red matching that use candidate edges.
 
 ## Depends on
 

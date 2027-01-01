@@ -19,3 +19,4 @@ Give formal-polynomial evaluators and their size bounds, identify the dependency
 ## Sources
 
 - OpenAI, [family bounds, formulas, affine programs and first strict inclusion](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArithmeticHierarchy.lean#L47-L212).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

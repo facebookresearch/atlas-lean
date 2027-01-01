@@ -6,6 +6,7 @@
 - [Card perm Supp nerode Class le](card-perm-supp-nerode-class-le.md)
 - [Section 9 bounds for the deterministic register automaton of Theorem 4](exists-dra-truncated-powerset-elementary.md)
 - [Theorem 4 automaton with Section 9 bounds](exists-dra-universal-iff-elementary.md)
+- [Oligomorphic relational structures](oligomorphic.md)
 - [Oligomorphic eq Structure](oligomorphic-eq-structure.md)
 - [Eval Total congr](eval-total-congr.md)
 - [Eval Total aut](eval-total-aut.md)

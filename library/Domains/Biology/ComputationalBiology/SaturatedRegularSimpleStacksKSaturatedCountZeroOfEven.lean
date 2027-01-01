@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
+import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd
 import Mathlib.Tactic.Ring
 
 /-!
@@ -41,6 +42,7 @@ Source: P. Clote, *Combinatorics of saturated secondary structures of RNA*, J. C
 namespace Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
+open SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd (kSaturatedCount_zero_of_odd)
 open Cslib.Bioinformatics.RNA.Nussinov Cslib.Bioinformatics.RNA.PartitionFunction
 
 /-- **2-regular simple stacks as explicit predicates.** `IsStack n P` says that `P` is a set of
@@ -462,14 +464,6 @@ private theorem optSet_zero_card (n : ℕ) : (optSet n 0).card = 1 := by
   · rintro rfl
     exact ⟨⟨by simp, by simp, by simp⟩, Finset.card_empty⟩
 
-/-- There is no stack with more than the maximum number of pairs. -/
-private theorem optSet_empty_of_lt (s c : ℕ) (h : (s - 1) / 2 < c) : optSet s c = ∅ := by
-  rw [Finset.eq_empty_iff_forall_notMem]
-  intro P hP
-  rw [mem_optSet] at hP
-  have hle := card_le_of_isStack s P hP.1
-  omega
-
 /-- Stacks on `n` positions with `c` pairs in which position `0` is free. -/
 private noncomputable def freeSet (n c : ℕ) : Finset (Finset (ℕ × ℕ)) :=
   (optSet n c).filter fun P => ∀ p ∈ P, p.1 ≠ 0
@@ -705,48 +699,45 @@ private theorem card_pairSet_last (n c : ℕ) (hn : 3 ≤ n) (hc : 1 ≤ c) :
         omega
       rw [hfil, image_shiftDown_shiftUp]
 
-/-- On an odd number of positions there is exactly one optimal stack. -/
-private theorem odd_optSet_card (t : ℕ) : (optSet (2 * t + 1) t).card = 1 := by
-  induction t with
-  | zero => exact optSet_zero_card 1
-  | succ t ih =>
-    have hfree : freeSet (2 * (t + 1) + 1) (t + 1) = ∅ := by
-      apply Finset.card_eq_zero.mp
-      rw [card_freeSet_eq _ _ (by omega)]
-      have e : 2 * (t + 1) + 1 - 1 = 2 * (t + 1) := by omega
-      rw [e, optSet_empty_of_lt _ _ (by omega), Finset.card_empty]
-    have hsmall : ∀ j ∈ Finset.Ico 2 (2 * (t + 1)),
-        pairSet (2 * (t + 1) + 1) (t + 1) j = ∅ := by
-      intro j hj
-      rw [Finset.mem_Ico] at hj
-      apply pairSet_empty_of
-      omega
-    have hlast : (pairSet (2 * (t + 1) + 1) (t + 1) (2 * (t + 1))).card = 1 := by
-      have h := card_pairSet_last (2 * (t + 1) + 1) (t + 1) (by omega) (by omega)
-      have e1 : 2 * (t + 1) + 1 - 1 = 2 * (t + 1) := by omega
-      have e2 : 2 * (t + 1) + 1 - 2 = 2 * t + 1 := by omega
-      have e3 : t + 1 - 1 = t := by omega
-      rw [e1, e2, e3] at h
-      rw [h]
-      exact ih
-    have hcard := card_optSet_eq (2 * (t + 1) + 1) (t + 1)
-    rw [hfree, Finset.card_empty, card_matchedSet_eq] at hcard
-    have hzero : ∑ j ∈ Finset.Ico 2 (2 * (t + 1)),
-        (pairSet (2 * (t + 1) + 1) (t + 1) j).card = 0 := by
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [hsmall j hj, Finset.card_empty]
-    have hsum : ∑ j ∈ Finset.Ico 2 (2 * (t + 1) + 1),
-        (pairSet (2 * (t + 1) + 1) (t + 1) j).card = 1 := by
-      rw [Finset.sum_Ico_succ_top (by omega : 2 ≤ 2 * (t + 1)), hzero, hlast, zero_add]
-    rw [hsum] at hcard
+/-- A stack with the largest number of pairs is saturated: adding any pair would exceed
+the maximum. -/
+private theorem saturated_of_maxCard (n : ℕ) (P : Finset (ℕ × ℕ))
+    (hmax : P.card = maxArcs 2 n) :
+    ∀ a ∈ Finset.range n ×ˢ Finset.range n, a ∉ P →
+      ¬ IsStructure (fun _ _ : Unit => True) (2 - 1) (List.replicate n ()) (insert a P) := by
+  intro a _ haP hins
+  have hle := card_le_nussinov (fun _ _ : Unit => True) (2 - 1) (List.replicate n ()) _ hins
+  rw [Finset.card_insert_of_notMem haP] at hle
+  have hle' : P.card + 1 ≤ maxArcs 2 n := hle
+  omega
+
+private theorem maxArcs_two (n : ℕ) : maxArcs 2 n = (n - 1) / 2 := by
+  have h : maxArcs 2 n = (n + 1 - 2) / 2 := maxArcs_eq (by omega) n
+  omega
+
+/-- `LO_0` counts the optimal stacks: saturation is automatic at the maximum. -/
+private theorem kSaturatedCount_zero_eq (n : ℕ) :
+    kSaturatedCount 0 n = (optSet n ((n - 1) / 2)).card := by
+  unfold kSaturatedCount optSet
+  rw [maxArcs_two]
+  congr 1
+  apply Finset.filter_congr
+  intro P hP
+  rw [mem_structures] at hP
+  constructor
+  · rintro ⟨-, hcard⟩
     omega
+  · intro hcard
+    have hmax : P.card = maxArcs 2 n := by
+      rw [maxArcs_two]
+      exact hcard
+    exact ⟨saturated_of_maxCard n P hmax, by omega⟩
 
 /-- Optimal stacks on an odd number of positions are unique. -/
 private theorem odd_optSet_unique (t : ℕ) (Q Q' : Finset (ℕ × ℕ))
     (hQ : Q ∈ optSet (2 * t + 1) t) (hQ' : Q' ∈ optSet (2 * t + 1) t) : Q = Q' := by
-  have h := odd_optSet_card t
-  rw [Finset.card_eq_one] at h
+  have h := kSaturatedCount_zero_of_odd (2 * t + 1) ⟨t, rfl⟩
+  rw [kSaturatedCount_zero_eq, show (2 * t + 1 - 1) / 2 = t by omega, Finset.card_eq_one] at h
   obtain ⟨Q0, hQ0⟩ := h
   rw [hQ0] at hQ hQ'
   rw [Finset.mem_singleton] at hQ hQ'
@@ -754,8 +745,8 @@ private theorem odd_optSet_unique (t : ℕ) (Q Q' : Finset (ℕ × ℕ))
 
 /-- Optimal stacks on an odd number of positions exist. -/
 private theorem odd_optSet_nonempty (t : ℕ) : (optSet (2 * t + 1) t).Nonempty := by
-  have h := odd_optSet_card t
-  rw [Finset.card_eq_one] at h
+  have h := kSaturatedCount_zero_of_odd (2 * t + 1) ⟨t, rfl⟩
+  rw [kSaturatedCount_zero_eq, show (2 * t + 1 - 1) / 2 = t by omega, Finset.card_eq_one] at h
   obtain ⟨Q0, hQ0⟩ := h
   refine ⟨Q0, ?_⟩
   rw [hQ0]
@@ -865,7 +856,8 @@ private theorem even_optSet_card (m : ℕ) :
       rw [card_freeSet_eq _ _ (by omega)]
       have e : 2 * (m + 1 + 1) - 1 = 2 * (m + 1) + 1 := by omega
       rw [e]
-      exact odd_optSet_card (m + 1)
+      have h := kSaturatedCount_zero_of_odd (2 * (m + 1) + 1) ⟨m + 1, rfl⟩
+      rwa [kSaturatedCount_zero_eq, show (2 * (m + 1) + 1 - 1) / 2 = m + 1 by omega] at h
     have hlast : (pairSet (2 * (m + 1 + 1)) (m + 1) (2 * (m + 1 + 1) - 1)).card =
         (m + 1) * (m + 2) / 2 := by
       have h := card_pairSet_last (2 * (m + 1 + 1)) (m + 1) (by omega) (by omega)
@@ -910,40 +902,6 @@ private theorem even_optSet_card (m : ℕ) :
     rw [hsplit, hsum, hlast] at hcard
     have hXY : (m + 1 + 1) * (m + 1 + 2) = (m + 1) * (m + 2) + 2 * (m + 2) := by ring
     omega
-
-/-- A stack with the largest number of pairs is saturated: adding any pair would exceed
-the maximum. -/
-private theorem saturated_of_maxCard (n : ℕ) (P : Finset (ℕ × ℕ))
-    (hmax : P.card = maxArcs 2 n) :
-    ∀ a ∈ Finset.range n ×ˢ Finset.range n, a ∉ P →
-      ¬ IsStructure (fun _ _ : Unit => True) (2 - 1) (List.replicate n ()) (insert a P) := by
-  intro a _ haP hins
-  have hle := card_le_nussinov (fun _ _ : Unit => True) (2 - 1) (List.replicate n ()) _ hins
-  rw [Finset.card_insert_of_notMem haP] at hle
-  have hle' : P.card + 1 ≤ maxArcs 2 n := hle
-  omega
-
-private theorem maxArcs_two (n : ℕ) : maxArcs 2 n = (n - 1) / 2 := by
-  have h : maxArcs 2 n = (n + 1 - 2) / 2 := maxArcs_eq (by omega) n
-  omega
-
-/-- `LO_0` counts the optimal stacks: saturation is automatic at the maximum. -/
-private theorem kSaturatedCount_zero_eq (n : ℕ) :
-    kSaturatedCount 0 n = (optSet n ((n - 1) / 2)).card := by
-  unfold kSaturatedCount optSet
-  rw [maxArcs_two]
-  congr 1
-  apply Finset.filter_congr
-  intro P hP
-  rw [mem_structures] at hP
-  constructor
-  · rintro ⟨-, hcard⟩
-    omega
-  · intro hcard
-    have hmax : P.card = maxArcs 2 n := by
-      rw [maxArcs_two]
-      exact hcard
-    exact ⟨saturated_of_maxCard n P hmax, by omega⟩
 
 /-- **Number of optimal 2-regular simple stacks on an even number of vertices.** For every even
 natural number `n` with $n \ge 2$, the number of 2-regular simple stacks on $[n]$ with the largest

@@ -30,13 +30,13 @@ Let the positive integer weights $a_i$ be squarefree and pairwise coprime. Let $
 real vector and let $j$ be the coordinate carrying the minus sign, so that the sum of
 $a_i x_i^2$ for $i\ne j$ equals $a_j x_j^2$. The weighted Euclidean norm of $x$ equals
 $\sqrt{2\prod_i a_i}$ times the largest of the ratios $|x_i|/\sqrt{\prod_{k\ne i}a_k}$.
-The squarefree and pairwise-coprime hypotheses follow the source; the proof does not use them.
+Clark assumes the positive integers $a_i$ are squarefree and pairwise coprime; the identity for
+arbitrary positive integers $a_i$ is derived here.
 
 Source: P. L. Clark, [*Geometry of Numbers with Applications to Number Theory*](https://web.archive.org/web/20210313121153id_/http://alpha.math.uga.edu/~pete/geometryofnumbers.pdf),
 Proposition 16.8, p. 122, attributed there to L. M. Nunley. -/
 public theorem legendre_cone_weighted_norm_identity {n : ℕ} (a : Fin (n + 1) → ℕ)
-    (ha : ∀ i, 0 < a i) (_hs : ∀ i, Squarefree (a i))
-    (_hc : Pairwise (fun i j ↦ (a i).Coprime (a j)))
+    (ha : ∀ i, 0 < a i)
     (x : Fin (n + 1) → ℝ) (j : Fin (n + 1))
     (hx : ∑ i ∈ univ.erase j, (a i : ℝ) * x i ^ 2 = (a j : ℝ) * x j ^ 2) :
     √(∑ i, (a i : ℝ) * x i ^ 2) = √(2 * ∏ i, (a i : ℝ)) *

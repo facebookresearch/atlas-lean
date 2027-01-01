@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree-locality-theorems/working-set-number.md"}], "id": "af_cb2558cfc8fe336444a91914", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.workingSetNumber"}}]}

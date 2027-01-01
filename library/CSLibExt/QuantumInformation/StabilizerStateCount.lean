@@ -54,22 +54,20 @@ variable {n : ℕ}
 
 private abbrev V (n : ℕ) := (Fin n → ZMod 2) × (Fin n → ZMod 2)
 
+private theorem square_eq_scalar_iff (P : PauliGroup n) (k : ZMod 4) :
+    P * P = ⟨k, 0, 0⟩ ↔ P.phase + P.phase + 2 * ((P.z ⬝ᵥ P.x).val : ZMod 4) = k :=
+  ⟨fun h => congrArg phase h, fun h =>
+    PauliGroup.ext h (CSS.add_self_eq_zero _) (CSS.add_self_eq_zero _)⟩
+
 private theorem faithful {S : Subgroup (PauliGroup n)}
     (h : (⟨2, 0, 0⟩ : PauliGroup n) ∉ S) :
     Set.InjOn vec (S : Set (PauliGroup n)) := by
   have scalar : ∀ P ∈ S, P.vec = 0 → P = 1 := by
     rintro ⟨k, x, z⟩ hp hv
-    have hx : x = 0 := congrArg Prod.fst hv
-    have hz : z = 0 := congrArg Prod.snd hv
-    subst x z
-    have e : (⟨k, 0, 0⟩ : PauliGroup n) * ⟨k, 0, 0⟩ = ⟨k + k, 0, 0⟩ := by
-      apply PauliGroup.ext
-      · change k + k + 2 * (((0 : Fin n → ZMod 2) ⬝ᵥ 0).val : ZMod 4) = k + k
-        simp
-      · exact zero_add _
-      · exact zero_add _
-    have hh := S.mul_mem hp hp
-    rw [e] at hh
+    obtain ⟨rfl, rfl⟩ : x = 0 ∧ z = 0 := Prod.mk.inj hv
+    have hh : (⟨k + k, 0, 0⟩ : PauliGroup n) ∈ S := by
+      rw [← (square_eq_scalar_iff (n := n) ⟨k, 0, 0⟩ (k + k)).mpr (by simp)]
+      exact S.mul_mem hp hp
     fin_cases k
     · rfl
     · exact (h hh).elim
@@ -171,22 +169,11 @@ private theorem phases (v : V n) :
     decide
   refine Eq.trans ?_ (hc (v.2 ⬝ᵥ v.1))
   symm
-  refine card_bij' (fun k _ => ⟨k, v.1, v.2⟩) (fun P _ => P.phase) ?_ ?_ ?_ ?_
-  · intro k hk
-    refine mem_elems.mpr ⟨?_, rfl⟩
-    apply PauliGroup.ext
-    · exact (mem_filter.mp hk).2
-    · exact CSS.add_self_eq_zero _
-    · exact CSS.add_self_eq_zero _
+  refine card_nbij (fun k => ⟨k, v.1, v.2⟩) ?_ (fun _ _ _ _ h => congrArg phase h) ?_
+  · exact fun _ hk => mem_elems.mpr ⟨(square_eq_scalar_iff _ 0).mpr (mem_filter.mp hk).2, rfl⟩
   · intro P hp
     obtain ⟨hsq, rfl⟩ := mem_elems.mp hp
-    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
-    exact congrArg PauliGroup.phase hsq
-  · intros
-    rfl
-  · intro P hp
-    rw [← (mem_elems.mp hp).2]
-    rfl
+    exact ⟨P.phase, mem_filter.mpr ⟨mem_univ _, (square_eq_scalar_iff P 0).mp hsq⟩, rfl⟩
 
 private theorem choice_count {S : Subgroup (PauliGroup n)} (hs : IsStabilizerGroup S)
     {r : ℕ} (hr : Nat.card S = 2 ^ r) :
@@ -195,27 +182,17 @@ private theorem choice_count {S : Subgroup (PauliGroup n)} (hs : IsStabilizerGro
   let A := elems fun v => v ∈ perp S
   let B := elems fun v => v ∈ binary S
   have hsub : B ⊆ A := fun _ h => mem_elems.mpr (isotropic hs (mem_elems.mp h))
-  have hm : Set.MapsTo (vec (n := n)) ↑(choices S) ((A \ B : Finset (V n)) : Set (V n)) := by
-    intro P h
-    obtain ⟨_, hp, hn⟩ := mem_elems.mp h
-    exact mem_sdiff.mpr ⟨mem_elems.mpr hp, fun hh => hn (mem_elems.mp hh)⟩
-  rw [card_eq_sum_card_fiberwise hm]
-  calc
-    _ = ∑ _v ∈ A \ B, 2 := by
-      apply sum_congr rfl
-      intro v hv
-      refine Eq.trans ?_ (phases v)
-      congr 1
-      ext P
-      simp only [choices, mem_filter, mem_elems]
-      obtain ⟨ha, hb⟩ := mem_sdiff.mp hv
-      exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, h.2.symm ▸ mem_elems.mp ha,
-        fun he => hb (mem_elems.mpr (h.2 ▸ he))⟩, h.2⟩⟩
-    _ = _ := by
-      have ha : A.card = Nat.card (perp S) := card_elems _
-      have hb : B.card = Nat.card (binary S) := card_elems _
-      rw [sum_const, smul_eq_mul, card_sdiff_of_subset hsub, ha, hb,
-        (sizes hs hr).2.1, (sizes hs hr).2.2]
+  let I := elems fun P : PauliGroup n => P * P = 1
+  have restrict (p : PauliGroup n → Prop) [dec : DecidablePred p] :
+      I.filter p = elems fun P => P * P = 1 ∧ p P := by
+    ext P
+    simp [I]
+  have h := sum_card_fiberwise_eq_card_filter I (A \ B) vec
+  simp only [restrict, phases, sum_const, smul_eq_mul, card_sdiff_of_subset hsub] at h
+  have ha : A.card = Nat.card (perp S) := card_elems _
+  have hb : B.card = Nat.card (binary S) := card_elems _
+  rw [ha, hb, (sizes hs hr).2.1, (sizes hs hr).2.2] at h
+  simpa only [choices, A, B, mem_sdiff, mem_elems] using h.symm
 
 private noncomputable def members (S : Subgroup (PauliGroup n)) := elems fun P => P ∈ S
 
@@ -430,24 +407,14 @@ private noncomputable def classify : Quot (phaseRel (n := n)) → Full n :=
     exact (smul_right_injective _ hne).eq_iff.symm)
 
 private theorem formula (n : ℕ) : stabilizerStateCount n = total n := by
-  have hb : Function.Bijective (classify (n := n)) := by
-    constructor
-    · intro x y
-      induction x using Quot.ind with
-      | _ ψ =>
-      induction y using Quot.ind with
-      | _ φ =>
-      intro he
-      have e : fixers ψ.val = fixers φ.val := congrArg Subtype.val he
-      obtain ⟨S, hs⟩ := ψ.property
-      obtain ⟨T, ht⟩ := φ.property
-      rw [(recover hs).2, (recover ht).2] at e
-      subst T
-      obtain ⟨χ, _, hu⟩ := representative (n := n) ⟨S, hs.1, (recover hs).1, bot_le⟩
-      exact (Quot.sound (hu ψ hs)).symm.trans (Quot.sound (hu φ ht))
-    · intro S
-      obtain ⟨ψ, hp, _⟩ := representative S
-      exact ⟨Quot.mk _ ψ, Subtype.ext (recover hp).2⟩
+  have fiber (S : Full n) : ∃! x, classify x = S := by
+    obtain ⟨ψ, hp, hu⟩ := representative S
+    refine ⟨Quot.mk _ ψ, Subtype.ext (recover hp).2, ?_⟩
+    rintro ⟨φ⟩ he
+    obtain ⟨T, ht⟩ := φ.property
+    have hT : T = S.val := (recover ht).2.symm.trans (congrArg Subtype.val he)
+    exact (Quot.sound (hu φ (hT ▸ ht))).symm
+  have hb := (Function.bijective_iff_existsUnique _).mpr fiber
   have hbot : IsStabilizerGroup (⊥ : Subgroup (PauliGroup n)) := by
     apply stable
     intro he

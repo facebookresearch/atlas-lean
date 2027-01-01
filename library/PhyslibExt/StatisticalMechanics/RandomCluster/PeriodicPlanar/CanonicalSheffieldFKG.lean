@@ -170,39 +170,9 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_setHitsInfinite
         mu.real (P.setHitsInfinite (T : Set V)) <=
       mu.real (P.setHitsInfinite (S : Set V) ∩
         P.setHitsInfinite (T : Set V)) := by
-  dsimp only
-  obtain ⟨N, hN⟩ := P.finite_subset_orbitBox (S ∪ T)
-  have hS : (S : Set V) ⊆
-      (P.orbitBox (P.bufferedRadius N) : Set V) := by
-    intro x hx
-    exact P.orbitBox_mono (P.id_le_bufferedRadius N)
-      (hN x (Finset.mem_union_left T hx))
-  have hT : (T : Set V) ⊆
-      (P.orbitBox (P.bufferedRadius N) : Set V) := by
-    intro x hx
-    exact P.orbitBox_mono (P.id_le_bufferedRadius N)
-      (hN x (Finset.mem_union_right S hx))
-  let A : Nat -> Set (ConfigSpace (Sym2 V)) := fun k =>
-    P.bufferedCylinder (N + k) (P.bufferedSetBoundaryEvent (S : Set V) (N + k))
-  let B : Nat -> Set (ConfigSpace (Sym2 V)) := fun k =>
-    P.bufferedCylinder (N + k) (P.bufferedSetBoundaryEvent (T : Set V) (N + k))
-  have hfkg := P.freeBufferedInfiniteVolume_fkg_iInter_isClopen
-    hp hp1 hq A B
-    (fun k => P.bufferedSetBoundaryCylinder_isClopen (S : Set V) (N + k))
-    (fun k => P.bufferedSetBoundaryCylinder_isClopen (T : Set V) (N + k))
-    (fun k => P.bufferedCylinder_isIncreasing (N + k)
-      (P.bufferedSetBoundaryEvent_isIncreasing (S : Set V) (N + k)))
-    (fun k => P.bufferedCylinder_isIncreasing (N + k)
-      (P.bufferedSetBoundaryEvent_isIncreasing (T : Set V) (N + k)))
-    (P.bufferedSetBoundaryCylinder_antitone_from (S : Set V) N hS)
-    (P.bufferedSetBoundaryCylinder_antitone_from (T : Set V) N hT)
-  rw [show iInter A = P.setHitsInfinite (S : Set V) by
-        exact P.iInter_bufferedSetBoundaryCylinder
-          (S : Set V) S.finite_toSet N hS,
-      show iInter B = P.setHitsInfinite (T : Set V) by
-        exact P.iInter_bufferedSetBoundaryCylinder
-          (T : Set V) T.finite_toSet N hT] at hfkg
-  exact hfkg
+  exact (P.freeBufferedInfiniteVolume_isFKG hp hp1 hq).probability _ _
+    (P.setHitsInfinite_measurableSet S) (P.setHitsInfinite_measurableSet T)
+    (P.setHitsInfinite_isIncreasing S) (P.setHitsInfinite_isIncreasing T)
 
 lemma PeriodicGraph.wiredBufferedInfiniteVolume_fkg_setHitsInfinite
     (P : PeriodicGraph V) {p q : Real}
@@ -214,39 +184,9 @@ lemma PeriodicGraph.wiredBufferedInfiniteVolume_fkg_setHitsInfinite
         mu.real (P.setHitsInfinite (T : Set V)) <=
       mu.real (P.setHitsInfinite (S : Set V) ∩
         P.setHitsInfinite (T : Set V)) := by
-  dsimp only
-  obtain ⟨N, hN⟩ := P.finite_subset_orbitBox (S ∪ T)
-  have hS : (S : Set V) ⊆
-      (P.orbitBox (P.bufferedRadius N) : Set V) := by
-    intro x hx
-    exact P.orbitBox_mono (P.id_le_bufferedRadius N)
-      (hN x (Finset.mem_union_left T hx))
-  have hT : (T : Set V) ⊆
-      (P.orbitBox (P.bufferedRadius N) : Set V) := by
-    intro x hx
-    exact P.orbitBox_mono (P.id_le_bufferedRadius N)
-      (hN x (Finset.mem_union_right S hx))
-  let A : Nat -> Set (ConfigSpace (Sym2 V)) := fun k =>
-    P.bufferedCylinder (N + k) (P.bufferedSetBoundaryEvent (S : Set V) (N + k))
-  let B : Nat -> Set (ConfigSpace (Sym2 V)) := fun k =>
-    P.bufferedCylinder (N + k) (P.bufferedSetBoundaryEvent (T : Set V) (N + k))
-  have hfkg := P.wiredBufferedInfiniteVolume_fkg_iInter_isClopen
-    hp hp1 hq A B
-    (fun k => P.bufferedSetBoundaryCylinder_isClopen (S : Set V) (N + k))
-    (fun k => P.bufferedSetBoundaryCylinder_isClopen (T : Set V) (N + k))
-    (fun k => P.bufferedCylinder_isIncreasing (N + k)
-      (P.bufferedSetBoundaryEvent_isIncreasing (S : Set V) (N + k)))
-    (fun k => P.bufferedCylinder_isIncreasing (N + k)
-      (P.bufferedSetBoundaryEvent_isIncreasing (T : Set V) (N + k)))
-    (P.bufferedSetBoundaryCylinder_antitone_from (S : Set V) N hS)
-    (P.bufferedSetBoundaryCylinder_antitone_from (T : Set V) N hT)
-  rw [show iInter A = P.setHitsInfinite (S : Set V) by
-        exact P.iInter_bufferedSetBoundaryCylinder
-          (S : Set V) S.finite_toSet N hS,
-      show iInter B = P.setHitsInfinite (T : Set V) by
-        exact P.iInter_bufferedSetBoundaryCylinder
-          (T : Set V) T.finite_toSet N hT] at hfkg
-  exact hfkg
+  exact (P.wiredBufferedInfiniteVolume_isFKG hp hp1 hq).probability _ _
+    (P.setHitsInfinite_measurableSet S) (P.setHitsInfinite_measurableSet T)
+    (P.setHitsInfinite_isIncreasing S) (P.setHitsInfinite_isIncreasing T)
 
 /-! ## B. Finite witnesses in an infinite cluster -/
 
@@ -320,50 +260,36 @@ lemma PeriodicGraph.iInter_finiteWitnessBoundaryApprox
       (P.orbitBox (P.bufferedRadius N) : Set V)) :
     (iInter fun k => P.finiteWitnessBoundaryApprox S Q (N + k)) =
       P.finiteWitnessInfiniteEvent S Q := by
-  classical
   ext omega
-  simp only [Set.mem_iInter, PeriodicGraph.finiteWitnessBoundaryApprox,
-    PeriodicGraph.finiteWitnessInfiniteEvent, Set.mem_iUnion,
-    Set.mem_inter_iff, Set.mem_ofPred_eq]
+  let eligible : Set V := {x | x ∈ (S : Set V) ∧ omega ∈ Q x}
+  have hsub : eligible ⊆ (S : Set V) := fun _ hx => hx.1
+  have hinf : omega ∈ P.finiteWitnessInfiniteEvent S Q ↔ omega ∈ P.setHitsInfinite eligible := by
+    simp only [PeriodicGraph.finiteWitnessInfiniteEvent, Set.mem_iUnion, Set.mem_inter_iff,
+      PeriodicGraph.setHitsInfinite, eligible, Set.mem_ofPred_eq, exists_prop, and_assoc]
+  rw [hinf, ← P.iInter_bufferedSetBoundaryCylinder eligible (S.finite_toSet.subset hsub) N
+    (hsub.trans hS)]
+  simp only [Set.mem_iInter, PeriodicGraph.finiteWitnessBoundaryApprox, Set.mem_iUnion,
+    Set.mem_inter_iff]
+  refine forall_congr' fun k => ?_
   constructor
-  · intro hall
-    by_contra hnot
-    push Not at hnot
-    let eligible : Set V := {x | x ∈ (S : Set V) ∧ omega ∈ Q x}
-    have heligible : eligible.Finite := S.finite_toSet.subset fun x hx => hx.1
-    let U : Set V := ⋃ x ∈ eligible, P.cluster omega x
-    have hUfinite : U.Finite := by
-      apply Set.Finite.biUnion heligible
-      intro x hx
-      exact hnot x hx.1 hx.2
-    obtain ⟨M, hM⟩ := P.finite_subset_orbitBox hUfinite.toFinset
-    obtain ⟨x, hxS, hxQ, xSource, hxSource, y, hybd, hxy⟩ :=
-      hall (M + 1)
-    have hxx : xSource.1 = x := by simpa using hxSource
-    have hfull : (P.openSubgraph omega).Reachable x y.1 := by
-      simpa only [hxx] using
-        P.bufferedReachable_full (N + (M + 1)) omega hxy
-    have hyU : y.1 ∈ U := by
-      exact Set.mem_iUnion.2 ⟨x,
-        Set.mem_iUnion.2 ⟨⟨hxS, hxQ⟩, hfull⟩⟩
-    have hyM : y.1 ∈ P.orbitBox M := hM y.1 (by simpa using hyU)
-    have hyout : y.1 ∉ P.orbitBox (P.bufferedRadius M) :=
-      P.bufferedBoundary_not_mem_of_lt (by omega : M < N + (M + 1)) y hybd
-    exact hyout (P.orbitBox_mono (P.id_le_bufferedRadius M) hyM)
-  · rintro ⟨x, hxS, hxQ, hxinf⟩ k
-    have hxlevel : x ∈ P.orbitBox (P.bufferedRadius (N + k)) :=
-      P.orbitBox_mono
-        (P.bufferedRadius_strictMono.monotone (Nat.le_add_right N k))
-        (hS hxS)
-    have hout : ¬P.cluster omega x ⊆
-        (P.orbitBox (P.bufferedRadius (N + k)) : Set V) := by
-      intro hsub
-      exact hxinf ((P.orbitBox (P.bufferedRadius (N + k))).finite_toSet.subset hsub)
-    obtain ⟨z, hzcluster, hzout⟩ := Set.not_subset.mp hout
-    obtain ⟨y, hybd, hxy⟩ :=
-      P.bufferedBoundary_reachable_of_reachable_outside (N + k) omega
-        hxlevel hzout hzcluster
-    exact ⟨x, hxS, hxQ, ⟨x, hxlevel⟩, rfl, y, hybd, hxy⟩
+  · rintro ⟨x, hx, hxQ, y, hy, hreach⟩
+    obtain rfl : y.1 = x := hy
+    exact ⟨y, ⟨hx, hxQ⟩, hreach⟩
+  · rintro ⟨x, ⟨hx, hxQ⟩, hreach⟩
+    exact ⟨x.1, hx, hxQ, x, rfl, hreach⟩
+
+private lemma PeriodicGraph.finiteWitnessInfiniteEvent_measurableSet_isIncreasing
+    (P : PeriodicGraph V) (S : Finset V) (Q : V → Set (ConfigSpace (Sym2 V)))
+    (hQcl : ∀ x ∈ S, IsClopen (Q x)) (hQinc : ∀ x ∈ S, IsIncreasing (Q x)) :
+    MeasurableSet (P.finiteWitnessInfiniteEvent S Q) ∧
+      IsIncreasing (P.finiteWitnessInfiniteEvent S Q) := by
+  obtain ⟨N, hN⟩ := P.finite_subset_orbitBox S
+  have hS : (S : Set V) ⊆ (P.orbitBox (P.bufferedRadius N) : Set V) :=
+    fun x hx => P.orbitBox_mono (P.id_le_bufferedRadius N) (hN x hx)
+  rw [← P.iInter_finiteWitnessBoundaryApprox S Q N hS]
+  exact ⟨MeasurableSet.iInter fun k =>
+    (P.finiteWitnessBoundaryApprox_isClopen S Q hQcl (N + k)).2.measurableSet,
+    isUpperSet_iInter fun k => P.finiteWitnessBoundaryApprox_isIncreasing S Q hQinc (N + k)⟩
 
 lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_finiteWitnessInfinite
     (P : PeriodicGraph V) {p q : Real}
@@ -380,35 +306,9 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_finiteWitnessInfinite
         mu.real (P.finiteWitnessInfiniteEvent T R) <=
       mu.real (P.finiteWitnessInfiniteEvent S Q ∩
         P.finiteWitnessInfiniteEvent T R) := by
-  dsimp only
-  obtain ⟨N, hN⟩ := P.finite_subset_orbitBox (S ∪ T)
-  have hS : (S : Set V) ⊆
-      (P.orbitBox (P.bufferedRadius N) : Set V) := by
-    intro x hx
-    exact P.orbitBox_mono (P.id_le_bufferedRadius N)
-      (hN x (Finset.mem_union_left T hx))
-  have hT : (T : Set V) ⊆
-      (P.orbitBox (P.bufferedRadius N) : Set V) := by
-    intro x hx
-    exact P.orbitBox_mono (P.id_le_bufferedRadius N)
-      (hN x (Finset.mem_union_right S hx))
-  let A : Nat -> Set (ConfigSpace (Sym2 V)) := fun k =>
-    P.finiteWitnessBoundaryApprox S Q (N + k)
-  let B : Nat -> Set (ConfigSpace (Sym2 V)) := fun k =>
-    P.finiteWitnessBoundaryApprox T R (N + k)
-  have hfkg := P.freeBufferedInfiniteVolume_fkg_iInter_isClopen
-    hp hp1 hq A B
-    (fun k => P.finiteWitnessBoundaryApprox_isClopen S Q hQcl (N + k))
-    (fun k => P.finiteWitnessBoundaryApprox_isClopen T R hRcl (N + k))
-    (fun k => P.finiteWitnessBoundaryApprox_isIncreasing S Q hQinc (N + k))
-    (fun k => P.finiteWitnessBoundaryApprox_isIncreasing T R hRinc (N + k))
-    (P.finiteWitnessBoundaryApprox_antitone_from S Q N hS)
-    (P.finiteWitnessBoundaryApprox_antitone_from T R N hT)
-  rw [show iInter A = P.finiteWitnessInfiniteEvent S Q by
-        exact P.iInter_finiteWitnessBoundaryApprox S Q N hS,
-      show iInter B = P.finiteWitnessInfiniteEvent T R by
-        exact P.iInter_finiteWitnessBoundaryApprox T R N hT] at hfkg
-  exact hfkg
+  obtain ⟨hSm, hSi⟩ := P.finiteWitnessInfiniteEvent_measurableSet_isIncreasing S Q hQcl hQinc
+  obtain ⟨hTm, hTi⟩ := P.finiteWitnessInfiniteEvent_measurableSet_isIncreasing T R hRcl hRinc
+  exact (P.freeBufferedInfiniteVolume_isFKG hp hp1 hq).probability _ _ hSm hTm hSi hTi
 
 lemma PeriodicGraph.wiredBufferedInfiniteVolume_fkg_finiteWitnessInfinite
     (P : PeriodicGraph V) {p q : Real}
@@ -425,35 +325,9 @@ lemma PeriodicGraph.wiredBufferedInfiniteVolume_fkg_finiteWitnessInfinite
         mu.real (P.finiteWitnessInfiniteEvent T R) <=
       mu.real (P.finiteWitnessInfiniteEvent S Q ∩
         P.finiteWitnessInfiniteEvent T R) := by
-  dsimp only
-  obtain ⟨N, hN⟩ := P.finite_subset_orbitBox (S ∪ T)
-  have hS : (S : Set V) ⊆
-      (P.orbitBox (P.bufferedRadius N) : Set V) := by
-    intro x hx
-    exact P.orbitBox_mono (P.id_le_bufferedRadius N)
-      (hN x (Finset.mem_union_left T hx))
-  have hT : (T : Set V) ⊆
-      (P.orbitBox (P.bufferedRadius N) : Set V) := by
-    intro x hx
-    exact P.orbitBox_mono (P.id_le_bufferedRadius N)
-      (hN x (Finset.mem_union_right S hx))
-  let A : Nat -> Set (ConfigSpace (Sym2 V)) := fun k =>
-    P.finiteWitnessBoundaryApprox S Q (N + k)
-  let B : Nat -> Set (ConfigSpace (Sym2 V)) := fun k =>
-    P.finiteWitnessBoundaryApprox T R (N + k)
-  have hfkg := P.wiredBufferedInfiniteVolume_fkg_iInter_isClopen
-    hp hp1 hq A B
-    (fun k => P.finiteWitnessBoundaryApprox_isClopen S Q hQcl (N + k))
-    (fun k => P.finiteWitnessBoundaryApprox_isClopen T R hRcl (N + k))
-    (fun k => P.finiteWitnessBoundaryApprox_isIncreasing S Q hQinc (N + k))
-    (fun k => P.finiteWitnessBoundaryApprox_isIncreasing T R hRinc (N + k))
-    (P.finiteWitnessBoundaryApprox_antitone_from S Q N hS)
-    (P.finiteWitnessBoundaryApprox_antitone_from T R N hT)
-  rw [show iInter A = P.finiteWitnessInfiniteEvent S Q by
-        exact P.iInter_finiteWitnessBoundaryApprox S Q N hS,
-      show iInter B = P.finiteWitnessInfiniteEvent T R by
-        exact P.iInter_finiteWitnessBoundaryApprox T R N hT] at hfkg
-  exact hfkg
+  obtain ⟨hSm, hSi⟩ := P.finiteWitnessInfiniteEvent_measurableSet_isIncreasing S Q hQcl hQinc
+  obtain ⟨hTm, hTi⟩ := P.finiteWitnessInfiniteEvent_measurableSet_isIncreasing T R hRcl hRinc
+  exact (P.wiredBufferedInfiniteVolume_isFKG hp hp1 hq).probability _ _ hSm hTm hSi hTi
 
 /-! ## C. Rectangle side-connection events -/
 
@@ -576,19 +450,11 @@ lemma PeriodicPlaneEmbedding.freeBufferedInfiniteVolume_fkg_rectSideConnection
         mu.real (E.rectSideConnectionEvent a b c d (T : Set V) sideT) <=
       mu.real (E.rectSideConnectionEvent a b c d (S : Set V) sideS ∩
         E.rectSideConnectionEvent a b c d (T : Set V) sideT) := by
-  let Q := fun x => E.rectTargetConnectionEvent a b c d x sideS
-  let R := fun x => E.rectTargetConnectionEvent a b c d x sideT
-  have hfkg := P.freeBufferedInfiniteVolume_fkg_finiteWitnessInfinite
-    hp hp1 hq S T Q R
-    (fun x _ => E.rectTargetConnectionEvent_isClopen a b c d x sideS)
-    (fun x _ => E.rectTargetConnectionEvent_isClopen a b c d x sideT)
-    (fun x _ => E.rectTargetConnectionEvent_isIncreasing a b c d x sideS)
-    (fun x _ => E.rectTargetConnectionEvent_isIncreasing a b c d x sideT)
-  rw [← E.rectSideConnectionEvent_eq_finiteWitnessInfinite
-        a b c d S sideS,
-      ← E.rectSideConnectionEvent_eq_finiteWitnessInfinite
-        a b c d T sideT] at hfkg
-  exact hfkg
+  exact (P.freeBufferedInfiniteVolume_isFKG hp hp1 hq).probability _ _
+    (E.rectSideConnectionEvent_measurableSet a b c d S sideS)
+    (E.rectSideConnectionEvent_measurableSet a b c d T sideT)
+    (E.rectSideConnectionEvent_isIncreasing a b c d S sideS)
+    (E.rectSideConnectionEvent_isIncreasing a b c d T sideT)
 
 /-- FKG for rectangle side-connection events under the wired buffered infinite-volume FK measure.
 Assumes `0 < p < 1` and `q ≥ 1`. -/
@@ -603,18 +469,10 @@ lemma PeriodicPlaneEmbedding.wiredBufferedInfiniteVolume_fkg_rectSideConnection
         mu.real (E.rectSideConnectionEvent a b c d (T : Set V) sideT) <=
       mu.real (E.rectSideConnectionEvent a b c d (S : Set V) sideS ∩
         E.rectSideConnectionEvent a b c d (T : Set V) sideT) := by
-  let Q := fun x => E.rectTargetConnectionEvent a b c d x sideS
-  let R := fun x => E.rectTargetConnectionEvent a b c d x sideT
-  have hfkg := P.wiredBufferedInfiniteVolume_fkg_finiteWitnessInfinite
-    hp hp1 hq S T Q R
-    (fun x _ => E.rectTargetConnectionEvent_isClopen a b c d x sideS)
-    (fun x _ => E.rectTargetConnectionEvent_isClopen a b c d x sideT)
-    (fun x _ => E.rectTargetConnectionEvent_isIncreasing a b c d x sideS)
-    (fun x _ => E.rectTargetConnectionEvent_isIncreasing a b c d x sideT)
-  rw [← E.rectSideConnectionEvent_eq_finiteWitnessInfinite
-        a b c d S sideS,
-      ← E.rectSideConnectionEvent_eq_finiteWitnessInfinite
-        a b c d T sideT] at hfkg
-  exact hfkg
+  exact (P.wiredBufferedInfiniteVolume_isFKG hp hp1 hq).probability _ _
+    (E.rectSideConnectionEvent_measurableSet a b c d S sideS)
+    (E.rectSideConnectionEvent_measurableSet a b c d T sideT)
+    (E.rectSideConnectionEvent_isIncreasing a b c d S sideS)
+    (E.rectSideConnectionEvent_isIncreasing a b c d T sideT)
 
 end StatMech.FK.PeriodicPlanar

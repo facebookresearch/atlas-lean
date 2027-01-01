@@ -51,15 +51,6 @@ def partitionSizeBound (l d : ℕ) : ℕ :=
   let k := splitSupportBound (2 * d) l d
   2 * (l * (k + 1) ^ d + 2 * k * (d + 1) * k)
 
-private theorem succ_le_two_pow (q : ℕ) : q + 1 ≤ 2 ^ q := by
-  induction q with
-  | zero => simp
-  | succ q ih =>
-    calc q + 1 + 1 ≤ (q + 1) + (q + 1) := by omega
-      _ = 2 * (q + 1) := by omega
-      _ ≤ 2 * 2 ^ q := Nat.mul_le_mul_left 2 ih
-      _ = 2 ^ (q + 1) := by rw [pow_succ']
-
 /-- If `2 ^ n ≤ 2 ^ a * (d * n + 1) ^ k`, then `n ≤ 2 * (a + 2 * k * (d + 1) * k)`: an elementary
 exponential-versus-polynomial bound, used in Lemma 4. -/
 theorem nat_le_of_two_pow_le_mul_pow {a d k n : ℕ}
@@ -84,7 +75,7 @@ theorem nat_le_of_two_pow_le_mul_pow {a d k n : ℕ}
       calc d * n + 1 ≤ (d + 1) * (n + 1) := h1
         _ ≤ (d + 1) * (2 * k * (q + 1)) := Nat.mul_le_mul_left (d + 1) h2
         _ = (2 * k * (d + 1)) * (q + 1) := by ring
-        _ ≤ (2 * k * (d + 1)) * 2 ^ q := Nat.mul_le_mul_left _ (succ_le_two_pow q)
+        _ ≤ (2 * k * (d + 1)) * 2 ^ q := Nat.mul_le_mul_left _ Nat.lt_two_pow_self
     have hpow : (d * n + 1) ^ k ≤ (2 * k * (d + 1)) ^ k * 2 ^ (k * q) := by
       calc (d * n + 1) ^ k ≤ ((2 * k * (d + 1)) * 2 ^ q) ^ k := Nat.pow_le_pow_left hbase k
         _ = (2 * k * (d + 1)) ^ k * (2 ^ q) ^ k := mul_pow _ _ _

@@ -99,14 +99,18 @@ private theorem isBounded_map_single (k : Type) [Field k] (X Y : TopCat.{0})
   exact h0.of_iso ((DerivedCategory.homologyFunctor (IndSheaf k Y) n).mapIso
     ((derivedIndProperImage k f P D E).mapIso e1 ≪≫ e2) ≪≫ e3)
 
-/-- A complex of amplitude at most `m` maps to a bounded complex. -/
+/-- A complex of amplitude at most `m` maps to a bounded complex, as soon as the image of every
+stalk complex is bounded (for instance under the finite-amplitude condition, by
+`isBounded_map_single`). -/
 private theorem isBounded_of_isGE_of_isLE (k : Type) [Field k] (X Y : TopCat.{0})
     [CompactSheafSource k X] [CompactSheafSource k Y] (f : X ⟶ Y)
     (P : CompactPushforwardSource k f) (D : IndPushforwardSource k f P)
     [(indProperImage k f P D).Additive] (E : DerivedIndPushforwardSource k f P D)
     [(derivedIndProperImage k f P D E).CommShift ℤ]
     [(derivedIndProperImage k f P D E).IsTriangulated]
-    (h : FiniteProperImageAmplitude k f P D E) (m : ℕ) (c : ℤ) (K : IndDerived k X)
+    (hS : ∀ (c : ℤ) (K₀ : IndSheaf k X), IsBounded k Y ((derivedIndProperImage k f P D E).obj
+      ((DerivedCategory.singleFunctor (IndSheaf k X) c).obj K₀)))
+    (m : ℕ) (c : ℤ) (K : IndDerived k X)
     (hGE : K.IsGE c) (hLE : K.IsLE (c + m)) :
     IsBounded k Y ((derivedIndProperImage k f P D E).obj K) := by
   induction m generalizing c K with
@@ -114,7 +118,7 @@ private theorem isBounded_of_isGE_of_isLE (k : Type) [Field k] (X Y : TopCat.{0}
     have hLE' : K.IsLE c := by simpa using hLE
     obtain ⟨Y₀, ⟨e⟩⟩ :=
       DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE K c
-    exact isBounded_of_iso k Y (isBounded_map_single k X Y f P D E h c Y₀)
+    exact isBounded_of_iso k Y (hS c Y₀)
       (((derivedIndProperImage k f P D E).mapIso e).symm)
   | succ m ih =>
     obtain ⟨A, B, hAle, hBge, g₁, g₂, g₃, hT⟩ :=
@@ -171,11 +175,13 @@ theorem actual_bounded_proper_image_of_finite_amplitude (k : Type) [Field k]
     have hLEd : K.obj.IsLE (c + (((d - c).toNat : ℕ) : ℤ)) := by
       rw [hdc]
       exact (DerivedCategory.isLE_iff K.obj d).mpr fun i hi => hKb i (Or.inr hi)
-    exact isBounded_of_isGE_of_isLE k X Y f P D E h _ c K.obj hGEd hLEd
+    exact isBounded_of_isGE_of_isLE k X Y f P D E
+      (isBounded_map_single k X Y f P D E h) _ c K.obj hGEd hLEd
   · have hGEd : K.obj.IsGE d :=
       (DerivedCategory.isGE_iff K.obj d).mpr fun i hi => hKb i (Or.inl (by omega))
     have hLEd : K.obj.IsLE (d + (((0 : ℕ)) : ℤ)) := by
       simpa using (DerivedCategory.isLE_iff K.obj d).mpr fun i hi => hKb i (Or.inr hi)
-    exact isBounded_of_isGE_of_isLE k X Y f P D E h 0 d K.obj hGEd hLEd
+    exact isBounded_of_isGE_of_isLE k X Y f P D E
+      (isBounded_map_single k X Y f P D E h) 0 d K.obj hGEd hLEd
 
 end WantedExt.AlgebraicGeometry.EnhancedConvolutionSourceRequests

@@ -254,13 +254,6 @@ private theorem measurable_stretchT (t : ℝ) (i : ℕ) :
       ((measurable_const.min (measurable_elapsedT _)).sub (measurable_elapsedT _))
   · exact measurable_const.max (measurable_const.sub (measurable_elapsedT _))
 
-private theorem measurable_rootStretchT (i : ℕ) :
-    Measurable fun τ : Icc 2 m → ℝ => rootStretchT τ i := by
-  unfold rootStretchT
-  split_ifs
-  · exact measurable_const.max (measurable_T _)
-  · exact measurable_const
-
 private theorem stretchT_nonneg (t : ℝ) (τ : Icc 2 m → ℝ) (i : ℕ) : 0 ≤ stretchT t τ i := by
   unfold stretchT
   split_ifs <;> exact le_max_left _ _

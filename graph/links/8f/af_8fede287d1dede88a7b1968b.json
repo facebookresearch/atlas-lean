@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/epidemics-on-networks/stochastic-network-spatial-and-vector-models/outbreak-risk-from-imported-cases/risk.md"}], "id": "af_8fede287d1dede88a7b1968b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Biology.BinomialImportationRiskWanted.risk"}}]}

@@ -12,6 +12,7 @@ public import CSLibExt.Computability.Complexity.QMA.KFoldCircuit
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
 import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
@@ -82,37 +83,6 @@ private theorem polyRaw_iteLt {β : Type} [BitstringEncoding β] {f g : α → �
     PolyRaw (fun a => if f a < g a then x a else y a) :=
   (PolyRaw.ite (PolyRaw.comp (PolyRaw.pair hf hg) PolyRaw.natLt) hx hy).congr fun a => by simp
 
-private theorem polyRaw_headD {β : Type} [BitstringEncoding β] (d : β) :
-    PolyRaw (fun l : List β => l.headD d) := by
-  refine ⟨fun s => if s.isEmpty then bitEncode d else FrameLoop.firstFrame s,
-    FrameLoop.polyIte FrameLoop.polyIsEmpty
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst _) FrameLoop.polyFirstFrame,
-    fun l => ?_⟩
-  cases l with
-  | nil => rfl
-  | cons x l =>
-    have hne : (delimit (bitEncode x) ++ bitEncode l).isEmpty = false := by
-      rw [List.isEmpty_eq_false_iff, ← List.length_pos_iff, List.length_append, length_delimit]
-      omega
-    simp only [PolyRaw.encode_cons, hne, Bool.false_eq_true, ↓reduceIte,
-      FrameLoop.firstFrame_delimit, List.headD_cons]
-
-private theorem headD_take_one_drop {β : Type} (d : β) :
-    ∀ (l : List β) (i : ℕ), ((l.drop i).take 1).headD d = l.getD i d := by
-  intro l
-  induction l with
-  | nil => intro i; simp
-  | cons x l ih =>
-    intro i
-    cases i with
-    | zero => simp
-    | succ i => simpa using ih i
-
-private theorem polyRaw_getD {β : Type} [BitstringEncoding β] (d : β) :
-    PolyRaw (fun p : List β × ℕ => p.1.getD p.2 d) :=
-  (PolyRaw.comp PolyRaw.dropTakeOne (polyRaw_headD d)).congr fun p =>
-    headD_take_one_drop d p.1 p.2
-
 private theorem reverse_foldl_cons {β : Type} :
     ∀ (l c : List β), l.foldl (fun c a => (c, a).2 :: (c, a).1) c = l.reverse ++ c := by
   intro l
@@ -152,13 +122,23 @@ private theorem filter_flatMap_eq {β γ : Type} (p : β → Bool) (f : β → L
 
 /-! ### Gates on computed qubit indices -/
 
-private theorem polyRaw_controlledGate (U : Matrix (Fin 2) (Fin 2) QuantumGates.GRat) {c t : α → ℕ}
+/-- **Controlled gates are raw polynomial-time in their qubits.** For a fixed $2 \times 2$
+matrix $U$ of Gaussian rationals and raw polynomial-time maps $c, t : \alpha \to \mathbb{N}$, the
+map sending $a$ to the gate $U$ on target $t(a)$ controlled by $c(a)$ is raw polynomial-time.
+
+Source: derived here. -/
+theorem polyRaw_controlledGate (U : Matrix (Fin 2) (Fin 2) QuantumGates.GRat) {c t : α → ℕ}
     (hc : PolyRaw c) (ht : PolyRaw t) :
     PolyRaw (fun a => QuantumGates.controlledGate U (c a) (t a)) :=
   (polyRaw_iteLt hc ht (PolyRaw.pair hc (PolyRaw.pair ht (PolyRaw.const _)))
     (PolyRaw.pair ht (PolyRaw.pair hc (PolyRaw.const _)))).congr fun _ => rfl
 
-private theorem polyRaw_embeddedGate (U : Matrix (Fin 2) (Fin 2) QuantumGates.GRat) {c t : α → ℕ}
+/-- **Embedded gates are raw polynomial-time in their qubits.** For a fixed $2 \times 2$ matrix
+$U$ of Gaussian rationals and raw polynomial-time maps $c, t : \alpha \to \mathbb{N}$, the map
+sending $a$ to the gate $U$ on qubit $c(a)$ with spectator $t(a)$ is raw polynomial-time.
+
+Source: derived here. -/
+theorem polyRaw_embeddedGate (U : Matrix (Fin 2) (Fin 2) QuantumGates.GRat) {c t : α → ℕ}
     (hc : PolyRaw c) (ht : PolyRaw t) :
     PolyRaw (fun a => QuantumGates.embeddedGate U (c a) (t a)) :=
   (polyRaw_iteLt hc ht (PolyRaw.pair hc (PolyRaw.pair ht (PolyRaw.const _)))
@@ -173,7 +153,7 @@ private theorem polyRaw_swapConjEntries :
     PolyRaw (fun l : List (RatEnc × RatEnc) => QuantumGates.swapConjEntries l) :=
   (PolyRaw.listMap (h := fun _ => [0, 2, 1, 3, 8, 10, 9, 11, 4, 6, 5, 7, 12, 14, 13, 15])
     (f := fun l i => l.getD i ((false, 0, 1), (false, 0, 1))) (PolyRaw.const _)
-    (polyRaw_getD _)).congr fun l => (swapConjEntries_eq l).symm
+    (PolyRaw.getD _)).congr fun l => (swapConjEntries_eq l).symm
 
 -- A relabeled gate, given the relabeled indices of its two qubits.
 private theorem polyRaw_relabel {u v : α → ℕ} {g : α → QGate} (hu : PolyRaw u) (hv : PolyRaw v)

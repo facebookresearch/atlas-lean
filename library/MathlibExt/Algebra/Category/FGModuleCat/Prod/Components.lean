@@ -157,68 +157,16 @@ lemma finite_fSubmodule_of_finite (hM : Module.Finite (R × S) M) :
 /-- Finite `(R × S)`-module gives finite `e`-component as `R`-module. -/
 lemma finite_R_eSubmodule_of_finite (hM : Module.Finite (R × S) M) :
     Module.Finite R (eSubmodule (R := R) (S := S) (M := M)) := by
-  classical
-  have hFinRS : Module.Finite (R × S) (eSubmodule (R := R) (S := S) (M := M)) :=
-    finite_eSubmodule_of_finite hM
-  rw [Module.finite_def] at hFinRS ⊢
-  obtain ⟨t, ht⟩ := hFinRS
-  refine ⟨t, ?_⟩
-  let S_R : Submodule R (eSubmodule (R := R) (S := S) (M := M)) :=
-    Submodule.span R (↑t : Set _)
-  let S_RS : Submodule (R × S) (eSubmodule (R := R) (S := S) (M := M)) :=
-    { carrier := ↑S_R
-      add_mem' := fun {a b} ha hb => S_R.add_mem ha hb
-      zero_mem' := S_R.zero_mem
-      smul_mem' := fun c y hy => by
-        have : (c • y : eSubmodule (R := R) (S := S) (M := M)) = c.1 • y :=
-          eSubmodule_smul_eq_R_smul c y
-        rw [this]
-        exact S_R.smul_mem c.1 hy }
-  have h_span_le : Submodule.span (R × S) (↑t : Set _) ≤ S_RS := by
-    rw [Submodule.span_le]
-    intro x hx
-    exact Submodule.mem_span_of_mem hx
-  rw [ht] at h_span_le
-  have h_top_le : (⊤ : Submodule (R × S) _) ≤ S_RS := h_span_le
-  have h_S_R_top : S_R = ⊤ := by
-    rw [Submodule.eq_top_iff']
-    intro x
-    have hx : x ∈ S_RS := h_top_le Submodule.mem_top
-    exact hx
-  exact h_S_R_top
+  let p : M →ₛₗ[RingHom.fst R S] eSubmodule (R := R) (S := S) (M := M) :=
+    { toAddHom := eProj.toAddHom, map_smul' := eProj_smul_eq_R_smul }
+  exact Module.Finite.of_surjective p eProj_surjective
 
 /-- Finite `(R × S)`-module gives finite `f`-component as `S`-module. -/
 lemma finite_S_fSubmodule_of_finite (hM : Module.Finite (R × S) M) :
     Module.Finite S (fSubmodule (R := R) (S := S) (M := M)) := by
-  classical
-  have hFinRS : Module.Finite (R × S) (fSubmodule (R := R) (S := S) (M := M)) :=
-    finite_fSubmodule_of_finite hM
-  rw [Module.finite_def] at hFinRS ⊢
-  obtain ⟨t, ht⟩ := hFinRS
-  refine ⟨t, ?_⟩
-  let S_S : Submodule S (fSubmodule (R := R) (S := S) (M := M)) :=
-    Submodule.span S (↑t : Set _)
-  let S_RS : Submodule (R × S) (fSubmodule (R := R) (S := S) (M := M)) :=
-    { carrier := ↑S_S
-      add_mem' := fun {a b} ha hb => S_S.add_mem ha hb
-      zero_mem' := S_S.zero_mem
-      smul_mem' := fun c y hy => by
-        have : (c • y : fSubmodule (R := R) (S := S) (M := M)) = c.2 • y :=
-          fSubmodule_smul_eq_S_smul c y
-        rw [this]
-        exact S_S.smul_mem c.2 hy }
-  have h_span_le : Submodule.span (R × S) (↑t : Set _) ≤ S_RS := by
-    rw [Submodule.span_le]
-    intro x hx
-    exact Submodule.mem_span_of_mem hx
-  rw [ht] at h_span_le
-  have h_top_le : (⊤ : Submodule (R × S) _) ≤ S_RS := h_span_le
-  have h_S_S_top : S_S = ⊤ := by
-    rw [Submodule.eq_top_iff']
-    intro x
-    have hx : x ∈ S_RS := h_top_le Submodule.mem_top
-    exact hx
-  exact h_S_S_top
+  let p : M →ₛₗ[RingHom.snd R S] fSubmodule (R := R) (S := S) (M := M) :=
+    { toAddHom := fProj.toAddHom, map_smul' := fProj_smul_eq_S_smul }
+  exact Module.Finite.of_surjective p fProj_surjective
 
 end FinitePreservation
 

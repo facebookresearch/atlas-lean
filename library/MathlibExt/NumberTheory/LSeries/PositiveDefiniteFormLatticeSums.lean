@@ -35,8 +35,8 @@ regroups the pairs `±(m, n)` and the pairs `(m, 0)`.
 
 ## Source
 
-J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.1) and (1.3.2) (§1.3, p. 312).
+[J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* ((1.3.1) and (1.3.2)
+(§1.3, p. 312))][oesterle1985nombres].
 -/
 
 @[expose] public section
@@ -135,9 +135,9 @@ transported along `q(m, n) = a |n τ - m|²`, where
 `(a Im τ)^{-s}` times `MetaMathlibExt.oggTerm τ s (n, -m)`; summability is
 `MetaMathlibExt.summable_oggTerm`. The first identity regroups the pairs `±(m, n)` and `(m, 0)`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.1) and (1.3.2) (§1.3, p. 312), stated there for
-the reduced forms of discriminant `-d` without proof. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* ((1.3.1) and (1.3.2)
+(§1.3, p. 312))][oesterle1985nombres], stated there for the reduced forms of discriminant `-d`
+without proof. -/
 theorem positiveDefiniteForm_latticeSums {a b c : ℤ} (ha : 0 < a) (hD : b ^ 2 - 4 * a * c < 0)
     {s : ℂ} (hs : 1 < s.re) :
     Summable (fun p : ℤ × ℤ => ((a * p.1 ^ 2 + b * p.1 * p.2 + c * p.2 ^ 2 : ℤ) : ℂ) ^ (-s)) ∧

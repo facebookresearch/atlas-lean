@@ -917,13 +917,6 @@ private theorem cl_empty : cl anc (∅ : Finset V) = ∅ := by
   ext y
   simp [mem_cl]
 
-/-- The clone copy is monotone. -/
-private theorem cl_mono {A B : Finset V} (h : A ⊆ B) : cl anc A ⊆ cl anc B := by
-  intro y hy
-  rw [mem_cl] at hy ⊢
-  obtain ⟨v, hv, hyv⟩ := hy
-  exact ⟨v, h hv, hyv⟩
-
 /-- Cloning a good family gives a good family. -/
 private theorem good_image_cl (hsurj : ∀ v, ∃ y, anc y = some v)
     {F : Finset (Finset V)} (hF : Good F) :

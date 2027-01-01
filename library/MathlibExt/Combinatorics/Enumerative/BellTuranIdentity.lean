@@ -25,147 +25,25 @@ import Mathlib.Topology.Separation.CompletelyRegular
 
 namespace MetaMathlibExt
 
-private lemma aux_two_pow (n : ℕ) (hn : 1 ≤ n) : (2 : ℝ) ^ n ≤ 2 * (n.factorial : ℝ) := by
-  induction n, hn using Nat.le_induction with
-  | base => simp
-  | succ n hn ih =>
-    have h2 : (2 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
-      have h : 2 ≤ n + 1 := by omega
-      exact_mod_cast h
-    calc (2 : ℝ) ^ (n + 1) = 2 * 2 ^ n := by ring
-      _ ≤ 2 * (2 * (n.factorial : ℝ)) := mul_le_mul_of_nonneg_left ih (by norm_num)
-      _ ≤ 2 * ((((n + 1 : ℕ)) : ℝ) * (n.factorial : ℝ)) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right h2 (by positivity)) (by norm_num)
-      _ = 2 * (((n + 1).factorial : ℝ)) := by
-        rw [Nat.factorial_succ]; push_cast; ring
-
-private lemma two_pow_le_two_mul_factorial (k : ℕ) : (2 : ℝ) ^ k ≤ 2 * (k.factorial : ℝ) := by
-  rcases eq_zero_or_pos k with rfl | hpos
-  · norm_num [Nat.factorial_zero]
-  · have h1 : 1 ≤ k := hpos
-    exact aux_two_pow k h1
-
-private lemma summable_pow_div_factorial_real (m : ℕ) :
-    Summable (fun k : ℕ => (k : ℝ) ^ m / (k.factorial : ℝ)) := by
-  have hgeo : Summable (fun k : ℕ => (k : ℝ) ^ m * ((1 / 2 : ℝ) ^ k)) :=
-    summable_pow_mul_geometric_of_norm_lt_one m (by norm_num)
-  have h2 := hgeo.mul_left 2
-  refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) h2
-  have hfact := two_pow_le_two_mul_factorial k
-  have hpos : (0 : ℝ) < (k.factorial : ℝ) := by positivity
-  have h2k : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-  have hnn : (0 : ℝ) ≤ (k : ℝ) ^ m := by positivity
-  have h1 : (1 : ℝ) ≤ 2 * ((1 / 2 : ℝ) ^ k) * (k.factorial : ℝ) := by
-    have e : (2 : ℝ) * ((1 / 2 : ℝ) ^ k) * (k.factorial : ℝ)
-        = (2 * (k.factorial : ℝ)) / (2 : ℝ) ^ k := by
-      rw [div_pow, one_pow]; ring
-    rw [e, le_div_iff₀ h2k, one_mul]
-    exact hfact
-  rw [div_le_iff₀ hpos]
-  calc (k : ℝ) ^ m = 1 * (k : ℝ) ^ m := (one_mul _).symm
-    _ ≤ (2 * ((1 / 2 : ℝ) ^ k) * (k.factorial : ℝ)) * (k : ℝ) ^ m :=
-      mul_le_mul_of_nonneg_right h1 hnn
-    _ = 2 * ((k : ℝ) ^ m * ((1 / 2 : ℝ) ^ k)) * (k.factorial : ℝ) := by ring
-
-/-- Dobiński sum: `∑' k, k ^ m / k !`. -/
-private noncomputable def dobinskiSum (m : ℕ) : ℝ :=
-  ∑' k : ℕ, (k : ℝ) ^ m / (k.factorial : ℝ)
-
-private lemma dobinski_zero : dobinskiSum 0 = Real.exp 1 * (Nat.bell 0 : ℝ) := by
-  have hexp := NormedSpace.expSeries_div_hasSum_exp (1 : ℝ)
-  rw [Real.exp_eq_exp_ℝ]
-  simp only [Nat.bell_zero, Nat.cast_one, mul_one]
-  rw [← hexp.tsum_eq]
-  unfold dobinskiSum
-  apply tsum_congr
-  intro k
-  simp
-
-
-private lemma dobinski_shift (m : ℕ) :
-    dobinskiSum (m + 1) = ∑' k : ℕ, (((k : ℝ) + 1) ^ m / (k.factorial : ℝ)) := by
-  have hS := summable_pow_div_factorial_real (m + 1)
-  have h0 : ((0 : ℕ) : ℝ) ^ (m + 1) / ((((0).factorial : ℕ)) : ℝ) = 0 := by simp
-  have hshift := hS.tsum_eq_zero_add
-  unfold dobinskiSum
-  rw [hshift, h0, zero_add]
-  apply tsum_congr
-  intro k
-  have hk1 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-  have hk1c : ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
-  have hfact : ((k.factorial : ℕ) : ℝ) ≠ 0 := by positivity
-  change ((k + 1 : ℕ) : ℝ) ^ (m + 1) / ((((k + 1).factorial : ℕ)) : ℝ)
-    = ((k : ℝ) + 1) ^ m / (k.factorial : ℝ)
-  rw [hk1c, Nat.factorial_succ]
-  push_cast
-  rw [pow_succ]
-  field_simp
-
-private lemma dobinski_recurrence (m : ℕ) :
-    dobinskiSum (m + 1)
-      = ∑ i ∈ Finset.range (m + 1), (m.choose i : ℝ) * dobinskiSum (m - i) := by
-  rw [dobinski_shift m]
-  have hexpand : ∀ k : ℕ, (((k : ℝ) + 1) ^ m / (k.factorial : ℝ))
-      = ∑ i ∈ Finset.range (m + 1),
-        ((k : ℝ) ^ (m - i) * (m.choose i : ℝ) / (k.factorial : ℝ)) := by
-    intro k
-    have h := add_pow (1 : ℝ) (k : ℝ) m
-    rw [add_comm (1 : ℝ) (k : ℝ)] at h
-    rw [h]
-    simp only [div_eq_mul_inv, ← Finset.sum_mul, one_pow, one_mul]
-  rw [tsum_congr hexpand]
-  have hswap : (∑' k : ℕ, ∑ i ∈ Finset.range (m + 1),
-        ((k : ℝ) ^ (m - i) * (m.choose i : ℝ) / (k.factorial : ℝ)))
-      = ∑ i ∈ Finset.range (m + 1), ∑' k : ℕ,
-        ((k : ℝ) ^ (m - i) * (m.choose i : ℝ) / (k.factorial : ℝ)) := by
-    refine Summable.tsum_finsetSum (fun i hi => ?_)
-    have hiS := summable_pow_div_factorial_real (m - i)
-    have e : (fun k : ℕ => (k : ℝ) ^ (m - i) * (m.choose i : ℝ) / (k.factorial : ℝ))
-        = (fun k : ℕ => ((k : ℝ) ^ (m - i) / (k.factorial : ℝ)) * (m.choose i : ℝ)) := by
-      funext k; ring
-    rw [e]
-    exact hiS.mul_right _
-  rw [hswap]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  have hiS := summable_pow_div_factorial_real (m - i)
-  have e : (fun k : ℕ => (k : ℝ) ^ (m - i) * (m.choose i : ℝ) / (k.factorial : ℝ))
-      = (fun k : ℕ => (m.choose i : ℝ) * ((k : ℝ) ^ (m - i) / (k.factorial : ℝ))) := by
-    funext k; ring
-  rw [e, tsum_mul_left]
-  rfl
-
-private lemma dobinski_aux : ∀ m : ℕ, ∀ j ≤ m,
-    dobinskiSum j = Real.exp 1 * (Nat.bell j : ℝ) := by
-  intro m
-  induction m with
-  | zero =>
-    intro j hj
-    interval_cases j
-    exact dobinski_zero
-  | succ m ihm =>
-    intro j hj
-    rcases Nat.eq_zero_or_pos j with rfl | hpos
-    · exact dobinski_zero
-    · obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j ≠ 0)
-      have hkm : k ≤ m := by omega
-      rw [dobinski_recurrence k]
-      have hbell : ((Nat.bell (k + 1) : ℕ) : ℝ)
-          = ∑ i ∈ Finset.range (k + 1), (k.choose i : ℝ) * ((Nat.bell (k - i) : ℕ) : ℝ) := by
-        rw [Nat.bell_succ k, ← Nat.range_succ_eq_Iic]
-        push_cast
-        rfl
-      rw [hbell, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      have hki : k - i ≤ m := by
-        have := Finset.mem_range_succ_iff.mp hi
-        omega
-      rw [ihm (k - i) hki]
-      ring
-
-/-- Dobinski formula. -/
-private lemma dobinski (m : ℕ) : dobinskiSum m = Real.exp 1 * (Nat.bell m : ℝ) :=
-  dobinski_aux m m le_rfl
+/-- **Dobiński's formula**: for all `m : ℕ`, the series `k ↦ k ^ m / k !` has sum `e * B_m`,
+where `B_m` is the `m`-th Bell number. -/
+private lemma hasSum_dobinski (m : ℕ) :
+    HasSum (fun k : ℕ => (k : ℝ) ^ m / (k.factorial : ℝ)) (Real.exp 1 * (Nat.bell m : ℝ)) := by
+  induction m using Nat.strong_induction_on with | _ m ih
+  cases m with
+  | zero => simpa [Real.exp_eq_exp_ℝ] using NormedSpace.expSeries_div_hasSum_exp (1 : ℝ)
+  | succ m =>
+    rw [← hasSum_nat_add_iff' 1]
+    convert hasSum_sum (s := Finset.Iic m) fun i _ =>
+      (ih (m - i) (by omega)).mul_left (m.choose i : ℝ) using 1
+    · funext k
+      simp only [div_eq_mul_inv, ← mul_assoc, ← Finset.sum_mul]
+      rw [Nat.factorial_succ, pow_succ, Nat.cast_succ, add_comm (k : ℝ) 1, add_pow,
+        Nat.range_succ_eq_Iic]
+      push_cast
+      field_simp
+      simp [mul_comm, add_comm]
+    · simp [Nat.bell_succ, Finset.mul_sum, mul_left_comm]
 
 /-- summand of the regrouped double sum, in the exact shape of the goal. -/
 private noncomputable def fiberTerm (m s k : ℕ) : ℝ :=
@@ -294,15 +172,15 @@ private lemma fiber_main (m s : ℕ) :
 
 /-- Cauchy product of two Dobiński sums: for all `a b : ℕ`, the series
 `n ↦ ∑ k ∈ range (n + 1), (k ^ a / k !) * ((n - k) ^ b / (n - k)!)` has sum
-`dobinskiSum a * dobinskiSum b`. -/
-private lemma hasSum_dobinskiSum_mul (a b : ℕ) :
+`(e * B_a) * (e * B_b)`. -/
+private lemma hasSum_dobinski_mul (a b : ℕ) :
     HasSum (fun n : ℕ => ∑ k ∈ Finset.range (n + 1),
         (((k : ℝ) ^ a / (k.factorial : ℝ))
           * (((n - k : ℕ) : ℝ) ^ b / ((n - k).factorial : ℝ))))
-      (dobinskiSum a * dobinskiSum b) := by
+      (Real.exp 1 * (Nat.bell a : ℝ) * (Real.exp 1 * (Nat.bell b : ℝ))) := by
   have hnorm : ∀ c : ℕ, Summable (fun k : ℕ => ‖(k : ℝ) ^ c / (k.factorial : ℝ)‖) := fun c =>
-    (summable_pow_div_factorial_real c).congr
-      (fun k => (Real.norm_of_nonneg (by positivity)).symm)
+    (hasSum_dobinski c).summable.abs
+  rw [← (hasSum_dobinski a).tsum_eq, ← (hasSum_dobinski b).tsum_eq]
   exact hasSum_sum_range_mul_of_summable_norm
     (f := fun k : ℕ => (k : ℝ) ^ a / (k.factorial : ℝ))
     (g := fun k : ℕ => (k : ℝ) ^ b / (k.factorial : ℝ)) (hnorm a) (hnorm b)
@@ -338,23 +216,13 @@ theorem bell_turan_identity
               ((k.1 : ℝ) - 2 * (j : ℝ)) ^ 2 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   rw [show m + 2 - 1 = m + 1 by omega, show m + 2 + 1 = m + 3 by omega]
-  have he0 : (Real.exp 1 : ℝ) ≠ 0 := Real.exp_ne_zero 1
-  have d1 := dobinski (m + 1)
-  have d2 := dobinski (m + 2)
-  have d3 := dobinski (m + 3)
-  have b1 : (Nat.bell (m + 1) : ℝ) = dobinskiSum (m + 1) / Real.exp 1 := by
-    rw [d1, mul_div_cancel_left₀ _ he0]
-  have b2 : (Nat.bell (m + 2) : ℝ) = dobinskiSum (m + 2) / Real.exp 1 := by
-    rw [d2, mul_div_cancel_left₀ _ he0]
-  have b3 : (Nat.bell (m + 3) : ℝ) = dobinskiSum (m + 3) / Real.exp 1 := by
-    rw [d3, mul_div_cancel_left₀ _ he0]
-  have hval : dobinskiSum (m + 1) * dobinskiSum (m + 3) - dobinskiSum (m + 2) ^ 2
+  have hval : Real.exp 1 ^ 2 *
+        ((Nat.bell (m + 1) : ℝ) * (Nat.bell (m + 3) : ℝ) - (Nat.bell (m + 2) : ℝ) ^ 2)
       = (1 / 2) * ∑' s : ℕ, (∑ k ∈ Finset.range (s + 1), fiberTerm m s k) := by
-    have hA := hasSum_dobinskiSum_mul (m + 1) (m + 3)
-    have hB := hasSum_dobinskiSum_mul (m + 2) (m + 2)
-    rw [hA.tsum_eq.symm, pow_two, hB.tsum_eq.symm,
-      (hA.summable.tsum_sub hB.summable).symm, ← tsum_mul_left]
-    exact tsum_congr (fun s => fiber_main m s)
+    have hA := hasSum_dobinski_mul (m + 1) (m + 3)
+    have hB := hasSum_dobinski_mul (m + 2) (m + 2)
+    rw [← tsum_mul_left, ← tsum_congr (fiber_main m), (hA.sub hB).tsum_eq]
+    ring
   have hbridge : (∑' s : ℕ, ∑ k ∈ Finset.range (s + 1), fiberTerm m s k)
       = ∑' st : {s : ℕ // 2 ≤ s},
         ∑ j ∈ Finset.Icc 1 (st.1 - 1), fiberTerm m st.1 j := by
@@ -377,13 +245,9 @@ theorem bell_turan_identity
       (f := fun s : ℕ => ∑ j ∈ Finset.Icc 1 (s - 1), fiberTerm m s j)
       (s := {s : ℕ | 2 ≤ s}) hsupp
     exact hsub.symm
-  have hLHS : (dobinskiSum (m + 1) / Real.exp 1) * (dobinskiSum (m + 3) / Real.exp 1)
-      - (dobinskiSum (m + 2) / Real.exp 1) ^ 2
-      = (dobinskiSum (m + 1) * dobinskiSum (m + 3) - dobinskiSum (m + 2) ^ 2)
-        / Real.exp 1 ^ 2 := by
-    rw [div_mul_div_comm, div_pow, ← pow_two, ← sub_div]
-  rw [b1, b3, b2, hLHS, hval, hbridge]
-  simp only [fiberTerm]
-  ring
+  rw [hbridge] at hval
+  simp only [fiberTerm] at hval
+  rw [one_div_mul_eq_div, eq_div_iff (by positivity)]
+  linear_combination 2 * hval
 
 end MetaMathlibExt

@@ -10,9 +10,9 @@ module
 
 public import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
 public import Mathlib.NumberTheory.NumberField.ClassNumber
+import MathlibExt.NumberTheory.QuadraticCoordNorm
 import Mathlib.NumberTheory.NumberField.Norm
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -27,8 +27,8 @@ import Mathlib.Tactic.Linarith
 -/
 
 namespace MetaMathlibExt
-open Ideal NumberField Matrix
-open scoped NumberField nonZeroDivisors Matrix
+open Ideal NumberField
+open scoped NumberField nonZeroDivisors
 
 open scoped Pointwise in
 private lemma cube_span {R : Type*} [CommRing R] (z : R) (h : z ^ 2 = 2 * z - 27) :
@@ -56,29 +56,13 @@ private lemma cube_span {R : Type*} [CommRing R] (z : R) (h : z ^ 2 = 2 * z - 27
       ((I^3).mul_mem_left (-5) mix)) ((I^3).mul_mem_left (-4) t3)
     convert H using 1; linear_combination (2*z+4)*h
 
-private lemma coord_norm {K : Type*} [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
+private lemma coord_norm_neg {K : Type*} [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
     (θ : K) (hθ : θ ^ 2 = -26) (a b : ℚ) :
     Algebra.norm ℚ ((a:K)+b*θ) = a^2+26*b^2 := by
-  classical
-  have ind : LinearIndependent ℚ ![(1:K),θ] := by
-    apply LinearIndependent.pair_iff.mpr; intro r s h
-    simp only [Algebra.smul_def,mul_one,eq_ratCast] at h
-    have hh : (r:K)^2+26*(s:K)^2=0 := by
-      have hr : (r:K) = -(s:K)*θ := by linear_combination h
-      rw [hr]; linear_combination (s:K)^2*hθ
-    have H : r^2+26*s^2=0 := by exact_mod_cast hh
-    constructor <;> nlinarith [sq_nonneg r,sq_nonneg s]
-  let e := basisOfLinearIndependentOfCardEqFinrank ind (by simp [hK])
-  have he : ⇑e = ![(1:K),θ] := coe_basisOfLinearIndependentOfCardEqFinrank ..
-  let M : Matrix (Fin 2) (Fin 2) ℚ := !![a,-26*b;b,a]
-  let z := (a:K)+b*θ
-  have H (j : Fin 2) : z*e j=(M 0 j) • e 0 + (M 1 j) • e 1 := by
-    simp only [he,Algebra.smul_def]; fin_cases j <;> dsimp [M,z] <;> push_cast
-    · change ((a:K)+b*θ)*1=(a:K)*1+(b:K)*θ; ring
-    · norm_num [eq_ratCast]; linear_combination (b:K)*hθ
-  have hM : Algebra.leftMulMatrix e z=M := by
-    ext i j; rw [Algebra.leftMulMatrix_eq_repr_mul,H]; fin_cases i <;> simp [Module.Basis.repr_self]
-  change Algebra.norm ℚ z=_; rw [Algebra.norm_eq_matrix_det e,hM,det_fin_two]; dsimp [M]; ring
+  rw [coord_norm hK (-26)
+    (by rintro ⟨r, hr⟩; nlinarith [mul_self_nonneg r]) θ (by simp [hθ])]
+  simp only [Int.cast_neg, Int.cast_ofNat]
+  ring
 
 private lemma cannot_norm_three (r s : ℤ) : r^2+26*s^2≠3 := by
   intro h; have hs : s=0 := by
@@ -113,7 +97,7 @@ public theorem minus_twenty_six_class_order_three {K : Type*} [Field K] [NumberF
   have hP := cube_span z hz
   have N (u : 𝓞 K) (a b : ℤ) (hu : (u:K)=a+b*θ) : Algebra.norm ℤ u=a^2+26*b^2 := by
     apply Int.cast_injective (α := ℚ); rw [Algebra.coe_norm_int,hu]; push_cast
-    simpa only [Rat.cast_intCast] using coord_norm hK θ hθ (a:ℚ) (b:ℚ)
+    simpa only [Rat.cast_intCast] using coord_norm_neg hK θ hθ (a:ℚ) (b:ℚ)
   have hNz : Algebra.norm ℤ z=27 := by
     convert N z 1 1 (by change 1+θ=(_ : K)+_*θ; norm_num) using 1; norm_num
   have h3 : absNorm P=3 := by

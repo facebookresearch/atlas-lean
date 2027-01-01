@@ -31,18 +31,21 @@ Thus a positive slope counts as one extra direction, regardless of its magnitude
 
 ## Proof depends on
 
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
-- [Rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
+- [The Pick matrix of $a+bz+\int(\frac1{t-z}-\frac t{1+t^2})\,d\mu(t)$ is $b+\int\frac{d\mu(t)}{(t-z_j)(t-\overline{z_k})}$](integral-form-of-the-pick-matrix-of-a-herglotz-function.md): the quadratic form $c^*Pc=b|\sum_kc_k|^2+\int|\sum_kc_k/(t-\overline{z_k})|^2d\mu$.
+- [A positive semidefinite form vanishes exactly on the kernel](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/dot-product-mul-vec-zero-iff.md): the kernel of $P$ is where $c^*Pc=0$.
+- [Integral of a nonnegative integrable function](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md): to pass from $\int|p_c/q|^2d\mu=0$ to the extended nonnegative integral.
+- [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): zero integral iff the nonnegative integrand vanishes almost everywhere.
+- [Positive mass in every neighbourhood](../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/positive-mass-in-every-neighbourhood.md): positive mass of every neighbourhood of a support point.
+- [The support of a measure on a hereditarily Lindelöf space is conull](../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/support-of-a-measure-is-conull.md): with $X=\mathbb R$, for the converse.
+- [Polynomials of degree at most $d$ vanishing at $m$ distinct points form a space of dimension $\max(d+1-m,0)$](../../approximation-theory/polynomial-approximation-and-interpolation/lagrange-interpolation/polynomials-of-bounded-degree-vanishing-at-given-points.md): the kernel dimension $\max(N-\mathbf 1_{\{b>0\}}-m,0)$.
+- [Lagrange interpolation over a field](../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md): the interpolation formula at distinct field-valued nodes.
+- [Rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md): the rank of $P$ from its kernel.
+- [Second-countable topological space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/second-countable-topological-space.md): the definition of second countability.
+- The open intervals with rational endpoints form a countable base of the topology of $\mathbb R$ (plain text).
 
 ## Expansion
 
-A good expansion links:
-
-- a page defining the closed support of a Borel measure on $\mathbb R$, with the fact that its complement is a null set;
-- a page for the integral form $P_{jk}=b+\int\frac{d\mu(t)}{(t-z_j)(t-\overline{z_k})}$ of the Pick matrix of such an $F$;
-- a page showing that the kernel of a positive semidefinite Hermitian matrix is the set where its quadratic form vanishes;
-- a page for the dimension of the space of polynomials of degree at most $d$ vanishing on $m$ given points;
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md) and the [rank–nullity theorem](../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md).
+- Check the setting against Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.20, (3.94)–(3.96), printed pp. 121–122.
 
 ## Sources
 

@@ -1380,6 +1380,20 @@ private theorem vtrap_bounds_neg {x L U : ℝ} (hx : x < 0) (h : L ≤ exp x ∧
   exact ⟨div_le_div_of_nonneg_left (by linarith) (by linarith) (by linarith),
     div_le_div_of_nonneg_left (by linarith) (by linarith) (by linarith)⟩
 
+private theorem vtrap_bounds_nat_mul {c L U : ℝ} (h : L ≤ exp c ∧ exp c ≤ U) (hL : 1 < L)
+    (k : ℕ) (hk : k ≠ 0) {x : ℝ} (hx : x = k * c) :
+    x / (U ^ k - 1) ≤ vtrap x ∧ vtrap x ≤ x / (L ^ k - 1) := by
+  have hc := Real.one_lt_exp_iff.mp (hL.trans_le h.1)
+  exact vtrap_bounds_pos (by rw [hx]; positivity)
+    (exp_bounds_nat h (zero_le_one.trans hL.le) k hx) (one_lt_pow₀ hL hk)
+
+private theorem vtrap_bounds_neg_mul {c L U : ℝ} (h : L ≤ exp c ∧ exp c ≤ U) (hL : 1 < L)
+    (k : ℕ) (hk : k ≠ 0) {x : ℝ} (hx : x = -(k * c)) :
+    -x / (1 - (U ^ k)⁻¹) ≤ vtrap x ∧ vtrap x ≤ -x / (1 - (L ^ k)⁻¹) := by
+  have hc := Real.one_lt_exp_iff.mp (hL.trans_le h.1)
+  exact vtrap_bounds_neg (by rw [hx]; exact neg_neg_of_pos (by positivity))
+    (exp_bounds_neg h (zero_lt_one.trans hL) k hx) (inv_lt_one_of_one_lt₀ (one_lt_pow₀ hL hk))
+
 private theorem vtrap_bounds_zero {x : ℝ} (hx : x = 0) : 1 ≤ vtrap x ∧ vtrap x ≤ 1 := by
   simp [hx, vtrap]
 
@@ -1413,479 +1427,374 @@ private theorem nInf_bounds {V A₁ A₂ B₁ B₂ : ℝ}
     steady_le (by simp only [alphaN]; linarith [hA.2]) (by simp only [betaN]; linarith [hB.1])
       (by linarith) (alphaN_pos V)⟩
 
+private theorem exp_bounds_of_series {x L U : ℝ} (n : ℕ) (hn : 0 < n) (hx : 0 ≤ x) (hx' : x ≤ 1)
+    (hl : L ≤ ∑ i ∈ Finset.range n, x ^ i / i.factorial)
+    (hu : (∑ i ∈ Finset.range n, x ^ i / i.factorial) + x ^ n * (n + 1) / (n.factorial * n) ≤ U) :
+    L ≤ exp x ∧ exp x ≤ U :=
+  ⟨hl.trans (Real.sum_le_exp_of_nonneg hx n), (Real.exp_bound' hx hx' hn).trans hu⟩
+
 private theorem exp_tenth : (110517091807 / 100000000000 : ℝ) ≤ exp (1 / 10) ∧
     exp (1 / 10) ≤ 3453659119 / 3125000000 := by
-  have h1 := Real.sum_le_exp_of_nonneg (x := 1 / 10) (by norm_num) 8
-  have h2 := Real.exp_bound' (x := 1 / 10) (by norm_num) (by norm_num) (n := 8) (by norm_num)
-  generalize exp (1 / 10) = E at h1 h2 ⊢
-  norm_num [Finset.sum_range_succ, Nat.factorial] at h1 h2
-  constructor <;> linarith
+  refine exp_bounds_of_series 8 ?_ ?_ ?_ ?_ ?_ <;> norm_num [Finset.sum_range_succ, Nat.factorial]
 
 private theorem exp_e18 : (26428193619 / 25000000000 : ℝ) ≤ exp (1 / 18) ∧
     exp (1 / 18) ≤ 105712774477 / 100000000000 := by
-  have h1 := Real.sum_le_exp_of_nonneg (x := 1 / 18) (by norm_num) 8
-  have h2 := Real.exp_bound' (x := 1 / 18) (by norm_num) (by norm_num) (n := 8) (by norm_num)
-  generalize exp (1 / 18) = E at h1 h2 ⊢
-  norm_num [Finset.sum_range_succ, Nat.factorial] at h1 h2
-  constructor <;> linarith
+  refine exp_bounds_of_series 8 ?_ ?_ ?_ ?_ ?_ <;> norm_num [Finset.sum_range_succ, Nat.factorial]
 
 private theorem exp_e20 : (105127109637 / 100000000000 : ℝ) ≤ exp (1 / 20) ∧
     exp (1 / 20) ≤ 52563554819 / 50000000000 := by
-  have h1 := Real.sum_le_exp_of_nonneg (x := 1 / 20) (by norm_num) 8
-  have h2 := Real.exp_bound' (x := 1 / 20) (by norm_num) (by norm_num) (n := 8) (by norm_num)
-  generalize exp (1 / 20) = E at h1 h2 ⊢
-  norm_num [Finset.sum_range_succ, Nat.factorial] at h1 h2
-  constructor <;> linarith
+  refine exp_bounds_of_series 8 ?_ ?_ ?_ ?_ ?_ <;> norm_num [Finset.sum_range_succ, Nat.factorial]
 
 private theorem exp_e80 : (50628922577 / 50000000000 : ℝ) ≤ exp (1 / 80) ∧
     exp (1 / 80) ≤ 20251569031 / 20000000000 := by
-  have h1 := Real.sum_le_exp_of_nonneg (x := 1 / 80) (by norm_num) 8
-  have h2 := Real.exp_bound' (x := 1 / 80) (by norm_num) (by norm_num) (n := 8) (by norm_num)
-  generalize exp (1 / 80) = E at h1 h2 ⊢
-  norm_num [Finset.sum_range_succ, Nat.factorial] at h1 h2
-  constructor <;> linarith
+  refine exp_bounds_of_series 8 ?_ ?_ ?_ ?_ ?_ <;> norm_num [Finset.sum_range_succ, Nat.factorial]
 
 private theorem grid_m_n12 : (118959 / 10000000 : ℝ) ≤ mInf (-12) ∧
     mInf (-12) ≤ 1487 / 125000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := -12)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 37 (by norm_num)) (by norm_num))
-    (exp_bounds_nat exp_e18 (by norm_num) 12 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := -12)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 37 ?_ ?_)
+    (exp_bounds_nat exp_e18 ?_ 12 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_n12 : (896193 / 1000000 : ℝ) ≤ hInf (-12) ∧
     hInf (-12) ≤ 448097 / 500000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := -12)
-    (exp_bounds_nat exp_e20 (by norm_num) 12 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 42 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := -12)
+    (exp_bounds_nat exp_e20 ?_ 12 ?_)
+    (exp_bounds_nat exp_tenth ?_ 42 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_n12 : (158791 / 1000000 : ℝ) ≤ nInf (-12) ∧
     nInf (-12) ≤ 19849 / 125000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := -12)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 22 (by norm_num)) (by norm_num))
-    (exp_bounds_nat exp_e80 (by norm_num) 12 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := -12)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 22 ?_ ?_)
+    (exp_bounds_nat exp_e80 ?_ 12 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_n3 : (369477 / 10000000 : ℝ) ≤ mInf (-3) ∧
     mInf (-3) ≤ 184739 / 5000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := -3)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 28 (by norm_num)) (by norm_num))
-    (exp_bounds_nat exp_e18 (by norm_num) 3 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := -3)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 28 ?_ ?_)
+    (exp_bounds_nat exp_e18 ?_ 3 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_n3 : (695711 / 1000000 : ℝ) ≤ hInf (-3) ∧
     hInf (-3) ≤ 21741 / 31250 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := -3)
-    (exp_bounds_nat exp_e20 (by norm_num) 3 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 33 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := -3)
+    (exp_bounds_nat exp_e20 ?_ 3 ?_)
+    (exp_bounds_nat exp_tenth ?_ 33 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_n3 : (272873 / 1000000 : ℝ) ≤ nInf (-3) ∧
     nInf (-3) ≤ 136437 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := -3)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 13 (by norm_num)) (by norm_num))
-    (exp_bounds_nat exp_e80 (by norm_num) 3 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := -3)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 13 ?_ ?_)
+    (exp_bounds_nat exp_e80 ?_ 3 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_0 : (3176 / 10000 : ℝ) ≤ nInf 0 ∧ nInf 0 ≤ 3178 / 10000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 0)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 10 (by norm_num)) (by norm_num))
-    (exp_bounds_zero (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 0)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 10 ?_ ?_)
+    (exp_bounds_zero ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_1 : (148787 / 2500000 : ℝ) ≤ mInf 1 ∧
     mInf 1 ≤ 595149 / 10000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 1)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 24 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 1 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 1)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 24 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 1 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_1 : (560773 / 1000000 : ℝ) ≤ hInf 1 ∧
     hInf 1 ≤ 280387 / 500000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 1)
-    (exp_bounds_neg exp_e20 (by norm_num) 1 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 29 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 1)
+    (exp_bounds_neg exp_e20 ?_ 1 ?_)
+    (exp_bounds_nat exp_tenth ?_ 29 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_1 : (166553 / 500000 : ℝ) ≤ nInf 1 ∧
     nInf 1 ≤ 333107 / 1000000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 1)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 9 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 1 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 1)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 9 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 1 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_4 : (419113 / 5000000 : ℝ) ≤ mInf 4 ∧
     mInf 4 ≤ 838227 / 10000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 4)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 21 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 4 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 4)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 21 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 4 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_4 : (453233 / 1000000 : ℝ) ≤ hInf 4 ∧
     hInf 4 ≤ 226617 / 500000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 4)
-    (exp_bounds_neg exp_e20 (by norm_num) 4 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 26 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 4)
+    (exp_bounds_neg exp_e20 ?_ 4 ?_)
+    (exp_bounds_nat exp_tenth ?_ 26 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_4 : (380341 / 1000000 : ℝ) ≤ nInf 4 ∧
     nInf 4 ≤ 190171 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 4)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 6 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 4 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 4)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 6 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 4 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_6 : (20883 / 200000 : ℝ) ≤ mInf 6 ∧
     mInf 6 ≤ 3263 / 31250 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 6)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 19 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 6 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 6)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 19 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 6 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_6 : (192021 / 500000 : ℝ) ≤ hInf 6 ∧
     hInf 6 ≤ 384043 / 1000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 6)
-    (exp_bounds_neg exp_e20 (by norm_num) 6 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 24 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 6)
+    (exp_bounds_neg exp_e20 ?_ 6 ?_)
+    (exp_bounds_nat exp_tenth ?_ 24 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_6 : (206109 / 500000 : ℝ) ≤ nInf 6 ∧
     nInf 6 ≤ 412219 / 1000000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 6)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 4 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 6 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 6)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 4 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 6 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_8 : (129037 / 1000000 : ℝ) ≤ mInf 8 ∧
     mInf 8 ≤ 64519 / 500000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 8)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 17 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 8 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 8)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 17 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 8 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_8 : (319911 / 1000000 : ℝ) ≤ hInf 8 ∧
     hInf 8 ≤ 39989 / 125000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 8)
-    (exp_bounds_neg exp_e20 (by norm_num) 8 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 22 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 8)
+    (exp_bounds_neg exp_e20 ?_ 8 ?_)
+    (exp_bounds_nat exp_tenth ?_ 22 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_8 : (444033 / 1000000 : ℝ) ≤ nInf 8 ∧
     nInf 8 ≤ 222017 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 8)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 2 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 8 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 8)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 2 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 8 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_10 : (39513 / 250000 : ℝ) ≤ mInf 10 ∧
     mInf 10 ≤ 158053 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 10)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 15 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 10 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 10)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 15 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 10 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_10 : (32829 / 125000 : ℝ) ≤ hInf 10 ∧
     hInf 10 ≤ 262633 / 1000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 10)
-    (exp_bounds_neg exp_e20 (by norm_num) 10 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 20 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 10)
+    (exp_bounds_neg exp_e20 ?_ 10 ?_)
+    (exp_bounds_nat exp_tenth ?_ 20 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_10 : (475483 / 1000000 : ℝ) ≤ nInf 10 ∧
     nInf 10 ≤ 118871 / 250000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 10)
-    (vtrap_bounds_zero (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 10 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 10)
+    (vtrap_bounds_zero ?_)
+    (exp_bounds_neg exp_e80 ?_ 10 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_12 : (23961 / 125000 : ℝ) ≤ mInf 12 ∧
     mInf 12 ≤ 191689 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 12)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 13 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 12 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 12)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 13 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 12 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_12 : (213109 / 1000000 : ℝ) ≤ hInf 12 ∧
     hInf 12 ≤ 21311 / 100000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 12)
-    (exp_bounds_neg exp_e20 (by norm_num) 12 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 18 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 12)
+    (exp_bounds_neg exp_e20 ?_ 12 ?_)
+    (exp_bounds_nat exp_tenth ?_ 18 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_12 : (506297 / 1000000 : ℝ) ≤ nInf 12 ∧
     nInf 12 ≤ 253149 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 12)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 2 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 12 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 12)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 2 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 12 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_14 : (114989 / 500000 : ℝ) ≤ mInf 14 ∧
     mInf 14 ≤ 229979 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 14)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 11 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 14 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 14)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 11 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 14 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_14 : (171453 / 1000000 : ℝ) ≤ hInf 14 ∧
     hInf 14 ≤ 85727 / 500000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 14)
-    (exp_bounds_neg exp_e20 (by norm_num) 14 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 16 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 14)
+    (exp_bounds_neg exp_e20 ?_ 14 ?_)
+    (exp_bounds_nat exp_tenth ?_ 16 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_14 : (134059 / 250000 : ℝ) ≤ nInf 14 ∧
     nInf 14 ≤ 536237 / 1000000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 14)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 4 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 14 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 14)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 4 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 14 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_16 : (272707 / 1000000 : ℝ) ≤ mInf 16 ∧
     mInf 16 ≤ 68177 / 250000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 16)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 9 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 16 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 16)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 9 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 16 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_16 : (34297 / 250000 : ℝ) ≤ hInf 16 ∧
     hInf 16 ≤ 137189 / 1000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 16)
-    (exp_bounds_neg exp_e20 (by norm_num) 16 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 14 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 16)
+    (exp_bounds_neg exp_e20 ?_ 16 ?_)
+    (exp_bounds_nat exp_tenth ?_ 14 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_16 : (565103 / 1000000 : ℝ) ≤ nInf 16 ∧
     nInf 16 ≤ 35319 / 62500 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 16)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 6 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 16 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 16)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 6 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 16 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_18 : (159689 / 500000 : ℝ) ≤ mInf 18 ∧
     mInf 18 ≤ 319379 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 18)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 7 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 18 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 18)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 7 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 18 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_18 : (6843 / 62500 : ℝ) ≤ hInf 18 ∧
     hInf 18 ≤ 109489 / 1000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 18)
-    (exp_bounds_neg exp_e20 (by norm_num) 18 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 12 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 18)
+    (exp_bounds_neg exp_e20 ?_ 18 ?_)
+    (exp_bounds_nat exp_tenth ?_ 12 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_18 : (296373 / 500000 : ℝ) ≤ nInf 18 ∧
     nInf 18 ≤ 592747 / 1000000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 18)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 8 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 18 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 18)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 8 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 18 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_20 : (5769 / 15625 : ℝ) ≤ mInf 20 ∧
     mInf 20 ≤ 369217 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 20)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 5 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 20 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 20)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 5 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 20 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_20 : (873843 / 10000000 : ℝ) ≤ hInf 20 ∧
     hInf 20 ≤ 218461 / 2500000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 20)
-    (exp_bounds_neg exp_e20 (by norm_num) 20 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 10 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 20)
+    (exp_bounds_neg exp_e20 ?_ 20 ?_)
+    (exp_bounds_nat exp_tenth ?_ 10 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_20 : (619053 / 1000000 : ℝ) ≤ nInf 20 ∧
     nInf 20 ≤ 309527 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 20)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 10 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 20 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 20)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 10 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 20 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_23 : (223823 / 500000 : ℝ) ≤ mInf 23 ∧
     mInf 23 ≤ 447647 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 23)
-    (vtrap_bounds_pos (by norm_num)
-      (exp_bounds_nat exp_tenth (by norm_num) 2 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 23 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 23)
+    (vtrap_bounds_nat_mul exp_tenth ?_ 2 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 23 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_23 : (313079 / 5000000 : ℝ) ≤ hInf 23 ∧
     hInf 23 ≤ 626159 / 10000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 23)
-    (exp_bounds_neg exp_e20 (by norm_num) 23 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 7 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 23)
+    (exp_bounds_neg exp_e20 ?_ 23 ?_)
+    (exp_bounds_nat exp_tenth ?_ 7 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_23 : (655861 / 1000000 : ℝ) ≤ nInf 23 ∧
     nInf 23 ≤ 327931 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 23)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 13 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 23 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 23)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 13 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 23 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_25 : (62581 / 125000 : ℝ) ≤ mInf 25 ∧
     mInf 25 ≤ 500649 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 25)
-    (vtrap_bounds_zero (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 25 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 25)
+    (vtrap_bounds_zero ?_)
+    (exp_bounds_neg exp_e18 ?_ 25 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_25 : (252207 / 5000000 : ℝ) ≤ hInf 25 ∧
     hInf 25 ≤ 100883 / 2000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 25)
-    (exp_bounds_neg exp_e20 (by norm_num) 25 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 5 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 25)
+    (exp_bounds_neg exp_e20 ?_ 25 ?_)
+    (exp_bounds_nat exp_tenth ?_ 5 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_25 : (67859 / 100000 : ℝ) ≤ nInf 25 ∧
     nInf 25 ≤ 678591 / 1000000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 25)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 15 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 25 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 25)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 15 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 25 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_28 : (57823 / 100000 : ℝ) ≤ mInf 28 ∧
     mInf 28 ≤ 578231 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 28)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 3 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 28 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 28)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 3 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 28 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_28 : (369293 / 10000000 : ℝ) ≤ hInf 28 ∧
     hInf 28 ≤ 184647 / 5000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 28)
-    (exp_bounds_neg exp_e20 (by norm_num) 28 (by norm_num))
-    (exp_bounds_nat exp_tenth (by norm_num) 2 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 28)
+    (exp_bounds_neg exp_e20 ?_ 28 ?_)
+    (exp_bounds_nat exp_tenth ?_ 2 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_28 : (709987 / 1000000 : ℝ) ≤ nInf 28 ∧
     nInf 28 ≤ 177497 / 250000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 28)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 18 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 28 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 28)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 18 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 28 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_33 : (138869 / 200000 : ℝ) ≤ mInf 33 ∧
     mInf 33 ≤ 347173 / 500000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 33)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 8 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 33 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 33)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 8 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 33 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_33 : (9147 / 400000 : ℝ) ≤ hInf 33 ∧
     hInf 33 ≤ 57169 / 2500000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 33)
-    (exp_bounds_neg exp_e20 (by norm_num) 33 (by norm_num))
-    (exp_bounds_neg exp_tenth (by norm_num) 3 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 33)
+    (exp_bounds_neg exp_e20 ?_ 33 ?_)
+    (exp_bounds_neg exp_tenth ?_ 3 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_33 : (755453 / 1000000 : ℝ) ≤ nInf 33 ∧
     nInf 33 ≤ 377727 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 33)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 23 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 33 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 33)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 23 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 33 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_47 : (223463 / 250000 : ℝ) ≤ mInf 47 ∧
     mInf 47 ≤ 893853 / 1000000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 47)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 22 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 47 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 47)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 22 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 47 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_47 : (156671 / 20000000 : ℝ) ≤ hInf 47 ∧
     hInf 47 ≤ 195839 / 25000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 47)
-    (exp_bounds_neg exp_e20 (by norm_num) 47 (by norm_num))
-    (exp_bounds_neg exp_tenth (by norm_num) 17 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 47)
+    (exp_bounds_neg exp_e20 ?_ 47 ?_)
+    (exp_bounds_neg exp_tenth ?_ 17 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_47 : (845237 / 1000000 : ℝ) ≤ nInf 47 ∧
     nInf 47 ≤ 422619 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 47)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 37 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 47 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 47)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 37 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 47 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_107 : (998723 / 1000000 : ℝ) ≤ mInf 107 ∧
     mInf 107 ≤ 249681 / 250000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 107)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 82 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 107 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 107)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 82 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 107 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_107 : (33241 / 100000000 : ℝ) ≤ hInf 107 ∧
     hInf 107 ≤ 332411 / 1000000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 107)
-    (exp_bounds_neg exp_e20 (by norm_num) 107 (by norm_num))
-    (exp_bounds_neg exp_tenth (by norm_num) 77 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 107)
+    (exp_bounds_neg exp_e20 ?_ 107 ?_)
+    (exp_bounds_neg exp_tenth ?_ 77 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_107 : (967281 / 1000000 : ℝ) ≤ nInf 107 ∧
     nInf 107 ≤ 483641 / 500000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 107)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 97 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 107 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 107)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 97 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 107 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_m_115 : (999253 / 1000000 : ℝ) ≤ mInf 115 ∧
     mInf 115 ≤ 499627 / 500000 := by
-  obtain ⟨h1, h2⟩ := mInf_bounds (V := 115)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 90 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e18 (by norm_num) 115 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (mInf_bounds (V := 115)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 90 ?_ ?_)
+    (exp_bounds_neg exp_e18 ?_ 115 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_h_115 : (22279 / 100000000 : ℝ) ≤ hInf 115 ∧
     hInf 115 ≤ 222791 / 1000000000 := by
-  obtain ⟨h1, h2⟩ := hInf_bounds (V := 115)
-    (exp_bounds_neg exp_e20 (by norm_num) 115 (by norm_num))
-    (exp_bounds_neg exp_tenth (by norm_num) 85 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (hInf_bounds (V := 115)
+    (exp_bounds_neg exp_e20 ?_ 115 ?_)
+    (exp_bounds_neg exp_tenth ?_ 85 ?_) ?_ ?_) <;> norm_num
 
 private theorem grid_n_115 : (486251 / 500000 : ℝ) ≤ nInf 115 ∧
     nInf 115 ≤ 972503 / 1000000 := by
-  obtain ⟨h1, h2⟩ := nInf_bounds (V := 115)
-    (vtrap_bounds_neg (by norm_num)
-      (exp_bounds_neg exp_tenth (by norm_num) 105 (by norm_num)) (by norm_num))
-    (exp_bounds_neg exp_e80 (by norm_num) 115 (by norm_num)) (by norm_num) (by norm_num)
-  exact ⟨le_trans (by norm_num) h1, le_trans h2 (by norm_num)⟩
+  refine Icc_subset_Icc ?_ ?_ (nInf_bounds (V := 115)
+    (vtrap_bounds_neg_mul exp_tenth ?_ 105 ?_ ?_)
+    (exp_bounds_neg exp_e80 ?_ 115 ?_) ?_ ?_) <;> norm_num
 
 /-! ### I.7 The derivative of the squid steady-state current is positive on `[-12, 115]` -/
 
@@ -2067,45 +1976,22 @@ private theorem cell_17 : ∀ V ∈ Icc (107 : ℝ) 115, 0 < steadyCurrentDeriv 
     (by norm_num) (by norm_num) (by norm_num) (fun V _ => lamM_le V)
     (fun V _ => one_div_eighty_le_lamN V) (by norm_num) (by norm_num)
 
+private theorem join_cells {p q r : ℝ}
+    (left : ∀ V ∈ Icc p q, 0 < steadyCurrentDeriv squid V)
+    (right : ∀ V ∈ Icc q r, 0 < steadyCurrentDeriv squid V) :
+    ∀ V ∈ Icc p r, 0 < steadyCurrentDeriv squid V :=
+  fun V hV => (Icc_subset_Icc_union_Icc (b := q) hV).elim (left V) (right V)
+
 /-- **The derivative of the squid steady-state current is positive on `[-12, 115]`** (18
 interval cells), so the current is strictly increasing there. -/
 theorem steadyCurrentDeriv_squid_pos {V : ℝ} (hV : V ∈ Icc (-12 : ℝ) 115) :
     0 < steadyCurrentDeriv squid V := by
-  rcases le_or_gt V (-3) with h0 | h0
-  · exact cell_0 V ⟨hV.1, h0⟩
-  rcases le_or_gt V 1 with h1 | h1
-  · exact cell_1 V ⟨h0.le, h1⟩
-  rcases le_or_gt V 4 with h2 | h2
-  · exact cell_2 V ⟨h1.le, h2⟩
-  rcases le_or_gt V 6 with h3 | h3
-  · exact cell_3 V ⟨h2.le, h3⟩
-  rcases le_or_gt V 8 with h4 | h4
-  · exact cell_4 V ⟨h3.le, h4⟩
-  rcases le_or_gt V 10 with h5 | h5
-  · exact cell_5 V ⟨h4.le, h5⟩
-  rcases le_or_gt V 12 with h6 | h6
-  · exact cell_6 V ⟨h5.le, h6⟩
-  rcases le_or_gt V 14 with h7 | h7
-  · exact cell_7 V ⟨h6.le, h7⟩
-  rcases le_or_gt V 16 with h8 | h8
-  · exact cell_8 V ⟨h7.le, h8⟩
-  rcases le_or_gt V 18 with h9 | h9
-  · exact cell_9 V ⟨h8.le, h9⟩
-  rcases le_or_gt V 20 with h10 | h10
-  · exact cell_10 V ⟨h9.le, h10⟩
-  rcases le_or_gt V 23 with h11 | h11
-  · exact cell_11 V ⟨h10.le, h11⟩
-  rcases le_or_gt V 25 with h12 | h12
-  · exact cell_12 V ⟨h11.le, h12⟩
-  rcases le_or_gt V 28 with h13 | h13
-  · exact cell_13 V ⟨h12.le, h13⟩
-  rcases le_or_gt V 33 with h14 | h14
-  · exact cell_14 V ⟨h13.le, h14⟩
-  rcases le_or_gt V 47 with h15 | h15
-  · exact cell_15 V ⟨h14.le, h15⟩
-  rcases le_or_gt V 107 with h16 | h16
-  · exact cell_16 V ⟨h15.le, h16⟩
-  exact cell_17 V ⟨h16.le, hV.2⟩
+  have low := join_cells (join_cells cell_0 cell_1) (join_cells cell_2 cell_3)
+  have mid := join_cells (join_cells cell_4 cell_5) (join_cells cell_6 cell_7)
+  have high := join_cells (join_cells cell_8 cell_9) (join_cells cell_10 cell_11)
+  have last := join_cells (join_cells cell_12 cell_13)
+    (join_cells (join_cells cell_14 cell_15) (join_cells cell_16 cell_17))
+  exact join_cells (join_cells low mid) (join_cells high last) V hV
 
 /-- **Monotonicity of the steady-state current.** For the squid parameters
 `I∞(V) = ionic squid V m∞(V) h∞(V) n∞(V)` is strictly increasing on `[-12, 115]`. -/

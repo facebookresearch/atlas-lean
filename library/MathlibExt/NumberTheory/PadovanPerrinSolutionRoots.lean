@@ -51,7 +51,7 @@ theorem padovanPerrin_eq_sum_roots (k₁ k₂ p s : ℕ) (hk₁ : 0 < k₁) (hp 
           x ^ (n - 1 - m) /
             (derivative (X ^ (s + p) - C (k₁ : ℂ) * X ^ p - C (k₂ : ℂ))).eval x).sum := by
   have hsep := padovanPerrin_charPoly_separable k₁ k₂ p s hk₁ hp hps hk
-  rw [padovanPerrin_eq_sum_rho (k₁ : ℂ) (k₂ : ℂ) p s (by omega) (by omega) v hv n hn]
+  rw [padovanPerrin_eq_sum_rho (k₁ : ℂ) (k₂ : ℂ) p s (by omega) v hv n hn]
   apply Finset.sum_congr rfl
   intro m hm
   have hm' : m < s + p := Finset.mem_range.mp hm

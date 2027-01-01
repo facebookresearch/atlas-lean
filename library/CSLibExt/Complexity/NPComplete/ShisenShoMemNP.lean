@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.ShisenShoDefs
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import Mathlib.Data.List.Nodup
@@ -30,7 +30,7 @@ all the bounded quantifiers. Bends of connecting paths can be guessed by determi
 clipping to the rectangle with a one-cell margin preserves every legal path. Thus neither
 integer arithmetic on unbounded coordinates nor multiplication of the dimensions is needed.
 
-The verifier uses `FrameLoop` on the raw encodings. The local `Reads` and `Tests` predicates
+The verifier uses `FrameLoop` on the raw encodings. The shared `Reads` and `Checks` predicates
 keep track of what those loops compute on successfully decoded inputs, including noncanonical
 representations. Only the multiplicity check needs to normalise all the labels first.
 -/
@@ -40,9 +40,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.ShisenSho
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-  (scan polyBlocks blocks_frame unframeBits unframeBits_encode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw polyDecode polyEncode)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyBlocks unframeBits)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open DecodedInputTests
+open Decoded (Readable)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 private abbrev Bits := List Bool
@@ -51,208 +53,27 @@ private abbrev Cell := ℕ × ℕ
 private abbrev Moves := List (Cell × Cell)
 private abbrev Certificate := List ℕ × Moves
 
-section
-variable {X A B : Type} [BitstringEncoding X] [BitstringEncoding A] [BitstringEncoding B]
-
-private def Reads (f : X → A) : Prop :=
-  ∃ r : Bits → Bits, IsPolyTime r ∧ ∀ s x, bitDecode s = some x → bitDecode (r s) = some (f x)
-
-private def Tests (p : X → Prop) : Prop :=
-  ∃ r : Bits → Bool, IsPolyTime r ∧ ∀ s x, bitDecode s = some x → (r s = true ↔ p x)
-
-private theorem Reads.input : Reads (fun x : X => x) :=
-  ⟨_, polyDecode polyEncode, fun _ _ h => h⟩
-
-private theorem Reads.const (a : A) : Reads (fun _ : X => a) :=
-  ⟨_, polyConst (bitEncode a), fun _ _ _ => by simp⟩
-
-private theorem Reads.fst {f : X → A × B} (hf : Reads f) : Reads (fun x => (f x).1) := by
-  obtain ⟨r, hr, h⟩ := hf
-  exact ⟨_, hr.comp polyFirstFrame, fun s x hs => (decode_pair_fields (h s x hs)).1⟩
-
-private theorem Reads.snd {f : X → A × B} (hf : Reads f) : Reads (fun x => (f x).2) := by
-  obtain ⟨r, hr, h⟩ := hf
-  exact ⟨_, hr.comp polyAfterFrame, fun s x hs => (decode_pair_fields (h s x hs)).2⟩
-
-private theorem Reads.up {f : X → A} (hf : Reads f) : Reads (fun z : X × B => f z.1) := by
-  obtain ⟨r, hr, h⟩ := hf
-  exact ⟨_, polyFirstFrame.comp hr, fun s z hs => h _ _ (decode_pair_fields hs).1⟩
-
-private theorem Reads.get {f : X → List A} {j : X → ℕ} (hf : Reads f) (hj : Reads j) (d : A) :
-    Reads (fun x => (f x).getD (j x) d) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨k, hk, e⟩ := hj
-  refine ⟨_, polyIte (polyFrameLt hk hr) (polyFrameAt hk hr) (polyConst (bitEncode d)), ?_⟩
-  intro s x hs
-  have he : decodeNat (k s) = j x := Option.some.inj (e s x hs)
-  dsimp only
-  rw [frameLt_decode (h s x hs), ← he]
-  by_cases hj : decodeNat (k s) < (f x).length
-  · rw [ite_eq_left (decide_eq_true hj), List.getD_eq_getElem _ _ hj]
-    exact frameAt_decode (h s x hs) hj
-  · simp [hj, List.getD]
-
-private theorem Reads.next {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => f x + 1 = g x) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨t, ht, e⟩ := hg
-  refine ⟨_, MaximumWeightConnectedSubgraph.polyNatAdd hr (polyConst [true]) ht, fun s x hs => ?_⟩
-  have ha : decodeNat (r s) = f x := Option.some.inj (h s x hs)
-  have hb : decodeNat (t s) = g x := Option.some.inj (e s x hs)
-  simp [ha, hb, show decodeNat [true] = 1 by rfl]
-
-private theorem Reads.eq {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => f x = g x) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨t, ht, e⟩ := hg
-  refine ⟨_, polyNatEq hr ht, fun s x hs => ?_⟩
-  have ha : decodeNat (r s) = f x := Option.some.inj (h s x hs)
-  have hb : decodeNat (t s) = g x := Option.some.inj (e s x hs)
-  simp [ha, hb]
-
-private theorem Reads.lt {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => f x < g x) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨t, ht, e⟩ := hg
-  refine ⟨_, polyNatLt hr ht, fun s x hs => ?_⟩
-  have ha : decodeNat (r s) = f x := Option.some.inj (h s x hs)
-  have hb : decodeNat (t s) = g x := Option.some.inj (e s x hs)
-  simp [ha, hb]
-
-private theorem Reads.inRange {j : X → ℕ} {f : X → List A} (hj : Reads j) (hf : Reads f) :
-    Tests (fun x => j x < (f x).length) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨t, ht, e⟩ := hj
-  refine ⟨_, polyFrameLt ht hr, fun s x hs => ?_⟩
-  have he : decodeNat (t s) = j x := Option.some.inj (e s x hs)
-  simp [frameLt_decode (h s x hs), he]
-
-private theorem Reads.atEnd {j : X → ℕ} {f : X → List A} (hj : Reads j) (hf : Reads f) :
-    Tests (fun x => j x = (f x).length) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨t, ht, e⟩ := hj
-  refine ⟨_, polyFrameCountEq ht hr, fun s x hs => ?_⟩
-  have he : decodeNat (t s) = j x := Option.some.inj (e s x hs)
-  simp [frameCountEq_decode (h s x hs), he, eq_comm]
-
-private theorem Reads.sameLength {f g : X → List A} (hf : Reads f) (hg : Reads g) :
-    Tests (fun x => (f x).length = (g x).length) := by
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨t, ht, e⟩ := hg
-  have ht' : IsPolyTime (fun _ : Bits => true) := polyHead (polyConst [true])
-  refine ⟨_, polyAll2 (P := fun _ _ _ => true) ht' (polyConst []) hr ht, fun s x hs => ?_⟩
-  rw [all2_decode (Q := fun _ _ => true) (h s x hs) (e s x hs) (by intros; rfl)]
-  simp
-
-variable {p q : X → Prop}
-
-private theorem Tests.iff (hp : Tests p) (h : ∀ x, p x ↔ q x) : Tests q := by
-  obtain ⟨r, hr, e⟩ := hp
-  exact ⟨r, hr, fun s x hs => (e s x hs).trans (h x)⟩
-
-private theorem Tests.and (hp : Tests p) (hq : Tests q) : Tests (fun x => p x ∧ q x) := by
-  obtain ⟨r, hr, h⟩ := hp
-  obtain ⟨t, ht, e⟩ := hq
-  exact ⟨_, combine Bool.and hr ht, fun s x hs => by simp [h s x hs, e s x hs]⟩
-
-private theorem Tests.or (hp : Tests p) (hq : Tests q) : Tests (fun x => p x ∨ q x) := by
-  obtain ⟨r, hr, h⟩ := hp
-  obtain ⟨t, ht, e⟩ := hq
-  exact ⟨_, combine Bool.or hr ht, fun s x hs => by simp [h s x hs, e s x hs]⟩
-
-private theorem Tests.not (hp : Tests p) : Tests (fun x => ¬ p x) := by
-  obtain ⟨r, hr, h⟩ := hp
-  exact ⟨_, polyNotB hr, fun s x hs => by simp [← h s x hs]⟩
-
-private theorem Tests.imp (hp : Tests p) (hq : Tests q) : Tests (fun x => p x → q x) :=
-  (hp.not.or hq).iff fun _ => or_iff_not_imp_left.trans (by simp)
-
-private theorem decodePack {s t : Bits} {x : X} {a : A} (hs : bitDecode s = some x)
-    (ht : bitDecode t = some a) : bitDecode (delimit s ++ t) = some (x, a) := by
-  unfold bitDecode BitstringEncoding.instProd
-  simp [hs, ht]
-
-private theorem Reads.all {f : X → List A} (hf : Reads f) {P : X → A → Prop}
-    (hp : Tests (fun z : X × A => P z.1 z.2)) : Tests (fun x => ∀ a ∈ f x, P x a) := by
-  classical
-  obtain ⟨r, hr, h⟩ := hf
-  obtain ⟨t, ht, e⟩ := hp
-  have hi : IsPolyTime (fun s : Bits => s) := polyDecode polyEncode
-  refine ⟨_, polyAllF (P := fun s b => t (delimit s ++ b))
-    ((polyPack polyFirstFrame polyAfterFrame).comp ht) hi hr, fun s x hs => ?_⟩
-  rw [allF_decode (Q := fun a => decide (P x a)) (h s x hs) ?_]
-  · simp
-  · intro b a hb
-    rw [Bool.eq_iff_iff, decide_eq_true_iff]
-    exact e _ _ (decodePack hs hb)
-
-private theorem Reads.ex {f : X → List A} (hf : Reads f) {P : X → A → Prop}
-    (hp : Tests (fun z : X × A => P z.1 z.2)) : Tests (fun x => ∃ a ∈ f x, P x a) :=
-  (hf.all (P := fun x a => ¬ P x a) hp.not).not.iff fun x => by simp
-
-private theorem Reads.mem {f : X → List ℕ} {j : X → ℕ} (hj : Reads j) (hf : Reads f) :
-    Tests (fun x => j x ∈ f x) :=
-  (hf.ex (P := fun x a => j x = a) (hj.up.eq Reads.input.snd)).iff fun x => by simp
-
-end
-
 /-! ### Checking label multiplicities -/
 
 -- Strip only the outer framing, then complete missing high bits within each label frame.
 private def labelsRaw : Bits → Bits :=
-  FrameMap.frameMap (fun (_ : Option Bool) b => (some b, [b]))
-    (fun q => if q = some false then [true] else []) none ∘ unframeBits
+  FrameMap.frameMap KAnonymity.natStep KAnonymity.natFinish none ∘ unframeBits
 
 private theorem labelsRaw_eq {x : Bits} {i : ShisenShoInstance} (hx : bitDecode x = some i) :
     labelsRaw x = bitEncode i.flatten := by
-  have frames : ∃ ps : List Bits,
-      unframeBits x = (ps.map delimit).flatten ∧ ps.map decodeNat = i.flatten := by
-    change (undelimitBlocks x).bind (List.mapM bitDecode) = some i at hx
-    obtain ⟨rs, h, e⟩ := Option.bind_eq_some_iff.mp hx
-    rw [blocks_decode_sound h]
-    clear h hx
-    replace e := List.mapM_eq_some_iff_forall₂.mp e
-    induction e with
-    | nil => exact ⟨[], by simp [unframeBits], rfl⟩
-    | @cons s row rs rows hr _ ih =>
-      rw [decode_list_nat] at hr
-      obtain ⟨ps, hp, rfl⟩ := Option.map_eq_some_iff.mp hr
-      obtain ⟨qs, hq, eq⟩ := ih
-      refine ⟨ps ++ qs, ?_, by simp [eq]⟩
-      simp only [List.map_cons, List.flatten_cons, List.map_append, List.flatten_append]
-      unfold unframeBits at hq ⊢
-      rw [blocks_frame, hq]
-      simpa using blocks_decode_sound hp
-  obtain ⟨ps, hp, he⟩ := frames
-  have norm (p : Bits) (q : Option Bool) :
-      scan (fun (_ : Option Bool) b => (some b, [b]))
-        (fun l => if l = some false then [true] else []) q p =
-        p ++ if p.getLast?.getD (q.getD true) = false then [true] else [] := by
-    induction p generalizing q with
-    | nil => cases q with
-      | none => rfl
-      | some b => cases b <;> rfl
-    | cons b p ih =>
-      rw [scan, ih]
-      cases p with
-      | nil => cases b <;> rfl
-      | cons c p => simp [List.getLast?_cons]
-  rw [labelsRaw, Function.comp_apply, hp, FrameMap.frameMap_frames, ← he,
+  obtain ⟨pss, rfl, rfl⟩ := (KAnonymity.decode_rows_iff _ _).mp hx
+  have he : unframeBits (KAnonymity.enc2 pss) = (pss.flatten.map delimit).flatten := by
+    rw [KAnonymity.enc2_eq, KAnonymity.unframeBits_frames]
+    simp only [List.map_flatten, List.flatten_flatten, List.map_map, Function.comp_def]
+  rw [labelsRaw, Function.comp_apply, he, FrameMap.frameMap_frames, ← List.map_flatten,
     encode_decoded_nat_blocks]
-  congr 1
-  apply List.map_inj_left.mpr
-  intro p _
-  rw [norm, FramedCNF.normalizeNat]
-  cases p.getLast? with
-  | none => simp
-  | some b => cases b <;> simp
+  simp only [KAnonymity.scan_nat]
 
 private theorem four_copies (l : List ℕ) :
     (FrameCount.countCheck true (bitEncode l) [true, true, true, true] &&
       FrameCount.countCheck false (bitEncode l) [true, true, true, true, true]) = true ↔
       ∀ n ∈ l, l.count n = 4 := by
-  have hinj : Function.Injective (bitEncode (α := ℕ)) := fun _ _ h => by
-    simpa only [bitDecode_bitEncode, Option.some.injEq] using congrArg (bitDecode (α := ℕ)) h
+  have hinj : Function.Injective (bitEncode (α := ℕ)) := Computability.Encoding.encode_injective _
   have h : bitEncode l = ((l.map bitEncode).map delimit).flatten := rfl
   simp only [h, FrameCount.countCheck, undelimitBlocks_flatten_delimit, Bool.and_eq_true,
     List.all_eq_true, List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
@@ -266,21 +87,22 @@ private theorem four_copies (l : List ℕ) :
   · intro h
     constructor <;> intro n hn <;> specialize h n hn <;> omega
 
-private theorem testsWellFormed : Tests WellFormed := by
-  have h : Reads (fun i : ShisenShoInstance => i) := Reads.input
+private theorem testsWellFormed : Checks WellFormed := by
+  have h : Reads (fun i : ShisenShoInstance => i) := Reads.self
   have h0 : Reads (fun _ : ShisenShoInstance => 0) := Reads.const _
-  have first := h.get h0 []
-  have rect := h.all (P := fun i row => row.length = (i.getD 0 []).length)
-    (Reads.input.snd.sameLength first.up)
-  have four : Tests (fun i : ShisenShoInstance => ∀ n ∈ i.flatten, i.flatten.count n = 4) := by
+  have first : Reads (fun i : ShisenShoInstance => i.getD 0 []) := Readable.get h h0 []
+  have rect := Checks.all (p := fun i row => row.length = (i.getD 0 []).length) h
+    (Checks.lengthEq Reads.self.snd (Readable.len first.lift))
+  have four : Checks (fun i : ShisenShoInstance => ∀ n ∈ i.flatten, i.flatten.count n = 4) := by
     have hp : IsPolyTime labelsRaw := (polyBlocks _ _ _).comp (FrameMap.polyFrameMap _ _ _)
     have hc (d : Bool) (u : Bits) :=
       (StreamScan.polyPair hp (polyConst u)).comp (FrameCount.isPolyTime_countCheck d)
     refine ⟨_, combine Bool.and (hc true [true, true, true, true])
-      (hc false [true, true, true, true, true]), fun s i hs => ?_⟩
+      (hc false [true, true, true, true, true]), ?_⟩
+    intro s i hs
     simp only [Function.comp_apply, labelsRaw_eq hs, four_copies]
-  exact ((h0.atEnd h).not.and ((h0.atEnd first).not.and (rect.and four))).iff fun i => by
-    simp only [WellFormed, eq_comm (a := (0 : ℕ)), List.length_eq_zero_iff, ne_eq]
+  simpa only [List.length_eq_zero_iff] using!
+    (Checks.lengthEq h h0).not.and ((Checks.lengthEq first h0).not.and (rect.and four))
 
 /-! ### Finite search for the bends -/
 
@@ -522,149 +344,157 @@ private theorem passes_iff {I : List ℕ} {i : ShisenShoInstance} {M : Moves}
 section
 variable {X : Type} [BitstringEncoding X]
 
+private theorem checksOfIff {p q : X → Prop} (hp : Checks p) (h : ∀ x, p x ↔ q x) : Checks q := by
+  rwa [← funext fun x => propext (h x)]
+
 -- Board cells use ordinary coordinates, bends use a one-unit offset to include -1.
 -- The offset is fixed for a given expression, not part of the input.
 private def Coord (f : X → ℤ) :=
   ∃ n : X → ℕ, Reads n ∧ ((∀ x, f x = (n x : ℤ)) ∨ (∀ x, f x = (n x : ℤ) - 1))
 private def Position (p : X → Point) := Coord (fun x => (p x).1) ∧ Coord (fun x => (p x).2)
 
-private theorem Reads.coord {f : X → ℕ} (h : Reads f) : Coord (fun x => f x) :=
+private theorem readCoord {f : X → ℕ} (h : Reads f) : Coord (fun x => f x) :=
   ⟨_, h, Or.inl (fun _ => rfl)⟩
 
-private theorem Reads.loc {f : X → Cell} (h : Reads f) : Position (fun x => loc (f x)) :=
-  ⟨h.fst.coord, h.snd.coord⟩
+private theorem readLoc {f : X → Cell} (h : Reads f) : Position (fun x => loc (f x)) :=
+  ⟨readCoord h.fst, readCoord h.snd⟩
 
 private theorem Coord.up {f : X → ℤ} {A : Type} [BitstringEncoding A] (h : Coord f) :
     Coord (fun z : X × A => f z.1) := by
   obtain ⟨n, hn, e⟩ := h
-  exact ⟨_, hn.up, e.imp (fun h _ => h _) (fun h _ => h _)⟩
+  exact ⟨_, hn.lift, e.imp (fun h _ => h _) (fun h _ => h _)⟩
 
 private theorem Position.up {p : X → Point} {A : Type} [BitstringEncoding A] (h : Position p) :
     Position (fun z : X × A => p z.1) := ⟨h.1.up, h.2.up⟩
 
 private theorem Coord.le {f g : X → ℤ} (hf : Coord f) (hg : Coord g) :
-    Tests (fun x => f x ≤ g x) := by
+    Checks (fun x => f x ≤ g x) := by
   obtain ⟨n, hn, en⟩ := hf
   obtain ⟨m, hm, em⟩ := hg
   rcases en with e | e <;> rcases em with d | d
-  · exact (hm.lt hn).not.iff fun x => by rw [e, d]; omega
-  · exact (hn.lt hm).iff fun x => by rw [e, d]; omega
-  · exact ((hm.lt hn).not.or (hm.next hn)).iff fun x => by rw [e, d]; omega
-  · exact (hm.lt hn).not.iff fun x => by rw [e, d]; omega
+  · exact checksOfIff (Decoded.Test.le hn hm) fun x => by rw [e, d]; omega
+  · exact checksOfIff (Checks.lt hn hm) fun x => by rw [e, d]; omega
+  · exact checksOfIff (Decoded.Test.le hn (Readable.add hm (.const 1))) fun x => by
+      rw [e, d]; omega
+  · exact checksOfIff (Decoded.Test.le hn hm) fun x => by rw [e, d]; omega
 
 private theorem Coord.eq {f g : X → ℤ} (hf : Coord f) (hg : Coord g) :
-    Tests (fun x => f x = g x) :=
-  ((hf.le hg).and (hg.le hf)).iff fun _ => le_antisymm_iff.symm
+    Checks (fun x => f x = g x) :=
+  checksOfIff ((hf.le hg).and (hg.le hf)) fun _ => le_antisymm_iff.symm
 
 private theorem Coord.between {f g h : X → ℤ} (hf : Coord f) (hg : Coord g) (hh : Coord h) :
-    Tests (fun x => min (f x) (g x) ≤ h x ∧ h x ≤ max (f x) (g x)) :=
-  (((hf.le hh).or (hg.le hh)).and ((hh.le hf).or (hh.le hg))).iff fun x => by
+    Checks (fun x => min (f x) (g x) ≤ h x ∧ h x ≤ max (f x) (g x)) :=
+  checksOfIff (((hf.le hh).or (hg.le hh)).and ((hh.le hf).or (hh.le hg))) fun x => by
     rw [min_le_iff, le_max_iff]
 
 variable {p q a b : X → Point} {I : X → List ℕ} {i : X → ShisenShoInstance}
   {M : X → Moves} {t : X → ℕ}
 
 private theorem Position.ne (ha : Position a) (hb : Position b) :
-    Tests (fun x => a x ≠ b x) :=
-  ((ha.1.eq hb.1).and (ha.2.eq hb.2)).not.iff fun _ => by rw [Ne, Prod.ext_iff]
+    Checks (fun x => a x ≠ b x) :=
+  checksOfIff ((ha.1.eq hb.1).and (ha.2.eq hb.2)).not fun _ => by rw [Ne, Prod.ext_iff]
 
 private theorem Position.align (ha : Position a) (hb : Position b) :
-    Tests (fun x => aligned (a x) (b x)) := (ha.1.eq hb.1).or (ha.2.eq hb.2)
+    Checks (fun x => aligned (a x) (b x)) := (ha.1.eq hb.1).or (ha.2.eq hb.2)
 
 private theorem Position.segment (ha : Position a) (hb : Position b) (hq : Position q) :
-    Tests (fun x => OnSegment (a x) (b x) (q x)) :=
+    Checks (fun x => OnSegment (a x) (b x) (q x)) :=
   ((ha.1.eq hb.1).and ((hq.1.eq ha.1).and (ha.2.between hb.2 hq.2))).or
     ((ha.2.eq hb.2).and ((hq.2.eq ha.2).and (ha.1.between hb.1 hq.1)))
 
 private theorem Position.hit (hq : Position q) {m : X → Cell × Cell} (hm : Reads m) :
-    Tests (fun x => q x ∈ ends (move (m x))) :=
-  ((hq.ne hm.fst.loc).not.or (hq.ne hm.snd.loc).not).iff fun _ => by simp [ends, move]
+    Checks (fun x => q x ∈ ends (move (m x))) :=
+  checksOfIff ((hq.ne (readLoc hm.fst)).not.or (hq.ne (readLoc hm.snd)).not) fun _ => by
+    simp [ends, move]
 
 private theorem checkRemoved (hI : Reads I) (hM : Reads M) (ht : Reads t) (hq : Position q) :
-    Tests (fun x => removed (I x) (M x) (t x) (q x)) := by
+    Checks (fun x => removed (I x) (M x) (t x) (q x)) := by
   unfold removed
-  apply hI.ex
-  have u : Reads (fun z : X × ℕ => z.2) := Reads.input.snd
-  exact (u.lt ht.up).and (hq.up.hit (hM.up.get u default))
+  apply Checks.any hI
+  have u : Reads (fun z : X × ℕ => z.2) := Reads.self.snd
+  exact (Checks.lt u ht.lift).and (hq.up.hit (Readable.get hM.lift u default))
 
 private theorem checkInside {r c : X → ℕ} (hi : Reads i) (hr : Reads r) (hc : Reads c) :
-    Tests (fun x => inside (i x) (r x, c x)) :=
-  (hr.inRange hi).and (hc.inRange (hi.get (Reads.const 0) []))
+    Checks (fun x => inside (i x) (r x, c x)) :=
+  (Checks.lt hr (Readable.len hi)).and (Checks.lt hc (Readable.len (Readable.get hi (.const 0) [])))
 
 private theorem checkCells (hI : Reads I) (hi : Reads i) {P : X → Point → Prop}
-    (h : Tests (fun z : (X × ℕ) × ℕ => P z.1.1 (loc (z.1.2, z.2)))) :
-    Tests (fun x => AllCells (I x) (i x) (P x)) := by
+    (h : Checks (fun z : (X × ℕ) × ℕ => P z.1.1 (loc (z.1.2, z.2)))) :
+    Checks (fun x => AllCells (I x) (i x) (P x)) := by
   unfold AllCells
-  apply hI.all
-  apply hI.up.all
-  exact (checkInside hi.up.up Reads.input.fst.snd Reads.input.snd).imp h
+  apply Checks.all hI
+  apply Checks.all hI.lift
+  exact (checkInside hi.lift.lift Reads.self.fst.snd Reads.self.snd).imp h
 
 private theorem checkBend (hI : Reads I) {P : X → Point → Prop}
-    (h : Tests (fun z : (X × ℕ) × ℕ => P z.1.1 ((z.1.2 : ℤ) - 1, (z.2 : ℤ) - 1))) :
-    Tests (fun x => Bend (I x) (P x)) := by
+    (h : Checks (fun z : (X × ℕ) × ℕ => P z.1.1 ((z.1.2 : ℤ) - 1, (z.2 : ℤ) - 1))) :
+    Checks (fun x => Bend (I x) (P x)) := by
   unfold Bend
-  apply hI.ex
-  apply hI.up.ex
+  apply Checks.any hI
+  apply Checks.any hI.lift
   exact h
 
 private theorem bendPosition :
     Position (fun z : (X × ℕ) × ℕ => ((z.1.2 : ℤ) - 1, (z.2 : ℤ) - 1)) :=
-  ⟨⟨_, Reads.input.fst.snd, Or.inr (fun _ => rfl)⟩, ⟨_, Reads.input.snd, Or.inr (fun _ => rfl)⟩⟩
+  ⟨⟨_, Reads.self.fst.snd, Or.inr (fun _ => rfl)⟩, ⟨_, Reads.self.snd, Or.inr (fun _ => rfl)⟩⟩
 
 private theorem clearPath (hI : Reads I) (hi : Reads i) (hM : Reads M) (ht : Reads t)
     (ha : Position a) (hb : Position b) (hp : Position p) (hq : Position q) :
-    Tests (fun x => aligned (a x) (p x) ∧ aligned (p x) (q x) ∧ aligned (q x) (b x) ∧
+    Checks (fun x => aligned (a x) (p x) ∧ aligned (p x) (q x) ∧ aligned (q x) (b x) ∧
       AllCells (I x) (i x) fun v =>
         (OnSegment (a x) (p x) v ∨ OnSegment (p x) (q x) v ∨ OnSegment (q x) (b x) v) →
         v ≠ a x → v ≠ b x → removed (I x) (M x) (t x) v) := by
   refine (ha.align hp).and ((hp.align hq).and ((hq.align hb).and ?_))
   apply checkCells hI hi
   have v : Position (fun z : (X × ℕ) × ℕ => loc (z.1.2, z.2)) :=
-    ⟨Reads.input.fst.snd.coord, Reads.input.snd.coord⟩
+    ⟨readCoord Reads.self.fst.snd, readCoord Reads.self.snd⟩
   exact ((ha.up.up.segment hp.up.up v).or
     ((hp.up.up.segment hq.up.up v).or (hq.up.up.segment hb.up.up v))).imp
-    ((v.ne ha.up.up).imp ((v.ne hb.up.up).imp (checkRemoved hI.up.up hM.up.up ht.up.up v)))
+    ((v.ne ha.up.up).imp ((v.ne hb.up.up).imp
+      (checkRemoved hI.lift.lift hM.lift.lift ht.lift.lift v)))
 
 private theorem checkRoute (hI : Reads I) (hi : Reads i) (hM : Reads M) (ht : Reads t)
     (ha : Position a) (hb : Position b) :
-    Tests (fun x => Route (I x) (i x) (removed (I x) (M x) (t x)) (a x) (b x)) := by
+    Checks (fun x => Route (I x) (i x) (removed (I x) (M x) (t x)) (a x) (b x)) := by
   unfold Route
   apply checkBend hI
-  apply checkBend hI.up.up
-  exact clearPath hI.up.up.up.up hi.up.up.up.up hM.up.up.up.up ht.up.up.up.up
+  apply checkBend hI.lift.lift
+  exact clearPath hI.lift.lift.lift.lift hi.lift.lift.lift.lift
+    hM.lift.lift.lift.lift ht.lift.lift.lift.lift
     ha.up.up.up.up hb.up.up.up.up bendPosition.up.up bendPosition
 
 private theorem checkLegal (hI : Reads I) (hi : Reads i) (hM : Reads M) (ht : Reads t)
     {m : X → Cell × Cell} (hm : Reads m) :
-    Tests (fun x => legal (I x) (i x) (M x) (t x) (m x)) := by
+    Checks (fun x => legal (I x) (i x) (M x) (t x) (m x)) := by
   have lab {c : X → Cell} (hc : Reads c) : Reads (fun x => label (i x) (loc (c x))) := by
-    simpa [label, loc] using (hi.get hc.fst []).get hc.snd 0
-  have a := hm.fst.loc
-  have b := hm.snd.loc
+    simpa [label, loc] using! Readable.get (Readable.get hi hc.fst []) hc.snd 0
+  have a := readLoc hm.fst
+  have b := readLoc hm.snd
   exact (checkInside hi hm.fst.fst hm.fst.snd).and ((checkInside hi hm.snd.fst hm.snd.snd).and
     ((a.ne b).and ((checkRemoved hI hM ht a).not.and ((checkRemoved hI hM ht b).not.and
-      (((lab hm.fst).eq (lab hm.snd)).and (checkRoute hI hi hM ht a b))))))
+      ((Checks.eq (lab hm.fst) (lab hm.snd)).and (checkRoute hI hi hM ht a b))))))
 
 private theorem checkPasses (hI : Reads I) (hi : Reads i) (hM : Reads M) :
-    Tests (fun x => passes (I x) (i x) (M x)) := by
+    Checks (fun x => passes (I x) (i x) (M x)) := by
   unfold passes
-  apply Tests.and
+  apply Checks.and
   · apply checkCells hI hi
-    apply hM.up.up.ex
+    apply Checks.any hM.lift.lift
     have v : Position (fun z : (X × ℕ) × ℕ => loc (z.1.2, z.2)) :=
-      ⟨Reads.input.fst.snd.coord, Reads.input.snd.coord⟩
-    exact v.up.hit Reads.input.snd
-  · apply hI.all
-    have u : Reads (fun z : X × ℕ => z.2) := Reads.input.snd
-    exact (u.inRange hM.up).imp (checkLegal hI.up hi.up hM.up u (hM.up.get u default))
+      ⟨readCoord Reads.self.fst.snd, readCoord Reads.self.snd⟩
+    exact v.up.hit Reads.self.snd
+  · apply Checks.all hI
+    have u : Reads (fun z : X × ℕ => z.2) := Reads.self.snd
+    exact (Checks.lt u (Readable.len hM.lift)).imp
+      (checkLegal hI.lift hi.lift hM.lift u (Readable.get hM.lift u default))
 
 private theorem checkClosed {A : Type} [BitstringEncoding A] {f : X → List A}
-    (hI : Reads I) (hf : Reads f) : Tests (fun x => Closed (I x) (f x).length) := by
+    (hI : Reads I) (hf : Reads f) : Checks (fun x => Closed (I x) (f x).length) := by
   unfold Closed
-  apply hI.all
-  have u : Reads (fun z : X × ℕ => z.2) := Reads.input.snd
-  apply ((u.inRange hf.up).or (u.atEnd hf.up)).imp
-  exact (hI.up.ex (P := fun z a => z.2 + 1 = a) (u.up.next Reads.input.snd)).iff fun _ => by simp
+  apply Checks.all hI
+  have u : Reads (fun z : X × ℕ => z.2) := Reads.self.snd
+  have n := Readable.len (hf.lift (γ := ℕ))
+  exact ((Checks.lt u n).or (Checks.eq u n)).imp (Checks.mem (Readable.add u (.const 1)) hI.lift)
 
 end
 
@@ -674,16 +504,16 @@ private def accepts (z : ShisenShoInstance × Certificate) :=
   WellFormed z.1 ∧ 0 ∈ z.2.1 ∧ Closed z.2.1 z.1.length ∧
     Closed z.2.1 (z.1.getD 0 []).length ∧ Closed z.2.1 z.2.2.length ∧ passes z.2.1 z.1 z.2.2
 
-private theorem testsAccepts : Tests accepts := by
-  have h : Reads (fun z : ShisenShoInstance × Certificate => z) := Reads.input
+private theorem testsAccepts : Checks accepts := by
+  have h : Reads (fun z : ShisenShoInstance × Certificate => z) := Reads.self
   have hi := h.fst
   have hI := h.snd.fst
   have hM := h.snd.snd
-  have wf : Tests (fun z : ShisenShoInstance × Certificate => WellFormed z.1) := by
+  have wf : Checks (fun z : ShisenShoInstance × Certificate => WellFormed z.1) := by
     obtain ⟨r, hr, e⟩ := testsWellFormed
-    exact ⟨_, polyFirstFrame.comp hr, fun _ _ hs => e _ _ (decode_pair_fields hs).1⟩
-  exact wf.and (((Reads.const 0).mem hI).and ((checkClosed hI hi).and
-    ((checkClosed hI (hi.get (Reads.const 0) [])).and
+    exact ⟨_, polyFirstFrame.comp hr, fun hs => e (decode_pair_fields hs).1⟩
+  exact wf.and ((Checks.mem (.const 0) hI).and ((checkClosed hI hi).and
+    ((checkClosed hI (Readable.get hi (.const 0) [])).and
       ((checkClosed hI hM).and (checkPasses hI hi hM)))))
 
 private theorem sound {i : ShisenShoInstance} {w : Certificate} (h : accepts (i, w)) :
@@ -745,63 +575,34 @@ private theorem complete {x : Bits} {i : ShisenShoInstance} (hx : bitDecode x = 
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     omega
   have movesSize : (bitEncode M).length ≤ M.length * (2 * (9 * x.length + 4) + 1) := by
-    apply MaximumWeightConnectedSubgraph.length_encode_list_le
+    apply length_bitEncode_list_le
     intro m hmem
     have h {p} (hp : p ∈ ends (move m)) := hs.1.mem_iff.mp
       (List.mem_flatMap.mpr ⟨_, List.mem_map_of_mem (f := move) hmem, hp⟩)
     have ha := cellSize (c := m.1) (h (by simp [ends, move]))
     have hb := cellSize (c := m.2) (h (by simp [ends, move]))
-    change (delimit (bitEncode m.1) ++ bitEncode m.2).length ≤ _
-    rw [List.length_append, length_delimit]
+    rw [length_bitEncode_prod]
     omega
   have hm' := movesSize.trans (Nat.mul_le_mul_right _ hm)
-  change (delimit (bitEncode I) ++ bitEncode M).length ≤ _
-  rw [List.length_append, length_delimit]
+  rw [length_bitEncode_prod]
   nlinarith
 
-/-! ### The verifier rejects undecodable inputs before using the decoded checks. -/
-
-private def verify (r : Bits → Bool) (q : Bits × Bits) : Bool :=
-  (bitDecode (α := ShisenShoInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && r (delimit q.1 ++ q.2)
-
-private theorem polyVerify {r : Bits → Bool} (hr : IsPolyTime r) : IsPolyTime (verify r) := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
+/-- **GENERALIZED SHISEN-SHO belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem shisenSho_mem_NP :
+    shisenShoDec ∈ Cslib.Complexity.NP := by
   have hc := polyDecodable_prod polyDecodable_nat polyDecodable_nat
   have hi : PolyDecodable ShisenShoInstance :=
     polyDecodable_list (polyDecodable_list polyDecodable_nat)
   have hcert : PolyDecodable Certificate :=
     polyDecodable_prod (polyDecodable_list polyDecodable_nat)
       (polyDecodable_list (polyDecodable_prod hc hc))
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hcert _ hw)) ((polyPack hx hw).comp hr)
-  refine polyFromRaw h fun q => ?_
-  have he : bitEncode q = delimit (bitEncode q.1) ++ bitEncode q.2 := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-
-/-- **GENERALIZED SHISEN-SHO belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem shisenSho_mem_NP :
-    shisenShoDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨r, hr, h⟩ := testsAccepts
-  refine ⟨Polynomial.C 32 * (Polynomial.X + Polynomial.C 2) ^ 2, verify r, polyVerify hr,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := ShisenShoInstance) x with
-  | none => simp [shisenShoDec, hx, verify]
-  | some i =>
-    simp only [shisenShoDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w, hlen, hw'⟩ := complete hx hw hf
-      refine ⟨bitEncode w, by simpa using hlen, ?_⟩
-      simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-      exact (h _ _ (decodePack hx (bitDecode_bitEncode w))).mpr hw'
-    · rintro ⟨w, _, hv⟩
-      simp only [verify, Bool.and_eq_true] at hv
-      obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp hv.1.2
-      exact sound ((h _ _ (decodePack hx hc)).mp hv.2)
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ ShisenShoFeasible i)
+    (check := fun i w => accepts (i, w)) hi hcert
+    (Polynomial.C 32 * (Polynomial.X + Polynomial.C 2) ^ 2) (fun x => ?_)
+    testsAccepts (fun _ _ => sound) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := ShisenShoInstance) x <;> simp [shisenShoDec, hx]
+  · obtain ⟨w, hlen, hw⟩ := complete hx h.1 h.2
+    exact ⟨w, hw, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.ShisenSho

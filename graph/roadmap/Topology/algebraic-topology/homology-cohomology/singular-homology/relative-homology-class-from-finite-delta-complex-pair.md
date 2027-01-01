@@ -8,11 +8,19 @@ Represent $c$ by a relative cycle $z = \sum_i g_i\sigma_i$ with $\partial z \in 
 
 ## Expansion
 
-A good expansion of this node links each result it uses: $\Delta$-complex structure on a topological space $X$; Subcomplex of a $\Delta$-complex; $\Delta$-complex pair $(K, L)$; Relative singular homology $H_n(X, A; G)$ of a pair of spaces with coefficients in an abelian group $G$: the homology of the chain complex $(C_n(X)/C_n(A)) \otimes G$; Universal property of the quotient topology: for a quotient map $q\colon X \to Y$, a continuous map $X \to Z$ constant on the fibres of $q$ factors uniquely through a continuous map $Y \to Z$.
+- A $\Delta$-complex structure on a topological space.
+- A subcomplex of a $\Delta$-complex and the associated pair $(K,L)$.
 
 ## Depends on
 
+- [Relative singular homology with coefficients](relative-homology-with-coefficients.md)
 - [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](relative-homology-induced-homomorphism.md)
+
+## Proof depends on
+
+- [Continuity out of a disjoint union](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/continuity-out-of-a-disjoint-union.md), for the map on the simplex copies.
+- [Quotient projection for a relation](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/quotient-projection-for-a-relation.md), for the face identifications.
+- [Factoring continuous maps through a quotient map](../../../topological-spaces/inducing-maps-embeddings-and-quotient-maps/quotient-map-factorisation.md), for the map $f:K\to X$.
 
 ## Sources
 

@@ -55,3 +55,6 @@
 - [A block of ones on the blank tape](a-block-of-ones-on-the-blank-tape.md)
 - [Busy Beaver machines compute every computable function in unary](busy-beaver-machines-compute-computable-functions.md)
 - [The busy beaver function dominates every computable function](the-busy-beaver-function-dominates-every.md)
+- [Eventual dominance of the Busy Beaver score and shift functions](busy-beaver-dominates-computable.md)
+
+The exposition gives the proof of the dominance result; the companion article records its Lean formalization.

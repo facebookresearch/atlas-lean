@@ -125,10 +125,9 @@ private lemma conj_right {Y : Subgroup G} (hYc : ∀ y ∈ Y, ∀ y' ∈ Y, y * 
   rw [e1, e2, h, e3, commutatorElement_eq_one_iff_mul_comm.mpr (hYc b₃ hb₃ b hb)]
   group
 
-/-- Itô's theorem: if `G = XY` with `X` and `Y` abelian, then the commutators `⁅a, b⁆`
-(`a ∈ X`, `b ∈ Y`) generate a normal abelian subgroup containing the derived subgroup; in
-particular the derived subgroup of `G` is abelian. -/
-private lemma ito {X Y : Subgroup G} (hXc : ∀ x ∈ X, ∀ x' ∈ X, x * x' = x' * x)
+/-- Itô's theorem: if `G = XY` with `X` and `Y` abelian, then the derived subgroup of `G` is
+abelian. -/
+lemma ito {X Y : Subgroup G} (hXc : ∀ x ∈ X, ∀ x' ∈ X, x * x' = x' * x)
     (hYc : ∀ y ∈ Y, ∀ y' ∈ Y, y * y' = y' * y) (hfac : ∀ g : G, ∃ x ∈ X, ∃ y ∈ Y, g = x * y) :
     ∀ u ∈ commutator G, ∀ v ∈ commutator G, u * v = v * u := by
   set S : Set G := {c | ∃ a ∈ X, ∃ b ∈ Y, c = ⁅a, b⁆}
@@ -235,9 +234,8 @@ private lemma ito {X Y : Subgroup G} (hXc : ∀ x ∈ X, ∀ x' ∈ X, x * x' = 
   exact hNc u (hle hu) v (hle hv)
 
 /-- If `G = XY` with `X` and `Y` abelian and a non-trivial element of `Y` centralizes the derived
-subgroup, then `X` or `Y` contains a non-trivial normal subgroup of `G`: the centre of
-`G' ⊔ Y` is normal and commutes with `Y`, so it lies in `Y` unless the centre of `G` meets `X`. -/
-private lemma normal_of_centralizes {X Y : Subgroup G} (hXc : ∀ x ∈ X, ∀ x' ∈ X, x * x' = x' * x)
+subgroup, then `X` or `Y` contains a non-trivial normal subgroup of `G`. -/
+lemma normal_of_centralizes {X Y : Subgroup G} (hXc : ∀ x ∈ X, ∀ x' ∈ X, x * x' = x' * x)
     (hYc : ∀ y ∈ Y, ∀ y' ∈ Y, y * y' = y' * y) (hfac : ∀ g : G, ∃ x ∈ X, ∃ y ∈ Y, g = x * y)
     {y₀ : G} (hy₀ : y₀ ∈ Y) (hy₀1 : y₀ ≠ 1) (hy₀c : ∀ d ∈ commutator G, y₀ * d = d * y₀) :
     ∃ N : Subgroup G, N.Normal ∧ N ≠ ⊥ ∧ (N ≤ X ∨ N ≤ Y) := by

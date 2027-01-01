@@ -15,7 +15,7 @@ The stationary distribution $x^t$ is a fixed point of the matrix $Q^t$ built fro
 ## Proof depends on
 
 - [Optimistic Hedge achieves polylogarithmic individual regret in general-sum games](optimistic-hedge-polylog-regret.md)
-- [No-swap-regret dynamics converge to correlated equilibria](../../no-regret-dynamics/no-swap-regret-dynamics-converge-to-correlated-equilibria.md)
+- [Mixed swap regret to the one-switch model](../../regret-and-empirical-equilibria/is-correlated-eq-expect-product-dist-of.md)
 - [Higher-order smoothness of Optimistic Hedge iterates](higher-order-smoothness-optimistic-hedge.md)
 
 ## Sources

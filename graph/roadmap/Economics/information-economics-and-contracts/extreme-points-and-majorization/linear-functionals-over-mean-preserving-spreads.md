@@ -1,6 +1,6 @@
 # Linear functionals over mean-preserving spreads
 
-In [majorization](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and right-continuous, $c : [0, 1] \to \mathbb{R}$ bounded and measurable, and consider maximizing $\int_0^1 c(x)h(x)\, dx$ over $h \in \mathrm{MPS}(f)$. Then:
+In [majorization](majorizes.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and right-continuous, with its set of [mean-preserving spreads](mean-preserving-spreads.md) $\mathrm{MPS}(f)$, $c : [0, 1] \to \mathbb{R}$ bounded and measurable, and consider maximizing $\int_0^1 c(x)h(x)\, dx$ over $h \in \mathrm{MPS}(f)$. Then:
 
 1. if $c$ is non-decreasing, $f$ is a maximizer;
 2. if $c$ is non-increasing, the constant $\mu_f = \int_0^1 f$ is a maximizer;
@@ -18,7 +18,8 @@ and for non-increasing $c$ the same holds with $\nu \le 0$. For 1, every $h \in 
 
 ## Depends on
 
-- [Majorization and sets of mean-preserving spreads and contractions](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md)
+- [Majorization of non-decreasing functions on the unit interval](majorizes.md)
+- [The mean-preserving spreads of a non-decreasing function](mean-preserving-spreads.md)
 - [Extreme points of the mean-preserving spreads of a function](extreme-points-of-the-mean-preserving-spreads-of-a-function.md)
 
 ## Proof depends on

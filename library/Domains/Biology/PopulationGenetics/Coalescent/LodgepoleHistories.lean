@@ -117,111 +117,25 @@ variable {α : Type*}
 
 /-! ### Structure of the addresses -/
 
-private theorem internalAddrs_subset_nodeAddrs :
-    ∀ t : BinaryTree α, internalAddrs t ⊆ nodeAddrs t
-  | .nil => by simp [internalAddrs]
-  | .node _ l r => by
-    intro v hv
-    simp only [internalAddrs, nodeAddrs, mem_insert, mem_union, Finset.mem_map,
-      Function.Embedding.coeFn_mk] at hv ⊢
-    rcases hv with hv | ⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩
-    · exact Or.inl hv
-    · exact Or.inr (Or.inl ⟨w, internalAddrs_subset_nodeAddrs l hw, rfl⟩)
-    · exact Or.inr (Or.inr ⟨w, internalAddrs_subset_nodeAddrs r hw, rfl⟩)
-
-private theorem mem_nodeAddrs_of_prefix :
-    ∀ (t : BinaryTree α) {u v : List Bool}, v ∈ nodeAddrs t → u <+: v → u ∈ nodeAddrs t
-  | .nil, u, v, hv, huv => by
-    simp only [nodeAddrs, mem_singleton] at hv ⊢
-    subst hv
-    exact List.prefix_nil.1 huv
-  | .node _ l r, u, v, hv, huv => by
-    simp only [nodeAddrs, mem_insert, mem_union, Finset.mem_map,
-      Function.Embedding.coeFn_mk] at hv ⊢
-    rcases u with _ | ⟨b, u⟩
-    · exact Or.inl rfl
-    · right
-      rcases hv with rfl | ⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩
-      · simp at huv
-      · obtain ⟨rfl, hu⟩ := List.cons_prefix_cons.1 huv
-        exact Or.inl ⟨u, mem_nodeAddrs_of_prefix l hw hu, rfl⟩
-      · obtain ⟨rfl, hu⟩ := List.cons_prefix_cons.1 huv
-        exact Or.inr ⟨u, mem_nodeAddrs_of_prefix r hw hu, rfl⟩
-
-private theorem append_mem_nodeAddrs :
-    ∀ (t : BinaryTree α) {k : List Bool}, k ∈ internalAddrs t → ∀ b, k ++ [b] ∈ nodeAddrs t
-  | .nil, k, hk, _ => by simp [internalAddrs] at hk
-  | .node _ l r, k, hk, b => by
-    simp only [internalAddrs, nodeAddrs, mem_insert, mem_union, Finset.mem_map,
-      Function.Embedding.coeFn_mk] at hk ⊢
-    rcases hk with rfl | ⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩
-    · cases b
-      · cases l <;> simp [nodeAddrs]
-      · cases r <;> simp [nodeAddrs]
-    · exact Or.inr (Or.inl ⟨w ++ [b], append_mem_nodeAddrs l hw b, rfl⟩)
-    · exact Or.inr (Or.inr ⟨w ++ [b], append_mem_nodeAddrs r hw b, rfl⟩)
-
-private theorem exists_leaf_of_mem_nodeAddrs :
-    ∀ (t : BinaryTree α) {v : List Bool}, v ∈ nodeAddrs t → ∃ x ∈ leafAddrs t, v <+: x
-  | .nil, v, hv => by
-    simp only [nodeAddrs, mem_singleton] at hv
-    exact ⟨[], by simp [leafAddrs], by simp [hv]⟩
-  | .node _ l r, v, hv => by
-    simp only [nodeAddrs, mem_insert, mem_union, Finset.mem_map, Function.Embedding.coeFn_mk] at hv
-    rcases hv with rfl | ⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩
-    · obtain ⟨x, hx, -⟩ := exists_leaf_of_mem_nodeAddrs l
-        (show [] ∈ nodeAddrs l by cases l <;> simp [nodeAddrs])
-      exact ⟨false :: x, by simp [leafAddrs, hx], List.nil_prefix⟩
-    · obtain ⟨x, hx, hwx⟩ := exists_leaf_of_mem_nodeAddrs l hw
-      exact ⟨false :: x, by simp [leafAddrs, hx], List.cons_prefix_cons.2 ⟨rfl, hwx⟩⟩
-    · obtain ⟨x, hx, hwx⟩ := exists_leaf_of_mem_nodeAddrs r hw
-      exact ⟨true :: x, by simp [leafAddrs, hx], List.cons_prefix_cons.2 ⟨rfl, hwx⟩⟩
-
-/-- Condition (a) says exactly that each internal node is mapped to the branch of one of its
-ancestors or of itself: below an internal node `k` there are leaves on both sides, so a branch
-strictly below `k` would miss some leaf descending from `k`. -/
-private theorem leaf_condition_iff (t : BinaryTree α) {k v : List Bool}
-    (hk : k ∈ internalAddrs t) :
-    (∀ x ∈ leafAddrs t, k <+: x → v <+: x) ↔ v <+: k := by
-  constructor
-  · intro h
-    obtain ⟨x₀, hx₀, hkx₀⟩ := exists_leaf_of_mem_nodeAddrs t (append_mem_nodeAddrs t hk false)
-    obtain ⟨x₁, hx₁, hkx₁⟩ := exists_leaf_of_mem_nodeAddrs t (append_mem_nodeAddrs t hk true)
-    have hv₀ := h x₀ hx₀ ((List.prefix_append k [false]).trans hkx₀)
-    have hv₁ := h x₁ hx₁ ((List.prefix_append k [true]).trans hkx₁)
-    by_contra hvk
-    have hlen : k.length < v.length := by
-      by_contra hlt
-      exact hvk (List.prefix_of_prefix_length_le hv₀
-        ((List.prefix_append k [false]).trans hkx₀) (by omega))
-    have e₀ := hv₀.getElem hlen
-    have e₁ := hv₁.getElem hlen
-    have f₀ := hkx₀.getElem (show k.length < (k ++ [false]).length by simp)
-    have f₁ := hkx₁.getElem (show k.length < (k ++ [true]).length by simp)
-    simp only [List.getElem_append_right (le_refl _), Nat.sub_self,
-      List.getElem_cons_zero] at f₀ f₁
-    rw [← e₀] at f₀
-    rw [← e₁] at f₁
-    exact absurd (f₀.trans f₁.symm) (by decide)
-  · intro hvk x _ hkx
-    exact hvk.trans hkx
-
 /-- The depth functions of a tree: for each internal node `k`, the depth `e k ≤ |k|` of the node
 whose branch receives `k`, non-decreasing down the tree. -/
 private def DepthFn (t : BinaryTree α) : Type :=
   {e : internalAddrs t → ℕ // (∀ k, e k ≤ k.1.length) ∧
     ∀ k₁ k₂ : internalAddrs t, k₁.1 <+: k₂.1 → e k₁ ≤ e k₂}
 
+open MathlibExt.Biology.Phylogenetics.TreeCount PlaneTree in
 /-- A matching coalescent history is determined by the depths of the images of the internal
 nodes: each image is an ancestor (or the node itself), and condition (b) says the depths do not
 decrease down the tree. -/
 private def historyEquivDepthFn (t : BinaryTree α) : MatchingCoalescentHistory t ≃ DepthFn t where
   toFun h := ⟨fun k => (h.1 k).1.length, fun k =>
-      ((leaf_condition_iff t k.2).1 (h.2.1 k)).length_le, fun k₁ k₂ hk =>
-      (h.2.2 k₁ k₂ hk).length_le⟩
-  invFun e := ⟨fun k => ⟨k.1.take (e.1 k),
-      mem_nodeAddrs_of_prefix t (internalAddrs_subset_nodeAddrs t k.2) (List.take_prefix _ _)⟩,
-    fun k => (leaf_condition_iff t k.2).2 (List.take_prefix _ _), fun k₁ k₂ hk => by
+      (branchPrefix h k).length_le, fun k₁ k₂ hk => (h.2.2 k₁ k₂ hk).length_le⟩
+  invFun e := ⟨fun k => ⟨k.1.take (e.1 k), by
+      obtain ⟨s, hn, hi, _⟩ := addresses
+      rw [hn]
+      have hk : k.1 ∈ s.internalNodes := hi ▸ k.2
+      exact mem_nodes_of_prefix (mem_nodes_of_mem_internalNodes hk) (List.take_prefix _ _)⟩,
+    fun k _ _ hkx => (List.take_prefix (e.1 k) k.1).trans hkx, fun k₁ k₂ hk => by
       have h₁ : k₁.1.take (e.1 k₁) = k₂.1.take (e.1 k₁) := by
         obtain ⟨w, hw⟩ := hk
         rw [← hw, List.take_append_of_le_length (e.2.1 k₁)]
@@ -230,11 +144,27 @@ private def historyEquivDepthFn (t : BinaryTree α) : MatchingCoalescentHistory 
       exact List.take_prefix_take_left (e.2.2 k₁ k₂ hk)⟩
   left_inv h := by
     refine Subtype.ext (funext fun k => Subtype.ext ?_)
-    have hk := (leaf_condition_iff t k.2).1 (h.2.1 k)
-    exact (List.prefix_iff_eq_take.1 hk).symm
+    exact (List.prefix_iff_eq_take.1 (branchPrefix h k)).symm
   right_inv e := by
     refine Subtype.ext (funext fun k => ?_)
     simp [List.length_take, e.2.1 k]
+where
+  addresses : ∃ s : PlaneTree Unit, nodeAddrs t = s.nodes ∧
+      internalAddrs t = s.internalNodes ∧ leafAddrs t = s.leafNodes := by
+    induction t with
+    | nil => exact ⟨.leaf (), rfl, rfl, rfl⟩
+    | node _ l r ihl ihr =>
+      obtain ⟨u, hnu, hiu, hlu⟩ := ihl
+      obtain ⟨v, hnv, hiv, hlv⟩ := ihr
+      refine ⟨.node u v, ?_⟩
+      simp [nodeAddrs, internalAddrs, leafAddrs, nodes, internalNodes, leafNodes,
+        hnu, hiu, hlu, hnv, hiv, hlv, Finset.map_eq_image]
+  branchPrefix (h : MatchingCoalescentHistory t) (k : internalAddrs t) : (h.1 k).1 <+: k.1 := by
+    obtain ⟨s, _, hi, hl⟩ := addresses
+    have hk : k.1 ∈ s.internalNodes := hi ▸ k.2
+    apply (forall_leafNodes_prefix_iff hk).1
+    rw [← hl]
+    exact h.2.1 k
 
 private theorem numMatchingHistories_eq_card_depthFn (t : BinaryTree α) :
     numMatchingHistories t = Nat.card (DepthFn t) :=

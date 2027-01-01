@@ -291,10 +291,12 @@ theorem firFold_succ (s : ℕ) (kmin kmax : ℤ) (h x : ℕ → ℤ) (n : ℕ) :
         (firFold s kmin kmax h x n).2 (h n) (x n) := by
   rfl
 
-/-- Under representable-range bounds on every product and partial
-sum, no overflow is flagged. -/
+/-- For any integer bounds `kmin` and `kmax` (including `kmin > kmax`), if at every tap both the
+rounded product and the running sum before clamping at that tap lie in `[kmin, kmax]` (the initial
+accumulator is not constrained), then no overflow is flagged; with zero taps the flag is `false`
+even when `kmin > kmax`. -/
 theorem firOverflow_eq_false_of_range_bounds {m : ℕ} (s : ℕ) (kmin kmax : ℤ)
-    (h x : Fin m → ℤ) (hk : kmin ≤ kmax)
+    (h x : Fin m → ℤ)
     (hbound : ∀ n : ℕ, n < m →
       kmin ≤ roundHalfUpShift s ((fun i => if hlt : i < m then h ⟨i, hlt⟩ else 0) n *
         (fun i => if hlt : i < m then x ⟨i, hlt⟩ else 0) n) ∧
@@ -311,7 +313,6 @@ theorem firOverflow_eq_false_of_range_bounds {m : ℕ} (s : ℕ) (kmin kmax : �
         + roundHalfUpShift s ((fun i => if hlt : i < m then h ⟨i, hlt⟩ else 0) n *
           (fun i => if hlt : i < m then x ⟨i, hlt⟩ else 0) n) ≤ kmax) :
     firOverflow s kmin kmax h x = false := by
-  have _ := hk
   unfold firOverflow
   exact firFold_snd_eq_false_of_bounds s kmin kmax _ _ m hbound
 
@@ -321,8 +322,9 @@ the actual decoding and rounding errors of the integer computation and
 whose accumulation errors are zero. Overflow only removes this
 guarantee: the equation fails on a trace whose running sum saturates at
 exactly one step, and still holds on a trace where only a rounded
-product leaves the code range. -/
-theorem decode_fir_eq_outputPerturbed_of_no_overflow {m : ℕ} (s w : ℕ) (hw : 1 ≤ w)
+product leaves the code range. Any natural width `w` is allowed (at `w = 0`,
+`signedMinCode 0 = -1` and `signedMaxCode 0 = 0`). -/
+theorem decode_fir_eq_outputPerturbed_of_no_overflow {m : ℕ} (s w : ℕ)
     (h x : Fin m → ℝ) (hc xc : Fin m → ℤ)
     (hno : firOverflow s (SaturatingRoundHalfUp.signedMinCode w)
       (SaturatingRoundHalfUp.signedMaxCode w) hc xc = false) :
@@ -334,7 +336,6 @@ theorem decode_fir_eq_outputPerturbed_of_no_overflow {m : ℕ} (s w : ℕ) (hw :
           (fun k => decode s (roundHalfUpShift s (hc k * xc k))
             - decode s (hc k) * decode s (xc k))
           (fun _ => 0) := by
-  have _ := hw
   set kmin : ℤ := SaturatingRoundHalfUp.signedMinCode w with hkmin
   set kmax : ℤ := SaturatingRoundHalfUp.signedMaxCode w with hkmax
   set H : ℕ → ℤ := (fun i => if hlt : i < m then hc ⟨i, hlt⟩ else 0) with hHdef
@@ -396,7 +397,9 @@ theorem decode_fir_eq_outputPerturbed_of_no_overflow {m : ℕ} (s w : ℕ) (hw :
   have hA0 : A 0 = 0 := decode_firFold_zero s kmin kmax H X
   rw [hAm, hA0, sub_zero]
 
-/-- Headline bound: let `w ≥ 1` and let `δ = 1 / (2 * 2 ^ s)` be half a step. If the run with the
+/-- Headline bound: let `w : ℕ` (the signed `w`-bit range uses `signedMinCode w` and
+`signedMaxCode w`, with `w ≥ 1` for standard two's complement bit widths) and let
+`δ = 1 / (2 * 2 ^ s)` be half a step. If the run with the
 signed `w`-bit code range does not overflow,
 `firOverflow s (signedMinCode w) (signedMaxCode w) hc xc = false`, and every coefficient and
 input code decodes within half a step of its real value, `|decode s (hc k) - h k| ≤ δ` and
@@ -404,7 +407,7 @@ input code decodes within half a step of its real value, `|decode s (hc k) - h k
 `|ŷ - outputIdeal m h x| ≤ δ ∑ |h k| + δ ∑ |x k| + m δ² + m δ`. The bound holds for any integer
 codes `hc` and `xc`, whether or not they lie between `SaturatingRoundHalfUp.signedMinCode w` and
 `SaturatingRoundHalfUp.signedMaxCode w`. -/
-theorem fixed_point_fir_error_bound (s w m : ℕ) (hw : 1 ≤ w)
+theorem fixed_point_fir_error_bound (s w m : ℕ)
     (h x : Fin m → ℝ) (hc xc : Fin m → ℤ)
     (hdx : ∀ k : Fin m, |decode s (xc k) - x k| ≤ (1 : ℝ) / (2 * (2 : ℝ) ^ s))
     (hdh : ∀ k : Fin m, |decode s (hc k) - h k| ≤ (1 : ℝ) / (2 * (2 : ℝ) ^ s))
@@ -426,7 +429,7 @@ theorem fixed_point_fir_error_bound (s w m : ℕ) (hw : 1 ≤ w)
   have heq : decode s (firCode s (SaturatingRoundHalfUp.signedMinCode w)
         (SaturatingRoundHalfUp.signedMaxCode w) hc xc)
       = OrderedDotProductError.outputPerturbed m h dh0 x dx0 dp0 da0 :=
-    decode_fir_eq_outputPerturbed_of_no_overflow s w hw h x hc xc hno
+    decode_fir_eq_outputPerturbed_of_no_overflow s w h x hc xc hno
   have hpow : (0 : ℝ) < (2 : ℝ) ^ s := pow_pos (by norm_num) s
   have hδ : (0 : ℝ) ≤ δ := by
     change (0 : ℝ) ≤ (1 : ℝ) / (2 * (2 : ℝ) ^ s)

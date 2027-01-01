@@ -243,7 +243,7 @@ private theorem zeroOnDense_adjointValue (D : Submodule ℂ (ScalarRight H))
     (hD : Dense (D : Set (ScalarRight H)))
     (y : DenselyDefinedRightPartialOperator.adjointDomain (zeroOnDense D hD)) :
     DenselyDefinedRightPartialOperator.adjoint (zeroOnDense D hD) y = 0 := by
-  rw [DenselyDefinedRightPartialOperator.adjoint_apply]
+  change DenselyDefinedRightPartialOperator.adjointValue (zeroOnDense D hD) y = 0
   exact DenselyDefinedRightPartialOperator.adjointWitness_unique
     (zeroOnDense D hD)
     (DenselyDefinedRightPartialOperator.adjointValue_spec (zeroOnDense D hD) y)
@@ -255,7 +255,7 @@ example (D : Submodule ℂ (ScalarRight H)) (hD : Dense (D : Set (ScalarRight H)
       ∀ y : DenselyDefinedRightPartialOperator.adjointDomain (zeroOnDense D hD),
         DenselyDefinedRightPartialOperator.adjoint (zeroOnDense D hD) y = 0 := by
   refine ⟨rfl, ?_, zeroOnDense_adjointValue D hD⟩
-  rw [DenselyDefinedRightPartialOperator.adjoint_domain]
+  change DenselyDefinedRightPartialOperator.adjointDomain (zeroOnDense D hD) = ⊤
   exact zeroOnDense_adjointDomain D hD
 
 end DenseScalarDomain

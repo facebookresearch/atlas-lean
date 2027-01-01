@@ -53,25 +53,36 @@ private theorem dist_foot_sq {V P : Type*} [NormedAddCommGroup V] [InnerProductS
     rw [vsub_vadd]
     exact hmem
   obtain ⟨t, ht⟩ := vadd_left_mem_affineSpan_pair.mp hmem'
-  have hAF : (A -ᵥ F) = (A -ᵥ Q) - t • (R -ᵥ Q) := by
-    rw [← vsub_sub_vsub_cancel_right A F Q, ← ht]
-  have ht_eq : t * ‖R -ᵥ Q‖ ^ 2 = ⟪A -ᵥ Q, R -ᵥ Q⟫ := by
-    have horth2 := horth
-    rw [hAF, inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq] at horth2
-    linarith
-  have hAFQ : ⟪A -ᵥ F, F -ᵥ Q⟫ = 0 := by
-    rw [← ht, real_inner_smul_right, horth, mul_zero]
-  have hadd : (A -ᵥ Q) = (A -ᵥ F) + (F -ᵥ Q) := (vsub_add_vsub_cancel _ _ _).symm
-  have hnorm := norm_add_sq_real (A -ᵥ F) (F -ᵥ Q)
-  rw [← hadd, hAFQ] at hnorm
-  have hFQ : ‖F -ᵥ Q‖ ^ 2 = t ^ 2 * ‖R -ᵥ Q‖ ^ 2 := by
-    rw [← ht, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
-  rw [hFQ] at hnorm
-  have hpyth : ‖A -ᵥ Q‖ ^ 2 = ‖A -ᵥ F‖ ^ 2 + t ^ 2 * ‖R -ᵥ Q‖ ^ 2 := by
-    linear_combination hnorm
-  have hIsq : ⟪A -ᵥ Q, R -ᵥ Q⟫ ^ 2 = (t * ‖R -ᵥ Q‖ ^ 2) ^ 2 := by rw [ht_eq]
-  rw [hpyth, hIsq]
+  rw [← vsub_add_vsub_cancel A F Q, ← ht, norm_add_sq_real, inner_add_left,
+    real_inner_smul_right, horth, real_inner_smul_left, real_inner_self_eq_norm_sq,
+    norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
   ring
+
+/-- In a triangle in a real Euclidean affine space, suppose the vertex indices other than $i$
+form the pair $\{j,k\}$. With $h_i$ the height at $i$ and $a,b,c$ the lengths of $jk,ik,ij$
+respectively, $h_i^2 a^2 = c^2 a^2 - ((c^2 + a^2 - b^2)/2)^2$. -/
+private theorem height_sq_mul_side_sq {V P : Type*} [nv : NormedAddCommGroup V]
+    [ip : InnerProductSpace ℝ V] [mp : MetricSpace P] [nt : NormedAddTorsor V P]
+    (t : Affine.Triangle ℝ P) {i j k : Fin 3} (h : ({i}ᶜ : Set (Fin 3)) = {j, k}) :
+    t.height i ^ 2 * dist (t.points j) (t.points k) ^ 2 =
+      dist (t.points i) (t.points j) ^ 2 * dist (t.points j) (t.points k) ^ 2 -
+        ((dist (t.points i) (t.points j) ^ 2 + dist (t.points j) (t.points k) ^ 2 -
+          dist (t.points i) (t.points k) ^ 2) / 2) ^ 2 := by
+  have hspan : affineSpan ℝ (Set.range (t.faceOpposite i).points) =
+      line[ℝ, t.points j, t.points k] := by
+    rw [Affine.Simplex.range_faceOpposite_points, h, Set.image_insert_eq, Set.image_singleton]
+  have hmem := t.altitudeFoot_mem_affineSpan_faceOpposite i
+  rw [hspan] at hmem
+  have hdir : t.points k -ᵥ t.points j ∈ line[ℝ, t.points j, t.points k].direction := by
+    rw [direction_affineSpan]
+    exact vsub_rev_mem_vectorSpan_pair ℝ _ _
+  have horth : t.points i -ᵥ t.altitudeFoot i ∈ line[ℝ, t.points j, t.points k].directionᗮ := by
+    rw [← hspan]
+    exact vsub_orthogonalProjection_mem_direction_orthogonal _ _
+  have hfoot := dist_foot_sq _ _ _ _ hmem (Submodule.inner_left_of_mem_orthogonal hdir horth)
+  rw [real_inner_eq_norm_mul_self_add_norm_mul_self_sub_norm_sub_mul_self_div_two,
+    vsub_sub_vsub_cancel_right, ← dist_eq_norm_vsub' V (t.points j) (t.points k)] at hfoot
+  simpa only [Affine.Simplex.height, ← dist_eq_norm_vsub V, sq] using hfoot
 
 /-- Uniqueness of the perpendicular intersection on a side line: with `w`, `w₂` unit vectors
 with inner product `c₀`, `Q - A = e • w` with `e ≠ 0`, `F - A = s • w` and
@@ -250,15 +261,13 @@ public theorem incenter_eq_midpoint_mixtilinear_touch_chord
   have hcard : Fintype.card (Fin 2) = Module.finrank ℝ V := by
     rw [Fintype.card_fin]
     exact hDim.symm
-  set b : Module.Basis (Fin 2) ℝ V :=
-    basisOfLinearIndependentOfCardEqFinrank huv hcard with hbdef
-  have hb0 : b 0 = u := by simp [hbdef, coe_basisOfLinearIndependentOfCardEqFinrank]
-  have hb1 : b 1 = v := by simp [hbdef, coe_basisOfLinearIndependentOfCardEqFinrank]
   have hexcoord : ∀ w : V, ∃ p q : ℝ, w = p • u + q • v := by
+    have hspan := huv.span_eq_top_of_card_eq_finrank' hcard
+    rw [Matrix.range_cons_cons_empty] at hspan
     intro w
-    have h := b.sum_repr w
-    rw [Fin.sum_univ_two, hb0, hb1] at h
-    exact ⟨_, _, h.symm⟩
+    have hw : w ∈ Submodule.span ℝ ({u, v} : Set V) := by rw [hspan]; exact Submodule.mem_top
+    obtain ⟨p, q, hpq⟩ := Submodule.mem_span_pair.mp hw
+    exact ⟨p, q, hpq.symm⟩
   have huvpair := LinearIndependent.pair_iff.mp huv
   have hune : u ≠ v := by
     intro hcon
@@ -560,127 +569,14 @@ public theorem incenter_eq_midpoint_mixtilinear_touch_chord
     have hmul : (s * (e₀ + e₁ + e₂)) * (1 + c₀) = (2 * e₁ * e₂) * (1 + c₀) := by
       linear_combination (e₀ + e₁ + e₂) * hs1c0 - hcos
     exact mul_right_cancel₀ h1c0 hmul
-  have heAB : ‖A -ᵥ B‖ = e₂ := by rw [he₂def, dist_eq_norm_vsub]
-  have heAC : ‖A -ᵥ C‖ = e₁ := by rw [he₁def, dist_eq_norm_vsub]
-  have heBC : ‖B -ᵥ C‖ = e₀ := by rw [he₀def, dist_eq_norm_vsub]
-  have heCB : ‖C -ᵥ B‖ = e₀ := by rw [he₀def, dist_eq_norm_vsub']
   have hcompl0 : ({0}ᶜ : Set (Fin 3)) = {1, 2} := by ext x; fin_cases x <;> decide
   have hcompl1 : ({1}ᶜ : Set (Fin 3)) = {0, 2} := by ext x; fin_cases x <;> decide
   have hcompl2 : ({2}ᶜ : Set (Fin 3)) = {0, 1} := by ext x; fin_cases x <;> decide
-  have hspan0 : affineSpan ℝ (Set.range (t.faceOpposite 0).points) = line[ℝ, B, C] := by
-    rw [Affine.Simplex.range_faceOpposite_points, hcompl0, Set.image_insert_eq,
-      Set.image_singleton, ← hBdef, ← hCdef]
-  have hspan1 : affineSpan ℝ (Set.range (t.faceOpposite 1).points) = line[ℝ, A, C] := by
-    rw [Affine.Simplex.range_faceOpposite_points, hcompl1, Set.image_insert_eq,
-      Set.image_singleton, ← hAdef, ← hCdef]
-  have hspan2 : affineSpan ℝ (Set.range (t.faceOpposite 2).points) = line[ℝ, A, B] := by
-    rw [Affine.Simplex.range_faceOpposite_points, hcompl2, Set.image_insert_eq,
-      Set.image_singleton, ← hAdef, ← hBdef]
-  have hF0mem : t.altitudeFoot 0 ∈ line[ℝ, B, C] := by
-    rw [← hspan0]
-    exact t.altitudeFoot_mem_affineSpan_faceOpposite 0
-  have hF1mem : t.altitudeFoot 1 ∈ line[ℝ, A, C] := by
-    rw [← hspan1]
-    exact t.altitudeFoot_mem_affineSpan_faceOpposite 1
-  have hF2mem : t.altitudeFoot 2 ∈ line[ℝ, A, B] := by
-    rw [← hspan2]
-    exact t.altitudeFoot_mem_affineSpan_faceOpposite 2
-  have hF0orth : ⟪A -ᵥ t.altitudeFoot 0, C -ᵥ B⟫ = 0 := by
-    have hmem : (C -ᵥ B) ∈ line[ℝ, B, C].direction := by
-      rw [direction_affineSpan]
-      exact vsub_rev_mem_vectorSpan_pair ℝ B C
-    have horthmem : t.altitudeFoot 0 -ᵥ A ∈ line[ℝ, B, C].directionᗮ := by
-      rw [← hspan0]
-      exact EuclideanGeometry.orthogonalProjection_vsub_mem_direction_orthogonal _ _
-    have h0 : ⟪C -ᵥ B, t.altitudeFoot 0 -ᵥ A⟫ = 0 :=
-      Submodule.inner_right_of_mem_orthogonal hmem horthmem
-    have e1 : A -ᵥ t.altitudeFoot 0 = -(t.altitudeFoot 0 -ᵥ A) :=
-      (neg_vsub_eq_vsub_rev _ _).symm
-    rw [e1, inner_neg_left, real_inner_comm, h0, neg_zero]
-  have hF1orth : ⟪B -ᵥ t.altitudeFoot 1, C -ᵥ A⟫ = 0 := by
-    have hmem : (C -ᵥ A) ∈ line[ℝ, A, C].direction := by
-      rw [direction_affineSpan]
-      exact vsub_rev_mem_vectorSpan_pair ℝ A C
-    have horthmem : t.altitudeFoot 1 -ᵥ B ∈ line[ℝ, A, C].directionᗮ := by
-      rw [← hspan1]
-      exact EuclideanGeometry.orthogonalProjection_vsub_mem_direction_orthogonal _ _
-    have h0 : ⟪C -ᵥ A, t.altitudeFoot 1 -ᵥ B⟫ = 0 :=
-      Submodule.inner_right_of_mem_orthogonal hmem horthmem
-    have e1 : B -ᵥ t.altitudeFoot 1 = -(t.altitudeFoot 1 -ᵥ B) :=
-      (neg_vsub_eq_vsub_rev _ _).symm
-    rw [e1, inner_neg_left, real_inner_comm, h0, neg_zero]
-  have hF2orth : ⟪C -ᵥ t.altitudeFoot 2, B -ᵥ A⟫ = 0 := by
-    have hmem : (B -ᵥ A) ∈ line[ℝ, A, B].direction := by
-      rw [direction_affineSpan]
-      exact vsub_rev_mem_vectorSpan_pair ℝ A B
-    have horthmem : t.altitudeFoot 2 -ᵥ C ∈ line[ℝ, A, B].directionᗮ := by
-      rw [← hspan2]
-      exact EuclideanGeometry.orthogonalProjection_vsub_mem_direction_orthogonal _ _
-    have h0 : ⟪B -ᵥ A, t.altitudeFoot 2 -ᵥ C⟫ = 0 :=
-      Submodule.inner_right_of_mem_orthogonal hmem horthmem
-    have e1 : C -ᵥ t.altitudeFoot 2 = -(t.altitudeFoot 2 -ᵥ C) :=
-      (neg_vsub_eq_vsub_rev _ _).symm
-    rw [e1, inner_neg_left, real_inner_comm, h0, neg_zero]
-  have hh0 : t.height 0 = ‖A -ᵥ t.altitudeFoot 0‖ := by
-    change dist (t.points 0) (t.altitudeFoot 0) = _
-    rw [dist_eq_norm_vsub, hAdef]
-  have hh1 : t.height 1 = ‖B -ᵥ t.altitudeFoot 1‖ := by
-    change dist (t.points 1) (t.altitudeFoot 1) = _
-    rw [dist_eq_norm_vsub, hBdef]
-  have hh2 : t.height 2 = ‖C -ᵥ t.altitudeFoot 2‖ := by
-    change dist (t.points 2) (t.altitudeFoot 2) = _
-    rw [dist_eq_norm_vsub, hCdef]
-  have hpol0 : ⟪A -ᵥ B, C -ᵥ B⟫ = (e₂ ^ 2 + e₀ ^ 2 - e₁ ^ 2) / 2 := by
-    have hsub : A -ᵥ C = (A -ᵥ B) + (B -ᵥ C) := (vsub_add_vsub_cancel _ _ _).symm
-    have hexpand : ‖A -ᵥ C‖ ^ 2 =
-        ‖A -ᵥ B‖ ^ 2 + 2 * ⟪A -ᵥ B, B -ᵥ C⟫ + ‖B -ᵥ C‖ ^ 2 := by
-      rw [hsub, norm_add_sq_real]
-    rw [heAC, heAB, heBC] at hexpand
-    have hneg : ⟪A -ᵥ B, B -ᵥ C⟫ = -⟪A -ᵥ B, C -ᵥ B⟫ := by
-      have e : B -ᵥ C = -(C -ᵥ B) := (neg_vsub_eq_vsub_rev _ _).symm
-      rw [e, inner_neg_right]
-    rw [hneg] at hexpand
-    rw [eq_div_iff (by norm_num)]
-    linear_combination hexpand
-  have hpol1 : ⟪B -ᵥ A, C -ᵥ A⟫ = (e₁ ^ 2 + e₂ ^ 2 - e₀ ^ 2) / 2 := by
-    have hsub : C -ᵥ B = (C -ᵥ A) + (A -ᵥ B) := (vsub_add_vsub_cancel _ _ _).symm
-    have hexpand : ‖C -ᵥ B‖ ^ 2 =
-        ‖C -ᵥ A‖ ^ 2 + 2 * ⟪C -ᵥ A, A -ᵥ B⟫ + ‖A -ᵥ B‖ ^ 2 := by
-      rw [hsub, norm_add_sq_real]
-    rw [heCB, hCe, heAB] at hexpand
-    have hneg1 : ⟪C -ᵥ A, A -ᵥ B⟫ = -⟪B -ᵥ A, C -ᵥ A⟫ := by
-      have e : A -ᵥ B = -(B -ᵥ A) := (neg_vsub_eq_vsub_rev _ _).symm
-      rw [real_inner_comm, e, inner_neg_left]
-    rw [hneg1] at hexpand
-    rw [eq_div_iff (by norm_num)]
-    linear_combination hexpand
-  have hpol2 : ⟪C -ᵥ A, B -ᵥ A⟫ = (e₁ ^ 2 + e₂ ^ 2 - e₀ ^ 2) / 2 := by
-    have hsub : C -ᵥ B = (C -ᵥ A) + (A -ᵥ B) := (vsub_add_vsub_cancel _ _ _).symm
-    have hexpand : ‖C -ᵥ B‖ ^ 2 =
-        ‖C -ᵥ A‖ ^ 2 + 2 * ⟪C -ᵥ A, A -ᵥ B⟫ + ‖A -ᵥ B‖ ^ 2 := by
-      rw [hsub, norm_add_sq_real]
-    rw [heCB, hCe, heAB] at hexpand
-    have hneg2 : ⟪C -ᵥ A, A -ᵥ B⟫ = -⟪C -ᵥ A, B -ᵥ A⟫ := by
-      have e : A -ᵥ B = -(B -ᵥ A) := (neg_vsub_eq_vsub_rev _ _).symm
-      rw [e, inner_neg_right]
-    rw [hneg2] at hexpand
-    rw [eq_div_iff (by norm_num)]
-    linear_combination hexpand
-  have hH0 : (t.height 0) ^ 2 * e₀ ^ 2 =
-      (4 * e₂ ^ 2 * e₀ ^ 2 - (e₂ ^ 2 + e₀ ^ 2 - e₁ ^ 2) ^ 2) / 4 := by
-    have hfoot := dist_foot_sq A B C (t.altitudeFoot 0) hF0mem hF0orth
-    rw [← hh0, heCB, heAB, hpol0] at hfoot
-    linear_combination hfoot
-  have hH1 : (t.height 1) ^ 2 * e₁ ^ 2 =
-      (4 * e₂ ^ 2 * e₁ ^ 2 - (e₂ ^ 2 + e₁ ^ 2 - e₀ ^ 2) ^ 2) / 4 := by
-    have hfoot := dist_foot_sq B A C (t.altitudeFoot 1) hF1mem hF1orth
-    rw [← hh1, hCe, hBe, hpol1] at hfoot
-    linear_combination hfoot
-  have hH2 : (t.height 2) ^ 2 * e₂ ^ 2 =
-      (4 * e₁ ^ 2 * e₂ ^ 2 - (e₁ ^ 2 + e₂ ^ 2 - e₀ ^ 2) ^ 2) / 4 := by
-    have hfoot := dist_foot_sq C A B (t.altitudeFoot 2) hF2mem hF2orth
-    rw [← hh2, hBe, hCe, hpol2] at hfoot
-    linear_combination hfoot
+  have hH0 := height_sq_mul_side_sq t hcompl0
+  have hH1 := height_sq_mul_side_sq t hcompl1
+  have hH2 := height_sq_mul_side_sq t hcompl2
+  simp only [← hAdef, ← hBdef, ← hCdef, dist_comm B A, dist_comm C A, dist_comm C B,
+    ← he₀def, ← he₁def, ← he₂def] at hH0 hH1 hH2
   have hsq01 : (t.height 0 * e₀) ^ 2 = (t.height 1 * e₁) ^ 2 := by
     rw [mul_pow, mul_pow, hH0, hH1]
     ring

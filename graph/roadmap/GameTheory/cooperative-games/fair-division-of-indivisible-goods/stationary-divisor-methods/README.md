@@ -12,7 +12,11 @@ Jefferson ($\delta = 1$), Webster ($\delta = 1/2$) and Adams ($\delta = 0$) are 
 - [Breaking points are bounded by a level of at most 2n − 1 lines](breaking-points-are-bounded-by-a-level-of-few-lines.md)
 - [Breaking points are vertices of the threshold](breaking-points-are-vertices-of-the-threshold.md)
 - [Seat-line characterization of the outputs of a stationary divisor method](seat-line-characterization-of-delta-divisor-outputs.md)
-- [Stationary divisor methods and breaking points](stationary-divisor-methods-and-breaking-points.md): the definitions
+- [Apportionment instance](apportionment-instance.md)
+- [δ-rounding](delta-rounding.md)
+- [δ-divisor method](delta-divisor-method.md)
+- [Breaking points](breaking-points.md)
+- [Stationary divisor methods are divisor methods](stationary-divisor-methods-as-signpost-methods.md)
 - [Seat lines and the threshold of an apportionment instance](seat-lines-and-the-threshold-of-an-apportionment-instance.md): the geometric model
 
 ## Sources

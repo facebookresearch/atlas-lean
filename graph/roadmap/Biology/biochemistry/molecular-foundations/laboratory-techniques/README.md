@@ -14,5 +14,8 @@ Idealized quantitative models behind three standard techniques of molecular biol
 - [Gel ladder: the reaction products by increasing length](gel-ladder.md)
 - [Base read off a chain's last nucleotide](terminal-complement.md)
 - [Chromatographic retention factor](chromatographic-retention-factor.md)
+- [Electrophoretic mobility](electrophoretic-mobility.md)
+- [Sign of the electrophoretic mobility of an ion](sign-of-the-electrophoretic-mobility-of-an-ion.md)
+- [Size separation of linear DNA in agarose gels](size-separation-of-linear-dna-in-agarose-gels.md)
 - [Separation by gel electrophoresis](separation-by-gel-electrophoresis.md)
 - [Fragment lengths in chain-termination sequencing](fragment-lengths-in-chain-termination-sequencing.md)

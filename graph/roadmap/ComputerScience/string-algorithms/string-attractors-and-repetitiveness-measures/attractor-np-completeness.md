@@ -1,6 +1,6 @@
 # Computing small string attractors is NP-complete
 
-A *$k$-attractor* of a string $T$ is a set of positions such that every substring of length at most $k$ has an occurrence crossing one of them. The *$k$-attractor problem*, deciding for a string $T$ and an integer $p$ whether $T$ has a $k$-attractor of size at most $p$, is NP-complete for every constant $k \ge 3$, and also when $k = f(n)$ is a nondecreasing unbounded function of the length $n$ of $T$, in particular for $k = n$, where $k$-attractors are string attractors. Consequently computing $\gamma(T)$ is NP-hard. Moreover, the optimization problem of finding a smallest $k$-attractor is APX-complete for every constant $k \ge 3$.
+A *$k$-attractor* of a string $T$ is a set of positions such that every substring of length at most $k$ has an occurrence crossing one of them. The *$k$-attractor problem*, deciding for a string $T$ and an integer $p$ whether $T$ has a $k$-attractor of size at most $p$, is NP-complete for every constant $k \ge 3$, and also when $k = f(n)$ for a nondecreasing unbounded function $f$ of the length $n$ of $T$ that is computable in polynomial time, in particular for $k = n$, where $k$-attractors are string attractors. Consequently computing $\gamma(T)$ is NP-hard. Moreover, the optimization problem of finding a smallest $k$-attractor is APX-complete for every constant $k \ge 3$.
 
 ## Proof sketch
 
@@ -8,7 +8,7 @@ Membership in NP is clear since a candidate set can be verified in polynomial ti
 
 ## Depends on
 
-- [String attractors](string-attractor.md)
+- [String attractors](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/string-problems/is-string-attractor.md)
 
 ## Sources
 

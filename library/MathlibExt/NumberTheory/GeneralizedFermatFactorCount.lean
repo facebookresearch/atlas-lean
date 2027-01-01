@@ -30,13 +30,12 @@ $\varphi_n(2, 2)$ and its list of values of $\varphi_n(2, 2)$ are not stated her
 
 Source: Klaška, *Several Notes on Jakóbczyk's Hypothesis on Fermat Numbers*,
 INTEGERS 26 (2026), Article A77, Corollary 1 (`integers-2026-A77-cor-1`). -/
-public theorem monotone_cardFactors_pow_pow_add_one {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
+public theorem monotone_cardFactors_pow_pow_add_one {a b : ℕ}
     (hbo : Odd b) :
     Monotone fun n : ℕ => ArithmeticFunction.cardFactors (a ^ b ^ n + 1) := by
   refine monotone_nat_of_le_succ fun n => ?_
-  have hD : 2 ≤ a ^ b ^ n + 1 := Nat.succ_le_succ (Nat.one_le_pow _ _ (by omega))
   have hdvd : a ^ b ^ n + 1 ∣ a ^ b ^ (n + 1) + 1 :=
-    (dvd_pow_pow_add_one_shift ha hb hD dvd_rfl).1 hbo 1 le_rfl
+    (dvd_pow_pow_add_one_shift (a := a) (b := b) (n := n) dvd_rfl).1 hbo 1 le_rfl
   simp only [ArithmeticFunction.cardFactors_apply]
   exact (Nat.primeFactorsList_sublist_of_dvd hdvd (Nat.succ_ne_zero _)).length_le
 

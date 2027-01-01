@@ -10,10 +10,12 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 public import CSLibExt.Complexity.NPComplete.KemenyScoreDefs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryFrame
 import CSLibExt.Algorithms.Lean.Graph.Kosaraju
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PairEncodingConverter
@@ -39,19 +41,29 @@ open Cslib.Algorithms.Lean.StronglyConnectedComponents.KosarajuInternal (idxOf_r
 open Cslib.Complexity.Karp
 open BitstringEncoding
 
-private abbrev Arc := ℕ × ℕ
+/-- An ordered pair of natural numbers representing the endpoints of an arc. -/
+public abbrev Arc := ℕ × ℕ
 
 -- The two extra names make the baseline (the number of unordered pairs minus one)
 -- a polynomial with nonnegative coefficients, even for the empty graph.
-private abbrev size (n : ℕ) := 6 * n + 2
-private def base (n : ℕ) := 18 * n * n + 9 * n
-private def bad (π : List ℕ) (e : Arc) : ℕ := if π.idxOf e.1 < π.idxOf e.2 then 0 else 1
-private def cost (π : List ℕ) (es : List Arc) := (es.map (bad π)).sum
+/-- The number of candidates for a graph with `n` vertices: six for each vertex and two more. -/
+public abbrev size (n : ℕ) := 6 * n + 2
+
+/-- One less than the number of unordered pairs of distinct candidates below `size n`. -/
+@[expose] public def base (n : ℕ) := 18 * n * n + 9 * n
+
+/-- The cost of an arc in the ranking `π`: 0 if its source comes before its target, else 1. -/
+@[expose] public def bad (π : List ℕ) (e : Arc) : ℕ := if π.idxOf e.1 < π.idxOf e.2 then 0 else 1
+
+/-- The total cost of a list of arcs in the ranking `π`, counted with multiplicity. -/
+@[expose] public def cost (π : List ℕ) (es : List Arc) := (es.map (bad π)).sum
 
 /-! ### A pair of ballots for one comparison -/
 
 -- In a ballot and its reverse every unordered pair disagrees with the ranking exactly once.
-private theorem opposite {n : ℕ} {π l : List ℕ} (hp : π.Perm (List.range (size n)))
+/-- For rankings `π` and `l` of the candidates below `size n`, the numbers of inversions of `l` and
+of its reverse with respect to `π` add up to `base n + 1`. -/
+public theorem opposite {n : ℕ} {π l : List ℕ} (hp : π.Perm (List.range (size n)))
     (hl : l.Perm (List.range (size n))) : inv l π + inv l.reverse π = base n + 1 := by
   let s := l.toFinset
   let t := (s ×ˢ s).filter fun e : Arc => π.idxOf e.2 < π.idxOf e.1
@@ -130,7 +142,8 @@ private def rest (n : ℕ) (e : Arc) :=
 private def votes (n : ℕ) (e : Arc) :=
   [e.1 :: e.2 :: rest n e, (e.2 :: e.1 :: rest n e).reverse]
 
-private def valid (n : ℕ) (e : Arc) := e.1 < size n ∧ e.2 < size n ∧ e.1 ≠ e.2
+/-- An arc is valid for `n` if its endpoints are distinct candidates below `size n`. -/
+@[expose] public def valid (n : ℕ) (e : Arc) := e.1 < size n ∧ e.2 < size n ∧ e.1 ≠ e.2
 
 private theorem votes_spec {n : ℕ} {π : List ℕ} (hp : π.Perm (List.range (size n)))
     {e : Arc} (he : valid n e) :
@@ -179,9 +192,11 @@ private def vertex (v : ℕ) :=
 private def edge (e : Arc) :=
   clash e.1 0 e.2 0 ++ clash e.1 1 e.2 1 ++ clash e.1 2 e.2 2
 
-private def arcs (n : ℕ) (es : List Arc) := (List.range n).flatMap vertex ++ es.flatMap edge
+/-- The arcs encoding the 3-colorability of the graph with `n` vertices and edge list `es`. -/
+public def arcs (n : ℕ) (es : List Arc) := (List.range n).flatMap vertex ++ es.flatMap edge
 
-private theorem arcs_valid {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n) :
+/-- If every edge joins vertices below `n`, every arc in `arcs n es` is valid for `n`. -/
+public theorem arcs_valid {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n) :
     ∀ a ∈ arcs n es, valid n a := by
   have hc (u v : ℕ) (hu : u < n) (hv : v < n) (i j : Fin 3) :
       ∀ a ∈ clash u i v j, valid n a := by
@@ -226,7 +241,9 @@ private theorem vertex_bound (π : List ℕ) (v : ℕ) : 2 ≤ cost π (vertex v
 
 -- At the bound every vertex has some available color, and no edge can incur a cost.
 -- Even if a vertex has several available colors, any choice gives a proper coloring.
-private theorem extract_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
+/-- If every edge joins vertices below `n` and some list `π` gives `arcs n es` a cost of at most
+`2 * n`, the edge list `es` has a proper 3-coloring. -/
+public theorem extract_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
     {π : List ℕ} (hle : cost π (arcs n es) ≤ 2 * n) : ∃ c, ColProper c es := by
   rw [cost_arcs] at hle
   have hconst : ((List.range n).map fun _ => 2).sum = 2 * n := by simp [Nat.mul_comm]
@@ -261,7 +278,9 @@ private theorem extract_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 <
 private def tier (c : ℕ → Fin 3) (x : ℕ) : ℕ :=
   if (c (x / 6)).val = x % 6 / 2 then 1 + x % 2 else if x % 2 = 0 then 3 else 0
 
-private theorem rank_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
+/-- If every edge joins vertices below `n` and `es` has a proper 3-coloring, some ranking of the
+candidates below `size n` gives `arcs n es` a cost of at most `2 * n`. -/
+public theorem rank_color {n : ℕ} {es : List Arc} (h : ∀ e ∈ es, e.1 < n ∧ e.2 < n)
     {c : ℕ → Fin 3} (hc : ColProper c es) :
     ∃ π : List ℕ, π.Perm (List.range (size n)) ∧ cost π (arcs n es) ≤ 2 * n := by
   let le (x y : ℕ) := decide (tier c x ≤ tier c y)
@@ -363,9 +382,18 @@ open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polySize polyLengthLe polyConst)
 open Polynomial (X C)
 
-private def unary (n : ℕ) := List.replicate n false
-private def pack (a b : Bits) := delimit a ++ b
-private def frames {α : Type} (code : α → Bits) (xs : List α) :=
+/-- The unary word for a natural number `n` consists of `n` zero bits. -/
+public abbrev unary (n : ℕ) : Bits := UnaryFrame.unary n
+
+private theorem unary_eq (n : ℕ) : unary n = List.replicate n false := rfl
+
+/-- Pack two words by prefixing each bit of the first with a one, then appending a zero
+and the second word unchanged. -/
+@[expose] public def pack (a b : Bits) := delimit a ++ b
+
+/-- Given a bit-string code for each element, concatenate the codes of the list in order,
+prefixing each bit by a one and terminating each code with a zero. -/
+@[expose] public def frames {α : Type} (code : α → Bits) (xs : List α) :=
   xs.flatMap fun x => delimit (code x)
 
 -- The first frame holds the context and the remaining input. A second frame pays for
@@ -374,7 +402,8 @@ private def frames {α : Type} (code : α → Bits) (xs : List α) :=
 private def state (p : Polynomial ℕ) (input acc : Bits) :=
   pack input (pack (unary (input.length * p.eval input.length)) acc)
 
-private def joinChunk (rev : Bool) (acc chunk : Bits) :=
+/-- Append `chunk` to the end of `acc`, or prepend it to `acc` if `rev` is true. -/
+@[expose] public def joinChunk (rev : Bool) (acc chunk : Bits) :=
   if rev then chunk ++ acc else acc ++ chunk
 
 private def advance (p : Polynomial ℕ) (f : Bits → Bits) (rev : Bool) (s : Bits) :=
@@ -391,7 +420,8 @@ private def capped (g : Bits → Bits) (s : Bits) :=
 private theorem polyState (p : Polynomial ℕ) {u v : Bits → Bits}
     (hu : IsPolyTime u) (hv : IsPolyTime v) : IsPolyTime (fun x => state p (u x) (v x)) := by
   have h := polyPack hu (polyPack (hu.comp (polySize (X * p))) hv)
-  simpa only [state, pack, unary, Function.comp_def, Polynomial.eval_mul, Polynomial.eval_X] using h
+  simpa only [state, pack, unary_eq, Function.comp_def, Polynomial.eval_mul,
+    Polynomial.eval_X] using h
 
 private theorem polyAdvance (p : Polynomial ℕ) {f : Bits → Bits} (hf : IsPolyTime f) (rev : Bool) :
     IsPolyTime (capped (advance p f rev)) := by
@@ -431,16 +461,20 @@ private theorem advance_cons {p : Polynomial ℕ} {f : Bits → Bits}
       cases rev <;> simp [joinChunk, Nat.add_comm]
     unfold state
     simp only [show ∀ x y, (pack x y).length = 2 * x.length + 1 + y.length from
-      fun x y => by simp [pack, length_delimit], unary, List.length_replicate, hj] at *
+      fun x y => by simp [pack, length_delimit], unary_eq, List.length_replicate, hj] at *
     omega))]
 
-private def collect {α : Type} (rev : Bool) (f : Bits → Bits) (c : Bits) (code : α → Bits) :
-    List α → Bits
+/-- The concatenation of the words `f (pack c (frames code ys))` over the nonempty suffixes `ys`
+of a list, from the longest to the shortest, or in reverse order if `rev` is true. -/
+@[expose] public def collect {α : Type} (rev : Bool) (f : Bits → Bits) (c : Bits)
+    (code : α → Bits) : List α → Bits
   | [] => []
   | x :: xs => joinChunk (!rev) (collect rev f c code xs)
       (f (pack c (pack (code x) (frames code xs))))
 
-private theorem polyCollect {f : Bits → Bits} (hf : IsPolyTime f) (rev : Bool) :
+/-- If `f` is computable in polynomial time, one polynomial-time map sends `pack c (frames code xs)`
+to `collect rev f c code xs` for every encoding `code`, word `c` and list `xs`. -/
+public theorem polyCollect {f : Bits → Bits} (hf : IsPolyTime f) (rev : Bool) :
     ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ (α : Type) (code : α → Bits) (c : Bits) (xs : List α),
       g (pack c (frames code xs)) = collect rev f c code xs := by
   obtain ⟨p, hp⟩ := hf.length_bound
@@ -478,48 +512,68 @@ private theorem polyCollect {f : Bits → Bits} (hf : IsPolyTime f) (rev : Bool)
     simp only [state, pack, List.length_append, length_delimit]; omega)]
   cases rev <;> simp [state, pack, joinChunk]
 
--- Track only the action on the promised family of inputs. Each witness is still a
--- total polynomial-time function on *all* strings, including malformed ones.
-private def Emits {α : Type} (src dst : α → Bits) :=
+/-- For bit-string families `src` and `dst` on the same type, `Emits src dst` means that
+one total polynomial-time function sends `src x` to `dst x` for every `x`. Its output
+outside the range of `src` is unspecified. -/
+@[expose] public def Emits {α : Type} (src dst : α → Bits) :=
   ∃ f : Bits → Bits, IsPolyTime f ∧ ∀ a, f (src a) = dst a
 
 section
 variable {α β : Type} {s a b : α → Bits}
 
-private theorem Emits.self (s : α → Bits) : Emits s s := ⟨id, isPolyTime_id, fun _ => rfl⟩
+/-- Every family of bit strings can emit itself in polynomial time. -/
+public theorem Emits.self (s : α → Bits) : Emits s s := ⟨id, isPolyTime_id, fun _ => rfl⟩
 
-private theorem Emits.const (s : α → Bits) (c : Bits) : Emits s (fun _ => c) :=
+/-- Every family of bit strings can emit any constant word in polynomial time. -/
+public theorem Emits.const (s : α → Bits) (c : Bits) : Emits s (fun _ => c) :=
   ⟨_, polyConst c, fun _ => rfl⟩
 
-private theorem Emits.append (ha : Emits s a) (hb : Emits s b) :
+/-- If `s` can emit both `a` and `b` in polynomial time, it can emit their concatenation
+in that order in polynomial time. -/
+public theorem Emits.append (ha : Emits s a) (hb : Emits s b) :
     Emits s fun x => a x ++ b x := by
   obtain ⟨_, hf, h⟩ := ha
   obtain ⟨_, hg, k⟩ := hb
   exact ⟨_, polyAppend hf hg, fun x => by rw [h, k]⟩
 
-private theorem Emits.frame (ha : Emits s a) : Emits s fun x => delimit (a x) := by
+/-- If `s` can emit `a` in polynomial time, it can emit the framed word obtained by
+prefixing each bit of `a` with a one and appending a zero in polynomial time. -/
+public theorem Emits.frame (ha : Emits s a) : Emits s fun x => delimit (a x) := by
   obtain ⟨_, hf, h⟩ := ha
   exact ⟨_, hf.comp polyDelimit, fun x => congrArg delimit (h x)⟩
 
-private theorem Emits.pair (ha : Emits s a) (hb : Emits s b) : Emits s fun x => pack (a x) (b x) :=
+/-- If `s` can emit both `a` and `b` in polynomial time, it can emit their packed pair
+in polynomial time. -/
+public theorem Emits.pair (ha : Emits s a) (hb : Emits s b) : Emits s fun x => pack (a x) (b x) :=
   ha.frame.append hb
 
-private theorem Emits.fst (h : Emits s fun x => pack (a x) (b x)) : Emits s a := by
+/-- If `s` can emit the packed pair of `a` and `b` in polynomial time, it can emit the
+first word `a` in polynomial time. -/
+public theorem Emits.fst (h : Emits s fun x => pack (a x) (b x)) : Emits s a := by
   obtain ⟨_, hf, h⟩ := h
   exact ⟨_, hf.comp polyFirstFrame, fun x => by
     rw [Function.comp_apply, h]; exact firstFrame_delimit ..⟩
 
-private theorem Emits.snd (h : Emits s fun x => pack (a x) (b x)) : Emits s b := by
+/-- If `s` can emit the packed pair of `a` and `b` in polynomial time, it can emit the
+second word `b` in polynomial time. -/
+public theorem Emits.snd (h : Emits s fun x => pack (a x) (b x)) : Emits s b := by
   obtain ⟨_, hf, h⟩ := h
   exact ⟨_, hf.comp polyAfterFrame, fun x => by
     rw [Function.comp_apply, h]; exact afterFrame_delimit ..⟩
 
-private theorem Emits.calcSize {n m : α → ℕ} (hn : Emits s fun x => unary (n x))
+/-- If `s` can emit `n` in unary in polynomial time, and `m` is pointwise equal to a
+fixed polynomial in `n` with natural coefficients, `s` can emit `m` in unary in polynomial time. -/
+public theorem Emits.calcSize {n m : α → ℕ} (hn : Emits s fun x => unary (n x))
     (p : Polynomial ℕ) (h : ∀ x, p.eval (n x) = m x) : Emits s fun x => unary (m x) := by
   obtain ⟨_, hf, he⟩ := hn
-  exact ⟨_, hf.comp (polySize p), fun x => by simp [he, unary, h]⟩
+  exact ⟨_, hf.comp (polySize p), fun x => by simp [he, unary_eq, h]⟩
 
-private theorem Emits.each {xs : α → List β} {code : β → Bits} {out : α → β → Bits}
+/-- Suppose `s` can emit both the context `a x` and the framed codes of the elements of
+`xs x` in polynomial time. Suppose one polynomial-time map sends the packed pair of `a x`
+and `code y` to `out x y` for all `x` and `y`. For either fixed choice of `rev`, `s` can
+emit in polynomial time the concatenation of these outputs over `xs x`, in reverse order if
+`rev` is true and in the original order otherwise. -/
+public theorem Emits.each {xs : α → List β} {code : β → Bits} {out : α → β → Bits}
     (hc : Emits s a) (hx : Emits s fun x => frames code (xs x))
     (ho : Emits (fun z : α × β => pack (a z.1) (code z.2)) (fun z => out z.1 z.2))
     (rev : Bool) : Emits s fun x =>
@@ -541,7 +595,9 @@ private theorem Emits.each {xs : α → List β} {code : β → Bits} {out : α 
     cases rev <;> simp [joinChunk]
 
 -- On a string of empty frames, the unprocessed suffix is the next index in unary.
-private theorem Emits.range {n : α → ℕ} (hn : Emits s fun x => unary (n x)) :
+/-- If `s` can emit `n` in unary in polynomial time, it can emit the framed unary codes of
+all natural numbers below `n`, in increasing order, in polynomial time. -/
+public theorem Emits.range {n : α → ℕ} (hn : Emits s fun x => unary (n x)) :
     Emits s fun x => frames unary (List.range (n x)) := by
   obtain ⟨_, hi, hi'⟩ := (Emits.const s []).pair hn
   obtain ⟨_, hg, hg'⟩ := polyCollect
@@ -564,7 +620,9 @@ private theorem Emits.range {n : α → ℕ} (hn : Emits s fun x => unary (n x))
 
 -- Run the public unary emitter in raw mode; the counter sees one symbol per input bit.
 open Function TM2Program in
-private theorem Emits.binary {n : α → ℕ} (hn : Emits s fun x => unary (n x)) :
+/-- If `s` can emit `n` in unary in polynomial time, it can emit the canonical binary
+encoding of `n` in polynomial time. -/
+public theorem Emits.binary {n : α → ℕ} (hn : Emits s fun x => unary (n x)) :
     Emits s fun x => bitEncode (n x) := by
   have hb : IsPolyTime (fun z : Bits => encodeNat z.length) := by
     refine Host.isPolyTime_reduction (c := UnaryNat.component false) (cX := .A) (cO := .O)
@@ -579,14 +637,20 @@ private theorem Emits.binary {n : α → ℕ} (hn : Emits s fun x => unary (n x)
     · change u .O = List.map id _
       simpa using output
   obtain ⟨_, hf, he⟩ := hn
-  exact ⟨_, hf.comp hb, fun x => by simp [he, unary, BinaryNatEncoding.bitEncode_nat]⟩
+  exact ⟨_, hf.comp hb, fun x => by simp [he, unary_eq, BinaryNatEncoding.bitEncode_nat]⟩
 
 end
 
 /-! ### Writing the election -/
 
-private def arcCode (e : Arc) := pack (unary e.1) (unary e.2)
-private def graphInput (g : ℕ × List Arc) := encodeE g.1 g.2
+/-- Encode an arc as a packed pair of unary words, source first and target second. -/
+public abbrev arcCode (e : Arc) : Bits := UnaryFrame.edgePayload e
+
+private theorem arcCode_eq (e : Arc) : arcCode e = pack (unary e.1) (unary e.2) := rfl
+
+/-- The 3-COLOR input encoding of a vertex count and an edge list: the count followed by
+both endpoints of each edge in list order, each number written in ones terminated by a zero. -/
+@[expose] public def graphInput (g : ℕ × List Arc) := encodeE g.1 g.2
 
 -- Replace the separators of the unary edge list with the appropriate frame boundaries.
 private def parseStep : Option Bool → Bool → Option Bool × Bits
@@ -597,7 +661,10 @@ private def parseStep : Option Bool → Bool → Option Bool × Bits
   | some true, true => (some true, [true, false])
   | some true, false => (some false, [false])
 
-private theorem parseGraph : Emits graphInput fun g => pack (unary g.1) (frames arcCode g.2) := by
+/-- For every vertex count and edge list, a single polynomial-time map converts the
+3-COLOR encoding to a packed pair of the unary count and the framed arc codes in list
+order. No bound on the endpoints or distinctness assumption is required. -/
+public theorem parseGraph : Emits graphInput fun g => pack (unary g.1) (frames arcCode g.2) := by
   let read := scan parseStep (fun _ => [])
   have second (v : ℕ) (xs : Bits) : read (some true) (List.replicate v true ++ false :: xs) =
       delimit (unary v) ++ read (some false) xs := by
@@ -641,14 +708,14 @@ private theorem Emits.cross (hu : Emits s fun x => unary (u x)) (hv : Emits s fu
     (i j : Fin 3) : Emits s fun x => frames arcCode (clash (u x) i (v x) j) := by
   have h := ((hu.rightName i).pair (hv.leftName j)).frame.append
     ((hv.rightName j).pair (hu.leftName i)).frame
-  simpa [frames, clash, arcCode] using h
+  simpa [frames, clash, arcCode_eq] using h
 
 private theorem Emits.vertex (hv : Emits s fun x => unary (v x)) :
     Emits s fun x => frames arcCode (vertex (v x)) := by
   have h (i : Fin 3) := ((hv.leftName i).pair (hv.rightName i)).frame
   have hv' := (((((h 0).append (h 1)).append (h 2)).append (hv.cross hv 0 1)).append
     (hv.cross hv 0 2)).append (hv.cross hv 1 2)
-  simpa [frames, KemenyScore.vertex, own, arcCode, List.append_assoc] using hv'
+  simpa [frames, KemenyScore.vertex, own, arcCode_eq, List.append_assoc] using hv'
 
 private theorem Emits.edge (hu : Emits s fun x => unary (u x)) (hv : Emits s fun x => unary (v x)) :
     Emits s fun x => frames arcCode (edge (u x, v x)) := by
@@ -657,7 +724,9 @@ private theorem Emits.edge (hu : Emits s fun x => unary (u x)) (hv : Emits s fun
 
 end
 
-private theorem emitArcs : Emits graphInput fun g => frames arcCode (arcs g.1 g.2) := by
+/-- One polynomial-time map converts the 3-COLOR encoding of every vertex count `n` and edge list
+`es` to the framed arc codes of `arcs n es`, in list order. -/
+public theorem emitArcs : Emits graphInput fun g => frames arcCode (arcs g.1 g.2) := by
   have h := parseGraph.fst
   have vertices := h.each (out := fun _ v => frames arcCode (vertex v)) h.range
     (Emits.self _ |>.snd.vertex) false
@@ -681,9 +750,9 @@ private theorem emitSkip {α : Type} (e : α → Arc) :
   have test := IsPolyTime.combine Bool.or (polyNatEq hx ha) (polyNatEq hx hb)
   refine ⟨_, polyIte test (polyConst []) (hx.comp polyDelimit), ?_⟩
   intro z
-  unfold arcCode
-  simp only [ha', hb', hx', skipEnds, Function.comp_apply, BinaryNatEncoding.bitEncode_nat,
-    decode_encodeNat, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true, bne_iff_ne]
+  simp only [arcCode_eq, ha', hb', hx', skipEnds, Function.comp_apply, 
+    BinaryNatEncoding.bitEncode_nat, decode_encodeNat, Bool.or_eq_true, decide_eq_true_eq,
+    Bool.and_eq_true, bne_iff_ne]
   split_ifs <;> grind
 
 open DenseSAT.Converter (bitEncode_eq_flatMap bitEncode_cons)
@@ -706,7 +775,7 @@ private theorem emitVotes {α : Type} {s : α → Bits} {n : α → ℕ} {e : α
   have backward : Emits s fun x => bitEncode (rest (n x) (e x)).reverse := by
     simpa only [filtered, rest, List.filter_reverse, ↓reduceIte] using
       he.each (out := fun x => skipEnds (e x)) full.range (emitSkip e) true
-  unfold arcCode at he
+  change Emits s fun x => pack (unary (e x).1) (unary (e x).2) at he
   have ends := he.fst.binary.frame.append he.snd.binary.frame
   have both := (ends.append forward).frame.append (backward.append ends).frame
   simpa [votes, bitEncode_eq_flatMap, List.append_assoc] using both
@@ -720,10 +789,10 @@ private theorem emitElection : Emits graphInput fun g => bitEncode (election g.1
   have extra : Emits graphInput fun g => unary (4 * g.1) := hn.calcSize (C 4 * X) (by simp)
   have total : Emits graphInput fun g => unary ((arcs g.1 g.2).length * base g.1) := by
     have all := hb.each (out := fun g _ => unary (base g.1)) emitArcs (Emits.self _ |>.fst) false
-    simpa only [Bool.false_eq_true, ↓reduceIte, List.flatMap_def, List.map_const', unary,
+    simpa only [Bool.false_eq_true, ↓reduceIte, List.flatMap_def, List.map_const', unary_eq,
       List.flatten_replicate_replicate] using all
   have budget : Emits graphInput fun g => unary ((arcs g.1 g.2).length * base g.1 + 4 * g.1) := by
-    simpa only [unary, List.replicate_add] using total.append extra
+    simpa only [unary_eq, List.replicate_add] using total.append extra
   have ballots : Emits graphInput fun g => bitEncode ((arcs g.1 g.2).flatMap (votes g.1)) := by
     have hi := Emits.self (fun z : (ℕ × List Arc) × Arc => pack (unary z.1.1) (arcCode z.2))
     have all := hn.each (out := fun g a => bitEncode (votes g.1 a)) emitArcs

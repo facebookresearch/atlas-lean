@@ -52,7 +52,7 @@ factor is the money growth factor divided by the real-output growth factor
 `1 + π = (1 + μ) / (1 + g)`. -/
 theorem inflation_exact {M0 M1 P0 P1 Y0 Y1 V : ℝ}
     (h0 : M0 * V = P0 * Y0) (h1 : M1 * V = P1 * Y1)
-    (hV : V ≠ 0) (hM0 : M0 ≠ 0) (hY0 : Y0 ≠ 0) (hP0 : P0 ≠ 0) (hY1 : Y1 ≠ 0) :
+    (hM0 : M0 ≠ 0) (hY0 : Y0 ≠ 0) (hP0 : P0 ≠ 0) (hY1 : Y1 ≠ 0) :
     P1 / P0 = (M1 / M0) / (Y1 / Y0) := by
   field_simp
   linear_combination M1 * h0 - M0 * h1
@@ -63,7 +63,7 @@ with all values nonzero, inflation equals money growth minus real-output
 growth: `Ṗ/P = Ṁ/M − Ẏ/Y` (Atlas roadmap MA05.T02, log-differenced form).
 Velocity constancy is built in: `V` is a constant, not a function of `t`. -/
 theorem inflation_logDiff {M P Y : ℝ → ℝ} {V t : ℝ}
-    (hMV : ∀ s, M s * V = P s * Y s) (hV0 : V ≠ 0)
+    (hMV : ∀ s, M s * V = P s * Y s)
     {M' P' Y' : ℝ}
     (hM : HasDerivAt M M' t) (hP : HasDerivAt P P' t) (hY : HasDerivAt Y Y' t)
     (hM0 : M t ≠ 0) (hP0 : P t ≠ 0) (hY0 : Y t ≠ 0) :

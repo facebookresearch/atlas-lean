@@ -10,6 +10,14 @@ $$
 
 Both integrals are nonnegative Lebesgue integrals with values in $[0,\infty]$; the total mass $\mu(\mathbb R)$ need not be finite.
 
+The test also covers the convention that asks only for $\operatorname{Im}F\ge0$ on $\mathbb C_+$. Let $F$ be given by the representation formula with $b=0$. If $\mu\ne0$, then
+
+$$
+\operatorname{Im}F(z)=\operatorname{Im}z\int_{\mathbb R}\frac{d\mu(\lambda)}{|\lambda-z|^2}>0\qquad(z\in\mathbb C_+),
+$$
+
+so $F$ is a Herglotz–Nevanlinna function in the strict convention as well. If $\mu=0$, then $F$ is the real constant $a$, and both integrals are $0$.
+
 ## Depends on
 
 - [Real-line representing data of a Herglotz–Nevanlinna function](representing-data-on-the-real-line.md)

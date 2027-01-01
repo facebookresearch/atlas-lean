@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-rings/augmentation-ideals-of-group-rings/fox-fundamental-formula.md"}], "id": "af_110f03a91327d0663200cdb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.FoxCalculus.fundamental"}}]}

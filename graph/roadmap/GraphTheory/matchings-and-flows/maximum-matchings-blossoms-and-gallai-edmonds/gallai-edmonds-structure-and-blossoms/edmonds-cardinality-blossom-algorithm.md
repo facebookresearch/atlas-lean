@@ -14,14 +14,19 @@ By the shrinking lemma, maximality is preserved under shrinking, and augmenting 
 
 ## Depends on
 
-- [Alternating forests, flowers and blossoms of a matching](alternating-forests-and-blossoms.md)
+- [Alternating forest of a matching](../blossom-contraction/is-matching-forest.md)
+- [Outer and inner vertices of a matching forest](../blossom-contraction/has-forest-parity.md)
+- [Blossom of a matching](../blossom-contraction/is-matching-blossom.md)
+- [Contracted matching of a blossom](../blossom-contraction/blossom-contraction.md)
 - [Augmenting path](../berge-s-lemma/is-augmenting-walk.md)
-- [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
+- [Vertices missed by a matching](../alternating-path-levels/is-free-alternating-path.md)
+- [Odd components after vertex deletion and vertex-set deficiency](vertex-set-deficiency.md)
 - [The Gallai-Edmonds partition D(G), A(G), C(G)](gallai-edmonds-partition.md)
 - [General matching decision problem](../../../../TheoryOfComputation/polynomial-time-problems/matching-in-general-graphs/matching-dec.md)
 
 ## Proof depends on
 
+- [Unique parity in an alternating forest](../blossom-contraction/exists-unique-forest-parity.md)
 - [Edmonds' blossom shrinking lemma](edmonds-blossom-shrinking-lemma.md)
 - [Every vertex set bounds the matching number through its odd components](odd-components-bound-matching-number.md)
 - [Gallai-Edmonds structure theorem for maximum matchings](gallai-edmonds-structure-theorem.md)

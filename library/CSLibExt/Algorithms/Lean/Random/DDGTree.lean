@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.ProductMeasure
+public import MathlibExt.Probability.IndependentCoins
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 import Mathlib.Data.List.OfFn
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
@@ -118,7 +119,7 @@ private theorem output_eq_some_iff (bits : ℕ → Bool) (a : α) :
 /-- **Input stream law.** The product probability measure of independent bits, each `true`
 with probability `ρ ∈ [0, 1]` and `false` with probability `1 - ρ`. -/
 noncomputable def coinStream (ρ : unitInterval) : Measure (ℕ → Bool) :=
-  Measure.infinitePi (fun _ : ℕ => bernoulliMeasure true false ρ)
+  MathlibExt.Probability.independentCoins ρ
 
 instance (ρ : unitInterval) : IsProbabilityMeasure (coinStream ρ) := by
   unfold coinStream
@@ -147,7 +148,7 @@ theorem coinStream_half :
     · exact congrArg ENNReal.ofNNReal (by
         apply Subtype.ext
         norm_num [unitInterval.toNNReal, unitInterval.symm])
-  simp only [coinStream, h]
+  simp only [coinStream, MathlibExt.Probability.independentCoins, h]
 
 /-- **Output mass by a finite depth.** Under the independent `ρ`-coin stream law, the probability
 that the tree evaluates to `r` on the first `n` bits. A `some a` result includes every run that

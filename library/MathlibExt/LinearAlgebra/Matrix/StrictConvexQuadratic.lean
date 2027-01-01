@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Convex.Function
+public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Order.Filter.AtTopBot.Field
 import Mathlib.Algebra.Order.Star.Real
@@ -202,5 +203,63 @@ theorem exists_ne_isMinOn_quadratic_sub_linear_of_det_eq_zero [DecidableEq n]
   rw [isMinOn_quadratic_sub_linear_iff hA] at hx
   refine ⟨x + v, by simpa using hne, (isMinOn_quadratic_sub_linear_iff hA b _).mpr ?_⟩
   rw [mulVec_add, hx, hv, add_zero]
+
+/-- **Convexity and minimizers of a real matrix quadratic.** Let $A$ be a real symmetric
+matrix on a finite index set and put $q(x) = x^{\mathsf T} A x$. If $A$ is positive definite,
+$q$ is strictly convex: for $x \ne y$ and $0 < t < 1$, the gap between $tq(x) + (1-t)q(y)$
+and $q(tx + (1-t)y)$ is $t(1-t)q(x-y) > 0$.
+
+If $A$ is singular and positive semidefinite, $q$ is convex but not strictly convex and is
+constant on each translate of $\ker A$. For every real vector $b$, the minimizers of
+$f(x) = q(x) - 2b^{\mathsf T}x$ are exactly the solutions of $Ax=b$. They exist precisely for
+$b$ in the range of $A$ and then form the affine subspace $x_0 + \ker A$ through any solution
+$x_0$, with at least two distinct points. Otherwise there is a vector $v$ in $\ker A$ with
+$b^{\mathsf T}v > 0$ and $f(tv) \to -\infty$ as $t \to +\infty$.
+
+Source: [S. Boyd and L. Vandenberghe, *Convex Optimization* (§3.1.4, Example 3.2;
+§4.2.3, Example 4.5)][boyd2004convex] (not read; unverified).
+The full statement, including the gap and the explicit kernel translate, is derived here. -/
+theorem quadratic_convexity_and_minimizers [DecidableEq n] (A : Matrix n n ℝ) :
+    let q := fun x : n → ℝ ↦ x ⬝ᵥ (A *ᵥ x)
+    (A.PosDef → StrictConvexOn ℝ Set.univ q ∧
+      ∀ x y, x ≠ y → ∀ t : ℝ, 0 < t → t < 1 →
+        t * q x + (1 - t) * q y - q (t • x + (1 - t) • y) = t * (1 - t) * q (x - y) ∧
+          0 < t * (1 - t) * q (x - y)) ∧
+    (A.PosSemidef → A.det = 0 →
+      ConvexOn ℝ Set.univ q ∧ ¬ StrictConvexOn ℝ Set.univ q ∧
+      (∀ x v, A *ᵥ v = 0 → q (x + v) = q x) ∧
+      ∀ b : n → ℝ,
+        let f := fun x ↦ q x - 2 * (b ⬝ᵥ x)
+        let S := {x | IsMinOn f Set.univ x}
+        (S.Nonempty ↔ b ∈ Set.range A.mulVec) ∧ S = {x | A *ᵥ x = b} ∧
+        (∀ x₀, A *ᵥ x₀ = b →
+          S = (AffineSubspace.mk' x₀ (LinearMap.ker A.mulVecLin) : Set (n → ℝ)) ∧ S.Nontrivial) ∧
+        (b ∉ Set.range A.mulVec → ∃ v, A *ᵥ v = 0 ∧ 0 < b ⬝ᵥ v ∧
+          Tendsto (fun t : ℝ ↦ f (t • v)) atTop atBot)) := by
+  intro q
+  constructor
+  · intro hA
+    refine ⟨strictConvexOn_quadratic_of_posDef hA, ?_⟩
+    intro x y hxy t ht ht'
+    refine ⟨quadratic_jensen_gap A x y t (1 - t) (add_sub_cancel _ _), ?_⟩
+    apply mul_pos (mul_pos ht (sub_pos.mpr ht'))
+    simpa only [q, star_trivial] using hA.dotProduct_mulVec_pos (sub_ne_zero.mpr hxy)
+  · intro hA hd
+    have hsymm := hA.isHermitian.isSymm
+    refine ⟨convexOn_quadratic_of_posSemidef hA, not_strictConvexOn_quadratic_of_det_eq_zero hd,
+      fun x _ hv ↦ quadratic_add_of_mulVec_eq_zero hsymm hv x, ?_⟩
+    intro b f S
+    have hS : S = {x | A *ᵥ x = b} := Set.ext (isMinOn_quadratic_sub_linear_iff hA b)
+    refine ⟨exists_isMinOn_quadratic_sub_linear_iff hA b, hS, ?_,
+      exists_tendsto_quadratic_sub_linear_atBot_of_notMem_range hsymm⟩
+    intro x₀ hx₀
+    constructor
+    · rw [hS]
+      ext x
+      simp only [Set.mem_ofPred_eq, SetLike.mem_coe, AffineSubspace.mem_mk', vsub_eq_sub,
+        LinearMap.mem_ker, mulVecLin_apply, mulVec_sub, hx₀, sub_eq_zero]
+    · have hmin := (isMinOn_quadratic_sub_linear_iff hA b x₀).mpr hx₀
+      obtain ⟨y, hne, hy⟩ := exists_ne_isMinOn_quadratic_sub_linear_of_det_eq_zero hA hd hmin
+      exact ⟨y, hy, x₀, hmin, hne⟩
 
 end MetaMathlibExt.Matrix

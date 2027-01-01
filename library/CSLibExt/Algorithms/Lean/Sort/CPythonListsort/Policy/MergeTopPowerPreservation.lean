@@ -60,85 +60,28 @@ theorem pendingBoundaryPower_geometry
   let b := middle.len.toNat
   let c := right.len.toNat
   let n := listlen.toNat
-  have hleftBase : left.base = basekeys + s := by
-    dsimp [s]
-    omega
-  have hmiddleBase : middle.base = basekeys + s + a := by
-    rw [← hleftMiddle]
-    simp only [PendingRun.endIndex]
-    dsimp [a]
-    omega
+  have nextBase {x y : PendingRun} {offset : Nat}
+      (hx : x.base = basekeys + offset) (hadj : x.endIndex = y.base) :
+      y.base = basekeys + (offset + x.len.toNat) := by
+    rw [← hadj, PendingRun.endIndex, hx, Nat.add_assoc]
+  have hmiddleBase := nextBase (Nat.add_sub_of_le hbase).symm hleftMiddle
+  have hrightBase := nextBase hmiddleBase hmiddleRight
   have hmiddleOffset : middle.base - basekeys = s + a := by
-    rw [hmiddleBase]
-    omega
-  have hrightBase : right.base = basekeys + s + a + b := by
-    rw [← hmiddleRight]
-    simp only [PendingRun.endIndex]
-    dsimp [b]
-    omega
+    rw [hmiddleBase, Nat.add_sub_cancel_left]
   have hfits : s + a + b + c ≤ n := by
-    simp only [PendingRun.endIndex] at hrightFits
-    dsimp [s, a, b, c, n]
-    omega
-  have hgeometry := boundaryPowerGeometry s a b c n
-    (by simpa [a] using hleftPositive)
-    (by simpa [b] using hmiddlePositive)
-    (by simpa [c] using hrightPositive)
-    hfits (by simpa [n] using hlistMax)
-  have hleftLen : BitVec.ofNat 64 a = left.len := by
-    apply BitVec.toNat_injective
-    simp [a]
-  have hmiddleLen : BitVec.ofNat 64 b = middle.len := by
-    apply BitVec.toNat_injective
-    simp [b]
-  have hrightLen : BitVec.ofNat 64 c = right.len := by
-    apply BitVec.toNat_injective
-    simp [c]
-  have hlistlen : BitVec.ofNat 64 n = listlen := by
-    apply BitVec.toNat_injective
-    simp [n]
-  have hmiddleRightSum :
-      BitVec.ofNat 64 (b + c) = middle.len + right.len := by
-    apply BitVec.toNat_injective
-    have hsumLt : middle.len.toNat + right.len.toNat < 2 ^ 64 := by
-      have hlistLt : listlen.toNat < 2 ^ 63 := by
-        rw [PySSize.Nonnegative, BitVec.msb_eq_false_iff_two_mul_lt]
-          at hlistNonnegative
-        norm_num at hlistNonnegative ⊢
-        omega
-      dsimp [b, c]
-      omega
-    have hsumLt' :
-        middle.len.toNat + right.len.toNat < 18446744073709551616 := by
-      norm_num at hsumLt ⊢
-      exact hsumLt
-    rw [BitVec.toNat_add_of_lt (w := 64) (x := middle.len)
-      (y := right.len) hsumLt']
-    rw [BitVec.toNat_ofNat,
-      Nat.mod_eq_of_lt (by simpa [b, c] using hsumLt)]
-  have hleftMiddleSum :
-      BitVec.ofNat 64 (a + b) = left.len + middle.len := by
-    apply BitVec.toNat_injective
-    have hsumLt : left.len.toNat + middle.len.toNat < 2 ^ 64 := by
-      have hlistLt : listlen.toNat < 2 ^ 63 := by
-        rw [PySSize.Nonnegative, BitVec.msb_eq_false_iff_two_mul_lt]
-          at hlistNonnegative
-        norm_num at hlistNonnegative ⊢
-        omega
-      dsimp [a, b]
-      omega
-    have hsumLt' :
-        left.len.toNat + middle.len.toNat < 18446744073709551616 := by
-      norm_num at hsumLt ⊢
-      exact hsumLt
-    rw [BitVec.toNat_add_of_lt (w := 64) (x := left.len)
-      (y := middle.len) hsumLt']
-    rw [BitVec.toNat_ofNat,
-      Nat.mod_eq_of_lt (by simpa [a, b] using hsumLt)]
-  simpa [pendingBoundaryPower, s, a, b, c, n, hleftLen, hmiddleLen,
-    hrightLen, hlistlen, hmiddleRightSum, hleftMiddleSum, hmiddleOffset,
-    hrightBase]
-    using hgeometry
+    rw [PendingRun.endIndex, hrightBase, Nat.add_assoc] at hrightFits
+    exact Nat.le_of_add_le_add_left hrightFits
+  have mergedLen (x y : PySSize) (hx : x.toNat ≤ n) (hy : y.toNat ≤ n) :
+      (x + y).toNat = x.toNat + y.toNat := by
+    apply BitVec.toNat_add_of_lt
+    refine lt_of_le_of_lt (Nat.add_le_add hx hy) ?_
+    rw [← two_mul]
+    exact BitVec.msb_eq_false_iff_two_mul_lt.mp hlistNonnegative
+  obtain ⟨ha, hb, hc⟩ : a ≤ n ∧ b ≤ n ∧ c ≤ n := by omega
+  simpa only [pendingBoundaryPower, hmiddleOffset, a, b, c, n,
+    ← mergedLen left.len middle.len ha hb, ← mergedLen middle.len right.len hb hc,
+    BitVec.ofNat_toNat, BitVec.setWidth_eq] using
+    boundaryPowerGeometry s a b c n hleftPositive hmiddlePositive hrightPositive hfits hlistMax
 
 /-- Restricting an initialized increasing-power list to an initial segment
 preserves initialization, the concrete range, and strict increase. -/
@@ -302,55 +245,20 @@ theorem mergeTop_preserves_poweredPrefix
       List.length_nil] at hsize
     omega
   rcases mergeAt_pending_frame_of_eq_some state (state.pending.size - 2)
-      result hmerge with
-    ⟨actualLeft, actualRight, hactualLeft, hactualRight,
-      hlistlen, hbasekeys, _hdataSize, hpending⟩
-  have hleftLookup :
-      state.pending[state.pending.size - 2]? = some left := by
-    rw [← Array.getElem?_toList, hsplit, hindex]
-    simp
-  have hrightLookup :
-      state.pending[state.pending.size - 2 + 1]? = some right := by
-    rw [← Array.getElem?_toList, hsplit, hindex]
-    simp
-  have hactualLeftEq : actualLeft = left := by
-    rw [hleftLookup] at hactualLeft
-    exact Option.some.inj hactualLeft.symm
-  have hactualRightEq : actualRight = right := by
-    rw [hrightLookup] at hactualRight
-    exact Option.some.inj hactualRight.symm
-  subst actualLeft
-  subst actualRight
-  have hresultPending : result.state.pending.toList = before ++ [merged] := by
-    calc
-      result.state.pending.toList =
-          ((state.pending.setIfInBounds (state.pending.size - 2) merged)
-            |>.eraseIdxIfInBounds (state.pending.size - 2 + 1)).toList := by
-              exact congrArg Array.toList hpending
-      _ = before ++ [merged] := by
-        simpa [merged] using
-          Array.toList_set_eraseIdx_adjacent hsplit hindex.symm
-  have hresultLayout : PendingLayout result.state scanned := by
-    rcases mergeAt_preserves_pendingLayout state scanned
-        (state.pending.size - 2) result hlayout hmerge with
-      ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, hresultLayout⟩
-    exact hresultLayout
-  have hcover : PendingRunsCover state.basekeys (state.basekeys + scanned)
-      (before ++ [left, right]) := by
-    simpa [hsplit] using hlayout.2.2.2
-  have hleftSpec := hcover.member_spec
-    (run := left) (by simp)
-  have hrightSpec := hcover.member_spec
-    (run := right) (by simp)
-  have hpair := hcover.pair_spec
-    (before := before) (after := []) (left := left) (right := right)
-  rcases hpair with
-    ⟨hleftNonnegative, hleftPositive, hrightNonnegative,
-      hrightPositive, hleftRight⟩
-  have hrightEnd : right.endIndex = state.basekeys + scanned := by
-    apply PendingRunsCover.last_end_eq
-      (before := before ++ [left]) (last := right)
-    simpa [List.append_assoc] using hcover
+      result hmerge with ⟨_, _, _, _, hlistlen, hbasekeys, _, _⟩
+  rcases mergeAt_preserves_pendingLayout state scanned (state.pending.size - 2)
+      result hlayout hmerge with
+    ⟨actualBefore, actualLeft, actualRight, after, hbefore, hactual, hresultPending,
+      _, hleftPositive, _, hrightPositive, hleftRight, _, hresultLayout⟩
+  have hparts := List.append_inj (hsplit.symm.trans hactual) (hbefore.trans hindex).symm
+  simp only [List.cons.injEq] at hparts
+  obtain ⟨rfl, rfl, rfl, rfl⟩ := hparts
+  have hsnoc : state.pending.toList = (before ++ [left]) ++ [right] := by
+    simpa [List.append_assoc] using hsplit
+  have hcover := hlayout.2.2.2
+  rw [hsnoc] at hcover
+  have hleftSpec := hcover.member_spec (run := left) (by simp)
+  have hrightEnd := hcover.last_end_eq
   have hnewAdjacency : right.endIndex = newRun.base := by
     rw [hnewBase, hrightEnd]
   have hnewEndFits :
@@ -371,71 +279,38 @@ theorem mergeTop_preserves_poweredPrefix
     simpa only [hbasekeys, hlistlen] using hghostState
   have hmergedPower : merged.power = some pInternal := by
     simpa [merged] using hleftPower
-  have hincreasingWithLeft :
-      IncreasingPendingPowers (before ++ [left]) := by
-    apply hpowered.increasing_of_eq_snoc
-    simpa [List.append_assoc] using hsplit
+  have hincreasingWithLeft := hpowered.increasing_of_eq_snoc hsnoc
   have hincreasingBefore : IncreasingPendingPowers before := by
     exact hincreasingWithLeft.prefix
   have hresultPowered : PoweredPrefix result.state := by
     rw [PoweredPrefix]
     right
     refine ⟨before, merged, hresultPending, hincreasingBefore, ?_⟩
-    rcases List.eq_nil_or_concat' before with hbefore | ⟨older, previous, hbefore⟩
-    · subst before
-      rw [hresultPending, hbasekeys, hlistlen]
-      simp
-    · subst before
-      have hpreviousLabel : previous.power = some
-            (pendingBoundaryPower state.basekeys state.listlen previous left) := by
-        apply hpowered.boundary_power
+    rw [hresultPending, hbasekeys, hlistlen]
+    rcases List.eq_nil_or_concat' before with rfl | ⟨older, previous, rfl⟩
+    · simp
+    · have htriple : state.pending.toList = older ++ [previous, left, right] := by
         simpa [List.append_assoc] using hsplit
-      have hpreviousLt :
-          pendingBoundaryPower state.basekeys state.listlen previous left <
-            pInternal := by
-        exact IncreasingPendingPowers.power_lt_last
-          (runs := older ++ [previous]) (last := left) (run := previous)
-          (p := pInternal)
-          (q := pendingBoundaryPower state.basekeys state.listlen previous left)
-          hincreasingWithLeft (by simp) hpreviousLabel hleftPower
-      have hcoverTriple : PendingRunsCover state.basekeys
-          (state.basekeys + scanned)
-          (older ++ [previous, left, right]) := by
-        simpa [List.append_assoc] using hcover
-      have hpreviousSpec := hcoverTriple.member_spec
-        (run := previous) (by simp)
-      have hpreviousLeft := PendingRunsCover.pair_spec
-        (before := older) (after := [right])
-        (left := previous) (right := left)
-        (by simpa [List.append_assoc] using hcoverTriple)
-      have hleftRight' := PendingRunsCover.pair_spec
-        (before := older ++ [previous]) (after := [])
-        (left := left) (right := right)
-        (by simpa [List.append_assoc] using hcoverTriple)
-      have hrightWithinList :
-          right.endIndex ≤ state.basekeys + state.listlen.toNat := by
-        exact hrightSpec.2.2.2.trans
-          (Nat.add_le_add_left hlayout.2.2.1 state.basekeys)
+      have hexact := hpowered.exact_boundary_powers
+      have hcoverTriple := hlayout.2.2.2
+      rw [htriple] at hexact hcoverTriple
+      have hpreviousLabel := hexact.pair_of_append
+      have hpreviousLt := hincreasingWithLeft.power_lt_last
+        (run := previous) (by simp) hpreviousLabel hleftPower
+      have hpreviousSpec := hcoverTriple.member_spec (run := previous) (by simp)
+      obtain ⟨_, hpreviousPositive, _, _, hpreviousLeft⟩ := hcoverTriple.pair_spec
+      have hrightWithinList := hrightEnd.le.trans
+        (Nat.add_le_add_left hlayout.2.2.1 state.basekeys)
       have hgeometryPrevious := pendingBoundaryPower_geometry
         state.basekeys state.listlen previous left right hlayout.1 hmax
-        hpreviousSpec.1 hpreviousLeft.2.2.2.2 hleftRight'.2.2.2.2
-        hpreviousLeft.2.1 hleftRight'.2.1 hleftRight'.2.2.2.1
-        hrightWithinList
+        hpreviousSpec.1 hpreviousLeft hleftRight hpreviousPositive hleftPositive
+        hrightPositive hrightWithinList
       have hnewPrevious : previous.power = some
           (pendingBoundaryPower state.basekeys state.listlen previous merged) := by
         rw [hpreviousLabel]
         exact congrArg some (hgeometryPrevious.2.1
           (by simpa [hpInternal] using hpreviousLt)).symm
-      have hexactState := hpowered.exact_boundary_powers
-      rw [hsplit] at hexactState
-      have hexactState' : ExactBoundaryPowers state.basekeys state.listlen
-          (older ++ [previous, left, right]) := by
-        simpa [List.append_assoc] using hexactState
-      have hexactResultState : ExactBoundaryPowers state.basekeys state.listlen
-          (older ++ [previous, merged]) := by
-        exact hexactState'.replace_last_boundary hnewPrevious
-      rw [hresultPending, hbasekeys, hlistlen]
-      simpa [List.append_assoc] using hexactResultState
+      simpa [List.append_assoc] using hexact.replace_last_boundary hnewPrevious
   exact ⟨hresultPending, hmergedPower, hresultLayout, hresultPowered,
     hghostResult⟩
 

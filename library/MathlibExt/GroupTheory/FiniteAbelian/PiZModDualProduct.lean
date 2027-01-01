@@ -77,85 +77,22 @@ open scoped BigOperators
 
 namespace AlgFAC
 
-private noncomputable def tors (G : Type) [AddCommGroup G] (N : ℕ) : ℕ := Nat.card {x : G // N •
-  x = 0}
-
-private theorem tors_congr {G G' : Type} [AddCommGroup G] [AddCommGroup G'] (e : G ≃+ G') (N : ℕ) :
-    tors G N = tors G' N := by
-  unfold tors
-  refine Nat.card_congr ⟨fun x => ⟨e x.1, by rw [← map_nsmul, x.2, map_zero]⟩,
-    fun y => ⟨e.symm y.1, by rw [← map_nsmul, y.2, map_zero]⟩, fun x => ?_, fun y => ?_⟩
-  · apply Subtype.ext; simp
-  · apply Subtype.ext; simp
-
-private theorem tors_prod (G G' : Type) [AddCommGroup G] [AddCommGroup G'] (N : ℕ) :
-    tors (G × G') N = tors G N * tors G' N := by
-  unfold tors
-  rw [← Nat.card_prod]
-  refine Nat.card_congr ⟨fun x => (⟨x.1.1, (Prod.ext_iff.mp x.2).1⟩, ⟨x.1.2,
-    (Prod.ext_iff.mp x.2).2⟩),
-    fun y => ⟨(y.1.1, y.2.1), Prod.ext y.1.2 y.2.2⟩, fun x => rfl, fun y => rfl⟩
-
-private theorem tors_pi {ι : Type} [Fintype ι] (G : ι → Type) [∀ i, AddCommGroup (G i)] (N : ℕ) :
-    tors (∀ i, G i) N = ∏ i, tors (G i) N := by
-  unfold tors
-  rw [← Nat.card_pi]
-  refine Nat.card_congr ⟨fun x i => ⟨x.1 i, congrFun x.2 i⟩, fun y => ⟨fun i => (y i).1,
-    funext fun i => (y i).2⟩,
-    fun x => rfl, fun y => rfl⟩
-
-private theorem tors_zmod (n : ℕ) [NeZero n] (N : ℕ) : tors (ZMod n) N = Nat.gcd N n := by
-  classical
-  unfold tors
-  let φ : ZMod n →+ ZMod n := nsmulAddMonoidHom N
-  have hker : Nat.card {x : ZMod n // N • x = 0} = Nat.card φ.ker := by
-    refine Nat.card_congr ⟨fun x => ⟨x.1, x.2⟩, fun y => ⟨y.1, y.2⟩, fun _ => rfl, fun _ => rfl⟩
-  have hrange : φ.range = AddSubgroup.zmultiples ((N : ℕ) : ZMod n) := by
-    ext x
-    simp only [AddMonoidHom.mem_range, AddSubgroup.mem_zmultiples_iff, φ, nsmulAddMonoidHom_apply]
-    constructor
-    · rintro ⟨y, rfl⟩
-      exact ⟨(y.val : ℤ), by rw [zsmul_eq_mul, nsmul_eq_mul, Int.cast_natCast,
-        ZMod.natCast_zmod_val, mul_comm]⟩
-    · rintro ⟨k, rfl⟩
-      exact ⟨(k : ZMod n), by rw [nsmul_eq_mul, zsmul_eq_mul, mul_comm]⟩
-  have h1 : Nat.card φ.ker * Nat.card φ.range = Nat.card (ZMod n) := by
-    rw [← Nat.card_congr (QuotientAddGroup.quotientKerEquivRange φ).toEquiv, mul_comm,
-      ← AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup]
-  rw [hrange, Nat.card_zmultiples, ZMod.addOrderOf_coe _ (NeZero.ne n), Nat.card_zmod] at h1
-  rw [hker]
-  have hg : 0 < n.gcd N := Nat.gcd_pos_of_pos_left _ (NeZero.pos n)
-  have hdiv : n / n.gcd N * n.gcd N = n := Nat.div_mul_cancel (Nat.gcd_dvd_left n N)
-  have hq : 0 < n / n.gcd N := Nat.div_pos (Nat.le_of_dvd (NeZero.pos n) (Nat.gcd_dvd_left n N)) hg
-  rw [Nat.gcd_comm]
-  have := h1
-  nlinarith [this, hdiv]
-
-private theorem tors_pi_zmod {ι : Type} [Fintype ι] (n : ι → ℕ) [∀ i, NeZero (n i)] (N : ℕ) :
-    tors (∀ i, ZMod (n i)) N = ∏ i, Nat.gcd N (n i) := by
-  rw [tors_pi]
-  simp_rw [tors_zmod]
-
-end AlgFAC
-
-namespace AlgFAC
-
-private theorem card_torsionBy_eq_tors (A : Type u) [AddCommGroup A] (N : ℕ) :
-    Nat.card (Submodule.torsionBy ℤ A N) = Nat.card {x : A // N • x = 0} := by
-  refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-  rw [Submodule.mem_torsionBy_iff, natCast_zsmul]
-
-private noncomputable def torsU (G : Type u) [AddCommGroup G] (N : ℕ) : ℕ := Nat.card {x : G //
-  N • x = 0}
-
-private theorem torsU_congr {G : Type u} {G' : Type} [AddCommGroup G] [AddCommGroup G'] (e : G
-  ≃+ G') (N : ℕ) :
-    torsU G N = tors G' N := by
-  unfold tors torsU
-  refine Nat.card_congr ⟨fun x => ⟨e x.1, by rw [← map_nsmul, x.2, map_zero]⟩,
-    fun y => ⟨e.symm y.1, by rw [← map_nsmul, y.2, map_zero]⟩, fun x => ?_, fun y => ?_⟩
-  · apply Subtype.ext; simp
-  · apply Subtype.ext; simp
+private theorem tors_pi_zmod {A : Type u} [AddCommGroup A] {ι : Type} [Fintype ι]
+    {n : ι → ℕ} [∀ i, NeZero (n i)] (e : A ≃+ ∀ i, ZMod (n i)) (N : ℕ) :
+    Nat.card (Submodule.torsionBy ℤ A (N : ℤ)) = ∏ i, Nat.gcd N (n i) := by
+  -- Under the decomposition, the torsion subgroup is the product of the coordinate kernels.
+  calc
+    _ = Nat.card {y : ∀ i, ZMod (n i) // ∀ i, N • y i = 0} := by
+      refine Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)
+      change x ∈ Submodule.torsionBy ℤ A (N : ℤ) ↔ ∀ i, N • e x i = 0
+      rw [Submodule.mem_torsionBy_iff, natCast_zsmul, ← e.map_eq_zero_iff, map_nsmul]
+      exact funext_iff
+    _ = Nat.card (∀ i, (nsmulAddMonoidHom (α := ZMod (n i)) N).ker) :=
+      Nat.card_congr (Equiv.subtypePiEquivPi (p := fun i (x : ZMod (n i)) => N • x = 0))
+    _ = ∏ i, Nat.gcd N (n i) := by
+      rw [Nat.card_pi]
+      refine Finset.prod_congr rfl fun i _ => ?_
+      rw [IsAddCyclic.card_nsmulAddMonoidHom_ker, Nat.card_zmod, Nat.gcd_comm]
 
 private theorem exists_pi_zmod (G : Type u) [AddCommGroup G] [Finite G] :
     ∃ (ι : Type) (_ : Fintype ι) (p : ι → ℕ) (_ : ∀ i, (p i).Prime) (e : ι → ℕ),
@@ -352,9 +289,8 @@ private theorem nonempty_addEquiv_of_forall_natCard_torsionBy_eq
   haveI : ∀ j, NeZero (q j ^ f j) := fun j => ⟨pow_ne_zero _ (hq j).ne_zero⟩
   have hprof : ∀ N : ℕ, ∏ i, Nat.gcd N (p i ^ e i) = ∏ j, Nat.gcd N (q j ^ f j) := by
     intro N
-    rw [← tors_pi_zmod, ← tors_pi_zmod, ← torsU_congr fA, ← torsU_congr fB]
-    have := h N
-    rwa [card_torsionBy_eq_tors, card_torsionBy_eq_tors] at this
+    rw [← tors_pi_zmod fA, ← tors_pi_zmod fB]
+    exact h N
   obtain ⟨E⟩ := nonempty_addEquiv_of_prod_gcd_eq p e q f hp hq hprof
   exact ⟨fA.trans (E.trans fB.symm)⟩
 
@@ -364,72 +300,20 @@ open scoped BigOperators
 
 namespace PoleB1
 
-private theorem exists_addMonoidHom_injective_forall_nsmul_eq_zero_iff {M n : ℕ} [NeZero M] (hn
-  : n ∣ M) :
-    ∃ g : ZMod n →+ ZMod M, Function.Injective g ∧ ∀ y : ZMod M, n • y = 0 ↔ y ∈ Set.range g := by
-  obtain ⟨q, hq⟩ := hn
-  have hM : M ≠ 0 := NeZero.ne M
-  have hn0 : n ≠ 0 := by rintro rfl; rw [zero_mul] at hq; exact hM hq
-  have hq0 : q ≠ 0 := by rintro rfl; rw [mul_zero] at hq; exact hM hq
-  haveI : NeZero n := ⟨hn0⟩
-  have hkill : (zmultiplesHom (ZMod M) (q : ZMod M)) (n : ℤ) = 0 := by
-    show (n : ℤ) • (q : ZMod M) = 0
-    rw [zsmul_eq_mul, Int.cast_natCast, ← Nat.cast_mul, ← hq, ZMod.natCast_self]
-  let g : ZMod n →+ ZMod M := ZMod.lift n ⟨zmultiplesHom (ZMod M) (q : ZMod M), hkill⟩
-  have hg : ∀ z : ℤ, g (z : ZMod n) = ((z * q : ℤ) : ZMod M) := by
-    intro z
-    rw [show g (z : ZMod n) = (zmultiplesHom (ZMod M) (q : ZMod M)) z from ZMod.lift_coe n _ z]
-    show z • (q : ZMod M) = _
-    rw [zsmul_eq_mul, Int.cast_mul, Int.cast_natCast]
-  refine ⟨g, ?_, ?_⟩
-  · intro x₁ x₂ h
-    obtain ⟨z₁, rfl⟩ := ZMod.intCast_surjective x₁
-    obtain ⟨z₂, rfl⟩ := ZMod.intCast_surjective x₂
-    rw [hg, hg] at h
-    rw [← sub_eq_zero, ← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd] at h ⊢
-    rw [← sub_mul, hq, Nat.cast_mul] at h
-    exact Int.dvd_of_mul_dvd_mul_right (by exact_mod_cast hq0) h
-  · intro y
-    constructor
-    · intro hy
-      obtain ⟨w, rfl⟩ := ZMod.intCast_surjective y
-      have : ((n * w : ℤ) : ZMod M) = 0 := by
-        rw [Int.cast_mul, Int.cast_natCast, ← nsmul_eq_mul]; exact hy
-      rw [ZMod.intCast_zmod_eq_zero_iff_dvd, hq, Nat.cast_mul] at this
-      obtain ⟨v, hv⟩ := Int.dvd_of_mul_dvd_mul_left (by exact_mod_cast hn0) this
-      refine ⟨(v : ZMod n), ?_⟩
-      rw [hg, mul_comm, ← hv]
-    · rintro ⟨x, rfl⟩
-      rw [← map_nsmul, nsmul_eq_mul, ZMod.natCast_self, zero_mul, map_zero]
-
-private def torsionSub (n : ℕ) (D : Type*) [AddCommGroup D] : AddSubgroup D where
-  carrier := {y | n • y = 0}
-  add_mem' := by
-    intro a b ha hb
-    simp only [Set.mem_ofPred_eq] at ha hb ⊢
-    rw [nsmul_add, ha, hb, add_zero]
-  zero_mem' := by simp only [Set.mem_ofPred_eq, nsmul_zero]
-  neg_mem' := by
-    intro a ha
-    simp only [Set.mem_ofPred_eq] at ha ⊢
-    rw [neg_nsmul, ha, neg_zero]
-
-private theorem mem_torsionSub {n : ℕ} {D : Type*} [AddCommGroup D] (y : D) : y ∈ torsionSub n D
-  ↔ n • y = 0 := Iff.rfl
-
 private noncomputable def homZModEquivTorsion (n : ℕ) (D : Type*) [AddCommGroup D] :
-    (ZMod n →+ D) ≃+ torsionSub n D where
-  toFun f := ⟨f 1, by rw [mem_torsionSub, ← map_nsmul, nsmul_eq_mul, mul_one, ZMod.natCast_self,
-    map_zero]⟩
+    (ZMod n →+ D) ≃+ (nsmulAddMonoidHom (α := D) n).ker where
+  toFun f := ⟨f 1, by
+    change n • f 1 = 0
+    rw [← map_nsmul, nsmul_eq_mul, mul_one, ZMod.natCast_self, map_zero]⟩
   invFun y := ZMod.lift n ⟨zmultiplesHom D y.1, by
-    show (n : ℤ) • y.1 = 0
+    change (n : ℤ) • y.1 = 0
     rw [natCast_zsmul]; exact y.2⟩
   left_inv f := by
     apply AddMonoidHom.ext
     intro x
     obtain ⟨z, rfl⟩ := ZMod.intCast_surjective x
     rw [ZMod.lift_coe]
-    show z • f 1 = f z
+    change z • f 1 = f z
     rw [← map_zsmul, zsmul_eq_mul, mul_one]
   right_inv y := by
     apply Subtype.ext
@@ -441,13 +325,8 @@ private noncomputable def homZModEquivTorsion (n : ℕ) (D : Type*) [AddCommGrou
 
 private theorem nonempty_addEquiv_hom_zmod_zmod {d n : ℕ} [NeZero d] (hn : n ∣ d) :
     Nonempty ((ZMod n →+ ZMod d) ≃+ ZMod n) := by
-  obtain ⟨g, hinj, hrange⟩ := exists_addMonoidHom_injective_forall_nsmul_eq_zero_iff (M := d) hn
-  have hTR : torsionSub n (ZMod d) = g.range := by
-    ext y
-    rw [mem_torsionSub, AddMonoidHom.mem_range, hrange]
-    constructor <;> (rintro ⟨x, hx⟩; exact ⟨x, hx⟩)
-  exact ⟨(homZModEquivTorsion n (ZMod d)).trans ((AddEquiv.addSubgroupCongr hTR).trans
-    (AddMonoidHom.ofInjective hinj).symm)⟩
+  refine ⟨(homZModEquivTorsion n (ZMod d)).trans (addEquivOfAddCyclicCardEq ?_)⟩
+  rw [IsAddCyclic.card_nsmulAddMonoidHom_ker, Nat.card_zmod, Nat.gcd_eq_right hn, Nat.card_zmod]
 
 private theorem nonempty_addEquiv_addMonoidHom_zmod (L : Type u) [AddCommGroup L] [Finite L] {d
   : ℕ} [NeZero d]

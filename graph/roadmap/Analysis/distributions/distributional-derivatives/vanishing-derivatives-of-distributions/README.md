@@ -4,4 +4,5 @@ These pages cover compactly supported primitives of corrected tests, factorizati
 
 - [Compactly supported primitive after subtracting the coordinate integral](compactly-supported-primitive-of-a-corrected-test-function.md)
 - [A distribution with one zero partial derivative factors through coordinate integration](factorization-through-integration-along-one-coordinate.md)
-- [Vanishing derivatives of fixed order force a distribution to be polynomial](polynomial-distributions-from-vanishing-derivatives.md)
+- [Constant distributions on an interval](constant-distributions-on-an-interval.md)
+- [Polynomial distributions on a bounded interval](polynomial-distributions-on-a-bounded-interval.md)

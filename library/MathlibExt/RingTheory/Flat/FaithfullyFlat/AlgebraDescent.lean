@@ -38,6 +38,7 @@ public import Mathlib.RingTheory.IsTensorProduct
 public import Mathlib.RingTheory.TensorProduct.Basic
 import Mathlib.RingTheory.Flat.Basic
 import Mathlib.RingTheory.Flat.Equalizer
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 
 @[expose] public section
 
@@ -100,24 +101,6 @@ private theorem lTensor_δ_δ
   rw [e1, e2] at h
   exact h
 
-private theorem tmul_one_injective [Module.FaithfullyFlat A B] :
-    Function.Injective (fun n : N => n ⊗ₜ[A] (1 : B)) := by
-
-  let g : N →ₗ[A] N ⊗[A] B := (TensorProduct.mk A N B).flip 1
-  have hg : ⇑g = fun n : N => n ⊗ₜ[A] (1 : B) := rfl
-  rw [← hg]
-  let r : B ⊗[A] (N ⊗[A] B) →ₗ[A] B ⊗[A] N :=
-    (LinearMap.mul' A B).rTensor N ∘ₗ (TensorProduct.assoc A B B N).symm.toLinearMap ∘ₗ
-      (TensorProduct.comm A N B).toLinearMap.lTensor B
-  have hr : ∀ z, r (g.lTensor B z) = z := by
-    intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
-    | add x y hx hy => simp only [map_add, hx, hy]
-    | tmul b n => simp [r, g]
-  have hinj : Function.Injective (g.lTensor B) := Function.LeftInverse.injective hr
-  letI : AddCommGroup (N ⊗[A] B) := inferInstance
-  exact (Module.FaithfullyFlat.lTensor_injective_iff_injective A B g).mp hinj
 private theorem isBaseChange_Msub [Module.FaithfullyFlat A B] (hφ₁ : ∀ (b : B) (x : N ⊗[A] B), φ (b
     • x) = b • φ x)
     (hcoc : (φ : N ⊗[A] B →ₗ[A] B ⊗[A] N).lTensor B ∘ₗ (TensorProduct.assoc A B N B).toLinearMap ∘ₗ
@@ -141,7 +124,9 @@ private theorem isBaseChange_Msub [Module.FaithfullyFlat A B] (hφ₁ : ∀ (b :
       exact δ_smul_of_mem φ hφ₁ m.2 b
   have hκ : Function.Injective κ :=
     Module.Flat.lTensor_preserves_injective_linearMap _ (Msub φ).injective_subtype
-  have hδ : Function.Injective (δ φ) := φ.injective.comp tmul_one_injective
+  have hδ : Function.Injective (δ φ) := φ.injective.comp <|
+    (TensorProduct.comm A B N).injective.comp
+      (Module.FaithfullyFlat.tensorProduct_mk_injective (A := A) (B := B) N)
   have hθ : Function.Bijective θ := by
     constructor
     · intro y₁ y₂ h
@@ -163,37 +148,6 @@ private theorem isBaseChange_Msub [Module.FaithfullyFlat A B] (hφ₁ : ∀ (b :
       rfl
   refine IsBaseChange.of_equiv (LinearEquiv.ofBijective θ hθ) fun m => ?_
   simp [θ, LinearMap.liftBaseChange_tmul]
-
-private theorem φ_tmul_of_mem (hφ₁ : ∀ (b : B) (x : N ⊗[A] B), φ (b • x) = b • φ x)
-    (hφ₂ : ∀ (b : B) (x : N ⊗[A] B),
-      φ ((LinearMap.mulLeft A b).lTensor N x) = (DistribSMul.toLinearMap A N b).lTensor B (φ x))
-    (b b' : B) (m : N) (hm : φ (m ⊗ₜ 1) = 1 ⊗ₜ m) :
-    φ ((b • m) ⊗ₜ[A] b') = b ⊗ₜ[A] (b' • m) := by
-  have h1 : (b • m) ⊗ₜ[A] b' = (LinearMap.mulLeft A b').lTensor N ((b • m) ⊗ₜ[A] (1 : B)) := by
-    simp
-  rw [h1, hφ₂, ← δ_apply, δ_smul_of_mem φ hφ₁ hm, LinearMap.lTensor_tmul,
-      DistribSMul.toLinearMap_apply]
-private theorem isBaseChange_eqLocus_of_descentDatum [Module.FaithfullyFlat A B]
-    (hφ₁ : ∀ (b : B) (x : N ⊗[A] B), φ (b • x) = b • φ x)
-    (hφ₂ : ∀ (b : B) (x : N ⊗[A] B),
-      φ ((LinearMap.mulLeft A b).lTensor N x) = (DistribSMul.toLinearMap A N b).lTensor B (φ x))
-    (hcocycle :
-      (φ : N ⊗[A] B →ₗ[A] B ⊗[A] N).lTensor B ∘ₗ
-          (TensorProduct.assoc A B N B).toLinearMap ∘ₗ
-          (φ : N ⊗[A] B →ₗ[A] B ⊗[A] N).rTensor B =
-        (TensorProduct.comm A N B).toLinearMap.lTensor B ∘ₗ
-          (TensorProduct.assoc A B N B).toLinearMap ∘ₗ
-          (φ : N ⊗[A] B →ₗ[A] B ⊗[A] N).rTensor B ∘ₗ
-          (TensorProduct.assoc A N B B).symm.toLinearMap ∘ₗ
-          (TensorProduct.comm A B B).toLinearMap.lTensor N ∘ₗ
-          (TensorProduct.assoc A N B B).toLinearMap) :
-    IsBaseChange B (LinearMap.eqLocus
-        ((φ : N ⊗[A] B →ₗ[A] B ⊗[A] N) ∘ₗ (TensorProduct.mk A N B).flip 1)
-        (TensorProduct.mk A B N 1)).subtype ∧
-      ∀ (b b' : B) (m : N), φ (m ⊗ₜ[A] 1) = 1 ⊗ₜ[A] m →
-        φ ((b • m) ⊗ₜ[A] b') = b ⊗ₜ[A] (b' • m) :=
-  ⟨isBaseChange_Msub φ hφ₁ hcocycle,
-    fun b b' m hm => φ_tmul_of_mem φ hφ₁ hφ₂ b b' m hm⟩
 
 end FaithfullyFlatDescentAux
 
@@ -239,45 +193,11 @@ public theorem Algebra.bijective_tensorProduct_equalizer_of_faithfullyFlat_of_de
     have := AlgHom.congr_fun hφlin (s ⊗ₜ[S] t)
     simpa [Algebra.TensorProduct.map_tmul] using this
 
-  have hleft : ∀ (s : S') (y : S' ⊗[S] A'), (s ⊗ₜ[S] (1 : A')) * y = s • y := by
-    intro s y
-    induction y using TensorProduct.induction_on with
-    | zero => simp
-    | tmul t a => rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul, TensorProduct.smul_tmul',
-        smul_eq_mul]
-    | add y z hy hz => rw [mul_add, hy, hz, smul_add]
-  have hright : ∀ (b : S') (y : S' ⊗[S] A'),
-      ((1 : S') ⊗ₜ[S] algebraMap S' A' b) * y = (DistribSMul.toLinearMap S A' b).lTensor S' y := by
-    intro b y
-    induction y using TensorProduct.induction_on with
-    | zero => simp
-    | tmul t a => rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul,
-        LinearMap.lTensor_tmul]; simp [Algebra.smul_def]
-    | add y z hy hz => rw [mul_add, hy, hz, map_add]
-
   have hφ₁ : ∀ (b : S') (x : A' ⊗[S] S'), φL (b • x) = b • φL x := by
     intro b x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
-    | tmul a t =>
-      rw [φL_apply, φL_apply, TensorProduct.smul_tmul', Algebra.smul_def,
-        show (algebraMap S' A' b * a) ⊗ₜ[S] t = (algebraMap S' A' b ⊗ₜ[S] (1 : S')) * (a ⊗ₜ[S] t) by
-          rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul],
-        map_mul, hlin, map_one, hleft]
-    | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, smul_add]
-
-  have hφ₂ : ∀ (b : S') (x : A' ⊗[S] S'),
-      φL ((LinearMap.mulLeft S b).lTensor A' x) = (DistribSMul.toLinearMap S A' b).lTensor S' (φL
-          x) := by
-    intro b x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
-    | tmul a t =>
-      rw [LinearMap.lTensor_tmul, LinearMap.mulLeft_apply, φL_apply, φL_apply,
-        show a ⊗ₜ[S] (b * t) = ((1 : A') ⊗ₜ[S] b) * (a ⊗ₜ[S]
-            t) by rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul],
-        map_mul, show (1 : A') = algebraMap S' A' 1 from (map_one _).symm, hlin, ← hright]
-    | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
+    rw [φL_apply, φL_apply, Algebra.smul_def, Algebra.TensorProduct.algebraMap_apply, map_mul,
+      hlin, map_one, Algebra.smul_def]
+    rfl
 
   have hcoc :
       (φL : A' ⊗[S] S' →ₗ[S] S' ⊗[S] A').lTensor S' ∘ₗ
@@ -293,17 +213,9 @@ public theorem Algebra.bijective_tensorProduct_equalizer_of_faithfullyFlat_of_de
     -- corresponding linear map (`lTensor`/`rTensor`, `assoc`, `comm`) here.
     LinearMap.ext fun w => AlgHom.congr_fun hφcoc w
 
-  obtain ⟨hbc, -⟩ := FaithfullyFlatDescentAux.isBaseChange_eqLocus_of_descentDatum φL hφ₁ hφ₂ hcoc
-  have hEq : LinearMap.eqLocus ((φL : A' ⊗[S] S' →ₗ[S] S' ⊗[S] A') ∘ₗ (TensorProduct.mk S A'
-      S').flip 1)
-      (TensorProduct.mk S S' A' 1) = A.toSubmodule := by
-    ext a
-    simp only [LinearMap.mem_eqLocus, LinearMap.coe_comp, Function.comp_apply, LinearMap.flip_apply,
-      TensorProduct.mk_apply, Subalgebra.mem_toSubmodule]
-    show φ (a ⊗ₜ[S] 1) = (1 : S') ⊗ₜ[S] a ↔ a ∈ A
-    rw [AlgHom.mem_equalizer]
-    rfl
-  rw [hEq] at hbc
+  have hbc : IsBaseChange S' A.toSubmodule.subtype := by
+    rw [AlgHom.equalizer_toSubmodule]
+    exact FaithfullyFlatDescentAux.isBaseChange_Msub φL hφ₁ hcoc
 
   have hfun : ∀ x : S' ⊗[S] ↥A,
       Algebra.TensorProduct.lift (IsScalarTower.toAlgHom S S' A') A.val (fun s a => Commute.all _

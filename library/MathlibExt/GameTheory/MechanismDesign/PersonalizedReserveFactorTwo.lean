@@ -11,7 +11,6 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.PersonalizedReserveLower
 public import MathlibExt.GameTheory.MechanismDesign.VirtualRevenueSupport
 import MathlibExt.GameTheory.MechanismDesign.VirtualWelfare
-import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Topology.Order.LeftRight
 import Mathlib.Tactic.Linarith
 
@@ -428,45 +427,17 @@ theorem integral_weight_mul_interim_eq {f : Fin n → ℝ → ℝ} (hfm : ∀ j,
     (hw : Integrable w quantileLaw) (i : Fin n) :
     ∫ q, w q * (∫ t, h (Function.update t i (f i q)) ∂(Measure.pi ν)) ∂quantileLaw =
       ∫ u, w (u i) * h (fun j => f j (u j)) ∂(Measure.pi fun _ : Fin n => quantileLaw) := by
-  set Lam := Measure.pi fun _ : Fin n => quantileLaw with hLam
+  set Lam := Measure.pi fun _ : Fin n => quantileLaw
   set F : (Fin n → ℝ) → Fin n → ℝ := fun u j => f j (u j) with hF
   have hFm : Measurable F := Measurable.of_eval fun j => (hfm j).comp (measurable_pi_apply j)
-  have hmp := SingleParameter.measurePreserving_update_pi (fun _ : Fin n => quantileLaw) i
-  set G : (Fin n → ℝ) → ℝ := fun u => w (u i) * h (F u) with hG
-  have hbound : ∀ a b, ‖w a * h b‖ ≤ ‖w a‖ := fun a b => by
-    rw [norm_mul]
-    have : ‖h b‖ ≤ 1 := by rw [Real.norm_eq_abs]; exact hh1 b
-    calc ‖w a‖ * ‖h b‖ ≤ ‖w a‖ * 1 := by gcongr
-      _ = ‖w a‖ := mul_one _
-  have hwi : Integrable (fun u : Fin n → ℝ => w (u i)) Lam :=
-    (measurePreserving_eval (fun _ : Fin n => quantileLaw) i).integrable_comp_of_integrable hw
-  have hGi : Integrable G Lam :=
-    hwi.mono (hwi.aestronglyMeasurable.mul (hhm.comp hFm).aestronglyMeasurable)
-      (ae_of_all _ fun u => hbound _ _)
-  -- the joint integrand
-  set K : (Fin n → ℝ) × ℝ → ℝ := fun p => w p.2 * h (Function.update (F p.1) i (f i p.2))
-    with hK
-  have hKeq : (fun p : (Fin n → ℝ) × ℝ => G (Function.update p.1 i p.2)) = K := by
-    funext p
-    simp only [hG, hK, Function.update_self]
-    rw [show F (Function.update p.1 i p.2) = Function.update (F p.1) i (f i p.2) from
-      update_comp (f := f) p.1 i p.2]
-  have hKi : Integrable K (Lam.prod quantileLaw) := by
-    rw [← hKeq]; exact hmp.integrable_comp_of_integrable hGi
-  -- integrate out
-  have h1 : ∫ u, G u ∂Lam = ∫ p, K p ∂(Lam.prod quantileLaw) := by
-    rw [← hKeq]
-    have e : ∫ u, G u ∂Lam = ∫ u, G u ∂((Lam.prod quantileLaw).map
-        (fun p : (Fin n → ℝ) × ℝ => Function.update p.1 i p.2)) := by rw [hLam, hmp.map_eq]
-    rw [e, integral_map hmp.measurable.aemeasurable
-      (by rw [hLam, hmp.map_eq]; exact hGi.aestronglyMeasurable)]
-  rw [h1, integral_prod_symm _ hKi]
+  have hGi : Integrable (fun u => w (u i) * h (F u)) Lam :=
+    ((measurePreserving_eval (fun _ : Fin n => quantileLaw) i).integrable_comp_of_integrable
+      hw).mul_bdd (hhm.comp hFm).aestronglyMeasurable (ae_of_all _ fun u => hh1 (F u))
+  rw [SingleParameter.integral_eq_integral_integral_update _ i hGi]
   refine integral_congr_ae (ae_of_all _ fun q => ?_)
-  simp only [hK]
-  rw [integral_const_mul]
-  congr 1
-  rw [hμ, integral_map hFm.aemeasurable]
-  exact (hhm.comp (measurable_update_left)).aestronglyMeasurable
+  simp only [hF, update_comp, Function.update_self]
+  rw [integral_const_mul, hμ, integral_map hFm.aemeasurable]
+  exact (hhm.comp measurable_update_left).aestronglyMeasurable
 
 end Quantile
 
@@ -502,26 +473,17 @@ theorem integral_payment_le_virtualRevenue_interim (ν : Fin n → Measure ℝ)
     ∫ t, x t i ∂(Measure.pi ν) ≤ limitAtZero (revenueCurve (ν i)) +
       ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve (ν i)) q *
         interimAlloc (Measure.pi ν) p i (quantilePrice (ν i) q) := by
-  have hQ : ∀ t, 0 ≤ t → interimAlloc (Measure.pi ν) p i t ∈ Icc (0 : ℝ) 1 := by
-    intro t _
-    have hint : Integrable (fun b => p (Function.update b i t) i) (Measure.pi ν) :=
-      Integrable.of_bound ((hpm i).comp measurable_update_left).aestronglyMeasurable 1
-        (ae_of_all _ fun b => by
-          rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [(hp (Function.update b i t) i).1,
-            (hp (Function.update b i t) i).2])
-    refine ⟨integral_nonneg fun b => (hp _ i).1, ?_⟩
-    calc interimAlloc (Measure.pi ν) p i t ≤ ∫ _ : Fin n → ℝ, (1 : ℝ) ∂(Measure.pi ν) :=
-          integral_mono hint (integrable_const _) fun b => (hp _ i).2
-      _ = 1 := by simp
-  have hF : Integrable (fun q : (Fin n → ℝ) × ℝ => x (Function.update q.1 i q.2) i)
-      ((Measure.pi ν).prod (ν i)) :=
-    (SingleParameter.measurePreserving_update_pi ν i).integrable_comp_of_integrable hx
-  have hP : Integrable (interimPayment (Measure.pi ν) x i) (ν i) := hF.integral_prod_right
-  have hub := integral_payment_le_virtualRevenue_of_le h0 hreg hIC hQ hIR hP
-    (M := 1) fun t ht => (hQ t ht).2
-  rw [mul_one] at hub
+  have hQ := ExAnteRelaxation.interimAlloc_mem_Icc ν hpm hp i
   rw [integral_eq_integral_interim ν i hx]
-  exact hub
+  simpa only [mul_one, interimPayment] using integral_payment_le_virtualRevenue_of_le h0 hreg hIC
+    (fun t _ => hQ t) hIR (ExAnteRelaxation.integrable_integral_update ν i hx) (M := 1)
+    fun t _ => (hQ t).2
+
+/-- At `quantileLaw`-almost every quantile `q`, `0 < q < 1` and `q ≠ m`, for any real `m`. -/
+private lemma ae_quantileLaw_mem_Ioo_ne (m : ℝ) :
+    ∀ᵐ q ∂quantileLaw, q ∈ Ioo (0 : ℝ) 1 ∧ q ≠ m := by
+  rw [quantileLaw, ← restrict_Ioo_eq_restrict_Ioc]
+  exact (ae_restrict_mem measurableSet_Ioo).and (ae_restrict_of_ae (Measure.ae_ne volume m))
 
 /-- **Abstract combination.** Let the laws `ν i` be regular probability laws on `[0, ∞)` and take
 reserves `0 ≤ r i` with `quantilePrice (ν i) 1 ≤ r i`. Let each weight `g i` be integrable for
@@ -591,18 +553,11 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
     filter_upwards [hfeq i] with q hq
     rw [hq]
   -- integrability in quantile space
-  have hcomp : ∀ i {w : ℝ → ℝ}, Integrable w quantileLaw →
-      Integrable (fun u : Fin n → ℝ => w (u i)) Lam := fun i w hw =>
-    (measurePreserving_eval (fun _ : Fin n => quantileLaw) i).integrable_comp_of_integrable hw
   have hprod_int : ∀ i {w : ℝ → ℝ}, Integrable w quantileLaw → ∀ {h : (Fin n → ℝ) → ℝ},
-      Measurable h → (∀ t, |h t| ≤ 1) → Integrable (fun u => w (u i) * h (F u)) Lam := by
-    intro i w hw h hhm hh1
-    refine (hcomp i hw).mono ((hcomp i hw).aestronglyMeasurable.mul
-      (hhm.comp hFm).aestronglyMeasurable) (ae_of_all _ fun u => ?_)
-    rw [norm_mul]
-    have : ‖h (F u)‖ ≤ 1 := by rw [Real.norm_eq_abs]; exact hh1 _
-    calc ‖w (u i)‖ * ‖h (F u)‖ ≤ ‖w (u i)‖ * 1 := by gcongr
-      _ = _ := mul_one _
+      Measurable h → (∀ t, |h t| ≤ 1) → Integrable (fun u => w (u i) * h (F u)) Lam :=
+    fun i w hw h hhm hh1 =>
+      ((measurePreserving_eval (fun _ : Fin n => quantileLaw) i).integrable_comp_of_integrable
+        hw).mul_bdd (hhm.comp hFm).aestronglyMeasurable (ae_of_all _ fun u => hh1 (F u))
   -- the quantities
   set U' : Fin n → ℝ := fun i => ∫ u, rightSlope (R i) (u i) * p (F u) i ∂Lam with hU'
   set U : Fin n → ℝ := fun i => ∫ u, g i (u i) * p (F u) i ∂Lam with hU
@@ -617,10 +572,7 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
   have hU'U : ∀ i, U' i ≤ U i := fun i => by
     refine integral_mono_ae (hprod_int i (hRint i) (h := fun t => p t i) (hpm i) (habs_p i))
       (hprod_int i (hgi i) (h := fun t => p t i) (hpm i) (habs_p i)) ?_
-    have h1 := hgR i
-    have hmp := measurePreserving_eval (fun _ : Fin n => quantileLaw) i
-    rw [← hmp.map_eq] at h1
-    filter_upwards [ae_of_ae_map hmp.measurable.aemeasurable h1] with u hu
+    filter_upwards [Measure.tendsto_eval_ae_ae.eventually (hgR i)] with u hu
     exact mul_le_mul_of_nonneg_right hu (hp _ i).1
   have hVint : ∀ i, Integrable (fun t => V.pay t i) μ := fun i =>
     integrable_eagerReserve_pay_of_isRegular ν h0 hreg hr0 i
@@ -647,39 +599,17 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
     rw [hμ, integral_map hFm.aemeasurable]
     exact (Finset.measurable_sum _ fun i _ => measurable_eagerReserve_pay r i).aestronglyMeasurable
   have hrevF_int : Integrable (fun u => ∑ i, V.pay (F u) i) Lam := by
-    have : Integrable (fun t => ∑ i, V.pay t i) (Lam.map F) := by rw [← hμ]; exact hrev_int
-    exact (integrable_map_measure this.aestronglyMeasurable hFm.aemeasurable).mp this
+    rw [hμ] at hrev_int
+    exact hrev_int.comp_measurable hFm
   -- the pointwise inequality, almost everywhere in quantile space
-  have hgood : ∀ᵐ u ∂Lam, ∀ i, quantilePrice (ν i) (u i) = f i (u i) ∧
-      (r i ≤ quantilePrice (ν i) (u i) → 0 ≤ g i (u i)) ∧
-      (0 < g i (u i) → r i ≤ quantilePrice (ν i) (u i)) ∧
-      g i (u i) ≤ quantilePrice (ν i) (u i) := by
-    rw [ae_all_iff]
-    intro i
-    have h1 : ∀ᵐ s ∂quantileLaw, quantilePrice (ν i) s = f i s ∧
-        (r i ≤ quantilePrice (ν i) s → 0 ≤ g i s) ∧ (0 < g i s → r i ≤ quantilePrice (ν i) s) ∧
-        g i s ≤ quantilePrice (ν i) s := by
-      filter_upwards [hfeq i, hA i, hB i, hC i] with s h1 h2 h3 h4 using ⟨h1, h2, h3, h4⟩
-    have hmp := measurePreserving_eval (fun _ : Fin n => quantileLaw) i
-    rw [← hmp.map_eq] at h1
-    exact ae_of_ae_map hmp.measurable.aemeasurable h1
   have hpt : (fun u => ∑ i, g i (u i) * p (F u) i) ≤ᵐ[Lam]
       fun u => ∑ i, g i (u i) * V.alloc (F u) i + ∑ i, V.pay (F u) i := by
-    filter_upwards [hgood] with u hu
-    refine sum_mul_le_eagerReserve hr0 (F u) (fun i => g i (u i)) (fun i => p (F u) i)
-      (fun i hi => ?_) (fun i hi => ?_) (fun i => ?_) (fun i => (hp _ i).1) (hfeas _)
-    · obtain ⟨hu1, hu2, -, -⟩ := hu i
-      change r i ≤ f i (u i) at hi
-      rw [← hu1] at hi
-      exact hu2 hi
-    · obtain ⟨hu1, -, hu3, -⟩ := hu i
-      change r i ≤ f i (u i)
-      rw [← hu1]
-      exact hu3 hi
-    · obtain ⟨hu1, -, -, hu4⟩ := hu i
-      change g i (u i) ≤ f i (u i)
-      rw [← hu1]
-      exact hu4
+    filter_upwards [ae_all_iff.2 fun i => Measure.tendsto_eval_ae_ae.eventually
+      ((hfeq i).and ((hA i).and ((hB i).and (hC i))))] with u hu
+    have hFu : F u = fun i => quantilePrice (ν i) (u i) := funext fun i => (hu i).1.symm
+    rw [hFu]
+    exact sum_mul_le_eagerReserve hr0 _ (fun i => g i (u i)) _ (fun i => (hu i).2.1)
+      (fun i => (hu i).2.2.1) (fun i => (hu i).2.2.2) (fun i => (hp _ i).1) (hfeas _)
   have hint_pt : ∫ u, ∑ i, g i (u i) * p (F u) i ∂Lam ≤
       ∫ u, (∑ i, g i (u i) * V.alloc (F u) i + ∑ i, V.pay (F u) i) ∂Lam :=
     integral_mono_ae (integrable_finsetSum _ fun i _ => hpi i)
@@ -730,11 +660,7 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_of_virtualBound (ν : Fin n
         interimAlloc (Measure.pi ν) p i (quantilePrice (ν i) q)) :
     ∫ t, ∑ i, x t i ∂(Measure.pi ν) ≤
       2 * eagerReserveRevenue (Measure.pi ν) (fun i => quantilePrice (ν i) (m i)) := by
-  have hgood : ∀ i, ∀ᵐ q ∂quantileLaw, q ∈ Ioo (0 : ℝ) 1 ∧ q ≠ m i := fun i => by
-    have hne1 : ∀ᵐ s ∂quantileLaw, s ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
-    have hnem : ∀ᵐ s ∂quantileLaw, s ≠ m i := ae_restrict_of_ae (by rw [ae_iff]; simp)
-    filter_upwards [ae_restrict_mem measurableSet_Ioc, hne1, hnem] with s hs h1 h2
-    exact ⟨⟨hs.1, lt_of_le_of_ne hs.2 h1⟩, h2⟩
+  have hgood := fun i => ae_quantileLaw_mem_Ioo_ne (m i)
   have h := integral_sum_payment_le_two_mul_add_of_virtualBound ν h0 hreg
     (r := fun i => quantilePrice (ν i) (m i))
     (fun i => quantilePrice_nonneg (h0 i) (hm i).1 (hm i).2)
@@ -774,12 +700,8 @@ theorem integral_indicator_mul_interimAlloc_le (ν : Fin n → Measure ℝ)
   have hQzero : ∀ z, z < r i → Q z = 0 := by
     intro z hz
     rw [hQeq]
-    have : {b : Fin n → ℝ | z ∈ winSet r b i} = ∅ := by
-      ext b
-      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
-      intro hzb
-      have := (reserve_le_eagerThreshold hr0 b i).trans (winSet_subset_Ici hr0 b i hzb)
-      linarith
+    have : {b : Fin n → ℝ | z ∈ winSet r b i} = ∅ := eq_empty_of_forall_notMem fun b hzb =>
+      hz.not_ge ((reserve_le_eagerThreshold hr0 b i).trans (winSet_subset_Ici hr0 b i hzb))
     rw [this]; simp
   have hQmono : Monotone Q := by
     intro z z' hzz'
@@ -788,12 +710,8 @@ theorem integral_indicator_mul_interimAlloc_le (ν : Fin n → Measure ℝ)
   have hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ R x := fun x hx => revenueCurve_nonneg_of_mem h0 hx
   have hRint : Integrable (rightSlope R) quantileLaw := integrableOn_rightSlope hreg hnn
   have hs01 : s ∈ Icc (0 : ℝ) 1 := ⟨acceptProb_nonneg _, acceptProb_le_one _⟩
-  have hprice_lt : ∀ q ∈ Ioc (0 : ℝ) 1, s < q → quantilePrice (ν i) q < r i := by
-    intro q hq hsq
-    by_contra h
-    push Not at h
-    have := (le_quantilePrice_iff h0 hq).mp h
-    linarith
+  have hprice_lt : ∀ q ∈ Ioc (0 : ℝ) 1, s < q → quantilePrice (ν i) q < r i := fun q hq =>
+    (lt_iff_lt_of_le_iff_le (le_quantilePrice_iff h0 hq)).2
   -- the left side vanishes
   have hlhs : ∫ q in Ioc (0 : ℝ) 1, (Ioi s).indicator (rightSlope R) q * Q (quantilePrice (ν i) q)
       = 0 := by
@@ -806,37 +724,26 @@ theorem integral_indicator_mul_interimAlloc_le (ν : Fin n → Measure ℝ)
     (hQmono.measurable.comp_aemeasurable
       (aemeasurable_restrict_of_antitoneOn measurableSet_Ioc
         (antitoneOn_quantilePrice h0))).aestronglyMeasurable
-  have hprod : Integrable (fun q => rightSlope R q * Q (quantilePrice (ν i) q)) quantileLaw := by
-    refine hRint.mono (hRint.aestronglyMeasurable.mul hQpm) (ae_of_all _ fun q => ?_)
-    rw [norm_mul]
-    have : ‖Q (quantilePrice (ν i) q)‖ ≤ 1 := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (hQ01 _).1]; exact (hQ01 _).2
-    calc ‖rightSlope R q‖ * ‖Q (quantilePrice (ν i) q)‖ ≤ ‖rightSlope R q‖ * 1 := by gcongr
-      _ = _ := mul_one _
+  have hprod : Integrable (fun q => rightSlope R q * Q (quantilePrice (ν i) q)) quantileLaw :=
+    hRint.mul_bdd hQpm (ae_of_all _ fun q => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (hQ01 _).1]; exact (hQ01 _).2)
   have hind : Integrable ((Iic s).indicator (rightSlope R)) quantileLaw :=
     hRint.indicator measurableSet_Iic
-  have hne1 : ∀ᵐ q ∂quantileLaw, q ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
   have hmono : ∫ q, (Iic s).indicator (rightSlope R) q ∂quantileLaw ≤
       ∫ q, rightSlope R q * Q (quantilePrice (ν i) q) ∂quantileLaw := by
     refine integral_mono_ae hind hprod ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc, hne1] with q hq hq1
-    have hqo : q ∈ Ioo (0 : ℝ) 1 := ⟨hq.1, lt_of_le_of_ne hq.2 hq1⟩
+    filter_upwards [ae_quantileLaw_mem_Ioo_ne 1] with q ⟨hqo, _⟩
     by_cases hqs : q ∈ Iic s
     · rw [indicator_of_mem hqs]
       have h1 := hnp q hqo
       have h2 := hQ01 (quantilePrice (ν i) q)
       nlinarith [h2.1, h2.2]
-    · rw [indicator_of_notMem hqs, hQzero _ (hprice_lt q hq (not_le.mp hqs)), mul_zero]
+    · rw [indicator_of_notMem hqs, hQzero _
+        (hprice_lt q (Ioo_subset_Ioc_self hqo) (not_le.mp hqs)), mul_zero]
   have hint : ∫ q, (Iic s).indicator (rightSlope R) q ∂quantileLaw =
       ∫ q in (0 : ℝ)..s, rightSlope R q := by
-    have hset : Ioc (0 : ℝ) 1 ∩ Iic s = Ioc 0 s := by
-      ext q
-      simp only [mem_inter_iff, mem_Ioc, mem_Iic]
-      constructor
-      · rintro ⟨⟨h1, _⟩, h3⟩; exact ⟨h1, h3⟩
-      · rintro ⟨h1, h2⟩; exact ⟨⟨h1, h2.trans hs01.2⟩, h2⟩
     rw [quantileLaw, intervalIntegral.integral_of_le hs01.1,
-      setIntegral_indicator measurableSet_Iic, hset]
+      setIntegral_indicator measurableSet_Iic, Ioc_inter_Iic, min_eq_right hs01.2]
   change ∫ q, (Ioi s).indicator (rightSlope R) q * Q (quantilePrice (ν i) q) ∂quantileLaw ≤
     ∫ q, rightSlope R q * Q (quantilePrice (ν i) q) ∂quantileLaw +
       -(∫ q in (0 : ℝ)..s, rightSlope R q)
@@ -908,11 +815,7 @@ theorem exists_reserve_two_mul_add_of_virtualBound (ν : Fin n → Measure ℝ)
     else (Ioi (acceptProb (ν i) (r i))).indicator (rightSlope (revenueCurve (ν i))) with hgdef
   set e : Fin n → ℝ := fun i => if A i then 0
     else -(∫ q in (0 : ℝ)..acceptProb (ν i) (r i), rightSlope (revenueCurve (ν i)) q) with hedef
-  have hgood : ∀ i, ∀ᵐ q ∂quantileLaw, q ∈ Ioo (0 : ℝ) 1 ∧ (A i → q ≠ m i) := fun i => by
-    have hne1 : ∀ᵐ s ∂quantileLaw, s ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
-    have hnem : ∀ᵐ s ∂quantileLaw, s ≠ m i := ae_restrict_of_ae (by rw [ae_iff]; simp)
-    filter_upwards [ae_restrict_mem measurableSet_Ioc, hne1, hnem] with s hs h1 h2
-    exact ⟨⟨hs.1, lt_of_le_of_ne hs.2 h1⟩, fun _ => h2⟩
+  have hgood := fun i => ae_quantileLaw_mem_Ioo_ne (m i)
   have hmain := integral_sum_payment_le_two_mul_add_of_virtualBound ν h0 hreg hr0 hr1 g
     (fun i => by
       simp only [hgdef]; split_ifs
@@ -930,7 +833,7 @@ theorem exists_reserve_two_mul_add_of_virtualBound (ν : Fin n → Measure ℝ)
       split_ifs with h
       · rw [ite_eq_left h] at hrq
         exact rightSlope_nonneg_of_reserve_le (h0 i) (hreg i) (hm i h) (hmax i h) (hstrict i h)
-          hq.1 (hq.2 h) hrq
+          hq.1 hq.2 hrq
       · rw [ite_eq_right h] at hrq
         have hqs : q ∉ Ioi (acceptProb (ν i) (r i)) := by
           simp only [hrdef, ite_eq_right h, mem_Ioi, not_lt]
@@ -940,7 +843,7 @@ theorem exists_reserve_two_mul_add_of_virtualBound (ν : Fin n → Measure ℝ)
       simp only [hgdef] at hpos
       split_ifs at hpos with h
       · simp only [hrdef, ite_eq_left h]
-        exact reserve_le_of_rightSlope_pos (h0 i) (hreg i) (hm i h) (hmax i h) hq.1 (hq.2 h) hpos
+        exact reserve_le_of_rightSlope_pos (h0 i) (hreg i) (hm i h) (hmax i h) hq.1 hq.2 hpos
       · exfalso
         by_cases hqs : q ∈ Ioi (acceptProb (ν i) (r i))
         · rw [indicator_of_mem hqs] at hpos; linarith [hnp i h q hq.1]
@@ -1037,26 +940,11 @@ theorem integral_payment_le_virtualRevenue_carrier (ν : Fin n → Measure ℝ)
     ∫ t, x t i ∂(Measure.pi ν) ≤ limitAtZero (revenueCurve (ν i)) +
       ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve (ν i)) q *
         interimAlloc (Measure.pi ν) p i (quantilePrice (ν i) q) := by
-  have hQ : ∀ t, interimAlloc (Measure.pi ν) p i t ∈ Icc (0 : ℝ) 1 := by
-    intro t
-    have hint : Integrable (fun b => p (Function.update b i t) i) (Measure.pi ν) :=
-      Integrable.of_bound ((hpm i).comp measurable_update_left).aestronglyMeasurable 1
-        (ae_of_all _ fun b => by
-          rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [(hp (Function.update b i t) i).1,
-            (hp (Function.update b i t) i).2])
-    refine ⟨integral_nonneg fun b => (hp _ i).1, ?_⟩
-    calc interimAlloc (Measure.pi ν) p i t ≤ ∫ _ : Fin n → ℝ, (1 : ℝ) ∂(Measure.pi ν) :=
-          integral_mono hint (integrable_const _) fun b => (hp _ i).2
-      _ = 1 := by simp
-  have hF : Integrable (fun q : (Fin n → ℝ) × ℝ => x (Function.update q.1 i q.2) i)
-      ((Measure.pi ν).prod (ν i)) :=
-    (SingleParameter.measurePreserving_update_pi ν i).integrable_comp_of_integrable hx
-  have hP : Integrable (interimPayment (Measure.pi ν) x i) (ν i) := hF.integral_prod_right
-  have hub := integral_payment_le_virtualRevenue_support_of_le h0 hreg hS hIC
-    (fun t _ => hQ t) hIR hP zero_le_one (fun t _ => (hQ t).2)
-  rw [mul_one] at hub
+  have hQ := ExAnteRelaxation.interimAlloc_mem_Icc ν hpm hp i
   rw [integral_eq_integral_interim ν i hx]
-  exact hub
+  simpa only [mul_one, interimPayment] using integral_payment_le_virtualRevenue_support_of_le h0
+    hreg hS hIC (fun t _ => hQ t) hIR (ExAnteRelaxation.integrable_integral_update ν i hx)
+    zero_le_one fun t _ => (hQ t).2
 
 section Standard
 

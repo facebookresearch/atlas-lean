@@ -12,6 +12,13 @@ Let $X \sim \mathrm{Bin}(m, p_1)$ and $Y \sim \mathrm{Bin}(n, p_2)$ be independe
 
 ## Proof depends on
 
+- [Convergence in distribution](../../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/tendsto-in-distribution.md)
+- [Gaussian distribution on the real line with mean $0$ and variance $1$](../../distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
+- [Bernoulli random variable](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/is-bernoulli-rv.md)
+- [Independent random variables with prescribed laws](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/exists-has-law-indep-fun.md)
+- [Coordinates of a product of probability spaces are independent](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-infinite-pi.md)
+- [Existence of an array of independent uniform variables](../../branching-processes/galton-watson-process/exists-is-uniform-array.md)
+- [Independence of disjoint groups of independent σ-algebras](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
 - [De Moivre–Laplace limit theorem, convergence in distribution](../../central-limit-theorems/de-moivre-laplace-theorem/de-moivre-laplace-tendsto-in-distributio.md)
 - [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
 - [Convergence in distribution along a reindexing](../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/comp-tendsto.md)
@@ -41,12 +48,7 @@ Let $X \sim \mathrm{Bin}(m, p_1)$ and $Y \sim \mathrm{Bin}(n, p_2)$ be independe
 
 ## Expansion
 
-No source read states the statement or proves it. A sound expansion specifies the following and links their statements.
-
 - A settled source for the statement as it stands: the limit law of $Z$, with its convention on the event $V = 0$, and the limit of the coverage. Leads: A. Agresti, *Categorical Data Analysis*, 3rd ed., Wiley, 2013, Chapter 3; G. Casella and R. L. Berger, *Statistical Inference*, 2nd ed., Duxbury, 2002, Section 10.4; E. L. Lehmann, *Elements of Large-Sample Theory*, Springer, 1999; R. G. Newcombe, *Interval estimation for the difference between independent proportions: comparison of eleven methods*, *Statistics in Medicine* 17 (1998), 873–890; A. Agresti and B. Caffo, *Simple and effective confidence intervals for proportions and differences of proportions result from adding two successes and two failures*, *The American Statistician* 54 (2000), 280–288. None of the five was read.
-- A page for convergence in distribution. Lead: Mathlib's `MeasureTheory.TendstoInDistribution`.
-- A page for the standard normal distribution $N(0, 1)$. Lead: Mathlib's `ProbabilityTheory.gaussianReal`.
-- Two independent sequences of independent Bernoulli variables, with parameters $p_1$ and $p_2$, on one probability space, whose partial sums of lengths $m$ and $n$ have the laws of $X$ and $Y$. Leads: Mathlib's `MeasureTheory.Measure.infinitePi`, with `ProbabilityTheory.iIndepFun_infinitePi`; [Existence of an array of independent uniform variables](../../branching-processes/galton-watson-process/exists-is-uniform-array.md), through the indicators of the events $U \le p_1$ and $U \le p_2$.
 
 ## Sources
 

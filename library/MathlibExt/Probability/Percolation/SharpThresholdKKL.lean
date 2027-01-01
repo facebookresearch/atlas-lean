@@ -56,11 +56,6 @@ theorem ktr_variance_lb_of_crossing {x δ : ℝ}
     δ * (1 - δ) ≤ x * (1 - x) := by
   nlinarith [mul_nonneg (sub_nonneg.mpr hl) (sub_nonneg.mpr hr)]
 
-theorem ktr_prob_variance_lb (A : Set (ConfigSpace E)) {p δ : ℝ}
-    (hl : δ ≤ prob p A) (hr : prob p A ≤ 1 - δ) :
-    δ * (1 - δ) ≤ prob p A * (1 - prob p A) :=
-  ktr_variance_lb_of_crossing hl hr
-
 theorem ktr_totalInfluence_eq_card_mul_of_symmetric (A : Set (ConfigSpace E)) {p ι : ℝ}
     (hsym : ∀ e : E, influence p A e = ι) :
     ∑ e, influence p A e = (Fintype.card E : ℝ) * ι := by

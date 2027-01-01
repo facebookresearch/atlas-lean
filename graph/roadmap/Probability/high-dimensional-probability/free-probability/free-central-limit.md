@@ -1,8 +1,6 @@
 # The free central limit theorem
 
-Let $(A, \varphi)$ be a noncommutative probability space whose functional is a tracial state
-($\varphi(1) = 1$, $\varphi(xy) = \varphi(yx)$, $\varphi(x^* x) \ge 0$), and let $a_0, a_1, \dots$
-be [free](are-free.md) self-adjoint elements with $\varphi(a_i) = 0$, $\varphi(a_i^2) = 1$ and
+Let $(A, \varphi)$ be a noncommutative probability space (a complex unital algebra $A$ with a linear functional $\varphi$ satisfying $\varphi(1) = 1$), and let $a_0, a_1, \dots$ be [free](are-free.md) elements with $\varphi(a_i) = 0$, $\varphi(a_i^2) = 1$ and
 $\sup_i |\varphi(a_i^k)| < \infty$ for every $k$. Then
 
 $$X_N = \frac{1}{\sqrt{N}} \sum_{i=0}^{N-1} a_i$$
@@ -29,3 +27,5 @@ space.
 
 - G. W. Anderson, A. Guionnet and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge
   University Press, 2010 (numbering of the authors' pre-publication manuscript (2009), https://www.math.nyu.edu/~zeitouni/cupbook.pdf), Lemma 5.3.32 and its proof.
+
+The source assumes a $*$-algebra with a tracial state and self-adjoint $a_i$; the purely algebraic version without traciality, positivity, or $*$-structure is derived here.

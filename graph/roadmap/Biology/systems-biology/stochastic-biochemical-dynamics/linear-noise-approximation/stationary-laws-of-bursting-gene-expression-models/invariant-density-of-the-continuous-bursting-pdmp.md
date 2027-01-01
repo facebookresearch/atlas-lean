@@ -28,7 +28,7 @@ $$u^*(x)=\frac{1}{c\,\gamma(x)}\int_x^\infty e^{Q(y)-Q(x)}\,v^*(y)\,dy$$
 
 is the unique stationary density.
 
-**Exponential bursts.** If $h(x,y)=b^{-1}e^{-x/b}$, then $v^*(x)=e^{-x/b-Q(x)}$ is a fixed point of $K$, and if $c=\int_0^\infty\gamma(x)^{-1}e^{-x/b-Q(x)}dx<\infty$ and $\int_0^\infty e^{-x/b-Q(x)}dx<\infty$, every density converges in $L^1$ to
+**Exponential bursts.** If $h(x,y)=b^{-1}e^{-x/b}$ and $\int_0^\infty e^{-x/b-Q(x)}dx<\infty$, then $v^*(x)=e^{-x/b-Q(x)}$ is an integrable fixed point of $K$, and if moreover $c=\int_0^\infty\gamma(x)^{-1}e^{-x/b-Q(x)}dx<\infty$, every density converges in $L^1$ to
 
 $$u^*(x)=\frac{1}{c\,\gamma(x)}\,e^{-x/b-Q(x)} .$$
 

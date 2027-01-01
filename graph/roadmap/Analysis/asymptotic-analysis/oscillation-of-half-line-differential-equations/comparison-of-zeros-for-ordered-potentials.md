@@ -1,8 +1,8 @@
 # Comparison of zeros for ordered potentials
 
-Let $q_0,q_1$ be continuous real functions on an open interval $J$, with $q_1\le q_0$. For $j=0,1$ let $u_j$ be a nonzero real $C^2$ solution of $-u_j''+q_j u_j=0$ on $J$. Take $c<d$ in $J$ and write $W=u_1u_0'-u_1'u_0$. At each $s\in\{c,d\}$ assume that $u_0(s)=0$ or $W(s)=0$.
+Let $q_0,q_1$ be continuous real functions on an open interval $J$, with $q_1(x)\le q_0(x)$ for every $x\in J$. For $j=0,1$ let $u_j$ be a real $C^2$ solution of $-u_j''+q_j u_j=0$ on $J$ that is not identically zero there. Take $c,d\in J$ with $c<d$, and let $W(x)=u_1(x)u_0'(x)-u_1'(x)u_0(x)$. At each $s\in\{c,d\}$ assume that $u_0(s)=0$ or $W(s)=0$.
 
-Then $u_1$ has a zero in $(c,d)$ unless $u_1$ and $u_0$ are proportional on $(c,d)$. The proportional case requires $q_1=q_0$ throughout $(c,d)$.
+Then $u_1$ has a zero in $(c,d)$ unless $u_1=\alpha u_0$ throughout $(c,d)$ for some nonzero real constant $\alpha$. If the solutions are proportional there, then $q_1=q_0$ throughout $(c,d)$.
 
 ## Depends on
 
@@ -11,9 +11,14 @@ Then $u_1$ has a zero in $(c,d)$ unless $u_1$ and $u_0$ are proportional on $(c,
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Wronskian](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): for the ordered pair $(u_1,u_0)$.
 
-## Expansion
+## Proof depends on
 
-Attach the zero and Wronskian conditions in Prüfer angles, (5.87) and (5.97), and the angle comparison of Lemma 5.19 used in Teschl’s proof of Theorem 5.20, §5.5, pp. 167, 170–171.
+- [Global existence and uniqueness for homogeneous linear ODEs](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+- [Prüfer coordinates of a nonzero solution](../../numerical-analysis/discretization-of-differential-equations/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-radius-and-continuous-phase.md)
+- [Differential equations for the Prüfer phase and radius](../../numerical-analysis/discretization-of-differential-equations/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-system-for-a-regular-equation.md)
+- [The Prüfer phase crosses half-turns upwards](../../numerical-analysis/discretization-of-differential-equations/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/upward-half-turn-crossings.md): for the endpoint condition $u_0(s)=0$ and interior zeros of the solutions.
+- [The mixed Wronskian vanishes exactly at alignment of the two boundary states](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-comparison-theorem/relative-oscillation-by-wronskians/relative-phase-at-a-zero-of-the-mixed-wronskian.md): for the endpoint condition $W(s)=0$.
+- [Ordered differential residuals preserve order and any strict separation](../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/differential-inequalities-and-comparison/order-comparison-for-scalar-equations/comparison-under-ordered-differential-residuals.md): for comparison of the two lifted phases.
 
 ## Sources
 

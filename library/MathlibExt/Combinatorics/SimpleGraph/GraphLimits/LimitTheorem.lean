@@ -11,6 +11,8 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.GraphonCounting
 public import MathlibExt.Probability.CorrelationInequalities.ContinuousFKG
 public import Mathlib.Data.Fin.Tuple.Take
+public import MathlibExt.Combinatorics.Finpartition.LabelPartition
+import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.Graphon
 import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.WeakRegularity
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Pi
@@ -111,24 +113,16 @@ section Labels
 
 variable {V L : Type*} [Fintype V] [DecidableEq V] [DecidableEq L]
 
-/-- The relation "same label" of a labelling. -/
-private def labelSetoid (lab : V → L) : Setoid V where
-  r x y := lab x = lab y
-  iseqv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
-
-private instance labelSetoid.decidableRel (lab : V → L) : DecidableRel (labelSetoid lab).r :=
-  fun x y => inferInstanceAs (Decidable (lab x = lab y))
-
 /-- **Partition into the fibres of a labelling.** For a labelling `lab : V → L` of a finite type,
 the partition of `V` whose parts are the nonempty fibres $\{v \in V : \mathrm{lab}(v) = s\}$:
 `Finpartition.ofSetoid` of the relation $\mathrm{lab}(x) = \mathrm{lab}(y)$. -/
-def labelPartition (lab : V → L) : Finpartition (Finset.univ : Finset V) :=
-  Finpartition.ofSetoid (labelSetoid lab)
+abbrev labelPartition (lab : V → L) : Finpartition (Finset.univ : Finset V) :=
+  Finpartition.labelPartition lab
 
 private lemma part_labelPartition (lab : V → L) (x : V) :
     (labelPartition lab).part x = Finset.univ.filter (fun y => lab y = lab x) := by
   ext y
-  rw [labelPartition, Finpartition.mem_part_ofSetoid_iff_rel]
+  rw [labelPartition, Finpartition.labelPartition, Finpartition.mem_part_ofSetoid_iff_rel]
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   change lab x = lab y ↔ lab y = lab x
   exact eq_comm
@@ -1024,31 +1018,6 @@ private lemma tendsto_graphonHomDensity_stepK
   rw [abs_le]
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
-/-- Products over the edges of a graph on `Fin k` are products over the ordered pairs `i < j` of
-adjacent vertices. -/
-private lemma prod_edgeFinset_eq_prod_prod {k : ℕ} (F : SimpleGraph (Fin k)) [DecidableRel F.Adj]
-    (f : Sym2 (Fin k) → ℝ) :
-    ∏ e ∈ F.edgeFinset, f e =
-      ∏ i : Fin k, ∏ j : Fin k, if i < j ∧ F.Adj i j then f s(i, j) else 1 := by
-  rw [← Fintype.prod_prod_type' (fun i j => if i < j ∧ F.Adj i j then f s(i, j) else 1),
-    ← Finset.prod_filter]
-  symm
-  refine Finset.prod_nbij (fun p => s(p.1, p.2)) (fun p hp => ?_) (fun p hp q hq hpq => ?_)
-    (fun e he => ?_) (fun _ _ => rfl)
-  · have hp' := (Finset.mem_filter.mp hp).2
-    exact SimpleGraph.mem_edgeFinset.mpr (F.mem_edgeSet.mpr hp'.2)
-  · have hp' := (Finset.mem_filter.mp (Finset.mem_coe.mp hp)).2.1
-    have hq' := (Finset.mem_filter.mp (Finset.mem_coe.mp hq)).2.1
-    rcases Sym2.eq_iff.mp hpq with h | h
-    · exact Prod.ext h.1 h.2
-    · exact (lt_asymm hq' (by rw [← h.1, ← h.2]; exact hp')).elim
-  · induction e using Sym2.ind with
-    | _ i j =>
-      have hij := F.mem_edgeSet.mp (SimpleGraph.mem_edgeFinset.mp (Finset.mem_coe.mp he))
-      rcases lt_or_gt_of_ne hij.ne with h | h
-      · exact ⟨(i, j), by simp [h, hij], rfl⟩
-      · exact ⟨(j, i), by simp [h, hij.symm], Sym2.eq_swap⟩
-
 /-- **Densities of a step kernel.** The density of `F` in the level-`j` step kernel is the
 polynomial in the masses and averaged weights of the cells. -/
 private lemma graphonHomDensity_stepK
@@ -1064,7 +1033,7 @@ private lemma graphonHomDensity_stepK
       if i < i' ∧ F.Adj i i' then binaryStepKernel a e j (x i, x i') else 1) =
         fun x => homWeight F Dt (fun i => binaryCell a (x i) j) := by
     funext x
-    rw [homWeight, prod_edgeFinset_eq_prod_prod]
+    rw [homWeight, prod_edgeFinset_eq_prod_lt_adj]
     simp only [Sym2.map_mk, hDt, binaryStepKernel, binaryCellPair]
   rw [hfun, integral_comp_fintype hcv]
   refine Finset.sum_congr rfl fun σ _ => ?_

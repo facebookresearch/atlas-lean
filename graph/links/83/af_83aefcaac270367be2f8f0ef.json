@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/unambiguity.md"}], "id": "af_83aefcaac270367be2f8f0ef", "object": [{"location": {"declaration": "Cslib.Automata.Register.RegisterAutomaton.IsUnambiguous"}}]}

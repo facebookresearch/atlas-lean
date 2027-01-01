@@ -39,6 +39,9 @@ degree of the Hilbert–Samuel polynomial by at least one at each step.
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](../../adic-and-derived-completion/artin-rees-lemma.md)
 - [Prime avoidance](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-avoidance.md)
 - [Degrees of Hilbert–Samuel polynomials in a short exact sequence](hilbert-samuel-degrees-short-exact-sequence.md)
+- [Finiteness of the minimal prime ideals](../../../noetherian-and-artinian-rings/finitely-many-minimal-points-of-a-noetherian-pri/finiteness-of-the-minimal-prime-ideals.md)
+- [Support dimension after avoiding minimal primes](../../dimension-of-modules-and-regular-sequences/support-dimension-after-avoiding-minimal-primes.md)
+- [The support dimension of a quotient ring as a module](../../krull-dimension/krull-dimension-of-the-support-of-a-module/dimension-of-a-cyclic-quotient.md)
 
 ## Expansion
 

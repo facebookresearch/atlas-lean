@@ -22,10 +22,10 @@ namespace MetaMathlibExt
 
 open _root_.Polynomial
 
-/-- The three-term recurrence plus monicity pins every degree:
+/-- The three-term recurrence alone pins every degree:
 `(p n).natDegree = n`. -/
-private theorem favard_rev_deg (R : Type*) [Field R] (p : ℕ → Polynomial R)
-    (α β : ℕ → R) (hmonic : ∀ n, (p n).Monic)
+private theorem favard_rev_deg (R : Type*) [CommRing R] [Nontrivial R] (p : ℕ → Polynomial R)
+    (α β : ℕ → R)
     (hp0 : p 0 = 1) (hp1 : p 1 = Polynomial.X - Polynomial.C (α 0))
     (hrec : ∀ n, p (n + 2) = (Polynomial.X - Polynomial.C (α (n + 1))) *
       p (n + 1) - Polynomial.C (β (n + 1)) * p n) :
@@ -36,7 +36,8 @@ private theorem favard_rev_deg (R : Type*) [Field R] (p : ℕ → Polynomial R)
     rw [hrec n]
     have hX : ((Polynomial.X - Polynomial.C (α (n + 1))) * p (n + 1)).natDegree
         = n + 2 := by
-      rw [Polynomial.Monic.natDegree_mul (Polynomial.monic_X_sub_C _) (hmonic (n + 1)),
+      have hne : p (n + 1) ≠ 0 := fun h => by rw [h, Polynomial.natDegree_zero] at hn1; omega
+      rw [Polynomial.Monic.natDegree_mul' (Polynomial.monic_X_sub_C _) hne,
         Polynomial.natDegree_X_sub_C, hn1]
       omega
     have hle : (Polynomial.C (β (n + 1)) * p n).natDegree ≤ (p n).natDegree := by
@@ -63,7 +64,7 @@ private theorem favard_rev_deg (R : Type*) [Field R] (p : ℕ → Polynomial R)
 The recurrence is used in both directions: `p i` is lowered through
 `X * p (i-1)` while `X * p j` is raised, keeping every needed pair at a
 smaller total degree or the same total with a smaller first index. -/
-private theorem favard_rev_key (R : Type*) [Field R] (p : ℕ → Polynomial R)
+private theorem favard_rev_key (R : Type*) [CommRing R] [IsDomain R] (p : ℕ → Polynomial R)
     (α β : ℕ → R) (L : Polynomial R →ₗ[R] R)
     (hp0 : p 0 = 1)
     (hLp : ∀ n, L (p n) = if n = 0 then 1 else 0)
@@ -71,11 +72,11 @@ private theorem favard_rev_key (R : Type*) [Field R] (p : ℕ → Polynomial R)
       p (k + 2) + Polynomial.C (α (k + 1)) * p (k + 1) +
         Polynomial.C (β (k + 1)) * p k)
     (hp1 : p 1 = Polynomial.X * p 0 - Polynomial.C (α 0) * p 0)
-    (hpg : ∀ k, p (k + 2) = Polynomial.X * p (k + 1) -
-      Polynomial.C (α (k + 1)) * p (k + 1) -
-        Polynomial.C (β (k + 1)) * p k)
     (hβ : ∀ n, β (n + 1) ≠ 0) :
     ∀ i j, i ≤ j → (i ≠ j → L (p i * p j) = 0) ∧ (i = j → L (p i * p j) ≠ 0) := by
+  have hpg : ∀ k, p (k + 2) = Polynomial.X * p (k + 1) -
+      Polynomial.C (α (k + 1)) * p (k + 1) -
+        Polynomial.C (β (k + 1)) * p k := fun k => by linear_combination -(hXp k)
   have hCsmul : ∀ (a : R) (q : Polynomial R), L (Polynomial.C a * q) = a • L q := by
     intro a q
     rw [← Polynomial.smul_eq_C_mul, map_smul]
@@ -197,7 +198,7 @@ theorem favard_iff
   constructor
   · exact favard_forward p hmonic
   · rintro ⟨α, β, hβ, hp0, hp1, hrec⟩
-    have hdeg := favard_rev_deg R p α β hmonic hp0 hp1 hrec
+    have hdeg := favard_rev_deg R p α β hp0 hp1 hrec
     let S : Polynomial.Sequence R :=
       ⟨p, fun n => by rw [degree_eq_natDegree (hmonic n).ne_zero, hdeg n]⟩
     have hCoeff : ∀ n, IsUnit (S n).leadingCoeff := fun n => by
@@ -221,13 +222,7 @@ theorem favard_iff
     have hp1e : p 1 = Polynomial.X * p 0 - Polynomial.C (α 0) * p 0 := by
       rw [hp1, hp0]
       ring
-    have hpg : ∀ k, p (k + 2) = Polynomial.X * p (k + 1) -
-        Polynomial.C (α (k + 1)) * p (k + 1) -
-          Polynomial.C (β (k + 1)) * p k := by
-      intro k
-      have hk := hrec k
-      linear_combination hk
-    have key := favard_rev_key R p α β L hp0 hLp hXp hp1e hpg hβ
+    have key := favard_rev_key R p α β L hp0 hLp hXp hp1e hβ
     refine ⟨L, hdeg, ?_, ?_⟩
     · intro n m hnm
       rcases lt_or_gt_of_ne hnm with h | h

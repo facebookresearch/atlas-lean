@@ -15,6 +15,7 @@ The pages here define the shifted norm, closability and closure of semibounded f
 - [Completion of a form bounded in the ambient norm](completion-of-an-ambient-bounded-form.md)
 - [Spectral form domain as a shifted completion](spectral-form-domain-as-a-completion.md)
 - [Operator representing a closed semibounded form](operator-representing-a-closed-semibounded-form.md)
+- [Eigenvalues and min–max for a closed form with compactly embedded domain](min-max-for-a-form-with-compactly-embedded-domain.md)
 - [Ambient boundedness of a closed form and its representing operator](ambient-boundedness-of-the-represented-form.md)
 - [Surjectivity at conjugate shifts implies self-adjointness](surjective-shifts-imply-self-adjointness.md)
 - [A two-term estimate for the shifted operator form norm](two-term-estimate-for-the-shifted-operator-form-norm.md)

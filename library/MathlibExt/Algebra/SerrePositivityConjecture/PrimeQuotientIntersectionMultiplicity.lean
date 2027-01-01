@@ -23,9 +23,9 @@ namespace OpenProblem1469
 
 universe u
 
-/-- An ideal in a local ring is maximal-primary when it is primary and its
-radical is the maximal ideal. -/
-def IsMaximalPrimary (R : Type u) [CommRing R] [IsLocalRing R]
+/-- An ideal in a commutative local semiring (for example a commutative local ring) is
+maximal-primary when it is primary and its radical is the maximal ideal. -/
+def IsMaximalPrimary (R : Type u) [CommSemiring R] [IsLocalRing R]
     (I : Ideal R) : Prop :=
   I.IsPrimary ∧ I.radical = IsLocalRing.maximalIdeal R
 

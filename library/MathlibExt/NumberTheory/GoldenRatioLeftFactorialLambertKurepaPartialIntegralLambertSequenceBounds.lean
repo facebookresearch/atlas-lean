@@ -111,36 +111,12 @@ private lemma a_ge_of_exp_bound (n : ℕ) (hn : 5 ≤ n) (a : ℝ) (ha : (n : �
   have hanti : (L / ((n : ℝ) - 1)) * Real.exp (-(L / ((n : ℝ) - 1)))
       < (a / ((n : ℝ) - 1)) * Real.exp (-(a / ((n : ℝ) - 1))) :=
     uexp_strictAnti hu_mem hU_mem hult
-  have hgu : (a / ((n : ℝ) - 1)) * Real.exp (-(a / ((n : ℝ) - 1)))
-      = ((4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1))) / ((n : ℝ) - 1) := by
-    have h1 : (a / ((n : ℝ) - 1)) * Real.exp (-(a / ((n : ℝ) - 1)))
-        = (a * Real.exp (-a / ((n : ℝ) - 1))) / ((n : ℝ) - 1) := by
-      rw [← neg_div, div_mul_eq_mul_div]
-    rw [h1, hEq]
-  rw [hgu] at hanti
+  rw [neg_div] at hEq
+  rw [div_mul_eq_mul_div, div_mul_eq_mul_div, hEq, Real.exp_neg, ← div_eq_mul_inv] at hanti
   have hce : (4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1)) * Real.exp (L / ((n : ℝ) - 1)) ≤ L :=
     (mul_le_mul hc_le hexp_le (Real.exp_pos _).le hV0).trans hEV
-  have hkey : (L / ((n : ℝ) - 1)) * Real.exp (-(L / ((n : ℝ) - 1)))
-      ≥ ((4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1))) / ((n : ℝ) - 1) := by
-    have h2 : L * Real.exp (-(L / ((n : ℝ) - 1)))
-        ≥ (4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1)) := by
-      have h4 : Real.exp (L / ((n : ℝ) - 1)) * Real.exp (-(L / ((n : ℝ) - 1))) = 1 := by
-        rw [← Real.exp_add]
-        simp
-      have h5 := mul_le_mul_of_nonneg_right hce (Real.exp_pos (-(L / ((n : ℝ) - 1)))).le
-      have hring : ((4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1)) * Real.exp (L / ((n : ℝ) - 1)))
-          * Real.exp (-(L / ((n : ℝ) - 1)))
-          = ((4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1)))
-          * (Real.exp (L / ((n : ℝ) - 1)) * Real.exp (-(L / ((n : ℝ) - 1)))) := by
-        ring
-      rw [hring, h4, mul_one] at h5
-      linarith [h5]
-    have h6 : (L / ((n : ℝ) - 1)) * Real.exp (-(L / ((n : ℝ) - 1)))
-        = (L * Real.exp (-(L / ((n : ℝ) - 1)))) / ((n : ℝ) - 1) := by
-      rw [div_mul_eq_mul_div]
-    rw [h6]
-    gcongr
-  linarith [hanti, hkey]
+  exact hanti.not_ge (div_le_div_of_nonneg_right ((le_div_iff₀ (Real.exp_pos _)).mpr hce)
+    hpos.le)
 
 private lemma exp_rat_le (p : ℕ) (x : ℝ) (q : ℕ) (E : ℝ) (hE0 : 0 ≤ E)
     (hx : (q : ℝ) * x = (p : ℝ)) (hq : q ≠ 0) (hp : p ≠ 0)
@@ -180,58 +156,31 @@ private lemma a_ge_five (a : ℝ) (ha : (((5 : ℕ)) : ℝ) - 1 ≤ a)
     (hW : lambertMap (-a / ((((5 : ℕ)) : ℝ) - 1)) =
       -(1 / ((((5 : ℕ)) : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((((5 : ℕ)) : ℝ) - 1))) :
     19 / 2 ≤ a := by
-  have hd4 : ((((5 : ℕ)) : ℝ) - 1) = 4 := by norm_num
-  have hL1 : 1 < (19 / 2 : ℝ) / ((((5 : ℕ)) : ℝ) - 1) := by rw [hd4]; norm_num
-  have hexp_le : Real.exp ((19 / 2 : ℝ) / ((((5 : ℕ)) : ℝ) - 1)) ≤ 54 / 5 := by
-    rw [hd4]
-    have hx : (8 : ℝ) * ((19 / 2 : ℝ) / 4) = 19 := by norm_num
-    exact exp_rat_le 19 ((19 / 2 : ℝ) / 4) 8 (54 / 5) (by norm_num) hx (by decide)
-      (by decide) (by norm_num)
-  have hc_le : (4 / 7 : ℝ) ^ (1 / ((((5 : ℕ)) : ℝ) - 1)) ≤ 1739 / 2000 := by
-    rw [hd4, one_div, Real.rpow_inv_le_iff_of_pos (by norm_num) (by norm_num) (by norm_num)]
+  refine a_ge_of_exp_bound 5 (by decide) a ha hW (19 / 2) (by norm_num) (54 / 5) (1739 / 2000)
+    (by norm_num) ?_ ?_ (by norm_num)
+  · exact exp_rat_le 19 _ 8 _ (by norm_num) (by norm_num) (by decide) (by decide) (by norm_num)
+  · rw [one_div, Real.rpow_inv_le_iff_of_pos (by norm_num) (by norm_num) (by norm_num)]
     norm_num
-  have hEV : (1739 / 2000 : ℝ) * (54 / 5 : ℝ) ≤ 19 / 2 := by norm_num
-  have hV0 : (0 : ℝ) ≤ 1739 / 2000 := by norm_num
-  exact a_ge_of_exp_bound 5 (by norm_num) a ha hW (19 / 2) hL1 (54 / 5) (1739 / 2000)
-    hV0 hexp_le hc_le hEV
 
 private lemma a_ge_six (a : ℝ) (ha : (((6 : ℕ)) : ℝ) - 1 ≤ a)
     (hW : lambertMap (-a / ((((6 : ℕ)) : ℝ) - 1)) =
       -(1 / ((((6 : ℕ)) : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((((6 : ℕ)) : ℝ) - 1))) :
     12 ≤ a := by
-  have hd5 : ((((6 : ℕ)) : ℝ) - 1) = 5 := by norm_num
-  have hL1 : 1 < (12 : ℝ) / ((((6 : ℕ)) : ℝ) - 1) := by rw [hd5]; norm_num
-  have hexp_le : Real.exp ((12 : ℝ) / ((((6 : ℕ)) : ℝ) - 1)) ≤ 111 / 10 := by
-    rw [hd5]
-    have hx : (5 : ℝ) * ((12 : ℝ) / 5) = 12 := by norm_num
-    exact exp_rat_le 12 ((12 : ℝ) / 5) 5 (111 / 10) (by norm_num) hx (by decide)
-      (by decide) (by norm_num)
-  have hc_le : (4 / 7 : ℝ) ^ (1 / ((((6 : ℕ)) : ℝ) - 1)) ≤ 9 / 10 := by
-    rw [hd5, one_div, Real.rpow_inv_le_iff_of_pos (by norm_num) (by norm_num) (by norm_num)]
+  refine a_ge_of_exp_bound 6 (by decide) a ha hW 12 (by norm_num) (111 / 10) (9 / 10)
+    (by norm_num) ?_ ?_ (by norm_num)
+  · exact exp_rat_le 12 _ 5 _ (by norm_num) (by norm_num) (by decide) (by decide) (by norm_num)
+  · rw [one_div, Real.rpow_inv_le_iff_of_pos (by norm_num) (by norm_num) (by norm_num)]
     norm_num
-  have hEV : (9 / 10 : ℝ) * (111 / 10 : ℝ) ≤ 12 := by norm_num
-  have hV0 : (0 : ℝ) ≤ 9 / 10 := by norm_num
-  exact a_ge_of_exp_bound 6 (by norm_num) a ha hW 12 hL1 (111 / 10) (9 / 10)
-    hV0 hexp_le hc_le hEV
 
 private lemma a_ge_seven (a : ℝ) (ha : (((7 : ℕ)) : ℝ) - 1 ≤ a)
     (hW : lambertMap (-a / ((((7 : ℕ)) : ℝ) - 1)) =
       -(1 / ((((7 : ℕ)) : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((((7 : ℕ)) : ℝ) - 1))) :
     29 / 2 ≤ a := by
-  have hd6 : ((((7 : ℕ)) : ℝ) - 1) = 6 := by norm_num
-  have hL1 : 1 < (29 / 2 : ℝ) / ((((7 : ℕ)) : ℝ) - 1) := by rw [hd6]; norm_num
-  have hexp_le : Real.exp ((29 / 2 : ℝ) / ((((7 : ℕ)) : ℝ) - 1)) ≤ 113 / 10 := by
-    rw [hd6]
-    have hx : (12 : ℝ) * ((29 / 2 : ℝ) / 6) = 29 := by norm_num
-    exact exp_rat_le 29 ((29 / 2 : ℝ) / 6) 12 (113 / 10) (by norm_num) hx (by decide)
-      (by decide) (by norm_num)
-  have hc_le : (4 / 7 : ℝ) ^ (1 / ((((7 : ℕ)) : ℝ) - 1)) ≤ 92 / 100 := by
-    rw [hd6, one_div, Real.rpow_inv_le_iff_of_pos (by norm_num) (by norm_num) (by norm_num)]
+  refine a_ge_of_exp_bound 7 (by decide) a ha hW (29 / 2) (by norm_num) (113 / 10) (92 / 100)
+    (by norm_num) ?_ ?_ (by norm_num)
+  · exact exp_rat_le 29 _ 12 _ (by norm_num) (by norm_num) (by decide) (by decide) (by norm_num)
+  · rw [one_div, Real.rpow_inv_le_iff_of_pos (by norm_num) (by norm_num) (by norm_num)]
     norm_num
-  have hEV : (92 / 100 : ℝ) * (113 / 10 : ℝ) ≤ 29 / 2 := by norm_num
-  have hV0 : (0 : ℝ) ≤ 92 / 100 := by norm_num
-  exact a_ge_of_exp_bound 7 (by norm_num) a ha hW (29 / 2) hL1 (113 / 10) (92 / 100)
-    hV0 hexp_le hc_le hEV
 
 private lemma Spow_le (k n : ℕ) (hkn : k + 1 ≤ n) (a : ℝ) (ha0 : 0 ≤ a) :
     (∑ j ∈ Finset.range (k + 1), a ^ j / (j.factorial : ℝ))
@@ -344,132 +293,37 @@ private lemma SF_eq (n : ℕ) (hn1 : 1 ≤ n) (a : ℝ) (ha0 : 0 < a) :
   rw [hexp_pow]
   field_simp
 
+/-- For every natural `m`, the sum of factorials through `(m + 1)!`, divided by
+`(m + 1)!`, is one plus the preceding normalized sum divided by `m + 1`. -/
+private lemma sum_factorial_div_succ (m : ℕ) :
+    (∑ k ∈ Finset.range (m + 2), (k.factorial : ℝ)) / ((m + 1).factorial : ℝ) =
+      1 + ((∑ k ∈ Finset.range (m + 1), (k.factorial : ℝ)) / (m.factorial : ℝ)) /
+        ((m : ℝ) + 1) := by
+  rw [Finset.sum_range_succ, add_div, div_self (by positivity), add_comm,
+    Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ, div_mul_eq_div_div_swap]
+
 private lemma hTF (n : ℕ) (hn : 9 ≤ n) :
     (∑ k ∈ Finset.range n, ((k.factorial : ℕ) : ℝ)) / ((((n - 1).factorial : ℕ)) : ℝ)
       ≤ 1 + 1 / ((n : ℝ) - 1) + 2 / (((n : ℝ) - 1) * ((n : ℝ) - 2)) := by
-  have hn1 : 1 ≤ n := by omega
-  have hn9 : (9 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have d1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
-  have d2 : (0 : ℝ) < (n : ℝ) - 2 := by linarith
-  have d3 : (0 : ℝ) < (n : ℝ) - 3 := by linarith
-  have g1 : ((n - 1).factorial : ℕ) = (n - 1) * (n - 2).factorial := by
-    have e1 : (n - 2) + 1 = n - 1 := by omega
-    rw [← e1, Nat.factorial_succ]
-  have g2 : ((n - 2).factorial : ℕ) = (n - 2) * (n - 3).factorial := by
-    have e2 : (n - 3) + 1 = n - 2 := by omega
-    rw [← e2, Nat.factorial_succ]
-  have g3 : ((n - 3).factorial : ℕ) = (n - 3) * (n - 4).factorial := by
-    have e3 : (n - 4) + 1 = n - 3 := by omega
-    rw [← e3, Nat.factorial_succ]
-  have c1 : ((((n - 1 : ℕ))) : ℝ) = (n : ℝ) - 1 := Nat.cast_pred hn1
-  have c2 : ((((n - 2 : ℕ))) : ℝ) = (n : ℝ) - 2 := by
-    rw [Nat.cast_sub (show 2 ≤ n by omega)]
-    norm_num
-  have c3 : ((((n - 3 : ℕ))) : ℝ) = (n : ℝ) - 3 := by
-    rw [Nat.cast_sub (show 3 ≤ n by omega)]
-    norm_num
-  have hF : ((((n - 1).factorial : ℕ)) : ℝ)
-      = ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3)
-        * ((((n - 4).factorial : ℕ)) : ℝ) := by
-    have h1 : ((n - 1).factorial : ℕ)
-        = (n - 1) * (n - 2) * (n - 3) * (n - 4).factorial := by
-      rw [g1, g2, g3]
-      ring
-    have h2 : ((((n - 1).factorial : ℕ)) : ℝ)
-        = ((((n - 1 : ℕ))) : ℝ) * ((((n - 2 : ℕ))) : ℝ) * ((((n - 3 : ℕ))) : ℝ)
-          * ((((n - 4).factorial : ℕ)) : ℝ) := by
-      exact_mod_cast h1
-    rw [h2, c1, c2, c3]
-  have hFpos : (0 : ℝ) < ((((n - 1).factorial : ℕ)) : ℝ) :=
-    Nat.cast_pos.mpr (Nat.factorial_pos _)
-  have hFne : ((((n - 1).factorial : ℕ)) : ℝ) ≠ 0 := ne_of_gt hFpos
-  have p1 : (∑ k ∈ Finset.range n, ((k.factorial : ℕ) : ℝ))
-      = (∑ k ∈ Finset.range (n - 1), ((k.factorial : ℕ) : ℝ))
-        + ((((n - 1).factorial : ℕ)) : ℝ) := by
-    conv_lhs => rw [show n = (n - 1) + 1 by omega]
-    rw [Finset.sum_range_succ]
-  have p2 : (∑ k ∈ Finset.range (n - 1), ((k.factorial : ℕ) : ℝ))
-      = (∑ k ∈ Finset.range (n - 2), ((k.factorial : ℕ) : ℝ))
-        + ((((n - 2).factorial : ℕ)) : ℝ) := by
-    conv_lhs => rw [show n - 1 = (n - 2) + 1 by omega]
-    rw [Finset.sum_range_succ]
-  have p3 : (∑ k ∈ Finset.range (n - 2), ((k.factorial : ℕ) : ℝ))
-      = (∑ k ∈ Finset.range (n - 3), ((k.factorial : ℕ) : ℝ))
-        + ((((n - 3).factorial : ℕ)) : ℝ) := by
-    conv_lhs => rw [show n - 2 = (n - 3) + 1 by omega]
-    rw [Finset.sum_range_succ]
-  have hsplit : (∑ k ∈ Finset.range n, ((k.factorial : ℕ) : ℝ))
-      = (∑ k ∈ Finset.range (n - 3), ((k.factorial : ℕ) : ℝ))
-        + ((((n - 3).factorial : ℕ)) : ℝ) + ((((n - 2).factorial : ℕ)) : ℝ)
-        + ((((n - 1).factorial : ℕ)) : ℝ) := by
-    rw [p1, p2, p3]
-  have hC : ((((n - 1).factorial : ℕ)) : ℝ) / ((((n - 1).factorial : ℕ)) : ℝ) = 1 :=
-    div_self hFne
-  have hB : ((((n - 2).factorial : ℕ)) : ℝ) / ((((n - 1).factorial : ℕ)) : ℝ)
-      = 1 / ((n : ℝ) - 1) := by
-    have hBg1 : ((((n - 1).factorial : ℕ)) : ℝ)
-        = ((n : ℝ) - 1) * ((((n - 2).factorial : ℕ)) : ℝ) := by
-      have h := congrArg (Nat.cast : ℕ → ℝ) g1
-      push_cast at h
-      rw [c1] at h
-      exact h
-    have hBne : ((((n - 2).factorial : ℕ)) : ℝ) ≠ 0 :=
-      ne_of_gt (Nat.cast_pos.mpr (Nat.factorial_pos _))
-    rw [hBg1]
-    field_simp
-  have hA : ((((n - 3).factorial : ℕ)) : ℝ) / ((((n - 1).factorial : ℕ)) : ℝ)
-      = 1 / (((n : ℝ) - 1) * ((n : ℝ) - 2)) := by
-    have hAg : ((((n - 1).factorial : ℕ)) : ℝ)
-        = ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((((n - 3).factorial : ℕ)) : ℝ) := by
-      have h12 : ((n - 1).factorial : ℕ) = (n - 1) * (n - 2) * (n - 3).factorial := by
-        rw [g1, g2]
-        ring
-      have h := congrArg (Nat.cast : ℕ → ℝ) h12
-      push_cast at h
-      rw [c1, c2] at h
-      exact h
-    have hAne : ((((n - 3).factorial : ℕ)) : ℝ) ≠ 0 :=
-      ne_of_gt (Nat.cast_pos.mpr (Nat.factorial_pos _))
-    rw [hAg]
-    field_simp
-  have hT3 : (∑ k ∈ Finset.range (n - 3), ((k.factorial : ℕ) : ℝ))
-        / ((((n - 1).factorial : ℕ)) : ℝ)
-      ≤ 1 / (((n : ℝ) - 1) * ((n : ℝ) - 2)) := by
-    have hDpos : (0 : ℝ) < ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3) :=
-      mul_pos (mul_pos d1 d2) d3
-    have hper : ∀ k ∈ Finset.range (n - 3),
-        ((k.factorial : ℕ) : ℝ) / ((((n - 1).factorial : ℕ)) : ℝ)
-          ≤ 1 / (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3)) := by
-      intro k hk
-      have hk4 : k ≤ n - 4 := by
-        have hkn := Finset.mem_range.mp hk
-        omega
-      have hkle : ((k.factorial : ℕ) : ℝ) ≤ ((((n - 4).factorial : ℕ)) : ℝ) := by
-        exact_mod_cast Nat.factorial_le hk4
-      rw [div_le_div_iff₀ hFpos hDpos]
-      rw [hF]
-      have hmul := mul_le_mul_of_nonneg_right hkle hDpos.le
-      linarith [hmul]
-    have hsum := Finset.sum_le_sum (fun k hk => hper k hk)
-    rw [← Finset.sum_div] at hsum
-    have hconst : (∑ k ∈ Finset.range (n - 3),
-          1 / (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3)))
-        = ((((n - 3 : ℕ))) : ℝ)
-          * (1 / (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
-      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    rw [hconst] at hsum
-    have hfin : ((((n - 3 : ℕ))) : ℝ)
-          * (1 / (((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3)))
-        = 1 / (((n : ℝ) - 1) * ((n : ℝ) - 2)) := by
-      rw [c3]
-      field_simp
-    rw [hfin] at hsum
-    exact hsum
-  rw [hsplit, add_div, add_div, add_div, hC, hB, hA]
-  have h2 : 2 / (((n : ℝ) - 1) * ((n : ℝ) - 2))
-      = 2 * (1 / (((n : ℝ) - 1) * ((n : ℝ) - 2))) := by ring
-  rw [h2]
-  linarith [hT3]
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+  -- The first m + 1 factorials are each at most m!, so their sum is at most (m + 1)!.
+  have htail : (∑ k ∈ Finset.range (m + 1), (k.factorial : ℝ)) / (m.factorial : ℝ)
+      ≤ (m : ℝ) + 1 := by
+    rw [div_le_iff₀ (by positivity)]
+    simpa only [Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one] using
+      Finset.sum_le_card_nsmul (Finset.range (m + 1)) (fun k => (k.factorial : ℝ))
+        (m.factorial : ℝ) (fun k hk => Nat.cast_le.mpr
+          (Nat.factorial_le (Nat.le_of_lt_succ (Finset.mem_range.mp hk))))
+  have htwo : (∑ k ∈ Finset.range (m + 2), (k.factorial : ℝ)) / ((m + 1).factorial : ℝ)
+      ≤ 2 := by
+    rw [sum_factorial_div_succ, show (2 : ℝ) = 1 + 1 by norm_num]
+    exact add_le_add_right ((div_le_one (by positivity)).mpr htail) _
+  rw [show m + 4 - 1 = m + 3 by rfl, sum_factorial_div_succ (m + 2),
+    sum_factorial_div_succ (m + 1), add_div, ← add_assoc, div_div,
+    show ((m + 4 : ℕ) : ℝ) - 1 = ((m + 2 : ℕ) : ℝ) + 1 by push_cast; ring,
+    show ((m + 4 : ℕ) : ℝ) - 2 = ((m + 1 : ℕ) : ℝ) + 1 by push_cast; ring,
+    mul_comm (((m + 1 : ℕ) : ℝ) + 1)]
+  gcongr
 
 private lemma hFinal9 (n : ℕ) (hn : 9 ≤ n) (a : ℝ) (ha : (n : ℝ) - 1 ≤ a)
     (hW : lambertMap (-a / ((n : ℝ) - 1)) =
@@ -576,47 +430,50 @@ private lemma sum_factorial_sub_kurepaPartialIntegral_le (n : ℕ) (a L c : ℝ)
   rw [hterm a ha.ne', hterm L hL.ne']
   gcongr
 
+/-- Let `n > 1` be natural and let `a` satisfy the Lambert equation with target `4/7`.
+If `0 < L ≤ a` and `(4/7) * (∑ k < n, k! * ∑ j ≤ k, L ^ j / j!) / L ^ (n - 1) < 1`,
+the left factorial minus Kurepa's partial integral at `a` is less than one. -/
+private lemma remainder_lt_one_of_cutoff (n : ℕ) (hn : 1 < n) (a : ℝ)
+    (hW : lambertMap (-a / ((n : ℝ) - 1)) =
+      -(1 / ((n : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1)))
+    (L : ℝ) (hL : 0 < L) (hLa : L ≤ a)
+    (hsum : (4 / 7 : ℝ) * ((∑ k ∈ Finset.range n, (k.factorial : ℝ)
+      * ∑ j ∈ Finset.range (k + 1), L ^ j / (j.factorial : ℝ)) / L ^ (n - 1)) < 1) :
+    (∑ k ∈ Finset.range n, (k.factorial : ℝ)) - kurepaPartialIntegral n a < 1 := by
+  have hPow := lambertCutoff_pow_mul_exp n hn a (by norm_num) hW
+  exact (sum_factorial_sub_kurepaPartialIntegral_le n a L (4 / 7) hL hLa
+    (by norm_num) hPow).trans_lt hsum
+
 private lemma hFinal5 (a : ℝ) (ha : ((((5 : ℕ))) : ℝ) - 1 ≤ a)
     (hW : lambertMap (-a / ((((5 : ℕ)) : ℝ) - 1)) =
       -(1 / ((((5 : ℕ)) : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((((5 : ℕ)) : ℝ) - 1))) :
     (∑ k ∈ Finset.range 5, ((k.factorial : ℕ) : ℝ)) - kurepaPartialIntegral 5 a < 1 := by
-  have haL : (19 / 2 : ℝ) ≤ a := a_ge_five a ha hW
-  have hPow := lambertCutoff_pow_mul_exp 5 (by decide) a (by norm_num) hW
-  refine (sum_factorial_sub_kurepaPartialIntegral_le 5 a (19 / 2) (4 / 7) (by norm_num) haL
-    (by norm_num) hPow).trans_lt ?_
+  refine remainder_lt_one_of_cutoff 5 (by decide) a hW (19 / 2) (by norm_num)
+    (a_ge_five a ha hW) ?_
   norm_num [Finset.sum_range_succ, Nat.factorial]
 
 private lemma hFinal6 (a : ℝ) (ha : ((((6 : ℕ))) : ℝ) - 1 ≤ a)
     (hW : lambertMap (-a / ((((6 : ℕ)) : ℝ) - 1)) =
       -(1 / ((((6 : ℕ)) : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((((6 : ℕ)) : ℝ) - 1))) :
     (∑ k ∈ Finset.range 6, ((k.factorial : ℕ) : ℝ)) - kurepaPartialIntegral 6 a < 1 := by
-  have haL : (12 : ℝ) ≤ a := a_ge_six a ha hW
-  have hPow := lambertCutoff_pow_mul_exp 6 (by decide) a (by norm_num) hW
-  refine (sum_factorial_sub_kurepaPartialIntegral_le 6 a 12 (4 / 7) (by norm_num) haL
-    (by norm_num) hPow).trans_lt ?_
+  refine remainder_lt_one_of_cutoff 6 (by decide) a hW 12 (by norm_num)
+    (a_ge_six a ha hW) ?_
   norm_num [Finset.sum_range_succ, Nat.factorial]
 
 private lemma hFinal7 (a : ℝ) (ha : ((((7 : ℕ))) : ℝ) - 1 ≤ a)
     (hW : lambertMap (-a / ((((7 : ℕ)) : ℝ) - 1)) =
       -(1 / ((((7 : ℕ)) : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((((7 : ℕ)) : ℝ) - 1))) :
     (∑ k ∈ Finset.range 7, ((k.factorial : ℕ) : ℝ)) - kurepaPartialIntegral 7 a < 1 := by
-  have haL : (29 / 2 : ℝ) ≤ a := a_ge_seven a ha hW
-  have hPow := lambertCutoff_pow_mul_exp 7 (by decide) a (by norm_num) hW
-  refine (sum_factorial_sub_kurepaPartialIntegral_le 7 a (29 / 2) (4 / 7) (by norm_num) haL
-    (by norm_num) hPow).trans_lt ?_
+  refine remainder_lt_one_of_cutoff 7 (by decide) a hW (29 / 2) (by norm_num)
+    (a_ge_seven a ha hW) ?_
   norm_num [Finset.sum_range_succ, Nat.factorial]
 
 private lemma hFinal8 (a : ℝ) (ha : ((((8 : ℕ))) : ℝ) - 1 ≤ a)
     (hW : lambertMap (-a / ((((8 : ℕ)) : ℝ) - 1)) =
       -(1 / ((((8 : ℕ)) : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((((8 : ℕ)) : ℝ) - 1))) :
     (∑ k ∈ Finset.range 8, ((k.factorial : ℕ) : ℝ)) - kurepaPartialIntegral 8 a < 1 := by
-  have ha21 : (3 : ℝ) * ((((8 : ℕ)) : ℝ) - 1) = 21 := by norm_num
-  have haL : (21 : ℝ) ≤ a := by
-    rw [← ha21]
-    exact a_ge_three 8 le_rfl a ha hW
-  have hPow := lambertCutoff_pow_mul_exp 8 (by decide) a (by norm_num) hW
-  refine (sum_factorial_sub_kurepaPartialIntegral_le 8 a 21 (4 / 7) (by norm_num) haL
-    (by norm_num) hPow).trans_lt ?_
+  refine remainder_lt_one_of_cutoff 8 (by decide) a hW 21 (by norm_num)
+    (by convert a_ge_three 8 le_rfl a ha hW using 1; norm_num) ?_
   norm_num [Finset.sum_range_succ, Nat.factorial]
 
 /-- **Lambert bounds for the left factorial.** Let $n \ge 5$ be an integer, let

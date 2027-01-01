@@ -74,11 +74,13 @@ private theorem finrank_eq_mul_of_rankAtStalk_eq
 
 private theorem finrank_comp_SpecMap {K : Type u} [Field K] {B C : CommRingCat.{u}}
     (ψ : CommRingCat.of K ⟶ B) (φ : B ⟶ C)
-    [IsFinite (Spec.map ψ)] [Flat (Spec.map ψ)] [IsFinite (Spec.map φ)] [Flat (Spec.map φ)]
+    [IsFinite (Spec.map ψ)] [IsFinite (Spec.map φ)] [Flat (Spec.map φ)]
     (m : ℕ) (hf : ∀ y, (Spec.map φ).finrank y = m) (z : Spec (CommRingCat.of K)) :
     (Spec.map φ ≫ Spec.map ψ).finrank z = m * (Spec.map ψ).finrank z := by
   have hψ₁ : ψ.hom.Finite := (IsFinite.SpecMap_iff ψ).mp inferInstance
-  have hψ₂ : ψ.hom.Flat := Flat.SpecMap_iff.mp inferInstance
+  have hψ₂ : ψ.hom.Flat := by
+    algebraize [ψ.hom]
+    exact inferInstanceAs (Module.Flat K B)
   have hφ₁ : φ.hom.Finite := (IsFinite.SpecMap_iff φ).mp inferInstance
   have hφ₂ : φ.hom.Flat := Flat.SpecMap_iff.mp inferInstance
   have hc₁ : (ψ ≫ φ).hom.Finite := hφ₁.comp hψ₁
@@ -107,7 +109,7 @@ private theorem finrank_comp_right_of_isIso {X Y Y' : Scheme.{u}} (f : X ⟶ Y) 
   simp [← Scheme.Hom.comp_apply]
 
 private theorem finrank_comp_of_field {X Y : Scheme.{u}} (K : Type u) [Field K] (f : X ⟶ Y)
-    (g : Y ⟶ Spec (CommRingCat.of K)) [IsFinite f] [Flat f] [IsFinite g] [Flat g]
+    (g : Y ⟶ Spec (CommRingCat.of K)) [IsFinite f] [Flat f] [IsFinite g]
     (m : ℕ) (hf : ∀ y, f.finrank y = m) (z : Spec (CommRingCat.of K)) :
     (f ≫ g).finrank z = m * g.finrank z := by
   haveI : IsAffine Y := isAffine_of_isAffineHom g
@@ -119,9 +121,6 @@ private theorem finrank_comp_of_field {X Y : Scheme.{u}} (K : Type u) [Field K] 
   have hfg : f ≫ g = X.isoSpec.hom ≫ (Spec.map φ ≫ Spec.map ψ) := by
     rw [← hφ]; simp [hg]
   haveI : IsFinite (Spec.map ψ) := by
-    have : Spec.map ψ = Y.isoSpec.inv ≫ g := by simp [ψ]
-    rw [this]; infer_instance
-  haveI : Flat (Spec.map ψ) := by
     have : Spec.map ψ = Y.isoSpec.inv ≫ g := by simp [ψ]
     rw [this]; infer_instance
   haveI : IsFinite (Spec.map φ) := by rw [← hφ]; infer_instance

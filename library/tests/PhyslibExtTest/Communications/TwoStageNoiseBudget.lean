@@ -23,8 +23,7 @@ example : noiseFactor (2 * 3) (thermalNoisePower 1 1 1)
       (addedNoisePower 2 2 (thermalNoisePower 1 1 1))
       (addedNoisePower 3 4 (thermalNoisePower 1 1 1))) = 7 / 2 := by
   rw [noiseFactor_twoStageOutputNoisePower 1 1 1 2 3 2 4
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num)]
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
   norm_num
 
 end PhyslibExtTest.Communications.TwoStageNoiseBudget

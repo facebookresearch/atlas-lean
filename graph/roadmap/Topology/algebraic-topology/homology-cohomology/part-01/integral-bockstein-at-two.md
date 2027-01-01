@@ -23,12 +23,15 @@ $H^2(X;\mathbb Z)$ killed by two.
 ## Proof depends on
 
 - [Exactness of singular cochains at two](exactness-of-singular-cochains-at-two.md)
+- [Computing the integral Bockstein at two on cocycles](integral-bockstein-on-cocycles.md)
 - [Exactness of the six-term segments of the long exact homology sequence](../../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/long-exact-homology-sequence.md): use the cochain shape with $i=q$ and $j=q+1$.
 
 ## Expansion
 
-Separate exactness on singular cochains from the construction and exactness of
-the connecting maps in the resulting long exact sequence.
+Check the coefficient sequence and the degree-two application against the
+sources. With the cocycle formula for $\beta_q$ fixed, distinguish the
+kernel of reduction, the obstruction to lifting a mod-two class, and the
+image of the connecting map in integral cohomology.
 
 ## Sources
 

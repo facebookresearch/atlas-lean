@@ -18,3 +18,4 @@ Separate compatibility with the original scalar action from completeness and the
 
 - OpenAI, [RealL1Renorming comparator, real_l1_quantitative_renorming](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RealL1Renorming.lean#L48-L50).
 - OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/330.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

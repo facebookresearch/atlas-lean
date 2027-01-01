@@ -8,6 +8,5 @@ An age-structured contact matrix has entry $(a, \alpha)$ equal to the mean numbe
 - [Contact Exposure](contact-exposure.md)
 - [Contact Mean](contact-mean.md)
 - [Existence and basic properties of the hierarchical Poisson contact law](hierarchical-poisson-contacts.md)
-- [Hierarchical Poisson model of location-specific contact counts](hierarchical-poisson-model-of-location-specific-contact-counts.md)
 - [Demographic projection of location-specific contact matrices](demographic-projection-of-location-specific-contact-matrices.md)
 - [Adequate contact matrix as a setting-weighted combination](adequate-contact-matrix-as-a-setting-weighted-combination.md)

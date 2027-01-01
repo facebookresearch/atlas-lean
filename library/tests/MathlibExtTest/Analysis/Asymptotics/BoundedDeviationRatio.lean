@@ -20,12 +20,13 @@ namespace MathlibExtTest.Analysis.Asymptotics.BoundedDeviationRatio
 
 -- `|3x + sin x - 3x| = |sin x| ≤ 1`, so `(3x + sin x) / x → 3`.
 example : Tendsto (fun x : ℝ => (3 * x + Real.sin x) / x) atTop (𝓝 3) :=
-  tendsto_div_of_abs_sub_mul_le (C := 1) tendsto_id
+  tendsto_div_of_abs_sub_mul_le (C := 1) (tendsto_abs_atTop_atTop.comp tendsto_id)
     (Eventually.of_forall fun x => by simpa using Real.abs_sin_le_one x)
 
 -- Along the natural numbers, with `g n = n`.
 example : Tendsto (fun n : ℕ => (3 * n + Real.sin n) / n) atTop (𝓝 3) :=
-  tendsto_div_of_abs_sub_mul_le (C := 1) tendsto_natCast_atTop_atTop
+  tendsto_div_of_abs_sub_mul_le (C := 1)
+    (tendsto_abs_atTop_atTop.comp tendsto_natCast_atTop_atTop)
     (Eventually.of_forall fun n => by simpa using Real.abs_sin_le_one n)
 
 end MathlibExtTest.Analysis.Asymptotics.BoundedDeviationRatio

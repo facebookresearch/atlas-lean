@@ -1,6 +1,6 @@
 # Moist atmospheric thermodynamics and convection
 
-Saturation mixing ratio and specific humidity, moist static energy conservation, equivalent potential temperature, the saturated adiabatic lapse rate, lifting and free-convection levels, and CAPE parcel updraft velocity bounds.
+Follow a rising air parcel from the definitions of humidity and energy to a bound on updraft speed. The discussion then turns to tropical convection: entrainment, quasi-equilibrium closures, weak temperature gradients and the role of energy transport in self-aggregation.
 
 - [Saturation mixing ratio, specific humidity, and virtual temperature](saturation-mixing-ratio-and-specific-humidity.md)
 - [Moist static energy conservation along hydrostatic adiabatic ascent](moist-static-energy-conservation.md)
@@ -8,7 +8,13 @@ Saturation mixing ratio and specific humidity, moist static energy conservation,
 - [Saturated (moist) adiabatic lapse rate](moist-adiabatic-lapse-rate.md)
 - [Lifting condensation level, level of free convection, and equilibrium level](lcl-lfc-and-equilibrium-level.md)
 - [Convective available potential energy (CAPE), CIN, and parcel updraft velocity bound](cape-cin-and-parcel-updraft-bound.md)
-- [Convective quasi-equilibrium, weak temperature gradients, and self-aggregation](moist-convective-quasi-equilibrium-frontier.md)
+- [Saturation energy balance for a neutral entraining plume](neutral-entraining-plume.md)
+- [Saturation entropy profile in a linearised convection model](strict-convective-quasi-equilibrium.md)
+- [Cloud work and the time scale of convective adjustment](cloud-work-and-convective-adjustment.md)
+- [Weak temperature gradient balance for dry static energy](weak-temperature-gradient-balance.md)
+- [Advective contribution to the self-aggregation variance budget](self-aggregation-advection.md)
+- [Export normalization and the advective variance contribution](export-normalization-and-the-advective-variance-contribution.md)
+- [Transport growth and propagation in a linear moisture closure](transport-growth-and-propagation-in-a-linear-moisture-closure.md)
 
 ## Related topics
 

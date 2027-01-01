@@ -4,7 +4,14 @@ A subspace of a finite field acts on polynomials by translating the indeterminat
 
 - [The polynomial ring fixed by a translation subspace](the-fixed-polynomial-ring.md)
 - [Rescaling the translation subspace preserves the irreducible count](rescaling-the-translation-space.md)
-- [Counting irreducible polynomials fixed by translations](count-of-fixed-irreducibles.md)
+
+## Counting fixed irreducibles
+
+- [Composition forced by two independent translations](two-independent-translations.md)
+- [No irreducible polynomial is fixed by a translation space of dimension at least two](no-irreducible-in-two-directions.md)
+- [Irreducibles fixed by the unit shift as Artin–Schreier compositions](unit-shift-irreducibles.md)
+- [Counting irreducibles fixed by the unit shift in degrees above two](count-for-the-unit-shift.md)
+- [Counting irreducible polynomials fixed by translations](translation-fixed-irreducible-counts.md)
 
 ## Related results
 
@@ -14,6 +21,9 @@ A subspace of a finite field acts on polynomials by translating the indeterminat
 - [The roots of $X^p-X$ are the prime subfield](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/roots-of-x-p-minus-x.md)
 - [An Artin–Schreier polynomial splits or is irreducible](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/irreducibility-or-complete-splitting.md)
 - [The Galois group of an Artin–Schreier polynomial acts by translations](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/galois-action-by-translations.md)
+- [The translation-invariant quotient after subtracting the constant term](translation-invariant-quotient.md)
+- [Rescaling transports translation invariance](rescaling-transports-translation-invariance.md)
+- [Normalized rescaling is injective on monic irreducibles](normalized-rescaling-injective.md)
 
 ## Sources
 

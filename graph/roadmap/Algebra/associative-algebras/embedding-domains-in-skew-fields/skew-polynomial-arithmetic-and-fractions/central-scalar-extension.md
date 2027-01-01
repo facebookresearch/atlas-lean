@@ -18,7 +18,7 @@ Here $Z$ acts on $A$ by multiplication. Write $\iota:A\to Q$ for the canonical r
 - [Subfield](../../../rings-and-fields/subfield.md)
 - [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [Fraction classes of an integral domain form a field](../../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 

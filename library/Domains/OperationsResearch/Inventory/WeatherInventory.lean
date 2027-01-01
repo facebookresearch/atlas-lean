@@ -73,43 +73,6 @@ private theorem cap_break {u g : ℕ} (budget : 5 * u + 2 * g ≤ 2500) :
   · rintro ⟨full, lower⟩; exact ⟨(u - 100) / 2, by omega, by omega, by omega⟩
   · rintro ⟨k, hk, hu, hg⟩; omega
 
-private theorem sunny_bound {p : ℝ} (hp : 0 ≤ p) (hp' : p < 5 / 9) {u g : ℕ}
-    (budget : 5 * u + 2 * g ≤ 2500) : expected p (u, g) ≤ 3500 - 5000 * p ∧
-      (expected p (u, g) = 3500 - 5000 * p ↔ u = 100 ∧ g = 1000) := by
-  let S : ℝ := profit false u g; let R : ℝ := profit true u g
-  have hs : S ≤ 3500 := by dsimp [S]; exact_mod_cast (cap_sun u g).1
-  have hb : 5 * R + 4 * S ≤ 6500 := by dsimp [S, R]; exact_mod_cast (cap_break budget).1
-  have frac : 0 < 5 - 9 * p := by linarith
-  have id : 5 * (3500 - 5000 * p - expected p (u, g)) =
-      (5 - 9 * p) * (3500 - S) + p * (6500 - (5 * R + 4 * S)) := by
-    dsimp [expected, R, S]; ring
-  have nz := mul_nonneg hp (sub_nonneg.mpr hb)
-  refine ⟨by nlinarith [mul_nonneg frac.le (sub_nonneg.mpr hs)], ?_⟩
-  constructor
-  · intro eq; apply (cap_sun u g).2.mp; suffices S = 3500 by dsimp [S] at this; exact_mod_cast this
-    apply le_antisymm hs; by_contra! strict
-    nlinarith [mul_pos frac (sub_pos.mpr strict)]
-  · rintro ⟨rfl, rfl⟩; norm_num [expected, profit]; ring
-
-private theorem rainy_bound {p : ℝ} (hp : 5 / 9 < p) (hp' : p ≤ 1) {u g : ℕ}
-    (budget : 5 * u + 2 * g ≤ 2500) : expected p (u, g) ≤ 4000 * p - 1500 ∧
-      (expected p (u, g) = 4000 * p - 1500 ↔ u = 500 ∧ g = 0) := by
-  let S : ℝ := profit false u g; let R : ℝ := profit true u g
-  have hr : R ≤ 2500 := by dsimp [R]; exact_mod_cast (cap_rain budget).1
-  have hb : 5 * R + 4 * S ≤ 6500 := by dsimp [S, R]; exact_mod_cast (cap_break budget).1
-  have frac : 0 < 9 * p - 5 := by linarith
-  have id : 4 * (4000 * p - 1500 - expected p (u, g)) =
-      (9 * p - 5) * (2500 - R) + (1 - p) * (6500 - (5 * R + 4 * S)) := by
-    dsimp [expected, R, S]; ring
-  have nz := mul_nonneg (sub_nonneg.mpr hp') (sub_nonneg.mpr hb)
-  refine ⟨by nlinarith [mul_nonneg frac.le (sub_nonneg.mpr hr)], ?_⟩
-  constructor
-  · intro eq; apply (cap_rain budget).2.mp
-    suffices R = 2500 by dsimp [R] at this; exact_mod_cast this
-    apply le_antisymm hr; by_contra! strict
-    nlinarith [mul_pos frac (sub_pos.mpr strict)]
-  · rintro ⟨rfl, rfl⟩; norm_num [expected, profit]; ring
-
 /-- **Best two-state inventory orders, including the exact indifference boundary.** With a
 2500 budget, an umbrella costs 5 and sells for 10, and sunglasses cost 2 and sell for 5.
 Rain demand is $(500,0)$ and sunshine demand $(100,1000)$; excess stock has no salvage value.
@@ -129,41 +92,47 @@ theorem optimal_orders {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (u g : ℕ)
        else ∃ k : ℕ, k ≤ 200 ∧ u = 100 + 2 * k ∧ g + 5 * k = 1000) := by
   have sun : expected p (100, 1000) = 3500 - 5000 * p := by norm_num [expected, profit]; ring
   have rain : expected p (500, 0) = 4000 * p - 1500 := by norm_num [expected, profit]; ring
-  have memS : (100, 1000) ∈ {z : ℕ × ℕ | 5 * z.1 + 2 * z.2 ≤ 2500} := by decide
-  have memR : (500, 0) ∈ {z : ℕ × ℕ | 5 * z.1 + 2 * z.2 ≤ 2500} := by decide
-  by_cases lo : p < 5 / 9
-  · rw [ite_eq_left lo]; constructor
-    · intro H; apply (sunny_bound hp.1 lo budget).2.mp
-      exact (sunny_bound hp.1 lo budget).1.antisymm (sun ▸ H memS)
-    · intro eq z hz; rw [(sunny_bound hp.1 lo budget).2.mpr eq]
-      exact (sunny_bound hp.1 lo hz).1
-  · rw [ite_eq_right lo]; by_cases hi : 5 / 9 < p
-    · rw [ite_eq_left hi]; constructor
-      · intro H; apply (rainy_bound hi hp.2 budget).2.mp
-        exact (rainy_bound hi hp.2 budget).1.antisymm (rain ▸ H memR)
-      · intro eq z hz; rw [(rainy_bound hi hp.2 budget).2.mpr eq]
-        exact (rainy_bound hi hp.2 hz).1
-    · rw [ite_eq_right hi]; have he : p = 5 / 9 := by linarith
-      subst p
-      have id (a b : ℕ) : 9 * expected (5 / 9) (a, b) =
-          (5 * profit true a b + 4 * profit false a b : ℤ) := by
-        push_cast; unfold expected; dsimp only; ring
-      have upper {a b : ℕ} (h : 5 * a + 2 * b ≤ 2500) : expected (5 / 9) (a, b) ≤ 6500 / 9 := by
-        have z : ((5 * profit true a b + 4 * profit false a b : ℤ) : ℝ) ≤ 6500 := by
-          exact_mod_cast (cap_break h).1
-        linarith [id a b]
-      constructor
-      · intro H; apply (cap_break budget).2.mp
-        have lower : expected (5 / 9) (100, 1000) ≤ expected (5 / 9) (u, g) := H memS
-        rw [sun] at lower
-        have z : ((5 * profit true u g + 4 * profit false u g : ℤ) : ℝ) = 6500 := by
-          linarith [id u g, upper budget]
-        exact_mod_cast z
-      · intro eq z hz; have eq' := (cap_break budget).2.mpr eq
-        have zz : ((5 * profit true u g + 4 * profit false u g : ℤ) : ℝ) = 6500 := by
-          exact_mod_cast eq'
-        change expected (5 / 9) (z.1, z.2) ≤ expected (5 / 9) (u, g)
-        have := upper hz; linarith [id u g]
+  let w : ℕ × ℕ := if 5 / 9 < p then (500, 0) else (100, 1000)
+  have hw : w ∈ {z : ℕ × ℕ | 5 * z.1 + 2 * z.2 ≤ 2500} := by
+    unfold w; split <;> decide
+  have best {a b : ℕ} (h : 5 * a + 2 * b ≤ 2500) :
+      expected p (a, b) ≤ expected p w ∧ (expected p (a, b) = expected p w ↔
+        (if p < 5 / 9 then a = 100 ∧ b = 1000 else if 5 / 9 < p then a = 500 ∧ b = 0
+         else ∃ k : ℕ, k ≤ 200 ∧ a = 100 + 2 * k ∧ b + 5 * k = 1000)) := by
+    have hb : 5 * (profit true a b : ℝ) + 4 * profit false a b ≤ 6500 := by
+      exact_mod_cast (cap_break h).1
+    -- Away from the cutoff, missing the preferred weather's cap gives a strict loss.
+    have endpoint {i j : ℕ} {x c : ℤ} (cap : x ≤ c ∧ (x = c ↔ a = i ∧ b = j))
+        (loss : (x : ℝ) < c → expected p (a, b) < expected p (i, j)) :
+        expected p (a, b) ≤ expected p (i, j) ∧ (expected p (a, b) = expected p (i, j) ↔
+          a = i ∧ b = j) := by
+      rcases cap.1.eq_or_lt with he | hl
+      · obtain ⟨rfl, rfl⟩ := cap.2.mp he
+        simp
+      · have lt := loss (by exact_mod_cast hl)
+        exact ⟨lt.le, iff_of_false lt.ne (mt cap.2.mpr hl.ne)⟩
+    -- Interpolate between the cutoff bound and the corresponding single-weather bound.
+    unfold w
+    rcases lt_trichotomy p (5 / 9) with lo | rfl | hi
+    · simp only [lo, lo.not_gt, ↓reduceIte]
+      refine endpoint (cap_sun a b) fun hs => ?_
+      rw [sun]
+      norm_num [expected] at hs ⊢
+      linarith only [mul_le_mul_of_nonneg_left hb hp.1,
+        mul_lt_mul_of_pos_left hs (show 0 < 5 - 9 * p by linarith only [lo])]
+    · simp only [lt_self_iff_false, ↓reduceIte, sun, ← (cap_break h).2]
+      rw [← Int.cast_inj (α := ℝ)]
+      push_cast
+      dsimp [expected]
+      exact ⟨by linarith only [hb], by constructor <;> intro he <;> linarith only [he]⟩
+    · simp only [hi, hi.not_gt, ↓reduceIte]
+      refine endpoint (cap_rain h) fun hr => ?_
+      rw [rain]
+      norm_num [expected] at hr ⊢
+      linarith only [mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr hp.2),
+        mul_lt_mul_of_pos_left hr (show 0 < 9 * p - 5 by linarith only [hi])]
+  rw [isMaxOn_iff, ← (best budget).2]
+  exact ⟨fun H => (best budget).1.antisymm (H w hw), fun he z hz => (best hz).1.trans he.ge⟩
 
 /-- **The sunshine inventory uniquely maximizes profit at equal rain and sunshine odds.**
 With a 2500 budget, umbrellas bought for 5 and sold for 10, sunglasses bought for 2 and sold for

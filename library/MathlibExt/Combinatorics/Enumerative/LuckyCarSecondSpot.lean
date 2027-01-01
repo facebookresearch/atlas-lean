@@ -110,7 +110,7 @@ private theorem le_parkSpots {n : ℕ} (f : Fin n → Fin n) (i : Fin n) : f i �
 -- In a parking function, distinct cars park in distinct spots.
 private theorem parkSpots_injective {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f) :
     Function.Injective (parkSpots f) := by
-  have hs := (linSuccess_iff_isPartialParkingFunction n n f le_rfl).mpr hf
+  have hs := (linSuccess_iff_isPartialParkingFunction n n f).mpr hf
   intro i j h
   rw [Boundary.spot_assign f hs i, Boundary.spot_assign f hs j] at h
   exact linAssign_injective n n f hs h

@@ -10,6 +10,12 @@ Compare sequential, symmetric and other spectrum presentations by Quillen adjunc
 - [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
 - [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
+## Proof depends on
+
+- [The unit of a composite adjunction](../../../CategoryTheory/adjunctions-and-kan-extensions/composite-unit-components.md)
+- [The counit of a composite adjunction](../../../CategoryTheory/adjunctions-and-kan-extensions/composite-counit-components.md)
+- [Right cancellation of Quillen equivalences](../quillen-equivalences-and-their-recognition/cancel-right.md)
+
 ## Expansion
 
 Retain the following mathematical requirements and their distinct source hypotheses.

@@ -118,6 +118,37 @@ private theorem lift_div_congr (D m g X X' : ℕ) (hD : 1 ≤ D)
   rw [hqD]
   exact h2
 
+/-- For positive `m`, shifting a remainder by a multiple `s` of `m` with `lo ≤ s` gives
+an equivalent representative in the test interval from `lo` to `s + m - 1`. -/
+private theorem shifted_residue (a m s : ℕ) {lo : ℕ} (hm : 0 < m) (hlo : lo ≤ s) (hs : m ∣ s) :
+    a % m + s ∈ Finset.Icc lo (s + m - 1) ∧ a ≡ a % m + s [MOD m] := by
+  have hlt := Nat.mod_lt a hm
+  exact ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩,
+    (Nat.mod_modEq a m).symm.trans (Nat.left_modEq_add_iff.mpr hs)⟩
+
+/-- Congruent inputs give congruent Göbel numerators when taking the respective powers
+preserves congruence modulo `m`. -/
+private theorem numerator_congr (n : ℕ) {m a b e e' : ℕ} (h : a ≡ b [MOD m])
+    (hp : ∀ x y : ℕ, x ≡ y [MOD m] → x ^ e ≡ y ^ e' [MOD m]) :
+    a * (n + a ^ e) ≡ b * (n + b ^ e') [MOD m] :=
+  h.mul ((hp a b h).add_left n)
+
+/-- If `D * z` is the Göbel numerator and `c` inverts `D` modulo `m`, compute the residue
+of `z` from a congruent input when the respective powers preserve congruence. -/
+private theorem unit_step (c : ℕ) {D z a n e b m e' : ℕ} (hz : D * z = a * (n + a ^ e))
+    (h : a ≡ b [MOD m]) (hp : ∀ x y : ℕ, x ≡ y [MOD m] → x ^ e ≡ y ^ e' [MOD m])
+    (hinv : c * D ≡ 1 [MOD m]) : z ≡ (c * (b * (n + b ^ e'))) % m [MOD m] :=
+  (unit_div_congr D m c z _ _ hz hinv (numerator_congr n h hp)).trans (Nat.mod_modEq _ m).symm
+
+/-- If `D` is positive and divides `M`, and `D * z = X` with `X ≡ Y` modulo `M`, then
+`D` divides `Y` and its quotient gives the residue of `z` modulo `M / D`. -/
+private theorem lifted_step {D M z X Y : ℕ} (hD : 1 ≤ D) (hd : D ∣ M)
+    (hz : D * z = X) (h : X ≡ Y [MOD M]) :
+    D ∣ Y ∧ z ≡ (Y / D) % (M / D) [MOD M / D] := by
+  have hguard := (h.dvd_iff hd).mp ⟨z, hz.symm⟩
+  have h' : X ≡ Y [MOD M / D * D] := by rwa [Nat.div_mul_cancel hd]
+  exact ⟨hguard, (lift_div_congr D (M / D) z X Y hD hz h' hguard).trans
+    (Nat.mod_modEq _ _).symm⟩
 
 private theorem pow3 (a a' e e' : ℕ) (hbase : a ≡ a' [MOD 3])
     (he : 1 ≤ e) (he' : 1 ≤ e') (hexp : e ≡ e' [MOD 2]) :
@@ -139,46 +170,19 @@ private theorem d3 (k l z₂ : ℕ) (hk : 2 ≤ k)
     (h2 : 2 * z₂ = l * (1 + l ^ (k - 1))) :
     3 ∣ z₂ * (2 + z₂ ^ (k - 1)) := by
   set k₀ : ℕ := k % 2 + 2 with hk₀
-  set l₀ : ℕ := l % 3 with hl₀
-  have hk0mem : k₀ ∈ Finset.Icc 2 3 := by
-    rw [hk₀]
-    refine Finset.mem_Icc.mpr ⟨by omega, ?_⟩
-    have h2lt : k % 2 < 2 := Nat.mod_lt k (by decide)
-    omega
-  have hl0mem : l₀ ∈ Finset.Icc 0 2 := by
-    rw [hl₀]
-    refine Finset.mem_Icc.mpr ⟨Nat.zero_le _, ?_⟩
-    have h3lt : l % 3 < 3 := Nat.mod_lt l (by decide)
-    omega
+  let l₀ : ℕ := l % 3
+  obtain ⟨hk0mem, hkrep⟩ : k₀ ∈ Finset.Icc 2 3 ∧ k ≡ k₀ [MOD 2] :=
+    shifted_residue k 2 2 (by decide) le_rfl (dvd_refl _)
+  obtain ⟨hl0mem, hl⟩ : l₀ ∈ Finset.Icc 0 2 ∧ l ≡ l₀ [MOD 3] :=
+    shifted_residue l 3 0 (by decide) le_rfl (dvd_zero _)
   have he0 : 1 ≤ k₀ - 1 := by rw [hk₀]; omega
   have he1 : 1 ≤ k - 1 := by omega
-  have hexp : k - 1 ≡ k₀ - 1 [MOD 2] := by
-    rw [hk₀]
-    change (k - 1) % 2 = (k % 2 + 2 - 1) % 2
-    omega
-  have hl : l ≡ l₀ [MOD 3] := by rw [hl₀]; exact (Nat.mod_modEq l 3).symm
-  have hpow : l ^ (k - 1) ≡ l₀ ^ (k₀ - 1) [MOD 3] :=
-    pow3 l l₀ (k - 1) (k₀ - 1) hl he1 he0 hexp
-  have hY : 2 * z₂ ≡ l₀ * (1 + l₀ ^ (k₀ - 1)) [MOD 3] := by
-    rw [h2]
-    exact hl.mul ((Nat.ModEq.refl 1).add hpow)
-  have hg₂ : z₂ ≡ (2 * (l₀ * (1 + l₀ ^ (k₀ - 1)))) % 3 [MOD 3] := by
-    have h := unit_div_congr 2 3 2 z₂ _ _ rfl (by decide) hY
-    exact h.trans (Nat.mod_modEq _ 3).symm
-  have hE : z₂ * (2 + z₂ ^ (k - 1)) ≡ d3Rep k₀ l₀ [MOD 3] := by
-    have hpow2 : z₂ ^ (k - 1) ≡ ((2 * (l₀ * (1 + l₀ ^ (k₀ - 1)))) % 3) ^ (k₀ - 1)
-        [MOD 3] := pow3 _ _ _ _ hg₂ he1 he0 hexp
-    have hmul := hg₂.mul ((Nat.ModEq.refl 2).add hpow2)
-    have hfold : ((2 * (l₀ * (1 + l₀ ^ (k₀ - 1)))) % 3) *
-        (2 + (((2 * (l₀ * (1 + l₀ ^ (k₀ - 1)))) % 3) ^ (k₀ - 1))) % 3
-        = d3Rep k₀ l₀ := rfl
-    rw [← hfold]
-    exact hmul.trans (Nat.mod_modEq _ 3).symm
-  have hcheck := d3_check k₀ hk0mem l₀ hl0mem
-  have hmod : (z₂ * (2 + z₂ ^ (k - 1))) % 3 = 0 := by
-    have hEq : (z₂ * (2 + z₂ ^ (k - 1))) % 3 = (d3Rep k₀ l₀) % 3 := hE
-    rw [hEq, hcheck]
-  exact Nat.dvd_of_mod_eq_zero hmod
+  have hexp : k - 1 ≡ k₀ - 1 [MOD 2] :=
+    hkrep.sub_right (by omega) (by omega)
+  have hpow := fun a b h => pow3 a b (k - 1) (k₀ - 1) h he1 he0 hexp
+  have hg₂ := unit_step 2 h2 hl hpow (by decide)
+  have hmod : z₂ * (2 + z₂ ^ (k - 1)) % 3 = d3Rep k₀ l₀ := numerator_congr 2 hg₂ hpow
+  exact Nat.dvd_of_mod_eq_zero (hmod.trans (d3_check k₀ hk0mem l₀ hl0mem))
 
 
 private theorem pow4 (a a' e e' : ℕ) (hbase : a ≡ a' [MOD 4])
@@ -215,68 +219,30 @@ private theorem d4_core (k l z₂ z₃ k₀ l₀ : ℕ)
     (hpow8 : ∀ b b' : ℕ, b ≡ b' [MOD 8] → b ^ (k - 1) ≡ b' ^ (k₀ - 1) [MOD 8])
     (hpow4 : ∀ b b' : ℕ, b ≡ b' [MOD 4] → b ^ (k - 1) ≡ b' ^ (k₀ - 1) [MOD 4]) :
     4 ∣ z₃ * (3 + z₃ ^ (k - 1)) := by
-  set Y : ℕ := l₀ * (1 + l₀ ^ (k₀ - 1)) with hYdef
-  set g₂ : ℕ := (Y / 2) % 4 with hg₂def
-  set g₃ : ℕ := (3 * (g₂ * (2 + g₂ ^ (k₀ - 1)))) % 4 with hg₃def
-  have hY8 : 2 * z₂ ≡ Y [MOD 8] := by
-    rw [h2, hYdef]
-    exact hl8.mul ((Nat.ModEq.refl 1).add (hpow8 l l₀ hl8))
-  have hguard : 2 ∣ Y := by
-    have h82 : (2 * z₂) ≡ Y [MOD 2] := Nat.ModEq.of_dvd (by decide) hY8
-    have h82e : (2 * z₂) % 2 = Y % 2 := h82
-    have hz : Y % 2 = 0 := by omega
-    exact Nat.dvd_of_mod_eq_zero hz
-  have hg₂ : z₂ ≡ g₂ [MOD 4] := by
-    have h := lift_div_congr 2 4 z₂ (2 * z₂) Y (by decide) rfl hY8 hguard
-    rw [hg₂def]
-    exact h.trans (Nat.mod_modEq _ 4).symm
-  have hX₂ : z₂ * (2 + z₂ ^ (k - 1)) ≡ g₂ * (2 + g₂ ^ (k₀ - 1)) [MOD 4] :=
-    hg₂.mul ((Nat.ModEq.refl 2).add (hpow4 z₂ g₂ hg₂))
-  have hg₃ : z₃ ≡ g₃ [MOD 4] := by
-    have hX₂' : 3 * z₃ ≡ g₂ * (2 + g₂ ^ (k₀ - 1)) [MOD 4] := by
-      rw [h3]
-      exact hX₂
-    have h := unit_div_congr 3 4 3 z₃ _ _ rfl (by decide) hX₂'
-    rw [hg₃def]
-    exact h.trans (Nat.mod_modEq _ 4).symm
-  have hE : z₃ * (3 + z₃ ^ (k - 1)) ≡ d4Rep k₀ l₀ [MOD 4] := by
-    have hmul := hg₃.mul ((Nat.ModEq.refl 3).add (hpow4 z₃ g₃ hg₃))
-    have hfold : (g₃ * (3 + g₃ ^ (k₀ - 1))) % 4 = d4Rep k₀ l₀ := rfl
-    rw [← hfold]
-    exact hmul.trans (Nat.mod_modEq _ 4).symm
-  have hguard' : 2 ∣ l₀ * (1 + l₀ ^ (k₀ - 1)) := by
-    rw [← hYdef]
-    exact hguard
-  have hcheck := d4_check k₀ hk0mem l₀ hl0mem hguard'
-  have hmod : (z₃ * (3 + z₃ ^ (k - 1))) % 4 = 0 := by
-    have hEq : (z₃ * (3 + z₃ ^ (k - 1))) % 4 = (d4Rep k₀ l₀) % 4 := hE
-    rw [hEq, hcheck]
-  exact Nat.dvd_of_mod_eq_zero hmod
+  let Y : ℕ := l₀ * (1 + l₀ ^ (k₀ - 1))
+  let g₂ : ℕ := (Y / 2) % 4
+  let g₃ : ℕ := (3 * (g₂ * (2 + g₂ ^ (k₀ - 1)))) % 4
+  obtain ⟨hguard, hg₂⟩ : 2 ∣ Y ∧ z₂ ≡ g₂ [MOD 4] :=
+    lifted_step (by decide) (by decide) h2 (numerator_congr 1 hl8 hpow8)
+  have hg₃ : z₃ ≡ g₃ [MOD 4] := unit_step 3 h3 hg₂ hpow4 (by decide)
+  have hmod : z₃ * (3 + z₃ ^ (k - 1)) % 4 = d4Rep k₀ l₀ := numerator_congr 3 hg₃ hpow4
+  exact Nat.dvd_of_mod_eq_zero (hmod.trans (d4_check k₀ hk0mem l₀ hl0mem hguard))
 
 private theorem d4 (k l z₂ z₃ : ℕ) (hk : 2 ≤ k)
     (h2 : 2 * z₂ = l * (1 + l ^ (k - 1)))
     (h3 : 3 * z₃ = z₂ * (2 + z₂ ^ (k - 1))) :
     4 ∣ z₃ * (3 + z₃ ^ (k - 1)) := by
-  set l₀ : ℕ := l % 8 with hl₀
-  have hl0mem : l₀ ∈ Finset.Icc 0 7 := by
-    rw [hl₀]
-    refine Finset.mem_Icc.mpr ⟨Nat.zero_le _, ?_⟩
-    have h8lt : l % 8 < 8 := Nat.mod_lt l (by decide)
-    omega
-  have hl8 : l ≡ l₀ [MOD 8] := by rw [hl₀]; exact (Nat.mod_modEq l 8).symm
+  let l₀ : ℕ := l % 8
+  obtain ⟨hl0mem, hl8⟩ : l₀ ∈ Finset.Icc 0 7 ∧ l ≡ l₀ [MOD 8] :=
+    shifted_residue l 8 0 (by decide) le_rfl (dvd_zero _)
   by_cases hk4 : 4 ≤ k
   · set k₀ : ℕ := k % 2 + 4 with hk₀
-    have hk0mem : k₀ ∈ Finset.Icc 2 5 := by
-      rw [hk₀]
-      refine Finset.mem_Icc.mpr ⟨by omega, ?_⟩
-      have h2lt : k % 2 < 2 := Nat.mod_lt k (by decide)
-      omega
+    obtain ⟨hk0mem, hkrep⟩ : k₀ ∈ Finset.Icc 2 5 ∧ k ≡ k₀ [MOD 2] :=
+      shifted_residue k 2 4 (by decide) (by omega) (by omega)
     have he : 3 ≤ k - 1 := by omega
     have he0 : 3 ≤ k₀ - 1 := by rw [hk₀]; omega
-    have hexp : k - 1 ≡ k₀ - 1 [MOD 2] := by
-      rw [hk₀]
-      change (k - 1) % 2 = (k % 2 + 4 - 1) % 2
-      omega
+    have hexp : k - 1 ≡ k₀ - 1 [MOD 2] :=
+      hkrep.sub_right (by omega) (by omega)
     refine d4_core k l z₂ z₃ k₀ l₀ h2 h3 hk0mem hl0mem hl8 ?_ ?_
     · intro b b' h
       exact pow8 b b' (k - 1) (k₀ - 1) h he he0 hexp
@@ -315,63 +281,24 @@ private theorem d5 (k l z₂ z₃ z₄ : ℕ) (hk : 2 ≤ k)
     (h4 : 4 * z₄ = z₃ * (3 + z₃ ^ (k - 1))) :
     5 ∣ z₄ * (4 + z₄ ^ (k - 1)) := by
   set k₀ : ℕ := k % 4 + 4 with hk₀
-  set l₀ : ℕ := l % 5 with hl₀
-  set g₂ : ℕ := (3 * (l₀ * (1 + l₀ ^ (k₀ - 1)))) % 5 with hg₂def
-  set g₃ : ℕ := (2 * (g₂ * (2 + g₂ ^ (k₀ - 1)))) % 5 with hg₃def
-  set g₄ : ℕ := (4 * (g₃ * (3 + g₃ ^ (k₀ - 1)))) % 5 with hg₄def
-  have hk0mem : k₀ ∈ Finset.Icc 4 7 := by
-    rw [hk₀]
-    refine Finset.mem_Icc.mpr ⟨by omega, ?_⟩
-    have h4lt : k % 4 < 4 := Nat.mod_lt k (by decide)
-    omega
-  have hl0mem : l₀ ∈ Finset.Icc 0 4 := by
-    rw [hl₀]
-    refine Finset.mem_Icc.mpr ⟨Nat.zero_le _, ?_⟩
-    have h5lt : l % 5 < 5 := Nat.mod_lt l (by decide)
-    omega
+  let l₀ : ℕ := l % 5
+  let g₂ : ℕ := (3 * (l₀ * (1 + l₀ ^ (k₀ - 1)))) % 5
+  let g₃ : ℕ := (2 * (g₂ * (2 + g₂ ^ (k₀ - 1)))) % 5
+  let g₄ : ℕ := (4 * (g₃ * (3 + g₃ ^ (k₀ - 1)))) % 5
+  obtain ⟨hk0mem, hkrep⟩ : k₀ ∈ Finset.Icc 4 7 ∧ k ≡ k₀ [MOD 4] :=
+    shifted_residue k 4 4 (by decide) le_rfl (dvd_refl _)
+  obtain ⟨hl0mem, hl⟩ : l₀ ∈ Finset.Icc 0 4 ∧ l ≡ l₀ [MOD 5] :=
+    shifted_residue l 5 0 (by decide) le_rfl (dvd_zero _)
   have he0 : 1 ≤ k₀ - 1 := by rw [hk₀]; omega
   have he1 : 1 ≤ k - 1 := by omega
-  have hexp : k - 1 ≡ k₀ - 1 [MOD 4] := by
-    rw [hk₀]
-    change (k - 1) % 4 = (k % 4 + 4 - 1) % 4
-    omega
-  have hl : l ≡ l₀ [MOD 5] := by rw [hl₀]; exact (Nat.mod_modEq l 5).symm
-  have hY : 2 * z₂ ≡ l₀ * (1 + l₀ ^ (k₀ - 1)) [MOD 5] := by
-    rw [h2]
-    exact hl.mul ((Nat.ModEq.refl 1).add (pow5 l l₀ (k - 1) (k₀ - 1) hl he1 he0 hexp))
-  have hg₂ : z₂ ≡ g₂ [MOD 5] := by
-    have h := unit_div_congr 2 5 3 z₂ _ _ rfl (by decide) hY
-    rw [hg₂def]
-    exact h.trans (Nat.mod_modEq _ 5).symm
-  have hX₂ : z₂ * (2 + z₂ ^ (k - 1)) ≡ g₂ * (2 + g₂ ^ (k₀ - 1)) [MOD 5] :=
-    hg₂.mul ((Nat.ModEq.refl 2).add (pow5 z₂ g₂ (k - 1) (k₀ - 1) hg₂ he1 he0 hexp))
-  have hg₃ : z₃ ≡ g₃ [MOD 5] := by
-    have hX₂' : 3 * z₃ ≡ g₂ * (2 + g₂ ^ (k₀ - 1)) [MOD 5] := by
-      rw [h3]
-      exact hX₂
-    have h := unit_div_congr 3 5 2 z₃ _ _ rfl (by decide) hX₂'
-    rw [hg₃def]
-    exact h.trans (Nat.mod_modEq _ 5).symm
-  have hX₃ : z₃ * (3 + z₃ ^ (k - 1)) ≡ g₃ * (3 + g₃ ^ (k₀ - 1)) [MOD 5] :=
-    hg₃.mul ((Nat.ModEq.refl 3).add (pow5 z₃ g₃ (k - 1) (k₀ - 1) hg₃ he1 he0 hexp))
-  have hg₄ : z₄ ≡ g₄ [MOD 5] := by
-    have hX₃' : 4 * z₄ ≡ g₃ * (3 + g₃ ^ (k₀ - 1)) [MOD 5] := by
-      rw [h4]
-      exact hX₃
-    have h := unit_div_congr 4 5 4 z₄ _ _ rfl (by decide) hX₃'
-    rw [hg₄def]
-    exact h.trans (Nat.mod_modEq _ 5).symm
-  have hE : z₄ * (4 + z₄ ^ (k - 1)) ≡ d5Rep k₀ l₀ [MOD 5] := by
-    have hmul := hg₄.mul ((Nat.ModEq.refl 4).add
-      (pow5 z₄ g₄ (k - 1) (k₀ - 1) hg₄ he1 he0 hexp))
-    have hfold : (g₄ * (4 + g₄ ^ (k₀ - 1))) % 5 = d5Rep k₀ l₀ := rfl
-    rw [← hfold]
-    exact hmul.trans (Nat.mod_modEq _ 5).symm
-  have hcheck := d5_check k₀ hk0mem l₀ hl0mem
-  have hmod : (z₄ * (4 + z₄ ^ (k - 1))) % 5 = 0 := by
-    have hEq : (z₄ * (4 + z₄ ^ (k - 1))) % 5 = (d5Rep k₀ l₀) % 5 := hE
-    rw [hEq, hcheck]
-  exact Nat.dvd_of_mod_eq_zero hmod
+  have hexp : k - 1 ≡ k₀ - 1 [MOD 4] :=
+    hkrep.sub_right (by omega) (by omega)
+  have hpow := fun a b h => pow5 a b (k - 1) (k₀ - 1) h he1 he0 hexp
+  have hg₂ : z₂ ≡ g₂ [MOD 5] := unit_step 3 h2 hl hpow (by decide)
+  have hg₃ : z₃ ≡ g₃ [MOD 5] := unit_step 2 h3 hg₂ hpow (by decide)
+  have hg₄ : z₄ ≡ g₄ [MOD 5] := unit_step 4 h4 hg₃ hpow (by decide)
+  have hmod : z₄ * (4 + z₄ ^ (k - 1)) % 5 = d5Rep k₀ l₀ := numerator_congr 4 hg₄ hpow
+  exact Nat.dvd_of_mod_eq_zero (hmod.trans (d5_check k₀ hk0mem l₀ hl0mem))
 
 
 private theorem per2 : ∀ c : ℕ, c < 2 → c ≠ 0 → c ^ 1 ≡ 1 [MOD 2] := by decide
@@ -423,72 +350,21 @@ private theorem d6m2_core (k l z₂ z₃ z₄ z₅ k₀ l₀ : ℕ)
     (hpow8 : ∀ b b' : ℕ, b ≡ b' [MOD 8] → b ^ (k - 1) ≡ b' ^ (k₀ - 1) [MOD 8])
     (hpow2 : ∀ b b' : ℕ, b ≡ b' [MOD 2] → b ^ (k - 1) ≡ b' ^ (k₀ - 1) [MOD 2]) :
     2 ∣ z₅ * (5 + z₅ ^ (k - 1)) := by
-  set Y : ℕ := l₀ * (1 + l₀ ^ (k₀ - 1)) with hYdef
-  set g₂ : ℕ := (Y / 2) % 8 with hg₂def
-  set g₃ : ℕ := (3 * (g₂ * (2 + g₂ ^ (k₀ - 1)))) % 8 with hg₃def
-  set X₄ : ℕ := g₃ * (3 + g₃ ^ (k₀ - 1)) with hX₄def
-  set g₄ : ℕ := (X₄ / 4) % 2 with hg₄def
-  set g₅ : ℕ := (g₄ * (4 + g₄ ^ (k₀ - 1))) % 2 with hg₅def
-  have hY16 : 2 * z₂ ≡ Y [MOD 16] := by
-    rw [h2, hYdef]
-    exact hl16.mul ((Nat.ModEq.refl 1).add (hpow16 l l₀ hl16))
-  have hguard1 : 2 ∣ Y := by
-    have h162 : (2 * z₂) ≡ Y [MOD 2] := Nat.ModEq.of_dvd (by decide) hY16
-    have h162e : (2 * z₂) % 2 = Y % 2 := h162
-    have hz : Y % 2 = 0 := by omega
-    exact Nat.dvd_of_mod_eq_zero hz
-  have hg₂ : z₂ ≡ g₂ [MOD 8] := by
-    have h := lift_div_congr 2 8 z₂ (2 * z₂) Y (by decide) rfl hY16 hguard1
-    rw [hg₂def]
-    exact h.trans (Nat.mod_modEq _ 8).symm
-  have hX₂ : z₂ * (2 + z₂ ^ (k - 1)) ≡ g₂ * (2 + g₂ ^ (k₀ - 1)) [MOD 8] :=
-    hg₂.mul ((Nat.ModEq.refl 2).add (hpow8 z₂ g₂ hg₂))
-  have hg₃ : z₃ ≡ g₃ [MOD 8] := by
-    have hX₂' : 3 * z₃ ≡ g₂ * (2 + g₂ ^ (k₀ - 1)) [MOD 8] := by
-      rw [h3]
-      exact hX₂
-    have h := unit_div_congr 3 8 3 z₃ _ _ rfl (by decide) hX₂'
-    rw [hg₃def]
-    exact h.trans (Nat.mod_modEq _ 8).symm
-  have hX₄ : 4 * z₄ ≡ X₄ [MOD 8] := by
-    rw [h4, hX₄def]
-    exact hg₃.mul ((Nat.ModEq.refl 3).add (hpow8 z₃ g₃ hg₃))
-  have hguard2 : 4 ∣ X₄ := by
-    have h84 : (4 * z₄) ≡ X₄ [MOD 4] := Nat.ModEq.of_dvd (by decide) hX₄
-    have h84e : (4 * z₄) % 4 = X₄ % 4 := h84
-    have hz : X₄ % 4 = 0 := by omega
-    exact Nat.dvd_of_mod_eq_zero hz
-  have hg₄ : z₄ ≡ g₄ [MOD 2] := by
-    have h := lift_div_congr 4 2 z₄ (4 * z₄) X₄ (by decide) rfl hX₄ hguard2
-    rw [hg₄def]
-    exact h.trans (Nat.mod_modEq _ 2).symm
-  have hX₅ : 5 * z₅ ≡ g₄ * (4 + g₄ ^ (k₀ - 1)) [MOD 2] := by
-    rw [h5]
-    exact hg₄.mul ((Nat.ModEq.refl 4).add (hpow2 z₄ g₄ hg₄))
+  let Y : ℕ := l₀ * (1 + l₀ ^ (k₀ - 1))
+  let g₂ : ℕ := (Y / 2) % 8
+  let g₃ : ℕ := (3 * (g₂ * (2 + g₂ ^ (k₀ - 1)))) % 8
+  let X₄ : ℕ := g₃ * (3 + g₃ ^ (k₀ - 1))
+  let g₄ : ℕ := (X₄ / 4) % 2
+  let g₅ : ℕ := (g₄ * (4 + g₄ ^ (k₀ - 1))) % 2
+  obtain ⟨hguard1, hg₂⟩ : 2 ∣ Y ∧ z₂ ≡ g₂ [MOD 8] :=
+    lifted_step (by decide) (by decide) h2 (numerator_congr 1 hl16 hpow16)
+  have hg₃ : z₃ ≡ g₃ [MOD 8] := unit_step 3 h3 hg₂ hpow8 (by decide)
+  obtain ⟨hguard2, hg₄⟩ : 4 ∣ X₄ ∧ z₄ ≡ g₄ [MOD 2] :=
+    lifted_step (by decide) (by decide) h4 (numerator_congr 3 hg₃ hpow8)
   have hg₅ : z₅ ≡ g₅ [MOD 2] := by
-    have h51 : 5 * z₅ ≡ z₅ [MOD 2] := by
-      have h := ((by decide : 5 ≡ 1 [MOD 2]).mul_right z₅)
-      rwa [one_mul] at h
-    have h := h51.symm.trans hX₅
-    rw [hg₅def]
-    exact h.trans (Nat.mod_modEq _ 2).symm
-  have hE : z₅ * (5 + z₅ ^ (k - 1)) ≡ d6m2Rep k₀ l₀ [MOD 2] := by
-    have hmul := hg₅.mul ((Nat.ModEq.refl 5).add (hpow2 z₅ g₅ hg₅))
-    have hfold : (g₅ * (5 + g₅ ^ (k₀ - 1))) % 2 = d6m2Rep k₀ l₀ := rfl
-    rw [← hfold]
-    exact hmul.trans (Nat.mod_modEq _ 2).symm
-  have hguard1' : 2 ∣ l₀ * (1 + l₀ ^ (k₀ - 1)) := by
-    rw [← hYdef]
-    exact hguard1
-  have hguard2' : 4 ∣ d6m2X₄ k₀ l₀ := by
-    have hfoldX : d6m2X₄ k₀ l₀ = X₄ := rfl
-    rw [hfoldX]
-    exact hguard2
-  have hcheck := d6m2_check k₀ hk0mem l₀ hl0mem hguard1' hguard2'
-  have hmod : (z₅ * (5 + z₅ ^ (k - 1))) % 2 = 0 := by
-    have hEq : (z₅ * (5 + z₅ ^ (k - 1))) % 2 = (d6m2Rep k₀ l₀) % 2 := hE
-    rw [hEq, hcheck]
-  exact Nat.dvd_of_mod_eq_zero hmod
+    simpa only [one_mul] using unit_step 1 h5 hg₄ hpow2 (by rw [one_mul]; decide)
+  have hmod : z₅ * (5 + z₅ ^ (k - 1)) % 2 = d6m2Rep k₀ l₀ := numerator_congr 5 hg₅ hpow2
+  exact Nat.dvd_of_mod_eq_zero (hmod.trans (d6m2_check k₀ hk0mem l₀ hl0mem hguard1 hguard2))
 
 private theorem d6m2 (k l z₂ z₃ z₄ z₅ : ℕ) (hk : 2 ≤ k)
     (h2 : 2 * z₂ = l * (1 + l ^ (k - 1)))
@@ -496,26 +372,17 @@ private theorem d6m2 (k l z₂ z₃ z₄ z₅ : ℕ) (hk : 2 ≤ k)
     (h4 : 4 * z₄ = z₃ * (3 + z₃ ^ (k - 1)))
     (h5 : 5 * z₅ = z₄ * (4 + z₄ ^ (k - 1))) :
     2 ∣ z₅ * (5 + z₅ ^ (k - 1)) := by
-  set l₀ : ℕ := l % 16 with hl₀
-  have hl0mem : l₀ ∈ Finset.Icc 0 15 := by
-    rw [hl₀]
-    refine Finset.mem_Icc.mpr ⟨Nat.zero_le _, ?_⟩
-    have h16lt : l % 16 < 16 := Nat.mod_lt l (by decide)
-    omega
-  have hl16 : l ≡ l₀ [MOD 16] := by rw [hl₀]; exact (Nat.mod_modEq l 16).symm
+  let l₀ : ℕ := l % 16
+  obtain ⟨hl0mem, hl16⟩ : l₀ ∈ Finset.Icc 0 15 ∧ l ≡ l₀ [MOD 16] :=
+    shifted_residue l 16 0 (by decide) le_rfl (dvd_zero _)
   by_cases hk5 : 5 ≤ k
   · set k₀ : ℕ := k % 4 + 8 with hk₀
-    have hk0mem : k₀ ∈ Finset.Icc 2 11 := by
-      rw [hk₀]
-      refine Finset.mem_Icc.mpr ⟨by omega, ?_⟩
-      have h4lt : k % 4 < 4 := Nat.mod_lt k (by decide)
-      omega
+    obtain ⟨hk0mem, hkrep⟩ : k₀ ∈ Finset.Icc 2 11 ∧ k ≡ k₀ [MOD 4] :=
+      shifted_residue k 4 8 (by decide) (by omega) (by omega)
     have he : 4 ≤ k - 1 := by omega
     have he0 : 4 ≤ k₀ - 1 := by rw [hk₀]; omega
-    have hexp16 : k - 1 ≡ k₀ - 1 [MOD 4] := by
-      rw [hk₀]
-      change (k - 1) % 4 = (k % 4 + 8 - 1) % 4
-      omega
+    have hexp16 : k - 1 ≡ k₀ - 1 [MOD 4] :=
+      hkrep.sub_right (by omega) (by omega)
     have hexp8 : k - 1 ≡ k₀ - 1 [MOD 2] := Nat.ModEq.of_dvd (by decide) hexp16
     refine d6m2_core k l z₂ z₃ z₄ z₅ k₀ l₀ h2 h3 h4 h5 hk0mem hl0mem hl16 ?_ ?_ ?_
     · intro b b' h
@@ -572,62 +439,20 @@ private theorem d6m3_core (k l z₂ z₃ z₄ z₅ k₀ l₀ : ℕ)
     (hpow9 : ∀ b b' : ℕ, b ≡ b' [MOD 9] → b ^ (k - 1) ≡ b' ^ (k₀ - 1) [MOD 9])
     (hpow3 : ∀ b b' : ℕ, b ≡ b' [MOD 3] → b ^ (k - 1) ≡ b' ^ (k₀ - 1) [MOD 3]) :
     3 ∣ z₅ * (5 + z₅ ^ (k - 1)) := by
-  set Y : ℕ := l₀ * (1 + l₀ ^ (k₀ - 1)) with hYdef
-  set g₂ : ℕ := (5 * Y) % 9 with hg₂def
-  set X₂ : ℕ := g₂ * (2 + g₂ ^ (k₀ - 1)) with hX₂def
-  set g₃ : ℕ := (X₂ / 3) % 3 with hg₃def
-  set g₄ : ℕ := (g₃ * (3 + g₃ ^ (k₀ - 1))) % 3 with hg₄def
-  set g₅ : ℕ := (2 * (g₄ * (4 + g₄ ^ (k₀ - 1)))) % 3 with hg₅def
-  have hY9 : 2 * z₂ ≡ Y [MOD 9] := by
-    rw [h2, hYdef]
-    exact hl9.mul ((Nat.ModEq.refl 1).add (hpow9 l l₀ hl9))
-  have hg₂ : z₂ ≡ g₂ [MOD 9] := by
-    have h := unit_div_congr 2 9 5 z₂ _ _ rfl (by decide) hY9
-    rw [hg₂def]
-    exact h.trans (Nat.mod_modEq _ 9).symm
-  have hX₂ : 3 * z₃ ≡ X₂ [MOD 9] := by
-    rw [h3, hX₂def]
-    exact hg₂.mul ((Nat.ModEq.refl 2).add (hpow9 z₂ g₂ hg₂))
-  have hguard : 3 ∣ X₂ := by
-    have h93 : (3 * z₃) ≡ X₂ [MOD 3] := Nat.ModEq.of_dvd (by decide) hX₂
-    have h93e : (3 * z₃) % 3 = X₂ % 3 := h93
-    have hz : X₂ % 3 = 0 := by omega
-    exact Nat.dvd_of_mod_eq_zero hz
-  have hg₃ : z₃ ≡ g₃ [MOD 3] := by
-    have h := lift_div_congr 3 3 z₃ (3 * z₃) X₂ (by decide) rfl hX₂ hguard
-    rw [hg₃def]
-    exact h.trans (Nat.mod_modEq _ 3).symm
-  have hX₃ : 4 * z₄ ≡ g₃ * (3 + g₃ ^ (k₀ - 1)) [MOD 3] := by
-    rw [h4]
-    exact hg₃.mul ((Nat.ModEq.refl 3).add (hpow3 z₃ g₃ hg₃))
+  let Y : ℕ := l₀ * (1 + l₀ ^ (k₀ - 1))
+  let g₂ : ℕ := (5 * Y) % 9
+  let X₂ : ℕ := g₂ * (2 + g₂ ^ (k₀ - 1))
+  let g₃ : ℕ := (X₂ / 3) % 3
+  let g₄ : ℕ := (g₃ * (3 + g₃ ^ (k₀ - 1))) % 3
+  let g₅ : ℕ := (2 * (g₄ * (4 + g₄ ^ (k₀ - 1)))) % 3
+  have hg₂ : z₂ ≡ g₂ [MOD 9] := unit_step 5 h2 hl9 hpow9 (by decide)
+  obtain ⟨hguard, hg₃⟩ : 3 ∣ X₂ ∧ z₃ ≡ g₃ [MOD 3] :=
+    lifted_step (by decide) (by decide) h3 (numerator_congr 2 hg₂ hpow9)
   have hg₄ : z₄ ≡ g₄ [MOD 3] := by
-    have h41 : 4 * z₄ ≡ z₄ [MOD 3] := by
-      have h := ((by decide : 4 ≡ 1 [MOD 3]).mul_right z₄)
-      rwa [one_mul] at h
-    have h := h41.symm.trans hX₃
-    rw [hg₄def]
-    exact h.trans (Nat.mod_modEq _ 3).symm
-  have hX₅ : 5 * z₅ ≡ g₄ * (4 + g₄ ^ (k₀ - 1)) [MOD 3] := by
-    rw [h5]
-    exact hg₄.mul ((Nat.ModEq.refl 4).add (hpow3 z₄ g₄ hg₄))
-  have hg₅ : z₅ ≡ g₅ [MOD 3] := by
-    have h := unit_div_congr 5 3 2 z₅ _ _ rfl (by decide) hX₅
-    rw [hg₅def]
-    exact h.trans (Nat.mod_modEq _ 3).symm
-  have hE : z₅ * (5 + z₅ ^ (k - 1)) ≡ d6m3Rep k₀ l₀ [MOD 3] := by
-    have hmul := hg₅.mul ((Nat.ModEq.refl 5).add (hpow3 z₅ g₅ hg₅))
-    have hfold : (g₅ * (5 + g₅ ^ (k₀ - 1))) % 3 = d6m3Rep k₀ l₀ := rfl
-    rw [← hfold]
-    exact hmul.trans (Nat.mod_modEq _ 3).symm
-  have hguard' : 3 ∣ d6m3X₂ k₀ l₀ := by
-    have hfoldX : d6m3X₂ k₀ l₀ = X₂ := rfl
-    rw [hfoldX]
-    exact hguard
-  have hcheck := d6m3_check k₀ hk0mem l₀ hl0mem hguard'
-  have hmod : (z₅ * (5 + z₅ ^ (k - 1))) % 3 = 0 := by
-    have hEq : (z₅ * (5 + z₅ ^ (k - 1))) % 3 = (d6m3Rep k₀ l₀) % 3 := hE
-    rw [hEq, hcheck]
-  exact Nat.dvd_of_mod_eq_zero hmod
+    simpa only [one_mul] using unit_step 1 h4 hg₃ hpow3 (by rw [one_mul]; decide)
+  have hg₅ : z₅ ≡ g₅ [MOD 3] := unit_step 2 h5 hg₄ hpow3 (by decide)
+  have hmod : z₅ * (5 + z₅ ^ (k - 1)) % 3 = d6m3Rep k₀ l₀ := numerator_congr 5 hg₅ hpow3
+  exact Nat.dvd_of_mod_eq_zero (hmod.trans (d6m3_check k₀ hk0mem l₀ hl0mem hguard))
 
 private theorem d6m3 (k l z₂ z₃ z₄ z₅ : ℕ) (hk : 2 ≤ k)
     (h2 : 2 * z₂ = l * (1 + l ^ (k - 1)))
@@ -635,26 +460,17 @@ private theorem d6m3 (k l z₂ z₃ z₄ z₅ : ℕ) (hk : 2 ≤ k)
     (h4 : 4 * z₄ = z₃ * (3 + z₃ ^ (k - 1)))
     (h5 : 5 * z₅ = z₄ * (4 + z₄ ^ (k - 1))) :
     3 ∣ z₅ * (5 + z₅ ^ (k - 1)) := by
-  set l₀ : ℕ := l % 9 with hl₀
-  have hl0mem : l₀ ∈ Finset.Icc 0 8 := by
-    rw [hl₀]
-    refine Finset.mem_Icc.mpr ⟨Nat.zero_le _, ?_⟩
-    have h9lt : l % 9 < 9 := Nat.mod_lt l (by decide)
-    omega
-  have hl9 : l ≡ l₀ [MOD 9] := by rw [hl₀]; exact (Nat.mod_modEq l 9).symm
+  let l₀ : ℕ := l % 9
+  obtain ⟨hl0mem, hl9⟩ : l₀ ∈ Finset.Icc 0 8 ∧ l ≡ l₀ [MOD 9] :=
+    shifted_residue l 9 0 (by decide) le_rfl (dvd_zero _)
   by_cases hk3 : 3 ≤ k
   · set k₀ : ℕ := k % 6 + 6 with hk₀
-    have hk0mem : k₀ ∈ Finset.Icc 2 11 := by
-      rw [hk₀]
-      refine Finset.mem_Icc.mpr ⟨by omega, ?_⟩
-      have h6lt : k % 6 < 6 := Nat.mod_lt k (by decide)
-      omega
+    obtain ⟨hk0mem, hkrep⟩ : k₀ ∈ Finset.Icc 2 11 ∧ k ≡ k₀ [MOD 6] :=
+      shifted_residue k 6 6 (by decide) (by omega) (dvd_refl _)
     have he : 2 ≤ k - 1 := by omega
     have he0 : 2 ≤ k₀ - 1 := by rw [hk₀]; omega
-    have hexp9 : k - 1 ≡ k₀ - 1 [MOD 6] := by
-      rw [hk₀]
-      change (k - 1) % 6 = (k % 6 + 6 - 1) % 6
-      omega
+    have hexp9 : k - 1 ≡ k₀ - 1 [MOD 6] :=
+      hkrep.sub_right (by omega) (by omega)
     have hexp3 : k - 1 ≡ k₀ - 1 [MOD 2] := Nat.ModEq.of_dvd (by decide) hexp9
     refine d6m3_core k l z₂ z₃ z₄ z₅ k₀ l₀ h2 h3 h4 h5 hk0mem hl0mem hl9 ?_ ?_
     · intro b b' h
@@ -698,97 +514,30 @@ private theorem d7 (k l z₂ z₃ z₄ z₅ z₆ : ℕ) (hk : 2 ≤ k)
     (h6 : 6 * z₆ = z₅ * (5 + z₅ ^ (k - 1))) :
     (¬ 7 ∣ z₆ * (6 + z₆ ^ (k - 1))) ↔ k % 6 = 2 ∧ l % 7 = 3 := by
   set k₀ : ℕ := k % 6 + 6 with hk₀
-  set l₀ : ℕ := l % 7 with hl₀
-  set g₂ : ℕ := (4 * (l₀ * (1 + l₀ ^ (k₀ - 1)))) % 7 with hg₂def
-  set g₃ : ℕ := (5 * (g₂ * (2 + g₂ ^ (k₀ - 1)))) % 7 with hg₃def
-  set g₄ : ℕ := (2 * (g₃ * (3 + g₃ ^ (k₀ - 1)))) % 7 with hg₄def
-  set g₅ : ℕ := (3 * (g₄ * (4 + g₄ ^ (k₀ - 1)))) % 7 with hg₅def
-  set g₆ : ℕ := (6 * (g₅ * (5 + g₅ ^ (k₀ - 1)))) % 7 with hg₆def
-  have hk0mem : k₀ ∈ Finset.Icc 6 11 := by
-    rw [hk₀]
-    refine Finset.mem_Icc.mpr ⟨by omega, ?_⟩
-    have h6lt : k % 6 < 6 := Nat.mod_lt k (by decide)
-    omega
-  have hl0mem : l₀ ∈ Finset.Icc 0 6 := by
-    rw [hl₀]
-    refine Finset.mem_Icc.mpr ⟨Nat.zero_le _, ?_⟩
-    have h7lt : l % 7 < 7 := Nat.mod_lt l (by decide)
-    omega
+  let l₀ : ℕ := l % 7
+  let g₂ : ℕ := (4 * (l₀ * (1 + l₀ ^ (k₀ - 1)))) % 7
+  let g₃ : ℕ := (5 * (g₂ * (2 + g₂ ^ (k₀ - 1)))) % 7
+  let g₄ : ℕ := (2 * (g₃ * (3 + g₃ ^ (k₀ - 1)))) % 7
+  let g₅ : ℕ := (3 * (g₄ * (4 + g₄ ^ (k₀ - 1)))) % 7
+  let g₆ : ℕ := (6 * (g₅ * (5 + g₅ ^ (k₀ - 1)))) % 7
+  obtain ⟨hk0mem, hkrep⟩ : k₀ ∈ Finset.Icc 6 11 ∧ k ≡ k₀ [MOD 6] :=
+    shifted_residue k 6 6 (by decide) le_rfl (dvd_refl _)
+  obtain ⟨hl0mem, hl⟩ : l₀ ∈ Finset.Icc 0 6 ∧ l ≡ l₀ [MOD 7] :=
+    shifted_residue l 7 0 (by decide) le_rfl (dvd_zero _)
   have he0 : 1 ≤ k₀ - 1 := by rw [hk₀]; omega
   have he1 : 1 ≤ k - 1 := by omega
-  have hexp : k - 1 ≡ k₀ - 1 [MOD 6] := by
-    rw [hk₀]
-    change (k - 1) % 6 = (k % 6 + 6 - 1) % 6
-    omega
-  have hl : l ≡ l₀ [MOD 7] := by rw [hl₀]; exact (Nat.mod_modEq l 7).symm
-  have hY : 2 * z₂ ≡ l₀ * (1 + l₀ ^ (k₀ - 1)) [MOD 7] := by
-    rw [h2]
-    exact hl.mul ((Nat.ModEq.refl 1).add (pow7 l l₀ (k - 1) (k₀ - 1) hl he1 he0 hexp))
-  have hg₂ : z₂ ≡ g₂ [MOD 7] := by
-    have h := unit_div_congr 2 7 4 z₂ _ _ rfl (by decide) hY
-    rw [hg₂def]
-    exact h.trans (Nat.mod_modEq _ 7).symm
-  have hX₂ : z₂ * (2 + z₂ ^ (k - 1)) ≡ g₂ * (2 + g₂ ^ (k₀ - 1)) [MOD 7] :=
-    hg₂.mul ((Nat.ModEq.refl 2).add (pow7 z₂ g₂ (k - 1) (k₀ - 1) hg₂ he1 he0 hexp))
-  have hg₃ : z₃ ≡ g₃ [MOD 7] := by
-    have hX₂' : 3 * z₃ ≡ g₂ * (2 + g₂ ^ (k₀ - 1)) [MOD 7] := by
-      rw [h3]
-      exact hX₂
-    have h := unit_div_congr 3 7 5 z₃ _ _ rfl (by decide) hX₂'
-    rw [hg₃def]
-    exact h.trans (Nat.mod_modEq _ 7).symm
-  have hX₃ : z₃ * (3 + z₃ ^ (k - 1)) ≡ g₃ * (3 + g₃ ^ (k₀ - 1)) [MOD 7] :=
-    hg₃.mul ((Nat.ModEq.refl 3).add (pow7 z₃ g₃ (k - 1) (k₀ - 1) hg₃ he1 he0 hexp))
-  have hg₄ : z₄ ≡ g₄ [MOD 7] := by
-    have hX₃' : 4 * z₄ ≡ g₃ * (3 + g₃ ^ (k₀ - 1)) [MOD 7] := by
-      rw [h4]
-      exact hX₃
-    have h := unit_div_congr 4 7 2 z₄ _ _ rfl (by decide) hX₃'
-    rw [hg₄def]
-    exact h.trans (Nat.mod_modEq _ 7).symm
-  have hX₄ : z₄ * (4 + z₄ ^ (k - 1)) ≡ g₄ * (4 + g₄ ^ (k₀ - 1)) [MOD 7] :=
-    hg₄.mul ((Nat.ModEq.refl 4).add (pow7 z₄ g₄ (k - 1) (k₀ - 1) hg₄ he1 he0 hexp))
-  have hg₅ : z₅ ≡ g₅ [MOD 7] := by
-    have hX₄' : 5 * z₅ ≡ g₄ * (4 + g₄ ^ (k₀ - 1)) [MOD 7] := by
-      rw [h5]
-      exact hX₄
-    have h := unit_div_congr 5 7 3 z₅ _ _ rfl (by decide) hX₄'
-    rw [hg₅def]
-    exact h.trans (Nat.mod_modEq _ 7).symm
-  have hX₅ : z₅ * (5 + z₅ ^ (k - 1)) ≡ g₅ * (5 + g₅ ^ (k₀ - 1)) [MOD 7] :=
-    hg₅.mul ((Nat.ModEq.refl 5).add (pow7 z₅ g₅ (k - 1) (k₀ - 1) hg₅ he1 he0 hexp))
-  have hg₆ : z₆ ≡ g₆ [MOD 7] := by
-    have hX₅' : 6 * z₆ ≡ g₅ * (5 + g₅ ^ (k₀ - 1)) [MOD 7] := by
-      rw [h6]
-      exact hX₅
-    have h := unit_div_congr 6 7 6 z₆ _ _ rfl (by decide) hX₅'
-    rw [hg₆def]
-    exact h.trans (Nat.mod_modEq _ 7).symm
-  have hfold : (g₆ * (6 + g₆ ^ (k₀ - 1))) % 7 = d7Rep k₀ l₀ := rfl
-  have hE : z₆ * (6 + z₆ ^ (k - 1)) ≡ d7Rep k₀ l₀ [MOD 7] := by
-    have hmul := hg₆.mul ((Nat.ModEq.refl 6).add
-      (pow7 z₆ g₆ (k - 1) (k₀ - 1) hg₆ he1 he0 hexp))
-    rw [← hfold]
-    exact hmul.trans (Nat.mod_modEq _ 7).symm
-  have hEq : (z₆ * (6 + z₆ ^ (k - 1))) % 7 = (d7Rep k₀ l₀) % 7 := hE
+  have hexp : k - 1 ≡ k₀ - 1 [MOD 6] :=
+    hkrep.sub_right (by omega) (by omega)
+  have hpow := fun a b h => pow7 a b (k - 1) (k₀ - 1) h he1 he0 hexp
+  have hg₂ : z₂ ≡ g₂ [MOD 7] := unit_step 4 h2 hl hpow (by decide)
+  have hg₃ : z₃ ≡ g₃ [MOD 7] := unit_step 5 h3 hg₂ hpow (by decide)
+  have hg₄ : z₄ ≡ g₄ [MOD 7] := unit_step 2 h4 hg₃ hpow (by decide)
+  have hg₅ : z₅ ≡ g₅ [MOD 7] := unit_step 3 h5 hg₄ hpow (by decide)
+  have hg₆ : z₆ ≡ g₆ [MOD 7] := unit_step 6 h6 hg₅ hpow (by decide)
+  have hmod : z₆ * (6 + z₆ ^ (k - 1)) % 7 = d7Rep k₀ l₀ := numerator_congr 6 hg₆ hpow
   have hcheck := d7_check k₀ hk0mem l₀ hl0mem
-  have hk6 : k₀ % 6 = k % 6 := by rw [hk₀, Nat.add_mod_right, Nat.mod_mod]
-  constructor
-  · intro hndvd
-    have hne : (z₆ * (6 + z₆ ^ (k - 1))) % 7 ≠ 0 := by omega
-    have hneR : d7Rep k₀ l₀ ≠ 0 := fun h0 => hne (by rw [hEq, h0])
-    have hpos : k₀ % 6 = 2 ∧ l₀ = 3 := by
-      by_contra hc
-      exact hneR (hcheck.mpr hc)
-    rw [hk6, hl₀] at hpos
-    exact hpos
-  · intro hkl
-    have hpos : k₀ % 6 = 2 ∧ l₀ = 3 := by
-      rw [hk6, hl₀]
-      exact hkl
-    have hneR : d7Rep k₀ l₀ ≠ 0 := fun h0 => (hcheck.mp h0) hpos
-    have hne7 : (z₆ * (6 + z₆ ^ (k - 1))) % 7 ≠ 0 := by omega
-    omega
+  have hk6 : k₀ % 6 = k % 6 := hkrep.symm
+  rw [Nat.dvd_iff_mod_eq_zero, hmod, hcheck, not_not, hk6]
 
 
 private theorem d2 (k l : ℕ) : 2 ∣ l * (1 + l ^ (k - 1)) := by
@@ -797,6 +546,14 @@ private theorem d2 (k l : ℕ) : 2 ∣ l * (1 + l ^ (k - 1)) := by
   · have h1 : Odd (l ^ (k - 1)) := hl.pow
     have h2 : Even (1 + l ^ (k - 1)) := odd_one.add_odd h1
     exact (even_iff_two_dvd.mp h2).mul_left _
+
+/-- For `n ≥ 1`, if the Göbel value at `n` is the natural number `z` and its recurrence
+numerator is `(n + 1) * q`, the next value and `q` agree after scaling by `n + 1`. -/
+private theorem scaled_succ {k l n z q : ℕ} (hn : 1 ≤ n) (hz : gobelSequence k l n = z)
+    (hq : z * (n + z ^ (k - 1)) = (n + 1) * q) :
+    (n + 1 : ℚ) * gobelSequence k l (n + 1) = (n + 1 : ℚ) * q := by
+  rw [gobelSequence_succ k l n hn, hz]
+  exact_mod_cast hq
 
 private theorem levels (k l : ℕ) (hk : 2 ≤ k) :
     ∃ z₂ z₃ z₄ z₅ z₆ : ℕ,
@@ -813,53 +570,25 @@ private theorem levels (k l : ℕ) (hk : 2 ≤ k) :
   have hz₁ : gobelSequence k l 1 = ((l : ℕ) : ℚ) := gobelSequence_one k l
   obtain ⟨q₂, hq₂⟩ := d2 k l
   have hz₂ : gobelSequence k l 2 = ((q₂ : ℕ) : ℚ) := by
-    have h := gobelSequence_succ k l 1 (by decide)
-    rw [hz₁] at h
-    push_cast at h
-    have hcast : ((l * (1 + l ^ (k - 1)) : ℕ) : ℚ)
-        = (l : ℚ) * (1 + (l : ℚ) ^ (k - 1)) := by push_cast; ring
-    rw [hq₂] at hcast
-    push_cast at hcast
-    rw [← hcast] at h
+    have h := scaled_succ (by decide) hz₁ hq₂
     norm_num at h
     exact h
   have h2 : 2 * q₂ = l * (1 + l ^ (k - 1)) := hq₂.symm
   obtain ⟨q₃, hq₃⟩ := d3 k l q₂ hk h2
   have hz₃ : gobelSequence k l 3 = ((q₃ : ℕ) : ℚ) := by
-    have h := gobelSequence_succ k l 2 (by decide)
-    rw [hz₂] at h
-    push_cast at h
-    have hcast : ((q₂ * (2 + q₂ ^ (k - 1)) : ℕ) : ℚ)
-        = (q₂ : ℚ) * (2 + (q₂ : ℚ) ^ (k - 1)) := by push_cast; ring
-    rw [hq₃] at hcast
-    push_cast at hcast
-    rw [← hcast] at h
+    have h := scaled_succ (by decide) hz₂ hq₃
     norm_num at h
     exact h
   have h3 : 3 * q₃ = q₂ * (2 + q₂ ^ (k - 1)) := hq₃.symm
   obtain ⟨q₄, hq₄⟩ := d4 k l q₂ q₃ hk h2 h3
   have hz₄ : gobelSequence k l 4 = ((q₄ : ℕ) : ℚ) := by
-    have h := gobelSequence_succ k l 3 (by decide)
-    rw [hz₃] at h
-    push_cast at h
-    have hcast : ((q₃ * (3 + q₃ ^ (k - 1)) : ℕ) : ℚ)
-        = (q₃ : ℚ) * (3 + (q₃ : ℚ) ^ (k - 1)) := by push_cast; ring
-    rw [hq₄] at hcast
-    push_cast at hcast
-    rw [← hcast] at h
+    have h := scaled_succ (by decide) hz₃ hq₄
     norm_num at h
     exact h
   have h4 : 4 * q₄ = q₃ * (3 + q₃ ^ (k - 1)) := hq₄.symm
   obtain ⟨q₅, hq₅⟩ := d5 k l q₂ q₃ q₄ hk h2 h3 h4
   have hz₅ : gobelSequence k l 5 = ((q₅ : ℕ) : ℚ) := by
-    have h := gobelSequence_succ k l 4 (by decide)
-    rw [hz₄] at h
-    push_cast at h
-    have hcast : ((q₄ * (4 + q₄ ^ (k - 1)) : ℕ) : ℚ)
-        = (q₄ : ℚ) * (4 + (q₄ : ℚ) ^ (k - 1)) := by push_cast; ring
-    rw [hq₅] at hcast
-    push_cast at hcast
-    rw [← hcast] at h
+    have h := scaled_succ (by decide) hz₄ hq₅
     norm_num at h
     exact h
   have h5 : 5 * q₅ = q₄ * (4 + q₄ ^ (k - 1)) := hq₅.symm
@@ -869,14 +598,7 @@ private theorem levels (k l : ℕ) (hk : 2 ≤ k) :
     omega
   obtain ⟨q₆, hq₆⟩ := hdiv6
   have hz₆ : gobelSequence k l 6 = ((q₆ : ℕ) : ℚ) := by
-    have h := gobelSequence_succ k l 5 (by decide)
-    rw [hz₅] at h
-    push_cast at h
-    have hcast : ((q₅ * (5 + q₅ ^ (k - 1)) : ℕ) : ℚ)
-        = (q₅ : ℚ) * (5 + (q₅ : ℚ) ^ (k - 1)) := by push_cast; ring
-    rw [hq₆] at hcast
-    push_cast at hcast
-    rw [← hcast] at h
+    have h := scaled_succ (by decide) hz₅ hq₆
     norm_num at h
     exact h
   have h6 : 6 * q₆ = q₅ * (5 + q₅ ^ (k - 1)) := hq₆.symm

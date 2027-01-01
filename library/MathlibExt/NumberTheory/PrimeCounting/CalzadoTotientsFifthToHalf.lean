@@ -57,8 +57,12 @@ private lemma exists_abs_sum_log_prime_div_sub_log_le :
   exact (abs_sub _ _).trans (add_le_add h
     (by rw [abs_of_nonneg (sum_nonneg fun p _ ↦ hr p)]; exact hS.sum_le_tsum _ fun p _ ↦ hr p))
 
-/-- Bounds for a logarithmic increment by its two endpoint slopes. -/
-private lemma log_sub_bounds {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+/-- **Bounds for a logarithmic increment.** For real numbers $x > 0$ and $y > 0$,
+$$\frac{y - x}{y} \le \log y - \log x \le \frac{y - x}{x}.$$
+
+Source: derived here from Mathlib's `Real.one_sub_inv_le_log_of_pos` and
+`Real.log_le_sub_one_of_pos`. -/
+public lemma sub_mul_inv_le_log_sub_log_and_le_sub_mul_inv {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     (y - x) * y⁻¹ ≤ log y - log x ∧ log y - log x ≤ (y - x) * x⁻¹ := by
   have hlo := one_sub_inv_le_log_of_pos (div_pos hy hx)
   have hhi := log_le_sub_one_of_pos (div_pos hy hx)
@@ -116,7 +120,7 @@ public lemma exists_tendsto_sum_prime_recip_sub_loglog :
   -- The inverse-log weighted increments differ from log-log increments by a summable series.
   let d (i : ℕ) := log (L (i + 1)) - log (L i) - w (i + 1) * (L (i + 1) - L i)
   have hd (i : ℕ) : 0 ≤ d i ∧ d i ≤ log 2 * (w i - w (i + 1)) := by
-    have h := log_sub_bounds (hL i) (hL (i + 1))
+    have h := sub_mul_inv_le_log_sub_log_and_le_sub_mul_inv (hL i) (hL (i + 1))
     have hstep : L (i + 1) - L i ≤ log 2 := by
       have hle : max ((↑(i + 1) : ℝ)) 2 ≤ 2 * max (i : ℝ) 2 := by
         have h1 := le_max_left (i : ℝ) 2
@@ -167,8 +171,12 @@ public lemma exists_tendsto_sum_prime_recip_sub_loglog :
   rw [show L n = log n from congrArg log (max_eq_left (by exact_mod_cast hn))]
   ring
 
-/-- Rounding a real cutoff down changes its log-log term by an error tending to zero. -/
-private lemma tendsto_loglog_sub_loglog_floor :
+/-- **Rounding a real cutoff down in $\log \log$.** As $x \to \infty$ over the reals,
+$\log \log x - \log \log \lfloor x \rfloor \to 0$, where $\lfloor x \rfloor$ is the natural-number
+floor of $x$.
+
+Source: derived here. -/
+public lemma tendsto_log_log_sub_log_log_floor :
     Tendsto (fun x : ℝ ↦ log (log x) - log (log (⌊x⌋₊ : ℝ))) atTop (𝓝 0) := by
   have hcast : Tendsto (fun x : ℝ ↦ (⌊x⌋₊ : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp tendsto_nat_floor_atTop
@@ -187,7 +195,7 @@ private lemma tendsto_loglog_sub_loglog_floor :
     have hb := log_le_log (by linarith : 0 < x) hle
     rw [log_mul two_ne_zero hn₀.ne'] at hb
     have hlog : 0 < log (⌊x⌋₊ : ℝ) := log_pos (by linarith)
-    exact (log_sub_bounds hlog (log_pos (by linarith))).2.trans
+    exact (sub_mul_inv_le_log_sub_log_and_le_sub_mul_inv hlog (log_pos (by linarith))).2.trans
       (mul_le_mul_of_nonneg_right (by linarith) (inv_nonneg.mpr hlog.le))
 
 /-- The reciprocal-totient correction converges by comparison with the sum of `2 / p²`. -/
@@ -239,7 +247,7 @@ public theorem calzado_sum_inv_totient_fifth_to_half_tendsto :
   let T (y : ℝ) := (∑ p ∈ (⌊y⌋₊ : ℕ).primesLE, 1 / (Nat.totient p : ℝ)) - log (log y)
   have hT : Tendsto T atTop (𝓝 (C + D)) := by
     have h := ((hC.add hD).comp (tendsto_nat_floor_atTop (α := ℝ))).sub
-      tendsto_loglog_sub_loglog_floor
+      tendsto_log_log_sub_log_log_floor
     rw [sub_zero] at h
     refine h.congr fun y ↦ ?_
     dsimp only [Function.comp_apply, T]

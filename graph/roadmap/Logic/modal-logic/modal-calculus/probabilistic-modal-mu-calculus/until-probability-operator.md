@@ -6,10 +6,6 @@ $$(F_{A,B}f)(s)=\chi_B(s)+\chi_{A\setminus B}(s)\sum_{t\in R(s)}P(s,t)f(t).$$
 
 The operator is monotone. It gives $1$ on $B$ (including $A\cap B$), $0$ off $A\cup B$, and a one-step expectation on $A\setminus B$.
 
-## Depends on
-
-- [Discrete-time Markov chains](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
-
 ## Sources
 
 - I. Tkachev and A. Abate, “Characterization and computation of infinite-horizon specifications over Markov processes”, *Theoretical Computer Science* 515 (2014), pp. 1–18, [doi:10.1016/j.tcs.2013.09.032](https://doi.org/10.1016/j.tcs.2013.09.032). In the [authors’ copy](https://www.cs.ox.ac.uk/people/alessandro.abate/publications/TA14.pdf): §2.1, p. 3 (stochastic kernel); §3.1, pp. 6–7, the operator $\mathcal{I}_{A\setminus B}$ and equations (3.2)–(3.3) (with the transition integral written as a sum on the discrete space).

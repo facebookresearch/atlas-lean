@@ -9,15 +9,13 @@ Some predicate on $\mathbb{N}$ in the [analytical class $\Sigma^1_1$](../../../.
 
 ## Proof depends on
 
+- [Arithmetical predicates with a fixed binary witness](../../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-predicates-with-a-fixed-binary-witness.md)
+- [Injective reductions to nonhalting on input zero](../../../../../../TheoryOfComputation/degrees-and-hierarchies/injective-reductions-to-nonhalting-at-zero.md)
 - [Multi-stack recognizable predicates are exactly the r.e. predicates](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
-- [Σ₁ is the class of recursively enumerable predicates](../../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
-- [The arithmetical class $\Pi_n$](../../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [A predicate is recognizable iff it many-one reduces to the halting set](../../../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/re-pred-iff-many-one-reducible-halting-s.md)
-- [The complement of the halting set is not many-one reducible to it](../../../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/not-many-one-reducible-not-halting.md)
 
 ## Expansion
 
-A good expansion states on pages of their own that every arithmetical predicate is in $\Sigma^1_1$ and that the complement of the halting set is in $\Pi_1$ but not recursively enumerable, or cites a source that settles the statement.
+Check the source for the binary oracle convention. Apply the fixed-witness characterization to the $\Pi_1$ predicate of nonhalting on input zero. Use the machine characterization of recursively enumerable predicates to exclude a recognizer for this same predicate.
 
 ## Sources
 

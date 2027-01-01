@@ -14,5 +14,6 @@
 - [The elliptic order is the parallelogram order at vertex zero](elliptic-order-eq-order-in-fundamental-p.md)
 - [Pole multiplicity of a constant function](pole-multiplicity-const.md)
 - [Elliptic functions with identical zeros and poles](elliptic-functions-with-identical-zeros-and-poles.md)
+- [A period parallelogram with pole-free boundary](period-parallelogram-with-pole-free-boundary.md)
 - [Sum of residues in an elliptic fundamental region](sum-of-residues-in-an-elliptic-fundamental-region.md)
 - [Degree lower bound for a nonconstant elliptic function](degree-lower-bound-for-a-nonconstant-elliptic-function.md)

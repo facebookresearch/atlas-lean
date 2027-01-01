@@ -119,7 +119,7 @@ theorem acyclic_mapHomologicalComplex_of_injective
   exact CochainComplex.exactAt_of_isLE _ (b + (d : ℤ)) k (by dsimp only [b]; omega)
 
 omit [HasInjectiveResolutions C] in
-private lemma quasiIso_iff_mappingCone_acyclic {I J : CochainComplex C ℤ}
+lemma quasiIso_iff_mappingCone_acyclic {I J : CochainComplex C ℤ}
     (f : I ⟶ J) : QuasiIso f ↔ (CochainComplex.mappingCone f).Acyclic := by
   have h := (HomotopyCategory.subcategoryAcyclic C).trW_iff_of_distinguished
     (CochainComplex.mappingCone.triangleh f)

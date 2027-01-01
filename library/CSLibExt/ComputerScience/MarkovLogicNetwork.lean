@@ -11,6 +11,7 @@ module
 public import CSLibExt.MachineLearning.GraphicalModels.MarkovRandomField
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.ModelTheory.Semantics
+public import MathlibExt.ModelTheory.RelationalLanguage
 
 /-!
 # Finite relational Markov logic networks
@@ -46,9 +47,8 @@ namespace Cslib.MachineLearning.GraphicalModels
 namespace MarkovLogicNetwork
 
 /-- A relational vocabulary with one symbol for each predicate and its specified arity. -/
-def relationalLanguage {R : Type*} (arity : R → ℕ) : FirstOrder.Language where
-  Functions := fun _ => Empty
-  Relations := fun n => {r : R // arity r = n}
+abbrev relationalLanguage {R : Type*} (arity : R → ℕ) : FirstOrder.Language :=
+  FirstOrder.Language.ofArity arity
 
 /-- Ground predicate atoms over the named domain. -/
 abbrev Atom (C R : Type*) (arity : R → ℕ) := Σ r : R, Fin (arity r) → C

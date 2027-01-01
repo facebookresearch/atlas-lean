@@ -73,3 +73,4 @@
 - [Spine System](spine-system.md)
 - [Encode System](encode-system-2.md)
 - [Solves](solves-2.md)
+- [Paterson–Wegman linear-time unification](paterson-wegman-linear-unification.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-networks/classes-of-phylogenetic-networks/is-smallest-cps.md"}], "id": "af_aa6976c914c7baa4e401da22", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Phylogenetics.CherryPicking.IsSmallestCPS"}}]}

@@ -140,9 +140,6 @@ private theorem mem_of_lt_mex (s : Finset ℕ) {m : ℕ} (h : m < mex s) : m ∈
   by_contra hc
   exact absurd (mex_le_of_not_mem s hc) (not_le_of_gt h)
 
-private theorem mex_empty : mex ∅ = 0 :=
-  Nat.le_zero.mp (mex_le_of_not_mem _ (Finset.notMem_empty 0))
-
 private theorem mex_range (n : ℕ) : mex (Finset.range n) = n := by
   apply Nat.le_antisymm
   · apply mex_le_of_not_mem

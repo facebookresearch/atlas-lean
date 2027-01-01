@@ -14,11 +14,20 @@ More precisely (Theorem 3.1), there are a finite set $X$ and a recursive sequenc
 
 ## Proof depends on
 
+
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Presentation obtained by attaching a copy along each generator](attach-copies-along-generators.md)
+- [Attaching copies along generators preserves and reflects triviality](attachment-preserves-triviality.md)
+- [The attachment group has no nontrivial finite quotient](attachment-excludes-finite-quotients.md)
+- [Universal central extensions preserve the absence of finite quotients](uce-preserves-no-finite-quotients.md)
 
 ## Expansion
 
-The proof starts from the Collins–Miller theorem: a recursive sequence of finite presentations $\Pi_n$, with fixed numbers of generators and relators, of torsion-free groups $\Lambda_n$ whose triviality is undecidable, where $\Pi_n$ is aspherical whenever $\Lambda_n$ is non-trivial (Theorem 3.2 of the source); the trivial groups of the sequence get no such promise. Amalgamating a copy of a finitely presented group with no finite quotients, such as Higman's group, along each generator gives presentations of groups $\Lambda'_n$ with no non-trivial finite quotients, trivial exactly when $\Lambda_n$ is, and aspherical when non-trivial (Definition 3.3 and Lemma 3.4); this is the step that excludes finite quotients. An algorithm the author learnt from C. F. Miller III outputs a finite presentation of the universal central extension of a finitely presented perfect group (Proposition 3.5 and Corollary 3.6). Applied to the groups $\Lambda'_n$, it gives super-perfect groups $Q_n$; passing to the universal central extension preserves having no non-trivial finite quotients and, from a $2$-dimensional classifying space, gives a compact classifying space (Proposition 1.3(4), (5) and (8)), and these are the properties the theorem states for the non-trivial $Q_n$. A good expansion adds and links pages for the Collins–Miller theorem and for Proposition 1.3 of the source.
+The Collins–Miller input (Theorem 3.2) remains to be expanded: the algorithmically generated presentations use a common finite set of generators and a fixed, larger number of relators; their groups are torsion-free and triviality is undecidable. Asphericity of the presentation and nontriviality of every named generator are guaranteed only when the group is nontrivial. Bridson’s sketch relies on the aspherical Boone presentation and Miller’s version of Rabin’s construction.
+
+The attachment pages cover Definition 3.3 and Lemma 3.4(1)–(2). The choice of a suitable marked group, such as Higman’s group, and the asphericity argument for the nontrivial branch still need support: the successive amalgamations identify infinite cyclic subgroups and preserve asphericity of the resulting presentation (Section 1.3 and Lemma 3.4(4)). The fixed relator count after attachment is recorded in Lemma 3.4(3).
+
+The presentation formula and algorithm for the universal central extension remain to be expanded (Proposition 3.5 and Corollary 3.6), including why the attached groups are perfect, so the algorithm applies, and why the resulting relator count is fixed. The finite-quotient page covers Proposition 1.3(5); its proof uses perfection of the extension group. Super-perfectness of the extension (Proposition 1.3(4)) and the passage from the finite two-dimensional classifying space of a nontrivial attached group to a compact classifying space for its extension (Proposition 1.3(8)) remain separate steps. The final reduction must also account for the trivial branch, where the universal central extension of the trivial group is trivial, and for the unsolvable word problem of each nontrivial $Q_n$, starting from the embedded Boone group.
 
 ## Sources
 

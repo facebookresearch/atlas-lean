@@ -7,15 +7,16 @@ With fixpoint alternation, model checking finite Markov chains against order-1 P
 ## Depends on
 
 - [Probabilistic higher-order fixpoint logic](probabilistic-higher-order-fixpoint-logic.md)
+- [Order](order.md), for order-1 formulas.
+- [Problem](problem.md), for the relation $M \models \varphi$.
+- [$\Pi^1_n$-hardness under injective reductions](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-hard.md)
+- [$\Sigma^1_n$-hardness under injective reductions](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/is-analytical-sigma-hard.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The proof translates the order-1 fragment of higher-order fixpoint arithmetic, which extends Lubarsky's $\mu$-arithmetic (first-order arithmetic over $0$, successor and $\le$ with least and greatest fixpoints of predicates on natural numbers) by $\lambda$-abstraction, into order-1 PHFL. A fixed Markov chain $M$ with four states is used, on which natural numbers and the arithmetic operations are represented by quantitative propositions, and every arithmetic formula $\varphi$ of type $\Omega$ is mapped to a PHFL formula $\mathrm{tr}(\varphi)$ of the same order with $\varphi$ true iff $M \models \mathrm{tr}(\varphi)$ (Theorem 4.8, Corollary 4.9). Validity of first-order fixpoint arithmetic is $\Pi^1_1$-hard and $\Sigma^1_1$-hard (Theorem 4.5 of the source), which the source describes as probably folklore and derives from the $\Pi^1_1$-completeness of fair termination of programs (Harel) and the reduction of fair termination to validity of fixpoint arithmetic formulas. As an upper bound, $\mu$-arithmetic-definable predicates lie in $\Delta^1_2$ (Lubarsky). A good expansion links pages for the analytical hierarchy, its levels $\Pi^1_1$ and $\Sigma^1_1$ and the reductions that define hardness for them, which the statement uses.
+- [Truth in fixpoint arithmetic is Π¹₁-hard and Σ¹₁-hard](truth-in-fixpoint-arithmetic-is-pi-one-one-and-sigma-one-one-hard.md)
+- [Fixpoint arithmetic in order-1 PHFL over a four-state Markov chain](fixpoint-arithmetic-in-order-one-phfl.md)
 
 ## Sources
 

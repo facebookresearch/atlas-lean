@@ -14,3 +14,4 @@ Restrict any proposed infinite walk to a length exceeding the uniform bound for 
 ## Sources
 
 - [GaussianMoat.lean — `fullMain`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GaussianMoat.lean#L36-L38)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

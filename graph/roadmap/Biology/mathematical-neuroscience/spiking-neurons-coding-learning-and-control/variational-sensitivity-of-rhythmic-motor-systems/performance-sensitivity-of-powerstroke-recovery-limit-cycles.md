@@ -6,7 +6,7 @@ $$y_\kappa = \int_0^{T_\kappa} q_\kappa(\gamma_\kappa(t))\,dt, \qquad Q(\kappa) 
 
 The source's Eq. (2) prints the upper limit $\kappa$, $Q(\kappa)=\frac1{T_\kappa}\int_0^{\kappa}q_\kappa(\gamma_\kappa(t))\,dt$; the page writes $T_\kappa$ because $Q$ is the progress per cycle divided by the period, as the source's text defines it, and the integral must run over one full period of $\gamma_\kappa$.
 
-In a **powerstroke–recovery** system, $t = 0$ is the start of the powerstroke of duration $T^{ps}_\kappa$, and $q_\kappa \equiv 0$ during the recovery of duration $T^{re}_\kappa = T_\kappa - T^{ps}_\kappa$. The **sensitivity** to a sustained perturbation $\kappa_0 \to \kappa_0 + \epsilon$ is $S = \partial Q/\partial\kappa(\kappa_0)$; $S = 0$ means first-order performance homeostasis.
+In a **powerstroke–recovery** system, $t = 0$ is the start of the powerstroke of duration $T^{ps}_\kappa$, and $q_\kappa \equiv 0$ during the recovery of duration $T^{re}_\kappa = T_\kappa - T^{ps}_\kappa$. The **sensitivity** to a sustained perturbation $\kappa_0 \to \kappa_0 + \epsilon$ is $S = \left|\partial Q/\partial\kappa(\kappa_0)\right|$; $S = 0$ means first-order performance homeostasis.
 
 **Infinitesimal shape response curve (iSRC).** With a monotone time rescaling $\tau_\epsilon$ mapping $[0,T_0)$ onto $[0,T_\epsilon)$, write $\gamma_\epsilon(\tau_\epsilon(t)) = \gamma_0(t) + \epsilon\,\gamma_1(t) + O(\epsilon^2)$. Then $\gamma_1$ solves
 
@@ -28,7 +28,7 @@ $$\frac{\partial Q}{\partial\kappa}(\kappa_0) = Q_0\left(\frac{y_1}{y_0} - \frac
 
 ## Expansion
 
-The second formula is the quotient rule applied to $Q = y/T$: performance is robust exactly when the relative change in progress per cycle, a shape effect read off the mechanical component of the iSRC over the powerstroke, cancels the relative change in period, a timing effect computed phase by phase from the lTRC. The first formula differentiates the powerstroke average directly, splitting the change into a shape term (perturbed trajectory and explicit parameter dependence of $q$) and a timing term (shift $\beta_1$ in the powerstroke's share of the cycle). The lTRC boundary condition normalizes $\eta_i$ so that moving the exit point along the flow by one unit of time reduces the remaining time by one. Because $S$ is linear in the iSRC and lTRC, which depend on the feedback pathway through $F$, the formulas compare candidate sensory feedback functions without simulating each perturbed cycle.
+The second formula is the quotient rule applied to $Q = y/T$: performance is robust exactly when the relative change in progress per cycle, a shape effect read off the mechanical component of the iSRC over the powerstroke, cancels the relative change in period, a timing effect computed phase by phase from the lTRC. The first formula differentiates the powerstroke average directly, splitting the change into a shape term (perturbed trajectory and explicit parameter dependence of $q$) and a timing term (shift $\beta_1$ in the powerstroke's share of the cycle). The lTRC boundary condition normalizes $\eta_i$ so that moving the exit point along the flow by one unit of time reduces the remaining time by one. The iSRC and lTRC depend on the feedback pathway through $F$, so the formulas compare candidate sensory feedback functions without simulating each perturbed cycle.
 
 ## Sources
 

@@ -17,7 +17,7 @@ namespace MetaMathlibExt
 
 -- The subgradient method on `f x = |x|` with subgradients `sign x`, `B = 1` and `D = |x₀|`:
 -- after `t ≥ 1` steps some iterate has `|X k| ≤ |x₀| (2 + log t) / (2 √t)`.
-example (x₀ : ℝ) (hx₀ : x₀ ≠ 0) (t : ℕ) (ht : 0 < t) :
+example (x₀ : ℝ) (t : ℕ) (ht : 0 < t) :
     let X : ℕ → ℝ := fun k => Nat.rec x₀
       (fun j xj => xj - (|x₀| / (1 * √((j : ℝ) + 1))) * Real.sign xj) k
     ∃ k < t, |X k| ≤ |x₀| * 1 * (2 + log t) / (2 * √t) := by
@@ -41,8 +41,8 @@ example (x₀ : ℝ) (hx₀ : x₀ ≠ 0) (t : ℕ) (ht : 0 < t) :
     · simp [h]
     · simp [Real.sign_of_pos h]
   have h := subgradient_method_rate (E := ℝ) (f := fun x => |x|) (B := 1) (D := |x₀|)
-    one_pos (abs_pos.mpr hx₀) hsub hg (xstar := 0) (by simp [X])
-    (fun k => by simp only [X, smul_eq_mul]) ht
+    (fun k _ => hsub k 0) (fun k _ => hg k) (xstar := 0) (by simp [X])
+    (fun k _ => by simp only [X, smul_eq_mul]) ht
   simpa using h
 
 end MetaMathlibExt

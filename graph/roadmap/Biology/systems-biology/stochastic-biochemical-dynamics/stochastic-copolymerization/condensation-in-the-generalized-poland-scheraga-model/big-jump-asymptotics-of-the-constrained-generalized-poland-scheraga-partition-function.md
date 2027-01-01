@@ -1,6 +1,6 @@
 # Big-jump asymptotics of the constrained generalized Poland–Scheraga partition function
 
-**Model.** The generalized Poland–Scheraga (gPS) model describes two DNA strands of lengths $N$ and $M$. A configuration is a bivariate renewal $\tau=\{\tau_n\}\subset\mathbb N_0^2$ with $\tau_0=(0,0)$ and i.i.d. increments in $\mathbb N^2$ with law $\mathbf P(\tau_1=(n,m))=K(n+m)$. Here $K(n)=L(n)\,n^{-(2+\alpha)}$ with $\alpha>0$, $L$ slowly varying, and $\sum_{n,m}K(n+m)=1$. An increment $(1,1)$ is a bound base pair, and any other increment $(i,j)$ is a loop with $i$ bases on one strand and $j$ on the other. Each contact gets weight $e^h$ with binding energy $h\in\mathbb R$. The constrained partition function sums over configurations that bind the last bases, $(N,M)\in\tau$.
+**Model.** The generalized Poland–Scheraga (gPS) model describes two DNA strands of lengths $N$ and $M$. A configuration is a bivariate renewal $\tau=\{\tau_n\}\subset\mathbb N_0^2$ with $\tau_0=(0,0)$ and i.i.d. increments in $\mathbb N^2$ with law $\mathbf P(\tau_1=(n,m))=K(n+m)$. Here $K(n)=L(n)\,n^{-(2+\alpha)}$ with $\alpha>0$, $L$ slowly varying, and $\sum_{n,m}K(n+m)=1$. An increment $(1,1)$ is a bound base pair, and any other increment $(i,j)$ is a loop with $i$ bases on one strand and $j$ on the other, of size $i+j$. Each contact gets weight $e^h$ with binding energy $h\in\mathbb R$. The constrained partition function sums over configurations that bind the last bases, $(N,M)\in\tau$.
 
 For $h>0$ let $\mathrm N(h)>0$ solve $\sum_{n,m\ge1}K(n+m)e^{-n\mathrm N(h)}=e^{-h}$. Define the tilted inter-arrival law $\hat K_h(n,m)=K(n+m)e^{h-n\mathrm N(h)}$ and its renewal $\hat\tau=(\hat\tau^{(1)},\hat\tau^{(2)})$, with means $\hat\mu_1,\hat\mu_2$ and $\gamma_c(h)=\hat\mu_2/\hat\mu_1$. Then
 
@@ -14,7 +14,7 @@ The first marginal of $\hat K_h$ has exponential tails, while the second has a p
 
 $$\mathbf P\bigl((N,M)\in\hat\tau\bigr)\ \sim\ \frac{N}{\hat\mu_1^2}\,\mathbf P\bigl(\hat\tau^{(2)}_1=\lceil t_N\rceil\bigr),\qquad N\to\infty .$$
 
-2. (Big loop under the constrained measure.) Under $\mathbf P^c_{N,M,h}=\mathbf P(\cdot\mid(N,M)\in\hat\tau)$, with probability tending to $1$ the configuration has exactly one loop of size $t_N+O(a^+_N)$, all other loops are smaller than $m^+_N$, and nothing is left unbound. Here $a^+_N$ and $m^+_N$ are any sequences with $t_N\gg a^+_N\gg a^{(2)}_N$ and $t_N\gg m^+_N\gg m^{(2)}_N$.
+2. (Big loop under the constrained measure.) Under $\mathbf P^c_{N,M,h}=\mathbf P(\cdot\mid(N,M)\in\hat\tau)$, with probability tending to $1$ the path of $\hat\tau$ from $(0,0)$ to $(N,M)$ (later increments are not counted) has exactly one loop of size $t_N+O(a^+_N)$, all its other loops are smaller than $m^+_N$, and nothing is left unbound. Here $a^+_N$ and $m^+_N$ are any sequences with $t_N\gg a^+_N\gg a^{(2)}_N$ and $t_N\gg m^+_N\gg m^{(2)}_N$.
 
 In this non-Cramér part of the localized phase, the excess length of the longer strand condenses into one macroscopic loop, while the rest of the chain stays tightly bound.
 

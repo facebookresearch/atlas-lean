@@ -15,11 +15,11 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLaten
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Tabulate
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.MapFirst
-import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -721,119 +721,19 @@ private theorem decision_iff_coloring (n : ℕ) (es : List (ℕ × ℕ))
 
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polyDecode polyEncode polySize polyLengthLe)
+  (Bits polyConst polyDecode polyEncode polySize)
 
 private theorem polyID : IsPolyTime (id : Bits → Bits) := polyDecode polyEncode
-
-/-- Encode the length of a bit string as a binary natural number. -/
-private theorem polyLengthNat : IsPolyTime (fun w : Bits => bitEncode w.length) := by
-  refine Cslib.Complexity.Host.isPolyTime_reduction (c := UnaryNat.component false)
-    (cX := .A) (cO := .O) (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done)
-    (Equiv.refl Bool) _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl fun w => ?_
-  obtain ⟨v, S, hrun, hout, _⟩ := UnaryNat.run_raw w.length [] false
-    (Function.update (fun _ => []) .A (w.map fun _ => EmitSS.U))
-    (by simp [TM2Program.cnt]) rfl rfl rfl rfl
-  exact ⟨v, S, by simpa using hrun, by simpa using hout⟩
 
 /-- A bounded loop concatenates outputs in order of their indices, encoded in unary. -/
 private def table (f : Bits → Bits) (w x : Bits) : Bits :=
   (List.range w.length).flatMap fun i => f (delimit (List.replicate i false) ++ x)
 
-/-- A countdown state keeps the loop argument, a reserve of bits, and the accumulated output. -/
-private def loopState (q : Polynomial ℕ) (w x out : Bits) : Bits :=
-  let len := (delimit w ++ x).length
-  delimit w ++ (delimit x ++ (delimit (List.replicate (len * q.eval len) false) ++ out))
-
-private theorem polyLoopState (q : Polynomial ℕ) {w x out : Bits → Bits}
-    (hw : IsPolyTime w) (hx : IsPolyTime x) (ho : IsPolyTime out) :
-    IsPolyTime fun s => loopState q (w s) (x s) (out s) := by
-  have hp := (polyPack hw hx).comp (polySize (Polynomial.X * q))
-  simp only [Function.comp_def, Polynomial.eval_mul, Polynomial.eval_X] at hp
-  exact polyPack hw (polyPack hx (polyPack hp ho))
-
 private theorem polyTable {f w x : Bits → Bits} (hf : IsPolyTime f)
     (hw : IsPolyTime w) (hx : IsPolyTime x) :
-    IsPolyTime fun s => table f (w s) (x s) := by
-  obtain ⟨q, hq⟩ := IsPolyTime.length_bound hf
-  let extract := afterFrame ∘ afterFrame ∘ afterFrame
-  have hex : IsPolyTime extract := polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame)
-  let advance (s : Bits) :=
-    let remaining := (firstFrame s).tail
-    let arg := firstFrame (afterFrame s)
-    loopState q remaining arg (f (delimit remaining ++ arg) ++ extract s)
-  have ha : IsPolyTime advance := by
-    have ht := polyFirstFrame.comp polyTail
-    have he := polyAfterFrame.comp polyFirstFrame
-    exact polyLoopState q ht he (polyAppend ((polyPack ht he).comp hf) hex)
-  -- The reserve pays for the next row. Guard the step on arbitrary input strings as well.
-  let step (s : Bits) :=
-    if !(firstFrame s).isEmpty && decide ((advance s).length ≤ s.length) then advance s else s
-  have hstep : IsPolyTime step := polyIte
-    (IsPolyTime.combine Bool.and (polyNotB (polyFirstFrame.comp polyIsEmpty))
-      ((polyPair polyID ha).comp polyLengthLe)) ha polyID
-  have hl := hstep.iterate 0 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits, Nat.add_zero]
-    dsimp only [step]
-    split
-    · rename_i h
-      exact Nat.mul_le_mul_left 3 (of_decide_eq_true (Bool.and_eq_true_iff.mp h).2)
-    · exact le_rfl
-  have run (x out : Bits) (m k : ℕ) (hk : m ≤ k) :
-      step^[k] (loopState q (List.replicate m false) x out) =
-        loopState q [] x (table f (List.replicate m false) x ++ out) := by
-    induction m generalizing out k with
-    | zero =>
-      simp only [table, List.replicate_zero, List.length_nil, List.range_zero,
-        List.flatMap_nil, List.nil_append]
-      apply Function.iterate_fixed
-      simp [step, loopState]
-    | succ m ih =>
-      cases k with
-      | zero => omega
-      | succ k =>
-        let old := loopState q (List.replicate (m + 1) false) x out
-        let next := loopState q (List.replicate m false) x
-          (f (delimit (List.replicate m false) ++ x) ++ out)
-        have hn : advance old = next := by
-          simp [advance, extract, old, next, loopState, List.replicate_succ]
-        let len := (delimit (List.replicate m false) ++ x).length
-        have hf : (f (delimit (List.replicate m false) ++ x)).length ≤ q.eval len := hq _
-        have hmono := TM2Composition.eval_mono q (show len ≤ len + 2 by omega)
-        have hpad : len * q.eval len + 2 * (q.eval len) ≤ (len + 2) * q.eval (len + 2) := by
-          calc
-            _ = (len + 2) * q.eval len := by ring
-            _ ≤ _ := Nat.mul_le_mul_left _ hmono
-        have hlen : (delimit (List.replicate (m + 1) false) ++ x).length = len + 2 := by
-          simp [len, length_delimit]; omega
-        have hnn : next.length ≤ old.length := by
-          dsimp only [old, next, loopState]
-          rw [hlen, show (delimit (List.replicate m false) ++ x).length = len from rfl]
-          simp only [List.length_append, length_delimit, List.length_replicate]
-          omega
-        have hwold : firstFrame old = List.replicate (m + 1) false := by simp [old, loopState]
-        have hempty : (firstFrame old).isEmpty = false := by rw [hwold]; simp
-        have he : step old = next := by
-          dsimp only [step]
-          rw [hempty, hn]
-          simp [hnn]
-        rw [Function.iterate_succ_apply, he]
-        change step^[k] (loopState q (List.replicate m false) x
-          (f (delimit (List.replicate m false) ++ x) ++ out)) = _
-        rw [ih _ k (by omega)]
-        simp [table, List.range_succ, List.flatMap_append, List.append_assoc]
-  have hinit := polyLoopState q
-    (hw.comp (polySize Polynomial.X)) hx (polyConst [])
-  simp only [Function.comp_def, Polynomial.eval_X] at hinit
-  convert (hinit.comp hl).comp hex using 1
-  funext s
-  let init := loopState q (List.replicate (w s).length false) (x s) []
-  change table f (w s) (x s) = extract (step^[(bitEncode init).length + 1] init)
-  have hcount : (w s).length ≤ (bitEncode init).length + 1 := by
-    simp [init, length_bitEncode_bits, loopState, length_delimit]
-    omega
-  dsimp only [init]
-  rw [run _ _ _ _ hcount]
-  simp [extract, loopState, table]
+    IsPolyTime fun s => table f (w s) (x s) :=
+  polyTabulate hw hx (f := fun i c => f (delimit i ++ c))
+    ((polyPack polyFirstFrame polyAfterFrame).comp hf)
 
 private noncomputable def basePolynomial : Polynomial ℕ :=
   ((64 * Polynomial.X + 32) * Polynomial.X + 32) * Polynomial.X + 16
@@ -878,7 +778,7 @@ private abbrev PolyNum (f : Bits → ℕ) : Prop :=
   IsPolyTime fun s => bitEncode (f s)
 
 private theorem number_length {w : Bits → Bits} (hw : IsPolyTime w) :
-    PolyNum fun s => (w s).length := hw.comp polyLengthNat
+    PolyNum fun s => (w s).length := hw.comp polyLength
 
 private theorem number_const (n : ℕ) : PolyNum fun _ => n := polyConst (bitEncode n)
 

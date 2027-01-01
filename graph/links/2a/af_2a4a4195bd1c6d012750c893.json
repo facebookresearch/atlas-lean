@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/smoothness-extensions/adding-smooth-costs-on-the-same-strategy-types.md"}], "id": "af_2a4a4195bd1c6d012750c893", "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.IsSmooth.add_cost"}}]}

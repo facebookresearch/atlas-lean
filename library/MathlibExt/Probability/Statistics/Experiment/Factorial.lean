@@ -107,118 +107,17 @@ theorem cellAssignSpace_nonempty (ι : Type*) [Fintype ι] [DecidableEq ι]
     (n : Fin 4 → ℕ) (hpos : ∀ c, 0 < n c)
     (hsum : ∑ c, n c = Fintype.card ι) :
     (cellAssignSpace (ι := ι) n).Nonempty := by
-  have hsum4 : n 0 + n 1 + n 2 + n 3 = Fintype.card ι := by
-    have h := hsum
-    rwa [Fin.sum_univ_four] at h
-  have h0 := hpos 0
-  have h1 := hpos 1
-  have h2 := hpos 2
-  have h3 := hpos 3
-  obtain ⟨s₀, hs₀sub, hs₀card⟩ :=
-    Finset.exists_subset_card_eq (s := (Finset.univ : Finset ι)) (n := n 0) (by
-      rw [Finset.card_univ]
-      omega)
-  have e0 : (Finset.univ \ s₀).card = Fintype.card ι - n 0 := by
-    rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, hs₀card]
-  obtain ⟨s₁, hs₁sub, hs₁card⟩ :=
-    Finset.exists_subset_card_eq (s := Finset.univ \ s₀) (n := n 1) (by
-      rw [e0]
-      omega)
-  have hcap1 : s₁ ∩ (Finset.univ \ s₀) = s₁ := by
-    ext x
-    simp only [Finset.mem_inter]
-    exact ⟨fun h => h.1, fun h => ⟨h, hs₁sub h⟩⟩
-  have e1 : ((Finset.univ \ s₀) \ s₁).card = (Fintype.card ι - n 0) - n 1 := by
-    rw [Finset.card_sdiff, hcap1, hs₁card, e0]
-  obtain ⟨s₂, hs₂sub, hs₂card⟩ :=
-    Finset.exists_subset_card_eq (s := (Finset.univ \ s₀) \ s₁) (n := n 2) (by
-      rw [e1]
-      omega)
-  have hcap2 : s₂ ∩ ((Finset.univ \ s₀) \ s₁) = s₂ := by
-    ext x
-    simp only [Finset.mem_inter]
-    exact ⟨fun h => h.1, fun h => ⟨h, hs₂sub h⟩⟩
-  have hcard3 : (((Finset.univ \ s₀) \ s₁) \ s₂).card = n 3 := by
-    have e2 : (((Finset.univ \ s₀) \ s₁) \ s₂).card =
-        ((Finset.univ \ s₀) \ s₁).card - n 2 := by
-      rw [Finset.card_sdiff, hcap2, hs₂card]
-    rw [e2, e1]
-    omega
-  refine ⟨fun i => if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-    else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4), ?_⟩
-  simp only [cellAssignSpace, Finset.mem_filter, Finset.mem_univ, true_and]
-  have hP0 : (Finset.univ.filter fun i =>
-      (if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-        else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4)) = 0).card = n 0 := by
-    have hfil : Finset.univ.filter (fun i =>
-        (if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-          else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4)) = 0) = s₀ := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      by_cases hi : i ∈ s₀
-      · simp [hi]
-      · simp [hi]
-        split_ifs <;> simp
-    rw [hfil, hs₀card]
-  have hP1 : (Finset.univ.filter fun i =>
-      (if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-        else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4)) = 1).card = n 1 := by
-    have hfil : Finset.univ.filter (fun i =>
-        (if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-          else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4)) = 1) = s₁ := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      by_cases hi1 : i ∈ s₁
-      · have hi0 : i ∉ s₀ := (Finset.mem_sdiff.mp (hs₁sub hi1)).2
-        simp [hi0, hi1]
-      · by_cases hi0 : i ∈ s₀
-        · simp [hi0, hi1]
-        · simp [hi0, hi1]
-          split_ifs <;> simp
-    rw [hfil, hs₁card]
-  have hP2 : (Finset.univ.filter fun i =>
-      (if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-        else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4)) = 2).card = n 2 := by
-    have hfil : Finset.univ.filter (fun i =>
-        (if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-          else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4)) = 2) = s₂ := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      by_cases hi2 : i ∈ s₂
-      · have h10 : i ∈ Finset.univ \ s₀ ∧ i ∉ s₁ :=
-          Finset.mem_sdiff.mp (hs₂sub hi2)
-        have hi0 : i ∉ s₀ := (Finset.mem_sdiff.mp h10.1).2
-        have hi1 : i ∉ s₁ := h10.2
-        simp [hi0, hi1, hi2]
-      · by_cases hi0 : i ∈ s₀
-        · simp [hi0, hi2]
-        · by_cases hi1 : i ∈ s₁
-          · simp [hi0, hi1, hi2]
-          · simp [hi0, hi1, hi2]
-    rw [hfil, hs₂card]
-  have hP3 : (Finset.univ.filter fun i =>
-      (if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-        else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4)) = 3).card = n 3 := by
-    have hfil : Finset.univ.filter (fun i =>
-        (if i ∈ s₀ then (0 : Fin 4) else if i ∈ s₁ then (1 : Fin 4)
-          else if i ∈ s₂ then (2 : Fin 4) else (3 : Fin 4)) = 3)
-        = ((Finset.univ \ s₀) \ s₁) \ s₂ := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff]
-      by_cases hi0 : i ∈ s₀
-      · simp [hi0]
-      · by_cases hi1 : i ∈ s₁
-        · simp [hi0, hi1]
-        · by_cases hi2 : i ∈ s₂
-          · simp [hi0, hi1, hi2]
-          · simp [hi0, hi1, hi2]
-    rw [hfil, hcard3]
-  intro c
-  fin_cases c
-  · exact hP0
-  · exact hP1
-  · exact hP2
-  · exact hP3
+  -- Reserve one slot in each cell and number the remaining slots.
+  let Slot (c : Fin 4) := Option (Fin (n c - 1))
+  have hcard (c : Fin 4) : Fintype.card (Slot c) = n c := by
+    simp [Slot, Nat.sub_add_cancel (hpos c)]
+  let e : ι ≃ Σ c, Slot c := Fintype.equivOfCardEq (by
+    rw [Fintype.card_sigma, ← hsum]
+    exact Finset.sum_congr rfl fun c _ => (hcard c).symm)
+  refine ⟨fun i => (e i).1, mem_filter.mpr ⟨mem_univ _, fun c => ?_⟩⟩
+  rw [← Fintype.card_subtype, ← hcard c]
+  exact Fintype.card_congr <|
+    (e.subtypeEquivOfSubtype (p := fun s => s.1 = c)).trans (Equiv.sigmaSubtype c)
 
 /-- With positive cell sizes summing to `card ι`, the cell-assignment law is a probability
 measure. -/
@@ -309,15 +208,9 @@ theorem integral_factorialCellMean {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hS0 : ((cellAssignSpace (ι := ι) n).card : ℝ) ≠ 0 :=
     by exact_mod_cast (Finset.card_pos.mpr hne).ne'
   have hnc : (n c : ℝ) ≠ 0 := by exact_mod_cast (hpos c).ne'
-  have hsum4 : n 0 + n 1 + n 2 + n 3 = Fintype.card ι := by
-    have h := hsum
-    rwa [Fin.sum_univ_four] at h
   have hNpos : 0 < Fintype.card ι := by
-    have h0 := hpos 0
-    have h1 := hpos 1
-    have h2 := hpos 2
-    have h3 := hpos 3
-    omega
+    rw [← hsum]
+    exact Finset.sum_pos (fun c _ => hpos c) Finset.univ_nonempty
   have hN : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast hNpos.ne'
   obtain ⟨i₀⟩ : Nonempty ι := Fintype.card_pos_iff.mp hNpos
   have hmem : ∀ f ∈ cellAssignSpace (ι := ι) n,
@@ -512,13 +405,6 @@ private theorem integrable_ipwCellMean {ι : Type*} [Fintype ι] [DecidableEq ι
   simp only [ipwCellMean_eq_sum]
   exact integrable_finsetSum Finset.univ
     (fun i _ => integrable_ipwCellMean_term Y π i c)
-
-/-- Halving commutes with integration. -/
-private theorem integral_div_two {ι : Type*} {g : (ι → Fin 4) → ℝ}
-    {μ : Measure (ι → Fin 4)} :
-    (∫ f, g f / 2 ∂μ) = (∫ f, g f ∂μ) / 2 := by
-  have hdiv : ∀ f, g f / 2 = (2⁻¹ : ℝ) * g f := fun f => div_eq_inv_mul _ _
-  simp only [hdiv, integral_const_mul, div_eq_inv_mul]
 
 /-- IPW cell means are unbiased for the population cell means: the integral of
 `ipwCellMean Y π c` over the product assignment law equals `popMean Y`.

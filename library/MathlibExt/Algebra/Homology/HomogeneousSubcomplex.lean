@@ -19,8 +19,8 @@ public import Mathlib.Algebra.Homology.Single
 /-!
 # Differential-stable homogeneous submodules
 
-Let R be a commutative ring and C an integer-indexed cochain complex of
-R-modules. A homogeneous subcomplex consists of submodules Sₙ⊆Cⁿ
+Let R be a ring, not necessarily commutative, and C an integer-indexed
+cochain complex of R-modules. A homogeneous subcomplex consists of submodules Sₙ⊆Cⁿ
 such that d_Cⁿ(Sₙ)⊆Sₙ₊₁. Restricting the differentials gives a cochain
 complex with terms Sₙ and a monomorphic inclusion into C.
 
@@ -38,15 +38,15 @@ open CategoryTheory CategoryTheory.Limits
 namespace CochainComplex
 
 universe u
-variable {R : Type u} [CommRing R]
+variable {R : Type u} [Ring R]
 variable (C : CochainComplex (ModuleCat.{u} R) ℤ)
 
-/-- For a commutative ring R and an integer-indexed cochain complex C of
+/-- For a ring R and an integer-indexed cochain complex C of
 R-modules, a homogeneous subcomplex is a family of submodules Sₙ⊆Cⁿ
 satisfying d_Cⁿ(x)∈Sₙ₊₁ for every x∈Sₙ and integer n. -/
 structure HomogeneousSubcomplex where
   /-- For a homogeneous subcomplex S of an integer-indexed R-module cochain
-complex C over a commutative ring, the submodule Sₙ⊆Cⁿ in each
+complex C over a ring, the submodule Sₙ⊆Cⁿ in each
 integer degree n. -/
   piece : ∀ n : ℤ, Submodule R (C.X n)
   d_mem : ∀ (n : ℤ) (x : C.X n), x ∈ piece n →
@@ -56,7 +56,7 @@ namespace HomogeneousSubcomplex
 
 variable {C} (S : HomogeneousSubcomplex C)
 
-/-- Let R be commutative and S a homogeneous subcomplex of an
+/-- Let R be a ring and S a homogeneous subcomplex of an
 integer-indexed R-module cochain complex C. The differential Sₙ → Sₙ₊₁
 is the restriction of d_Cⁿ, taking x to d_Cⁿ(x); differential stability
 ensures that its value belongs to Sₙ₊₁. -/
@@ -75,13 +75,13 @@ lemma differential_comp_differential (n : ℤ) :
     (C.d_comp_d n (n + 1) (n + 1 + 1))
 
 /-- For a homogeneous subcomplex S of an integer-indexed R-module cochain
-complex C over a commutative ring, the cochain complex with term Sₙ
+complex C over a ring, the cochain complex with term Sₙ
 in degree n and differential given by the restriction of d_Cⁿ. -/
 def complex : CochainComplex (ModuleCat.{u} R) ℤ :=
   CochainComplex.of (fun n => ModuleCat.of R (S.piece n))
     S.differential S.differential_comp_differential
 
-/-- For a commutative ring R and a homogeneous subcomplex S of an
+/-- For a ring R and a homogeneous subcomplex S of an
 integer-indexed R-module cochain complex C, the cochain map S → C
 whose n-th component is the submodule inclusion Sₙ↪Cⁿ. -/
 def inclusion : S.complex ⟶ C :=
@@ -108,7 +108,7 @@ variable {K L T : CochainComplex (ModuleCat.{u} R) ℤ}
 variable (m : K ⟶ L) [Mono m] (f : T ⟶ L)
   (hf : ∀ (n : ℤ) (x : T.X n), (f.f n).hom x ∈ LinearMap.range (m.f n).hom)
 
-/-- Let R be commutative, m:K → L a monomorphism of integer-indexed
+/-- Let R be a ring, m:K → L a monomorphism of integer-indexed
 R-module cochain complexes, and f:T → L a cochain map. Suppose
 fₙ(x)∈im(mₙ) for every n and x∈Tⁿ. The degree-n lift Tⁿ → Kⁿ
 is the composite of fₙ, regarded as a map into im(mₙ), with the inverse
@@ -126,7 +126,7 @@ lemma liftThroughMonoDegree_fac (n : ℤ) :
   exact congrArg Subtype.val ((LinearEquiv.ofInjective (m.f n).hom
     ((ModuleCat.mono_iff_injective _).mp inferInstance)).apply_symm_apply ⟨(f.f n).hom x, hf n x⟩)
 
-/-- Let R be commutative, m:K → L a monomorphism of integer-indexed
+/-- Let R be a ring, m:K → L a monomorphism of integer-indexed
 R-module cochain complexes, and f:T → L a cochain map satisfying
 fₙ(Tⁿ)⊆im(mₙ) in every degree. The cochain lift T → K obtained
 by the inverse of mₙ onto its range in each degree; its composite

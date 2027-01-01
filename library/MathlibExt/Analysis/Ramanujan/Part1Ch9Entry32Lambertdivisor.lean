@@ -49,6 +49,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.SpecialFunctions.Trigonometric.TanBounds
 
 @[expose] public section
 
@@ -199,27 +200,6 @@ private lemma cos32_pos (x : ℝ) (hx : |x| ≤ Real.pi / 4) : 0 < Real.cos x :=
     constructor <;> linarith
   exact Real.cos_pos_of_mem_Ioo hmem
 
-private lemma tan32_abs_le (x : ℝ) (hx : |x| ≤ Real.pi / 4) : |Real.tan x| ≤ 1 := by
-  have h1 : -(Real.pi / 4) ≤ x := neg_le_of_abs_le hx
-  have h2 : x ≤ Real.pi / 4 := le_of_abs_le hx
-  have hmem1 : (-(Real.pi / 4)) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> (have := Real.pi_pos; linarith)
-  have hmemx : x ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> (have := Real.pi_pos; linarith)
-  have hmem2 : (Real.pi / 4) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> (have := Real.pi_pos; linarith)
-  have hmono := Real.strictMonoOn_tan.monotoneOn
-  have hle1 : Real.tan (-(Real.pi / 4)) ≤ Real.tan x :=
-    hmono hmem1 hmemx (by simpa using h1)
-  have hle2 : Real.tan x ≤ Real.tan (Real.pi / 4) :=
-    hmono hmemx hmem2 (by simpa using h2)
-  rw [Real.tan_pi_div_four] at hle2
-  have hneg : Real.tan (-(Real.pi / 4)) = -1 := by
-    rw [Real.tan_neg, Real.tan_pi_div_four]
-  rw [hneg] at hle1
-  rw [abs_le]
-  constructor <;> linarith
-
 private lemma summable32_maj2 :
     Summable (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2)) := by
   have h2 : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
@@ -236,7 +216,7 @@ private lemma summable32_maj2 :
 
 private lemma summable32_tan (x : ℝ) (hx : |x| ≤ Real.pi / 4) :
     Summable (chapter9Entry19TanTerm x) := by
-  have htan : |Real.tan x| ≤ 1 := tan32_abs_le x hx
+  have htan : |Real.tan x| ≤ 1 := Real.abs_tan_le_one_of_abs_le_pi_div_four hx
   have hmaj := summable32_maj2
   have habs : Summable (fun k : ℕ => |chapter9Entry19TanTerm x k|) := by
     apply Summable.of_nonneg_of_le (fun k => abs_nonneg _) (fun k => ?_) hmaj
@@ -1822,7 +1802,7 @@ private lemma continuousOn_RHS32 :
     have habs : |x| ≤ Real.pi / 4 := by
       rw [abs_le]
       constructor <;> linarith [hmemIcc.1, hmemIcc.2]
-    have htan := tan32_abs_le x habs
+    have htan := Real.abs_tan_le_one_of_abs_le_pi_div_four habs
     rw [abs_le] at htan
     rw [Set.mem_Icc]
     constructor <;> linarith [htan.1, htan.2]
@@ -1837,22 +1817,6 @@ private lemma continuousOn_RHS32mul :
     ContinuousOn (fun x : ℝ => 2 * G32 (Real.tan x))
       (Set.Icc (-Real.pi / 4) (Real.pi / 4)) :=
   continuousOn_RHS32.const_mul 2
-
-private lemma tendsto_one_div_succ :
-    Tendsto (fun n : ℕ => (1:ℝ) / ((n : ℝ) + 2)) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun k : ℕ => (1:ℝ) / ((k : ℝ) + 1)) atTop (𝓝 0) :=
-    tendsto_one_div_add_atTop_nhds_zero_nat
-  have hsucc : Tendsto (fun n : ℕ => n + 1) atTop atTop :=
-    tendsto_add_atTop_nat 1
-  have hcomp := h1.comp hsucc
-  have e : (fun k : ℕ => (1:ℝ) / ((k : ℝ) + 1)) ∘ (fun n : ℕ => n + 1)
-      = fun n : ℕ => (1:ℝ) / ((n : ℝ) + 2) := by
-    funext n
-    simp only [Function.comp_apply]
-    push_cast
-    ring
-  rw [e] at hcomp
-  exact hcomp
 
 /-- The identity `F32 (sin (2x)) = 2 * G32 (tan x)` holds on the closed interval
 `[-π/4, π/4]`: it holds on the open interval `(-π/4, π/4)` by `eq_of_abs_lt`, both sides are

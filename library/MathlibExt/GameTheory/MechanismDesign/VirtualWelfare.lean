@@ -176,10 +176,9 @@ private theorem integral_valueLaw_eq_interval {ι : Type*} (f : ι → ℝ → �
 values, bidder `i`'s value having a continuous positive density `f i` on `[a i, b i]` with
 `a i < b i`, integrating to `1`. Let `(p, x)` be a mechanism whose interim allocation and
 payment rules are Bayesian incentive-compatible on each `[a i, b i]`, with measurable
-allocations taking values in `[0, 1]` and payments integrable jointly and, for each `i`, in
-every fixed-report slice `t ↦ x (update t i s) i` with `s ∈ [a i, b i]`, so that interim
-payments are genuine
-expectations. With seller value `t₀ = 0` and no revision effects, expected revenue is
+allocations taking values in `[0, 1]` and jointly integrable payments (no separate
+slice-integrability hypothesis is needed). With seller value `t₀ = 0` and no revision effects,
+expected revenue is
 expected virtual surplus minus the utilities of the lowest types:
 `∫ t, ∑ i, x t i = ∫ t, ∑ i, φᵢ(t i) * p t i - ∑ i, Uᵢ(a i)`, all integrals against
 the product of the value laws. -/
@@ -190,8 +189,6 @@ theorem integral_sum_payment_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     {p x : (ι → ℝ) → ι → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
     (hx : ∀ i, Integrable (fun t => x t i) (Measure.pi (valueLaw f a b)))
-    (_hxs : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
     (hIC : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p i)
       (interimPayment (Measure.pi (valueLaw f a b)) x i) (a i) (b i)) :
     ∫ t, ∑ i, x t i ∂(Measure.pi (valueLaw f a b)) =
@@ -344,7 +341,7 @@ theorem integral_sum_payment_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
 `integral_sum_payment_eq` (finitely many bidders, one common product of independent real
 value laws with continuous strictly positive densities on `[a i, b i]`, `a i < b i`,
 integrating to `1`; a common measurable allocation rule with values in `[0, 1]`; each
-payment rule integrable jointly and, for each `i`, at every legal report `s ∈ [a i, b i]`),
+payment rule jointly integrable; no separate slice-integrability hypothesis is needed),
 two Bayesian incentive-compatible mechanisms with the same allocation rule and the same
 utilities of the lowest types raise the same expected revenue under that common law. -/
 theorem integral_sum_payment_eq_of_truthfulUtility_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -355,10 +352,6 @@ theorem integral_sum_payment_eq_of_truthfulUtility_eq {ι : Type*} [Fintype ι] 
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
     (hx₁ : ∀ i, Integrable (fun t => x₁ t i) (Measure.pi (valueLaw f a b)))
     (hx₂ : ∀ i, Integrable (fun t => x₂ t i) (Measure.pi (valueLaw f a b)))
-    (hxs₁ : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x₁ (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
-    (hxs₂ : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x₂ (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
     (hIC₁ : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p i)
       (interimPayment (Measure.pi (valueLaw f a b)) x₁ i) (a i) (b i))
     (hIC₂ : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p i)
@@ -369,8 +362,8 @@ theorem integral_sum_payment_eq_of_truthfulUtility_eq {ι : Type*} [Fintype ι] 
         (interimPayment (Measure.pi (valueLaw f a b)) x₂ i) (a i)) :
     ∫ t, ∑ i, x₁ t i ∂(Measure.pi (valueLaw f a b)) =
       ∫ t, ∑ i, x₂ t i ∂(Measure.pi (valueLaw f a b)) := by
-  have h1 := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm hp hx₁ hxs₁ hIC₁
-  have h2 := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm hp hx₂ hxs₂ hIC₂
+  have h1 := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm hp hx₁ hIC₁
+  have h2 := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm hp hx₂ hIC₂
   rw [h1, h2]
   congr 1
   exact Finset.sum_congr rfl (fun i _ => hU i)

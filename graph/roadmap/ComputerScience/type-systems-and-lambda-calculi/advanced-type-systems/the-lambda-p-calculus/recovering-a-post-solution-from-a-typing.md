@@ -17,14 +17,10 @@ Then $D$ has a solution: there are $p>0$ and indices $i_1,\ldots,i_p$ in $\{1,\l
 ## Proof depends on
 
 - [Three equations forced by a typing of Dowek's term](three-equations-forced-by-a-typing.md)
-- [Normal forms tested by identity arguments in λΠ](normal-forms-tested-by-identity-arguments.md)
+- [The identity test forces an iteration normal form](iteration-normal-form-from-identity-test.md) (in every well-formed extension of $\Gamma_0$)
 - [Post solutions as β-convertibility of word encodings](post-solutions-as-beta-convertibility.md)
 - [Pure type systems and the calculus of constructions](../pure-type-systems-and-the-calculus-of.md)
 - [Beta reduction on pure type system pseudo-terms is confluent](../../calculus-of-constructions/beta-reduction-on-pure-type-system-pseudo-terms.md)
-
-## Expansion
-
-Track the context of the term $\delta$ in the three equations. Proposition 6 states the identity test in $\Gamma_0$ itself, whereas the definition of typability following Definition 3 allows an extension. Supply the context argument needed to apply the normal-form analysis in the forward direction of Theorem 2.
 
 ## Sources
 

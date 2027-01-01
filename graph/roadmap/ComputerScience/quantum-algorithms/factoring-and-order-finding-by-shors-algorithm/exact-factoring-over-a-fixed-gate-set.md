@@ -19,3 +19,4 @@ Prove matrix semantics, unitarity and padding/readout correctness in a native ci
 ## Sources
 
 - OpenAI, [ExactQuantumFactoring.lean, gates, encoding, probability and `MainTheorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ExactQuantumFactoring.lean#L11-L150).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -32,14 +32,6 @@ $$
 \mathbb{E}\Bigl[\max_{1 \le i \le n} X_i\Bigr] \le \mathbb{E}\Bigl[\max_{1 \le i \le n} Y_i\Bigr].
 $$
 
-## Depends on
-
-- [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): Kahane's Gaussian interpolation identity
-
-## Proof depends on
-
-- [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): sign of $\frac{d}{dt}\mathbb{E}[\prod_i h_i(Z_i(t))]$ under equal variances and $\Sigma^X_{ij} \ge \Sigma^Y_{ij}$
-
 ## Sources
 
 - D. Slepian, "The One-Sided Barrier Problem for Gaussian Noise", *Bell System Technical Journal* 41 (1962), 463–501, Theorem 1, [doi:10.1002/j.1538-7305.1962.tb02419.x](https://doi.org/10.1002/j.1538-7305.1962.tb02419.x).

@@ -117,7 +117,8 @@ lemma ivTwoPointInf_isLimit (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
 ## B. Restriction to a box and box connection events
 -/
 
-/-- Restriction of a configuration of `ℤ^d` to the edges of the box `Λ_n`. -/
+/-- Restriction of a configuration of `ℤ^d` to the unordered pairs of vertices of the box `Λ_n`
+(loops and non-edges included). -/
 def boxRestrict (d n : ℕ) (ω : ConfigSpace (Sym2 (Site d))) :
     ConfigSpace (Sym2 (boxVerts d n)) :=
   fun eb => ω (edgeIncl d n eb)

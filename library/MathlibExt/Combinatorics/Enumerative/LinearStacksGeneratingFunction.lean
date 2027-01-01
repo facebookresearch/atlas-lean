@@ -145,6 +145,48 @@ private theorem untranslate_translate (k : ℕ) (D : Diagram) :
   ext ⟨a, b⟩
   simp [translate, untranslate, translateArc]
 
+private theorem translate_untranslate {k n : ℕ} {D : Diagram} (h : IsStack n D)
+    (hs : ∀ a ∈ D, k < a.1) : translate k (untranslate k D) = D := by
+  rw [translate, untranslate, image_image]
+  refine (image_congr (g := id) ?_).trans image_id
+  intro a ha
+  have hk := hs a ha
+  exact Prod.ext (Nat.add_sub_of_le hk.le) (Nat.add_sub_of_le (hk.trans (h.1 a ha).2.1).le)
+
+-- Translation adds k isolated vertices, so the degree condition must hold at (0, 0).
+private theorem stack_translate_iff (k n : ℕ) (D : Diagram) (P : ℕ → ℕ → Prop) (h0 : P 0 0) :
+    (IsStack (k + n) (translate k D) ∧
+      ∀ v ∈ Icc 1 (k + n), P (ldeg (translate k D) v) (rdeg (translate k D) v)) ∧
+      (∀ a ∈ translate k D, k < a.1) ↔
+    IsStack n D ∧ ∀ v ∈ Icc 1 n, P (ldeg D v) (rdeg D v) := by
+  have stack : IsStack (k + n) (translate k D) ∧ (∀ a ∈ translate k D, k < a.1) ↔
+      IsStack n D := by
+    simp only [IsStack, translate, forall_mem_image, translateArc, Nat.add_lt_add_iff_left,
+      Nat.add_le_add_iff_left]
+    constructor
+    · rintro ⟨⟨hb, hn⟩, hs⟩
+      exact ⟨fun a ha => ⟨by have := hs ha; omega, (hb ha).2⟩, hn⟩
+    · rintro ⟨hb, hn⟩
+      refine ⟨⟨?_, hn⟩, ?_⟩ <;> intro a ha <;> have := hb a ha <;> omega
+  rw [and_right_comm, stack]
+  refine and_congr_right fun h => ⟨?_, ?_⟩
+  · intro hd v hv
+    obtain ⟨hl, hr⟩ := shift_degrees D k v
+    obtain ⟨hv₁, hv₂⟩ := mem_Icc.mp hv
+    simpa only [hl, hr] using hd (k + v) (mem_Icc.mpr ⟨by omega, by omega⟩)
+  · intro hd v hv
+    obtain ⟨hv₁, hv₂⟩ := mem_Icc.mp hv
+    by_cases hk : k < v
+    · obtain ⟨u, rfl⟩ := Nat.exists_eq_add_of_le hk.le
+      obtain ⟨hl, hr⟩ := shift_degrees D k u
+      rw [hl, hr]
+      exact hd u (mem_Icc.mpr ⟨by omega, by omega⟩)
+    · have hz : ldeg (translate k D) v = 0 ∧ rdeg (translate k D) v = 0 := by
+        simp only [ldeg, rdeg, card_eq_zero, filter_eq_empty_iff, translate, forall_mem_image,
+          translateArc]
+        constructor <;> intro a ha <;> have := h.1 a ha <;> omega
+      rwa [hz.1, hz.2]
+
 private def reflectArc (n : ℕ) (a : ℕ × ℕ) :=
   (n + 1 - a.2, n + 1 - a.1)
 
@@ -531,76 +573,9 @@ private theorem split_glue {n j : ℕ} (hj : 1 < j) {A B : Diagram} (ha : Inner 
     · intro hz
       exact ⟨Or.inr hz, hb.2 _ hz⟩
 
-private theorem translate_untranslate {k n : ℕ} {D : Diagram} (hd : After k n D) :
-    translate k (untranslate k D) = D := by
-  have eqv (a : ℕ × ℕ) (ha : a ∈ D) : translateArc k (a.1 - k, a.2 - k) = a := by
-    have := hd.2 _ ha
-    have := hd.1.1.1 _ ha
-    apply Prod.ext <;> simp only [translateArc] <;> omega
-  ext a
-  constructor
-  · intro ha
-    obtain ⟨_, hz, rfl⟩ := mem_image.mp ha
-    obtain ⟨b, hb, rfl⟩ := mem_image.mp hz
-    simpa [eqv b hb] using hb
-  · intro ha
-    exact mem_image.mpr ⟨_, mem_image_of_mem _ ha, eqv a ha⟩
-
 private theorem after_translate (k n : ℕ) (D : Diagram) :
-    After k (k + n) (translate k D) ↔ IsZigzagStack n D := by
-  have mem (a : ℕ × ℕ) (h : a ∈ D) : translateArc k a ∈ translate k D :=
-    mem_image_of_mem _ h
-  constructor
-  · intro h
-    apply zig_mk
-    · constructor
-      · intro a ha
-        have h₁ := h.1.1.1 _ (mem _ ha)
-        have h₂ := h.2 _ (mem _ ha)
-        simp only [translateArc] at h₁ h₂
-        omega
-      · intro a ha b hb
-        simpa [translateArc] using h.1.1.2 _ (mem _ ha) _ (mem _ hb)
-    · intro v
-      obtain ⟨hl, hr⟩ := shift_degrees D k v
-      simpa only [hl, hr] using zig_degrees h.1 (k + v)
-    · intro a ha b hb
-      simpa [translateArc] using no_shared_end_start h.1 (mem _ ha) (mem _ hb)
-  · intro h
-    constructor
-    · apply zig_mk
-      · constructor
-        · intro a ha
-          obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-          have := h.1.1 _ hz
-          simp only [translateArc]
-          omega
-        · intro a ha b hb
-          obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-          obtain ⟨w, hw, rfl⟩ := mem_image.mp hb
-          simpa [translateArc] using h.1.2 _ hz _ hw
-      · intro v
-        by_cases hv : k ≤ v
-        · obtain ⟨z, rfl⟩ := Nat.exists_eq_add_of_le hv
-          obtain ⟨hl, hr⟩ := shift_degrees D k z
-          simpa only [hl, hr] using zig_degrees h z
-        · have hem (f : ℕ × ℕ → ℕ) (hf : ∀ a, k ≤ f (translateArc k a)) :
-            ((translate k D).filter fun a => f a = v) = ∅ := by
-            apply filter_eq_empty_iff.mpr
-            rintro a ha he
-            obtain ⟨b, hb, rfl⟩ := mem_image.mp ha
-            exact hv (he ▸ hf b)
-          simp [ldeg, rdeg, hem Prod.snd (fun _ => Nat.le_add_right ..),
-            hem Prod.fst (fun _ => Nat.le_add_right ..)]
-      · intro a ha b hb
-        obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-        obtain ⟨w, hw, rfl⟩ := mem_image.mp hb
-        simpa [translateArc] using no_shared_end_start h hz hw
-    · intro a ha
-      obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-      have := h.1.1 _ hz
-      simp only [translateArc]
-      omega
+    After k (k + n) (translate k D) ↔ IsZigzagStack n D :=
+  stack_translate_iff k n D (fun l r => l + r ≤ 2 ∧ (l + r = 2 → l = 2 ∨ r = 2)) (by decide)
 
 private theorem reflect_zig {n : ℕ} {D : Diagram} (h : IsZigzagStack n D) :
     IsZigzagStack n (reflect n D) := by
@@ -645,18 +620,19 @@ private theorem right_after_count (j N : ℕ) (r : Prop) (hj : j ≤ N) :
   rw [Nat.add_sub_cancel_left]
   symm
   apply Nat.card_congr
+  have back (E : Subtype (rightAfter j (j + n) r)) := translate_untranslate E.2.1.1.1 E.2.1.2
   refine
     {
       toFun := fun D =>
         ⟨translate j D.1, (after_translate j n D.1).mpr D.2.1, fun hr => ?_⟩,
       invFun := fun E => ⟨untranslate j E.1, (after_translate j n _).mp ?_, fun hr => ?_⟩,
       left_inv := fun D => Subtype.ext (untranslate_translate j D.1),
-      right_inv := fun E => Subtype.ext (translate_untranslate E.2.1) }
+      right_inv := fun E => Subtype.ext (back E) }
   · rw [(shift_degrees D.1 j n).1]
     exact D.2.2 hr
-  · rw [translate_untranslate E.2.1]
+  · rw [back E]
     exact E.2.1
-  · rw [← (shift_degrees (untranslate j E.1) j n).1, translate_untranslate E.2.1]
+  · rw [← (shift_degrees (untranslate j E.1) j n).1, back E]
     exact E.2.2 hr
 
 private theorem quiet_bounded (N : ℕ) (l r : Prop) (D : Diagram) :
@@ -1201,70 +1177,9 @@ private noncomputable def C (m n a b : ℕ) (ban : Prop) :=
 
 private theorem after_translate (m k n : ℕ) (D : Diagram) :
     Reg m (k + n) (translate k D) ∧ (∀ a ∈ translate k D, k < a.1) ↔ Reg m n D := by
-  have mem (a : ℕ × ℕ) (ha : a ∈ D) : translateArc k a ∈ translate k D :=
-    mem_image_of_mem _ ha
-  constructor
-  · rintro ⟨h, hs⟩
-    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-    · intro a ha
-      have h' := h.1.1 _ (mem _ ha)
-      have h'' := hs _ (mem _ ha)
-      simp only [translateArc] at h' h''
-      omega
-    · intro a ha b hb
-      simpa [translateArc] using h.1.2 _ (mem _ ha) _ (mem _ hb)
-    · intro a ha
-      simpa [translateArc, Nat.add_sub_add_left] using h.2.1 _ (mem _ ha)
-    · intro v
-      obtain ⟨hl, hr⟩ := shift_degrees D k v
-      simpa only [hl, hr] using h.2.2 (k + v)
-  · intro h
-    refine ⟨⟨⟨?_, ?_⟩, ?_, ?_⟩, ?_⟩
-    · intro a ha
-      obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-      have := h.1.1 _ hz
-      simp only [translateArc]
-      omega
-    · intro a ha b hb
-      obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-      obtain ⟨w, hw, rfl⟩ := mem_image.mp hb
-      simpa [translateArc] using h.1.2 _ hz _ hw
-    · intro a ha
-      obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-      simpa [translateArc, Nat.add_sub_add_left] using h.2.1 z hz
-    · intro v
-      by_cases hc : k ≤ v
-      · obtain ⟨w, rfl⟩ := Nat.exists_eq_add_of_le hc
-        obtain ⟨hl, hr⟩ := shift_degrees D k w
-        simpa only [hl, hr] using h.2.2 w
-      · have no (f : ℕ × ℕ → ℕ) (hf : ∀ a, k ≤ f (translateArc k a)) :
-          ((translate k D).filter fun a => f a = v) = ∅ := by
-          apply filter_eq_empty_iff.mpr
-          rintro a ha he
-          obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-          exact hc (he ▸ hf z)
-        simp [ldeg, rdeg, no Prod.snd (fun _ => Nat.le_add_right ..),
-          no Prod.fst (fun _ => Nat.le_add_right ..)]
-    · intro a ha
-      obtain ⟨z, hz, rfl⟩ := mem_image.mp ha
-      have := h.1.1 _ hz
-      simp only [translateArc]
-      omega
-
-private theorem unshift_back {m k N : ℕ} {D : Diagram} (h : Reg m N D)
-    (hs : ∀ a ∈ D, k < a.1) : translate k (untranslate k D) = D := by
-  have inv (a : ℕ × ℕ) (ha : a ∈ D) : translateArc k (a.1 - k, a.2 - k) = a := by
-    have := hs a ha
-    have := h.1.1 a ha
-    apply Prod.ext <;> simp only [translateArc] <;> omega
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨b, hb, rfl⟩ := mem_image.mp hz
-    obtain ⟨a, ha, rfl⟩ := mem_image.mp hb
-    simpa [inv a ha] using ha
-  · intro hz
-    exact mem_image.mpr ⟨_, mem_image_of_mem _ hz, inv z hz⟩
+  rw [reg_iff, reg_iff, and_left_comm, and_assoc, and_left_comm (a := IsStack n D)]
+  refine and_congr ?_ (stack_translate_iff k n D (fun l r => l + r ≤ 2) (by decide))
+  simp only [IsMRegular, translate, forall_mem_image, translateArc, Nat.add_sub_add_left]
 
 private theorem window_shift {m k n a b : ℕ} (ban : Prop) (D : Diagram) :
     Window m k (k + n) a b ban (translate k D) ↔ Window m 0 n a b ban D := by
@@ -1293,13 +1208,13 @@ private theorem window_count (m k N a b : ℕ) (ban : Prop) (hk : k ≤ N) :
   rw [Nat.add_sub_cancel_left]
   symm
   apply Nat.card_congr
+  have back (E : Subtype (Window m k (k + n) a b ban)) := translate_untranslate E.2.1.1 E.2.2.1
   exact
     { toFun := fun D => ⟨translate k D.1, (window_shift ban D.1).mpr D.2⟩,
       invFun := fun E =>
-        ⟨untranslate k E.1,
-          (window_shift ban _).mp (by rw [unshift_back E.2.1 E.2.2.1]; exact E.2)⟩,
+        ⟨untranslate k E.1, (window_shift ban _).mp (by rw [back E]; exact E.2)⟩,
       left_inv := fun D => Subtype.ext (untranslate_translate k D.1),
-      right_inv := fun D => Subtype.ext (unshift_back D.2.1 D.2.2.1) }
+      right_inv := fun D => Subtype.ext (back D) }
 
 private theorem deg_zero (f : ℕ × ℕ → ℕ) (v : ℕ) (D : Diagram) :
     degree f v D = 0 ↔ ∀ a ∈ D, f a ≠ v := by

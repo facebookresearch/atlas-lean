@@ -9,6 +9,8 @@ Reading from the units place first makes division by the base a shift: after the
 ## Statements
 
 - [Digits from repeated division](digits-from-repeated-division.md) — `Nat.digits`.
+- [Recovering a digit list from its value](recovering-a-digit-list-from-its-value.md) — `Nat.digits_ofDigits`.
+- [Value of a concatenation of digit lists](value-of-concatenated-digit-lists.md) — `Nat.ofDigits_append`.
 
 ## In Mathlib
 

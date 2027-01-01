@@ -217,11 +217,12 @@ $y$-coordinates. Let $q > 1$ and $qP = \{qp : p \in P\}$. Then for every real $n
 $\mathrm{opx}(n, qP) \le (\lceil qd/c \rceil + 1)^2 \, \mathrm{opx}(m, P)$, where
 $m = \lceil \lceil n/c \rceil / (\lceil qd/c \rceil + 1) \rceil \, c$.
 
+Geneson assumes $n > 0$; the bound for arbitrary real $n$ is derived here.
+
 Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.12
 (`integers-2024-A1-lem-2-12`). -/
 public theorem opx_dilate_le {P : Set (ℝ × ℝ)} (hP : P.Finite) {c d q n : ℝ} (hc : 0 < c) (hq
 : 1 < q)
-    (hn : 0 < n)
     (hx : ∀ p ∈ P, ∀ p' ∈ P, p.1 < p'.1 → (∀ r ∈ P, ¬ (p.1 < r.1 ∧ r.1 < p'.1)) →
       c ≤ p'.1 - p.1 ∧ p'.1 - p.1 ≤ d)
     (hy : ∀ p ∈ P, ∀ p' ∈ P, p.2 < p'.2 → (∀ r ∈ P, ¬ (p.2 < r.2 ∧ r.2 < p'.2)) →
@@ -229,7 +230,6 @@ public theorem opx_dilate_le {P : Set (ℝ × ℝ)} (hP : P.Finite) {c d q n : �
     opx n ((fun p : ℝ × ℝ => q • p) '' P) ≤
       ((⌈q * d / c⌉ : ℝ) + 1) ^ 2 *
         opx ((⌈(⌈n / c⌉ : ℝ) / ((⌈q * d / c⌉ : ℝ) + 1)⌉ : ℝ) * c) P := by
-  have _ : 0 < n := hn
   by_cases hsub : P.Subsingleton
   · have hLHS : opx n ((fun p : ℝ × ℝ => q • p) '' P) = 0 :=
       opx_of_subsingleton (hsub.image _)

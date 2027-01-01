@@ -10,11 +10,15 @@ The proof rests on Hahn's Theorem 1, a random-restriction induction on depth: fo
 
 ## Depends on
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Hahn's transformer](../transformer-recognizers/hahn-transformers/hahn-transformer.md)
+- [Hahn's attention modes](../transformer-recognizers/hahn-transformers/hahn-attention.md)
+- [Acceptance by Hahn's transformer](../transformer-recognizers/hahn-transformers/accepts.md)
+- [Language of Hahn's transformer](../transformer-recognizers/hahn-transformers/language.md)
 
 ## Proof depends on
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Attention weights of Hahn's models](../transformer-recognizers/hahn-transformers/weights.md)
+- [Activations of Hahn's transformer](../transformer-recognizers/hahn-transformers/activations.md)
 
 ## Background
 

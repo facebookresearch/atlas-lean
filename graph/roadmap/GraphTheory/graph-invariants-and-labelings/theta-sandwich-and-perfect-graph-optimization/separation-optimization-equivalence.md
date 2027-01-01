@@ -15,8 +15,24 @@ From separation to optimization: run the central-cut ellipsoid method on $P \cap
 - [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid-run-finds-point.md)
 - [Volume reduction of the ellipsoid method](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-ratio-lt-exp.md)
 - [Polar of a set](../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md)
+- [Vertices of standard-form polyhedra have small denominators](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/vertices-of-standard-form-polyhedra-have-small-denominators.md)
+- [Near-optimal points round to optimal vertices](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/near-optimal-points-round-to-optimal-vertices.md)
+- [Polarity of separation and optimization](../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/polarity-of-separation-and-optimization.md)
+
+## Expansion
+
+For the general oracle reductions, separate the following steps (Grötschel–Lovász–Schrijver, Chapter 6):
+
+- **Facet–vertex complexity bounds** (GLS Lemma 6.2.4): a polyhedron of facet-complexity $\varphi$ has vertex-complexity at most $4 n^2 \varphi$, and one of vertex-complexity $\nu$ has facet-complexity at most $3 n^2 \nu$, derived via Hadamard's determinant inequality and Cramer's rule.
+- **Weak-to-strong reduction via rational rounding and simultaneous Diophantine approximation** (GLS §§5.3, 6.2–6.4): using LLL basis reduction (or continued fractions) to round an $\varepsilon$-approximate feasible or optimal point returned by the ellipsoid method to an exact rational point or affine hull equation of $P$.
+- **Handling non-full-dimensional polyhedra** (GLS §6.4): sliding-objective ellipsoid iterations that iteratively discover linearly independent equations satisfied by $P$ and project onto the affine hull of $P$ until full-dimensionality holds.
+- **Optimization to separation via polarity** (GLS Theorem 6.4.9): after testing feasibility, translate by a feasible point. Explain how an optimization oracle for the translated polyhedron separates its polar, how to optimize over that polar by the first reduction, and how to recover a separating inequality for the original query.
+
+The [convex-body problems](../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/separation-and-optimization-problems.md) require ball data. The [weak oracle equivalence](../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/separation-optimization-equivalence-for-convex-bodies.md) (1981, Theorem (3.1), p. 177) is for bounded, full-dimensional bodies supplied with such data. The [strong rational-polytope](../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/strong-problems-for-rational-polytopes.md) result (Theorem (3.8), p. 180) also assumes full dimension. Neither result alone covers unbounded or lower-dimensional polyhedra. The 1981 paper discusses the failure of the weak-optimization reduction without the ball data on pp. 179–180.
 
 ## Sources
 
 - M. Grotschel, L. Lovasz, A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", Combinatorica 1 (1981).
+  Published version, pp. 169–197, <https://doi.org/10.1007/BF02579273>: Theorems (3.1) and (3.8), pp. 177 and 180.
 - M. Grotschel, L. Lovasz, A. Schrijver, "Geometric Algorithms and Combinatorial Optimization", Springer (1988).
+  For the full oracle result, see also the 2nd corrected edition (1993), §6.4, Theorem (6.4.9), <https://doi.org/10.1007/978-3-642-78240-4> (not read; unverified).

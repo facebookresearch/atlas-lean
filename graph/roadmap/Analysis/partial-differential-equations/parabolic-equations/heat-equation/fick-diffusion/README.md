@@ -34,6 +34,7 @@
 - [The complementary error function is strictly decreasing](erfc-strict-anti.md)
 - [The complementary error function vanishes at infinity](erfc-tendsto-at-top.md)
 - [Tail integral form of the complementary error function](erfc-tail.md)
+- [First three moments of the complementary error function](first-three-moments-of-the-complementary-error-function.md)
 - [The complementary error function is nonnegative on \[0, ∞)](erfc-nonneg.md)
 - [Erfc le gauss](erfc-le-gauss.md)
 

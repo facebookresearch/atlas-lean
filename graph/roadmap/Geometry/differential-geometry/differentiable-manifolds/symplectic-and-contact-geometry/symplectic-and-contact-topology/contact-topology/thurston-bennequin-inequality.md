@@ -23,14 +23,20 @@ In particular, every Legendrian unknot in a tight contact $3$-manifold satisfies
 
 - [Overtwisted disks and the tight versus overtwisted dichotomy](tight-and-overtwisted-contact-three-manifolds.md)
 - [Thurston–Bennequin number and rotation number of a Legendrian knot](thurston-bennequin-and-rotation-numbers.md)
+- [Signed index formula for a characteristic foliation](signed-index-formula-for-characteristic-foliations.md)
+- [Vanishing Thurston–Bennequin number for a single boundary sign](vanishing-thurston-bennequin-number-for-a-single-boundary-sign.md)
+- [Giroux–Fuchs cancellation of a same-sign elliptic–hyperbolic pair](giroux-fuchs-characteristic-foliation-cancellation.md)
 
 ## Expansion
+
 
 An expansion of Eliashberg's characteristic-foliation proof factors into:
 
 - **Generic perturbation of $\Sigma$ rel $\partial\Sigma = L$:** making $\Sigma_\xi$ Morse–Smale with elliptic ($e_\pm$) and hyperbolic ($h_\pm$) singularities of positive and negative sign;
 - **Poincaré–Hopf index relations:** establishing $\chi(\Sigma) = (e_+ - h_+) + (e_- - h_-)$ and $\operatorname{rot}(L, [\Sigma]) = (e_+ - h_+) - (e_- - h_-)$ (and modifying $\Sigma$ near $L$ to track $\operatorname{tb}(L)$ via boundary singularities);
 - **Giroux–Eliashberg elimination lemma in a tight contact $3$-manifold:** eliminating every positive elliptic singularity paired with a hyperbolic singularity (and symmetrically negative ones) without creating an overtwisted disk, forcing $e_+ - h_+ \le 0$ and $e_- - h_- \le 0$, which yields the Bennequin–Eliashberg inequality (Eliashberg 1992; Geiges, §4.6).
+
+The signed index formula relates the counts of isolated, nondegenerate elliptic and hyperbolic singularities to the Euler characteristic and Euler number for a closed surface or a surface whose boundary curve is everywhere transverse to the contact planes (Eliashberg, §3.1, Proposition 3.1.1, p. 172). The boundary vanishing criterion treats a smooth Legendrian boundary whose singularities all have the same sign (§3.2, Proposition 3.2.2, p. 173). The Giroux–Fuchs lemma cancels a same-sign pair joined by a trajectory in the interior or along the smooth Legendrian boundary; in the latter case the boundary stays fixed (§3.3, Lemma 3.3.1, p. 173). The proof still requires a boundary calculation relating the counts to both Legendrian invariants for a general Seifert surface and a global argument using tightness to bound the relevant signed counts. Local cancellation alone does not establish that the required pairs exist.
 
 ## Sources
 

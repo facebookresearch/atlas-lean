@@ -38,14 +38,15 @@ variable {C : Type uC} [Category.{vC} C]
 
 section Left
 
-variable [HasFiniteColimits C]
+variable [HasFiniteCoproducts C]
 
 /-- The finite original simplex Hom sets provide the actual finite-copy coproducts. -/
 instance homCoproducts (a b : SimplexCategory) : HasCoproductsOfShape (a ⟶ b) C := by
   let : Fintype (a ⟶ b) := Fintype.ofFinite _
-  exact hasColimitsOfShape_of_hasFiniteColimits C (Discrete (a ⟶ b))
+  infer_instance
 
-/-- The original evaluation-left-adjoint cosimplicial diagram of finite copies of an object. -/
+/-- The original evaluation-left-adjoint cosimplicial diagram of finite copies of an object.
+  Only finite coproducts are assumed. -/
 abbrev leftFree : C ⥤ CosimplicialObject C := evaluationLeftAdjoint C ⦋0⦌
 
 /-- The original finite-copy fold to the same object's constant cosimplicial diagram. -/
@@ -106,12 +107,13 @@ section Right
 
 variable [HasFiniteLimits C]
 
+omit [HasFiniteLimits C] in
 /-- The finite original opposite-simplex Hom sets provide the actual finite powers. -/
-local instance homProducts (a b : SimplexCategoryᵒᵖ) : HasProductsOfShape (a ⟶ b) C := by
+local instance homProducts [HasFiniteProducts C] (a b : SimplexCategoryᵒᵖ) :
+    HasProductsOfShape (a ⟶ b) C := by
   let : Finite (a ⟶ b) :=
     Finite.of_injective (fun f : a ⟶ b ↦ f.unop) (fun _ _ h ↦ Quiver.Hom.unop_inj h)
-  let : Fintype (a ⟶ b) := Fintype.ofFinite _
-  exact hasLimitsOfShape_of_hasFiniteLimits C (Discrete (a ⟶ b))
+  infer_instance
 
 /-- The original finite-power diagonal from the same object's constant simplicial diagram. -/
 def simplicialDiagonal : SimplicialObject.const C ⟶ cofree (C := C) 0 where

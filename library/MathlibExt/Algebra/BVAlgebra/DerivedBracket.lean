@@ -16,7 +16,7 @@ import Mathlib.Tactic.Abel
 /-!
 # Derived brackets of differential Batalin–Vilkovisky algebras
 
-Let `A` be a `ℤ`-graded algebra over a commutative ring, with grading `𝒜` (`GradedAlgebra 𝒜`),
+Let `A` be a `ℤ`-graded algebra over a commutative semiring, with grading `𝒜` (`GradedAlgebra 𝒜`),
 graded commutative. A *differential Batalin–Vilkovisky algebra* (dGBV algebra) structure on it is
 a differential `d` of degree `+1` that is a graded derivation, and an operator `Δ` of degree `-1`
 with `Δ² = 0` and `dΔ + Δd = 0`, subject to the Batalin–Vilkovisky axiom below. The bracket of
@@ -63,7 +63,7 @@ Signs `(-1)ⁿ` are written `n.negOnePow • x`, with `Int.negOnePow n : ℤˣ`.
 
 namespace MathlibExt
 
-variable {R A : Type*} [CommRing R] [Ring A] [Algebra R A]
+variable {R A : Type*} [CommSemiring R] [Ring A] [Algebra R A]
 
 /-- The Batalin–Vilkovisky bracket formula in degree `m`:
 `α ↦ β ↦ α Δβ + (-1)ᵐ (Δα) β - (-1)ᵐ Δ(α β)`. It is the bracket of `α` and `β` when `α` has
@@ -140,12 +140,30 @@ theorem bracket_mul {m n : ℤ} {α β : A} (hα : α ∈ 𝒜 m) (hβ : β ∈ 
   simp only [G.bracket_eq hα, ← bvBracketOfDegree_apply]
   exact G.bv hα hβ γ
 
+/-- Graded pieces are closed under negation (automatic from the decomposition, even when `R` is
+only a semiring). -/
+private theorem neg_mem_of_mem {n : ℤ} {x : A} (hx : x ∈ 𝒜 n) : -x ∈ 𝒜 n := by
+  classical
+  have h0 : DirectSum.decompose 𝒜 (-x + x) =
+      DirectSum.decompose 𝒜 (-x) + DirectSum.decompose 𝒜 x := DirectSum.decompose_add 𝒜 _ _
+  rw [neg_add_cancel, DirectSum.decompose_zero] at h0
+  have h1 := congrArg (fun z : DirectSum ℤ (fun i => 𝒜 i) => (z n : A)) h0
+  simp only [DirectSum.zero_apply, ZeroMemClass.coe_zero, DirectSum.add_apply, Submodule.coe_add,
+    DirectSum.decompose_of_mem_same 𝒜 hx] at h1
+  rw [← eq_neg_of_add_eq_zero_left h1.symm]
+  exact SetLike.coe_mem _
+
+private theorem units_smul_mem {n : ℤ} (u : ℤˣ) {x : A} (hx : x ∈ 𝒜 n) : u • x ∈ 𝒜 n := by
+  rcases Int.units_eq_one_or u with rfl | rfl
+  · simpa using hx
+  · rw [Units.neg_smul, one_smul]; exact neg_mem_of_mem hx
+
 /-- The bracket of elements of degrees `m` and `n` has degree `m + n - 1`. -/
 theorem bracket_mem {m n : ℤ} {α β : A} (hα : α ∈ 𝒜 m) (hβ : β ∈ 𝒜 n) :
     G.bracket α β ∈ 𝒜 (m + n - 1) := by
-  rw [G.bracket_eq hα]
-  refine sub_mem (add_mem ?_ (Submodule.smul_of_tower_mem _ _ ?_))
-    (Submodule.smul_of_tower_mem _ _ ?_)
+  rw [G.bracket_eq hα, sub_eq_add_neg (α * G.delta β + _)]
+  refine add_mem (add_mem ?_ (units_smul_mem (𝒜 := 𝒜) _ ?_))
+    (neg_mem_of_mem (𝒜 := 𝒜) (units_smul_mem (𝒜 := 𝒜) _ ?_))
   · have := SetLike.mul_mem_graded hα (G.delta_mem hβ)
     rwa [show m + (n - 1) = m + n - 1 by abel] at this
   · have := SetLike.mul_mem_graded (G.delta_mem hα) hβ

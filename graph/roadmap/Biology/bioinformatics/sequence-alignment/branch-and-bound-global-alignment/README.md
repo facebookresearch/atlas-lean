@@ -2,7 +2,21 @@
 
 Exact global pairwise alignment by best-first search over partial alignments, with score bounds that let branches be pruned without losing optimality.
 
-- [Fitness-score bounds and safe pruning in branch-and-bound global alignment](fitness-score-bounds-and-safe-pruning-in-branch-and-bound-global-alignment.md)
+For integer match, mismatch and linear gap scores $M > 0$, $M_s < 0$ and $G < 0$, the
+[fitness bounds and safe pruning theorem](../branch-and-bound-alignment-bounds/fitness-bounds-and-safe-pruning.md)
+gives the same optimum as the [Needleman–Wunsch table](../pairwise-sequence-alignment/nw-tab-eq-nw-score.md).
+At a node with prefix score $p$ and remaining lengths $u,v$, write $x = \min(u,v)$ and $y = |u-v|$.
+The [fitness pair](fitness.md) lists the upper estimate first:
+
+$$
+(T_{\max}, T_{\min}) = (p + xM + yG,\ p + xM_s + yG).
+$$
+
+The upper estimate bounds every completion from above. The lower estimate bounds the best
+completion from below, not necessarily every completion. The changes to the pair are
+$(0,M-M_s)$ for a match, $(M_s-M,0)$ for a mismatch, $(0,0)$ for a gap that shrinks $y$,
+and $(2G-M,2G-M_s)$ for a gap that widens $y$.
+
 - [Low order value optimization for structural alignment](low-order-value-optimization-for-structural-alignment/README.md)
 - [Scores](scores.md)
 - [Subst](subst.md)
@@ -51,3 +65,13 @@ Exact global pairwise alignment by best-first search over partial alignments, wi
 - [Sum of squared distances of corresponding atoms](sum-sq-dist.md)
 - [Procrustes superposition](is-procrustes-superposition.md)
 - [Procrustes superposition does not maximize the score](exists-is-procrustes-superposition-lt-st.md)
+
+## Remarks
+
+The source's claims beyond the statement above. The speed-up of FOGSAA over the quadratic table
+on similar sequences is attributed to pruning (not read; unverified). The correctness theorem
+compares scores, not running times.
+
+## Sources
+
+- A. Chakraborty and S. Bandyopadhyay, "FOGSAA: Fast Optimal Global Sequence Alignment Algorithm", Scientific Reports 3 (2013) 1746, <https://doi.org/10.1038/srep01746>, PMCID PMC3638164. Definitions of Present, Future and Fitness Scores; Lemmas 1–4 and Corollary 1 (not read; unverified).

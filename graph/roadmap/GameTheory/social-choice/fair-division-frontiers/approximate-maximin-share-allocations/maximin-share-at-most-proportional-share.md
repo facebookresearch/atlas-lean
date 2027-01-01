@@ -1,14 +1,13 @@
 # The maximin share is at most the proportional share
 
-Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. For every agent $i$, the [maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md) $\mu_i$ satisfies $\mu_i \le v_i(M)/n$. Moreover the maximin share is scale-invariant: replacing $v_i$ by $\lambda v_i$ for $\lambda > 0$ multiplies $\mu_i$ by $\lambda$, so an instance can be normalized so that $\mu_i = 1$ (or $v_i(M) = n$) for every agent with positive maximin share.
+Let $N$ be a nonempty finite set of $n$ agents and $M$ a finite, possibly empty set of indivisible goods. Assume equality is decidable on both sets. In a valuation profile $v$, agent $i$ assigns each good $g$ an arbitrary real value $v_i(g)$ and each bundle $S \subseteq M$ the value $v_i(S) = \sum_{g \in S} v_i(g)$.
 
-## Proof sketch
+An allocation assigns each good to exactly one agent, allowing empty bundles. Agent $i$'s [maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md) $\mu_i(v)$ is the maximum, over all allocations, of the smallest value that $i$ assigns to any agent's bundle.
 
-In any partition the smallest bundle is worth at most the average $v_i(M)/n$. Scale invariance is immediate from additivity.
-
-## Depends on
-
-- [Maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md)
+1. For every agent $i$, the maximin share is at most the proportional share: $\mu_i(v) \le v_i(M)/n$.
+2. For any agent $i$ and any real $\lambda > 0$, if a profile $w$ satisfies $w_i(g) = \lambda v_i(g)$ for every good $g$, then $\mu_i(w) = \lambda \mu_i(v)$, regardless of the other agents' valuations in $w$.
+3. There are positive real factors $c_i$ for all agents such that the profile $w_i(g) = c_i v_i(g)$ satisfies $\mu_i(w) = 1$ for every agent $i$ with $\mu_i(v) > 0$.
+4. There are also positive real factors $d_i$ for all agents such that $\sum_{g \in M} d_i v_i(g) = n$ for every agent $i$ with $\mu_i(v) > 0$.
 
 ## Sources
 

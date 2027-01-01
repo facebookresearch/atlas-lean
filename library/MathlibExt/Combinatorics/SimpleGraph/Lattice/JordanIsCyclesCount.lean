@@ -29,7 +29,10 @@ Jordan statement for such `P`. Two disjoint unit squares are an example.
 ## Main results
 
 * `StatMech.Lattice.jic_addWalk_tc`: adding a path on new vertices keeps the region count.
+* `StatMech.Lattice.jcx_addWalk_tc`: the same, even if the path's last vertex has edges.
 * `StatMech.Lattice.jic_tc_deleteCycle`: removing a cycle lowers the region count by one.
+* `StatMech.Lattice.jcx_tc_deleteCycle`: the same in a subgraph `K` of `P.G` with all degrees even,
+  for a cycle whose vertices, other than its base vertex, are isolated once it is removed.
 * `StatMech.Lattice.jic_tc_eq_faceCount`: for unions of cycles, region count equals face count.
 * `StatMech.Lattice.jic_faithfulDiscreteJordan`: `whc_FaithfulDiscreteJordan P` when `P.G` is a
   union of cycles.
@@ -258,30 +261,28 @@ theorem jic_tc_sup_edge_keep (P : PlanarZ2Subgraph) (H : SimpleGraph P.V) {x z :
   unfold jic_tc
   rw [hpushEq, ← hswap, hkeep]
 
-theorem jic_addWalk_tc (P : PlanarZ2Subgraph) :
+theorem jcx_addWalk_tc (P : PlanarZ2Subgraph) :
     ∀ {x y : P.V} (q : P.G.Walk x y) (H : SimpleGraph P.V), q.IsPath →
-      (∀ u ∈ q.support, ∀ w, ¬ H.Adj u w) →
+      (∀ u ∈ q.support, u ≠ y → ∀ w, ¬ H.Adj u w) →
       jic_tc P (H ⊔ q.toSubgraph.spanningCoe) = jic_tc P H := by
   intro x y q
   induction q with
   | nil =>
-    intro H _ _
-    congr 1
-    exact jvp_sup_nil_spanningCoe x H
+    intro H _ _; congr 1; exact jvp_sup_nil_spanningCoe x H
   | @cons x z y hadj p ih =>
     intro H hpath hiso
     obtain ⟨hpp, hxns⟩ := (Walk.cons_isPath_iff hadj p).mp hpath
-    have hiso_p : ∀ u ∈ p.support, ∀ w, ¬ H.Adj u w := fun u hu w =>
-      hiso u (by rw [Walk.support_cons]; exact List.mem_cons_of_mem _ hu) w
+    have hiso_p : ∀ u ∈ p.support, u ≠ y → ∀ w, ¬ H.Adj u w := fun u hu hne w =>
+      hiso u (by rw [Walk.support_cons]; exact List.mem_cons_of_mem _ hu) hne w
     set Hp := H ⊔ p.toSubgraph.spanningCoe with hHp
     have ihHp : jic_tc P Hp = jic_tc P H := ih H hpp hiso_p
     have hxinsupp : x ∈ (Walk.cons hadj p).support := by
       rw [Walk.support_cons]; exact List.mem_cons_self
+    have hxney : x ≠ y := by intro h; subst h; exact hxns (Walk.end_mem_support p)
     have hxiso : ∀ w, ¬ Hp.Adj x w := by
-      intro w hadjw
-      rw [hHp, sup_adj] at hadjw
+      intro w hadjw; rw [hHp, sup_adj] at hadjw
       rcases hadjw with h | h
-      · exact hiso x hxinsupp w h
+      · exact hiso x hxinsupp hxney w h
       · rw [Subgraph.spanningCoe_adj] at h
         exact hxns (p.mem_verts_toSubgraph.mp (p.toSubgraph.edge_vert h))
     have hxz : x ≠ z := fun h => hxns (h ▸ Walk.start_mem_support p)
@@ -290,6 +291,12 @@ theorem jic_addWalk_tc (P : PlanarZ2Subgraph) :
     have hlat : (hypercubicLattice 2).Adj (P.emb x) (P.emb z) := P.isSub hadj
     have hkeep := jic_tc_sup_edge_keep P Hp hxz hlat hxiso
     rw [hunion, hkeep, ihHp]
+
+theorem jic_addWalk_tc (P : PlanarZ2Subgraph) :
+    ∀ {x y : P.V} (q : P.G.Walk x y) (H : SimpleGraph P.V), q.IsPath →
+      (∀ u ∈ q.support, ∀ w, ¬ H.Adj u w) →
+      jic_tc P (H ⊔ q.toSubgraph.spanningCoe) = jic_tc P H :=
+  fun q H hpath hiso => jcx_addWalk_tc P q H hpath fun u hu _ => hiso u hu
 
 /-- Every vertex of `K` has even degree. -/
 def jcx_IsEven {V : Type*} (K : SimpleGraph V) : Prop :=
@@ -398,8 +405,22 @@ theorem jic_tc_close_edge (P : PlanarZ2Subgraph) (Kq : SimpleGraph P.V)
   unfold jic_tc
   rw [hpushEq]; omega
 
-theorem jic_tc_deleteCycle (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
-    (hKle : K ≤ P.G) (hcyc : K.IsCycles) {v : P.V} (p : K.Walk v v) (hp : p.IsCycle) :
+theorem jcx_walk_spanningCoe_reachable {V : Type*} {G : SimpleGraph V} {x y : V} (q : G.Walk x y) :
+    q.toSubgraph.spanningCoe.Reachable x y := by
+  induction q with
+  | nil => exact Reachable.refl _
+  | @cons a b c hadj p ih =>
+    have hstep : (Walk.cons hadj p).toSubgraph.spanningCoe.Adj a b := by
+      rw [Subgraph.spanningCoe_adj, Walk.toSubgraph]; left; rw [subgraphOfAdj_adj]
+    have hmono : p.toSubgraph.spanningCoe ≤ (Walk.cons hadj p).toSubgraph.spanningCoe := by
+      intro s t hst; rw [Subgraph.spanningCoe_adj] at hst ⊢
+      rw [Walk.toSubgraph]; right; exact hst
+    exact hstep.reachable.trans (ih.mono hmono)
+
+theorem jcx_tc_deleteCycle (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
+    (hKle : K ≤ P.G) (hev : jcx_IsEven K) {v : P.V} (p : K.Walk v v) (hp : p.IsCycle)
+    (hiso : ∀ u ∈ p.support, u ≠ v →
+      ∀ w, ¬ (K.deleteEdges p.toSubgraph.edgeSet).Adj u w) :
     jic_tc P K = jic_tc P (K.deleteEdges p.toSubgraph.edgeSet) + 1 := by
   classical
   have : Finite P.V := P.finV
@@ -410,16 +431,10 @@ theorem jic_tc_deleteCycle (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
     | nil => exact absurd Walk.nil_nil hp.not_nil
     | cons hadj q => rw [Walk.cons_isCycle_iff] at hp; exact ⟨_, hadj, q, rfl, hp.1⟩
   set K'' := K.deleteEdges p.toSubgraph.edgeSet with hK''
-  have hisoAll : ∀ u ∈ p.support, ∀ w, ¬ K''.Adj u w := by
-    intro u hu w hadjw
-    rw [hK'', deleteEdges_adj] at hadjw
-    obtain ⟨hKadj, hnotin⟩ := hadjw
-    have huv : u ∈ p.toSubgraph.verts := p.mem_verts_toSubgraph.mpr hu
-    have := (hp.adj_toSubgraph_iff_of_isCycles hcyc huv w).mpr hKadj
-    exact hnotin (by rw [Subgraph.mem_edgeSet]; exact this)
   have hqsub : ∀ u ∈ q.support, u ∈ p.support := by
     intro u hu; rw [hpeq, Walk.support_cons]; exact List.mem_cons_of_mem _ hu
-  have hisoQ : ∀ u ∈ q.support, ∀ w, ¬ K''.Adj u w := fun u hu w => hisoAll u (hqsub u hu) w
+  have hisoQ : ∀ u ∈ q.support, u ≠ v → ∀ w, ¬ K''.Adj u w :=
+    fun u hu hne w => hiso u (hqsub u hu) hne w
   set qG : P.G.Walk z v := q.mapLe hKle with hqG
   have hqGpath : qG.IsPath := (SimpleGraph.Walk.isPath_mapLe hKle).mpr hqpath
   have hsupp : qG.support = q.support := by
@@ -428,10 +443,10 @@ theorem jic_tc_deleteCycle (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
     ext w x
     rw [hqG, Subgraph.spanningCoe_adj, Subgraph.spanningCoe_adj,
       SimpleGraph.Walk.adj_toSubgraph_mapLe]
-  have hisoQG : ∀ u ∈ qG.support, ∀ w, ¬ K''.Adj u w := by
-    intro u hu w; rw [hsupp] at hu; exact hisoQ u hu w
+  have hisoQG : ∀ u ∈ qG.support, u ≠ v → ∀ w, ¬ K''.Adj u w := by
+    intro u hu hne w; rw [hsupp] at hu; exact hisoQ u hu hne w
   have haddK'' : K'' ≤ P.G := (deleteEdges_le _).trans hKle
-  have haddwalk := jic_addWalk_tc P qG K'' hqGpath hisoQG
+  have haddwalk := jcx_addWalk_tc P qG K'' hqGpath hisoQG
   set Kq := K'' ⊔ qG.toSubgraph.spanningCoe with hKqdef
   have hpspan : p.toSubgraph.spanningCoe = q.toSubgraph.spanningCoe ⊔ edge v z := by
     rw [hpeq]; exact jvp_consSpanningCoe hadj q
@@ -446,30 +461,45 @@ theorem jic_tc_deleteCycle (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
     · rintro (⟨hh, _⟩ | hh)
       · exact hh
       · exact p.toSubgraph.adj_sub hh
-  have hKeq2 : K = Kq ⊔ edge v z := by
-    rw [hKeq, hpspan, hKqdef, hspan]; ac_rfl
+  have hKeq2 : K = Kq ⊔ edge v z := by rw [hKeq, hpspan, hKqdef, hspan]; ac_rfl
   have hqreach : Kq.Reachable z v := by
-    obtain ⟨_, hreachAll⟩ := jvp_addWalk_faceCount qG K'' hqGpath hisoQG
-    exact hreachAll v (Walk.end_mem_support qG)
+    have hle : qG.toSubgraph.spanningCoe ≤ Kq := le_sup_right
+    exact (jcx_walk_spanningCoe_reachable qG).mono hle
   have hqspanle : q.toSubgraph.spanningCoe ≤ K := by
     intro a c h; exact q.toSubgraph.adj_sub (by rwa [Subgraph.spanningCoe_adj] at h)
   have hKqle : Kq ≤ P.G := by
     rw [hKqdef]
     exact sup_le haddK'' (by rw [hspan]; exact hqspanle.trans hKle)
+  have hvz_in_p : s(v, z) ∈ p.toSubgraph.edgeSet := by
+    rw [hpeq]
+    have : s(v, z) ∈ (Walk.cons hadj q).edges := by
+      rw [Walk.edges_cons]; exact List.mem_cons_self
+    rw [(Walk.cons hadj q).mem_edges_toSubgraph]; exact this
   have hnotKq : ¬ Kq.Adj v z := by
     rw [hKqdef, sup_adj]
     rintro (h | h)
-    · exact hisoAll v (by rw [hpeq, Walk.support_cons]; exact List.mem_cons_self) z h
+    · rw [hK'', deleteEdges_adj] at h
+      exact h.2 hvz_in_p
     · rw [hspan, Subgraph.spanningCoe_adj, q.adj_toSubgraph_iff_mem_edges] at h
       have hpc : p.IsCycle := hp
       rw [hpeq, Walk.cons_isCycle_iff] at hpc
       exact hpc.2 (by rw [Sym2.eq_swap] at h ⊢; exact h)
   have hadjG : P.G.Adj v z := hKle hadj
   have hccK : jce_ClosedContour (jei_pushGraph P (Kq ⊔ edge v z)).edgeSet := by
-    rw [← hKeq2]; exact jic_isCycles_closedContour P K hKle hcyc
+    rw [← hKeq2]; exact jcx_pushGraph_closedContour P K hKle hev
   have : DecidableRel Kq.Adj := Classical.decRel _
   have hclose := jic_tc_close_edge P Kq hKqle hadjG hnotKq hqreach.symm hccK
   rw [hKeq2, hclose, hKqdef, haddwalk]
+
+theorem jic_tc_deleteCycle (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
+    (hKle : K ≤ P.G) (hcyc : K.IsCycles) {v : P.V} (p : K.Walk v v) (hp : p.IsCycle) :
+    jic_tc P K = jic_tc P (K.deleteEdges p.toSubgraph.edgeSet) + 1 := by
+  have hlfK : SimpleGraph.LocallyFinite K := fun w => Fintype.ofFinite _
+  refine jcx_tc_deleteCycle P K hKle (jcx_isEven_of_isCycles hcyc) p hp fun u hu _ w hadjw => ?_
+  rw [deleteEdges_adj] at hadjw
+  obtain ⟨hKadj, hnotin⟩ := hadjw
+  have huv : u ∈ p.toSubgraph.verts := p.mem_verts_toSubgraph.mpr hu
+  exact hnotin ((hp.adj_toSubgraph_iff_of_isCycles hcyc huv w).mpr hKadj)
 
 theorem jic_tc_eq_faceCount (P : PlanarZ2Subgraph) :
     ∀ (K : SimpleGraph P.V), K ≤ P.G → K.IsCycles → jic_tc P K = faceCount K := by

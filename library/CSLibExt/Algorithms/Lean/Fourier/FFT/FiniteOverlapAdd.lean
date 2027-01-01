@@ -220,48 +220,20 @@ private theorem extendNat_block (N L : ℕ) (x : Fin N → ℂ) (b i : ℕ) :
   · simp [hi]
   · simp [hi]
 
-private theorem shifted_per_block (N L M : ℕ) (x : Fin N → ℂ) (h : Fin M → ℂ)
-    (n b : ℕ) :
-    (if b * L ≤ n then linearConvolution L M (block N L x b) h (n - b * L) else 0) =
-      ∑ i ∈ Finset.range L,
-        (if b * L + i ≤ n then extendNat N x (b * L + i) * extendNat M h (n - (b * L + i))
-          else 0) := by
-  by_cases hb : b * L ≤ n
-  · simp only [hb, ↓reduceIte]
-    unfold linearConvolution
-    have hterm : ∀ i, extendNat L (block N L x b) i * extendNat M h (n - b * L - i) =
-        (if i < L then extendNat N x (b * L + i) * extendNat M h (n - (b * L + i))
-          else 0) := by
-      intro i
-      rw [extendNat_block]
-      by_cases hi : i < L
-      · simp only [hi, ↓reduceIte]
-        have hsub : n - b * L - i = n - (b * L + i) := (Nat.sub_add_eq n (b * L) i).symm
-        rw [hsub]
-      · simp [hi]
-    have hLHS : (∑ i ∈ Finset.range (n - b * L + 1),
-          extendNat L (block N L x b) i * extendNat M h (n - b * L - i)) =
-        ∑ i ∈ Finset.range (n - b * L + 1),
-          (if i < L then extendNat N x (b * L + i) * extendNat M h (n - (b * L + i))
-            else 0) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      exact hterm i
-    rw [hLHS]
-    conv_lhs => rw [← Finset.sum_filter]
-    conv_rhs => rw [← Finset.sum_filter]
-    have hset : (Finset.range (n - b * L + 1)).filter (fun i => i < L) =
-        (Finset.range L).filter (fun i => b * L + i ≤ n) := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_range]
-      omega
-    rw [hset]
-  · simp only [hb, ↓reduceIte]
-    symm
-    apply Finset.sum_eq_zero
-    intro i _
-    have hne : ¬ (b * L + i ≤ n) := by omega
-    simp [hne]
+/-- For signals of lengths `N` and `M` and any `K ≥ N`, coefficient `n` of the
+linear convolution is the sum over `j < K` of entry `j` of the first zero-extended
+signal times entry `n - j` of the second, with the terms at `j > n` replaced by
+zero. -/
+private theorem linearConvolution_eq_sum_range {N K : ℕ} (hNK : N ≤ K) (M : ℕ)
+    (x : Fin N → ℂ) (h : Fin M → ℂ) (n : ℕ) :
+    linearConvolution N M x h n =
+      ∑ j ∈ Finset.range K,
+        if j ≤ n then extendNat N x j * extendNat M h (n - j) else 0 := by
+  rw [← Finset.sum_filter]
+  refine (Finset.sum_subset (fun j hj => ?_) fun j hj hjK => ?_).symm
+  · exact Finset.mem_range_succ_iff.mpr (Finset.mem_filter.mp hj).2
+  · simp only [Finset.mem_filter, Finset.mem_range] at hj hjK
+    rw [extendNat_eq_zero_of_le N x j (by omega), zero_mul]
 
 /-- Transform-free decomposition: for `L ≥ 1`, the full linear convolution is the sum
 of the block linear convolutions shifted by their block starts. -/
@@ -270,123 +242,20 @@ theorem linearConvolution_eq_sum_shifted_blocks (N L M : ℕ) (hL : 1 ≤ L)
     linearConvolution N M x h n =
       ∑ b ∈ Finset.range (blockCount N L),
         if b * L ≤ n then linearConvolution L M (block N L x b) h (n - b * L) else 0 := by
-  have hL0 : 0 < L := by omega
-  have hRHS : (∑ b ∈ Finset.range (blockCount N L),
-        (if b * L ≤ n then linearConvolution L M (block N L x b) h (n - b * L) else 0)) =
-      ∑ b ∈ Finset.range (blockCount N L), ∑ i ∈ Finset.range L,
-        (if b * L + i ≤ n then extendNat N x (b * L + i) * extendNat M h (n - (b * L + i))
-          else 0) := by
-    apply Finset.sum_congr rfl
-    intro b _
-    exact shifted_per_block N L M x h n b
-  rw [hRHS]
-  have hprod : (∑ b ∈ Finset.range (blockCount N L), ∑ i ∈ Finset.range L,
-        (if b * L + i ≤ n then extendNat N x (b * L + i) * extendNat M h (n - (b * L + i))
-          else 0)) =
-      ∑ p ∈ Finset.range (blockCount N L) ×ˢ Finset.range L,
-        (if p.1 * L + p.2 ≤ n then
-            extendNat N x (p.1 * L + p.2) * extendNat M h (n - (p.1 * L + p.2))
-          else 0) := by
-    exact (Finset.sum_product (Finset.range (blockCount N L)) (Finset.range L)
-      (fun p => if p.1 * L + p.2 ≤ n then
-        extendNat N x (p.1 * L + p.2) * extendNat M h (n - (p.1 * L + p.2)) else 0)).symm
-  rw [hprod]
-  have hbij : (∑ p ∈ Finset.range (blockCount N L) ×ˢ Finset.range L,
-        (if p.1 * L + p.2 ≤ n then
-            extendNat N x (p.1 * L + p.2) * extendNat M h (n - (p.1 * L + p.2))
-          else 0)) =
-      ∑ j ∈ Finset.range (blockCount N L * L),
-        (if j ≤ n then extendNat N x j * extendNat M h (n - j) else 0) := by
-    refine Finset.sum_bij (M := ℂ) (s := Finset.range (blockCount N L) ×ˢ Finset.range L)
-      (t := Finset.range (blockCount N L * L))
-      (f := fun p => if p.1 * L + p.2 ≤ n then
-        extendNat N x (p.1 * L + p.2) * extendNat M h (n - (p.1 * L + p.2)) else 0)
-      (g := fun j => if j ≤ n then extendNat N x j * extendNat M h (n - j) else 0) ?_ ?_ ?_ ?_ ?_
-    · exact fun (p : ℕ × ℕ) (_ : p ∈ Finset.range (blockCount N L) ×ˢ Finset.range L) =>
-        p.1 * L + p.2
-    · intro p hp
-      simp only [Finset.mem_product, Finset.mem_range] at hp
-      simp only [Finset.mem_range]
-      obtain ⟨hb, hi⟩ := hp
-      have hb1 : p.1 + 1 ≤ blockCount N L := by omega
-      have hmul := Nat.mul_le_mul_right L hb1
-      have hrewrite : (p.1 + 1) * L = p.1 * L + L := by ring
-      rw [hrewrite] at hmul
-      omega
-    · intro p1 hp1 p2 hp2 heq
-      simp only [Finset.mem_product, Finset.mem_range] at hp1 hp2
-      obtain ⟨hb1, hi1⟩ := hp1
-      obtain ⟨hb2, hi2⟩ := hp2
-      have hdiv1 : (p1.1 * L + p1.2) / L = p1.1 := by
-        conv_lhs => rw [mul_comm p1.1 L]
-        rw [Nat.mul_add_div hL0]
-        rw [Nat.div_eq_of_lt hi1, add_zero]
-      have hdiv2 : (p2.1 * L + p2.2) / L = p2.1 := by
-        conv_lhs => rw [mul_comm p2.1 L]
-        rw [Nat.mul_add_div hL0]
-        rw [Nat.div_eq_of_lt hi2, add_zero]
-      have hmod1 : (p1.1 * L + p1.2) % L = p1.2 := by
-        conv_lhs => rw [mul_comm p1.1 L]
-        rw [Nat.mul_add_mod]
-        exact Nat.mod_eq_of_lt hi1
-      have hmod2 : (p2.1 * L + p2.2) % L = p2.2 := by
-        conv_lhs => rw [mul_comm p2.1 L]
-        rw [Nat.mul_add_mod]
-        exact Nat.mod_eq_of_lt hi2
-      have hb : p1.1 = p2.1 := by
-        have hcongr := congrArg (· / L) heq
-        simp only [hdiv1, hdiv2] at hcongr
-        exact hcongr
-      have hi : p1.2 = p2.2 := by
-        have hcongr := congrArg (· % L) heq
-        simp only [hmod1, hmod2] at hcongr
-        exact hcongr
-      exact Prod.ext_iff.mpr ⟨hb, hi⟩
-    · intro j hj
-      simp only [Finset.mem_range] at hj
-      have hb : j / L < blockCount N L := (Nat.div_lt_iff_lt_mul hL0).mpr hj
-      have hi : j % L < L := Nat.mod_lt j hL0
-      refine ⟨(j / L, j % L), Finset.mem_product.mpr ⟨Finset.mem_range.mpr hb,
-        Finset.mem_range.mpr hi⟩, ?_⟩
-      have hcomm : j / L * L + j % L = j := by
-        have h := Nat.div_add_mod j L
-        rwa [mul_comm] at h
-      exact hcomm
-    · intro p _
-      rfl
-  rw [hbij]
-  unfold linearConvolution
-  have hcover : N ≤ blockCount N L * L := le_blockCount_mul N L hL
-  have hRHS2 : (∑ j ∈ Finset.range (blockCount N L * L),
-        (if j ≤ n then extendNat N x j * extendNat M h (n - j) else 0)) =
-      ∑ j ∈ Finset.range (blockCount N L * L) ∩ Finset.range (n + 1),
-        extendNat N x j * extendNat M h (n - j) := by
-    have hfilter : (Finset.range (blockCount N L * L)).filter (fun j => j ≤ n) =
-        Finset.range (blockCount N L * L) ∩ Finset.range (n + 1) := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_inter]
-      omega
-    have hsum : (∑ j ∈ Finset.range (blockCount N L * L),
-          (if j ≤ n then extendNat N x j * extendNat M h (n - j) else 0)) =
-        ∑ j ∈ (Finset.range (blockCount N L * L)).filter (fun j => j ≤ n),
-          extendNat N x j * extendNat M h (n - j) := by
-      exact (Finset.sum_filter _ _).symm
-    rw [hsum, hfilter]
-  have hLHS : (∑ j ∈ Finset.range (n + 1), extendNat N x j * extendNat M h (n - j)) =
-      ∑ j ∈ Finset.range (n + 1) ∩ Finset.range (blockCount N L * L),
-        extendNat N x j * extendNat M h (n - j) := by
-    symm
-    refine Finset.sum_subset Finset.inter_subset_left (fun j hj1 hj2 => ?_)
-    have hj_not : j ∉ Finset.range (blockCount N L * L) := by
-      intro hmem
-      exact hj2 (Finset.mem_inter.mpr ⟨hj1, hmem⟩)
-    simp only [Finset.mem_range] at hj_not
-    have hNj : N ≤ j := by omega
-    have h0 : extendNat N x j = 0 := extendNat_eq_zero_of_le N x j hNj
-    simp [h0]
-  rw [hRHS2, hLHS]
-  congr 1
-  exact Finset.inter_comm _ _
+  have hsplit : ∀ (F : ℕ → ℂ) (q : ℕ), ∑ j ∈ Finset.range (q * L), F j =
+      ∑ b ∈ Finset.range q, ∑ i ∈ Finset.range L, F (b * L + i) := by
+    intro F q
+    induction q with
+    | zero => simp
+    | succ q ih => rw [Nat.succ_mul, Finset.sum_range_add, ih, Finset.sum_range_succ]
+  rw [linearConvolution_eq_sum_range (le_blockCount_mul N L hL), hsplit]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  split_ifs with hb
+  · rw [linearConvolution_eq_sum_range le_rfl]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [extendNat_block, ite_eq_left (Finset.mem_range.mp hi), Nat.sub_sub]
+    exact if_congr (by omega) rfl rfl
+  · exact Finset.sum_eq_zero fun i _ => ite_eq_right (by omega)
 
 /-- Headline: for `L ≥ 1` and `M ≥ 1`, overlap-add with FFT size `Q >= L + M - 1` equals the
 full linear convolution at every natural index, including the final `M - 1` tail and beyond
@@ -408,6 +277,52 @@ theorem overlapAdd_eq_linearConvolution (Q : ℕ) [NeZero Q] (N L M : ℕ)
 
 /-! ### Boundary cases -/
 
+/-- The length-`n` signal with value `1` at index `k` and `0` elsewhere; it is
+zero when `n ≤ k`. -/
+private def impulse (n k : ℕ) : Fin n → ℂ :=
+  fun i => if i.val = k then 1 else 0
+
+/-- For `k < n`, the zero extension of the length-`n` unit impulse at `k` is `1`
+at `k` and `0` at every other natural index. -/
+private theorem extendNat_impulse {n k : ℕ} (hk : k < n) (j : ℕ) :
+    extendNat n (impulse n k) j = if j = k then 1 else 0 := by
+  by_cases hj : j < n
+  · simp [extendNat, impulse, hj]
+  · rw [extendNat_eq_zero_of_le _ _ _ (by omega), ite_eq_right (by omega)]
+
+/-- For `a < N` and `b < M`, the linear convolution of the length-`N` unit
+impulse at `a` and the length-`M` unit impulse at `b` is `1` at index `a + b` and
+`0` at every other natural index. -/
+private theorem linearConvolution_impulse {N M a b : ℕ} (ha : a < N) (hb : b < M) (n : ℕ) :
+    linearConvolution N M (impulse N a) (impulse M b) n = if n = a + b then 1 else 0 := by
+  rw [linearConvolution_eq_sum_range le_rfl]
+  simp only [extendNat_impulse ha, extendNat_impulse hb]
+  rw [Finset.sum_eq_single_of_mem a (Finset.mem_range.mpr ha) fun j _ hj => by simp [hj]]
+  simp only [↓reduceIte, one_mul, ← ite_and]
+  exact if_congr (by omega) rfl rfl
+
+/-- For a nonzero FFT size `Q` and `1 ≤ L ≤ N`, overlap-add of the length-`N`
+unit impulse at `L - 1`, the end of the first block, with any kernel equals the
+frame of block `0` at every natural index. -/
+private theorem overlapAdd_impulse (Q : ℕ) [NeZero Q] {N L M : ℕ} (hL : 1 ≤ L) (hLN : L ≤ N)
+    (h : Fin M → ℂ) (n : ℕ) :
+    overlapAdd Q N L M (impulse N (L - 1)) h n =
+      blockFrame Q N L M (impulse N (L - 1)) h 0 n := by
+  have hcover := le_blockCount_mul N L hL
+  have hcount : 0 < blockCount N L := Nat.pos_of_ne_zero fun h0 => by
+    rw [h0] at hcover
+    omega
+  unfold overlapAdd
+  rw [Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr hcount) ?_]
+  · simp
+  · intro b _ hb
+    have hbL := Nat.le_mul_of_pos_left L (Nat.pos_of_ne_zero hb)
+    have hzero : ∀ j, zeroExtend L Q (block N L (impulse N (L - 1)) b) j = 0 := by
+      intro j
+      rw [zeroExtend, extendNat_block, extendNat_impulse (by omega),
+        ite_eq_right (show b * L + j.val ≠ L - 1 by omega), ite_self]
+    simp [blockFrame, cyclicConvolution, hzero]
+
 /-- The tail is needed: for `N ≥ 1` and a kernel of length at least two, truncating the
 output to the input length loses final linear coefficients for some signal and kernel: the
 truncated output differs from the linear convolution. -/
@@ -416,44 +331,11 @@ theorem truncation_to_input_length_fails (Q : ℕ) [NeZero Q] (N L M : ℕ)
     ∃ x : Fin N → ℂ, ∃ h : Fin M → ℂ,
       (fun n => if n < N then overlapAdd Q N L M x h n else 0) ≠
         linearConvolution N M x h := by
-  refine ⟨fun i => if i.val = N - 1 then 1 else 0, fun j => if j.val = M - 1 then 1 else 0, ?_⟩
-  have hN1 : N - 1 < N := by omega
-  have hM1 : M - 1 < M := by omega
-  have hx : ∀ j, extendNat N (fun i : Fin N => if i.val = N - 1 then (1 : ℂ) else 0) j =
-      if j = N - 1 then 1 else 0 := by
-    intro j
-    unfold extendNat
-    by_cases hj : j = N - 1
-    · subst hj
-      simp [hN1]
-    · by_cases hjN : j < N <;> simp [hjN, hj]
-  have hy : ∀ k, extendNat M (fun j : Fin M => if j.val = M - 1 then (1 : ℂ) else 0) k =
-      if k = M - 1 then 1 else 0 := by
-    intro k
-    unfold extendNat
-    by_cases hk : k = M - 1
-    · subst hk
-      simp [hM1]
-    · by_cases hkM : k < M <;> simp [hkM, hk]
-  have ht : (N + M - 2) - (N - 1) = M - 1 := by omega
-  have hmem : N - 1 ∈ Finset.range (N + M - 2 + 1) := by
-    simp only [Finset.mem_range]
-    omega
-  have hlin : linearConvolution N M
-      (fun i : Fin N => if i.val = N - 1 then (1 : ℂ) else 0)
-      (fun j : Fin M => if j.val = M - 1 then (1 : ℂ) else 0) (N + M - 2) = 1 := by
-    unfold linearConvolution
-    rw [Finset.sum_eq_single (N - 1) (fun b _ hb => by simp [hx, hb])
-      (fun h => absurd hmem h)]
-    simp [hx, hy, ht]
-  have htrunc : (if N + M - 2 < N then overlapAdd Q N L M
-      (fun i : Fin N => if i.val = N - 1 then (1 : ℂ) else 0)
-      (fun j : Fin M => if j.val = M - 1 then (1 : ℂ) else 0) (N + M - 2) else 0) = 0 := by
-    simp [Nat.not_lt.mpr (show N ≤ N + M - 2 by omega)]
-  intro heq
-  have hcongr := congrFun heq (N + M - 2)
-  rw [htrunc, hlin] at hcongr
-  simp at hcongr
+  refine ⟨impulse N (N - 1), impulse M (M - 1), fun heq => ?_⟩
+  have hcongr := congrFun heq (N - 1 + (M - 1))
+  rw [ite_eq_right (by omega), linearConvolution_impulse (by omega) (by omega),
+    ite_eq_left rfl] at hcongr
+  exact zero_ne_one hcongr
 
 /-- An FFT size below `L + M - 1` gives a wrong output: once the signal
 holds a full first block, some signal and kernel make overlap-add differ
@@ -467,84 +349,11 @@ theorem overlapAdd_ne_linearConvolution_of_short_fft (Q : ℕ) [NeZero Q] (N L M
     (hL : 1 ≤ L) (hM : 1 ≤ M) (hLN : L ≤ N) (hQ : Q < L + M - 1) :
     ∃ x : Fin N → ℂ, ∃ h : Fin M → ℂ,
       overlapAdd Q N L M x h ≠ linearConvolution N M x h := by
-  have hQ1 : 1 ≤ Q := Nat.pos_of_ne_zero (NeZero.ne Q)
-  by_cases hsmall : L + M - 1 ≤ 1
-  · have hfalse : False := by omega
-    exact False.elim hfalse
-  · refine ⟨fun i => if i.val = L - 1 then 1 else 0, fun j => if j.val = M - 1 then 1 else 0, ?_⟩
-    have hLN1 : L - 1 < N := by omega
-    have hM1 : M - 1 < M := by omega
-    have hx : ∀ j, extendNat N (fun i : Fin N => if i.val = L - 1 then (1 : ℂ) else 0) j =
-        if j = L - 1 then 1 else 0 := by
-      intro j
-      unfold extendNat
-      by_cases hj : j = L - 1
-      · subst hj
-        simp [hLN1]
-      · by_cases hjN : j < N <;> simp [hjN, hj]
-    have hy : ∀ k, extendNat M (fun j : Fin M => if j.val = M - 1 then (1 : ℂ) else 0) k =
-        if k = M - 1 then 1 else 0 := by
-      intro k
-      unfold extendNat
-      by_cases hk : k = M - 1
-      · subst hk
-        simp [hM1]
-      · by_cases hkM : k < M <;> simp [hkM, hk]
-    have ht : (L + M - 2) - (L - 1) = M - 1 := by omega
-    have htQ : Q ≤ L + M - 2 := by omega
-    have hmem : L - 1 ∈ Finset.range (L + M - 2 + 1) := by
-      simp only [Finset.mem_range]
-      omega
-    have hlin : linearConvolution N M
-        (fun i : Fin N => if i.val = L - 1 then (1 : ℂ) else 0)
-        (fun j : Fin M => if j.val = M - 1 then (1 : ℂ) else 0) (L + M - 2) = 1 := by
-      unfold linearConvolution
-      rw [Finset.sum_eq_single (L - 1) (fun b _ hb => by simp [hx, hb])
-        (fun h => absurd hmem h)]
-      simp [hx, hy, ht]
-    have hola : overlapAdd Q N L M
-        (fun i : Fin N => if i.val = L - 1 then (1 : ℂ) else 0)
-        (fun j : Fin M => if j.val = M - 1 then (1 : ℂ) else 0) (L + M - 2) = 0 := by
-      unfold overlapAdd
-      apply Finset.sum_eq_zero
-      intro b hb
-      by_cases hbL : b * L ≤ L + M - 2
-      · simp only [hbL, ↓reduceIte]
-        by_cases hb0 : b = 0
-        · subst hb0
-          simp only [zero_mul, Nat.sub_zero]
-          unfold blockFrame
-          simp [Nat.not_lt.mpr htQ]
-        · have hb1 : 1 ≤ b := Nat.pos_of_ne_zero hb0
-          have hbLge : L ≤ b * L := by
-            conv_lhs => rw [← one_mul L]
-            exact Nat.mul_le_mul_right L hb1
-          have hblock0 : ∀ i : Fin L, block N L
-              (fun i : Fin N => if i.val = L - 1 then (1 : ℂ) else 0) b i = 0 := by
-            intro i
-            have hne : b * L + i.val ≠ L - 1 := by omega
-            unfold block
-            rw [hx]
-            simp [hne]
-          have hz0 : ∀ j : ZMod Q, zeroExtend L Q (block N L
-              (fun i : Fin N => if i.val = L - 1 then (1 : ℂ) else 0) b) j = 0 := by
-            intro j
-            unfold zeroExtend extendNat
-            by_cases hj : j.val < L
-            · simp [hj, hblock0]
-            · simp [hj]
-          by_cases hsQ : L + M - 2 - b * L < Q
-          · unfold blockFrame
-            simp only [hsQ, ↓reduceIte]
-            unfold cyclicConvolution
-            simp [hz0]
-          · unfold blockFrame
-            simp [hsQ]
-      · simp [hbL]
-    intro heq
-    have hcongr := congrFun heq (L + M - 2)
-    rw [hola, hlin] at hcongr
-    simp at hcongr
+  refine ⟨impulse N (L - 1), impulse M (M - 1), fun heq => ?_⟩
+  have hcongr := congrFun heq (L - 1 + (M - 1))
+  rw [overlapAdd_impulse Q hL hLN, blockFrame, ite_eq_right (by omega),
+    linearConvolution_impulse (by omega) (by omega), ite_eq_left rfl] at hcongr
+  exact zero_ne_one hcongr
 
 /-- Circular aliasing at a short FFT size. When the block length and the
 kernel length both fit the FFT size (`L ≤ Q`, `M ≤ Q`) but `Q < L + M - 1`,
@@ -558,91 +367,24 @@ theorem overlapAdd_aliases_of_short_fft (Q : ℕ) [NeZero Q] (N L M : ℕ)
       linearConvolution N M x h (L + M - 2) = 1 ∧
       linearConvolution N M x h (L + M - 2 - Q) = 0 ∧
       overlapAdd Q N L M x h (L + M - 2 - Q) = 1 := by
-  have hQ1 : 1 ≤ Q := Nat.pos_of_ne_zero (NeZero.ne Q)
-  refine ⟨fun i => if i.val = L - 1 then 1 else 0, fun j => if j.val = M - 1 then 1 else 0, ?_⟩
-  have hLN1 : L - 1 < N := by omega
-  have hM1 : M - 1 < M := by omega
-  have hL1L : L - 1 < L := by omega
-  have hL1Q : L - 1 < Q := by omega
-  have hM1Q : M - 1 < Q := by omega
-  have hn0Q : L + M - 2 - Q < Q := by omega
-  have hx : ∀ j, extendNat N (fun i : Fin N => if i.val = L - 1 then (1 : ℂ) else 0) j =
-      if j = L - 1 then 1 else 0 := by
-    intro j
-    unfold extendNat
-    by_cases hj : j = L - 1
-    · subst hj
-      simp [hLN1]
-    · by_cases hjN : j < N <;> simp [hjN, hj]
-  have hy : ∀ k, extendNat M (fun j : Fin M => if j.val = M - 1 then (1 : ℂ) else 0) k =
-      if k = M - 1 then 1 else 0 := by
-    intro k
-    unfold extendNat
-    by_cases hk : k = M - 1
-    · subst hk
-      simp [hM1]
-    · by_cases hkM : k < M <;> simp [hkM, hk]
-  refine ⟨?_, ?_, ?_⟩
-  · have ht : (L + M - 2) - (L - 1) = M - 1 := by omega
-    have hmem : L - 1 ∈ Finset.range (L + M - 2 + 1) := by
-      simp only [Finset.mem_range]
-      omega
-    unfold linearConvolution
-    rw [Finset.sum_eq_single (L - 1) (fun b _ hb => by simp [hx, hb])
-      (fun h => absurd hmem h)]
-    simp [hx, hy, ht]
-  · unfold linearConvolution
-    apply Finset.sum_eq_zero
-    intro j hj
-    simp only [Finset.mem_range] at hj
-    by_cases hjL : j = L - 1
-    · have hne : L + M - 2 - Q - (L - 1) ≠ M - 1 := by omega
-      rw [hjL, hx, hy]
-      simp [hne]
-    · rw [hx]
-      simp [hjL]
-  · have hbc : 0 < blockCount N L := by
-      have hcover := le_blockCount_mul N L (by omega)
-      rcases Nat.eq_zero_or_pos (blockCount N L) with h0 | h0
-      · rw [h0, zero_mul] at hcover
-        omega
-      · exact h0
-    simp only [overlapAdd]
-    refine (Finset.sum_eq_single 0 ?_ ?_).trans ?_
-    · intro b _ hb0
-      have hbL : L ≤ b * L := by
-        have hmul := Nat.mul_le_mul_right L (Nat.pos_of_ne_zero hb0)
-        omega
-      have hnot : ¬ b * L ≤ L + M - 2 - Q := by omega
-      simp [hnot]
-    · intro h0
-      exact absurd (Finset.mem_range.mpr hbc) h0
-    · rw [ite_eq_left (by omega)]
-      simp only [zero_mul, Nat.sub_zero]
-      unfold blockFrame
-      simp only [hn0Q, ↓reduceIte]
-      simp only [cyclicConvolution]
-      refine (Finset.sum_eq_single ((L - 1 : ℕ) : ZMod Q) ?_ ?_).trans ?_
-      · intro j _ hj
-        have hjval : j.val ≠ L - 1 := by
-          intro hcontra
-          apply hj
-          have hjc := ZMod.natCast_zmod_val j
-          rw [hcontra] at hjc
-          exact hjc.symm
-        simp only [zeroExtend]
-        rw [extendNat_block, hx]
-        by_cases hjL : j.val < L <;> simp [hjL, hjval]
-      · intro h0
-        exact absurd (Finset.mem_univ _) h0
-      · have hcast : ((L + M - 2 - Q : ℕ) : ZMod Q) - ((L - 1 : ℕ) : ZMod Q) =
-            ((M - 1 : ℕ) : ZMod Q) := by
-          rw [sub_eq_iff_eq_add, ← Nat.cast_add]
-          have hsum : M - 1 + (L - 1) = (L + M - 2 - Q) + Q := by omega
-          rw [hsum, Nat.cast_add, ZMod.natCast_self, add_zero]
-        rw [hcast]
-        simp only [zeroExtend, ZMod.val_natCast_of_lt hL1Q, ZMod.val_natCast_of_lt hM1Q]
-        rw [extendNat_block, hx, hy]
-        simp [hL1L]
+  refine ⟨impulse N (L - 1), impulse M (M - 1), ?_, ?_, ?_⟩
+  · rw [linearConvolution_impulse (by omega) (by omega), ite_eq_left (by omega)]
+  · rw [linearConvolution_impulse (by omega) (by omega), ite_eq_right (by omega)]
+  · have hsub : ((L + M - 2 - Q : ℕ) : ZMod Q) - ((L - 1 : ℕ) : ZMod Q) =
+        ((M - 1 : ℕ) : ZMod Q) := by
+      rw [sub_eq_iff_eq_add, ← Nat.cast_add, show M - 1 + (L - 1) = L + M - 2 - Q + Q by omega,
+        Nat.cast_add, ZMod.natCast_self, add_zero]
+    have hblock : ∀ j : ZMod Q, zeroExtend L Q (block N L (impulse N (L - 1)) 0) j =
+        if j = ((L - 1 : ℕ) : ZMod Q) then 1 else 0 := by
+      intro j
+      have hj : j = ((L - 1 : ℕ) : ZMod Q) ↔ j.val = L - 1 := by
+        rw [← (ZMod.val_injective Q).eq_iff, ZMod.val_natCast_of_lt (by omega)]
+      rw [zeroExtend, extendNat_block, extendNat_impulse (by omega), ← ite_and]
+      exact if_congr (by rw [hj]; omega) rfl rfl
+    rw [overlapAdd_impulse Q (by omega) hLN, blockFrame, ite_eq_left (by omega), cyclicConvolution]
+    simp only [hblock, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
+      ↓reduceIte, hsub]
+    rw [zeroExtend, ZMod.val_natCast_of_lt (by omega), extendNat_impulse (by omega),
+      ite_eq_left rfl]
 
 end CSLibExt.Algorithms.Lean.Fourier.FFT.FiniteOverlapAdd

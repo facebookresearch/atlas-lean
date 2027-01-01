@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.KruskalWallis
+import MathlibExt.Probability.Statistics.RankPowerSums
 import Mathlib.Data.Bool.Basic
 import Mathlib.Logic.Equiv.Fintype
 import Mathlib.Tactic.FieldSimp
@@ -111,44 +112,22 @@ theorem permAverage_pair {k l k' l' : Fin N} (h : k ≠ l) (h' : k' ≠ l') (F :
   simpa only [Equiv.Perm.mul_apply, hk, hl] using
     permAverage_mul_right (fun σ => F (σ k) (σ l)) π
 
-/-- The centred rank `a + 1 - (N + 1)/2` of the zero-based rank `a`. -/
-private noncomputable def centred (N : ℕ) (a : Fin N) : ℝ := ((a : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2
+-- The centred rank `a + 1 - (N + 1)/2` of the zero-based rank `a`.
+noncomputable def centred (N : ℕ) (a : Fin N) : ℝ := ((a : ℕ) : ℝ) + 1 - ((N : ℝ) + 1) / 2
 
-private lemma sum_fin_succ' (n : ℕ) :
-    ∑ j : Fin n, (((j : ℕ) : ℝ) + 1) = (n : ℝ) * ((n : ℝ) + 1) / 2 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih]
-    push_cast
-    ring
-
-private lemma sum_fin_sq' (n : ℕ) :
-    ∑ j : Fin n, (((j : ℕ) : ℝ) + 1) ^ 2 = (n : ℝ) * ((n : ℝ) + 1) * (2 * (n : ℝ) + 1) / 6 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc]
-    simp only [Fin.val_castSucc, Fin.val_last]
-    rw [ih]
-    push_cast
-    ring
-
-private lemma sum_centred : ∑ a, centred N a = 0 := by
-  simp only [centred, Finset.sum_sub_distrib, sum_fin_succ', Finset.sum_const, Finset.card_univ,
+public lemma sum_centred : ∑ a, centred N a = 0 := by
+  simp only [centred, Finset.sum_sub_distrib, sum_ranks, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
   ring
 
-private lemma sum_centred_sq : ∑ a, centred N a * centred N a = N * ((N : ℝ) ^ 2 - 1) / 12 := by
+public lemma sum_centred_sq : ∑ a, centred N a * centred N a = N * ((N : ℝ) ^ 2 - 1) / 12 := by
   have h : ∀ a : Fin N, centred N a * centred N a =
       (((a : ℕ) : ℝ) + 1) ^ 2 - ((N : ℝ) + 1) * (((a : ℕ) : ℝ) + 1) + ((N : ℝ) + 1) ^ 2 / 4 := by
     intro a
     simp only [centred]
     ring
   rw [Finset.sum_congr rfl (fun a _ => h a), Finset.sum_add_distrib, Finset.sum_sub_distrib,
-    ← Finset.mul_sum, sum_fin_sq', sum_fin_succ']
+    ← Finset.mul_sum, sum_sq_ranks, sum_ranks]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 

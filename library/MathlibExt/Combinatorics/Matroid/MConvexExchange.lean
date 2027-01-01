@@ -147,21 +147,6 @@ variable {J K : Set (σ →₀ ℕ)} {i j : σ}
 private def ExchangeIn (J K : Set (σ →₀ ℕ)) (x y : σ →₀ ℕ) (k : σ) : Prop :=
   ∃ l, x l < y l ∧ (x - single k 1 + single l 1 ∈ J ∨ x - single k 1 + single l 1 ∈ K)
 
-private theorem exchangeIn_left_eq_left (hJ : IsMConvex J) (hij : i ≠ j)
-    (hK : ∀ α ∈ J, 0 < α j → ∀ γ, γ = α - single j 1 + single i 1 → γ ∈ K)
-    {x y β : σ →₀ ℕ} (hx : x ∈ J) (hβ : β ∈ J) (hβj : 0 < β j)
-    (hy : y = β - single j 1 + single i 1) {k : σ} (hk : y k < x k) (hki : k = i) :
-    ExchangeIn J K x y k := by
-  classical
-  obtain ⟨l, hl, h1⟩ := hJ x hx β hβ k (by pointwise_omega at *)
-  by_cases hlj : l = j
-  · by_cases hle : x l + 1 < β l
-    · exact ⟨l, by pointwise_omega at *, Or.inl h1⟩
-    · obtain ⟨l', hl', h2⟩ := hJ _ h1 β hβ k (by pointwise_omega at *)
-      exact ⟨l', by pointwise_omega at *,
-        Or.inr (hK _ h2 (by pointwise_omega at *) _ (by ext m; pointwise_omega at *))⟩
-  · exact ⟨l, by pointwise_omega at *, Or.inl h1⟩
-
 private theorem exchangeIn_left_eq_right (hJ : IsMConvex J) (hij : i ≠ j)
     (hK : ∀ α ∈ J, 0 < α j → ∀ γ, γ = α - single j 1 + single i 1 → γ ∈ K)
     {x y β : σ →₀ ℕ} (hx : x ∈ J) (hβ : β ∈ J) (hβj : 0 < β j)
@@ -181,7 +166,7 @@ private theorem exchangeIn_left_eq_right (hJ : IsMConvex J) (hij : i ≠ j)
 private theorem exchangeIn_left_ne (hJ : IsMConvex J) (hij : i ≠ j)
     (hK : ∀ α ∈ J, 0 < α j → ∀ γ, γ = α - single j 1 + single i 1 → γ ∈ K)
     {x y β : σ →₀ ℕ} (hx : x ∈ J) (hβ : β ∈ J) (hβj : 0 < β j)
-    (hy : y = β - single j 1 + single i 1) {k : σ} (hk : y k < x k) (hki : k ≠ i)
+    (hy : y = β - single j 1 + single i 1) {k : σ} (hk : y k < x k)
     (hkj : k ≠ j) : ExchangeIn J K x y k := by
   classical
   obtain ⟨l, hl, h1⟩ := hJ x hx β hβ k (by pointwise_omega at *)
@@ -207,28 +192,11 @@ private theorem exchangeIn_right_eq_left (hJ : IsMConvex J) (hij : i ≠ j) {x y
     exact ⟨l, by pointwise_omega at *,
       Or.inl (by convert h1 using 1; ext m; pointwise_omega at *)⟩
 
-private theorem exchangeIn_right_eq_right (hJ : IsMConvex J) (hij : i ≠ j)
-    (hK : ∀ α ∈ J, 0 < α j → ∀ γ, γ = α - single j 1 + single i 1 → γ ∈ K)
-    {x y α : σ →₀ ℕ} (hα : α ∈ J) (hαj : 0 < α j)
-    (hx : x = α - single j 1 + single i 1) (hy : y ∈ J) {k : σ} (hk : y k < x k)
-    (hkj : k = j) : ExchangeIn J K x y k := by
-  classical
-  obtain ⟨l, hl, h1⟩ := hJ α hα y hy j (by pointwise_omega at *)
-  by_cases hli : l = i
-  · by_cases hle : α l + 1 < y l
-    · exact ⟨l, by pointwise_omega at *,
-        Or.inr (hK _ h1 (by pointwise_omega at *) _ (by ext m; pointwise_omega at *))⟩
-    · obtain ⟨l', hl', h2⟩ := hJ _ h1 y hy j (by pointwise_omega at *)
-      exact ⟨l', by pointwise_omega at *,
-        Or.inl (by convert h2 using 1; ext m; pointwise_omega at *)⟩
-  · exact ⟨l, by pointwise_omega at *,
-      Or.inr (hK _ h1 (by pointwise_omega at *) _ (by ext m; pointwise_omega at *))⟩
-
 private theorem exchangeIn_right_ne (hJ : IsMConvex J) (hij : i ≠ j)
     (hK : ∀ α ∈ J, 0 < α j → ∀ γ, γ = α - single j 1 + single i 1 → γ ∈ K)
     {x y α : σ →₀ ℕ} (hα : α ∈ J) (hαj : 0 < α j)
     (hx : x = α - single j 1 + single i 1) (hy : y ∈ J) {k : σ} (hk : y k < x k)
-    (hki : k ≠ i) (hkj : k ≠ j) : ExchangeIn J K x y k := by
+    (hki : k ≠ i) : ExchangeIn J K x y k := by
   classical
   obtain ⟨l, hl, h1⟩ := hJ α hα y hy k (by pointwise_omega at *)
   by_cases hli : l = i
@@ -279,16 +247,12 @@ theorem IsMConvex.union_shift (hJ : IsMConvex J) (i j : σ) :
   rcases hx with hx | ⟨α, hα, hαj, rfl⟩ <;> rcases hy with hy | ⟨β, hβ, hβj, rfl⟩
   · obtain ⟨l, hl, h1⟩ := hJ x hx y hy k hk
     exact ⟨l, hl, Or.inl h1⟩
-  · by_cases hki : k = i
-    · exact exchangeIn_left_eq_left hJ hij hK hx hβ hβj rfl hk hki
-    by_cases hkj : k = j
+  · by_cases hkj : k = j
     · exact exchangeIn_left_eq_right hJ hij hK hx hβ hβj rfl hk hkj
-    · exact exchangeIn_left_ne hJ hij hK hx hβ hβj rfl hk hki hkj
+    · exact exchangeIn_left_ne hJ hij hK hx hβ hβj rfl hk hkj
   · by_cases hki : k = i
     · exact exchangeIn_right_eq_left hJ hij hα hαj rfl hy hk hki
-    by_cases hkj : k = j
-    · exact exchangeIn_right_eq_right hJ hij hK hα hαj rfl hy hk hkj
-    · exact exchangeIn_right_ne hJ hij hK hα hαj rfl hy hk hki hkj
+    · exact exchangeIn_right_ne hJ hij hK hα hαj rfl hy hk hki
   · exact exchangeIn_both hJ hK hα hαj hβ hβj rfl rfl hk
 
 end UnionShift

@@ -16,12 +16,13 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Equilibria of monotone input/output systems under positive feedback
+# Equilibria of input/output systems under positive feedback
 
-For a monotone single-input single-output system with a positivity cone, a state space that is
-the closure of its interior, a `C¹` vector field and output map, and unique forward solutions
-in the state space for each admissible input, suppose that the system has a non-degenerate
-input-to-state characteristic `kX` and that all outputs in the state space are admissible inputs.
+For a single-input single-output system (monotonicity is not needed for the equilibrium
+bijection) with a positivity cone, a state space that is the closure of its interior, a `C¹`
+vector field and output map, and unique forward solutions in the state space for each admissible
+input, suppose that the system has a non-degenerate input-to-state characteristic `kX` and that
+all outputs in the state space are admissible inputs.
 Under unitary positive feedback, `kX` maps fixed points of the input/output characteristic
 bijectively to the closed-loop equilibria.
 
@@ -125,20 +126,20 @@ end IOSystem
 `sys` be a single-input single-output system (positivity cone `K`, state space `X` equal to the
 closure of its interior, `C¹` vector field `f` and output map `h`, and a solution map `φ` giving,
 for every `ξ ∈ X` and every input `u`, the unique solution from `ξ` on `[0, ∞)` that stays in `X`)
-that is monotone, with a non-degenerate input-to-state characteristic `kX` on `U` (each constant
+with a non-degenerate input-to-state characteristic `kX` on `U` (each constant
 input `u ∈ U` has the unique globally asymptotically stable equilibrium `kX u ∈ X`, with
 `det D_x f(kX u, u) ≠ 0`), and assume `h(X) ⊆ U`. Then `u ↦ kX u` is a bijection from the fixed
 points `u ∈ U` of the input/output characteristic `kY = h ∘ kX` onto the equilibria `x ∈ X` of the
 closed loop `ẋ = f(x, h(x))`.
 
 Source: D. Angeli, E. D. Sontag, Systems Control Lett. 51 (2004) 185–202, Theorem 3
-(arXiv:q-bio/0309002). -/
-theorem bijOn_fixedPoints_equilibria (sys : IOSystem n) (hmono : sys.IsMonotone)
+(arXiv:q-bio/0309002).
+The source assumes `sys` is monotone (used for stability); the equilibrium bijection without
+monotonicity is derived here. -/
+theorem bijOn_fixedPoints_equilibria (sys : IOSystem n)
     {kX : ℝ → Fin n → ℝ} (hk : sys.IsNondegenerateCharacteristic kX)
     (hhU : ∀ x ∈ sys.X, sys.h x ∈ sys.U) :
     Set.BijOn kX {u | u ∈ sys.U ∧ sys.h (kX u) = u} {x | x ∈ sys.X ∧ sys.f x (sys.h x) = 0} := by
-  -- Monotonicity is part of the source theorem but is not needed for the correspondence.
-  have _ := hmono
   refine ⟨?_, ?_, ?_⟩
   · rintro u ⟨hu, hfix⟩
     obtain ⟨hx, heq, _⟩ := hk u hu

@@ -186,7 +186,7 @@ theorem pcx_g_at_zero (p q : ℝ) : pcx_g p q 0 = 0 := by
   simp only [mul_zero, sub_zero, add_zero, Real.one_rpow]
   ring
 
-theorem pcx_hasDerivAt_g_zero {p q : ℝ} (_hp0 : 0 < p) (_hp1 : p < 1) :
+theorem pcx_hasDerivAt_g_zero {p q : ℝ} :
     HasDerivAt (pcx_g p q) 0 0 := by
   have D := pcx_hasDerivAt_g (p := p) (q := q) (x := 0) (by simp) (by simp)
   convert D using 1
@@ -202,7 +202,8 @@ theorem pcx_g_nonneg {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq1 : 1 ≤ q) (hq
     have : 0 < 1 / (1 - p) := by positivity
     linarith
   have hdw : derivWithin (pcx_g p q) (Set.Ioi (0 : ℝ)) 0 = 0 :=
-    ((pcx_hasDerivAt_g_zero hp0 hp1).hasDerivWithinAt).derivWithin (uniqueDiffWithinAt_Ioi 0)
+    (pcx_hasDerivAt_g_zero (p := p) (q := q)).hasDerivWithinAt.derivWithin
+      (uniqueDiffWithinAt_Ioi 0)
   have hmin : IsMinOn (pcx_g p q) (Set.Icc (-(1 / (1 - p))) (1 / p)) 0 :=
     hconv.isMinOn_of_rightDeriv_eq_zero hmem0 hdw
   have hle := hmin ht

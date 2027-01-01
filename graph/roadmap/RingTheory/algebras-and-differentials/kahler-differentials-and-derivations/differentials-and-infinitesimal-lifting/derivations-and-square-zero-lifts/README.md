@@ -5,6 +5,7 @@ A derivation is additive and satisfies the Leibniz rule. It can be postcomposed 
 ## Derivations and their values
 
 - [A relative derivation with values in a semimodule](relative-derivation.md)
+- [Derivations vanish on scalars](derivations-vanish-on-scalars.md)
 - [Postcomposing a derivation with a linear map](changing-the-target-semimodule.md)
 
 ## Differences and lifts

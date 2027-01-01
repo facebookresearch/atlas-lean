@@ -14,7 +14,6 @@ public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
@@ -89,7 +88,18 @@ open BirthDeathMoran
 
 /-! ### The setting -/
 
--- The two colors of the nodes of a two-colored graph.
+/-- **Node colors of a two-colored graph.** The two colors, green and red, of the nodes of a
+properly two-colored graph.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 inductive NodeColor where
   | green
   | red
@@ -97,16 +107,56 @@ inductive NodeColor where
 
 variable {V : Type*}
 
--- The value `xG` on a green node and `xR` on a red node: the color-to-fitness map of a type with
--- fitness `xG` on green and `xR` on red nodes.
+/-- **Fitness of a type on a two-colored graph.** For a coloring $c$ of the nodes by green and
+red, the fitness at the node $v$ of a type with fitness $x_G$ on green and $x_R$ on red nodes: $x_G$
+if $c(v)$ is green and $x_R$ if it is red. Allowing any real fitnesses is introduced here; the
+page's positive fitnesses are the intended ones.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 def colorFitness (c : V → NodeColor) (xG xR : ℝ) (v : V) : ℝ :=
   if c v = .green then xG else xR
 
--- `ζ_G = b_R (a_R k_G + b_G k_R) / (a_R (a_G k_R + b_R k_G))`, with Lean's convention `x / 0 = 0`.
+/-- **Green ratio of the two-colored fixation formula.** For the fitnesses $a_G$, $a_R$ of the
+type $A$ and $b_G$, $b_R$ of the type $B$ on green and red nodes and the degrees $k_G$ of the green
+and $k_R$ of the red nodes, the quantity
+$\zeta_G = b_R (a_R k_G + b_G k_R) / (a_R (a_G k_R + b_R k_G))$, with $x / 0$ read as $0$.
+Allowing any real fitnesses is introduced here; the page's positive fitnesses are the intended ones.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 noncomputable def zetaGreen (aG aR bG bR : ℝ) (kG kR : ℕ) : ℝ :=
   bR * (aR * kG + bG * kR) / (aR * (aG * kR + bR * kG))
 
--- `ζ_R = b_G (a_G k_R + b_R k_G) / (a_G (a_R k_G + b_G k_R))`, with Lean's convention `x / 0 = 0`.
+/-- **Red ratio of the two-colored fixation formula.** For the fitnesses $a_G$, $a_R$ of the
+type $A$ and $b_G$, $b_R$ of the type $B$ on green and red nodes and the degrees $k_G$ of the green
+and $k_R$ of the red nodes, the quantity
+$\zeta_R = b_G (a_G k_R + b_R k_G) / (a_G (a_R k_G + b_G k_R))$, with $x / 0$ read as $0$.
+Allowing any real fitnesses is introduced here; the page's positive fitnesses are the intended ones.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 noncomputable def zetaRed (aG aR bG bR : ℝ) (kG kR : ℕ) : ℝ :=
   bG * (aG * kR + bR * kG) / (aG * (aR * kG + bG * kR))
 
@@ -121,9 +171,19 @@ noncomputable def fixationFormula (aG aR bG bR : ℝ) (NG NR kG kR : ℕ) : ℝ 
 noncomputable def biregularFixation (aG aR bG bR : ℝ) (NG NR kG kR : ℕ) : ℝ :=
   if aG * aR = bG * bR then 1 / ((NG : ℝ) + NR) else fixationFormula aG aR bG bR NG NR kG kR
 
--- The proper two-coloring of the complete bipartite graph `K_{m,n}` with green left part and red
--- right part: Mathlib's `CompleteBipartiteGraph.bicoloring`, with `false` read as green and `true`
--- as red.
+/-- **Two-coloring of a complete bipartite graph.** The proper two-coloring of the complete
+bipartite graph $K_{m,n}$ with its first part green and its second part red. Allowing any part
+sizes $m$ and $n$ is introduced here; the page's $K_{N/2,N/2}$ is the intended one.
+
+Source: as defined on the repository page `fixation-prob-two-colored-biregular.md` in the
+folder `evolutionary-dynamics-and-games/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`,
+which credits K. Kaveh, A. McAvoy, K. Chatterjee and M. A. Nowak, "The Moran process on 2-chromatic
+graphs", PLoS Comput. Biol. 16 (2020) e1008402 (Eq. (1) (the color-to-fitness matrix), Theorem 1 and
+Eq. (2) (item 2), Remark 1 (item 1), and the Appendix: Eqs. (11)–(24) (the proof), the two sentences
+after Eq. (24) (item 4, by swapping the roles of `A` and `B`, and item 6), and the end of the proof
+of Theorem 2 (item 3: `ρ_A = 1/N` exactly when `a_G a_R = b_G b_R`, which the source obtains from
+Eq. (26) by Rolle's theorem)), and gives no full reference for it (not read; unverified). -/
 def bipartiteColoring (m n : ℕ) :
     (completeBipartiteGraph (Fin m) (Fin n)).Coloring NodeColor :=
   (completeBipartiteGraph (Fin m) (Fin n)).recolorOfEmbedding
@@ -186,8 +246,7 @@ private theorem zetaGreen_pos (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR 
 
 private theorem zetaRed_pos (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR)
     (hk : 0 < kG ∨ 0 < kR) : 0 < zetaRed aG aR bG bR kG kR := by
-  unfold zetaRed
-  rcases hk with hk | hk <;> positivity
+  exact zetaGreen_pos haR haG hbR hbG hk.symm
 
 -- For positive `a_G`, `a_R`, `b_R`, and `k_G` or `k_R` positive,
 -- `1 - ζ_G = k_R (a_G a_R - b_G b_R) / (a_R (a_G k_R + b_R k_G))` (the source's Eq. (28a)).
@@ -204,10 +263,18 @@ private theorem one_sub_zetaGreen (haG : 0 < aG) (haR : 0 < aR) (hbR : 0 < bR)
 private theorem one_sub_zetaRed (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG)
     (hk : 0 < kG ∨ 0 < kR) :
     1 - zetaRed aG aR bG bR kG kR = kG * (aG * aR - bG * bR) / (aG * (aR * kG + bG * kR)) := by
-  have hX : 0 < aG * (aR * kG + bG * kR) := by rcases hk with hk | hk <;> positivity
-  unfold zetaRed
-  rw [eq_div_iff hX.ne', sub_mul, one_mul, div_mul_cancel₀ _ hX.ne']
-  ring
+  rw [mul_comm aG aR, mul_comm bG bR]
+  exact one_sub_zetaGreen haR haG hbG hk.symm
+
+-- At an isolated green vertex the other degree is unrestricted, possibly zero too.
+private theorem zetaGreen_ne_one_of_degree_zero (haG : 0 < aG) (haR : 0 < aR)
+    (hD : aG * aR ≠ bG * bR) (k : ℕ) : zetaGreen aG aR bG bR 0 k ≠ 1 := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp [zetaGreen]
+  simp only [zetaGreen, Nat.cast_zero, mul_zero, zero_add, add_zero, ← mul_assoc]
+  rw [ne_eq, mul_div_mul_right _ _ (show (k : ℝ) ≠ 0 by positivity),
+    div_eq_one_iff_eq (mul_pos haR haG).ne', mul_comm bR bG, mul_comm aR aG]
+  exact hD.symm
 
 -- For positive fitness values and positive degrees `k_G` and `k_R`, the contribution of an edge
 -- from a green node to a red node vanishes: the source's Eq. (17a) for the random walk of a
@@ -229,11 +296,7 @@ private theorem edge_red (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 <
     (hkG : 0 < kG) (hkR : 0 < kR) :
     aR * (kR : ℝ)⁻¹ * zetaRed aG aR bG bR kG kR * (zetaGreen aG aR bG bR kG kR - 1) +
       bG * (kG : ℝ)⁻¹ * (1 - zetaRed aG aR bG bR kG kR) = 0 := by
-  have hX : 0 < aR * kG + bG * kR := by positivity
-  have hY : 0 < aG * kR + bR * kG := by positivity
-  unfold zetaGreen zetaRed
-  field_simp
-  ring
+  exact edge_green haR haG hbR hbG hkR hkG
 
 -- With equal degrees `k ≠ 0` the constants do not depend on `k`.
 private theorem zetaGreen_diag {k : ℕ} (hk : k ≠ 0) :
@@ -246,17 +309,18 @@ private theorem zetaGreen_diag {k : ℕ} (hk : k ≠ 0) :
 
 private theorem zetaRed_diag {k : ℕ} (hk : k ≠ 0) :
     zetaRed aG aR bG bR k k = zetaRed aG aR bG bR 1 1 := by
-  have hk' : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk
-  unfold zetaRed
-  rw [show bG * (aG * k + bR * k) = k * (bG * (aG + bR)) by ring,
-    show aG * (aR * k + bG * k) = k * (aG * (aR + bG)) by ring, mul_div_mul_left _ _ hk']
-  norm_num
+  exact zetaGreen_diag (aG := aR) (aR := aG) (bG := bR) (bR := bG) hk
 
 end Zeta
 
 /-! ### Fixation probabilities on a properly two-colored biregular graph -/
 
 section Fixation
+
+private theorem colorFitness_pos (c : V → NodeColor) {xG xR : ℝ} (hG : 0 < xG) (hR : 0 < xR)
+    (v : V) : 0 < colorFitness c xG xR v := by
+  unfold colorFitness
+  split_ifs <;> assumption
 
 variable [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
   {c : G.Coloring NodeColor} {kG kR : ℕ} {aG aR bG bR : ℝ}
@@ -278,6 +342,35 @@ private theorem green_of_adj_of_red {u v : V} (h : G.Adj u v) (hu : c u = .red) 
   · rfl
   · exact absurd (hu.trans hv.symm) hne
 
+-- Each edge has one of two orientations, and witnesses positivity of both degrees.
+omit [DecidableEq V] in
+private theorem edge_colors (hkG : ∀ v, c v = .green → G.degree v = kG)
+    (hkR : ∀ v, c v = .red → G.degree v = kR) {u v : V} (h : G.Adj u v) :
+    0 < kG ∧ 0 < kR ∧ ((c u = .green ∧ c v = .red) ∨ (c u = .red ∧ c v = .green)) := by
+  cases hu : c u
+  · have hv := red_of_adj_of_green h hu
+    exact ⟨hkG u hu ▸ h.degree_pos_left, hkR v hv ▸ h.degree_pos_right, Or.inl ⟨rfl, hv⟩⟩
+  · have hv := green_of_adj_of_red h hu
+    exact ⟨hkG v hv ▸ h.degree_pos_right, hkR u hu ▸ h.degree_pos_left, Or.inr ⟨rfl, hv⟩⟩
+
+-- A function is harmonic if the two contributions across every cut edge cancel.
+private theorem sum_transitionMatrix_mul_of_edge {a b : V → ℝ} (hG : G.Connected)
+    (ha : ∀ v, 0 < a v) (hb : ∀ v, 0 < b v) (S : Finset V) (g : Finset V → ℝ)
+    (h : ∀ u ∈ S, ∀ v ∉ S, G.Adj u v →
+      a u * (G.degree u : ℝ)⁻¹ * (g (insert v S) - g S) +
+        b v * (G.degree v : ℝ)⁻¹ * (g (S.erase u) - g S) = 0) :
+    ∑ T, transitionMatrix G a b S T * g T = g S := by
+  have : Nonempty V := hG.nonempty
+  refine sum_transitionMatrix_mul_eq_of_sum_cut ha hb S g ?_
+  refine sum_eq_zero fun u hu => sum_eq_zero fun v hv => ?_
+  have hv' := (mem_sdiff.mp hv).2
+  by_cases hadj : G.Adj u v
+  · rw [dispersal_of_adj hadj, dispersal_of_adj hadj.symm]
+    exact h u hu v hv' hadj
+  · have huv : u ≠ v := fun e => hv' (e ▸ hu)
+    rw [dispersal_eq_zero huv hadj, dispersal_eq_zero huv.symm fun e => hadj e.symm]
+    simp
+
 -- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
 -- `k_R` and positive fitness values, the product `ζ^S = ∏_{x ∈ S} ζ_x` solves the first-step
 -- equations at every mutant set `S` (the source's Eqs. (11)–(14) and (17)).
@@ -287,35 +380,19 @@ private theorem sum_transitionMatrix_mul_prod (hG : G.Connected)
     ∑ T, transitionMatrix G (colorFitness c aG aR) (colorFitness c bG bR) S T *
         ∏ x ∈ T, colorFitness c (zetaGreen aG aR bG bR kG kR) (zetaRed aG aR bG bR kG kR) x =
       ∏ x ∈ S, colorFitness c (zetaGreen aG aR bG bR kG kR) (zetaRed aG aR bG bR kG kR) x := by
-  have : Nonempty V := hG.nonempty
-  have ha (v : V) : 0 < colorFitness c aG aR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  have hb (v : V) : 0 < colorFitness c bG bR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  refine sum_transitionMatrix_mul_eq_of_sum_cut ha hb S _ ?_
-  refine sum_eq_zero fun u hu => sum_eq_zero fun v hv => ?_
-  have hv' : v ∉ S := (mem_sdiff.mp hv).2
-  have huv : u ≠ v := fun h => hv' (h ▸ hu)
+  refine sum_transitionMatrix_mul_of_edge hG (colorFitness_pos c haG haR)
+    (colorFitness_pos c hbG hbR) S _ fun u hu v hv' hadj => ?_
+  obtain ⟨hG0, hR0, hcolors⟩ := edge_colors hkG hkR hadj
   rw [prod_insert hv', ← mul_prod_erase S _ hu]
   set P := ∏ x ∈ S.erase u,
     colorFitness c (zetaGreen aG aR bG bR kG kR) (zetaRed aG aR bG bR kG kR) x
-  by_cases hadj : G.Adj u v
-  · have hdu : 0 < G.degree u := (G.degree_pos_iff_exists_adj u).mpr ⟨v, hadj⟩
-    have hdv : 0 < G.degree v := (G.degree_pos_iff_exists_adj v).mpr ⟨u, hadj.symm⟩
-    rw [dispersal_of_adj hadj, dispersal_of_adj hadj.symm]
-    cases hcu : c u
-    · have hcv := red_of_adj_of_green hadj hcu
-      rw [hkG u hcu] at hdu ⊢
-      rw [hkR v hcv] at hdv ⊢
-      simp only [colorFitness, hcu, hcv, ite_true, reduceCtorEq, ite_false]
-      linear_combination P * edge_green haG haR hbG hbR hdu hdv
-    · have hcv := green_of_adj_of_red hadj hcu
-      rw [hkR u hcu] at hdu ⊢
-      rw [hkG v hcv] at hdv ⊢
-      simp only [colorFitness, hcu, hcv, ite_true, reduceCtorEq, ite_false]
-      linear_combination P * edge_red haG haR hbG hbR hdv hdu
-  · rw [dispersal_eq_zero huv hadj, dispersal_eq_zero huv.symm fun h => hadj h.symm]
-    ring
+  rcases hcolors with ⟨hcu, hcv⟩ | ⟨hcu, hcv⟩
+  · rw [hkG u hcu, hkR v hcv]
+    simp only [colorFitness, hcu, hcv, ite_true, reduceCtorEq, ite_false]
+    linear_combination P * edge_green haG haR hbG hbR hG0 hR0
+  · rw [hkR u hcu, hkG v hcv]
+    simp only [colorFitness, hcu, hcv, ite_true, reduceCtorEq, ite_false]
+    linear_combination P * edge_red haG haR hbG hbR hG0 hR0
 
 -- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
 -- `k_R` and positive fitness values with `a_G a_R = b_G b_R`, the sum `∑_{x ∈ S} m_x`, with
@@ -328,52 +405,19 @@ private theorem sum_transitionMatrix_mul_sum (hG : G.Connected)
     ∑ T, transitionMatrix G (colorFitness c aG aR) (colorFitness c bG bR) S T *
         ∑ x ∈ T, colorFitness c (aG * kR) (bR * kG) x =
       ∑ x ∈ S, colorFitness c (aG * kR) (bR * kG) x := by
-  have : Nonempty V := hG.nonempty
-  have ha (v : V) : 0 < colorFitness c aG aR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  have hb (v : V) : 0 < colorFitness c bG bR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  refine sum_transitionMatrix_mul_eq_of_sum_cut ha hb S _ ?_
-  refine sum_eq_zero fun u hu => sum_eq_zero fun v hv => ?_
-  have hv' : v ∉ S := (mem_sdiff.mp hv).2
-  have huv : u ≠ v := fun h => hv' (h ▸ hu)
+  refine sum_transitionMatrix_mul_of_edge hG (colorFitness_pos c haG haR)
+    (colorFitness_pos c hbG hbR) S _ fun u hu v hv' hadj => ?_
+  obtain ⟨hG0, hR0, hcolors⟩ := edge_colors hkG hkR hadj
   rw [sum_insert hv', ← add_sum_erase S _ hu]
-  by_cases hadj : G.Adj u v
-  · have hdu : 0 < G.degree u := (G.degree_pos_iff_exists_adj u).mpr ⟨v, hadj⟩
-    have hdv : 0 < G.degree v := (G.degree_pos_iff_exists_adj v).mpr ⟨u, hadj.symm⟩
-    rw [dispersal_of_adj hadj, dispersal_of_adj hadj.symm]
-    cases hcu : c u
-    · have hcv := red_of_adj_of_green hadj hcu
-      rw [hkG u hcu] at hdu ⊢
-      rw [hkR v hcv] at hdv ⊢
-      simp only [colorFitness, hcu, hcv, ite_true, reduceCtorEq, ite_false]
-      have h1 : (kG : ℝ) ≠ 0 := by positivity
-      have h2 : (kR : ℝ) ≠ 0 := by positivity
-      field_simp
-      ring
-    · have hcv := green_of_adj_of_red hadj hcu
-      rw [hkR u hcu] at hdu ⊢
-      rw [hkG v hcv] at hdv ⊢
-      simp only [colorFitness, hcu, hcv, ite_true, reduceCtorEq, ite_false]
-      have h1 : (kG : ℝ) ≠ 0 := by positivity
-      have h2 : (kR : ℝ) ≠ 0 := by positivity
-      field_simp
-      linear_combination (kG : ℝ) * kR * hD
-  · rw [dispersal_eq_zero huv hadj, dispersal_eq_zero huv.symm fun h => hadj h.symm]
+  rcases hcolors with ⟨hcu, hcv⟩ | ⟨hcu, hcv⟩
+  · rw [hkG u hcu, hkR v hcv]
+    simp only [colorFitness, hcu, hcv, ite_true, reduceCtorEq, ite_false]
+    field_simp
     ring
-
--- On a connected (hence nonempty) graph, for positive fitness values, the weights of the
--- transition matrix from a state sum to `1`.
-private theorem sum_transitionMatrix_row (hG : G.Connected)
-    (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (S : Finset V) :
-    ∑ T, transitionMatrix G (colorFitness c aG aR) (colorFitness c bG bR) S T = 1 := by
-  have : Nonempty V := hG.nonempty
-  have ha (v : V) : 0 < colorFitness c aG aR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  have hb (v : V) : 0 < colorFitness c bG bR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  simpa using sum_transitionMatrix_mul_of_forall (G := G) ha hb S (g := fun _ => 1) (c := 1)
-    fun _ _ => rfl
+  · rw [hkR u hcu, hkG v hcv]
+    simp only [colorFitness, hcu, hcv, ite_true, reduceCtorEq, ite_false]
+    field_simp
+    linear_combination (kG : ℝ) * kR * hD
 
 -- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
 -- `k_R` and positive fitness values, if `ζ^V ≠ 1` then the fixation probability from a mutant set
@@ -386,10 +430,8 @@ theorem fixationProbFrom_eq_prod (hG : G.Connected)
     fixationProbFrom G (colorFitness c aG aR) (colorFitness c bG bR) S =
       (1 - ∏ x ∈ S, colorFitness c (zetaGreen aG aR bG bR kG kR) (zetaRed aG aR bG bR kG kR) x) /
         (1 - ∏ x, colorFitness c (zetaGreen aG aR bG bR kG kR) (zetaRed aG aR bG bR kG kR) x) := by
-  have ha (v : V) : 0 < colorFitness c aG aR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  have hb (v : V) : 0 < colorFitness c bG bR v := by
-    unfold colorFitness; split_ifs <;> assumption
+  have ha := colorFitness_pos c haG haR
+  have hb := colorFitness_pos c hbG hbR
   have hden : 1 - ∏ x, colorFitness c (zetaGreen aG aR bG bR kG kR)
       (zetaRed aG aR bG bR kG kR) x ≠ 0 := sub_ne_zero.mpr (Ne.symm hZ)
   refine fixationProbFrom_eq_of_harmonic hG ha hb
@@ -398,7 +440,8 @@ theorem fixationProbFrom_eq_prod (hG : G.Connected)
         (1 - ∏ x, colorFitness c (zetaGreen aG aR bG bR kG kR) (zetaRed aG aR bG bR kG kR) x))
     (by simp) (div_self hden) (fun T _ _ => ?_) S
   simp_rw [mul_div_assoc', ← sum_div, mul_sub, mul_one, sum_sub_distrib]
-  rw [sum_transitionMatrix_row hG haG haR hbG hbR,
+  have : Nonempty V := hG.nonempty
+  rw [Matrix.sum_row_of_mem_rowStochastic (transitionMatrix_mem_rowStochastic (G := G) ha hb),
     sum_transitionMatrix_mul_prod hG hkG hkR haG haR hbG hbR]
 
 -- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
@@ -411,10 +454,8 @@ private theorem fixationProbFrom_eq_sum_div (hG : G.Connected)
     fixationProbFrom G (colorFitness c aG aR) (colorFitness c bG bR) S =
       (∑ x ∈ S, colorFitness c (aG * kR) (bR * kG) x) /
         ∑ x, colorFitness c (aG * kR) (bR * kG) x := by
-  have ha (v : V) : 0 < colorFitness c aG aR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  have hb (v : V) : 0 < colorFitness c bG bR v := by
-    unfold colorFitness; split_ifs <;> assumption
+  have ha := colorFitness_pos c haG haR
+  have hb := colorFitness_pos c hbG hbR
   refine fixationProbFrom_eq_of_harmonic hG ha hb
     (φ := fun T => (∑ x ∈ T, colorFitness c (aG * kR) (bR * kG) x) /
       ∑ x, colorFitness c (aG * kR) (bR * kG) x)
@@ -430,15 +471,11 @@ private theorem pos_of_nontrivial [Nontrivial V] (hG : G.Connected)
     0 < kG ∧ 0 < kR ∧ 0 < #{v | c v = .green} ∧ 0 < #{v | c v = .red} := by
   obtain ⟨v⟩ := hG.nonempty
   obtain ⟨w, hvw⟩ := hG.preconnected.exists_adj_of_nontrivial v
-  have hdv : 0 < G.degree v := (G.degree_pos_iff_exists_adj v).mpr ⟨w, hvw⟩
-  have hdw : 0 < G.degree w := (G.degree_pos_iff_exists_adj w).mpr ⟨v, hvw.symm⟩
-  cases hcv : c v
-  · have hcw := red_of_adj_of_green hvw hcv
-    refine ⟨hkG v hcv ▸ hdv, hkR w hcw ▸ hdw, card_pos.mpr ⟨v, by simp [hcv]⟩,
-      card_pos.mpr ⟨w, by simp [hcw]⟩⟩
-  · have hcw := green_of_adj_of_red hvw hcv
-    refine ⟨hkG w hcw ▸ hdw, hkR v hcv ▸ hdv, card_pos.mpr ⟨w, by simp [hcw]⟩,
-      card_pos.mpr ⟨v, by simp [hcv]⟩⟩
+  obtain ⟨hG0, hR0, hcolors⟩ := edge_colors hkG hkR hvw
+  refine ⟨hG0, hR0, ?_⟩
+  rcases hcolors with ⟨hcv, hcw⟩ | ⟨hcv, hcw⟩
+  · exact ⟨card_pos.mpr ⟨v, by simp [hcv]⟩, card_pos.mpr ⟨w, by simp [hcw]⟩⟩
+  · exact ⟨card_pos.mpr ⟨w, by simp [hcw]⟩, card_pos.mpr ⟨v, by simp [hcv]⟩⟩
 
 -- On a connected graph with a proper coloring, green nodes of degree `k_G`, red nodes of degree
 -- `k_R` and positive fitness values with `a_G a_R ≠ b_G b_R`, the denominator
@@ -452,50 +489,14 @@ private theorem prod_zeta_ne_one (hG : G.Connected)
   rcases subsingleton_or_nontrivial V with hV | hV
   · -- a single node, of degree `0`
     obtain ⟨v⟩ := hG.nonempty
-    have hdeg : G.degree v = 0 := by
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, card_eq_zero]
-      ext w
-      simp only [SimpleGraph.mem_neighborFinset, Finset.notMem_empty, iff_false]
-      intro h
-      exact G.irrefl (Subsingleton.elim v w ▸ h)
-    have hall (P : V → Prop) [DecidablePred P] (hP : P v) : #{x | P x} = 1 := by
-      rw [card_eq_one]
-      exact ⟨v, by ext x; simp [Subsingleton.elim x v, hP]⟩
-    have hnone (P : V → Prop) [DecidablePred P] (hP : ¬P v) : #{x | P x} = 0 := by
-      rw [card_eq_zero, filter_eq_empty_iff]
-      intro x _
-      rwa [Subsingleton.elim x v]
+    have hdeg : G.degree v = 0 := SimpleGraph.degree_eq_zero_of_subsingleton v
+    rw [← prod_colorFitness, Fintype.prod_subsingleton _ v, colorFitness]
     cases hcv : c v
-    · have hk : kG = 0 := (hkG v hcv).symm.trans hdeg
-      rw [hall _ (show c v = .green from hcv), hnone _ (show ¬c v = .red by simp [hcv]), pow_one,
-        pow_zero, mul_one]
-      rcases Nat.eq_zero_or_pos kR with hkR0 | hkR0
-      · simp [zetaGreen, hk, hkR0]
-      · intro h1
-        have h := one_sub_zetaGreen (bG := bG) (kG := kG) haG haR hbR (Or.inr hkR0)
-        rw [h1, sub_self, hk] at h
-        have hY : 0 < aR * (aG * kR + bR * ((0 : ℕ) : ℝ)) := by positivity
-        have : (kR : ℝ) * (aG * aR - bG * bR) = 0 := by
-          rw [eq_comm, div_eq_zero_iff] at h
-          exact h.resolve_right hY.ne'
-        rcases mul_eq_zero.mp this with h' | h'
-        · exact absurd h' (by positivity)
-        · exact hD (sub_eq_zero.mp h')
-    · have hk : kR = 0 := (hkR v hcv).symm.trans hdeg
-      rw [hnone _ (show ¬c v = .green by simp [hcv]), hall _ (show c v = .red from hcv), pow_one,
-        pow_zero, one_mul]
-      rcases Nat.eq_zero_or_pos kG with hkG0 | hkG0
-      · simp [zetaRed, hk, hkG0]
-      · intro h1
-        have h := one_sub_zetaRed (bR := bR) (kR := kR) haG haR hbG (Or.inl hkG0)
-        rw [h1, sub_self, hk] at h
-        have hX : 0 < aG * (aR * kG + bG * ((0 : ℕ) : ℝ)) := by positivity
-        have : (kG : ℝ) * (aG * aR - bG * bR) = 0 := by
-          rw [eq_comm, div_eq_zero_iff] at h
-          exact h.resolve_right hX.ne'
-        rcases mul_eq_zero.mp this with h' | h'
-        · exact absurd h' (by positivity)
-        · exact hD (sub_eq_zero.mp h')
+    · rw [ite_eq_left rfl, ← hkG v hcv, hdeg]
+      exact zetaGreen_ne_one_of_degree_zero haG haR hD kR
+    · rw [ite_eq_right (by decide), ← hkR v hcv, hdeg]
+      rw [mul_comm aG aR, mul_comm bG bR] at hD
+      exact zetaGreen_ne_one_of_degree_zero haR haG hD kG
   · obtain ⟨hkG0, hkR0, hNG, hNR⟩ := pos_of_nontrivial hG hkG hkR
     have hG1 := one_sub_zetaGreen (bG := bG) (kR := kR) haG haR hbR (Or.inl hkG0)
     have hR1 := one_sub_zetaRed (bR := bR) (kR := kR) haG haR hbG (Or.inl hkG0)
@@ -506,27 +507,19 @@ private theorem prod_zeta_ne_one (hG : G.Connected)
     rcases lt_or_gt_of_ne hD with hlt | hgt
     · -- `a_G a_R < b_G b_R`: both constants exceed `1`
       have h1 : 1 < zetaGreen aG aR bG bR kG kR := by
-        have : 1 - zetaGreen aG aR bG bR kG kR < 0 := by
-          rw [hG1]
-          exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity) (by linarith)) hY
-        linarith
+        rw [← sub_neg, hG1]
+        exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity) (sub_neg.mpr hlt)) hY
       have h2 : 1 < zetaRed aG aR bG bR kG kR := by
-        have : 1 - zetaRed aG aR bG bR kG kR < 0 := by
-          rw [hR1]
-          exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity) (by linarith)) hX
-        linarith
+        rw [← sub_neg, hR1]
+        exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (by positivity) (sub_neg.mpr hlt)) hX
       exact (one_lt_mul_of_lt_of_le (one_lt_pow₀ h1 hNG.ne') (one_le_pow₀ h2.le)).ne'
     · -- `a_G a_R > b_G b_R`: both constants lie in `(0, 1)`
       have h1 : zetaGreen aG aR bG bR kG kR < 1 := by
-        have : 0 < 1 - zetaGreen aG aR bG bR kG kR := by
-          rw [hG1]
-          exact div_pos (mul_pos (by positivity) (by linarith)) hY
-        linarith
+        rw [← sub_pos, hG1]
+        exact div_pos (mul_pos (by positivity) (sub_pos.mpr hgt)) hY
       have h2 : zetaRed aG aR bG bR kG kR < 1 := by
-        have : 0 < 1 - zetaRed aG aR bG bR kG kR := by
-          rw [hR1]
-          exact div_pos (mul_pos (by positivity) (by linarith)) hX
-        linarith
+        rw [← sub_pos, hR1]
+        exact div_pos (mul_pos (by positivity) (sub_pos.mpr hgt)) hX
       exact ((mul_le_of_le_one_right (pow_nonneg hzG.le _) (pow_le_one₀ hzR.le h2.le)).trans_lt
         (pow_lt_one₀ hzG.le h1 hNG.ne')).ne
 
@@ -557,10 +550,8 @@ theorem fixationProb_eq_inv_card (hG : G.Connected)
     (hkG : ∀ v, c v = .green → G.degree v = kG) (hkR : ∀ v, c v = .red → G.degree v = kR)
     (haG : 0 < aG) (haR : 0 < aR) (hbG : 0 < bG) (hbR : 0 < bR) (hD : aG * aR = bG * bR) :
     fixationProb G (colorFitness c aG aR) (colorFitness c bG bR) = 1 / Fintype.card V := by
-  have ha (v : V) : 0 < colorFitness c aG aR v := by
-    unfold colorFitness; split_ifs <;> assumption
-  have hb (v : V) : 0 < colorFitness c bG bR v := by
-    unfold colorFitness; split_ifs <;> assumption
+  have ha := colorFitness_pos c haG haR
+  have hb := colorFitness_pos c hbG hbR
   have : Nonempty V := hG.nonempty
   rcases subsingleton_or_nontrivial V with hV | hV
   · obtain ⟨v⟩ := hG.nonempty
@@ -570,9 +561,7 @@ theorem fixationProb_eq_inv_card (hG : G.Connected)
     rw [Fintype.sum_subsingleton _ v, hu, fixationProbFrom_univ ha hb]
   · obtain ⟨hkG0, hkR0, hNG, hNR⟩ := pos_of_nontrivial hG hkG hkR
     have hM : 0 < ∑ x, colorFitness c (aG * kR) (bR * kG) x := by
-      refine sum_pos (fun x _ => ?_) univ_nonempty
-      unfold colorFitness
-      split_ifs <;> positivity
+      exact sum_pos (fun x _ => colorFitness_pos c (by positivity) (by positivity) x) univ_nonempty
     simp only [fixationProb,
       fixationProbFrom_eq_sum_div hG hkG hkR haG haR hbG hbR hD hM.ne', sum_singleton]
     rw [← sum_div, div_self hM.ne']

@@ -609,49 +609,14 @@ private theorem residual_small_split (n : ℕ) (b : ℤ) (hb : 0 < b) (hb30 : b 
     (h10 : b ≠ 10) (h12 : b ≠ 12) (h21 : b ≠ 21) :
     ∃ r s : ℤ, 0 < r ∧ 0 < s ∧
       residualColumn n b = residualColumn n r + residualColumn n s := by
-  interval_cases b <;> norm_num at *
-  · exact ⟨1, by decide, 4, by decide,
-      residual_add n 1 4 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨1, by decide, 6, by decide,
-      residual_add n 1 6 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨2, by decide, 6, by decide,
-      residual_add n 2 6 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨3, by decide, 6, by decide,
-      residual_add n 3 6 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨1, by decide, 10, by decide,
-      residual_add n 1 10 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨1, by decide, 12, by decide,
-      residual_add n 1 12 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨2, by decide, 12, by decide,
-      residual_add n 2 12 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨3, by decide, 12, by decide,
-      residual_add n 3 12 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨4, by decide, 12, by decide,
-      residual_add n 4 12 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨1, by decide, 16, by decide,
-      residual_add n 1 16 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨6, by decide, 12, by decide,
-      residual_add n 6 12 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨1, by decide, 18, by decide,
-      residual_add n 1 18 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨10, by decide, 10, by decide,
-      residual_add n 10 10 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨10, by decide, 12, by decide,
-      residual_add n 10 12 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨1, by decide, 22, by decide,
-      residual_add n 1 22 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨12, by decide, 12, by decide,
-      residual_add n 12 12 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨1, by decide, 24, by decide,
-      residual_add n 1 24 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨2, by decide, 24, by decide,
-      residual_add n 2 24 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨3, by decide, 24, by decide,
-      residual_add n 3 24 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨4, by decide, 24, by decide,
-      residual_add n 4 24 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
-  · exact ⟨1, by decide, 28, by decide,
-      residual_add n 1 28 (by decide) (by decide) (by decide) (by decide) (by decide)⟩
+  obtain ⟨i, hr, hs, hd10, hd3, hd2⟩ : ∃ i : Fin 13,
+      let r : ℤ := i.val
+      let s := b - r
+      0 < r ∧ 0 < s ∧ (r + s) / 10 = r / 10 + s / 10 ∧
+        (r + s) / 3 = r / 3 + s / 3 ∧ (r + s) / 2 = r / 2 + s / 2 := by
+    interval_cases b <;> first | contradiction | decide
+  refine ⟨i.val, b - i.val, hr, hs, ?_⟩
+  simpa only [add_sub_cancel] using residual_add n _ _ hr.le hs.le hd10 hd3 hd2
 
 private theorem residual_hilbert_mem (n : ℕ) (hn : 1 ≤ n) (b : ℤ) (hb : 0 ≤ b)
     (ha : IsHilbertBasisElement (weightedSimplex (almostIDPWeights n)) (residualColumn n b)) :

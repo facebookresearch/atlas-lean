@@ -161,40 +161,47 @@ section Product
 
 variable [AddCommGroup E] [Module ℝ E] [Fintype Y]
 
--- A product of sums over the coordinates is a sum over `Y^K` of products, with weights `π`.
-private theorem sum_prod_mul_prod (π : Y → ℝ) (g : Fin K → Y → ℝ) :
-    ∑ y : Fin K → Y, (∏ k, π (y k)) * ∏ k, g k (y k) = ∏ k, ∑ u, π u * g k u := by
+-- A product of sums over the coordinates is a sum over `Y^K` of products, with weights `π k` for
+-- the coordinate `k`.
+private theorem sum_prod_mul_prod (π : Fin K → Y → ℝ) (g : Fin K → Y → ℝ) :
+    ∑ y : Fin K → Y, (∏ k, π k (y k)) * ∏ k, g k (y k) = ∏ k, ∑ u, π k u * g k u := by
   rw [Fintype.prod_sum]
   exact sum_congr rfl fun y _ => (prod_mul_distrib).symm
 
--- Under independent draws with law `π`, the expectation of a function of the draw `i` is its
--- expectation under `π`.
-theorem sum_prod_smul_apply (π : Y → ℝ) (hπ : ∑ z, π z = 1) (F : Y → E) (i : Fin K) :
-    ∑ y : Fin K → Y, (∏ k, π (y k)) • F (y i) = ∑ z, π z • F z := by
+-- Under independent draws, the draw `k` with law `π k`, the expectation of a function of the draw
+-- `i` is its expectation under `π i`.
+theorem sum_prod_smul_apply_of_laws (π : Fin K → Y → ℝ) (hπ : ∀ k, ∑ z, π k z = 1) (F : Y → E)
+    (i : Fin K) : ∑ y : Fin K → Y, (∏ k, π k (y k)) • F (y i) = ∑ z, π i z • F z := by
   classical
-  have hw : ∀ z, ∑ y : Fin K → Y, (∏ k, π (y k)) * (if y i = z then 1 else 0) = π z := by
+  have hw : ∀ z, ∑ y : Fin K → Y, (∏ k, π k (y k)) * (if y i = z then 1 else 0) = π i z := by
     intro z
     have := sum_prod_mul_prod π (fun k u => if k = i then (if u = z then 1 else 0) else 1)
     rw [prod_eq_single i (fun k _ hk => by simp [hk, hπ]) (by simp)] at this
     simpa [prod_ite_eq', mul_ite] using this
-  calc ∑ y : Fin K → Y, (∏ k, π (y k)) • F (y i)
-      = ∑ y : Fin K → Y, ∑ z, ((∏ k, π (y k)) * (if y i = z then 1 else 0)) • F z := by
+  calc ∑ y : Fin K → Y, (∏ k, π k (y k)) • F (y i)
+      = ∑ y : Fin K → Y, ∑ z, ((∏ k, π k (y k)) * (if y i = z then 1 else 0)) • F z := by
         refine sum_congr rfl fun y _ => ?_
         simp [mul_ite, ite_smul]
-    _ = ∑ z, π z • F z := by
+    _ = ∑ z, π i z • F z := by
         rw [sum_comm]
         refine sum_congr rfl fun z _ => ?_
         rw [← sum_smul, hw]
 
--- Under independent draws with law `π`, the expectation of `a(y_j) F(y_i)` for two different
--- draws `j ≠ i` is the product of the expectations.
-theorem sum_prod_smul_smul_apply (π : Y → ℝ) (hπ : ∑ z, π z = 1) (a : Y → ℝ) (F : Y → E)
-    {i j : Fin K} (hij : j ≠ i) :
-    ∑ y : Fin K → Y, (∏ k, π (y k)) • (a (y j) • F (y i)) =
-      (∑ u, π u * a u) • ∑ z, π z • F z := by
+-- Under independent draws with law `π`, the expectation of a function of the draw `i` is its
+-- expectation under `π`.
+theorem sum_prod_smul_apply (π : Y → ℝ) (hπ : ∑ z, π z = 1) (F : Y → E) (i : Fin K) :
+    ∑ y : Fin K → Y, (∏ k, π (y k)) • F (y i) = ∑ z, π z • F z :=
+  sum_prod_smul_apply_of_laws (fun _ => π) (fun _ => hπ) F i
+
+-- Under independent draws, the draw `k` with law `π k`, the expectation of `a(y_j) F(y_i)` for two
+-- different draws `j ≠ i` is the product of the expectations.
+theorem sum_prod_smul_smul_apply_of_laws (π : Fin K → Y → ℝ) (hπ : ∀ k, ∑ z, π k z = 1)
+    (a : Y → ℝ) (F : Y → E) {i j : Fin K} (hij : j ≠ i) :
+    ∑ y : Fin K → Y, (∏ k, π k (y k)) • (a (y j) • F (y i)) =
+      (∑ u, π j u * a u) • ∑ z, π i z • F z := by
   classical
-  have hw : ∀ z, ∑ y : Fin K → Y, (∏ k, π (y k)) * (a (y j) * if y i = z then 1 else 0) =
-      π z * ∑ u, π u * a u := by
+  have hw : ∀ z, ∑ y : Fin K → Y, (∏ k, π k (y k)) * (a (y j) * if y i = z then 1 else 0) =
+      π i z * ∑ u, π j u * a u := by
     intro z
     set g : Fin K → Y → ℝ :=
       fun k u => if k = i then (if u = z then 1 else 0) else if k = j then a u else 1 with hg
@@ -208,15 +215,23 @@ theorem sum_prod_smul_smul_apply (π : Y → ℝ) (hπ : ∑ z, π z = 1) (a : Y
     simp only [hprod] at hsum
     rw [hsum]
     simp [hg, hij]
-  calc ∑ y : Fin K → Y, (∏ k, π (y k)) • (a (y j) • F (y i))
+  calc ∑ y : Fin K → Y, (∏ k, π k (y k)) • (a (y j) • F (y i))
       = ∑ y : Fin K → Y, ∑ z,
-          ((∏ k, π (y k)) * (a (y j) * if y i = z then 1 else 0)) • F z := by
+          ((∏ k, π k (y k)) * (a (y j) * if y i = z then 1 else 0)) • F z := by
         refine sum_congr rfl fun y _ => ?_
         simp [mul_ite, ite_smul, smul_smul]
-    _ = (∑ u, π u * a u) • ∑ z, π z • F z := by
+    _ = (∑ u, π j u * a u) • ∑ z, π i z • F z := by
         rw [sum_comm, smul_sum]
         refine sum_congr rfl fun z _ => ?_
         rw [← sum_smul, hw, smul_smul, mul_comm]
+
+-- Under independent draws with law `π`, the expectation of `a(y_j) F(y_i)` for two different
+-- draws `j ≠ i` is the product of the expectations.
+theorem sum_prod_smul_smul_apply (π : Y → ℝ) (hπ : ∑ z, π z = 1) (a : Y → ℝ) (F : Y → E)
+    {i j : Fin K} (hij : j ≠ i) :
+    ∑ y : Fin K → Y, (∏ k, π (y k)) • (a (y j) • F (y i)) =
+      (∑ u, π u * a u) • ∑ z, π z • F z :=
+  sum_prod_smul_smul_apply_of_laws (fun _ => π) (fun _ => hπ) a F hij
 
 end Product
 

@@ -420,7 +420,7 @@ public theorem threeSilent_terms (x y z : ℤ → ℤ)
     exact eq_neg_of_add_eq_zero_left r
 
 -- Reflect the order to turn the right-end recurrence into a left-end recurrence.
-private theorem silentTerms_table_five_mod_six.leftRecurrence (x : ℤ → ℤ) (a b : ℤ) :
+public theorem silentTerms_table_five_mod_six.leftRecurrence (x : ℤ → ℤ) (a b : ℤ) :
     extendedContinuant x a b =
       x b * extendedContinuant x (a - 1) (b + 1) + extendedContinuant x (a - 2) (b + 2) := by
   have reflect (j : ℤ) :

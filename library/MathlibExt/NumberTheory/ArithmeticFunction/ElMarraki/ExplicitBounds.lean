@@ -64,26 +64,15 @@ private lemma abs_M_le_self {x : ℝ} (hx : 0 ≤ x) : |mertensSum x| ≤ x := b
 
 private lemma rpow_ge_of_pow_le {x c : ℝ} {p q : ℕ} (hx : 0 ≤ x) (hc : 0 ≤ c) (hq : 0 < q)
     (h : c ^ q ≤ x ^ p) : c ≤ x ^ ((p : ℝ) / (q : ℝ)) := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
-  have h1 := Real.rpow_le_rpow (pow_nonneg hc q) h (by positivity : (0 : ℝ) ≤ 1 / (q : ℝ))
-  rw [← Real.rpow_natCast c q, ← Real.rpow_natCast x p,
-      ← Real.rpow_mul hc, ← Real.rpow_mul hx] at h1
-  have hqmul : (q : ℝ) * (1 / (q : ℝ)) = 1 := by field_simp
-  have hpmul : (p : ℝ) * (1 / (q : ℝ)) = (p : ℝ) / (q : ℝ) := by ring
-  rw [hqmul, Real.rpow_one, hpmul] at h1
-  exact h1
+  rw [div_eq_mul_inv, Real.rpow_natCast_mul hx]
+  simpa only [Real.pow_rpow_inv_natCast hc hq.ne'] using
+    Real.rpow_le_rpow (pow_nonneg hc q) h (by positivity : 0 ≤ (q : ℝ)⁻¹)
 
 private lemma rpow_le_of_le_pow {x c : ℝ} {p q : ℕ} (hx : 0 ≤ x) (hc : 0 ≤ c) (hq : 0 < q)
     (h : x ^ p ≤ c ^ q) : x ^ ((p : ℝ) / (q : ℝ)) ≤ c := by
-  have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
-  have h1 := Real.rpow_le_rpow (pow_nonneg hx p) h (by positivity : (0 : ℝ) ≤ 1 / (q : ℝ))
-  rw [← Real.rpow_natCast c q, ← Real.rpow_natCast x p,
-      ← Real.rpow_mul hc, ← Real.rpow_mul hx] at h1
-  have hqmul : (q : ℝ) * (1 / (q : ℝ)) = 1 := by field_simp
-  have hpmul : (p : ℝ) * (1 / (q : ℝ)) = (p : ℝ) / (q : ℝ) := by ring
-  rw [hqmul, Real.rpow_one, hpmul] at h1
-  exact h1
-
+  rw [div_eq_mul_inv, Real.rpow_natCast_mul hx]
+  simpa only [Real.pow_rpow_inv_natCast hc hq.ne'] using
+    Real.rpow_le_rpow (pow_nonneg hx p) h (by positivity : 0 ≤ (q : ℝ)⁻¹)
 
 private lemma rpow_ge_of_pow_le_eq {x c e : ℝ} {p q : ℕ} (hx : 0 ≤ x) (hc : 0 ≤ c) (hq : 0 < q)
     (he : e = (p : ℝ) / (q : ℝ)) (h : c ^ q ≤ x ^ p) : c ≤ x ^ e :=
@@ -102,28 +91,23 @@ private lemma exp_ge_of_pow_le {t c : ℝ} {n : ℕ} (ht : (n : ℝ) ≤ t)
   have he1 : (5 / 2 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
   have h1 : (5 / 2 : ℝ) ^ n ≤ (Real.exp 1) ^ n :=
     pow_le_pow_left₀ (by norm_num) he1 n
-  have h2 : (Real.exp 1) ^ n = Real.exp (n : ℝ) := by rw [← Real.exp_nat_mul]; simp
-  have h3 : Real.exp (n : ℝ) ≤ Real.exp t := Real.exp_le_exp.mpr ht
-  linarith
+  rw [Real.exp_one_pow] at h1
+  exact h.trans (h1.trans (Real.exp_le_exp.mpr ht))
 
 private lemma exp_ge_of_pow_le_27 {t c : ℝ} {n : ℕ} (ht : (n : ℝ) ≤ t)
     (h : c ≤ (27 / 10 : ℝ) ^ n) : c ≤ Real.exp t := by
   have he1 : (27 / 10 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
   have h1 : (27 / 10 : ℝ) ^ n ≤ (Real.exp 1) ^ n :=
     pow_le_pow_left₀ (by norm_num) he1 n
-  have h2 : (Real.exp 1) ^ n = Real.exp (n : ℝ) := by rw [← Real.exp_nat_mul]; simp
-  have h3 : Real.exp (n : ℝ) ≤ Real.exp t := Real.exp_le_exp.mpr ht
-  linarith
+  rw [Real.exp_one_pow] at h1
+  exact h.trans (h1.trans (Real.exp_le_exp.mpr ht))
 
 private lemma log_gt_of_exp_lt {d c : ℝ} (h : Real.exp c < d) : c < Real.log d := by
-  have := Real.log_lt_log (Real.exp_pos c) h
-  rwa [Real.log_exp] at this
+  exact (Real.lt_log_iff_exp_lt ((Real.exp_pos c).trans h)).mpr h
 
 private lemma log_ge_sub_div {t : ℝ} (ht : 1 ≤ t) : 1 - 1 / t ≤ Real.log t := by
-  have ht0 : 0 < t := by linarith
-  have h := Real.log_le_sub_one_of_pos (one_div_pos.mpr ht0)
-  rw [Real.log_div one_ne_zero ht0.ne', Real.log_one] at h
-  linarith
+  rw [one_div]
+  exact Real.one_sub_inv_le_log_of_pos (zero_lt_one.trans_le ht)
 
 /-! ### Master Induction Step (`el_marraki_step`) & Stitching Helper (`el_marraki_stitch`) -/
 
@@ -244,58 +228,34 @@ private lemma el_marraki_step {α β A B D u0 v0 T0 T K_C eps0_ub eps_ub target 
       le_trans hv0 (Real.exp_le_exp.mpr hL_ge),
       h1_ok,
       le_trans h2_lb (Real.rpow_le_rpow (by nlinarith) hlogxy_ge hα)⟩
-  -- Apply Prop 5 at `T0` for all `u ≥ exp T0`
-  have hN_C : ∀ u, Real.exp T0 ≤ u → |N u| ≤ eps0_ub * u / (Real.log u) ^ a := by
+  -- Prop 5 applies at either cutoff: its two threshold conditions persist as t increases.
+  have hN {t ε : ℝ} (ht : T0 ≤ t) (hε : eps_ub ≤ ε)
+      (hFt : elMarrakiF A B α β D (D / t ^ ((β - α) / (β + 1))) ≤ ε) :
+      ∀ u, Real.exp t ≤ u → |N u| ≤ ε * u / (Real.log u) ^ a := by
     intro u hu
-    obtain ⟨s1, s2, s3, s4, s5, s6⟩ := hside u hu
-    have hp5 := el_marraki_prop5 hα hβ hαβ hA hB hD1 hM hrho hT0_e hTmin0 hq0_lt hu
-      s1 s2 s3 s4 s5 s6
-    have hmax_le : max (elMarrakiF A B α β D 0)
-        (elMarrakiF A B α β D (D / T0 ^ ((β - α) / (β + 1)))) ≤ eps0_ub :=
-      max_le (le_trans hF0_le heps_le) hFT0_le
-    have hu_pos : 0 < u := lt_of_lt_of_le (Real.exp_pos T0) hu
-    have hlogu_pos : 0 < Real.log u := by
-      have := Real.log_le_log (Real.exp_pos T0) hu; rw [Real.log_exp] at this; linarith
-    have hscale : max (elMarrakiF A B α β D 0)
-          (elMarrakiF A B α β D (D / T0 ^ ((β - α) / (β + 1)))) * u / (Real.log u) ^ a ≤
-        eps0_ub * u / (Real.log u) ^ a :=
-      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hmax_le hu_pos.le)
-        (Real.rpow_pos_of_pos hlogu_pos a).le
-    exact le_trans hp5.le hscale
-  -- Apply Prop 5 at `T` for all `u ≥ exp T`
-  have hN_T : ∀ u, Real.exp T ≤ u → |N u| ≤ eps_ub * u / (Real.log u) ^ a := by
-    intro u hu
-    have hu0' : Real.exp T0 ≤ u := le_trans (Real.exp_le_exp.mpr hT0_le_T) hu
+    have hu0' := (Real.exp_le_exp.mpr ht).trans hu
     obtain ⟨s1, s2, s3, s4, s5, s6⟩ := hside u hu0'
-    have hTmin : 0.8 * B ≤ A * D ^ β * Real.log D * T ^ ((β - α) / (β + 1)) := by
-      have hpow := Real.rpow_le_rpow hT0_pos.le hT0_le_T (by positivity : 0 ≤ (β - α) / (β + 1))
-      have hfac_nn : 0 ≤ A * D ^ β * Real.log D := by
-        have : 0 < Real.log D := Real.log_pos hD1; positivity
-      exact le_trans hTmin0 (mul_le_mul_of_nonneg_left hpow hfac_nn)
-    have hqT_lt : D / T ^ ((β - α) / (β + 1)) < 1 := by
-      have hle : D / T ^ ((β - α) / (β + 1)) ≤ D / T0 ^ ((β - α) / (β + 1)) :=
-        div_le_div_of_nonneg_left hD_pos.le (Real.rpow_pos_of_pos hT0_pos _)
-          (Real.rpow_le_rpow hT0_pos.le hT0_le_T (by positivity))
-      exact lt_of_le_of_lt hle hq0_lt
-    have hp5 := el_marraki_prop5 hα hβ hαβ hA hB hD1 hM hrho hTe hTmin hqT_lt hu
+    have hpow := Real.rpow_le_rpow hT0_pos.le ht (by positivity : 0 ≤ (β - α) / (β + 1))
+    have hfac_nn : 0 ≤ A * D ^ β * Real.log D := by
+      have : 0 < Real.log D := Real.log_pos hD1
+      positivity
+    have hmin := hTmin0.trans (mul_le_mul_of_nonneg_left hpow hfac_nn)
+    have hq := (div_le_div_of_nonneg_left hD_pos.le (Real.rpow_pos_of_pos hT0_pos _) hpow).trans_lt
+      hq0_lt
+    have hp5 := el_marraki_prop5 hα hβ hαβ hA hB hD1 hM hrho (hT0_e.trans_le ht) hmin hq hu
       s1 s2 s3 s4 s5 s6
-    have hmax_le : max (elMarrakiF A B α β D 0)
-        (elMarrakiF A B α β D (D / T ^ ((β - α) / (β + 1)))) ≤ eps_ub :=
-      max_le hF0_le hFT_le
-    have hu_pos : 0 < u := lt_of_lt_of_le (Real.exp_pos T) hu
-    have hlogu_pos : 0 < Real.log u := by
-      have := Real.log_le_log (Real.exp_pos T) hu; rw [Real.log_exp] at this; linarith
-    have hscale : max (elMarrakiF A B α β D 0)
-          (elMarrakiF A B α β D (D / T ^ ((β - α) / (β + 1)))) * u / (Real.log u) ^ a ≤
-        eps_ub * u / (Real.log u) ^ a :=
-      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hmax_le hu_pos.le)
-        (Real.rpow_pos_of_pos hlogu_pos a).le
-    exact le_trans hp5.le hscale
+    have hu_pos := (Real.exp_pos T0).trans_le hu0'
+    have hlogu_pos := hT0_pos.trans_le ((Real.le_log_iff_exp_le hu_pos).mpr hu0')
+    exact hp5.le.trans (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (max_le (hF0_le.trans hε) hFt) hu_pos.le)
+      (Real.rpow_pos_of_pos hlogu_pos a).le)
+  have hN_C := hN le_rfl heps_le hFT0_le
+  have hN_T := hN hT0_le_T le_rfl hFT_le
   -- Apply Prop 7 at `C = exp T0`
   intro x hxT
   have hC1 : 1 < Real.exp T0 := by
     rw [← Real.exp_zero]; exact Real.exp_lt_exp.mpr hT0_pos
-  have hp7 := el_marraki_prop7 ha_gt hC1 hKC heps0_pos heps_pos
+  have hp7 := el_marraki_prop7 ha_gt hC1 hKC heps0_pos
     (by rwa [Real.log_exp]) (by rw [ha1_eq]; exact haT) hMC hN_C hN_T hxT
   rw [Real.log_exp, ha1_eq, ha2_eq] at hp7
   have hexp_ratio : Real.exp T0 * T ^ ((α + 1) * β / (β + 1)) / Real.exp T =
@@ -340,6 +300,13 @@ private lemma el_marraki_stitch {α γ A C u0 T : ℝ}
     rw [h2] at h1
     exact le_trans h1 (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right h3 hx_pos.le)
       (Real.rpow_pos_of_pos hlogx_pos γ).le)
+
+private lemma elMarrakiF_le_of_bounds {A B α β D q b l m : ℝ}
+    (hBpi : 6 * B / (Real.pi ^ 2 * D ^ β) < b) (hq : q ∈ Set.Icc l 1)
+    (hpow : m ≤ (1 - q) ^ α) (hnum : 0 ≤ 2 * A * D) (hm : 0 < m) (hb : 0 ≤ b) :
+    elMarrakiF A B α β D q ≤ 2 * A * D / m + b * (1 - l) :=
+  add_le_add (div_le_div_of_nonneg_left hnum hm hpow)
+    (mul_le_mul hBpi.le (sub_le_sub_left hq.1 1) (sub_nonneg.mpr hq.2) hb)
 
 /-! ### The Six Verified El Marraki Induction Steps -/
 
@@ -569,21 +536,13 @@ public theorem el_marraki_thm2
     simp only [elMarrakiF, sub_zero, Real.one_rpow, div_one, mul_one]; linarith
   have hFT : elMarrakiF 0.002969 8.072 (1 / 2) 2 11.823
       (11.823 / (1352 : ℝ) ^ ((2 - 1 / 2 : ℝ) / (2 + 1))) ≤ 0.10906 := by
-    simp only [elMarrakiF]
-    have hd1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2 * 0.002969 * 11.823)
-      (by norm_num) homT
-    have hm2 : 6 * (8.072 : ℝ) / (Real.pi ^ 2 * (11.823 : ℝ) ^ (2 : ℝ)) *
-        (1 - 11.823 / (1352 : ℝ) ^ ((2 - 1 / 2 : ℝ) / (2 + 1))) ≤ 0.035116 * (1 - 0.32154) :=
-      mul_le_mul hBpi.le (by linarith) (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds hBpi ⟨hqT_lb, by linarith⟩ homT
+      (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have hFT0 : elMarrakiF 0.002969 8.072 (1 / 2) 2 11.823
       (11.823 / (1216.8 : ℝ) ^ ((2 - 1 / 2 : ℝ) / (2 + 1))) ≤ 0.1096 := by
-    simp only [elMarrakiF]
-    have hd1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2 * 0.002969 * 11.823)
-      (by norm_num) hom0
-    have hm2 : 6 * (8.072 : ℝ) / (Real.pi ^ 2 * (11.823 : ℝ) ^ (2 : ℝ)) *
-        (1 - 11.823 / (1216.8 : ℝ) ^ ((2 - 1 / 2 : ℝ) / (2 + 1))) ≤ 0.035116 * (1 - 0.33893) :=
-      mul_le_mul hBpi.le (by linarith) (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds hBpi ⟨hq0_lb, by linarith⟩ hom0
+      (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have hexp135 : (1e20 : ℝ) ≤ Real.exp (1352 - 1216.8) :=
     exp_ge_of_pow_le (n := 51) (by norm_num) (by norm_num)
@@ -699,25 +658,13 @@ private theorem el_marraki_step3
     simp only [elMarrakiF, sub_zero, Real.one_rpow, div_one, mul_one]; linarith
   have hFT : elMarrakiF 0.10917 8.072 1 2 3.556
       (3.556 / (1950 : ℝ) ^ ((2 - 1 : ℝ) / (2 + 1))) ≤ 1.363 := by
-    simp only [elMarrakiF, Real.rpow_one]
-    have hd1 : 2 * 0.10917 * 3.556 / (1 - 3.556 / (1950 : ℝ) ^ ((2 - 1 : ℝ) / (2 + 1))) ≤
-        2 * 0.10917 * 3.556 / (1 - 0.28464) :=
-      div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
-    have hm2 :=
-      mul_le_mul hBpi.le (by linarith : 1 - 3.556 / (1950 : ℝ) ^ ((2 - 1 : ℝ) / (2 + 1)) ≤
-        1 - 0.28463)
-      (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds (m := 1 - 0.28464) hBpi ⟨hqT_lb, by linarith⟩
+      (by rw [Real.rpow_one]; linarith) (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have hFT0 : elMarrakiF 0.10917 8.072 1 2 3.556
       (3.556 / (1755 : ℝ) ^ ((2 - 1 : ℝ) / (2 + 1))) ≤ 1.375 := by
-    simp only [elMarrakiF, Real.rpow_one]
-    have hd1 : 2 * 0.10917 * 3.556 / (1 - 3.556 / (1755 : ℝ) ^ ((2 - 1 : ℝ) / (2 + 1))) ≤
-        2 * 0.10917 * 3.556 / (1 - 0.29481) :=
-      div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
-    have hm2 :=
-      mul_le_mul hBpi.le (by linarith : 1 - 3.556 / (1755 : ℝ) ^ ((2 - 1 : ℝ) / (2 + 1)) ≤
-        1 - 0.29480)
-      (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds (m := 1 - 0.29481) hBpi ⟨hq0_lb, by linarith⟩
+      (by rw [Real.rpow_one]; linarith) (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have h09_lo : (0.782 : ℝ) ≤ (0.9 : ℝ) ^ ((1 + 1 : ℝ) * 2 / (2 + 1) + 1) := by
     exact rpow_ge_of_pow_le_eq (x := 0.9) (c := 0.782) (e := ((1 + 1 : ℝ) * 2 / (2 + 1) + 1)) (p :=
@@ -868,23 +815,13 @@ private theorem el_marraki_step4
     simp only [elMarrakiF, sub_zero, Real.one_rpow, div_one, mul_one]; linarith
   have hFT : elMarrakiF 1.364 8.072 (4 / 3) 2 1.532
       (1.532 / (2637 : ℝ) ^ ((2 - 4 / 3 : ℝ) / (2 + 1))) ≤ 7.849 := by
-    simp only [elMarrakiF]
-    have hd1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2 * 1.364 * 1.532)
-      (by norm_num) homT
-    have hm2 :=
-      mul_le_mul hBpi.le (by linarith : 1 - 1.532 / (2637 : ℝ) ^ ((2 - 4 / 3 : ℝ) / (2 + 1)) ≤
-        1 - 0.26606)
-      (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds hBpi ⟨hqT_lb, by linarith⟩ homT
+      (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have hFT0 : elMarrakiF 1.364 8.072 (4 / 3) 2 1.532
       (1.532 / (2373.3 : ℝ) ^ ((2 - 4 / 3 : ℝ) / (2 + 1))) ≤ 7.909 := by
-    simp only [elMarrakiF]
-    have hd1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2 * 1.364 * 1.532)
-      (by norm_num) hom0
-    have hm2 :=
-      mul_le_mul hBpi.le (by linarith : 1 - 1.532 / (2373.3 : ℝ) ^ ((2 - 4 / 3 : ℝ) / (2 + 1)) ≤
-        1 - 0.27235)
-      (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds hBpi ⟨hq0_lb, by linarith⟩ hom0
+      (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have h09_lo : (0.763 : ℝ) ≤ (0.9 : ℝ) ^ ((4 / 3 + 1 : ℝ) * 2 / (2 + 1) + 1) := by
     exact rpow_ge_of_pow_le_eq (x := 0.9) (c := 0.763) (e :=
@@ -1040,23 +977,13 @@ private theorem el_marraki_step5
     simp only [elMarrakiF, sub_zero, Real.one_rpow, div_one, mul_one]; linarith
   have hFT : elMarrakiF 7.8538 10644 (14 / 9) 3 5.929
       (5.929 / (5319 : ℝ) ^ ((3 - 14 / 9 : ℝ) / (3 + 1))) ≤ 173.94 := by
-    simp only [elMarrakiF]
-    have hd1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2 * 7.8538 * 5.929)
-      (by norm_num) homT
-    have hm2 :=
-      mul_le_mul hBpi.le (by linarith : 1 - 5.929 / (5319 : ℝ) ^ ((3 - 14 / 9 : ℝ) / (3 + 1)) ≤
-        1 - 0.26762)
-      (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds hBpi ⟨hqT_lb, by linarith⟩ homT
+      (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have hFT0 : elMarrakiF 7.8538 10644 (14 / 9) 3 5.929
       (5.929 / (4787.1 : ℝ) ^ ((3 - 14 / 9 : ℝ) / (3 + 1))) ≤ 177.05 := by
-    simp only [elMarrakiF]
-    have hd1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2 * 7.8538 * 5.929)
-      (by norm_num) hom0
-    have hm2 :=
-      mul_le_mul hBpi.le (by linarith : 1 - 5.929 / (4787.1 : ℝ) ^ ((3 - 14 / 9 : ℝ) / (3 + 1)) ≤
-        1 - 0.27800)
-      (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds hBpi ⟨hq0_lb, by linarith⟩ hom0
+      (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have h09_lo : (0.735 : ℝ) ≤ (0.9 : ℝ) ^ ((14 / 9 + 1 : ℝ) * 3 / (3 + 1) + 1) := by
     exact rpow_ge_of_pow_le_eq (x := 0.9) (c := 0.735) (e :=
@@ -1224,23 +1151,13 @@ private theorem el_marraki_step6
     simp only [elMarrakiF, sub_zero, Real.one_rpow, div_one, mul_one]; linarith
   have hFT : elMarrakiF 173.9913 10644 (23 / 12) 3 2.733
       (2.733 / (6728 : ℝ) ^ ((3 - 23 / 12 : ℝ) / (3 + 1))) ≤ 1893.0 := by
-    simp only [elMarrakiF]
-    have hd1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2 * 173.9913 * 2.733)
-      (by norm_num) homT
-    have hm2 :=
-      mul_le_mul hBpi.le (by linarith : 1 - 2.733 / (6728 : ℝ) ^ ((3 - 23 / 12 : ℝ) / (3 + 1)) ≤
-        1 - 0.25114)
-      (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds hBpi ⟨hqT_lb, by linarith⟩ homT
+      (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have hFT0 : elMarrakiF 173.9913 10644 (23 / 12) 3 2.733
       (2.733 / (6055.2 : ℝ) ^ ((3 - 23 / 12 : ℝ) / (3 + 1))) ≤ 1922.0 := by
-    simp only [elMarrakiF]
-    have hd1 := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 2 * 173.9913 * 2.733)
-      (by norm_num) hom0
-    have hm2 :=
-      mul_le_mul hBpi.le (by linarith : 1 - 2.733 / (6055.2 : ℝ) ^ ((3 - 23 / 12 : ℝ) / (3 + 1)) ≤
-        1 - 0.25841)
-      (by linarith) (by norm_num)
+    refine le_trans (elMarrakiF_le_of_bounds hBpi ⟨hq0_lb, by linarith⟩ hom0
+      (by norm_num) (by norm_num) (by norm_num)) ?_
     linarith
   have h09_lo : (0.714 : ℝ) ≤ (0.9 : ℝ) ^ ((23 / 12 + 1 : ℝ) * 3 / (3 + 1) + 1) := by
     exact rpow_ge_of_pow_le_eq (x := 0.9) (c := 0.714) (e :=
@@ -1423,6 +1340,13 @@ public theorem el_marraki_thm3_cor
 
 /-! ### Capstone Chain 2: Unconditional Rung 3 → Rung 4 (Section 5) → Rung 1 Ladder -/
 
+private lemma log_sq_le_sixteen_mul_sqrt {t : ℝ} (ht : 0 ≤ t) (hlog : 0 ≤ Real.log t) :
+    (Real.log t) ^ 2 ≤ 16 * Real.sqrt t := by
+  have h : Real.log t ≤ 4 * t ^ (1 / 4 : ℝ) := by
+    linarith only [Real.log_le_rpow_div ht (by norm_num : (0 : ℝ) < 1 / 4)]
+  have hs : (t ^ (1 / 4 : ℝ)) ^ 2 = Real.sqrt t := by
+    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast _ 2, ← Real.rpow_mul ht]; norm_num
+  exact (pow_le_pow_left₀ hlog h 2).trans_eq (by rw [mul_pow, hs]; ring)
 
 set_option maxHeartbeats 400000 in
 -- Multi-stage explicit numerical interval verification.
@@ -1507,19 +1431,8 @@ private lemma el_marraki_section5_step {α : ℕ} {A B R u0 v0 : ℝ}
       have hnn : 0 ≤ 2 * (α : ℝ) * Real.log s := by positivity
       simp only [w]; linarith only [hnn]
     -- Upper bound `R * w^2 ≤ (1/2) * log x` using `s ≤ 4 * (log x)^{1/4}`!
-    have hs_le_4 : s ≤ 4 * (Real.log x) ^ (1 / 4 : ℝ) := by
-      have h := Real.log_le_rpow_div hlogx_pos.le (by norm_num : (0 : ℝ) < 1 / 4)
-      linarith only [h]
-    have hs2_le : s ^ 2 ≤ 16 * Real.sqrt (Real.log x) := by
-      have h1 : s ^ 2 ≤ (4 * (Real.log x) ^ (1 / 4 : ℝ)) ^ 2 :=
-        pow_le_pow_left₀ hs_pos.le hs_le_4 2
-      have h2 : ((Real.log x) ^ (1 / 4 : ℝ)) ^ 2 = Real.sqrt (Real.log x) := by
-        rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast ((Real.log x) ^ (1 / 4 : ℝ)) 2,
-          ← Real.rpow_mul hlogx_pos.le]; norm_num
-      have h3 : (4 * (Real.log x) ^ (1 / 4 : ℝ)) ^ 2 = 16 * ((Real.log x) ^ (1 / 4 : ℝ)) ^ 2 := by
-        ring
-      rw [h3, h2] at h1
-      exact h1
+    have hs2_le : s ^ 2 ≤ 16 * Real.sqrt (Real.log x) :=
+      log_sq_le_sixteen_mul_sqrt hlogx_pos.le hs_pos.le
     have hRw2_le : R * w ^ 2 ≤ 1 / 2 * Real.log x := by
       have hT1_ge : 1024 * R ^ 2 * ((α : ℝ) + 1) ^ 4 ≤ Real.log x :=
         le_trans (le_trans (le_max_left _ _) hT0_ge_T1) hlogx_ge
@@ -1624,16 +1537,7 @@ private lemma el_marraki_section5_step {α : ℕ} {A B R u0 v0 : ℝ}
           have he2 : Real.exp 1 ≤ Real.exp 2 := Real.exp_le_exp.mpr (by norm_num)
           have : (1 : ℝ) < Real.log (x / y) := by linarith [Real.exp_one_gt_d9]
           exact Real.log_pos this
-        have hll_le : Real.log (Real.log (x / y)) ≤ 4 * (Real.log (x / y)) ^ (1 / 4 : ℝ) := by
-          have := Real.log_le_rpow_div hlogxy_pos.le (by norm_num : (0 : ℝ) < 1 / 4); linarith
-        have hll2_le : (Real.log (Real.log (x / y))) ^ 2 ≤ 16 * Real.sqrt (Real.log (x / y)) := by
-          have h1 := pow_le_pow_left₀ hll_pos.le hll_le 2
-          have h2 : ((Real.log (x / y)) ^ (1 / 4 : ℝ)) ^ 2 = Real.sqrt (Real.log (x / y)) := by
-            rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast _ 2, ← Real.rpow_mul hlogxy_pos.le]; norm_num
-          have h3 : (4 * (Real.log (x / y)) ^ (1 / 4 : ℝ)) ^ 2 =
-              16 * ((Real.log (x / y)) ^ (1 / 4 : ℝ)) ^ 2 := by ring
-          rw [h3, h2] at h1
-          exact h1
+        have hll2_le := log_sq_le_sixteen_mul_sqrt hlogxy_pos.le hll_pos.le
         have hbase_ge : max 1 (2.5 * A) ≤ Real.log (x / y) / (Real.log (Real.log (x / y))) ^ 2 := by
           have hT3_sq : 512 * (max 1 (2.5 * A)) ^ 2 ≤ T0 :=
             le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hT0_ge_T3
@@ -1703,7 +1607,7 @@ private lemma el_marraki_section5_step {α : ℕ} {A B R u0 v0 : ℝ}
     linarith only [heps0_pos, ht1, ht2, ht3]
   refine ⟨A', hA'_pos, Real.exp T, le_trans hC_ge (Real.exp_le_exp.mpr hT0_le_T), fun x hxT => ?_⟩
   have h10 := el_marraki_prop10 (α := α) (C := C) (K_C := 1) (eps0 := eps0) (eps := eps0) (T := T)
-    hC_ge zero_le_one heps0_pos heps0_pos hCT haT hMC hN_C hN_T hxT
+    hC_ge zero_le_one heps0_pos hCT haT hMC hN_C hN_T hxT
   simpa only [show 2 * (α + 1) = 2 * α + 2 by ring] using h10
 
 /-- **El Marraki Section 5 induction to every logarithmic power.** Let

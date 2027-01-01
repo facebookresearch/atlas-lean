@@ -7,9 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math,
-CSLibExt/Logics/CTLStar/UpstreamBridge.lean,
-commit cbe67c4f99b625a43c98959d53f88f7b137d7119 (PR 10058).
 Original formalization by Adam Kiezun; proofs adapted only to Atlas's
 canonical run helper names and light LTS foundations import.
 -/

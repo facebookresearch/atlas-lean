@@ -20,6 +20,8 @@ $$
 d_p(f,g)=\sum_{j=1}^{\infty}\min\{2^{-j},\|f-g\|_{p,K_j}\}.
 $$
 
+The function $d_p$ is a metric on $L^p_{\mathrm{loc}}(\Omega)$, and convergence in $d_p$ is exactly local $L^p$ convergence.
+
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)

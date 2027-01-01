@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/causal.md"}], "id": "af_02a907b6864f3a4bcc81bf19", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RegisterTransducerSynthesisWanted.Causal"}}]}

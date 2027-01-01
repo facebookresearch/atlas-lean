@@ -1,37 +1,41 @@
 # Okounkov's 2D Toda hierarchy theorem for double Hurwitz numbers
 
-Okounkov's theorem proves that the generating function of disconnected double Hurwitz numbers in two sets of power-sum variables $\mathbf{p}, \mathbf{q}$ is a $\tau$-function of the 2D Toda lattice hierarchy (and in particular a KP $\tau$-function in each variable set separately).
+Let $P=(p_k)_{k\ge1}$ and $P'=(p'_k)_{k\ge1}$ be independent power-sum variables. For $d,r\ge0$ and partitions $\mu,\nu$ of $d$, let $H^\bullet_r(\mu,\nu)$ count possibly disconnected degree-$d$ covers of $\mathbb P^1$ with profiles $\mu,\nu$ over $0,\infty$ and transposition monodromy at $r$ additional fixed distinct points, with no other branch points. Each isomorphism class is weighted by the reciprocal of the order of its automorphism group. At $d=r=0$ the empty cover has weight $1$; for $d<2$ and $r>0$ the count is zero. Set $p_\mu=\prod_i p_{\mu_i}$ and $p'_\nu=\prod_i p'_{\nu_i}$, with empty products equal to $1$. With formal degree marker $Q$ and branch-point marker $u$, set
 
-Define the disconnected double Hurwitz generating function with degree parameter $Q$, branch-point parameter $u$, and two sequences of rescaled variables $t_k = p_k / k$, $s_k = q_k / k$ ($k \ge 1$):
+$$
+\tau_{\mathrm{DH}}(P,P';u,Q)=\sum_{d,r\ge0}Q^d\frac{u^r}{r!}\sum_{\mu,\nu\vdash d}H^\bullet_r(\mu,\nu)\,p_\mu p'_\nu.
+$$
 
-$$\tau_{\mathrm{DH}}(\mathbf{t}, \mathbf{s}; u, Q) := \sum_{d \ge 0} Q^d \sum_{r \ge 0} \frac{u^r}{r!} \sum_{\mu, \nu \vdash d} H^\bullet_r(\mu, \nu) \, p_\mu q_\nu = \sum_{\lambda} Q^{|\lambda|} e^{u f_2(\lambda)} s_\lambda(\mathbf{t}) s_\lambda(\mathbf{s}).$$
+**Theorem (Okounkov).** In the Toda times $t_k=p_k/k$ and $s_k=p'_k/k$, the family indexed by $n\in\mathbb Z$ given by
 
-**Theorem (Okounkov 2000).** Under the boson–fermion correspondence on the charge-$0$ infinite wedge space $\Lambda^{\frac{\infty}{2}}_0 V$, the series $\tau_{\mathrm{DH}}(\mathbf{t}, \mathbf{s}; u, Q)$ equals the vacuum expectation value
+$$
+\tau_n(P,P';u,Q)=Q^{n^2/2}\exp\!\left(\frac{n(4n^2-1)}{24}u\right)\tau_{\mathrm{DH}}(P,P';u,e^{nu}Q)
+$$
 
-$$\tau_{\mathrm{DH}}(\mathbf{t}, \mathbf{s}; u, Q) = \langle 0 | e^{\sum_{k \ge 1} t_k \alpha_k} \, Q^{H} e^{u \mathcal{F}_2} \, e^{\sum_{k \ge 1} s_k \alpha_{-k}} | 0 \rangle,$$
+is a $2$D Toda $\tau$-sequence in the [Hirota residue convention for these times](fermionic-bilinear-criterion-for-2d-toda.md). Half-integral powers of $Q$ are interpreted using a formal $Q^{1/2}$. In particular, $\tau_0=\tau_{\mathrm{DH}}$. Its lowest mixed Toda equation, with $P,P',u$ held fixed in the two degree shifts, is
 
-where $\mathcal{F}_2 = \sum_{k \in \mathbb{Z} + \frac{1}{2}} \frac{k^2}{2} {:}\psi_k \psi^*_k{:}$ is the diagonal quadratic fermion operator with eigenvalue $f_2(\lambda)$ on $|\lambda\rangle$. Because $Q^H e^{u \mathcal{F}_2}$ lies in the group $\widehat{\mathrm{GL}}_\infty$, $\tau_{\mathrm{DH}}$ is a $\tau$-function of the 2D Toda lattice hierarchy (and specializing $s_k = \delta_{k,1}$ shows that the simple Hurwitz generating function $H^\bullet(u; \mathbf{p})$ is a KP $\tau$-function).
+$$
+\frac{\partial^2}{\partial p_1\partial p'_1}\log\tau_{\mathrm{DH}}(P,P';u,Q)
+=Q\frac{\tau_{\mathrm{DH}}(P,P';u,e^uQ)\,\tau_{\mathrm{DH}}(P,P';u,e^{-u}Q)}{\tau_{\mathrm{DH}}(P,P';u,Q)^2}.
+$$
+
+The logarithm and inverse are formal because the constant term in $Q$ is $1$. The logarithm, not the Toda $\tau$-function itself, counts connected covers.
+
+The charged vacuum formula realizes the displayed family using the same operator $Q^H e^{uF_2}$ at every charge. In a nonzero summand of the fermionic tensor operator $\Omega$, inserting the half-integer position $k$ in one wedge increases the $H,F_2$ eigenvalues by $k,k^2/2$, while removing it from the other decreases them by the same amounts. This proves the tensor commutation required by the bilinear criterion. For the lowest mixed equation, use both lattice indices equal to zero and equal first-time arguments in the residue identity. Take the term linear in an auxiliary variable $a$ when the two second-time arguments are $\mathbf s+a(1,0,\ldots)$ and $\mathbf s-a(1,0,\ldots)$. The resulting bilinear differential expression is $\tau_0\partial_{t_1}\partial_{s_1}\tau_0-(\partial_{t_1}\tau_0)(\partial_{s_1}\tau_0)=\tau_1\tau_{-1}$. The two exponential prefactors on the right cancel, and their degree prefactors multiply to $Q$.
+
+With the lattice indices and second-time arguments equal, the residue identity reduces to the KP bilinear identity in the first times. Symmetry between the two profiles gives the same conclusion in the second times. In particular, setting $p'_1=1$ and $p'_k=0$ for $k>1$ retains exactly the covers with trivial profile over $\infty$, giving the disconnected simple Hurwitz series as a KP $\tau$-function in the first times.
 
 ## Depends on
 
 - [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
-- [Burnside–Frobenius character formula for simple and double Hurwitz numbers](burnside-frobenius-character-formula-for-hurwitz-numbers.md)
+- [Fermionic bilinear criterion for 2D Toda matrix elements](fermionic-bilinear-criterion-for-2d-toda.md)
 
 ## Proof depends on
 
-- [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
-- [Burnside–Frobenius character formula for simple and double Hurwitz numbers](burnside-frobenius-character-formula-for-hurwitz-numbers.md)
-- [Goulden–Jackson cut-and-join operator and PDE for Hurwitz numbers](goulden-jackson-cut-and-join-equation.md)
-
-## Expansion
-
-This node is still to be expanded into modular steps:
-
-- construction of the semi-infinite wedge Fock space $\Lambda^{\frac{\infty}{2}} V$, fermionic operators $\psi_k, \psi_k^*$, bosonic oscillators $\alpha_k$, and the Frobenius characteristic isomorphism identifying $|\lambda\rangle$ with the Schur function $s_\lambda$ (Okounkov 2000, §2);
-- verification that $\mathcal{F}_2 |\lambda\rangle = f_2(\lambda) |\lambda\rangle$ and derivation of the vacuum-expectation representation from the Burnside–Frobenius formula (Okounkov 2000, Proposition 1);
-- Ueno–Takasaki bilinear characterization of 2D Toda $\tau$-functions from $\widehat{\mathrm{GL}}_\infty$ matrix elements (Okounkov 2000, Theorem 1).
+- [Charged semi-infinite wedge and its operators](charged-semi-infinite-wedge.md)
+- [Charged vacuum formula for double Hurwitz numbers](charged-vacuum-formula-for-double-hurwitz.md)
+- [Fermionic bilinear criterion for 2D Toda matrix elements](fermionic-bilinear-criterion-for-2d-toda.md)
 
 ## Sources
 
-- A. Okounkov, *Toda equations for Hurwitz numbers*, Math. Res. Lett. 7 (2000), Theorem 1, pp. 447–453, [https://doi.org/10.4310/MRL.2000.v7.n4.a10](https://doi.org/10.4310/MRL.2000.v7.n4.a10).
-- M. Kazarian, *KP hierarchy for Hodge integrals*, Adv. Math. 221 (2009), §2, pp. 1–21, [https://doi.org/10.1016/j.aim.2008.10.017](https://doi.org/10.1016/j.aim.2008.10.017).
+- A. Okounkov, [*Toda equations for Hurwitz numbers*](https://intlpress.com/site/pub/files/_fulltext/journals/mrl/2000/0007/0004/MRL-2000-0007-0004-a010.pdf), Math. Res. Lett. 7 (2000), §2.3, pp. 449–450 (covering series and its logarithm); §§2.6–2.8, pp. 451–452 (charge sequence (8), its degree shift, and lowest equation (10)).

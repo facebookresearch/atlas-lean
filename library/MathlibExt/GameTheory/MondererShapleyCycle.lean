@@ -45,44 +45,6 @@ canonical unilateral paths from a base profile.
 
 namespace MathlibExt.GameTheory
 
-/-- **Telescoping sum over `Fin`.** Summing consecutive differences of a sequence indexed by
-`Fin (m + 1)` over the `m` steps leaves the last minus the first value. -/
-private theorem sum_fin_succ_sub_castSucc {m : ℕ} (g : Fin (m + 1) → ℝ) :
-    ∑ k : Fin m, (g k.succ - g k.castSucc) = g (Fin.last m) - g 0 := by
-  classical
-  set G : ℕ → ℝ := fun t => if h : t < m + 1 then g ⟨t, h⟩ else 0 with hG
-  have hterm : ∀ k : Fin m, g k.succ - g k.castSucc = G (k.val + 1) - G k.val := by
-    intro k
-    have h1 : k.val + 1 < m + 1 := Nat.succ_lt_succ k.isLt
-    have h0 : k.val < m + 1 := Nat.lt_succ_of_le k.isLt.le
-    have e1 : (⟨k.val + 1, h1⟩ : Fin (m + 1)) = k.succ := by
-      ext
-      simp [Fin.val_succ]
-    have e0 : (⟨k.val, h0⟩ : Fin (m + 1)) = k.castSucc := by
-      ext
-      simp [Fin.val_castSucc]
-    simp only [hG]
-    rw [dite_eq_left h1, dite_eq_left h0, e1, e0]
-  have hlast : G m = g (Fin.last m) := by
-    have hm : m < m + 1 := Nat.lt_succ_self m
-    have e : (⟨m, hm⟩ : Fin (m + 1)) = Fin.last m := by
-      ext
-      simp [Fin.val_last]
-    simp only [hG]
-    rw [dite_eq_left hm, e]
-  have hzero : G 0 = g 0 := by
-    have h0m : 0 < m + 1 := Nat.succ_pos m
-    have e : (⟨0, h0m⟩ : Fin (m + 1)) = 0 := Fin.mk_zero
-    simp only [hG]
-    rw [dite_eq_left h0m, e]
-  calc ∑ k : Fin m, (g k.succ - g k.castSucc)
-      = ∑ k : Fin m, (G (k.val + 1) - G k.val) :=
-        Finset.sum_congr rfl (fun k _ => hterm k)
-    _ = ∑ i ∈ Finset.range m, (G (i + 1) - G i) :=
-      Fin.sum_univ_eq_sum_range (fun t => G (t + 1) - G t) m
-    _ = G m - G 0 := Finset.sum_range_sub G m
-    _ = g (Fin.last m) - g 0 := by rw [hlast, hzero]
-
 /-- **Exact potentials make closed-path integrals vanish.** If `Φ` is an exact potential for
 the costs `c` with `G.payoff i s = -c i s`, each step of a unilateral path contributes the
 negated `Φ`-difference along that step, so the integral over a closed path telescopes to
@@ -108,8 +70,12 @@ private theorem pathIntegral_eq_zero_of_isClosed_of_isExactPotential
   rw [γ.pathIntegral_eq_sum G]
   simp only [hterm, Finset.sum_neg_distrib]
   have htel : ∑ k : Fin m, (Φ (γ.profile k.succ) - Φ (γ.profile k.castSucc))
-      = Φ (γ.profile (Fin.last m)) - Φ (γ.profile 0) :=
-    sum_fin_succ_sub_castSucc (fun j => Φ (γ.profile j))
+      = Φ (γ.profile (Fin.last m)) - Φ (γ.profile 0) := by
+    cases m with
+    | zero => simp
+    | succ m =>
+      rw [← Finset.Iic_top]
+      exact Fin.sum_Iic_sub ⊤ (fun j => Φ (γ.profile j))
   rw [htel]
   have hclosed' : γ.profile (Fin.last m) = γ.profile 0 := hclosed
   rw [hclosed', sub_self, neg_zero]

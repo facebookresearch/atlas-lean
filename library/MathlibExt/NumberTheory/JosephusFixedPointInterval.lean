@@ -64,14 +64,14 @@ private theorem exists_weight {a b m t : ℕ} (ha₁ : 1 ≤ a) (haJ : josephus 
     intro _
     refine ⟨0, Nat.zero_le _, ?_⟩
     have hJ : josephus 3 (a + 1) = 2 := by
-      rw [josephus_succ 3 a (by decide) ha₁, haJ,
+      rw [josephus_succ 3 a, haJ,
         show a + 3 - 1 = 1 + (a + 1) by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
     simp only [pow_zero, mul_one, Nat.sub_zero, ← hs, hJ]
     omega
   | succ n hn ih =>
     intro hnb
     obtain ⟨i, him, h₁, h₂, h₃⟩ := ih (by omega)
-    have hJ := josephus_succ 3 n (by decide) (by omega)
+    have hJ := josephus_succ 3 n
     by_cases hstep : 2 * n + 3 ≤ t * 3 ^ i * 2 ^ (m - i)
     · rw [Nat.mod_eq_of_lt (by omega)] at hJ
       exact ⟨i, him, by omega, by omega, by omega⟩

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/lattices-boolean-algebras/ideals-galois-connections-and-modular-lattices/ideal-lattice-distributive-and-modular.md"}], "id": "af_81337a4197c2d6d3d45573ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Order.Ideal.distributive_and_modular_iff"}}]}

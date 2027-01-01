@@ -31,12 +31,7 @@ example
     [MeasurableSpace β] [StandardBorelSpace β]
     (μ : ProbabilityMeasure Ω) (X : ℤ → Ω → α) (Y : ℤ → Ω → β)
     (hX : ∀ t, Measurable (X t)) (hY : ∀ t, Measurable (Y t))
-    (dx dy δ : ℕ) (hdx : 0 < dx) (hdy : 0 < dy) (hδ : 0 < δ)
-    (hstationary : ∀ (n : ℕ) (s : Fin n → ℤ) (r : ℤ),
-      μ.map (fun ω (i : Fin n) ↦ (X (s i + r) ω, Y (s i + r) ω)) =
-        μ.map (fun ω (i : Fin n) ↦ (X (s i) ω, Y (s i) ω)))
-    (hXstate : OwnFutureSufficient μ X dx)
-    (hYstate : OwnFutureSufficient μ Y dy)
+    (dx dy δ : ℕ) (hδ : 0 < δ)
     (hsingleDelay : ∀ (t : ℤ) (n : ℕ) (s : Fin n → ℤ), (∀ i, s i < t) →
       InformationTheory.conditionalMutualInformation (μ.map (fun ω ↦
         ((delayState X dx (t - (δ : ℤ)) ω, delayState Y dy (t - 1) ω),
@@ -49,7 +44,7 @@ example
       ∀ u : ℕ, 0 < u → u ≠ δ →
         transferEntropySPO μ X Y dx dy t u < transferEntropySPO μ X Y dx dy t δ) := by
   obtain ⟨hbound, hmem, hrecover⟩ := transferEntropySPO_maximal_at_interactionDelay
-    μ X Y hX hY dx dy δ hdx hdy hδ hstationary hXstate hYstate hsingleDelay t
+    μ X Y hX hY dx dy δ hδ hsingleDelay t
   have heq : ∀ u : ℕ, 0 < u →
       (IsMaxOn (transferEntropySPO μ X Y dx dy t) {v : ℕ | 0 < v} u ↔
         transferEntropySPO μ X Y dx dy t u = transferEntropySPO μ X Y dx dy t δ) := by

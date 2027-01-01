@@ -41,9 +41,9 @@ example (x : Fin 10 → AffinePoint) : affineSeshadriConstant x ≤ 1 :=
   affineSeshadriConstant_le_one x
 
 example : 0 ≤ seshadriConstant10 :=
-  seshadriConstant10_nonneg
+  zero_le_genericSeshadriConstant
 
 example : seshadriConstant10 ≤ 1 :=
-  seshadriConstant10_le_one
+  genericSeshadriConstant_le_one
 
 end MathlibExtTest.SeshadriConstant

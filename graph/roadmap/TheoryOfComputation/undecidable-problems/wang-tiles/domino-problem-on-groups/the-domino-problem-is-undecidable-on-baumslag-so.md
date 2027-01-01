@@ -17,30 +17,28 @@ $\{a, b\}$, is undecidable.
 
 Here $m$ and $n$ are fixed and the input is the tile set. The groups $BS(m, n)$ have decidable word problem, being one-relator
 groups, and most of them are not residually finite, hence not virtually free, so neither of the general criteria in the
-definition settles their domino problem. The source states that the case $n < 0$ is analogous. The construction also gives tile sets on $BS(m, n)$ that admit
-valid tilings but no computable one.
+definition settles their domino problem.
 
 ## Depends on
 
 - [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
+- [Baumslag–Solitar groups](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/baumslag-solitar-group.md), where $b^{-1}$ takes the place of $b$
 - [One-relator group](../../../../GroupTheory/presentations-and-decision-problems/coherence-of-one-relator-groups/one-relator-group.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Mortality of rational piecewise-affine maps is undecidable](mortality-of-rational-piecewise-affine-maps-is-undecidable.md)
+- [Local rules on a Baumslag–Solitar group that follow orbits of rational affine maps](local-rules-on-baumslag-solitar-groups-for-affine-maps.md)
+- [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md): finitely many allowed patterns convert to an equivalent Wang tile set
 
-## Expansion
+## Remarks
 
-The proof reduces the mortality problem of piecewise affine maps, following Kari's proof for the hyperbolic plane. An instance
-is a finite family of rational affine maps $f_i(\vec{x}) = M_i \vec{x} + \vec{b}_i$ of $\mathbb{R}^2$ with disjoint closed unit
-squares $U_i$ with integer corners as domains; a point is *immortal* if all its forward and backward iterates stay in
-$\bigcup_i U_i$, and deciding whether an immortal point exists is undecidable, by reduction from the mortality problem of
-Turing machines. In the Cayley graph of $BS(m, n)$ the cosets of $\langle a \rangle$ form levels; tiles on one level encode a
-point of $\mathbb{R}^2$ through averages of their labels, and the tiles between adjacent levels compute one of the maps
-$f_i$, as in the weakly aperiodic tile set the source constructs. The resulting finite tile set admits a valid tiling of
-$BS(m, n)$ exactly when the piecewise affine map has an immortal point.
+The source's claims beyond the statement above.
+
+- The source states that the case $n<0$ is analogous.
+- The construction also gives tile sets on $BS(m,n)$ that admit valid tilings but no computable one (Theorem 10).
 
 ## Sources
 

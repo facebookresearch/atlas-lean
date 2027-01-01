@@ -42,20 +42,31 @@ Hardy-Weinberg proportions.
 
 ## Depends on
 
-- [Selection map](select.md)
+- [Mean fitness](mean-fitness.md): the normalizing denominator at each stage.
+- [Selection map](select.md): the update of frequencies on a fixed set of types.
+- [Independent union of gametes](../../hardy-weinberg-law/iid-genotype.md): the genotype law before selection or after gamete pooling.
+- [Diploid viability selection](diploid-select.md): the allele-frequency update with Mendelian transmission.
+- [Mean allele frequency](../../../population-structure/f-statistics/patterson-s-f-statistics/mean-freq.md): the pooled frequency $\bar p$.
+- [Mean within-group heterozygosity](../../../population-structure/f-statistics/patterson-s-f-statistics/het-sub.md): $H_{\rm adults}$ for the adult mixture.
+- [Total heterozygosity](../../../population-structure/f-statistics/patterson-s-f-statistics/het-total.md): $H_{\rm gametes}$ under random union.
+
+## Proof depends on
+
+- [Total frequency after selection](sum-select.md): normalization to one for nonzero mean fitness.
+- [Genotype probabilities under random union](../../hardy-weinberg-law/iid-genotype-apply.md): the product formula for ordered allele pairs.
+- [Marginal fitness for symmetric fitnesses](marginal-fitness-of-symm.md): the allele-frequency weighted mean of each row of the product fitness matrix.
+- [Positivity of diploid mean fitness](diploid-mean-fitness-pos.md): a positive denominator for positive genotype fitnesses.
+- [Wahlund identity](../../../population-structure/f-statistics/patterson-s-f-statistics/wahlund.md): the heterozygosity deficit as twice the weighted variance of allele frequencies.
 
 ## Expansion
 
-For two stages, cancel the first normalization to obtain
-$S_v(S_w(x))_i=x_iw_iv_i/\sum_jx_jw_jv_j$; induction proves the finite-stage
-identity. Positive final mean implies a type with positive initial frequency
-and all stage fitnesses positive, so all intermediate means in every order
-are positive. Nonnegativity and normalization give closure. The diploid
-multipliers follow by expanding the random-mating selection recursion at
-$p=0,1$; the adult-mixture identity follows by expanding the three genotype
-frequencies. Mutation, fertility, migration and sampling compositions, and
-their equilibrium comparisons, remain separate contracts rather than
-consequences of commutativity of diagonal selection.
+- Positivity of every intermediate mean in any order when the full product has positive mean.
+- The two-stage identity $S_v(S_w(x))=S_{wv}(x)$ for nonnegative $w,v$ with $\sum_i x_i w_i v_i>0$.
+- The two rare-allele invasion multipliers for a diploid cycle with positive product fitnesses.
+- The equivalence of strict mutual invasion and product-fitness overdominance.
+- Reciprocal invasion multipliers for two haploid types with positive product fitnesses.
+- Neutral persistence of every haploid frequency when the two products are equal and positive.
+- The strictness criterion for the two-population Wahlund deficit.
 
 ## Sources
 

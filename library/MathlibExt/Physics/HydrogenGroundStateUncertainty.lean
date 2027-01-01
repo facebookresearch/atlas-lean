@@ -53,99 +53,43 @@ private theorem kappa_mul_bohr {ℏ m κ : ℝ} (hm : 0 < m) (hκ : 0 < κ) :
   have hκ' : κ ≠ 0 := ne_of_gt hκ
   field_simp
 
-/-- Excess energy over the minimum is a nonnegative square fraction. -/
-private theorem energy_sub_min {ℏ m κ x : ℝ} (hℏ : 0 < ℏ) (hm : 0 < m) (hκ : 0 < κ)
-    (hx : x ≠ 0) :
-    (ℏ ^ 2 / (2 * m * x ^ 2) - κ / x)
-        - (ℏ ^ 2 / (2 * m * (ℏ ^ 2 / (m * κ)) ^ 2) - κ / (ℏ ^ 2 / (m * κ)))
-      = (ℏ ^ 2 / (2 * m)) * (x - ℏ ^ 2 / (m * κ)) ^ 2
-        / (x ^ 2 * (ℏ ^ 2 / (m * κ)) ^ 2) := by
-  have hℏ' : ℏ ≠ 0 := ne_of_gt hℏ
-  have hm' : m ≠ 0 := ne_of_gt hm
-  have hκ' : κ ≠ 0 := ne_of_gt hκ
-  have ha₀ : ℏ ^ 2 / (m * κ) ≠ 0 :=
-    div_ne_zero (pow_pos hℏ 2).ne' (mul_ne_zero hm' hκ')
-  field_simp [hx]
-  ring
-
 /-- The trial energy is strictly decreasing on `(0, a₀]`. -/
 private theorem strictAntiOn_Ioc {ℏ m κ : ℝ} (hℏ : 0 < ℏ) (hm : 0 < m)
     (hκ : 0 < κ) :
     StrictAntiOn (fun a => ℏ ^ 2 / (2 * m * a ^ 2) - κ / a)
       (Ioc 0 (ℏ ^ 2 / (m * κ))) := by
-  intro x hx y hy hxy
-  rw [mem_Ioc] at hx hy
-  obtain ⟨hx0, -⟩ := hx
-  obtain ⟨hy0, hya⟩ := hy
-  have hC : 0 < ℏ ^ 2 / (2 * m) := div_pos (pow_pos hℏ 2) (mul_pos (by norm_num) hm)
-  have hka : κ * (ℏ ^ 2 / (m * κ)) = 2 * (ℏ ^ 2 / (2 * m)) := kappa_mul_bohr hm hκ
-  have h1 : κ * y ≤ 2 * (ℏ ^ 2 / (2 * m)) := by
-    have h := mul_le_mul_of_nonneg_left hya hκ.le
-    rwa [hka] at h
-  have h2 : κ * x * y ≤ 2 * (ℏ ^ 2 / (2 * m)) * x := by
-    have h := mul_le_mul_of_nonneg_right h1 hx0.le
-    linarith [h]
-  have h3 : 0 < (ℏ ^ 2 / (2 * m)) * (y - x) := mul_pos hC (sub_pos.mpr hxy)
-  have hfac : 0 < (ℏ ^ 2 / (2 * m)) * (x + y) - κ * x * y := by linarith [h2, h3]
-  have hden : 0 < x ^ 2 * y ^ 2 := mul_pos (pow_pos hx0 2) (pow_pos hy0 2)
-  have hpos : 0 < (ℏ ^ 2 / (2 * m * x ^ 2) - κ / x)
-      - (ℏ ^ 2 / (2 * m * y ^ 2) - κ / y) := by
-    rw [energy_sub_diff (x := x) (y := y) hm (ne_of_gt hx0) (ne_of_gt hy0)]
-    exact div_pos (mul_pos (sub_pos.mpr hxy) hfac) hden
-  have hlt : ℏ ^ 2 / (2 * m * y ^ 2) - κ / y
-      < ℏ ^ 2 / (2 * m * x ^ 2) - κ / x := by
-    linarith [hpos]
-  exact hlt
+  rintro x ⟨hx, -⟩ y ⟨hy, hya⟩ hxy
+  have hbound := mul_le_mul_of_nonneg_left hya hκ.le
+  rw [kappa_mul_bohr hm hκ] at hbound
+  have hC : 0 < ℏ ^ 2 / (2 * m) := by positivity
+  apply sub_pos.mp
+  rw [energy_sub_diff hm hx.ne' hy.ne']
+  refine div_pos (mul_pos (sub_pos.mpr hxy) ?_) (by positivity)
+  linarith only [mul_le_mul_of_nonneg_right hbound hx.le, mul_lt_mul_of_pos_left hxy hC]
 
 /-- The trial energy is strictly increasing on `[a₀, ∞)`. -/
 private theorem strictMonoOn_Ici {ℏ m κ : ℝ} (hℏ : 0 < ℏ) (hm : 0 < m)
     (hκ : 0 < κ) :
     StrictMonoOn (fun a => ℏ ^ 2 / (2 * m * a ^ 2) - κ / a)
       (Ici (ℏ ^ 2 / (m * κ))) := by
-  intro x hx y hy hxy
-  rw [mem_Ici] at hx hy
-  have ha₀ : 0 < ℏ ^ 2 / (m * κ) := div_pos (pow_pos hℏ 2) (mul_pos hm hκ)
-  have hx0 : 0 < x := lt_of_lt_of_le ha₀ hx
-  have hy0 : 0 < y := lt_trans hx0 hxy
-  have hC : 0 < ℏ ^ 2 / (2 * m) := div_pos (pow_pos hℏ 2) (mul_pos (by norm_num) hm)
-  have hka : κ * (ℏ ^ 2 / (m * κ)) = 2 * (ℏ ^ 2 / (2 * m)) := kappa_mul_bohr hm hκ
-  have h1 : 2 * (ℏ ^ 2 / (2 * m)) ≤ κ * x := by
-    have h := mul_le_mul_of_nonneg_left hx hκ.le
-    rwa [hka] at h
-  have h2 : 2 * (ℏ ^ 2 / (2 * m)) * y ≤ κ * x * y := by
-    have h := mul_le_mul_of_nonneg_right h1 hy0.le
-    linarith [h]
-  have h3 : (ℏ ^ 2 / (2 * m)) * (x - y) < 0 :=
-    mul_neg_of_pos_of_neg hC (sub_neg.mpr hxy)
-  have hfac : (ℏ ^ 2 / (2 * m)) * (x + y) - κ * x * y < 0 := by linarith [h2, h3]
-  have hden : 0 < x ^ 2 * y ^ 2 := mul_pos (pow_pos hx0 2) (pow_pos hy0 2)
-  have hneg : (ℏ ^ 2 / (2 * m * x ^ 2) - κ / x)
-      - (ℏ ^ 2 / (2 * m * y ^ 2) - κ / y) < 0 := by
-    rw [energy_sub_diff (x := x) (y := y) hm (ne_of_gt hx0) (ne_of_gt hy0)]
-    exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (sub_pos.mpr hxy) hfac) hden
-  have hlt : ℏ ^ 2 / (2 * m * x ^ 2) - κ / x
-      < ℏ ^ 2 / (2 * m * y ^ 2) - κ / y := by
-    linarith [hneg]
-  exact hlt
+  intro x hx y _ hxy
+  rw [mem_Ici] at hx
+  have hx0 : 0 < x := lt_of_lt_of_le (by positivity) hx
+  have hy0 := hx0.trans hxy
+  have hbound := mul_le_mul_of_nonneg_left hx hκ.le
+  rw [kappa_mul_bohr hm hκ] at hbound
+  have hC : 0 < ℏ ^ 2 / (2 * m) := by positivity
+  apply sub_neg.mp
+  rw [energy_sub_diff hm hx0.ne' hy0.ne']
+  refine div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (sub_pos.mpr hxy) ?_) (by positivity)
+  linarith only [mul_le_mul_of_nonneg_right hbound hy0.le, mul_lt_mul_of_pos_left hxy hC]
 
 /-- The trial energy attains its global minimum over positive radii at `a₀`. -/
 private theorem isMinOn_Ioi {ℏ m κ : ℝ} (hℏ : 0 < ℏ) (hm : 0 < m) (hκ : 0 < κ) :
     IsMinOn (fun a => ℏ ^ 2 / (2 * m * a ^ 2) - κ / a) (Ioi 0)
-      (ℏ ^ 2 / (m * κ)) := by
-  rw [isMinOn_iff]
-  intro x hx
-  rw [mem_Ioi] at hx
-  have ha₀ : 0 < ℏ ^ 2 / (m * κ) := div_pos (pow_pos hℏ 2) (mul_pos hm hκ)
-  have hC : 0 < ℏ ^ 2 / (2 * m) := div_pos (pow_pos hℏ 2) (mul_pos (by norm_num) hm)
-  have hnonneg : 0 ≤ (ℏ ^ 2 / (2 * m * x ^ 2) - κ / x)
-      - (ℏ ^ 2 / (2 * m * (ℏ ^ 2 / (m * κ)) ^ 2) - κ / (ℏ ^ 2 / (m * κ))) := by
-    rw [energy_sub_min (x := x) hℏ hm hκ (ne_of_gt hx)]
-    exact div_nonneg (mul_nonneg hC.le (sq_nonneg _))
-      (mul_pos (pow_pos hx 2) (pow_pos ha₀ 2)).le
-  have hle : ℏ ^ 2 / (2 * m * (ℏ ^ 2 / (m * κ)) ^ 2) - κ / (ℏ ^ 2 / (m * κ))
-      ≤ ℏ ^ 2 / (2 * m * x ^ 2) - κ / x := by
-    linarith [hnonneg]
-  exact hle
+      (ℏ ^ 2 / (m * κ)) :=
+  isMinOn_Ioi_of_anti_mono (strictAntiOn_Ioc hℏ hm hκ).antitoneOn
+    (strictMonoOn_Ici hℏ hm hκ).monotoneOn
 
 /-- The minimum value is `-(m * κ ^ 2) / (2 * ℏ ^ 2)`. -/
 private theorem energy_at_bohr {ℏ m κ : ℝ} (hℏ : 0 < ℏ) (hm : 0 < m)

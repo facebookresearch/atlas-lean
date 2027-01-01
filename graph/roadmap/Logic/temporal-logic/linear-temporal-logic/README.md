@@ -49,6 +49,9 @@
 - [Existential path quantifier over runs](exists-run.md)
 - [Safety from reachability](forall-runs-always-atom-of-reachable.md)
 - [Reachability from safety on infinite runs](reachable-of-forall-runs-always-atom.md)
+- [Kamp's theorem](kamp-expressive-completeness-ltl.md)
+- [Gabbay–Pnueli–Shelah–Stavi expressive completeness of future LTL](gabbay-pnueli-shelah-stavi-separation.md)
+- [Wolper: LTL cannot express regular properties such as "even"](wolper-temporal-logic-regular.md)
 
 ## Related topics
 

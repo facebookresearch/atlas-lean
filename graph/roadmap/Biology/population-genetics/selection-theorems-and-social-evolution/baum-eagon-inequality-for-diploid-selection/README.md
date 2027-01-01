@@ -10,3 +10,5 @@
 
 - [A viability matrix negative definite on the simplex directions gives a unique, locally stable multiallelic polymorphism](multiallelic-stable-polymorphism-criterion.md)
 - [Complexity of diploid selection dynamics](complexity-of-diploid-selection-dynamics/README.md)
+- [Equilibria on a prescribed allele support satisfy a linear system](diploid-equilibrium-prescribed-support-linear-system.md)
+- [An interior saddle of diploid mean fitness is unstable](diploid-interior-fitness-saddle-unstable.md)

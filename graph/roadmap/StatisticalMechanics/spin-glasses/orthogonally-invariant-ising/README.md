@@ -11,6 +11,7 @@
 - [Invariant Ising pressure in L1 under uniform integrability](random-spectrum-pressure-l1.md)
 - [Invariant Ising pressure with a limiting Wasserstein field law](wasserstein-field-pressure-limit.md)
 - [Orthogonally invariant Ising pressure with converging spectral extremes](zero-field-pressure-limit.md)
+- [Haar concentration of the rotated Ising pressure](haar-concentration-of-the-rotated-ising-pressure.md)
 
 - [Rotated Ising pressure and spectral data](rotated-spin-pressure.md)
 

@@ -14,9 +14,9 @@ A **monic monomial** of $\mathrm{CW}_{\mathbf f}$ is one obtained by symbolicall
 
 These problems are natural: no circuit or machine appears in the input.
 
-## Depends on
+The bitstring relations use the following conventions. A system lists its rows of exponent vectors, retaining repetitions. Points list least nonnegative residues, with $n$ given by the length of $x^*$. The symmetry input is $((\mathbf g,x^*),\mathbf h,\sigma)$, with $\sigma$ listed by its images and $\sigma(x)=x\circ\sigma^{-1}$.
 
-- [Chevalley–Warning theorem, existence form](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-ne-common-zero.md)
+An answer pairs a bit (one for points, zero otherwise) with the encoding of its payload. A degree violation gives the sum of total degrees, with $\deg 0=0$. A symbolic monomial records, for each factor, an empty list for $1$ or $p-1$ ordered summand indices for the power. The sign is not part of the monomial. Indices start at zero. Inputs and answers use the canonical bitstring encodings; an invalid input has only the empty bitstring as answer.
 
 ## Sources
 

@@ -51,40 +51,58 @@ theorem norm_gradient_sub_lineDeriv_eq (hf : DifferentiableAt ℝ f x) (hu : ‖
     ring
 
 /-- **When a unit direction attains the gradient norm.**
-Let $f$ be differentiable at $x$ in a real Hilbert space and let $u$ have norm one. The
+Let $f$ be differentiable at $x$ in a real Hilbert space and let $u$ have norm at most one. The
 directional derivative $D_u f(x)$ equals $\|\nabla f(x)\|$ exactly when the gradient is zero or
 $u$ is the gradient divided by its norm. Here $D_u f(x)$ differentiates $f(x+tu)$ at $t=0$.
+Unit directions $u$, with $\|u\| = 1$, are a special case.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.3.3, p. 42.
 The source gives the attaining direction in Euclidean space for nonzero gradient. The
 characterization including zero gradient in a real Hilbert space is derived here. -/
-theorem lineDeriv_eq_norm_gradient_iff (hf : DifferentiableAt ℝ f x) (hu : ‖u‖ = 1) :
+theorem lineDeriv_eq_norm_gradient_iff (hf : DifferentiableAt ℝ f x) (hu : ‖u‖ ≤ 1) :
     lineDeriv ℝ f x u = ‖∇ f x‖ ↔ ∇ f x = 0 ∨ u = ‖∇ f x‖⁻¹ • ∇ f x := by
-  have H := norm_gradient_sub_lineDeriv_eq hf hu
+  rw [hf.lineDeriv_eq_fderiv, ← inner_gradient_left]
   constructor
   · intro he
-    rw [he, sub_self, eq_comm, mul_eq_zero] at H
-    simpa [sub_eq_zero] using H
+    by_cases hv : ∇ f x = 0
+    · exact Or.inl hv
+    · right
+      have hn : ‖∇ f x‖ ≠ 0 := norm_ne_zero_iff.mpr hv
+      have hunit : ‖‖∇ f x‖⁻¹ • ∇ f x‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hv
+      have hin : ⟪u, ‖∇ f x‖⁻¹ • ∇ f x⟫ = 1 := by
+        rw [real_inner_smul_right, real_inner_comm (∇ f x) u, he, inv_mul_cancel₀ hn]
+      have hsq : ‖u - ‖∇ f x‖⁻¹ • ∇ f x‖ ^ 2 ≤ 0 := by
+        rw [norm_sub_sq_real, hunit, hin]
+        nlinarith [norm_nonneg u]
+      have h0 : ‖u - ‖∇ f x‖⁻¹ • ∇ f x‖ = 0 :=
+        pow_eq_zero_iff (n := 2) (by norm_num) |>.mp (le_antisymm hsq (sq_nonneg _))
+      exact sub_eq_zero.mp (norm_eq_zero.mp h0)
   · rintro (hv | he)
-    · rw [hv, norm_zero, zero_div, zero_mul] at H
-      rw [hv, norm_zero]
-      linarith
-    · rw [← he, sub_self, norm_zero, zero_pow (by norm_num), mul_zero] at H
-      exact (sub_eq_zero.mp H).symm
+    · simp [hv]
+    · rw [he, real_inner_smul_right, real_inner_self_eq_norm_sq]
+      rcases eq_or_ne ‖∇ f x‖ 0 with h | h
+      · simp [h]
+      · rw [pow_two, ← mul_assoc, inv_mul_cancel₀ h, one_mul]
 
-/-- **Steepest ascent in a Euclidean coordinate space.**
-Let $f:\mathbb R^n\to\mathbb R$ be differentiable at $x$, with $v=\nabla f(x)\ne0$. For
+/-- **Steepest ascent.**
+Let $f$ be real-valued on a real Hilbert space, with $v=\nabla f(x)\ne0$. For
 unit directions $u$, the largest derivative at zero of $t\mapsto f(x+tu)$ is $\|v\|$.
 The vector $v/\|v\|$ has norm one and its directional derivative is $\|v\|$.
+Differentiability of $f$ at $x$ need not be assumed: the gradient of a function that is not
+differentiable at $x$ is zero by convention, so $v\ne0$ forces it.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.3.3, p. 42,
-concluding discussion before Definition 8.3.10. -/
-theorem isGreatest_unit_lineDeriv {n : ℕ} {f : EuclideanSpace ℝ (Fin n) → ℝ}
-    {x : EuclideanSpace ℝ (Fin n)} (hf : DifferentiableAt ℝ f x) (hv : ∇ f x ≠ 0) :
+concluding discussion before Definition 8.3.10. The source's setting, a function
+$f:\mathbb R^n\to\mathbb R$ differentiable at $x$ (`EuclideanSpace ℝ (Fin n)`), is a special
+case. -/
+theorem isGreatest_unit_lineDeriv (hv : ∇ f x ≠ 0) :
     IsGreatest ((lineDeriv ℝ f x) '' {u | ‖u‖ = 1}) ‖∇ f x‖ ∧
     ‖‖∇ f x‖⁻¹ • ∇ f x‖ = 1 ∧ lineDeriv ℝ f x (‖∇ f x‖⁻¹ • ∇ f x) = ‖∇ f x‖ := by
+  have hf : DifferentiableAt ℝ f x := by
+    by_contra h
+    exact hv (by simp [gradient, fderiv_zero_of_not_differentiableAt h])
   have hunit : ‖‖∇ f x‖⁻¹ • ∇ f x‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hv
-  have hmax := (lineDeriv_eq_norm_gradient_iff hf hunit).mpr (Or.inr rfl)
+  have hmax := (lineDeriv_eq_norm_gradient_iff hf hunit.le).mpr (Or.inr rfl)
   refine ⟨⟨⟨_, hunit, hmax⟩, ?_⟩, hunit, hmax⟩
   rintro _ ⟨u, hu, rfl⟩
   rw [hf.lineDeriv_eq_fderiv, ← inner_gradient_left]

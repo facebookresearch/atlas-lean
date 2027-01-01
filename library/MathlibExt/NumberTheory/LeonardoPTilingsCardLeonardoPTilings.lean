@@ -389,19 +389,19 @@ private theorem ncard_eq_leonardoPK (p n : ℕ) :
               leonardoPK_of_le p p n (by omega : n ≤ p),
               leonardoPK_of_le p p (n + 1) (by omega : n + 1 ≤ p)]
 
--- The statement retains the positivity hypothesis from the source.
-set_option linter.unusedVariables false in
-/-- **Counting Leonardo $p$-tilings.** For all natural numbers $p \ge 1$ and $n$, let $K_{p,n}$ be
-the set of linear tilings of an $n$-board by squares (length $1$), $p$-minos (length $p + 1$) and
-at most one $p$-tile, which comes in one of $p$ colors, has length at least $p + 1$ and can only
-be the initial piece. Then the number of tilings in $K_{p,n}$ equals the Leonardo $p$-number
-$\mathcal{L}_{p,n}$, the generalized Leonardo $p$-number $\mathcal{L}_{p,k}(n)$ at $k = p$:
-$\mathcal{L}_{p,n} = 1$ for $n \le p$ and
-$\mathcal{L}_{p,n} = \mathcal{L}_{p,n-1} + \mathcal{L}_{p,n-p-1} + p$ for $n > p$.
+/-- **Counting Leonardo $p$-tilings.** For all natural numbers $p$ and $n$, let $K_{p,n}$ be the
+set of linear tilings of an $n$-board by squares (length $1$), $p$-minos (length $p + 1$), and at
+most one $p$-tile, which comes in one of $p$ colors, has length at least $p + 1$, and can only be
+the initial piece (for $p = 0$, no $p$-tile exists because $\mathrm{Fin}\, 0$ is empty, while
+squares and $0$-minos are two distinct length-$1$ tile types giving $2^n = \mathcal{L}_{0,n}$).
+Then the number of tilings in $K_{p,n}$ equals the Leonardo $p$-number $\mathcal{L}_{p,n}$, the
+generalized Leonardo $p$-number $\mathcal{L}_{p,k}(n)$ at $k = p$: $\mathcal{L}_{p,n} = 1$ for
+$n \le p$ and $\mathcal{L}_{p,n} = \mathcal{L}_{p,n-1} + \mathcal{L}_{p,n-p-1} + p$ for $n > p$.
 
 Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 1. -/
-public theorem card_leonardoPTilings (p n : ℕ) (hp : 1 ≤ p) :
+Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 1.
+The source assumes $p \ge 1$; the case $p = 0$ is derived here. -/
+public theorem card_leonardoPTilings (p n : ℕ) :
     (Nat.card (leonardoPTilings p n) : ℤ) = leonardoPK p p n := by
   rw [Nat.card_coe_set_eq]
   exact ncard_eq_leonardoPK p n

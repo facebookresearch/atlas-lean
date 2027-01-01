@@ -21,10 +21,13 @@ factorization bound and hence ergodicity of the wired `q = 2` measure.
 ## i. Overview
 
 Multi-open box events whose edges avoid `F` depend only on edges outside `F`. Under the analytic cap
-`dgf_DisjointBoxAnalyticCap` (realizations of `T` and `g⁻¹T'` in `Λ_{N+r}` with `g⁻¹T'` outside `F`,
-and conditional and marginal bounds by the box masses at scale `N`), the product bound of
-`FKDisjointBoxDomainMarkov` yields `fwm_WiredDisjointBoxFactorise` and ergodicity.
-`dgf_disjointBoxAnalyticCap_nonvacuous` exhibits the required data for the trivial pair.
+`dgf_DisjointBoxAnalyticCap` (for edge sets realized in `Λ_N`, realizations of `T` and `g⁻¹T'` in
+`Λ_{N+r}` with `g⁻¹T'` outside `F`, and conditional and marginal bounds by the box masses at scale
+`N`), the product bound of `FKDisjointBoxDomainMarkov` yields `fwm_WiredDisjointBoxFactorise` and
+ergodicity. The cap is a **hypothesis** here; `dgf_disjointBoxAnalyticCap_nonvacuous` exhibits the
+required data only for the trivial pair `T = T' = ∅`. It holds for `d ≥ 1`, with the data that
+`cbk_factorise_pair_ge1` constructs for a box and its translate, and fails for `d = 0`, where the
+only translation is the identity.
 
 ## ii. Key results
 
@@ -101,14 +104,13 @@ lemma dgf_cross_eq_boxRestrict_inter (M : ℕ) (g : Multiplicative (Site d))
 
 /-! ## B. The analytic cap and factorization -/
 
-/-- For every finite family of finite edge sets and scale `N`, some translation `g` and margin `r`
-realize each pair `T`, `g⁻¹T'` in `Λ_{N+r}` with `g⁻¹T'` outside a set `F`, such that the
-conditional masses of `O_T` on fibres of `F` (with a boundary graph containing the wired one)
-are at
-most `μ_N(O_T)` and the box mass of `g⁻¹O_{T'}` is at most `μ_N(O_{T'})`.
--/
+/-- For every finite family of finite edge sets realized in `Λ_N`, some translation `g` and margin
+`r` realize each pair `T`, `g⁻¹T'` in `Λ_{N+r}` with `g⁻¹T'` outside a set `F`, such that the
+conditional masses of `O_T` on fibres of `F` (with a boundary graph containing the wired one) are at
+most `μ_N(O_T)` and the box mass of `g⁻¹O_{T'}` is at most `μ_N(O_{T'})`. -/
 def dgf_DisjointBoxAnalyticCap {p : ℝ} (hp : 0 < p) (hp1 : p < 1) : Prop :=
   ∀ (P : Finset (Finset (Sym2 (Site d)))) (N : ℕ),
+    (∀ T ∈ P, ∃ t : Finset (Sym2 (boxVerts d N)), T = t.image (edgeIncl d N)) →
     ∃ (g : Multiplicative (Site d)) (r : ℕ), ∀ T ∈ P, ∀ T' ∈ P,
       ∃ (F tT tT' : Finset (Sym2 (boxVerts d (N + r))))
         (C' : SimpleGraph (boxVerts d (N + r))) (_ : DecidableRel C'.Adj),
@@ -212,7 +214,7 @@ lemma dgf_wiredDisjointBoxFactorise_of_conditionalCap {p : ℝ} (hp : 0 < p) (hp
       (fun m => (wiredFiniteMeasure d m hp hp1 (by norm_num : (0 : ℝ) < 2)
         : Measure (ConfigSpace (Sym2 (Site d))))) := by
   intro P N hreal
-  obtain ⟨g, r, hg⟩ := hcap P N
+  obtain ⟨g, r, hg⟩ := hcap P N hreal
   refine ⟨g, r, fun T hT T' hT' => ?_⟩
   obtain ⟨F, tT, tT', C', hC'dec, hTreal, hT'real, hdisj, hCC', hαcap, hBcap⟩ := hg T hT T' hT'
   refine ⟨⟨tT ∪ tT', dgf_cross_support_realised hTreal hT'real⟩, ?_⟩

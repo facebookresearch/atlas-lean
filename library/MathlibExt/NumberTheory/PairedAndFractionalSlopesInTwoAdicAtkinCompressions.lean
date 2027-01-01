@@ -13,32 +13,15 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.DyadicAtkinAdvance
 
 /-!
 # Finite Newton polygons of Atkin projections
 -/
 namespace FiniteAtkinSlopes
-open Finset Matrix Polynomial
+open Finset Matrix Polynomial DyadicAtkinAdvance.Internal
 local macro "atkinNat%[" ns:num,* "]" : term => do
   return Lean.quote (ns.getElems.foldl (fun a n => a * 2^160 + n.getNat) 0)
-
-private abbrev Series :=
-  ℕ → ℤ
-
-private def conv (a b : Series) (n : ℕ) : ℤ :=
-  ∑ j ∈ range (n + 1), a j * b (n - j)
-
-private def unit (n : ℕ) : ℤ :=
-  if n = 0 then 1 else 0
-
-private def eisen (n : ℕ) : ℤ :=
-  if n = 0 then 1 else 24 * ∑ j ∈ range (n + 1), if j % 2 = 1 ∧ j ∣ n then (j : ℤ) else 0
-
-private def doubled (n : ℕ) : ℤ :=
-  if n % 2 = 0 then eisen (n / 2) else 0
-
-private def readAt (a : Array ℤ) (n : ℕ) : ℤ :=
-  a.getD n 0
 
 private def dd : Series :=
   readAt
@@ -70,11 +53,6 @@ private lemma coord :
     ∀ j : Bound, conv ee2 (fun n => unit n + 24 * dd n) j.val = ee j.val := by
   decide +kernel
 
-private lemma coordEq (r : ℕ) (hr : r < 41) :
-    conv doubled (fun n => unit n + 24 * dd n) r = eisen r := by
-  rw [(inputs ⟨r, hr⟩).1, ← coord ⟨r, hr⟩]; unfold conv; apply sum_congr rfl; intro i hi
-  rw [(inputs ⟨i, by have l := mem_range.mp hi; omega⟩).2]
-
 private def ep0 : Array ℤ :=
   #[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -98,12 +76,6 @@ private lemma wt0 : ∀ j : Bound, ep 0 j.val = unit j.val := by decide +kernel
 private lemma wtNext :
     ∀ v : Fin 2, ∀ j : Bound, ep (v.val + 1) j.val = conv ee (ep v.val) j.val := by
   decide +kernel
-
-private lemma wtEq (v r : ℕ) (hv : v < 2) (hr : r < 41) :
-    ep (v + 1) r = conv eisen (ep v) r := by
-  rw [wtNext ⟨v, hv⟩ ⟨r, hr⟩]; unfold conv
-  apply sum_congr rfl; intro i hi
-  rw [(inputs ⟨i, by have h := mem_range.mp hi; omega⟩).1]
 
 private def basis00 : Array ℤ :=
   #[1, (-24), 552, (-12768), 295464, (-6837264), 158219040, (-3661298112), 84724974120,
@@ -1335,8 +1307,7 @@ private abbrev Case :=
 private def height (i : Case) : ℕ :=
   (![7, 11, 15, 19, 7, 11, 15, 19] : Case → ℕ) i + 1
 
-private abbrev J (i : Case) :=
-  Fin (height i)
+local notation "J" => DyadicAtkinAdvance.Internal.J height
 
 private def weight (i : Case) : ℤ :=
   (![(-1), (-1), (-1), (-1), 2, 2, 2, 2] : Case → ℤ) i
@@ -1350,418 +1321,99 @@ private def Pm (i : Case) : Matrix (J i) (J i) ℤ := fun r c =>
 private def leftInv (i : Case) : Matrix (J i) (J i) ℤ := fun r c =>
   (![left0, left1, left2, left3, left4, left5, left6, left7] i) r.val c.val
 
-private def columns (i : Case) : Matrix (J i) (J i) ℤ := fun r c =>
-  basisC i (c.val + 1) (r.val + 1)
+local notation "columns" => DyadicAtkinAdvance.Internal.columns height basisC
+local notation "extracted" => DyadicAtkinAdvance.Internal.extracted height basisC
 
-private def extracted (i : Case) : Matrix (J i) (J i) ℤ := fun r c =>
-  basisC i (c.val + 1) (2 * (r.val + 1))
-
-private def baseOK (i : Case) (n : ℕ) : Prop :=
-  if weight i < 0 then conv ee (basisC i 0) n = unit n
-  else basisC i 0 n = ep (weight i).toNat n
-
-private instance instBase (i : Case) (n : ℕ) : Decidable (baseOK i n) := by
-  unfold baseOK
-  infer_instance
-
-private lemma bases : ∀ i : Case, ∀ n : Fin (2 * height i + 1), baseOK i n.val := by
+private lemma bases :
+    ∀ i : Case, ∀ n : Fin (2 * height i + 1), baseOK weight basisC ee ep i n.val := by
   decide +kernel
 
 private lemma lower : ∀ i : Case, 2 * height i < 41 ∧ (weight i).toNat ≤ 2 := by
   decide +kernel
 
-private def advance (i : Case) (r : J i) : Prop :=
-  ∀ n : Fin (2 * height i + 1),
-    basisC i (r.val + 1) n.val = conv dd (basisC i r.val) n.val
-
-private instance instAdvance (i : Case) (r : J i) : Decidable (advance i r) := by
-  unfold advance; infer_instance
-
-private lemma p0r0 : advance 0 ⟨0, by decide⟩ := by decide +kernel
-
-private lemma p0r1 : advance 0 ⟨1, by decide⟩ := by decide +kernel
-
-private lemma p0r2 : advance 0 ⟨2, by decide⟩ := by decide +kernel
-
-private lemma p0r3 : advance 0 ⟨3, by decide⟩ := by decide +kernel
-
-private lemma p0r4 : advance 0 ⟨4, by decide⟩ := by decide +kernel
-
-private lemma p0r5 : advance 0 ⟨5, by decide⟩ := by decide +kernel
-
-private lemma p0r6 : advance 0 ⟨6, by decide⟩ := by decide +kernel
-
-private lemma p0r7 : advance 0 ⟨7, by decide⟩ := by decide +kernel
-
-private lemma adv0 (r : J 0) : advance 0 r := by
-  fin_cases r
-  · exact p0r0
-  · exact p0r1
-  · exact p0r2
-  · exact p0r3
-  · exact p0r4
-  · exact p0r5
-  · exact p0r6
-  · exact p0r7
+private lemma adv0 : ∀ r : J 0, advance height basisC dd 0 r := by
+  decide +kernel
 
 private lemma mat0 : columns 0 * Pm 0 = extracted 0 ∧ leftInv 0 * columns 0 = 1 := by
   decide +kernel
 
-private lemma p1r0 : advance 1 ⟨0, by decide⟩ := by decide +kernel
-
-private lemma p1r1 : advance 1 ⟨1, by decide⟩ := by decide +kernel
-
-private lemma p1r2 : advance 1 ⟨2, by decide⟩ := by decide +kernel
-
-private lemma p1r3 : advance 1 ⟨3, by decide⟩ := by decide +kernel
-
-private lemma p1r4 : advance 1 ⟨4, by decide⟩ := by decide +kernel
-
-private lemma p1r5 : advance 1 ⟨5, by decide⟩ := by decide +kernel
-
-private lemma p1r6 : advance 1 ⟨6, by decide⟩ := by decide +kernel
-
-private lemma p1r7 : advance 1 ⟨7, by decide⟩ := by decide +kernel
-
-private lemma p1r8 : advance 1 ⟨8, by decide⟩ := by decide +kernel
-
-private lemma p1r9 : advance 1 ⟨9, by decide⟩ := by decide +kernel
-
-private lemma p1r10 : advance 1 ⟨10, by decide⟩ := by decide +kernel
-
-private lemma p1r11 : advance 1 ⟨11, by decide⟩ := by decide +kernel
-
-private lemma adv1 (r : J 1) : advance 1 r := by
-  fin_cases r
-  · exact p1r0
-  · exact p1r1
-  · exact p1r2
-  · exact p1r3
-  · exact p1r4
-  · exact p1r5
-  · exact p1r6
-  · exact p1r7
-  · exact p1r8
-  · exact p1r9
-  · exact p1r10
-  · exact p1r11
+private lemma adv1 : ∀ r : J 1, advance height basisC dd 1 r := by
+  decide +kernel
 
 private lemma mat1 : columns 1 * Pm 1 = extracted 1 ∧ leftInv 1 * columns 1 = 1 := by
   decide +kernel
 
-private lemma p2r0 : advance 2 ⟨0, by decide⟩ := by decide +kernel
+private lemma adv2First : ∀ r : J 2, r.val < 8 → advance height basisC dd 2 r := by
+  decide +kernel
 
-private lemma p2r1 : advance 2 ⟨1, by decide⟩ := by decide +kernel
+private lemma adv2Last : ∀ r : J 2, 8 ≤ r.val → advance height basisC dd 2 r := by
+  decide +kernel
 
-private lemma p2r2 : advance 2 ⟨2, by decide⟩ := by decide +kernel
-
-private lemma p2r3 : advance 2 ⟨3, by decide⟩ := by decide +kernel
-
-private lemma p2r4 : advance 2 ⟨4, by decide⟩ := by decide +kernel
-
-private lemma p2r5 : advance 2 ⟨5, by decide⟩ := by decide +kernel
-
-private lemma p2r6 : advance 2 ⟨6, by decide⟩ := by decide +kernel
-
-private lemma p2r7 : advance 2 ⟨7, by decide⟩ := by decide +kernel
-
-private lemma p2r8 : advance 2 ⟨8, by decide⟩ := by decide +kernel
-
-private lemma p2r9 : advance 2 ⟨9, by decide⟩ := by decide +kernel
-
-private lemma p2r10 : advance 2 ⟨10, by decide⟩ := by decide +kernel
-
-private lemma p2r11 : advance 2 ⟨11, by decide⟩ := by decide +kernel
-
-private lemma p2r12 : advance 2 ⟨12, by decide⟩ := by decide +kernel
-
-private lemma p2r13 : advance 2 ⟨13, by decide⟩ := by decide +kernel
-
-private lemma p2r14 : advance 2 ⟨14, by decide⟩ := by decide +kernel
-
-private lemma p2r15 : advance 2 ⟨15, by decide⟩ := by decide +kernel
-
-private lemma adv2 (r : J 2) : advance 2 r := by
-  fin_cases r
-  · exact p2r0
-  · exact p2r1
-  · exact p2r2
-  · exact p2r3
-  · exact p2r4
-  · exact p2r5
-  · exact p2r6
-  · exact p2r7
-  · exact p2r8
-  · exact p2r9
-  · exact p2r10
-  · exact p2r11
-  · exact p2r12
-  · exact p2r13
-  · exact p2r14
-  · exact p2r15
+private lemma adv2 (r : J 2) : advance height basisC dd 2 r :=
+  (lt_or_ge r.val 8).elim (adv2First r) (adv2Last r)
 
 private lemma mat2 : columns 2 * Pm 2 = extracted 2 ∧ leftInv 2 * columns 2 = 1 := by
   decide +kernel
 
-private lemma p3r0 : advance 3 ⟨0, by decide⟩ := by decide +kernel
+private lemma adv3First : ∀ r : J 3, r.val < 7 → advance height basisC dd 3 r := by
+  decide +kernel
 
-private lemma p3r1 : advance 3 ⟨1, by decide⟩ := by decide +kernel
+private lemma adv3Middle : ∀ r : J 3, 7 ≤ r.val → r.val < 14 → advance height basisC dd 3 r := by
+  decide +kernel
 
-private lemma p3r2 : advance 3 ⟨2, by decide⟩ := by decide +kernel
+private lemma adv3Last : ∀ r : J 3, 14 ≤ r.val → advance height basisC dd 3 r := by
+  decide +kernel
 
-private lemma p3r3 : advance 3 ⟨3, by decide⟩ := by decide +kernel
-
-private lemma p3r4 : advance 3 ⟨4, by decide⟩ := by decide +kernel
-
-private lemma p3r5 : advance 3 ⟨5, by decide⟩ := by decide +kernel
-
-private lemma p3r6 : advance 3 ⟨6, by decide⟩ := by decide +kernel
-
-private lemma p3r7 : advance 3 ⟨7, by decide⟩ := by decide +kernel
-
-private lemma p3r8 : advance 3 ⟨8, by decide⟩ := by decide +kernel
-
-private lemma p3r9 : advance 3 ⟨9, by decide⟩ := by decide +kernel
-
-private lemma p3r10 : advance 3 ⟨10, by decide⟩ := by decide +kernel
-
-private lemma p3r11 : advance 3 ⟨11, by decide⟩ := by decide +kernel
-
-private lemma p3r12 : advance 3 ⟨12, by decide⟩ := by decide +kernel
-
-private lemma p3r13 : advance 3 ⟨13, by decide⟩ := by decide +kernel
-
-private lemma p3r14 : advance 3 ⟨14, by decide⟩ := by decide +kernel
-
-private lemma p3r15 : advance 3 ⟨15, by decide⟩ := by decide +kernel
-
-private lemma p3r16 : advance 3 ⟨16, by decide⟩ := by decide +kernel
-
-private lemma p3r17 : advance 3 ⟨17, by decide⟩ := by decide +kernel
-
-private lemma p3r18 : advance 3 ⟨18, by decide⟩ := by decide +kernel
-
-private lemma p3r19 : advance 3 ⟨19, by decide⟩ := by decide +kernel
-
-private lemma adv3 (r : J 3) : advance 3 r := by
-  fin_cases r
-  · exact p3r0
-  · exact p3r1
-  · exact p3r2
-  · exact p3r3
-  · exact p3r4
-  · exact p3r5
-  · exact p3r6
-  · exact p3r7
-  · exact p3r8
-  · exact p3r9
-  · exact p3r10
-  · exact p3r11
-  · exact p3r12
-  · exact p3r13
-  · exact p3r14
-  · exact p3r15
-  · exact p3r16
-  · exact p3r17
-  · exact p3r18
-  · exact p3r19
+private lemma adv3 (r : J 3) : advance height basisC dd 3 r := by
+  rcases lt_or_ge r.val 7 with h | h
+  · exact adv3First r h
+  exact (lt_or_ge r.val 14).elim (adv3Middle r h) (adv3Last r)
 
 private lemma mat3 : columns 3 * Pm 3 = extracted 3 ∧ leftInv 3 * columns 3 = 1 := by
   decide +kernel
 
-private lemma p4r0 : advance 4 ⟨0, by decide⟩ := by decide +kernel
-
-private lemma p4r1 : advance 4 ⟨1, by decide⟩ := by decide +kernel
-
-private lemma p4r2 : advance 4 ⟨2, by decide⟩ := by decide +kernel
-
-private lemma p4r3 : advance 4 ⟨3, by decide⟩ := by decide +kernel
-
-private lemma p4r4 : advance 4 ⟨4, by decide⟩ := by decide +kernel
-
-private lemma p4r5 : advance 4 ⟨5, by decide⟩ := by decide +kernel
-
-private lemma p4r6 : advance 4 ⟨6, by decide⟩ := by decide +kernel
-
-private lemma p4r7 : advance 4 ⟨7, by decide⟩ := by decide +kernel
-
-private lemma adv4 (r : J 4) : advance 4 r := by
-  fin_cases r
-  · exact p4r0
-  · exact p4r1
-  · exact p4r2
-  · exact p4r3
-  · exact p4r4
-  · exact p4r5
-  · exact p4r6
-  · exact p4r7
+private lemma adv4 : ∀ r : J 4, advance height basisC dd 4 r := by
+  decide +kernel
 
 private lemma mat4 : columns 4 * Pm 4 = extracted 4 ∧ leftInv 4 * columns 4 = 1 := by
   decide +kernel
 
-private lemma p5r0 : advance 5 ⟨0, by decide⟩ := by decide +kernel
-
-private lemma p5r1 : advance 5 ⟨1, by decide⟩ := by decide +kernel
-
-private lemma p5r2 : advance 5 ⟨2, by decide⟩ := by decide +kernel
-
-private lemma p5r3 : advance 5 ⟨3, by decide⟩ := by decide +kernel
-
-private lemma p5r4 : advance 5 ⟨4, by decide⟩ := by decide +kernel
-
-private lemma p5r5 : advance 5 ⟨5, by decide⟩ := by decide +kernel
-
-private lemma p5r6 : advance 5 ⟨6, by decide⟩ := by decide +kernel
-
-private lemma p5r7 : advance 5 ⟨7, by decide⟩ := by decide +kernel
-
-private lemma p5r8 : advance 5 ⟨8, by decide⟩ := by decide +kernel
-
-private lemma p5r9 : advance 5 ⟨9, by decide⟩ := by decide +kernel
-
-private lemma p5r10 : advance 5 ⟨10, by decide⟩ := by decide +kernel
-
-private lemma p5r11 : advance 5 ⟨11, by decide⟩ := by decide +kernel
-
-private lemma adv5 (r : J 5) : advance 5 r := by
-  fin_cases r
-  · exact p5r0
-  · exact p5r1
-  · exact p5r2
-  · exact p5r3
-  · exact p5r4
-  · exact p5r5
-  · exact p5r6
-  · exact p5r7
-  · exact p5r8
-  · exact p5r9
-  · exact p5r10
-  · exact p5r11
+private lemma adv5 : ∀ r : J 5, advance height basisC dd 5 r := by
+  decide +kernel
 
 private lemma mat5 : columns 5 * Pm 5 = extracted 5 ∧ leftInv 5 * columns 5 = 1 := by
   decide +kernel
 
-private lemma p6r0 : advance 6 ⟨0, by decide⟩ := by decide +kernel
+private lemma adv6First : ∀ r : J 6, r.val < 8 → advance height basisC dd 6 r := by
+  decide +kernel
 
-private lemma p6r1 : advance 6 ⟨1, by decide⟩ := by decide +kernel
+private lemma adv6Last : ∀ r : J 6, 8 ≤ r.val → advance height basisC dd 6 r := by
+  decide +kernel
 
-private lemma p6r2 : advance 6 ⟨2, by decide⟩ := by decide +kernel
-
-private lemma p6r3 : advance 6 ⟨3, by decide⟩ := by decide +kernel
-
-private lemma p6r4 : advance 6 ⟨4, by decide⟩ := by decide +kernel
-
-private lemma p6r5 : advance 6 ⟨5, by decide⟩ := by decide +kernel
-
-private lemma p6r6 : advance 6 ⟨6, by decide⟩ := by decide +kernel
-
-private lemma p6r7 : advance 6 ⟨7, by decide⟩ := by decide +kernel
-
-private lemma p6r8 : advance 6 ⟨8, by decide⟩ := by decide +kernel
-
-private lemma p6r9 : advance 6 ⟨9, by decide⟩ := by decide +kernel
-
-private lemma p6r10 : advance 6 ⟨10, by decide⟩ := by decide +kernel
-
-private lemma p6r11 : advance 6 ⟨11, by decide⟩ := by decide +kernel
-
-private lemma p6r12 : advance 6 ⟨12, by decide⟩ := by decide +kernel
-
-private lemma p6r13 : advance 6 ⟨13, by decide⟩ := by decide +kernel
-
-private lemma p6r14 : advance 6 ⟨14, by decide⟩ := by decide +kernel
-
-private lemma p6r15 : advance 6 ⟨15, by decide⟩ := by decide +kernel
-
-private lemma adv6 (r : J 6) : advance 6 r := by
-  fin_cases r
-  · exact p6r0
-  · exact p6r1
-  · exact p6r2
-  · exact p6r3
-  · exact p6r4
-  · exact p6r5
-  · exact p6r6
-  · exact p6r7
-  · exact p6r8
-  · exact p6r9
-  · exact p6r10
-  · exact p6r11
-  · exact p6r12
-  · exact p6r13
-  · exact p6r14
-  · exact p6r15
+private lemma adv6 (r : J 6) : advance height basisC dd 6 r :=
+  (lt_or_ge r.val 8).elim (adv6First r) (adv6Last r)
 
 private lemma mat6 : columns 6 * Pm 6 = extracted 6 ∧ leftInv 6 * columns 6 = 1 := by
   decide +kernel
 
-private lemma p7r0 : advance 7 ⟨0, by decide⟩ := by decide +kernel
+private lemma adv7First : ∀ r : J 7, r.val < 7 → advance height basisC dd 7 r := by
+  decide +kernel
 
-private lemma p7r1 : advance 7 ⟨1, by decide⟩ := by decide +kernel
+private lemma adv7Middle : ∀ r : J 7, 7 ≤ r.val → r.val < 14 → advance height basisC dd 7 r := by
+  decide +kernel
 
-private lemma p7r2 : advance 7 ⟨2, by decide⟩ := by decide +kernel
+private lemma adv7Last : ∀ r : J 7, 14 ≤ r.val → advance height basisC dd 7 r := by
+  decide +kernel
 
-private lemma p7r3 : advance 7 ⟨3, by decide⟩ := by decide +kernel
-
-private lemma p7r4 : advance 7 ⟨4, by decide⟩ := by decide +kernel
-
-private lemma p7r5 : advance 7 ⟨5, by decide⟩ := by decide +kernel
-
-private lemma p7r6 : advance 7 ⟨6, by decide⟩ := by decide +kernel
-
-private lemma p7r7 : advance 7 ⟨7, by decide⟩ := by decide +kernel
-
-private lemma p7r8 : advance 7 ⟨8, by decide⟩ := by decide +kernel
-
-private lemma p7r9 : advance 7 ⟨9, by decide⟩ := by decide +kernel
-
-private lemma p7r10 : advance 7 ⟨10, by decide⟩ := by decide +kernel
-
-private lemma p7r11 : advance 7 ⟨11, by decide⟩ := by decide +kernel
-
-private lemma p7r12 : advance 7 ⟨12, by decide⟩ := by decide +kernel
-
-private lemma p7r13 : advance 7 ⟨13, by decide⟩ := by decide +kernel
-
-private lemma p7r14 : advance 7 ⟨14, by decide⟩ := by decide +kernel
-
-private lemma p7r15 : advance 7 ⟨15, by decide⟩ := by decide +kernel
-
-private lemma p7r16 : advance 7 ⟨16, by decide⟩ := by decide +kernel
-
-private lemma p7r17 : advance 7 ⟨17, by decide⟩ := by decide +kernel
-
-private lemma p7r18 : advance 7 ⟨18, by decide⟩ := by decide +kernel
-
-private lemma p7r19 : advance 7 ⟨19, by decide⟩ := by decide +kernel
-
-private lemma adv7 (r : J 7) : advance 7 r := by
-  fin_cases r
-  · exact p7r0
-  · exact p7r1
-  · exact p7r2
-  · exact p7r3
-  · exact p7r4
-  · exact p7r5
-  · exact p7r6
-  · exact p7r7
-  · exact p7r8
-  · exact p7r9
-  · exact p7r10
-  · exact p7r11
-  · exact p7r12
-  · exact p7r13
-  · exact p7r14
-  · exact p7r15
-  · exact p7r16
-  · exact p7r17
-  · exact p7r18
-  · exact p7r19
+private lemma adv7 (r : J 7) : advance height basisC dd 7 r := by
+  rcases lt_or_ge r.val 7 with h | h
+  · exact adv7First r h
+  exact (lt_or_ge r.val 14).elim (adv7Middle r h) (adv7Last r)
 
 private lemma mat7 : columns 7 * Pm 7 = extracted 7 ∧ leftInv 7 * columns 7 = 1 := by
   decide +kernel
 
-private lemma steps (i : Case) (r : J i) : advance i r := by
+private lemma steps (i : Case) (r : J i) : advance height basisC dd i r := by
   fin_cases i
   · exact adv0 r
   · exact adv1 r
@@ -1783,20 +1435,6 @@ private lemma matrixOK (i : Case) :
   · exact mat5
   · exact mat6
   · exact mat7
-
-private lemma uniqueM (i : Case) (T : Matrix (J i) (J i) ℤ)
-    (h : columns i * T = extracted i) : T = Pm i := by
-  have e := congrArg (leftInv i * ·) (h.trans (matrixOK i).1.symm)
-  simpa only [← Matrix.mul_assoc, (matrixOK i).2, Matrix.one_mul] using e
-
-private lemma seed (i : Case) (n : ℕ) (hn : n ≤ 2 * height i) :
-    if weight i < 0 then conv eisen (basisC i 0) n = unit n
-    else basisC i 0 n = ep (weight i).toNat n := by
-  have z := bases i ⟨n, by omega⟩; unfold baseOK at z
-  by_cases hh : weight i < 0 <;> simp only [hh, ↓reduceIte] at z ⊢
-  · rw [← z]; unfold conv; apply sum_congr rfl; intro j hj
-    rw [(inputs ⟨j, by have lt := mem_range.mp hj; have le := (lower i).1; omega⟩).1]
-  · exact z
 
 private abbrev Grid :=
   Array (Array ℤ)
@@ -6078,11 +5716,12 @@ private lemma nonnegativeWeight : ∀ i : Case, ¬weight i < 0 → (weight i).to
 private lemma trueSeed (i : Case) (n : ℕ) (hn : n ≤ 2 * height i) :
     if weight i < 0 then conv eisen (basisC i 0) n = unit n
     else basisC i 0 n = conv eisen eisen n := by
-  have z := seed i n hn; by_cases h : weight i < 0
+  have z := seed inputs bases i (lower i).1 n hn; by_cases h : weight i < 0
   · simpa only [h, ↓reduceIte] using z
   · simp only [h, ↓reduceIte] at z ⊢; rw [nonnegativeWeight i h] at z
     have le := (lower i).1
-    rw [z, wtEq 1 n (by decide) (by omega)]; unfold conv; apply sum_congr rfl; intro j _
+    rw [z, wtEq inputs wtNext 1 n (by decide) (by omega)]
+    unfold conv; apply sum_congr rfl; intro j _
     rw [epsOne ⟨n - j, by omega⟩]
 
 private lemma dd0 : dd 0 = 0 := by decide +kernel
@@ -6157,10 +5796,12 @@ public theorem paired_and_fractional_slopes_in_two_adic_atkin_compressions (i : 
                                         (Fin.ofNat 7 j.val)
                                   else 2 ∣ s j.val := by
   intro N m one e cv
+  have hU := matrixOK i
   refine
-    ⟨dd, basisC i, Pm i, dd0, dd1, ?_, trueSeed i, ?_, ⟨(matrixOK i).1, uniqueM i⟩, ?_⟩
+    ⟨dd, basisC i, Pm i, dd0, dd1, ?_, trueSeed i, ?_, ⟨hU.1, fun _ ht =>
+      Matrix.mul_right_injective_of_inv _ _ hU.2 (ht.trans hU.1.symm)⟩, ?_⟩
   · intro n hn; change n ≤ 2 * height i at hn; have le := (lower i).1
-    exact coordEq n (by omega)
+    exact coordEq inputs coord n (by omega)
   · intro j n hn; exact steps i j ⟨n, Nat.lt_succ_of_le hn⟩
   · intro f
     exact

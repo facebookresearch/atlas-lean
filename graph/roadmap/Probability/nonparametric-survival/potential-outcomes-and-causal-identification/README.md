@@ -61,13 +61,18 @@
 
 ## Effect measures and mediation
 
+- [Constant mean differences and mean ratios collapse over an independent covariate](constant-mean-differences-and-ratios-collapse.md)
+- [A constant odds ratio is strictly attenuated by averaging](strict-attenuation-of-a-constant-odds-ratio.md)
 - [Collapsibility of effect measures without confounding](collapsibility-odds-ratio-non-collapsibility-without-confounding.md)
-- [Natural direct and indirect effects: decomposition of the total effect](natural-direct-and-indirect-effects-mediation-formula.md)
+- [Average controlled direct effect at a fixed setting](average-controlled-direct-effect-at-a-fixed-setting.md)
+- [Natural direct effect at a single unit](natural-direct-effect-at-a-single-unit.md)
+- [Forward addition and the antisymmetry defect of the natural direct effect](forward-addition-and-the-antisymmetry-defect-of-the-natural-direct-effect.md)
+- [The exact interaction correction to forward mediation additivity](the-exact-interaction-correction-to-forward-mediation-additivity.md)
 
 ## Truncated endpoints at a horizon
 
 - [Event time truncated at a horizon](truncated-endpoint.md)
-- [An event time at or before the horizon is its own truncated endpoint](truncated-endpoint-eq-of-le.md)
+- [Minimum of two elements equals the left when it is smaller](truncated-endpoint-eq-of-le.md)
 - [An event time at or beyond the horizon truncates to the horizon](truncated-endpoint-eq-of-ge.md)
 - [Truncation changes event times beyond the horizon](truncation-changes-value.md)
 - [Integral indicator div eq](integral-indicator-div-eq.md)

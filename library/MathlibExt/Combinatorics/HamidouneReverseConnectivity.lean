@@ -10,10 +10,10 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `WantedExt/Combinatorics/HamidouneReverseConnectivityAIMCombinatoricsProblem191Wanted.lean`
-(ATLAS, from Formal-Math):
+(ATLAS):
 Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
-Authors: Formal-Math contributors.
+Authors: contributors to the original development.
 Adapted portions: the path definitions, the conjecture and the statement of its refutation.
 -/
 module

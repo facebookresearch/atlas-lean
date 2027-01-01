@@ -149,11 +149,6 @@ theorem mutantSubsumes_refl {D O M : Type*} (P : D → O) (mutant : M → D → 
     (a : M) : MutantSubsumes P mutant a a :=
   killSubsumes_refl _ a
 
-theorem mutantSubsumes_trans {D O M : Type*} (P : D → O) (mutant : M → D → O)
-    {a b c : M} (hab : MutantSubsumes P mutant a b)
-    (hbc : MutantSubsumes P mutant b c) : MutantSubsumes P mutant a c :=
-  killSubsumes_trans _ hab hbc
-
 /-- The subsumption preorder on mutants, as a standalone preorder. -/
 @[instance_reducible]
 def mutantSubsumptionPreorder {D O M : Type*} (P : D → O) (mutant : M → D → O) :

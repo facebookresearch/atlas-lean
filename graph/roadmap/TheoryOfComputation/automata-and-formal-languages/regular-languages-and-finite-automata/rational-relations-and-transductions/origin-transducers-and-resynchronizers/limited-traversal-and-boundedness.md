@@ -17,7 +17,7 @@ The output word of a graph may be empty. The bounds in the two conditions need n
 
 ## Proof depends on
 
-- [Büchi–Elgot–Trakhtenbrot theorem](../../../../omega-automata-and-games/logic-and-tree-automata/buchielgottrakhtenbrot-theorem.md)
+- [MSO-definable languages are regular](../../../../omega-automata-and-games/monadic-logic-on-infinite-words/mso-definable-languages-are-regular.md), the Büchi–Elgot–Trakhtenbrot theorem
 
 ## Sources
 

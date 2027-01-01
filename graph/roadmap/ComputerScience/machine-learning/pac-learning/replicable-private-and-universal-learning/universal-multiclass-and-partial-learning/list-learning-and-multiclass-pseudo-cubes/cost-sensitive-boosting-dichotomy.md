@@ -18,7 +18,7 @@ A random guess predicting $+1$ with probability $q$ has loss at most $\max(w_+ (
 ## Proof depends on
 
 - [Von Neumann's minimax theorem](../../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md)
-- [Weak learnability implies PAC learnability via boosting](../../../../generalization-bounds-and-concentration/weak-learnability-implies-pac-learnability-via-boosting.md)
+- [Boosting a weak-learning oracle gives PAC learnability](../../../../generalization-bounds-and-concentration/boosting-a-weak-learning-oracle-gives-pac-learnability.md)
 - [The weak-learning assumption](../../../../online-learning-and-boosting/adaboost/weak-learner.md)
 
 ## Sources

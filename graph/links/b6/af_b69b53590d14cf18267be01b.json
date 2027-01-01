@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/knuth-yao-quadrangle-inequality-speedup/interval-recurrence.md"}], "id": "af_b69b53590d14cf18267be01b", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KnuthYao.intervalCost"}}]}

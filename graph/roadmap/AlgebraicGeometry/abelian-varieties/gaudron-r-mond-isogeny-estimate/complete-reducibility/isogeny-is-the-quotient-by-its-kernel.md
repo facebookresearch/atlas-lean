@@ -5,21 +5,6 @@ Let $\alpha \colon A \to B$ be an [isogeny](../is-isogeny.md) of
 over a field $k$. Then $\alpha$ identifies $B$ with the quotient of $A$ by the finite subgroup
 scheme $\operatorname{Ker}(\alpha)$.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links, from a source that
-settles it:
-
-- that for the action of $\operatorname{Ker}(\alpha)$ on $A$ by translation, the morphism
-  $(t, s) \colon \operatorname{Ker}(\alpha) \times_k A \to A \times_B A$,
-  $(x, a) \mapsto (x + a, a)$, is an isomorphism. With it,
-  [A scheme representing a quotient sheaf](../../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/representing-a-quotient-sheaf.md)
-  applies to $\alpha$, which is flat and surjective as an isogeny and of finite presentation by
-  item 1 of [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), and identifies
-  $B$ with the
-  [quotient sheaf](../../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/quotient-sheaf-of-a-pre-relation.md)
-  $A/\operatorname{Ker}(\alpha)$.
-
 ## Remarks
 
 The source's claims beyond the statement above. Milne's course notes use the universal property of
@@ -39,6 +24,9 @@ acting on it over an algebraically closed field.
 
 ## Proof depends on
 
+- [The fibre product of an isogeny with itself](self-fibre-product-of-an-isogeny.md), for the
+  isomorphism $\operatorname{Ker}(\alpha) \times_k A \to A \times_B A$ given by
+  $(x, a) \mapsto (x + a, a)$
 - [A scheme representing a quotient sheaf](../../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/representing-a-quotient-sheaf.md),
   with the fppf case in the sentence before it, for $B$ representing $A/\operatorname{Ker}(\alpha)$
 - [Isogeny of abelian schemes](../is-isogeny.md), for $\alpha$ flat and surjective
@@ -53,3 +41,7 @@ acting on it over an algebraically closed field.
   8.10; and Proposition 8.10, p. 38.
 - The Stacks Project, <https://stacks.math.columbia.edu/tag/02VE>, read on 13 December 2026:
   Definition 39.20.1 (Tag 02VG) and Lemma 39.20.3 (Tag 03C5), with the sentence before it.
+- J. S. Milne, *Algebraic Groups: The Theory of Group Schemes of Finite Type over a Field*,
+  Cambridge University Press, corrected reprint (2022), <https://www.jmilne.org/math/Books/iAG2022.pdf>:
+  Definition 5.5, p. 99, and Theorem 5.13 and the paragraph following its proof, p. 101
+  (the quotient by the kernel of a faithfully flat homomorphism).

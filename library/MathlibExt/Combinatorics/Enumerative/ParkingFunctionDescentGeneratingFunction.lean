@@ -112,8 +112,8 @@ public theorem parkingFunction_descent_genFun (n : ℕ) (hn : 1 ≤ n) :
     _ = ∑ I ∈ sets, ∑ β ∈ ndpfSet n, Polynomial.C (Finset.univ.filter
           (fun w : Fin n → Fin n => Finset.univ.val.map w = Finset.univ.val.map β ∧
             desSet w = I)).card * Polynomial.X ^ I.card := by
-      refine Finset.sum_congr rfl fun I hI => ?_
-      rw [← sum_ndpf_multisetDescent_eq n I (Finset.mem_powerset.mp hI), map_sum, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun I _ => ?_
+      rw [← sum_ndpf_multisetDescent_eq n I, map_sum, Finset.sum_mul]
     _ = _ := by
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun β _ => ?_

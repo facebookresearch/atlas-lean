@@ -26,6 +26,14 @@ A kind fixes the initial constant of a Dickson sequence; a ring element fixes th
 - [Iterating a power map on a monoid](iterated-power-map.md)
 - [Frobenius powers from multiplying a Dickson index](prime-power-index-and-iterated-composition.md)
 
+## Inverse pairs over finite fields
+
+- [Inverse-pair images of roots of unity](inverse-pair-images.md)
+- [When two inverse pairs have the same sum](inverse-pair-fibres.md)
+- [Intersections of inverse-pair images](inverse-pair-intersection.md)
+- [Inclusion of inverse-pair images detects divisibility](inverse-pair-inclusion.md)
+- [Two inverse-pair images cover the finite field](inverse-pair-cover.md)
+
 ## Applications over fields
 
 - [The value set of a first-kind Dickson polynomial at parameter one](image-at-parameter-one.md)
@@ -38,6 +46,12 @@ A kind fixes the initial constant of a Dickson sequence; a ring element fixes th
 - [Trace formula for the monic Chebyshev polynomials](../kassel-reutenauer-polynomials/chebyshev-c-eq-trace-pow.md)
 - [Coefficients of the Chebyshev polynomials of the second kind](../chebyshev-polynomials-of-the-second-kind/chebyshev-u-coeff-eq-binomial-sum.md)
 - [Ritt’s power and Chebyshev forms for coprime composition degrees](https://github.com/facebookresearch/atlas-lean/blob/357824f40639979666a10d1c360277dbd556c76d/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/second-theorem.md)
+- [A finite field as two inverse-pair images](finite-field-inverse-pair-images.md)
+- [The power map on roots of unity in finite characteristic](power-map-on-roots-of-unity.md)
+- [The Dickson image of an inverse-pair set](dickson-image-of-inverse-pair-set.md)
+- [First-kind Dickson product over paired nonsquares](first-kind-product-paired-nonsquares.md)
+- [Second-kind Dickson product over paired squares](second-kind-product-paired-squares.md)
+- [Halving rescales paired quadratic-character conditions](halving-paired-character-sets.md)
 
 ## Sources
 

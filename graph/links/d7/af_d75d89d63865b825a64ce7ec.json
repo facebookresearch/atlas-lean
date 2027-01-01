@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/interprocedural-dataflow-analysis/valid-paths-and-ivp.md"}], "id": "af_d75d89d63865b825a64ce7ec", "object": [{"location": {"declaration": "Cslib.StaticAnalysis.Supergraph.ivp"}}]}

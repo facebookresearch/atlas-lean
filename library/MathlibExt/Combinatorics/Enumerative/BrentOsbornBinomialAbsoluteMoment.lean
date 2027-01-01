@@ -159,11 +159,6 @@ private lemma peel2 (a b : ℤ) (hab : a + 1 ≤ b) (f : ℤ → ℤ) :
 
 private def Qn (n m : ℕ) : ℤ := ∑ j ∈ Finset.Icc (-(m:ℤ)) (m:ℤ), KK n (m:ℤ) j
 
-private lemma tele (φ : ℤ → ℤ) (N : ℕ) :
-    ∑ m ∈ Finset.range (N+1), (φ ((m:ℤ)+1) - φ (m:ℤ)) = φ ((N:ℤ)+1) - φ 0 := by
-  induction N with
-  | zero => simp
-  | succ K ih => rw [Finset.sum_range_succ, ih]; push_cast; ring
 
 private lemma row_id (n : ℕ) (hn : 1 ≤ n) (m : ℕ) :
     ∑ j ∈ Finset.Icc (-(m:ℤ)) (m:ℤ), gg n (m:ℤ) j

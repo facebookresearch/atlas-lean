@@ -25,6 +25,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import WantedExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarWanted
+public import CSLibExt.Complexity.NPComplete.MonopolarityTriangleFreePlanarSubcubicDefs
 
 @[expose] public section
 
@@ -56,44 +57,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`). The definitions are in
+`CSLibExt.Complexity.NPComplete.MonopolarityTriangleFreePlanarSubcubicDefs`, and membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.MonopolarityTriangleFreePlanarSubcubicMemNP`.
 -/
-
-/-- An instance: the vertex count `n` (vertices `0, …, n - 1`) and the edge list. -/
-abbrev MonopolarityInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : MonopolarityInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-open Classical in
-/-- Well-formedness of an instance: a simple edge list on `Fin n` (no duplicate edges in either
-orientation, no self-loops, endpoints in range) whose graph is planar, triangle-free, and has no
-vertex of degree exceeding `3`. -/
-def WellFormed (i : MonopolarityInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).IsPlanar ∧ (Graph i).CliqueFree 3 ∧ ∀ v, (Graph i).degree v ≤ 3
-
-/-- The graph is monopolar: a stable set whose complement induces a disjoint union of cliques. -/
-def MonopolarityFeasible (i : MonopolarityInstance) : Prop :=
-  PartitionIntoCliquesMonopolar.IsMonopolar (Graph i)
-
-open Classical in
-/-- MONOPOLARITY on triangle-free planar graphs of maximum degree 3 as a decision problem over
-bitstrings. -/
-noncomputable def monopolarityTriangleFreePlanarSubcubicDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MonopolarityInstance) x with
-  | some i => decide (WellFormed i ∧ MonopolarityFeasible i)
-  | none => false
-
-/-- **MONOPOLARITY on triangle-free planar graphs of maximum degree 3 belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted monopolarityTriangleFreePlanarSubcubic_mem_NP :
-    monopolarityTriangleFreePlanarSubcubicDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MONOPOLARITY on triangle-free planar graphs of maximum degree 3.** The
 reduction is polynomial-time and preserves the decision on every bit string.

@@ -19,3 +19,4 @@
 - [Pair Slope logistic](pair-slope-logistic.md)
 - [Estimate logistic](estimate-logistic.md)
 - [Pair Slope of fitness contrast](pair-slope-of-fitness-contrast.md)
+- [Binomial observation law for temporal allele counts](binomial-observation-law-for-temporal-allele-counts.md)

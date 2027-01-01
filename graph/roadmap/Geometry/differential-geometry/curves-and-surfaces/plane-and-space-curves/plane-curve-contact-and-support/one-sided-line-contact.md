@@ -10,6 +10,10 @@ None.
 
 None.
 
+## Informally uses
+
+- [Local support forces a common tangent](local-support-forces-tangency.md): the crossing argument for two branches; here one of them is the line.
+
 ## Sources
 
 - A. Petrunin and S. Zamora Barrera, "What is differential geometry?: curves and surfaces", lecture notes (2025), arXiv:2012.11814v7, §7B, Definition-Observation 7.1 and the preceding crossing argument, p. 65 (line case).

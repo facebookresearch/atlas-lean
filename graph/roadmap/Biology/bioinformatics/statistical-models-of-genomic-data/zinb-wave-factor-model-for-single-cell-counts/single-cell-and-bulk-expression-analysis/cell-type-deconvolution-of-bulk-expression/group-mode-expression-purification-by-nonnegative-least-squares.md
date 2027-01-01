@@ -10,10 +10,6 @@ $$\hat{H}_{i,\bullet} = \arg\min_{h \in \mathbb{R}^{c}_{\ge 0}} \bigl\lVert F^{\
 
 Each gene is solved independently, so the problem decomposes into $n$ nonnegative least squares problems in $c$ unknowns with the same design matrix $F^{\top}$.
 
-## Depends on
-
-- [Linear mixture model for cell type fractions](linear-mixture-model-for-cell-type-fractions.md)
-
 ## Remarks
 
 This is the transpose of the fraction problem: there the mixing matrix was known and the weights unknown; here the weights are known and the profiles unknown. Writing the mixture identity $M_{i,j} = \sum_t H_{i,t} F_{t,j}$ for the single gene $i$ gives $k$ linear equations in the $c$ unknowns $H_{i,1}, \dots, H_{i,c}$, so a unique least squares minimizer exists as soon as $F^{\top}$ has full column rank $c$, which needs $k \ge c$ samples whose compositions span the simplex directions; the more the compositions vary across the $k$ samples, the better conditioned $F^{\top}$ is and the more accurate the recovered profiles.

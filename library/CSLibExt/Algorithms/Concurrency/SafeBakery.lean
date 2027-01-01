@@ -476,15 +476,11 @@ theorem aheadOf_step_other {i : Fin N} (h : SafeBakeryStep s ℓ l) (hi : i ≠ 
   rw [setLocal_number_of_ne hi, setLocal_numberWrites_of_ne hi, setLocal_pc_self,
     setLocal_number_self]
   cases h with
-  | request p hp => simp [AheadOfPC]
-  | raiseEnd p hp => simp [AheadOfPC]
   | readStart p U m r hp hr =>
     simp only [SafeBakeryLabel.proc, hp, AheadOfPC] at hb hi ⊢
     by_cases hri : r = i
     · subst hri; exact Or.inr (Or.inl ⟨rfl, hw, rfl⟩)
-    · rcases hb with hU | hle
-      · exact Or.inl (Finset.mem_erase.mpr ⟨Ne.symm hri, hU⟩)
-      · exact Or.inr (Or.inr hle)
+    · exact hb.imp (fun hU => Finset.mem_erase.mpr ⟨Ne.symm hri, hU⟩) Or.inr
   | readEnd p U m r c w v hp hv =>
     simp only [SafeBakeryLabel.proc, hp, AheadOfPC] at hb hi ⊢
     rcases hb with hU | ⟨rfl, hw', hc⟩ | hle
@@ -492,25 +488,12 @@ theorem aheadOf_step_other {i : Fin N} (h : SafeBakeryStep s ℓ l) (hi : i ≠ 
     · exact Or.inr (by rw [hv hw' hc]; exact le_max_right _ _)
     · exact Or.inr (le_max_of_le_left hle)
   | ticketStart p m hp =>
-    simp only [SafeBakeryLabel.proc, hp, AheadOfPC] at hb hi ⊢
-    simp only [Finset.notMem_empty, false_or] at hb
+    simp only [SafeBakeryLabel.proc, hp, AheadOfPC, Finset.notMem_empty, false_or] at hb ⊢
     omega
   | ticketEnd p n hp =>
-    simp only [SafeBakeryLabel.proc, hp, AheadOfPC] at hb hi ⊢
+    simp only [SafeBakeryLabel.proc, hp, AheadOfPC] at hb ⊢
     exact Or.inl hb
-  | lowerStart p hp => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | lowerEnd p hp => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | l2Start p j hj hp => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | l2Busy p j hj c w hp _ => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | l2Free p j hj c w hp _ => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | l3Start p j hj hp => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | l3Wait p j hj c w v hp _ _ => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | l3Pass p j hj c w v hp _ _ => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | enter p hp => simpa [SafeBakeryLabel.proc, hp, AheadOfPC, loc] using hb
-  | releaseStart p hp => simp [AheadOfPC]
-  | releaseEnd p hp => simp [AheadOfPC]
-  | fail p => simp [AheadOfPC]
-  | recover p hp => simp [AheadOfPC]
+  | _ => simp_all [SafeBakeryLabel.proc, AheadOfPC, loc]
 
 -- A step of another process keeps it behind `i` or holding a stable ticket.
 theorem aheadOf_or_stable_step_other {i : Fin N} (h : SafeBakeryStep s ℓ l) (hi : i ≠ ℓ.proc)
@@ -536,148 +519,91 @@ theorem aheadOf_or_stable_of_choosingWrites_ne {i : Fin N} (h : SafeBakeryStep s
 -- **A step of another process preserves the invariant of process `i`.**
 theorem inv_step_other {i : Fin N} (h : SafeBakeryStep s ℓ l) (hi : i ≠ ℓ.proc)
     (hs : SafeBakeryInv s i) : SafeBakeryInv (s.setLocal ℓ.proc l) i := by
-  set p := ℓ.proc with hpdef
-  have hpc : (s.setLocal p l).pc i = s.pc i := setLocal_pc_of_ne hi
-  have hch : (s.setLocal p l).choosing i = s.choosing i := setLocal_choosing_of_ne hi
-  have hnum : (s.setLocal p l).number i = s.number i := setLocal_number_of_ne hi
-  have hcw : (s.setLocal p l).choosingWrites i = s.choosingWrites i :=
-    setLocal_choosingWrites_of_ne hi
-  have hnw : (s.setLocal p l).numberWrites i = s.numberWrites i := setLocal_numberWrites_of_ne hi
+  have hpc := setLocal_pc_of_ne (s := s) (l := l) hi
   -- `AheadOf` and the stable-ticket alternative survive the step
-  have hahead : writingNumber (s.pc i) = false → ∀ k, AheadOf s i k →
-      AheadOf (s.setLocal p l) i k := by
-    intro hw k hk
-    by_cases hkp : k = p
+  have hahead (hw : writingNumber (s.pc i) = false) (k) (hk : AheadOf s i k) :
+      AheadOf (s.setLocal ℓ.proc l) i k := by
+    by_cases hkp : k = ℓ.proc
     · subst hkp; exact aheadOf_step_other h hi hw hk
     · exact (aheadOf_setLocal_of_ne hi hkp).mpr hk
-  have hor : writingNumber (s.pc i) = false → ∀ k, AheadOf s i k ∨ StableTicket (s.pc k) →
-      AheadOf (s.setLocal p l) i k ∨ StableTicket ((s.setLocal p l).pc k) := by
-    intro hw k hk
-    by_cases hkp : k = p
+  have hor (hw : writingNumber (s.pc i) = false) (k)
+      (hk : AheadOf s i k ∨ StableTicket (s.pc k)) :
+      AheadOf (s.setLocal ℓ.proc l) i k ∨ StableTicket ((s.setLocal ℓ.proc l).pc k) := by
+    by_cases hkp : k = ℓ.proc
     · subst hkp; exact aheadOf_or_stable_step_other h hi hw hk
-    · rw [aheadOf_setLocal_of_ne hi hkp, setLocal_pc_of_ne hkp]; exact hk
+    · rwa [aheadOf_setLocal_of_ne hi hkp, setLocal_pc_of_ne hkp]
   -- the bookkeeping of reads in progress survives the step
-  have hcwle : ∀ k, s.choosingWrites k ≤ (s.setLocal p l).choosingWrites k := by
-    intro k
-    by_cases hkp : k = p
-    · subst hkp; rw [setLocal_choosingWrites_self]; exact h.choosingWrites_le
-    · rw [setLocal_choosingWrites_of_ne hkp]
-  have hnwle : ∀ k, s.numberWrites k ≤ (s.setLocal p l).numberWrites k := by
-    intro k
-    by_cases hkp : k = p
-    · subst hkp; rw [setLocal_numberWrites_self]; exact h.numberWrites_le
-    · rw [setLocal_numberWrites_of_ne hkp]
-  have hcwclean : ∀ k c, c ≤ s.choosingWrites k →
-      (false = false → s.choosingWrites k = c → writingChoosing (s.pc k) = false) →
-      (s.setLocal p l).choosingWrites k = c → writingChoosing ((s.setLocal p l).pc k) = false := by
-    intro k c hle hcl heq
-    by_cases hkp : k = p
+  have hcread (k c) (w : Bool) (hle : c ≤ s.choosingWrites k)
+      (hcl : w = false → s.choosingWrites k = c → writingChoosing (s.pc k) = false) :
+      c ≤ (s.setLocal ℓ.proc l).choosingWrites k ∧
+        (w = false → (s.setLocal ℓ.proc l).choosingWrites k = c →
+          writingChoosing ((s.setLocal ℓ.proc l).pc k) = false) := by
+    by_cases hkp : k = ℓ.proc
     · subst hkp
-      rw [setLocal_choosingWrites_self] at heq
-      rw [setLocal_pc_self]
-      have h1 : s.choosingWrites p ≤ l.choosingWrites := h.choosingWrites_le
-      have hsame : l.choosingWrites = s.choosingWrites p := by omega
-      exact h.writingChoosing_eq_false hsame (hcl rfl (by omega))
-    · rw [setLocal_choosingWrites_of_ne hkp] at heq
-      rw [setLocal_pc_of_ne hkp]
-      exact hcl rfl heq
-  have hnwclean : ∀ k c, c ≤ s.numberWrites k →
-      (false = false → s.numberWrites k = c → writingNumber (s.pc k) = false) →
-      (s.setLocal p l).numberWrites k = c → writingNumber ((s.setLocal p l).pc k) = false := by
-    intro k c hle hcl heq
-    by_cases hkp : k = p
+      have h1 := h.choosingWrites_le
+      rw [setLocal_choosingWrites_self, setLocal_pc_self]
+      exact ⟨hle.trans h1, fun hw heq =>
+        h.writingChoosing_eq_false (by omega) (hcl hw (by omega))⟩
+    · rw [setLocal_choosingWrites_of_ne hkp, setLocal_pc_of_ne hkp]
+      exact ⟨hle, hcl⟩
+  have hnread (k c) (w : Bool) (hle : c ≤ s.numberWrites k)
+      (hcl : w = false → s.numberWrites k = c → writingNumber (s.pc k) = false) :
+      c ≤ (s.setLocal ℓ.proc l).numberWrites k ∧
+        (w = false → (s.setLocal ℓ.proc l).numberWrites k = c →
+          writingNumber ((s.setLocal ℓ.proc l).pc k) = false) := by
+    by_cases hkp : k = ℓ.proc
     · subst hkp
-      rw [setLocal_numberWrites_self] at heq
-      rw [setLocal_pc_self]
-      have h1 : s.numberWrites p ≤ l.numberWrites := h.numberWrites_le
-      have hsame : l.numberWrites = s.numberWrites p := by omega
-      exact h.writingNumber_eq_false hsame (hcl rfl (by omega))
-    · rw [setLocal_numberWrites_of_ne hkp] at heq
-      rw [setLocal_pc_of_ne hkp]
-      exact hcl rfl heq
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hpc, hnum]; exact hs.number_pos
-  · rw [hpc, hch]; exact hs.choosing_eq
-  · rw [hpc]; exact hs.ticket_pos
-  · intro U m r c w hr
-    rw [hpc] at hr
-    obtain ⟨hle, hcl⟩ := hs.readNumber U m r c w hr
-    refine ⟨hle.trans (hnwle r), fun hw heq => ?_⟩
-    subst hw
-    exact hnwclean r c hle hcl heq
+      have h1 := h.numberWrites_le
+      rw [setLocal_numberWrites_self, setLocal_pc_self]
+      exact ⟨hle.trans h1, fun hw heq =>
+        h.writingNumber_eq_false (by omega) (hcl hw (by omega))⟩
+    · rw [setLocal_numberWrites_of_ne hkp, setLocal_pc_of_ne hkp]
+      exact ⟨hle, hcl⟩
+  constructor <;> rw [hpc]
+  · rw [setLocal_number_of_ne hi]; exact hs.number_pos
+  · rw [setLocal_choosing_of_ne hi]; exact hs.choosing_eq
+  · exact hs.ticket_pos
+  · exact fun U m r c w hr => (hs.readNumber U m r c w hr).elim (hnread r c w)
   · intro j hj
-    rw [hpc] at hj
-    obtain ⟨hjN, hlt⟩ := hs.l2 j hj
-    have hw : writingNumber (s.pc i) = false := by simp [hj, writingNumber]
-    exact ⟨hjN, fun k hk hki => hahead hw k (hlt k hk hki)⟩
+    exact (hs.l2 j hj).imp_right fun hlt k hk hki =>
+      hahead (by simp [hj, writingNumber]) k (hlt k hk hki)
   · intro j c w hj
-    rw [hpc] at hj
     obtain ⟨hjN, hlt, hle, hcl, hown, hdirty⟩ := hs.readChoosing j c w hj
     have hw : writingNumber (s.pc i) = false := by simp [hj, writingNumber]
-    refine ⟨hjN, fun k hk hki => hahead hw k (hlt k hk hki), hle.trans (hcwle _), ?_, ?_, ?_⟩
-    · intro hw' heq; subst hw'; exact hcwclean _ c hle hcl heq
-    · intro hki
-      obtain ⟨hw', hc'⟩ := hown hki
-      subst hki
-      exact ⟨hw', by rw [hcw]; exact hc'⟩
-    · intro hki hnot
-      by_cases hclean : w = false ∧ s.choosingWrites ⟨j, hjN⟩ = c
-      · -- the read was clean before the step: the step started a write of `choosing[j]`
-        obtain ⟨hw', hc'⟩ := hclean
-        have hkp : (⟨j, hjN⟩ : Fin N) = p := by
-          by_contra hkp
-          exact hnot ⟨hw', by rw [setLocal_choosingWrites_of_ne hkp]; exact hc'⟩
-        rw [hkp]
-        refine aheadOf_or_stable_of_choosingWrites_ne h ?_
-        intro heq
-        have heq' : l.choosingWrites = s.choosingWrites p := heq
-        apply hnot
-        refine ⟨hw', ?_⟩
-        rw [hkp, setLocal_choosingWrites_self, heq', ← hkp, hc']
-      · exact hor hw _ (hdirty hki hclean)
+    refine ⟨hjN, fun k hk hki => hahead hw k (hlt k hk hki), (hcread _ c w hle hcl).1,
+      (hcread _ c w hle hcl).2, by rwa [setLocal_choosingWrites_of_ne hi], fun hki hnot => ?_⟩
+    by_cases hclean : w = false ∧ s.choosingWrites ⟨j, hjN⟩ = c
+    · -- the read was clean before the step: the step started a write of `choosing[j]`
+      by_cases hkp : (⟨j, hjN⟩ : Fin N) = ℓ.proc
+      · rw [hkp] at hnot hclean ⊢
+        refine aheadOf_or_stable_of_choosingWrites_ne h fun heq => hnot ⟨hclean.1, ?_⟩
+        rw [setLocal_choosingWrites_self, heq, hclean.2]
+      · exact absurd (by rwa [setLocal_choosingWrites_of_ne hkp]) hnot
+    · exact hor hw _ (hdirty hki hclean)
   · intro j hj
-    rw [hpc] at hj
     obtain ⟨hjN, hlt, hcur⟩ := hs.l3 j hj
     have hw : writingNumber (s.pc i) = false := by simp [hj, writingNumber]
     exact ⟨hjN, fun k hk hki => hahead hw k (hlt k hk hki), fun hki => hor hw _ (hcur hki)⟩
   · intro j c w hj
-    rw [hpc] at hj
     obtain ⟨hjN, hlt, hle, hcl, hown, hcur⟩ := hs.readL3 j c w hj
     have hw : writingNumber (s.pc i) = false := by simp [hj, writingNumber]
-    refine ⟨hjN, fun k hk hki => hahead hw k (hlt k hk hki), hle.trans (hnwle _), ?_, ?_, ?_⟩
-    · intro hw' heq; subst hw'; exact hnwclean _ c hle hcl heq
-    · intro hki
-      obtain ⟨hw', hc'⟩ := hown hki
-      subst hki
-      exact ⟨hw', by rw [hnw]; exact hc'⟩
-    · intro hki
-      obtain ⟨hor0, hdirty⟩ := hcur hki
-      refine ⟨hor hw _ hor0, fun hnot => ?_⟩
-      by_cases hclean : w = false ∧ s.numberWrites ⟨j, hjN⟩ = c
-      · -- the read was clean before the step: the step started a write of `number[j]`
-        obtain ⟨hw', hc'⟩ := hclean
-        have hkp : (⟨j, hjN⟩ : Fin N) = p := by
-          by_contra hkp
-          exact hnot ⟨hw', by rw [setLocal_numberWrites_of_ne hkp]; exact hc'⟩
-        have hne : l.numberWrites ≠ s.numberWrites ℓ.proc := by
-          intro heq
-          have heq' : l.numberWrites = s.numberWrites p := heq
-          apply hnot
-          refine ⟨hw', ?_⟩
-          rw [hkp, setLocal_numberWrites_self, heq', ← hkp, hc']
-        rw [hkp] at hor0 ⊢
-        rcases h.pc_of_numberWrites_ne hne with ⟨m, hpm, _⟩ | hrel | hcr
-        · -- a ticket write starts: `p` was choosing, hence behind `i`
-          rcases hor0 with hb | hst
-          · exact aheadOf_step_other h hi hw hb
-          · rw [hpdef, hpm] at hst; exact absurd hst (by simp [StableTicket])
-        · unfold AheadOf; rw [setLocal_pc_self, hrel]; simp [AheadOfPC]
-        · unfold AheadOf; rw [setLocal_pc_self, hcr]; simp [AheadOfPC]
-      · exact hahead hw _ (hdirty hclean)
-  · intro hcs k hki
-    rw [hpc] at hcs
-    have hw : writingNumber (s.pc i) = false := by simp [hcs, writingNumber]
-    exact hahead hw k (hs.cs hcs k hki)
+    refine ⟨hjN, fun k hk hki => hahead hw k (hlt k hk hki), (hnread _ c w hle hcl).1,
+      (hnread _ c w hle hcl).2, by rwa [setLocal_numberWrites_of_ne hi], fun hki => ?_⟩
+    obtain ⟨hor0, hdirty⟩ := hcur hki
+    refine ⟨hor hw _ hor0, fun hnot => ?_⟩
+    by_cases hclean : w = false ∧ s.numberWrites ⟨j, hjN⟩ = c
+    · -- the read was clean before the step: the step started a write of `number[j]`
+      by_cases hkp : (⟨j, hjN⟩ : Fin N) = ℓ.proc
+      · rw [hkp] at hnot hclean hor0 ⊢
+        rcases h.pc_of_numberWrites_ne fun heq => hnot ⟨hclean.1, by
+          rw [setLocal_numberWrites_self, heq, hclean.2]⟩ with ⟨m, hpm, _⟩ | hrel | hcr
+        · -- a ticket write starts: the process was choosing, hence behind `i`
+          exact aheadOf_step_other h hi hw (hor0.resolve_right (by simp [hpm, StableTicket]))
+        · simp [AheadOf, hrel, AheadOfPC]
+        · simp [AheadOf, hcr, AheadOfPC]
+      · exact absurd (by rwa [setLocal_numberWrites_of_ne hkp]) hnot
+    · exact hahead hw _ (hdirty hclean)
+  · exact fun hcs k hki => hahead (by simp [hcs, writingNumber]) k (hs.cs hcs k hki)
 
 -- From a read of `choosing[k]` that returns `0` without overlapping a write: `k` is behind `i` or
 -- holds a stable ticket.
@@ -695,252 +621,92 @@ theorem aheadOf_or_stable_of_choosing_false {i k : Fin N} (hk : SafeBakeryInv s 
 theorem inv_step_self {i : Fin N} (h : SafeBakeryStep s ℓ l) (hi : ℓ.proc = i)
     (hs : ∀ k, SafeBakeryInv s k) : SafeBakeryInv (s.setLocal i l) i := by
   subst hi
+  have hn := (hs ℓ.proc).number_pos
+  have hc := (hs ℓ.proc).choosing_eq
+  have ht := (hs ℓ.proc).ticket_pos
   cases h with
-  | request p hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h0 : s.number p = 0 := by
-      have := hii.number_pos (by simp [hp]); rw [hp] at this; simp [HasTicket] at this; omega
-    have hc0 : s.choosing p = false := by
-      have := hii.choosing_eq (by simp [hp]); rw [hp] at this; simpa [Choosing] using this
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp [loc, HasTicket, Choosing, h0, hc0]
-  | raiseEnd p hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h0 : s.number p = 0 := by
-      have := hii.number_pos (by simp [hp]); rw [hp] at this; simp [HasTicket] at this; omega
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp [loc, HasTicket, Choosing, h0]
   | readStart p U m r hp hr =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨by simpa [loc, HasTicket] using h1, by simpa [loc, Choosing] using h2,
-      by simp [loc], ?_, by simp [loc], by simp [loc], by simp [loc], by simp [loc],
-      by simp [loc]⟩
-    intro U' m' r' c' w' hr'
-    simp only [setLocal_pc_self, loc, SafeBakeryPC.readNumber.injEq] at hr'
-    obtain ⟨-, -, rfl, rfl, rfl⟩ := hr'
-    refine ⟨?_, fun hw' _ => ?_⟩
-    · by_cases hri : r = p
-      · subst hri; simp [loc]
-      · rw [setLocal_numberWrites_of_ne hri]
-    · by_cases hri : r = p
-      · subst hri; simp [loc, writingNumber]
-      · rw [setLocal_pc_of_ne hri]; exact hw'
-  | readEnd p U m r c w v hp hv =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp_all [loc, HasTicket, Choosing]
-  | ticketStart p m hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp_all [loc, HasTicket, Choosing]
-  | ticketEnd p n hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h2 := hii.choosing_eq (by simp [hp])
-    have hn := hii.ticket_pos n hp
-    rw [hp] at h2
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp_all [loc, HasTicket, Choosing]
-  | lowerStart p hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp_all [loc, HasTicket, Choosing]
-  | lowerEnd p hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h1 := hii.number_pos (by simp [hp])
-    rw [hp] at h1
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp_all [loc, HasTicket, Choosing]
+    constructor <;> try (simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]; done)
+    simp only [SafeBakeryLabel.proc, setLocal_pc_self, loc, SafeBakeryPC.readNumber.injEq]
+    rintro U' m' r' c' w' ⟨-, -, rfl, rfl, rfl⟩
+    by_cases hri : r = p
+    · subst hri; simp [writingNumber]
+    · simp [setLocal_numberWrites_of_ne hri, setLocal_pc_of_ne hri]
   | l2Start p j hj hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    obtain ⟨-, hlt⟩ := hii.l2 j hp
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨by simpa [loc, HasTicket] using h1, by simpa [loc, Choosing] using h2,
-      by simp [loc], by simp [loc], by simp [loc], ?_, by simp [loc], by simp [loc],
-      by simp [loc]⟩
-    rintro j' c' w' hj'
-    simp only [setLocal_pc_self, loc, SafeBakeryPC.readChoosing.injEq] at hj'
-    obtain ⟨rfl, rfl, rfl⟩ := hj'
-    refine ⟨hj, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k hk hki), ?_, ?_, ?_,
-      ?_⟩
-    · by_cases hkp : (⟨j, hj⟩ : Fin N) = p
-      · rw [hkp, setLocal_choosingWrites_self]; simp [loc]
-      · rw [setLocal_choosingWrites_of_ne hkp]
-    · intro hw' heq
-      by_cases hkp : (⟨j, hj⟩ : Fin N) = p
-      · rw [hkp, setLocal_pc_self]; simp [writingChoosing]
-      · rw [setLocal_pc_of_ne hkp]; exact hw'
-    · intro hkp
-      rw [hkp] at *
-      simp [loc, hp, writingChoosing]
-    · intro hkp hnot
-      rw [setLocal_choosingWrites_of_ne hkp] at hnot
-      have hwr : writingChoosing (s.pc ⟨j, hj⟩) = true := by
-        by_contra hc; exact hnot ⟨by simpa using hc, rfl⟩
-      rw [aheadOf_setLocal_self hkp rfl rfl, setLocal_pc_of_ne hkp]
+    constructor <;> try (simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]; done)
+    simp only [SafeBakeryLabel.proc, setLocal_pc_self, loc, SafeBakeryPC.readChoosing.injEq]
+    rintro j' c' w' ⟨rfl, rfl, rfl⟩
+    refine ⟨hj, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr
+      (((hs p).l2 j hp).2 k hk hki), ?_⟩
+    by_cases hkp : (⟨j, hj⟩ : Fin N) = p
+    · simp [hkp, hp, writingChoosing]
+    · rw [aheadOf_setLocal_self hkp rfl rfl, setLocal_pc_of_ne hkp,
+        setLocal_choosingWrites_of_ne hkp]
       unfold AheadOf
       cases hpk : s.pc ⟨j, hj⟩ <;> simp_all [writingChoosing, AheadOfPC, StableTicket]
   | l2Busy p j hj c w hp _ =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    obtain ⟨hjN, hlt, -, -, -, -⟩ := hii.readChoosing j c w hp
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨by simpa [loc, HasTicket] using h1, by simpa [loc, Choosing] using h2,
-      by simp [loc], by simp [loc], ?_, by simp [loc], by simp [loc], by simp [loc],
-      by simp [loc]⟩
-    rintro j' hj'
-    simp only [setLocal_pc_self, loc, SafeBakeryPC.l2.injEq] at hj'
-    subst hj'
-    exact ⟨hjN.le, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k hk hki)⟩
+    constructor <;> try (simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]; done)
+    simp only [SafeBakeryLabel.proc, setLocal_pc_self, loc, SafeBakeryPC.l2.injEq]
+    rintro j' rfl
+    exact ⟨hj.le, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr
+      (((hs p).readChoosing j c w hp).2.1 k hk hki)⟩
   | l2Free p j hj c w hp hv =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    obtain ⟨hjN, hlt, hle, hcl, hown, hdirty⟩ := hii.readChoosing j c w hp
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨by simpa [loc, HasTicket] using h1, by simpa [loc, Choosing] using h2,
-      by simp [loc], by simp [loc], by simp [loc], by simp [loc], ?_, by simp [loc],
-      by simp [loc]⟩
-    rintro j' hj'
-    simp only [setLocal_pc_self, loc, SafeBakeryPC.l3.injEq] at hj'
-    subst hj'
-    refine ⟨hjN, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k hk hki),
+    constructor <;> try (simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]; done)
+    simp only [SafeBakeryLabel.proc, setLocal_pc_self, loc, SafeBakeryPC.l3.injEq]
+    rintro j' rfl
+    obtain ⟨_, hlt, -, hcl, -, hdirty⟩ := (hs p).readChoosing j c w hp
+    refine ⟨hj, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k hk hki),
       fun hki => ?_⟩
     rw [aheadOf_setLocal_self hki rfl rfl, setLocal_pc_of_ne hki]
-    by_cases hclean : w = false ∧ s.choosingWrites ⟨j, hjN⟩ = c
+    by_cases hclean : w = false ∧ s.choosingWrites ⟨j, hj⟩ = c
     · exact aheadOf_or_stable_of_choosing_false (hs _) (hcl hclean.1 hclean.2)
         (hv hclean.1 hclean.2)
     · exact hdirty hki hclean
   | l3Start p j hj hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    obtain ⟨hjN, hlt, hcur⟩ := hii.l3 j hp
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨by simpa [loc, HasTicket] using h1, by simpa [loc, Choosing] using h2,
-      by simp [loc], by simp [loc], by simp [loc], by simp [loc], by simp [loc], ?_,
-      by simp [loc]⟩
-    rintro j' c' w' hj'
-    simp only [setLocal_pc_self, loc, SafeBakeryPC.readL3.injEq] at hj'
-    obtain ⟨rfl, rfl, rfl⟩ := hj'
-    refine ⟨hj, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k hk hki), ?_, ?_, ?_,
-      ?_⟩
-    · by_cases hkp : (⟨j, hj⟩ : Fin N) = p
-      · rw [hkp, setLocal_numberWrites_self]; simp [loc]
-      · rw [setLocal_numberWrites_of_ne hkp]
-    · intro hw' heq
-      by_cases hkp : (⟨j, hj⟩ : Fin N) = p
-      · rw [hkp, setLocal_pc_self]; simp [writingNumber]
-      · rw [setLocal_pc_of_ne hkp]; exact hw'
-    · intro hkp
-      rw [hkp] at *
-      simp [loc, hp, writingNumber]
-    · intro hkp
-      have hor := hcur hkp
+    constructor <;> try (simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]; done)
+    simp only [SafeBakeryLabel.proc, setLocal_pc_self, loc, SafeBakeryPC.readL3.injEq]
+    rintro j' c' w' ⟨rfl, rfl, rfl⟩
+    obtain ⟨_, hlt, hcur⟩ := (hs p).l3 j hp
+    refine ⟨hj, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k hk hki), ?_⟩
+    by_cases hkp : (⟨j, hj⟩ : Fin N) = p
+    · simp [hkp, hp, writingNumber]
+    · have hor := hcur hkp
       rw [aheadOf_setLocal_self hkp rfl rfl, setLocal_pc_of_ne hkp, setLocal_numberWrites_of_ne hkp]
-      refine ⟨hor, fun hnot => ?_⟩
-      have hwr : writingNumber (s.pc ⟨j, hj⟩) = true := by
-        by_contra hc; exact hnot ⟨by simpa using hc, rfl⟩
       unfold AheadOf at hor ⊢
       cases hpk : s.pc ⟨j, hj⟩ <;> simp_all [writingNumber, AheadOfPC, StableTicket]
   | l3Wait p j hj c w v hp _ _ =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    obtain ⟨hjN, hlt, -, -, -, hcur⟩ := hii.readL3 j c w hp
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨by simpa [loc, HasTicket] using h1, by simpa [loc, Choosing] using h2,
-      by simp [loc], by simp [loc], by simp [loc], by simp [loc], ?_, by simp [loc],
-      by simp [loc]⟩
-    rintro j' hj'
-    simp only [setLocal_pc_self, loc, SafeBakeryPC.l3.injEq] at hj'
-    subst hj'
-    refine ⟨hjN, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k hk hki),
+    constructor <;> try (simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]; done)
+    simp only [SafeBakeryLabel.proc, setLocal_pc_self, loc, SafeBakeryPC.l3.injEq]
+    rintro j' rfl
+    obtain ⟨_, hlt, -, -, -, hcur⟩ := (hs p).readL3 j c w hp
+    refine ⟨hj, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k hk hki),
       fun hki => ?_⟩
     rw [aheadOf_setLocal_self hki rfl rfl, setLocal_pc_of_ne hki]
     exact (hcur hki).1
   | l3Pass p j hj c w v hp hv hpass =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    obtain ⟨hjN, hlt, -, -, -, hcur⟩ := hii.readL3 j c w hp
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨by simpa [loc, HasTicket] using h1, by simpa [loc, Choosing] using h2,
-      by simp [loc], by simp [loc], ?_, by simp [loc], by simp [loc], by simp [loc],
-      by simp [loc]⟩
-    rintro j' hj'
-    simp only [setLocal_pc_self, loc, SafeBakeryPC.l2.injEq] at hj'
-    subst hj'
-    refine ⟨hjN, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr ?_⟩
+    constructor <;> try (simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]; done)
+    simp only [SafeBakeryLabel.proc, setLocal_pc_self, loc, SafeBakeryPC.l2.injEq]
+    rintro j' rfl
+    obtain ⟨_, hlt, -, -, -, hcur⟩ := (hs p).readL3 j c w hp
+    refine ⟨hj, fun k hk hki => (aheadOf_setLocal_self hki rfl rfl).mpr ?_⟩
     rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk | hk
     · exact hlt k hk hki
-    · have hk' : k = ⟨j, hjN⟩ := Fin.ext hk
-      subst hk'
+    · obtain rfl : k = ⟨j, hj⟩ := Fin.ext hk
       obtain ⟨hor, hdirty⟩ := hcur hki
-      by_cases hclean : w = false ∧ s.numberWrites ⟨j, hjN⟩ = c
-      · rcases hor with hb | hst
-        · exact hb
-        · have hcr : s.pc ⟨j, hjN⟩ ≠ .crashed := by
-            intro h; simp [h, StableTicket] at hst
-          have hpos : 0 < s.number ⟨j, hjN⟩ := ((hs _).number_pos hcr).mpr (by
-            cases hpk : s.pc ⟨j, hjN⟩ <;> simp_all [StableTicket, HasTicket])
-          have hv' := hv hclean.1 hclean.2
-          have hnb : ¬ Before (s.number ⟨j, hjN⟩) ⟨j, hjN⟩ (s.number p) p := by
-            intro hb; exact hpass ⟨by omega, hv' ▸ hb⟩
-          unfold AheadOf
-          rw [stableTicket_aheadOfPC hst]
-          exact before_of_not (Ne.symm hki) hnb
+      by_cases hclean : w = false ∧ s.numberWrites ⟨j, hj⟩ = c
+      · refine hor.elim id fun hst => ?_
+        have hpos : 0 < s.number ⟨j, hj⟩ := ((hs _).number_pos (by
+          intro h; simp [h, StableTicket] at hst)).mpr (by
+            cases hpk : s.pc ⟨j, hj⟩ <;> simp_all [StableTicket, HasTicket])
+        have hv' := hv hclean.1 hclean.2
+        unfold AheadOf
+        rw [stableTicket_aheadOfPC hst]
+        exact before_of_not (Ne.symm hki) fun hb => hpass ⟨by omega, hv' ▸ hb⟩
       · exact hdirty hclean
   | enter p hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    obtain ⟨-, hlt⟩ := hii.l2 N hp
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨by simpa [loc, HasTicket] using h1, by simpa [loc, Choosing] using h2,
-      by simp [loc], by simp [loc], by simp [loc], by simp [loc], by simp [loc], by simp [loc],
-      fun _ k hki => (aheadOf_setLocal_self hki rfl rfl).mpr (hlt k k.isLt hki)⟩
-  | releaseStart p hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h1 := hii.number_pos (by simp [hp]); have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h1 h2
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp_all [loc, HasTicket, Choosing]
-  | releaseEnd p hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    have h2 := hii.choosing_eq (by simp [hp])
-    rw [hp] at h2
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp_all [loc, HasTicket, Choosing]
-  | fail p =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [loc]
-  | recover p hp =>
-    change SafeBakeryInv (s.setLocal p _) p
-    have hii := hs p
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-      simp [loc, HasTicket, Choosing]
+    constructor <;> try (simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]; done)
+    exact fun _ k hki => (aheadOf_setLocal_self hki rfl rfl).mpr (((hs p).l2 N hp).2 k k.isLt hki)
+  | _ => constructor <;> simp_all [loc, HasTicket, Choosing, SafeBakeryLabel.proc]
 
 -- The invariant holds initially.
 theorem inv_init (i : Fin N) : SafeBakeryInv safeBakeryInit i := by
@@ -1273,131 +1039,95 @@ theorem exists_of_variant_proc (hex : safeBakeryLTS.OmegaExecution states labels
   hfair.exists_of_variant hP
     (fun n hn hPn => enabled_of_ne_ncs (canReach_of_execution hex h0 n) (hncs n hn hPn)) hstep
 
+-- Progress of process `k` by a variant `μ` of its program counter. In an infinite execution from
+-- the initial state that is weakly fair for the steps of `k`, let the program counter of `k`
+-- satisfy `P` at time `t`, and let `k` not fail from `t` on. Suppose that `ncs` does not satisfy
+-- `P`, and that every step, other than a failure, of a process whose program counter satisfies `P`
+-- leads to `Q`, or to `P` with a smaller `μ`. Then the program counter of `k` satisfies `Q` at some
+-- time from `t` on.
+private theorem exists_of_pc_variant (hex : safeBakeryLTS.OmegaExecution states labels)
+    (h0 : states 0 = safeBakeryInit) {k : Fin N} (hfair : hex.WeaklyFair {ℓ | ℓ = .step k})
+    {P Q : SafeBakeryPC N → Prop} (μ : SafeBakeryPC N → ℕ) (hncs : ¬ P .ncs)
+    (hstep : ∀ {s ℓ l}, SafeBakeryStep s ℓ l → ℓ ≠ .fail ℓ.proc → P (s.pc ℓ.proc) →
+      Q l.pc ∨ (P l.pc ∧ μ l.pc < μ (s.pc ℓ.proc)))
+    {t : ℕ} (hP : P ((states t).pc k)) (hnf : ∀ n ≥ t, labels n ≠ .fail k) :
+    ∃ n ≥ t, Q ((states n).pc k) := by
+  refine exists_of_variant_proc hex h0 hfair (P := fun n => P ((states n).pc k))
+    (μ := fun n => μ ((states n).pc k)) hP (fun n _ hP hc => hncs (hc ▸ hP)) fun n hn hP => ?_
+  by_cases hq : (labels n).proc = k
+  · subst hq
+    obtain ⟨_, hl, rfl⟩ := step_succ_of_eq hex rfl
+    exact (hstep hl (hnf n hn) hP).imp_right fun h => ⟨h.1, h.2.le, fun _ => h.2⟩
+  · rw [pc_succ_of_ne hex hq]
+    exact Or.inr ⟨hP, le_rfl, fun hl => absurd (by rw [hl]; rfl) hq⟩
+
 -- A process in its doorway that does not fail eventually waits.
 theorem exists_waiting_of_doorway (hex : safeBakeryLTS.OmegaExecution states labels)
     (h0 : states 0 = safeBakeryInit) {k : Fin N} (hfair : hex.WeaklyFair {ℓ | ℓ = .step k})
     {t : ℕ} (hd : DoorwayPhase ((states t).pc k)) (hnf : ∀ n ≥ t, labels n ≠ .fail k) :
-    ∃ n ≥ t, Waiting ((states n).pc k) := by
-  refine exists_of_variant_proc hex h0 hfair (P := fun n => DoorwayPhase ((states n).pc k))
-    (μ := fun n => doorwayMeasure N ((states n).pc k)) hd ?_ ?_
-  · intro n _ hP hc; rw [hc] at hP; exact hP
-  · intro n hn hP
-    by_cases hq : (labels n).proc = k
-    · obtain ⟨l, hl, hloc⟩ := step_succ_of_eq hex hq
-      have hpc : (states (n + 1)).pc k = l.pc := congrArg SafeBakeryLocal.pc hloc
-      rw [← hq] at hP
-      have hf : labels n ≠ .fail (labels n).proc := by rw [hq]; exact hnf n hn
-      rcases hl.of_doorway hP hf with hw | ⟨hd', hlt⟩
-      · left; rw [hpc]; exact hw
-      · right; rw [hpc]; rw [hq] at hlt; exact ⟨hd', hlt.le, fun _ => hlt⟩
-    · rw [pc_succ_of_ne hex hq]
-      refine Or.inr ⟨hP, le_rfl, fun hl => absurd (by rw [hl]; rfl) hq⟩
+    ∃ n ≥ t, Waiting ((states n).pc k) :=
+  exists_of_pc_variant hex h0 hfair (doorwayMeasure N) id (fun h hf hp => h.of_doorway hp hf) hd hnf
 
 -- A process in its critical section or releasing it that does not fail eventually returns to its
 -- noncritical section.
 theorem exists_ncs_of_cs (hex : safeBakeryLTS.OmegaExecution states labels)
     (h0 : states 0 = safeBakeryInit) {k : Fin N} (hfair : hex.WeaklyFair {ℓ | ℓ = .step k})
     {t : ℕ} (hc : (states t).pc k = .cs ∨ (states t).pc k = .release)
-    (hnf : ∀ n ≥ t, labels n ≠ .fail k) : ∃ n ≥ t, (states n).pc k = .ncs := by
-  refine exists_of_variant_proc hex h0 hfair
-    (P := fun n => (states n).pc k = .cs ∨ (states n).pc k = .release)
-    (μ := fun n => releaseMeasure ((states n).pc k)) hc ?_ ?_
-  · intro n _ hP hc'; rcases hP with h | h <;> simp [h] at hc'
-  · intro n hn hP
-    by_cases hq : (labels n).proc = k
-    · obtain ⟨l, hl, hloc⟩ := step_succ_of_eq hex hq
-      have hpc : (states (n + 1)).pc k = l.pc := congrArg SafeBakeryLocal.pc hloc
-      have hf : labels n ≠ .fail (labels n).proc := by rw [hq]; exact hnf n hn
-      rw [hpc]
-      rw [← hq] at hP ⊢
-      generalize labels n = ℓ at hl hf hP ⊢
-      cases hl <;> simp_all [SafeBakeryLabel.proc, loc, releaseMeasure]
-    · rw [pc_succ_of_ne hex hq]
-      refine Or.inr ⟨hP, le_rfl, fun hl => absurd (by rw [hl]; rfl) hq⟩
+    (hnf : ∀ n ≥ t, labels n ≠ .fail k) : ∃ n ≥ t, (states n).pc k = .ncs :=
+  exists_of_pc_variant hex h0 hfair (P := fun pc => pc = .cs ∨ pc = .release) (Q := (· = .ncs))
+    releaseMeasure (by simp) (fun h _ _ => by
+      cases h <;> simp_all [SafeBakeryLabel.proc, releaseMeasure]) hc hnf
 
 -- A crashed process that does not fail again eventually returns to its noncritical section.
 theorem exists_ncs_of_crashed (hex : safeBakeryLTS.OmegaExecution states labels)
     (h0 : states 0 = safeBakeryInit) {k : Fin N} (hfair : hex.WeaklyFair {ℓ | ℓ = .step k})
     {t : ℕ} (hc : (states t).pc k = .crashed) (hnf : ∀ n ≥ t, labels n ≠ .fail k) :
-    ∃ n ≥ t, (states n).pc k = .ncs := by
-  refine exists_of_variant_proc hex h0 hfair (P := fun n => (states n).pc k = .crashed)
-    (μ := fun _ => 1) hc ?_ ?_
-  · intro n _ hP hc'; rw [hP] at hc'; exact absurd hc' (by simp)
-  · intro n hn hP
-    by_cases hq : (labels n).proc = k
-    · obtain ⟨l, hl, hloc⟩ := step_succ_of_eq hex hq
-      have hpc : (states (n + 1)).pc k = l.pc := congrArg SafeBakeryLocal.pc hloc
-      have hf : labels n ≠ .fail (labels n).proc := by rw [hq]; exact hnf n hn
-      left
-      rw [hpc]
-      rw [← hq] at hP
-      generalize labels n = ℓ at hl hf hP
-      cases hl <;> simp_all [SafeBakeryLabel.proc, loc]
-    · rw [pc_succ_of_ne hex hq]
-      exact Or.inr ⟨hP, le_rfl, fun hl => absurd (by rw [hl]; rfl) hq⟩
+    ∃ n ≥ t, (states n).pc k = .ncs :=
+  exists_of_pc_variant hex h0 hfair (P := (· = .crashed)) (Q := (· = .ncs)) (fun _ => 1) (by simp)
+    (fun h _ _ => by cases h <;> simp_all [SafeBakeryLabel.proc]) hc hnf
 
+-- In an infinite execution, let the program counter of process `k` satisfy `P` at time `t`, and let
+-- `k` neither fail nor be in its critical section from `t` on. If every step, other than a failure,
+-- of a process whose program counter satisfies `P` leads to `P` or to the critical section, then
+-- the program counter of `k` satisfies `P` at every time from `t` on.
+private theorem pc_forever (hex : safeBakeryLTS.OmegaExecution states labels) {k : Fin N}
+    {P : SafeBakeryPC N → Prop}
+    (hstep : ∀ {s ℓ l}, SafeBakeryStep s ℓ l → ℓ ≠ .fail ℓ.proc → P (s.pc ℓ.proc) →
+      P l.pc ∨ l.pc = .cs)
+    {t : ℕ} (hw : P ((states t).pc k)) (hnf : ∀ n ≥ t, labels n ≠ .fail k)
+    (hnocs : ∀ n ≥ t, (states n).pc k ≠ .cs) : ∀ n ≥ t, P ((states n).pc k) := by
+  intro n hn
+  induction n, hn using Nat.le_induction with
+  | base => exact hw
+  | succ n hn ih =>
+    by_cases hq : (labels n).proc = k
+    · subst hq
+      obtain ⟨_, hl, rfl⟩ := step_succ_of_eq hex rfl
+      exact (hstep hl (hnf n hn) ih).resolve_right (hnocs (n + 1) (by omega))
+    · rw [pc_succ_of_ne hex hq]; exact ih
 
 -- A waiting process that neither fails nor enters its critical section waits forever.
 theorem waiting_forever (hex : safeBakeryLTS.OmegaExecution states labels) {k : Fin N} {t : ℕ}
     (hw : Waiting ((states t).pc k)) (hnf : ∀ n ≥ t, labels n ≠ .fail k)
-    (hnocs : ∀ n ≥ t, (states n).pc k ≠ .cs) : ∀ n ≥ t, Waiting ((states n).pc k) := by
-  intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => exact hw
-  | succ n hn ih =>
-    by_cases hq : (labels n).proc = k
-    · obtain ⟨l, hl, hloc⟩ := step_succ_of_eq hex hq
-      have hpc : (states (n + 1)).pc k = l.pc := congrArg SafeBakeryLocal.pc hloc
-      rw [← hq] at ih
-      have hcr : l.pc ≠ .crashed := by
-        intro hc
-        have := hl.eq_fail_of_crashed hc
-        rw [hq] at this
-        exact hnf n hn this
-      rcases (hl.of_waiting ih hcr).2.2 with h | h
-      · rw [hpc]; exact h
-      · exact absurd (hpc.trans h) (hnocs (n + 1) (by omega))
-    · rw [pc_succ_of_ne hex hq]; exact ih
+    (hnocs : ∀ n ≥ t, (states n).pc k ≠ .cs) : ∀ n ≥ t, Waiting ((states n).pc k) :=
+  pc_forever hex (fun h hf hp => (h.of_waiting hp fun hc => hf (h.eq_fail_of_crashed hc)).2.2)
+    hw hnf hnocs
 
 -- A trying process that neither fails nor enters its critical section keeps trying.
 theorem trying_forever (hex : safeBakeryLTS.OmegaExecution states labels) {k : Fin N} {t : ℕ}
     (hw : IsTrying ((states t).pc k)) (hnf : ∀ n ≥ t, labels n ≠ .fail k)
-    (hnocs : ∀ n ≥ t, (states n).pc k ≠ .cs) : ∀ n ≥ t, IsTrying ((states n).pc k) := by
-  intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => exact hw
-  | succ n hn ih =>
-    by_cases hq : (labels n).proc = k
-    · obtain ⟨l, hl, hloc⟩ := step_succ_of_eq hex hq
-      have hpc : (states (n + 1)).pc k = l.pc := congrArg SafeBakeryLocal.pc hloc
-      rw [← hq] at ih
-      have hf : labels n ≠ .fail (labels n).proc := by rw [hq]; exact hnf n hn
-      rcases hl.of_trying ih hf with h | h
-      · rw [hpc]; exact h
-      · exact absurd (hpc.trans h) (hnocs (n + 1) (by omega))
-    · rw [pc_succ_of_ne hex hq]; exact ih
+    (hnocs : ∀ n ≥ t, (states n).pc k ≠ .cs) : ∀ n ≥ t, IsTrying ((states n).pc k) :=
+  pc_forever hex (fun h hf hp => h.of_trying hp hf) hw hnf hnocs
 
 -- A process in its noncritical section or trying, that neither fails nor enters its critical
 -- section, stays so.
 theorem ncs_or_trying_forever (hex : safeBakeryLTS.OmegaExecution states labels) {k : Fin N}
     {t : ℕ} (hw : (states t).pc k = .ncs ∨ IsTrying ((states t).pc k))
     (hnf : ∀ n ≥ t, labels n ≠ .fail k) (hnocs : ∀ n ≥ t, (states n).pc k ≠ .cs) :
-    ∀ n ≥ t, (states n).pc k = .ncs ∨ IsTrying ((states n).pc k) := by
-  intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => exact hw
-  | succ n hn ih =>
-    by_cases hq : (labels n).proc = k
-    · obtain ⟨l, hl, hloc⟩ := step_succ_of_eq hex hq
-      have hpc : (states (n + 1)).pc k = l.pc := congrArg SafeBakeryLocal.pc hloc
-      rw [← hq] at ih
-      have hf : labels n ≠ .fail (labels n).proc := by rw [hq]; exact hnf n hn
-      rcases ih with h | h
-      · right; rw [hpc, (hl.of_ncs h hf).2]; simp [IsTrying, DoorwayPhase]
-      · rcases hl.of_trying h hf with h' | h'
-        · right; rw [hpc]; exact h'
-        · exact absurd (hpc.trans h') (hnocs (n + 1) (by omega))
-    · rw [pc_succ_of_ne hex hq]; exact ih
+    ∀ n ≥ t, (states n).pc k = .ncs ∨ IsTrying ((states n).pc k) :=
+  pc_forever hex (P := fun pc => pc = .ncs ∨ IsTrying pc) (fun h hf hp => hp.elim
+    (fun hp => .inl (.inr (by simp [(h.of_ncs hp hf).2, IsTrying, DoorwayPhase])))
+    fun hp => (h.of_trying hp hf).imp_left .inr) hw hnf hnocs
 
 -- A trying process that neither fails nor enters its critical section eventually waits forever.
 theorem eventually_waiting (hex : safeBakeryLTS.OmegaExecution states labels)
@@ -1539,23 +1269,20 @@ theorem safeBakery_starvationFree {states : ωSequence (SafeBakeryState N)}
         exact ⟨t₃, Or.inr hw⟩
     · push Not at hA
       -- `k` never returns to its noncritical section, so never enters its critical section
-      have hnocs : ∀ n ≥ max t₁ T₀, (states n).pc k ≠ .cs := by
+      have hout : ∀ n ≥ max t₁ T₀, ¬ ((states n).pc k = .cs ∨ (states n).pc k = .release) := by
         intro n hn hcs
-        obtain ⟨m, hm, hmn⟩ := exists_ncs_of_cs hex h0 (hfair k) (Or.inl hcs)
+        obtain ⟨m, hm, hmn⟩ := exists_ncs_of_cs hex h0 (hfair k) hcs
           (fun m hm => hnfk m (by omega))
         exact hA m (by omega) hmn
+      have hnocs : ∀ n ≥ max t₁ T₀, (states n).pc k ≠ .cs := fun n hn hcs => hout n hn (.inl hcs)
       have htr : IsTrying ((states (max t₁ T₀)).pc k) := by
         cases hpc : (states (max t₁ T₀)).pc k with
         | ncs => exact absurd hpc (hA _ le_rfl)
         | cs => exact absurd hpc (hnocs _ le_rfl)
-        | release =>
-          obtain ⟨m, hm, hmn⟩ := exists_ncs_of_cs hex h0 (hfair k) (Or.inr hpc)
-            (fun m hm => hnfk m (by omega))
-          exact absurd hmn (hA m (by omega))
+        | release => exact absurd (.inr hpc) (hout _ le_rfl)
         | crashed =>
-          obtain ⟨m, hm, hmn⟩ := exists_ncs_of_crashed hex h0 (hfair k) hpc
-            (fun m hm => hnfk m (by omega))
-          exact absurd hmn (hA m (by omega))
+          obtain ⟨m, hm, hmn⟩ := exists_ncs_of_crashed hex h0 (hfair k) hpc hnfk
+          exact absurd hmn (hA m hm)
         | _ => simp [IsTrying, DoorwayPhase, Waiting]
       obtain ⟨t₃, -, hw⟩ := eventually_waiting hex h0 (hfair k) htr hnfk hnocs
       exact ⟨t₃, Or.inr hw⟩
@@ -1576,27 +1303,11 @@ theorem safeBakery_starvationFree {states : ωSequence (SafeBakeryState N)}
       (states (n + 1)).numberWrites k = (states n).numberWrites k := by
     intro n hn k
     by_cases hq : (labels n).proc = k
-    · obtain ⟨l, hl, hl'⟩ := step_succ_of_eq hex hq
-      have hpc : (states (n + 1)).pc k = l.pc := congrArg SafeBakeryLocal.pc hl'
-      have hf : labels n ≠ .fail (labels n).proc := by rw [hq]; exact hT₀ n (by omega) k
-      rcases hstable3 k with hn' | hw
-      · exfalso
-        have h1 := hn' n hn
-        have h2 := hn' (n + 1) (by omega)
-        rw [← hq] at h1
-        rw [hpc, (hl.of_ncs h1 hf).2] at h2
-        exact absurd h2 (by simp)
-      · have hw1 := hw n hn
-        have hw2 := hw (n + 1) (by omega)
-        rw [hpc] at hw2
-        rw [← hq] at hw1
-        obtain ⟨e1, e2, e3, e4⟩ := hl.loc_of_waiting hw1 hw2
-        rw [hq] at e1 e2 e3 e4
-        refine ⟨?_, ?_, ?_, ?_⟩
-        · rw [← e1]; exact congrArg SafeBakeryLocal.choosing hl'
-        · rw [← e2]; exact congrArg SafeBakeryLocal.number hl'
-        · rw [← e3]; exact congrArg SafeBakeryLocal.choosingWrites hl'
-        · rw [← e4]; exact congrArg SafeBakeryLocal.numberWrites hl'
+    · subst hq
+      obtain ⟨_, hl, rfl⟩ := step_succ_of_eq hex rfl
+      rcases hstable3 (labels n).proc with h | hw
+      · cases (h (n + 1) (by omega)).symm.trans (hl.of_ncs (h n hn) (hT₀ n (by omega) _)).2
+      · exact hl.loc_of_waiting (hw n hn) (hw (n + 1) (by omega))
     · have := loc_succ_of_ne hex hq
       exact ⟨congrArg SafeBakeryLocal.choosing this, congrArg SafeBakeryLocal.number this,
         congrArg SafeBakeryLocal.choosingWrites this, congrArg SafeBakeryLocal.numberWrites this⟩
@@ -1649,64 +1360,21 @@ theorem safeBakery_starvationFree {states : ωSequence (SafeBakeryState N)}
           intro heq
           exact hjp (congrArg Prod.snd (toLex.injective heq)).symm
         exact before_asymm (before_iff_toLex.mpr hlt) hb
-  have hstep : ∀ n ≥ t₃, t₃ ≤ n ∧ Waiting ((states n).pc p) →
-      (states (n + 1)).pc p = .cs ∨
-        ((t₃ ≤ n + 1 ∧ Waiting ((states (n + 1)).pc p)) ∧
-          loopMeasure (states (n + 1)) p ≤ loopMeasure (states n) p ∧
-          (labels n = .step p → loopMeasure (states (n + 1)) p < loopMeasure (states n) p)) := by
-    intro n hn' hP
-    obtain ⟨hn, hw⟩ := hP
-    have hcw : ∀ k, (states (n + 1)).choosingWrites k = (states n).choosingWrites k :=
-      fun k => (hloc n hn k).2.2.1
-    have hnw : ∀ k, (states (n + 1)).numberWrites k = (states n).numberWrites k :=
-      fun k => (hloc n hn k).2.2.2
-    by_cases hq : (labels n).proc = p
-    · obtain ⟨l, hl, heq⟩ := hex n
-      have hf : labels n ≠ .fail (labels n).proc := by rw [hq]; exact hT₀ n (by omega) p
-      rw [← hq] at hw
-      have hfirst' := hfirst n hn
-      rw [← hq] at hfirst'
-      obtain ⟨e1, e2⟩ := hl.writes_of_waiting hw hf
-      have hcw' : ∀ k, ((states n).setLocal (labels n).proc l).choosingWrites k =
-          (states n).choosingWrites k := by
-        intro k
-        by_cases hkp : k = (labels n).proc
-        · subst hkp; rw [setLocal_choosingWrites_self, e1]
-        · rw [setLocal_choosingWrites_of_ne hkp]
-      have hnw' : ∀ k, ((states n).setLocal (labels n).proc l).numberWrites k =
-          (states n).numberWrites k := by
-        intro k
-        by_cases hkp : k = (labels n).proc
-        · subst hkp; rw [setLocal_numberWrites_self, e2]
-        · rw [setLocal_numberWrites_of_ne hkp]
-      have hμ : loopMeasure (states (n + 1)) p = loopMeasureOf (states n) l.pc := by
-        unfold loopMeasure
-        rw [heq, ← hq, setLocal_pc_self]
-        exact loopMeasureOf_congr _ hcw' hnw'
-      rcases loop_step hl hw hf (hquiet n hn) hfirst' with hc | hlt
-      · left
-        show (states (n + 1)).pc p = .cs
-        rw [heq, ← hq, setLocal_pc_self]
-        exact hc
-      · right
-        have hlt' : loopMeasure (states (n + 1)) p < loopMeasure (states n) p := by
-          rw [hμ]; unfold loopMeasure; rw [← hq]; exact hlt
-        exact ⟨⟨by omega, hpw (n + 1) (by omega)⟩, hlt'.le, fun _ => hlt'⟩
-    · have hpc := pc_succ_of_ne hex hq
-      refine Or.inr ⟨⟨by omega, hpc ▸ hw⟩, ?_, ?_⟩
-      · show loopMeasure (states (n + 1)) p ≤ loopMeasure (states n) p
-        unfold loopMeasure
-        rw [hpc]
-        exact le_of_eq (loopMeasureOf_congr _ hcw hnw)
-      · intro hl
-        exact absurd (by rw [hl]; rfl) hq
-  obtain ⟨n, hn, hcs⟩ := exists_of_variant_proc hex h0 (hfair p)
-    (P := fun n => t₃ ≤ n ∧ Waiting ((states n).pc p))
-    (Q := fun n => (states n).pc p = .cs)
-    (μ := fun n => loopMeasure (states n) p) (t := t₃) ⟨le_rfl, hpw t₃ le_rfl⟩
-    (fun n _ hP hc => by have := hP.2; rw [hc] at this; exact this) hstep
-  have := hpw n hn
-  rw [hcs] at this
-  exact this
+  obtain ⟨n, hn, hcs⟩ := exists_of_variant_proc hex h0 (hfair p) (P := fun _ => True)
+    (Q := fun n => (states n).pc p = .cs) (μ := fun n => loopMeasure (states n) p) (t := t₃)
+    trivial (fun n hn _ hc => by simpa [hc, Waiting] using hpw n hn) fun n hn _ => by
+      have hμ := fun pc => loopMeasureOf_congr (s' := states (n + 1)) (s := states n) pc
+        (fun k => (hloc n hn k).2.2.1) fun k => (hloc n hn k).2.2.2
+      by_cases hq : (labels n).proc = p
+      · subst hq
+        obtain ⟨_, hl, rfl⟩ := step_succ_of_eq hex rfl
+        refine (loop_step hl (hpw n hn) (hT₀ n (by omega) _) (hquiet n hn) (hfirst n hn)).imp_right
+          fun hlt => ?_
+        rw [← hμ] at hlt
+        exact ⟨trivial, hlt.le, fun _ => hlt⟩
+      · refine Or.inr ⟨trivial, ?_, fun hl => absurd (by rw [hl]; rfl) hq⟩
+        rw [loopMeasure, pc_succ_of_ne hex hq, hμ]
+        rfl
+  simpa [hcs, Waiting] using hpw n hn
 
 end Cslib.Algorithms.Concurrency.SafeBakery

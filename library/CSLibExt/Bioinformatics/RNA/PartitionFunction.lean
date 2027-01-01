@@ -122,7 +122,7 @@ weighted sum over the secondary structures supported in the interval `[i, i + le
 `inside_eq_sum`). Base `i` is either unpaired, or paired with `i + 1 + k` for some `k ≥ m`
 with `CanPair pair s i (i + 1 + k)`, which contributes `w i (i + 1 + k)` times the inside
 values of the enclosed interval `[i + 1, i + 1 + k)` and of the outer interval
-`[i + k + 2, i + len + 1)`. -/
+`[i + k + 2, i + len)`. -/
 def inside [DecidableRel pair] {R : Type*} [CommSemiring R] (w : ℕ → ℕ → R) :
     ℕ → ℕ → R
   | _, 0 => 1
@@ -179,13 +179,12 @@ theorem mem_structures (P : Finset (ℕ × ℕ)) :
   simp only [Finset.mem_product, Finset.mem_Ico]
   omega
 
-private theorem structure_subset {B : Type*} (pair : B → B → Prop) (m : ℕ)
-    (s : List B) {P Q : Finset (ℕ × ℕ)} (h : IsStructure pair m s P) (hQP : Q ⊆ P) :
-    IsStructure pair m s Q where
-  loop p hp := h.loop p (hQP hp)
-  compl p hp := h.compl p (hQP hp)
-  disjoint p hp q hq hn := h.disjoint p (hQP hp) q (hQP hq) hn
-  noncrossing p hp q hq := h.noncrossing p (hQP hp) q (hQP hq)
+private theorem out_structure_subset {B : Type*} {pair : B → B → Prop} {m : ℕ}
+    {s : List B} {P Q : Finset (ℕ × ℕ)} (hP : IsStructure pair m s P)
+    (hQ : Q ⊆ P) : IsStructure pair m s Q :=
+  ⟨fun p hp => hP.loop p (hQ hp), fun p hp => hP.compl p (hQ hp),
+    fun p hp q hq => hP.disjoint p (hQ hp) q (hQ hq),
+    fun p hp q hq => hP.noncrossing p (hQ hp) q (hQ hq)⟩
 
 private theorem mem_interval {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
     (i len : ℕ) (P : Finset (ℕ × ℕ)) :
@@ -208,85 +207,111 @@ private theorem mem_interval {B : Type*} (pair : B → B → Prop) (m : ℕ) (s 
     simp only [Finset.mem_product, Finset.mem_Ico]
     omega
 
-private theorem structure_union {B : Type*} (pair : B → B → Prop) (m : ℕ)
-    (s : List B) {P Q : Finset (ℕ × ℕ)} (hp : IsStructure pair m s P)
-    (hq : IsStructure pair m s Q) (hsep : ∀ p ∈ P, ∀ q ∈ Q, p.2 < q.1) :
-    IsStructure pair m s (P ∪ Q) := by
-  classical
-  constructor
-  · intro p h
-    rcases Finset.mem_union.mp h with h | h
-    · exact hp.loop p h
-    · exact hq.loop p h
-  · intro p h
-    rcases Finset.mem_union.mp h with h | h
-    · exact hp.compl p h
-    · exact hq.compl p h
-  · intro p h q h' hn
-    rcases Finset.mem_union.mp h with h | h <;>
-      rcases Finset.mem_union.mp h' with h' | h'
-    · exact hp.disjoint p h q h' hn
-    · have hlp := hp.loop p h
-      have hlq := hq.loop q h'
-      have hs := hsep p h q h'
-      omega
-    · have hlp := hq.loop p h
-      have hlq := hp.loop q h'
-      have hs := hsep q h' p h
-      omega
-    · exact hq.disjoint p h q h' hn
-  · intro p h q h'
-    rcases Finset.mem_union.mp h with h | h <;>
-      rcases Finset.mem_union.mp h' with h' | h'
-    · exact hp.noncrossing p h q h'
-    · have hs := hsep p h q h'
-      omega
-    · have hs := hsep q h' p h
-      have hlp := hq.loop p h
-      have hlq := hp.loop q h'
-      omega
-    · exact hq.noncrossing p h q h'
+private def apart (p q : ℕ × ℕ) : Prop :=
+  p.2 < q.1 ∨ q.2 < p.1 ∨ (p.1 < q.1 ∧ q.2 < p.2) ∨
+    (q.1 < p.1 ∧ p.2 < q.2)
 
-private theorem structure_insert {B : Type*} (pair : B → B → Prop) (m : ℕ)
-    (s : List B) {P : Finset (ℕ × ℕ)} (i j : ℕ) (hp : IsStructure pair m s P)
-    (hl : i + m < j) (hc : CanPair pair s i j)
-    (hsep : ∀ p ∈ P, (i < p.1 ∧ p.2 < j) ∨ j < p.1) :
-    IsStructure pair m s (insert (i, j) P) := by
-  classical
-  constructor
-  · intro p h
-    rcases Finset.mem_insert.mp h with rfl | h
-    · exact hl
-    · exact hp.loop p h
-  · intro p h
-    rcases Finset.mem_insert.mp h with rfl | h
-    · exact hc
-    · exact hp.compl p h
-  · intro p h q h' hn
-    rcases Finset.mem_insert.mp h with rfl | h <;>
-      rcases Finset.mem_insert.mp h' with rfl | h'
-    · exact (hn rfl).elim
-    · have hs := hsep q h'
-      have hq := hp.loop q h'
-      dsimp at *
+private theorem out_structure_union {B : Type*} {pair : B → B → Prop} {m : ℕ}
+    {s : List B} {P Q : Finset (ℕ × ℕ)} (hP : IsStructure pair m s P)
+    (hQ : IsStructure pair m s Q) (hcross : ∀ p ∈ P, ∀ q ∈ Q, apart p q) :
+    IsStructure pair m s (P ∪ Q) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro p hp
+    rcases Finset.mem_union.mp hp with hp | hp
+    · exact hP.loop p hp
+    · exact hQ.loop p hp
+  · intro p hp
+    rcases Finset.mem_union.mp hp with hp | hp
+    · exact hP.compl p hp
+    · exact hQ.compl p hp
+  · intro p hp q hq hne
+    rcases Finset.mem_union.mp hp with hp | hp <;>
+      rcases Finset.mem_union.mp hq with hq | hq
+    · exact hP.disjoint p hp q hq hne
+    · have h := hcross p hp q hq
+      have hlp := hP.loop p hp
+      have hlq := hQ.loop q hq
+      unfold apart at h
       omega
-    · have hs := hsep p h
-      have hlp := hp.loop p h
-      dsimp at *
+    · have h := hcross q hq p hp
+      have hlp := hQ.loop p hp
+      have hlq := hP.loop q hq
+      unfold apart at h
       omega
-    · exact hp.disjoint p h q h' hn
-  · intro p h q h'
-    rcases Finset.mem_insert.mp h with rfl | h <;>
-      rcases Finset.mem_insert.mp h' with rfl | h'
-    · simp
-    · have hs := hsep q h'
-      dsimp at *
+    · exact hQ.disjoint p hp q hq hne
+  · intro p hp q hq
+    rcases Finset.mem_union.mp hp with hp | hp <;>
+      rcases Finset.mem_union.mp hq with hq | hq
+    · exact hP.noncrossing p hp q hq
+    · have h := hcross p hp q hq
+      unfold apart at h
       omega
-    · have hs := hsep p h
-      have hlp := hp.loop p h
-      dsimp at *
+    · have h := hcross q hq p hp
+      unfold apart at h
       omega
-    · exact hp.noncrossing p h q h'
+    · exact hQ.noncrossing p hp q hq
+
+private theorem out_structure_insert {B : Type*} {pair : B → B → Prop} {m : ℕ}
+    {s : List B} {P : Finset (ℕ × ℕ)} (hs : IsStructure pair m s P)
+    {i j : ℕ} (hij : i + m < j) (hc : CanPair pair s i j)
+    (hcross : ∀ p ∈ P, apart (i, j) p) : IsStructure pair m s (insert (i, j) P) := by
+  have hsingle : IsStructure pair m s {(i, j)} := by
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · simpa only [Finset.mem_singleton] using fun p (hp : p = (i, j)) => hp ▸ hij
+    · simpa only [Finset.mem_singleton] using fun p (hp : p = (i, j)) => hp ▸ hc
+    · intro p hp q hq hne
+      simp only [Finset.mem_singleton] at hp hq
+      exact (hne (hp.trans hq.symm)).elim
+    · intro p hp q hq
+      simp only [Finset.mem_singleton] at hp hq
+      subst p
+      subst q
+      omega
+  simpa using out_structure_union hsingle hs (by
+    intro p hp q hq
+    simp only [Finset.mem_singleton] at hp
+    subst p
+    exact hcross q hq)
+
+/-- Structures in two successive intervals combine: if `X` is a structure supported in
+`[a, a + l)` (`hX`), `Y` is a structure supported in `[c, c + r)` (`hY`) and the first interval
+stops at or before the start of the second (`h : a + l ≤ c`), then `X` and `Y` are disjoint and
+`X ∪ Y` is a structure. -/
+private theorem consecutive_union {B : Type*} {pair : B → B → Prop} {m : ℕ} {s : List B}
+    {a l c r : ℕ} {X Y : Finset (ℕ × ℕ)} (hX : X ∈ structuresIn pair m s a l)
+    (hY : Y ∈ structuresIn pair m s c r) (h : a + l ≤ c) :
+    Disjoint X Y ∧ IsStructure pair m s (X ∪ Y) := by
+  obtain ⟨hsX, heX⟩ := (mem_interval pair m s _ _ _).mp hX
+  obtain ⟨hsY, heY⟩ := (mem_interval pair m s _ _ _).mp hY
+  have hsep : ∀ p ∈ X, ∀ q ∈ Y, p.2 < q.1 := fun p hp q hq =>
+    (heX p hp).2.trans_le (h.trans (heY q hq).1)
+  refine ⟨Finset.disjoint_left.mpr fun p hp hq => ?_,
+    out_structure_union hsX hsY fun p hp q hq => Or.inl (hsep p hp q hq)⟩
+  exact ((hsep p hp p hq).trans (Nat.lt_of_add_right_lt (hsX.loop p hp))).false
+
+/-- Structures in two successive intervals are recovered from their union: if `X` is a structure
+supported in `[a, a + l)` (`hX`), `Y` is a structure supported in `[c, c + r)` (`hY`) and the
+positions `i` and `j` satisfy `a + l ≤ i` (`hi`), `i ≤ j` (`hij`) and `j < c` (`hj`), then the
+pairs of `X ∪ Y` that close before `i` form `X` and those that open after `j` form `Y`. -/
+private theorem consecutive_filter {B : Type*} {pair : B → B → Prop} {m : ℕ} {s : List B}
+    {a l c r i j : ℕ} {X Y : Finset (ℕ × ℕ)} (hX : X ∈ structuresIn pair m s a l)
+    (hY : Y ∈ structuresIn pair m s c r) (hi : a + l ≤ i) (hij : i ≤ j) (hj : j < c) :
+    ((X ∪ Y).filter (fun p => p.2 < i), (X ∪ Y).filter (fun p => j < p.1)) = (X, Y) := by
+  obtain ⟨hsX, heX⟩ := (mem_interval pair m s _ _ _).mp hX
+  obtain ⟨hsY, heY⟩ := (mem_interval pair m s _ _ _).mp hY
+  have hXi : ∀ p ∈ X, p.2 < i ∧ ¬ j < p.1 := fun p hp => by
+    have := heX p hp
+    have := hsX.loop p hp
+    omega
+  have hYj : ∀ p ∈ Y, ¬ p.2 < i ∧ j < p.1 := fun p hp => by
+    have := heY p hp
+    have := hsY.loop p hp
+    omega
+  rw [Finset.filter_union, Finset.filter_union,
+    Finset.filter_true_of_mem fun p hp => (hXi p hp).1,
+    Finset.filter_false_of_mem fun p hp => (hYj p hp).1,
+    Finset.filter_false_of_mem fun p hp => (hXi p hp).2,
+    Finset.filter_true_of_mem fun p hp => (hYj p hp).2, Finset.union_empty, Finset.empty_union]
 
 private theorem join_mem {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
     (i n k : ℕ) (hk : k < n) (hm : m ≤ k) (hc : CanPair pair s i (i + 1 + k))
@@ -294,21 +319,14 @@ private theorem join_mem {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : Li
     (ho : O ∈ structuresIn pair m s (i + k + 2) (n - 1 - k)) :
     insert (i, i + 1 + k) (I ∪ O) ∈ structuresIn pair m s i (n + 1) := by
   classical
-  obtain ⟨his, hib⟩ := (mem_interval pair m s _ _ _).mp hi
-  obtain ⟨hos, hob⟩ := (mem_interval pair m s _ _ _).mp ho
+  obtain ⟨_, hib⟩ := (mem_interval pair m s _ _ _).mp hi
+  obtain ⟨_, hob⟩ := (mem_interval pair m s _ _ _).mp ho
   apply (mem_interval pair m s _ _ _).mpr
-  refine ⟨structure_insert pair m s i (i + 1 + k)
-    (structure_union pair m s his hos ?_) (by omega) hc ?_, ?_⟩
-  · intro p hp q hq
-    have h1 := hib p hp
-    have h2 := hob q hq
-    omega
+  refine ⟨out_structure_insert (consecutive_union hi ho (by omega)).2 (by omega) hc ?_, ?_⟩
   · intro p hp
     rcases Finset.mem_union.mp hp with hp | hp
-    · have hb := hib p hp
-      exact Or.inl ⟨by omega, hb.2⟩
-    · have hb := hob p hp
-      exact Or.inr (by omega)
+    · exact Or.inr (Or.inr (Or.inl (hib p hp)))
+    · exact Or.inl (by have := hob p hp; omega)
   · intro p hp
     rcases Finset.mem_insert.mp hp with rfl | hp
     · dsimp
@@ -341,7 +359,7 @@ private theorem split_mem {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : L
   obtain ⟨hs, hb⟩ := (mem_interval pair m s _ _ _).mp hP
   constructor
   · apply (mem_interval pair m s _ _ _).mpr
-    refine ⟨structure_subset pair m s hs (Finset.filter_subset _ _), ?_⟩
+    refine ⟨out_structure_subset hs (Finset.filter_subset _ _), ?_⟩
     intro p hp
     obtain ⟨hp, hlt⟩ := Finset.mem_filter.mp hp
     have hne : p ≠ (i, i + 1 + k) := by rintro rfl; omega
@@ -349,75 +367,43 @@ private theorem split_mem {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : L
     have hl := hs.loop p hp
     omega
   · apply (mem_interval pair m s _ _ _).mpr
-    refine ⟨structure_subset pair m s hs (Finset.filter_subset _ _), ?_⟩
+    refine ⟨out_structure_subset hs (Finset.filter_subset _ _), ?_⟩
     intro p hp
     obtain ⟨hp, hlt⟩ := Finset.mem_filter.mp hp
     have h := hb p hp
     omega
+
+/-- A finite set `P` containing `c` (`hc`) is recovered by inserting `c` into the union of its
+filters by `A` and `B` when every element of `P` other than `c` satisfies `A` or `B` (`h`). -/
+private theorem insert_filter_union {P : Finset (ℕ × ℕ)} {c : ℕ × ℕ} {A B : ℕ × ℕ → Prop}
+    [DecidablePred A] [DecidablePred B] (hc : c ∈ P) (h : ∀ p ∈ P, p ≠ c → A p ∨ B p) :
+    insert c (P.filter A ∪ P.filter B) = P := by
+  rw [← Finset.filter_or]
+  refine (Finset.insert_subset hc (Finset.filter_subset _ _)).antisymm fun p hp => ?_
+  rw [Finset.mem_insert, Finset.mem_filter]
+  exact or_iff_not_imp_left.mpr fun he => ⟨hp, h p hp he⟩
 
 private theorem split_join {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
     (i n k : ℕ) {P : Finset (ℕ × ℕ)} (hP : P ∈ structuresIn pair m s i (n + 1))
     (hc : (i, i + 1 + k) ∈ P) :
     insert (i, i + 1 + k)
       (P.filter (fun p => p.2 < i + 1 + k) ∪
-        P.filter (fun p => i + 1 + k < p.1)) = P := by
-  classical
-  ext p
-  simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_filter]
-  constructor
-  · rintro (rfl | ⟨hp, _⟩ | ⟨hp, _⟩)
-    · exact hc
-    · exact hp
-    · exact hp
-  · intro hp
-    by_cases he : p = (i, i + 1 + k)
-    · exact Or.inl he
-    · have hr := split_region pair m s i (n + 1) _ hP hc hp he
-      rcases hr with h | h
-      · exact Or.inr (Or.inl ⟨hp, h.2⟩)
-      · exact Or.inr (Or.inr ⟨hp, h⟩)
+        P.filter (fun p => i + 1 + k < p.1)) = P :=
+  insert_filter_union hc fun _ hp he =>
+    (split_region pair m s i (n + 1) _ hP hc hp he).imp_left And.right
 
-private theorem join_left {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
-    (i n k : ℕ) {I O : Finset (ℕ × ℕ)}
-    (hi : I ∈ structuresIn pair m s (i + 1) k)
+/-- The enclosed part `I`, a structure in the interval of length `k` from `i + 1` (`hi`), and the
+outer part `O`, a structure in the interval of length `n - 1 - k` from `i + k + 2` (`ho`), are
+recovered from `insert (i, i + 1 + k) (I ∪ O)` as its pairs that close before `i + 1 + k` and its
+pairs that open after `i + 1 + k`. -/
+private theorem join_filter {B : Type*} {pair : B → B → Prop} {m : ℕ} {s : List B}
+    {i n k : ℕ} {I O : Finset (ℕ × ℕ)} (hi : I ∈ structuresIn pair m s (i + 1) k)
     (ho : O ∈ structuresIn pair m s (i + k + 2) (n - 1 - k)) :
-    (insert (i, i + 1 + k) (I ∪ O)).filter (fun p => p.2 < i + 1 + k) = I := by
-  classical
-  obtain ⟨his, hib⟩ := (mem_interval pair m s _ _ _).mp hi
-  obtain ⟨hos, hob⟩ := (mem_interval pair m s _ _ _).mp ho
-  ext p
-  simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_union]
-  constructor
-  · rintro ⟨rfl | hp | hp, hlt⟩
-    · omega
-    · exact hp
-    · have hb := hob p hp
-      have hl := hos.loop p hp
-      omega
-  · intro hp
-    exact ⟨Or.inr (Or.inl hp), (hib p hp).2⟩
-
-private theorem join_right {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
-    (i n k : ℕ) {I O : Finset (ℕ × ℕ)}
-    (hi : I ∈ structuresIn pair m s (i + 1) k)
-    (ho : O ∈ structuresIn pair m s (i + k + 2) (n - 1 - k)) :
-    (insert (i, i + 1 + k) (I ∪ O)).filter (fun p => i + 1 + k < p.1) = O := by
-  classical
-  obtain ⟨his, hib⟩ := (mem_interval pair m s _ _ _).mp hi
-  obtain ⟨hos, hob⟩ := (mem_interval pair m s _ _ _).mp ho
-  ext p
-  simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_union]
-  constructor
-  · rintro ⟨rfl | hp | hp, hlt⟩
-    · omega
-    · have hb := hib p hp
-      have hl := his.loop p hp
-      omega
-    · exact hp
-  · intro hp
-    refine ⟨Or.inr (Or.inr hp), ?_⟩
-    have hb := hob p hp
-    omega
+    ((insert (i, i + 1 + k) (I ∪ O)).filter (fun p => p.2 < i + 1 + k),
+      (insert (i, i + 1 + k) (I ∪ O)).filter (fun p => i + 1 + k < p.1)) = (I, O) := by
+  rw [Finset.filter_insert, ite_eq_right (lt_irrefl _), Finset.filter_insert,
+    ite_eq_right (by dsimp; omega)]
+  exact consecutive_filter hi ho le_rfl le_rfl (by omega)
 
 private theorem weight_join {B R : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
     [CommSemiring R] (w : ℕ → ℕ → R) (i n k : ℕ) {I O : Finset (ℕ × ℕ)}
@@ -426,8 +412,8 @@ private theorem weight_join {B R : Type*} (pair : B → B → Prop) (m : ℕ) (s
     weight w (insert (i, i + 1 + k) (I ∪ O)) =
       w i (i + 1 + k) * weight w I * weight w O := by
   classical
-  obtain ⟨his, hib⟩ := (mem_interval pair m s _ _ _).mp hi
-  obtain ⟨hos, hob⟩ := (mem_interval pair m s _ _ _).mp ho
+  obtain ⟨_, hib⟩ := (mem_interval pair m s _ _ _).mp hi
+  obtain ⟨_, hob⟩ := (mem_interval pair m s _ _ _).mp ho
   have hn : (i, i + 1 + k) ∉ I ∪ O := by
     intro h
     rcases Finset.mem_union.mp h with h | h
@@ -437,13 +423,7 @@ private theorem weight_join {B R : Type*} (pair : B → B → Prop) (m : ℕ) (s
     · have hb := hob _ h
       dsimp at hb
       omega
-  have hd : Disjoint I O := by
-    apply Finset.disjoint_left.mpr
-    intro p hp hq
-    have hb := hib p hp
-    have hb' := hob p hq
-    have hl := his.loop p hp
-    omega
+  have hd := (consecutive_union hi ho (by omega)).1
   simp only [weight, Finset.prod_insert hn, Finset.prod_union hd, mul_assoc]
 
 private theorem branch_sum {B R : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
@@ -467,26 +447,21 @@ private theorem branch_sum {B R : Type*} (pair : B → B → Prop) (m : ℕ) (s 
         simp only [Finset.mul_sum, Finset.sum_mul]
         rw [Finset.sum_comm]
       _ = _ := by
-        apply Finset.sum_bij (fun t _ => insert (i, i + 1 + k) (t.1 ∪ t.2))
+        apply Finset.sum_nbij' (fun t => insert (i, i + 1 + k) (t.1 ∪ t.2)) (fun P =>
+          (P.filter (fun p => p.2 < i + 1 + k), P.filter (fun p => i + 1 + k < p.1)))
         · intro t ht
           obtain ⟨hi, ho⟩ := Finset.mem_product.mp ht
           exact Finset.mem_filter.mpr
             ⟨join_mem pair m s i n k hk hc.1 hc.2 hi ho, Finset.mem_insert_self _ _⟩
-        · intro t ht u hu he
-          obtain ⟨hi, ho⟩ := Finset.mem_product.mp ht
-          obtain ⟨hi', ho'⟩ := Finset.mem_product.mp hu
-          apply Prod.ext
-          · have h := congrArg (Finset.filter (fun p => p.2 < i + 1 + k)) he
-            simpa only [join_left pair m s i n k hi ho,
-              join_left pair m s i n k hi' ho'] using h
-          · have h := congrArg (Finset.filter (fun p => i + 1 + k < p.1)) he
-            simpa only [join_right pair m s i n k hi ho,
-              join_right pair m s i n k hi' ho'] using h
         · intro P hP
           obtain ⟨hP, hclose⟩ := Finset.mem_filter.mp hP
-          obtain ⟨hi, ho⟩ := split_mem pair m s i n k hk hP hclose
-          exact ⟨(_, _), Finset.mem_product.mpr ⟨hi, ho⟩,
-            split_join pair m s i n k hP hclose⟩
+          exact Finset.mem_product.mpr (split_mem pair m s i n k hk hP hclose)
+        · intro t ht
+          obtain ⟨hi, ho⟩ := Finset.mem_product.mp ht
+          exact join_filter hi ho
+        · intro P hP
+          obtain ⟨hP, hclose⟩ := Finset.mem_filter.mp hP
+          exact split_join pair m s i n k hP hclose
         · intro t ht
           obtain ⟨hi, ho⟩ := Finset.mem_product.mp ht
           exact (weight_join pair m s w i n k hi ho).symm
@@ -635,36 +610,11 @@ theorem inside_eq_sum_structures [DecidableRel pair] {R : Type*} [CommSemiring R
     inside pair m s w 0 s.length = ∑ P ∈ structures pair m s, weight w P :=
   inside_eq_sum pair m s w 0 s.length
 
-private theorem out_structure_subset {B : Type*} {pair : B → B → Prop} {m : ℕ}
-    {s : List B} {P Q : Finset (ℕ × ℕ)} (hP : IsStructure pair m s P)
-    (hQ : Q ⊆ P) : IsStructure pair m s Q :=
-  ⟨fun p hp => hP.loop p (hQ hp), fun p hp => hP.compl p (hQ hp),
-    fun p hp q hq => hP.disjoint p (hQ hp) q (hQ hq),
-    fun p hp q hq => hP.noncrossing p (hQ hp) q (hQ hq)⟩
-
 private theorem pair_bounds {B : Type*} {pair : B → B → Prop} {s : List B}
     {i j : ℕ} (hc : CanPair pair s i j) : i < s.length ∧ j < s.length := by
   obtain ⟨a, b, ha, hb, _⟩ := hc
   exact ⟨(List.getElem?_eq_some_iff.mp ha).choose,
     (List.getElem?_eq_some_iff.mp hb).choose⟩
-
-private theorem out_mem_interval {B : Type*} {pair : B → B → Prop} {m : ℕ}
-    {s : List B} {i len : ℕ} {P : Finset (ℕ × ℕ)} :
-    P ∈ structuresIn pair m s i len ↔ IsStructure pair m s P ∧
-      ∀ p ∈ P, i ≤ p.1 ∧ p.1 < i + len ∧ i ≤ p.2 ∧ p.2 < i + len := by
-  classical
-  simp only [structuresIn, Finset.mem_filter, Finset.mem_powerset,
-    Finset.subset_iff, Finset.mem_product, Finset.mem_Ico]
-  constructor
-  · rintro ⟨h, hs⟩
-    exact ⟨hs, fun p hp => ⟨(h hp).1.1, (h hp).1.2, (h hp).2.1, (h hp).2.2⟩⟩
-  · rintro ⟨hs, h⟩
-    exact ⟨fun p hp => ⟨⟨(h p hp).1, (h p hp).2.1⟩,
-      ⟨(h p hp).2.2.1, (h p hp).2.2.2⟩⟩, hs⟩
-
-private def apart (p q : ℕ × ℕ) : Prop :=
-  p.2 < q.1 ∨ q.2 < p.1 ∨ (p.1 < q.1 ∧ q.2 < p.2) ∨
-    (q.1 < p.1 ∧ p.2 < q.2)
 
 private theorem structure_apart {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {P : Finset (ℕ × ℕ)} (hs : IsStructure pair m s P)
@@ -676,68 +626,6 @@ private theorem structure_apart {B : Type*} {pair : B → B → Prop} {m : ℕ}
   have hn' := hs.noncrossing q hq p hp
   unfold apart
   omega
-
-private theorem out_structure_union {B : Type*} {pair : B → B → Prop} {m : ℕ}
-    {s : List B} {P Q : Finset (ℕ × ℕ)} (hP : IsStructure pair m s P)
-    (hQ : IsStructure pair m s Q) (hcross : ∀ p ∈ P, ∀ q ∈ Q, apart p q) :
-    IsStructure pair m s (P ∪ Q) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact hP.loop p hp
-    · exact hQ.loop p hp
-  · intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact hP.compl p hp
-    · exact hQ.compl p hp
-  · intro p hp q hq hne
-    rcases Finset.mem_union.mp hp with hp | hp <;>
-      rcases Finset.mem_union.mp hq with hq | hq
-    · exact hP.disjoint p hp q hq hne
-    · have h := hcross p hp q hq
-      have hlp := hP.loop p hp
-      have hlq := hQ.loop q hq
-      unfold apart at h
-      omega
-    · have h := hcross q hq p hp
-      have hlp := hQ.loop p hp
-      have hlq := hP.loop q hq
-      unfold apart at h
-      omega
-    · exact hQ.disjoint p hp q hq hne
-  · intro p hp q hq
-    rcases Finset.mem_union.mp hp with hp | hp <;>
-      rcases Finset.mem_union.mp hq with hq | hq
-    · exact hP.noncrossing p hp q hq
-    · have h := hcross p hp q hq
-      unfold apart at h
-      omega
-    · have h := hcross q hq p hp
-      unfold apart at h
-      omega
-    · exact hQ.noncrossing p hp q hq
-
-private theorem out_structure_insert {B : Type*} {pair : B → B → Prop} {m : ℕ}
-    {s : List B} {P : Finset (ℕ × ℕ)} (hs : IsStructure pair m s P)
-    {i j : ℕ} (hij : i + m < j) (hc : CanPair pair s i j)
-    (hcross : ∀ p ∈ P, apart (i, j) p) : IsStructure pair m s (insert (i, j) P) := by
-  have hsingle : IsStructure pair m s {(i, j)} := by
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · simpa only [Finset.mem_singleton] using fun p (hp : p = (i, j)) => hp ▸ hij
-    · simpa only [Finset.mem_singleton] using fun p (hp : p = (i, j)) => hp ▸ hc
-    · intro p hp q hq hne
-      simp only [Finset.mem_singleton] at hp hq
-      exact (hne (hp.trans hq.symm)).elim
-    · intro p hp q hq
-      simp only [Finset.mem_singleton] at hp hq
-      subst p
-      subst q
-      omega
-  simpa using out_structure_union hsingle hs (by
-    intro p hp q hq
-    simp only [Finset.mem_singleton] at hp
-    subst p
-    exact hcross q hq)
 
 private def ext (i j : ℕ) (p : ℕ × ℕ) : Prop :=
   p.2 < i ∨ j < p.1 ∨ (p.1 < i ∧ j < p.2)
@@ -769,15 +657,7 @@ private theorem mem_segment {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {a b : ℕ} {P : Finset (ℕ × ℕ)} (hab : a ≤ b) :
     P ∈ structuresIn pair m s a (b - a) ↔
       IsStructure pair m s P ∧ ∀ p ∈ P, a ≤ p.1 ∧ p.2 < b := by
-  rw [out_mem_interval]
-  constructor
-  · rintro ⟨hs, h⟩
-    exact ⟨hs, fun p hp => by have := h p hp; omega⟩
-  · rintro ⟨hs, h⟩
-    refine ⟨hs, fun p hp => ?_⟩
-    have := h p hp
-    have := hs.loop p hp
-    omega
+  rw [mem_interval, Nat.add_sub_cancel' hab]
 
 private theorem attach_mem {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {i j : ℕ} (hij : i + m < j) (hc : CanPair pair s i j)
@@ -865,21 +745,10 @@ private theorem detach_inverse {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {i j : ℕ} {P : Finset (ℕ × ℕ)}
     (hs : IsStructure pair m s P) (hp : (i, j) ∈ P) :
     insert (i, j) (P.filter (ext i j) ∪ P.filter (enclosed i j)) = P := by
-  classical
-  apply Finset.ext
-  intro p
-  simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_filter]
-  constructor
-  · rintro (rfl | h | h)
-    · exact hp
-    · exact h.1
-    · exact h.1
-  · intro h
-    by_cases he : p = (i, j)
-    · exact Or.inl he
-    · have := structure_apart hs h hp he
-      unfold apart ext enclosed at *
-      tauto
+  refine insert_filter_union hp fun p h he => ?_
+  have := structure_apart hs h hp he
+  unfold apart ext enclosed at *
+  tauto
 
 private theorem attach_weight {B R : Type*} [CommSemiring R] {pair : B → B → Prop}
     {m : ℕ} {s : List B} (w : ℕ → ℕ → R) {i j : ℕ} (hij : i + m < j)
@@ -975,18 +844,13 @@ private theorem ground_join {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {L U : Finset (ℕ × ℕ)} (hL : L ∈ structuresIn pair m s 0 i)
     (hU : U ∈ structuresIn pair m s (j + 1) (s.length - (j + 1))) :
     L ∪ U ∈ ground pair m s i j := by
-  obtain ⟨hsL, heL⟩ := (mem_segment (Nat.zero_le i)).mp (by simpa using hL)
-  obtain ⟨hsU, heU⟩ := (mem_segment (by omega)).mp hU
+  obtain ⟨_, heL⟩ := (mem_segment (Nat.zero_le i)).mp (by simpa using hL)
+  obtain ⟨_, heU⟩ := (mem_segment (by omega)).mp hU
   apply (mem_ground hij).mpr
-  refine ⟨out_structure_union hsL hsU ?_, ?_⟩
-  · intro p hp q hq
-    have h1 := heL p hp
-    have h2 := heU q hq
-    exact Or.inl (by omega)
-  · intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · exact Or.inl (heL p hp).2
-    · exact Or.inr (by have := heU p hp; omega)
+  refine ⟨(consecutive_union hL hU (by omega)).2, fun p hp => ?_⟩
+  rcases Finset.mem_union.mp hp with hp | hp
+  · exact Or.inl (heL p hp).2
+  · exact Or.inr (by have := heU p hp; omega)
 
 open Classical in
 private theorem ground_split {B : Type*} {pair : B → B → Prop} {m : ℕ}
@@ -1006,34 +870,6 @@ private theorem ground_split {B : Type*} {pair : B → B → Prop} {m : ℕ}
     have h1 := (Finset.mem_filter.mp hp).2
     have h2 := pair_bounds (hs.compl p (Finset.mem_filter.mp hp).1)
     omega
-
-open Classical in
-private theorem ground_join_inverse {B : Type*} {pair : B → B → Prop} {m : ℕ}
-    {s : List B} {i j : ℕ} (hij : i < j) (hjn : j < s.length)
-    {L U : Finset (ℕ × ℕ)} (hL : L ∈ structuresIn pair m s 0 i)
-    (hU : U ∈ structuresIn pair m s (j + 1) (s.length - (j + 1))) :
-    ((L ∪ U).filter (fun p => p.2 < i), (L ∪ U).filter (fun p => j < p.1)) =
-      (L, U) := by
-  obtain ⟨hsL, heL⟩ := (mem_segment (Nat.zero_le i)).mp (by simpa using hL)
-  obtain ⟨hsU, heU⟩ := (mem_segment (by omega)).mp hU
-  apply Prod.ext <;> apply Finset.ext <;> intro p <;>
-    simp only [Finset.mem_filter, Finset.mem_union]
-  · constructor
-    · rintro ⟨hp | hp, h⟩
-      · exact hp
-      · have h1 := heU p hp
-        have h2 := hsU.loop p hp
-        omega
-    · intro hp
-      exact ⟨Or.inl hp, (heL p hp).2⟩
-  · constructor
-    · rintro ⟨hp | hp, h⟩
-      · have h1 := heL p hp
-        have h2 := hsL.loop p hp
-        omega
-      · exact hp
-    · intro hp
-      exact ⟨Or.inr hp, by have := heU p hp; omega⟩
 
 open Classical in
 private theorem ground_sum {B R : Type*} [CommSemiring R] {pair : B → B → Prop}
@@ -1056,26 +892,13 @@ private theorem ground_sum {B R : Type*} [CommSemiring R] {pair : B → B → Pr
     exact Finset.mem_product.mpr (ground_split hij hjn hQ)
   · intro t ht
     obtain ⟨hL, hU⟩ := Finset.mem_product.mp ht
-    exact ground_join_inverse hij hjn hL hU
+    exact consecutive_filter hL hU (by omega) hij.le (Nat.lt_succ_self j)
   · intro Q hQ
-    obtain ⟨_, he⟩ := (mem_ground hij).mp hQ
-    apply Finset.ext
-    intro p
-    simp only [Finset.mem_union, Finset.mem_filter]
-    exact ⟨fun h => h.elim And.left And.left,
-      fun hp => (he p hp).elim (fun h => Or.inl ⟨hp, h⟩) (fun h => Or.inr ⟨hp, h⟩)⟩
+    exact (Finset.filter_or _ _ _).symm.trans
+      (Finset.filter_true_of_mem ((mem_ground hij).mp hQ).2)
   · intro t ht
     obtain ⟨hL, hU⟩ := Finset.mem_product.mp ht
-    obtain ⟨hsL, heL⟩ := (mem_segment (Nat.zero_le i)).mp (by simpa using hL)
-    obtain ⟨hsU, heU⟩ := (mem_segment (by omega)).mp hU
-    symm
-    apply weight_union
-    apply Finset.disjoint_left.mpr
-    intro p hp hq
-    have h1 := heL p hp
-    have h2 := heU p hq
-    have h3 := hsL.loop p hp
-    omega
+    exact (weight_union w (consecutive_union hL hU (by omega)).1).symm
 
 private def layer (i j : ℕ) (ab : ℕ × ℕ) (Q : Finset (ℕ × ℕ)) : Prop :=
   ab ∈ Q ∧ encloses i j ab ∧ ∀ p ∈ Q, encloses i j p → p.1 ≤ ab.1
@@ -1117,20 +940,15 @@ private theorem nested_inner {B : Type*} {pair : B → B → Prop} {m : ℕ}
     (hX : X ∈ structuresIn pair m s (a + 1) (i - (a + 1)))
     (hY : Y ∈ structuresIn pair m s (j + 1) (b - (j + 1))) :
     X ∪ Y ∈ structuresIn pair m s (a + 1) (b - (a + 1)) := by
-  obtain ⟨hsX, heX⟩ := (mem_segment (by omega)).mp hX
-  obtain ⟨hsY, heY⟩ := (mem_segment (by omega)).mp hY
+  obtain ⟨_, heX⟩ := (mem_segment (by omega)).mp hX
+  obtain ⟨_, heY⟩ := (mem_segment (by omega)).mp hY
   apply (mem_segment (by omega)).mpr
-  refine ⟨out_structure_union hsX hsY ?_, ?_⟩
-  · intro p hp q hq
-    have h1 := heX p hp
-    have h2 := heY q hq
-    exact Or.inl (by omega)
-  · intro p hp
-    rcases Finset.mem_union.mp hp with hp | hp
-    · have := heX p hp
-      omega
-    · have := heY p hp
-      omega
+  refine ⟨(consecutive_union hX hY (by omega)).2, fun p hp => ?_⟩
+  rcases Finset.mem_union.mp hp with hp | hp
+  · have := heX p hp
+    omega
+  · have := heY p hp
+    omega
 
 private theorem nested_join {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {a b i j : ℕ} (hai : a < i) (hij : i < j) (hjb : j < b)
@@ -1192,22 +1010,11 @@ private theorem nested_split_mem {B : Type*} {pair : B → B → Prop} {m : ℕ}
   obtain ⟨hE, hmem, _⟩ := mem_layers.mp hP
   obtain ⟨hs, _⟩ := mem_exteriors.mp hE
   have hab := hs.loop (a, b) hmem
-  have hd := detach_mem hab hs
-  refine ⟨hd.1, ?_, ?_⟩
-  · apply (mem_segment (by omega)).mpr
-    refine ⟨out_structure_subset hs ?_, ?_⟩
-    · exact (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
-    · intro p hp
-      simp only [nested_split, Finset.mem_filter] at hp
-      unfold enclosed at hp
-      omega
-  · apply (mem_segment (by omega)).mpr
-    refine ⟨out_structure_subset hs ?_, ?_⟩
-    · exact (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
-    · intro p hp
-      simp only [nested_split, Finset.mem_filter] at hp
-      unfold enclosed at hp
-      omega
+  refine ⟨(detach_mem hab hs).1, ?_, ?_⟩ <;>
+    refine (mem_segment (by omega)).mpr ⟨out_structure_subset hs
+      ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _)), fun p hp => ?_⟩ <;>
+    simp only [nested_split, enclosed, Finset.mem_filter] at hp <;>
+    omega
 
 open Classical in
 private theorem nested_split_inverse {B : Type*} {pair : B → B → Prop} {m : ℕ}
@@ -1219,20 +1026,14 @@ private theorem nested_split_inverse {B : Type*} {pair : B → B → Prop} {m : 
   obtain ⟨hs, he⟩ := mem_exteriors.mp hE
   have hparts : (P.filter (enclosed a b)).filter (fun p => p.2 < i) ∪
       (P.filter (enclosed a b)).filter (fun p => j < p.1) = P.filter (enclosed a b) := by
-    apply Finset.ext
-    intro p
-    simp only [Finset.mem_union, Finset.mem_filter]
-    constructor
-    · tauto
-    · rintro ⟨hp, hinside⟩
-      have h1 := he p hp
-      have h2 := hmax p hp
-      unfold ext at h1
-      unfold encloses at h2
-      unfold enclosed at hinside
-      have hside : p.2 < i ∨ j < p.1 := by omega
-      exact hside.elim (fun h => Or.inl ⟨⟨hp, hinside⟩, h⟩)
-        (fun h => Or.inr ⟨⟨hp, hinside⟩, h⟩)
+    refine (Finset.filter_or _ _ _).symm.trans (Finset.filter_true_of_mem fun p hp => ?_)
+    obtain ⟨hp, hinside⟩ := Finset.mem_filter.mp hp
+    have h1 := he p hp
+    have h2 := hmax p hp
+    unfold ext at h1
+    unfold encloses at h2
+    unfold enclosed at hinside
+    omega
   simpa only [nested_split, hparts] using detach_inverse hs hmem
 
 open Classical in
@@ -1249,28 +1050,7 @@ private theorem nested_join_inverse {B : Type*} {pair : B → B → Prop} {m : �
   change (insert (a, b) (Q ∪ (X ∪ Y))).filter (ext a b) = Q at hext
   change (insert (a, b) (Q ∪ (X ∪ Y))).filter (enclosed a b) = X ∪ Y at hinside
   unfold nested_split
-  rw [hext, hinside]
-  obtain ⟨hsX, heX⟩ := (mem_segment (by omega)).mp hX
-  obtain ⟨hsY, heY⟩ := (mem_segment (by omega)).mp hY
-  congr 1
-  apply Prod.ext <;> apply Finset.ext <;> intro p <;>
-    simp only [Finset.mem_filter, Finset.mem_union]
-  · constructor
-    · rintro ⟨hp | hp, h⟩
-      · exact hp
-      · have h1 := heY p hp
-        have h2 := hsY.loop p hp
-        omega
-    · intro hp
-      exact ⟨Or.inl hp, (heX p hp).2⟩
-  · constructor
-    · rintro ⟨hp | hp, h⟩
-      · have h1 := heX p hp
-        have h2 := hsX.loop p hp
-        omega
-      · exact hp
-    · intro hp
-      exact ⟨Or.inr hp, by have := heY p hp; omega⟩
+  rw [hext, hinside, consecutive_filter hX hY (by omega) hij.le (Nat.lt_succ_self j)]
 
 private theorem nested_weight {B R : Type*} [CommSemiring R] {pair : B → B → Prop}
     {m : ℕ} {s : List B} (w : ℕ → ℕ → R) {a b i j : ℕ}
@@ -1280,17 +1060,8 @@ private theorem nested_weight {B R : Type*} [CommSemiring R] {pair : B → B →
     (hY : Y ∈ structuresIn pair m s (j + 1) (b - (j + 1))) :
     weight w (insert (a, b) (Q ∪ (X ∪ Y))) =
       weight w Q * w a b * weight w X * weight w Y := by
-  rw [attach_weight w hab hQ (nested_inner hai hij hjb hX hY)]
-  have hd : Disjoint X Y := by
-    obtain ⟨hsX, heX⟩ := (mem_segment (by omega)).mp hX
-    obtain ⟨hsY, heY⟩ := (mem_segment (by omega)).mp hY
-    apply Finset.disjoint_left.mpr
-    intro p hp hq
-    have h1 := heX p hp
-    have h2 := heY p hq
-    have h3 := hsX.loop p hp
-    omega
-  rw [weight_union w hd]
+  rw [attach_weight w hab hQ (nested_inner hai hij hjb hX hY),
+    weight_union w (consecutive_union hX hY (by omega)).1]
   ac_rfl
 
 open Classical in

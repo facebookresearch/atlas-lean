@@ -13,3 +13,4 @@ Code-based post-quantum public-key encryption and key encapsulation: binary Gopp
 - [Stern meet-in-the-middle information-set decoding](stern-dumer-information-set-decoding.md)
 - [Classic McEliece key encapsulation mechanism](classic-mceliece-kem.md)
 - [IND-CCA2 security of Classic McEliece in the ROM and QROM](classic-mceliece-ind-cca-security.md)
+- [Syndromes of low-weight vectors are distinct](syndromes-of-low-weight-vectors-are-distinct.md)

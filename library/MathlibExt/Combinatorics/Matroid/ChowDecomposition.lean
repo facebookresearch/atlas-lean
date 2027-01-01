@@ -13,7 +13,6 @@ public import MathlibExt.Combinatorics.Matroid.ChowDeletion
 public import MathlibExt.Combinatorics.Matroid.SubmodularClass
 public import MathlibExt.RingTheory.PoincareDuality.Basic
 public import MathlibExt.RingTheory.PoincareDuality.TensorProduct
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # The summands of the semi-small decomposition of the Chow ring of a matroid
@@ -609,11 +608,9 @@ Chow ring of a matroid $N$. -/
 theorem mem_flatSummand_succ (F : deletionFlats M i) {q : ℕ} {u : ChowRing M} :
     u ∈ flatSummand F (q + 1) ↔
       ∃ a ∈ gradedPiece (M ＼ {i}) q, xOf M (insert i F.1.1) * deletionPullback M i a = u := by
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨a, ha, rfl⟩
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨_, ⟨a, ha, rfl⟩, rfl⟩
+  change u ∈ (deletionSummand M i q).map (LinearMap.mulLeft ℝ (xOf M (insert i F.1.1))) ↔ _
+  rw [deletionSummand, ← Submodule.map_comp]
+  rfl
 
 /-- For a finite matroid $M$ and any element $i$, the coloop summand `coloopSummand M i` vanishes in
 degree $0$. -/
@@ -629,11 +626,9 @@ Chow ring of a matroid $N$. -/
 theorem mem_coloopSummand_succ {q : ℕ} {u : ChowRing M} :
     u ∈ coloopSummand M i (q + 1) ↔
       ∃ a ∈ gradedPiece (M ＼ {i}) q, xOf M (M.E \ {i}) * deletionPullback M i a = u := by
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨a, ha, rfl⟩
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨_, ⟨a, ha, rfl⟩, rfl⟩
+  change u ∈ (deletionSummand M i q).map (LinearMap.mulLeft ℝ (xOf M (M.E \ {i}))) ↔ _
+  rw [deletionSummand, ← Submodule.map_comp]
+  rfl
 
 /-! ### The image of `θ_i` under the pullback to the star of `F ∪ i` -/
 
@@ -662,10 +657,6 @@ deletion pullback `deletionPullback M i` and $\varphi^{F \cup \{i\}}$ the pullba
 theorem starDeletionPullback_apply (F : deletionFlats M i) (c : ChowRing (M ＼ {i})) :
     starDeletionPullback F c = starPullback M (insertFlat F) (deletionPullback M i c) := rfl
 
-private theorem subset_of_insert_subset_insert {A B : Set α} (hA : i ∉ A)
-    (h : insert i A ⊆ insert i B) : A ⊆ B :=
-  (Set.subset_insert_iff_of_notMem hA).mp ((Set.subset_insert i A).trans h)
-
 /-- For a finite matroid $M$, any element $i$, `F : deletionFlats M i` and a nonempty proper flat
 $K$ of $M \setminus \{i\}$ with $K \subsetneq F$,
 $\varphi^{F \cup \{i\}}\,\theta_i(x_K) = 1 \otimes \theta_i^{F \cup \{i\}}(x_K)$, where on the left
@@ -684,7 +675,7 @@ theorem starDeletionPullback_x_of_ssubset (F : deletionFlats M i) {K : ProperFla
       fun hsub => hiK (hsub (Set.mem_insert _ _))
   have h₂ : insert i K.1 ⊂ (insertFlat F).1 :=
     (Set.insert_subset_insert h.subset).ssubset_of_not_subset
-      fun hsub => h.not_subset (subset_of_insert_subset_insert hi hsub)
+      fun hsub => h.not_subset ((Set.insert_subset_insert_iff hi).mp hsub)
   rw [starDeletionPullback_apply, deletionPullback_x, map_add, starPullback_xOf_of_ssubset _ h₁,
     starPullback_xOf_of_ssubset _ h₂, thetaRestrict_x, ← hK, TensorProduct.tmul_add]
 
@@ -728,7 +719,7 @@ theorem starDeletionPullback_x_of_ssuperset (F : deletionFlats M i) {K : ProperF
   have h₂ : ¬ (insertFlat F).1 ⊆ K.1 := fun hsub => hiK (hsub (Set.mem_insert _ _))
   have h₃ : (insertFlat F).1 ⊂ insert i K.1 :=
     (Set.insert_subset_insert h.subset).ssubset_of_not_subset
-      fun hsub => h.not_subset (subset_of_insert_subset_insert hiK hsub)
+      fun hsub => h.not_subset ((Set.insert_subset_insert_iff hiK).mp hsub)
   rw [starDeletionPullback_apply, deletionPullback_x, map_add,
     starPullback_xOf_of_incomparable _ h₁ h₂, starPullback_xOf_of_ssuperset _ h₃, zero_add]
 
@@ -745,9 +736,9 @@ theorem starDeletionPullback_x_of_incomparable (F : deletionFlats M i)
     h₁ ((Set.subset_insert_iff_of_notMem hiK).mp hsub)
   have g₂ : ¬ (insertFlat F).1 ⊆ K.1 := fun hsub => hiK (hsub (Set.mem_insert _ _))
   have g₃ : ¬ insert i K.1 ⊆ (insertFlat F).1 := fun hsub =>
-    h₁ (subset_of_insert_subset_insert hiK hsub)
+    h₁ ((Set.insert_subset_insert_iff hiK).mp hsub)
   have g₄ : ¬ (insertFlat F).1 ⊆ insert i K.1 := fun hsub =>
-    h₂ (subset_of_insert_subset_insert hi hsub)
+    h₂ ((Set.insert_subset_insert_iff hi).mp hsub)
   rw [starDeletionPullback_apply, deletionPullback_x, map_add,
     starPullback_xOf_of_incomparable _ g₁ g₂, starPullback_xOf_of_incomparable _ g₃ g₄,
     add_zero]
@@ -846,21 +837,16 @@ theorem starDeletionPullback_mem {q : ℕ} {c : ChowRing (M ＼ {i})}
       (one_mem_gradedPiece_zero _)
   | succ q ih =>
     rw [gradedPiece_succ_eq_span] at hc
-    induction hc using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨K, a, ha, rfl⟩ := hy
-      obtain ⟨g, hg, hg'⟩ := starDeletionPullback_x_mem F K
-      obtain ⟨u, hu, hu'⟩ := ih ha
-      refine ⟨g * u, ?_, ?_⟩
-      · have := mul_mem_tensorGrading (fun ha hb => mul_mem_gradedPiece _ ha hb)
-          (fun ha hb => mul_mem_gradedPiece _ ha hb) hg hu
-        rwa [add_comm] at this
-      · rw [AlgHom.toLinearMap_apply, map_mul, map_mul]
-        rw [AlgHom.toLinearMap_apply] at hg' hu'
-        rw [hg', hu']
-    | zero => rw [map_zero]; exact Submodule.zero_mem _
-    | add a b _ _ ha hb => rw [map_add]; exact Submodule.add_mem _ ha hb
-    | smul t a _ ha => rw [map_smul]; exact Submodule.smul_mem _ t ha
+    refine (Submodule.map_span_le (starDeletionPullback F).toLinearMap _ _).mpr ?_ ⟨c, hc, rfl⟩
+    rintro _ ⟨K, a, ha, rfl⟩
+    obtain ⟨g, hg, hg'⟩ := starDeletionPullback_x_mem F K
+    obtain ⟨u, hu, hu'⟩ := ih ha
+    refine ⟨g * u, ?_, ?_⟩
+    · rw [add_comm]
+      exact mul_mem_tensorGrading (fun ha hb => mul_mem_gradedPiece _ ha hb)
+        (fun ha hb => mul_mem_gradedPiece _ ha hb) hg hu
+    · rw [AlgHom.toLinearMap_apply] at hg' hu'
+      rw [AlgHom.toLinearMap_apply, AlgHom.toLinearMap_apply, map_mul, map_mul, hg', hu']
 
 /-- For a finite matroid $M$, any element $i$, `F : deletionFlats M i` and a nonempty proper flat
 $L$ of $M / (F \cup \{i\})$, $x_L \otimes 1$ is $\varphi^{F \cup \{i\}}\,\theta_i(x_K)$ for a
@@ -914,28 +900,15 @@ of the Chow ring of a matroid $N$. -/
 theorem tmul_one_mem_map_starDeletionPullback {p : ℕ} {a : ChowRing (M ／ (insertFlat F).1)}
     (ha : a ∈ (gradedPiece (M ／ (insertFlat F).1)) p) : a ⊗ₜ (1 : ChowRing (M ↾ (insertFlat F).1)) ∈
       (gradedPiece (M ＼ {i}) p).map (starDeletionPullback F).toLinearMap := by
-  induction p generalizing a with
-  | zero =>
-    rw [gradedPiece_zero, Submodule.mem_span_singleton] at ha
-    obtain ⟨t, rfl⟩ := ha
-    refine ⟨t • 1, Submodule.smul_mem _ _ (one_mem_gradedPiece_zero _), ?_⟩
-    rw [AlgHom.toLinearMap_apply, map_smul, starDeletionPullback_one, Algebra.TensorProduct.one_def,
-      TensorProduct.smul_tmul']
-  | succ p ih =>
-    rw [gradedPiece_succ_eq_span] at ha
-    induction ha using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨L, a, ha, rfl⟩ := hy
-      obtain ⟨K, hK⟩ := exists_starDeletionPullback_x_eq_tmul_one F L
-      obtain ⟨c, hc, hc'⟩ := ih ha
-      refine ⟨x _ K * c, ?_, ?_⟩
-      · have := mul_mem_gradedPiece _ (x_mem_gradedPiece_one _ K) hc
-        rwa [add_comm] at this
-      · rw [AlgHom.toLinearMap_apply] at hc' ⊢
-        rw [map_mul, hK, hc', Algebra.TensorProduct.tmul_mul_tmul, mul_one]
-    | zero => rw [TensorProduct.zero_tmul]; exact Submodule.zero_mem _
-    | add a b _ _ ha hb => rw [TensorProduct.add_tmul]; exact Submodule.add_mem _ ha hb
-    | smul t a _ ha => rw [← TensorProduct.smul_tmul']; exact Submodule.smul_mem _ t ha
+  suffices h : (gradedPiece (M ／ (insertFlat F).1) p).map
+      Algebra.TensorProduct.includeLeft.toLinearMap ≤
+      (gradedPiece (M ＼ {i}) p).map (starDeletionPullback F).toLinearMap from h ⟨a, ha, rfl⟩
+  rw [gradedPiece_eq_pow _ p, gradedPiece_eq_pow _ p, Submodule.map_pow, Submodule.map_pow]
+  apply pow_le_pow_left'
+  rw [gradedPiece_one, Submodule.map_span_le]
+  rintro _ ⟨L, rfl⟩
+  obtain ⟨K, hK⟩ := exists_starDeletionPullback_x_eq_tmul_one F L
+  exact ⟨_, x_mem_gradedPiece_one _ K, hK⟩
 
 /-- For a finite matroid $M$, any element $i$, `F : deletionFlats M i` and every $p$,
 $1 \otimes \theta_i^{F \cup \{i\}}(b)$ for $b \in A^p(M \restriction F)_{\mathbb{R}}$ lies in
@@ -947,29 +920,16 @@ theorem one_tmul_mem_map_starDeletionPullback {p : ℕ} {b : ChowRing (M ↾ F.1
     (hb : b ∈ (gradedPiece (M ↾ F.1.1)) p) :
     (1 : ChowRing (M ／ (insertFlat F).1)) ⊗ₜ thetaRestrict F b ∈
       (gradedPiece (M ＼ {i}) p).map (starDeletionPullback F).toLinearMap := by
-  induction p generalizing b with
-  | zero =>
-    rw [gradedPiece_zero, Submodule.mem_span_singleton] at hb
-    obtain ⟨t, rfl⟩ := hb
-    refine ⟨t • 1, Submodule.smul_mem _ _ (one_mem_gradedPiece_zero _), ?_⟩
-    rw [AlgHom.toLinearMap_apply, map_smul, starDeletionPullback_one, map_smul, thetaRestrict_one,
-      Algebra.TensorProduct.one_def, TensorProduct.tmul_smul]
-  | succ p ih =>
-    rw [gradedPiece_succ_eq_span] at hb
-    induction hb using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨K', b, hb, rfl⟩ := hy
-      obtain ⟨c, hc, hc'⟩ := ih hb
-      refine ⟨x _ (deleteFlatOfRestrict F K') * c, ?_, ?_⟩
-      · have := mul_mem_gradedPiece _ (x_mem_gradedPiece_one _ (deleteFlatOfRestrict F K')) hc
-        rwa [add_comm] at this
-      · rw [AlgHom.toLinearMap_apply] at hc' ⊢
-        rw [map_mul, starDeletionPullback_x_of_ssubset F K' rfl
-          (Set.ssubset_iff_subset_ne.mpr ⟨K'.2.1.subset_ground, K'.2.2.2⟩), hc',
-          Algebra.TensorProduct.tmul_mul_tmul, mul_one, map_mul]
-    | zero => rw [map_zero, TensorProduct.tmul_zero]; exact Submodule.zero_mem _
-    | add a b _ _ ha hb => rw [map_add, TensorProduct.tmul_add]; exact Submodule.add_mem _ ha hb
-    | smul t a _ ha => rw [map_smul, TensorProduct.tmul_smul]; exact Submodule.smul_mem _ t ha
+  suffices h : (gradedPiece (M ↾ F.1.1) p).map
+      (Algebra.TensorProduct.includeRight.comp (thetaRestrict F)).toLinearMap ≤
+      (gradedPiece (M ＼ {i}) p).map (starDeletionPullback F).toLinearMap from h ⟨b, hb, rfl⟩
+  rw [gradedPiece_eq_pow _ p, gradedPiece_eq_pow _ p, Submodule.map_pow, Submodule.map_pow]
+  apply pow_le_pow_left'
+  rw [gradedPiece_one, Submodule.map_span_le]
+  rintro _ ⟨K', rfl⟩
+  exact ⟨_, x_mem_gradedPiece_one _ (deleteFlatOfRestrict F K'),
+    starDeletionPullback_x_of_ssubset F K' rfl
+      (Set.ssubset_iff_subset_ne.mpr ⟨K'.2.1.subset_ground, K'.2.2.2⟩)⟩
 
 /-- **The image of $\theta_i$ under $\varphi^{F \cup \{i\}}$, the other inclusion**: for a finite
 matroid $M$, any element $i$, `F : deletionFlats M i` and every $q$,
@@ -1070,18 +1030,6 @@ theorem rank_eq_of_insertFlat {r r₁ rF : ℕ} (hr : M.eRank = r + 1)
 
 variable [M.Loopless]
 
-private theorem T_sub_mul {A B : Type*} [CommRing A] [CommRing B] [Algebra ℝ A] [Algebra ℝ B]
-    (a b c : A ⊗[ℝ] B) : (a - b) * c = a * c - b * c :=
-  sub_mul a b c
-
-private theorem T_neg_mul {A B : Type*} [CommRing A] [CommRing B] [Algebra ℝ A] [Algebra ℝ B]
-    (a b : A ⊗[ℝ] B) : -a * b = -(a * b) :=
-  neg_mul a b
-
-private theorem T_mul_add {A B : Type*} [CommRing A] [CommRing B] [Algebra ℝ A] [Algebra ℝ B]
-    (a b c : A ⊗[ℝ] B) : a * (b + c) = a * b + a * c :=
-  mul_add a b c
-
 /-- For a finite loopless matroid $M$, any element $i$, `F : deletionFlats M i` and a natural number
 $r_F$, if $M \restriction F$ and $M \restriction (F \cup \{i\})$ have ranks $r_F + 1$ and $r_F + 2$,
 the degree map `chowDegree (M ↾ (insertFlat F).1) hr₂` of $M \restriction (F \cup \{i\})$ vanishes
@@ -1165,13 +1113,15 @@ theorem chowDegree_flatSummandEmbedding_mul {r r₁ rF : ℕ} (hr : M.eRank = r 
   generalize u * v = w
   induction w using TensorProduct.inductionOn with
   | tmul a b =>
-    rw [liftTheta_tmul, T_sub_mul, T_neg_mul, Algebra.TensorProduct.tmul_mul_tmul,
-      Algebra.TensorProduct.tmul_mul_tmul, one_mul, one_mul, map_sub, map_neg, tensorDeg_tmul,
-      tensorDeg_tmul, tensorDeg_tmul, chowDegree_thetaRestrict F hrF hr₂,
+    rw [liftTheta_tmul, sub_mul _ _ (a ⊗ₜ[ℝ] thetaRestrict F b), ← TensorProduct.neg_tmul,
+      Algebra.TensorProduct.tmul_mul_tmul, Algebra.TensorProduct.tmul_mul_tmul,
+      neg_one_mul a, one_mul, map_sub, tensorDeg_tmul, tensorDeg_tmul, tensorDeg_tmul, map_neg,
+      chowDegree_thetaRestrict F hrF hr₂,
       chowDegree_alphaClass_mul_thetaRestrict F hrF hr₂ hj]
     ring
   | add w₁ w₂ h₁ h₂ =>
-    rw [map_add, T_mul_add, map_add, h₁, h₂, map_add, neg_add]
+    rw [map_add, Distrib.left_distrib _ (liftTheta F w₁) (liftTheta F w₂), map_add, h₁, h₂,
+      map_add, neg_add]
 
 /-- **Top degree vanishing**: for a finite loopless matroid $M$ of rank $r + 1$, $r \in \mathbb{N}$,
 any element $i$ and `F : deletionFlats M i`, the summand `flatSummand F q` of `F` vanishes in
@@ -1242,8 +1192,7 @@ is the submodule `deletionSummand M i q`, $\theta_i$ is the deletion pullback `d
 and $A^q(N)_{\mathbb{R}}$ is the degree-$q$ piece `gradedPiece N q` of the Chow ring of a matroid
 $N$. -/
 theorem deletionSummand_le_gradedPiece (q : ℕ) : deletionSummand M i q ≤ gradedPiece M q := by
-  rintro _ ⟨a, ha, rfl⟩
-  exact deletionPullback_mem_gradedPiece i ha
+  exact map_gradedPiece_le i q
 
 /-- For a finite matroid $M$, any element $i$, `F : deletionFlats M i` and every $q$, the summand
 `flatSummand F q` of `F` in degree $q$ lies in $A^q(M)_{\mathbb{R}}$, the degree-$q$ piece
@@ -1252,10 +1201,9 @@ theorem flatSummand_le_gradedPiece (F : deletionFlats M i) (q : ℕ) :
     flatSummand F q ≤ gradedPiece M q := by
   rcases q with _ | q
   · exact bot_le
-  · intro u hu
-    obtain ⟨a, ha, rfl⟩ := (mem_flatSummand_succ F).mp hu
+  · rintro _ ⟨w, hw, rfl⟩
     rw [add_comm]
-    exact mul_mem_gradedPiece _ (xOf_mem_gradedPiece_one _) (deletionPullback_mem_gradedPiece i ha)
+    exact mul_mem_gradedPiece _ (xOf_mem_gradedPiece_one _) (deletionSummand_le_gradedPiece q hw)
 
 /-- For a finite matroid $M$, any element $i$ and every $q$, the coloop summand
 `coloopSummand M i q` in degree $q$ lies in
@@ -1263,10 +1211,9 @@ $A^q(M)_{\mathbb{R}}$, the degree-$q$ piece `gradedPiece M q` of the Chow ring o
 theorem coloopSummand_le_gradedPiece (q : ℕ) : coloopSummand M i q ≤ gradedPiece M q := by
   rcases q with _ | q
   · exact bot_le
-  · intro u hu
-    obtain ⟨a, ha, rfl⟩ := mem_coloopSummand_succ.mp hu
+  · rintro _ ⟨w, hw, rfl⟩
     rw [add_comm]
-    exact mul_mem_gradedPiece _ (xOf_mem_gradedPiece_one _) (deletionPullback_mem_gradedPiece i ha)
+    exact mul_mem_gradedPiece _ (xOf_mem_gradedPiece_one _) (deletionSummand_le_gradedPiece q hw)
 
 /-- For a finite matroid $M$, any element $i$ and $p, q \in \mathbb{N}$,
 $\theta_i(A^p(M \setminus \{i\})_{\mathbb{R}}) \cdot$
@@ -1294,13 +1241,8 @@ theorem mul_mem_flatSummand (F : deletionFlats M i) {p q : ℕ} {u v : ChowRing 
   · rw [flatSummand_zero, Submodule.mem_bot] at hv
     rw [hv, mul_zero]
     exact Submodule.zero_mem _
-  obtain ⟨a, ha, rfl⟩ := hu
-  obtain ⟨b, hb, rfl⟩ := (mem_flatSummand_succ F).mp hv
-  rw [← add_assoc, mem_flatSummand_succ]
-  refine ⟨a * b, mul_mem_gradedPiece _ ha hb, ?_⟩
-  rw [map_mul]
-  change _ = deletionPullback M i a * _
-  ring
+  obtain ⟨w, hw, rfl⟩ := hv
+  exact ⟨u * w, mul_mem_deletionSummand hu hw, mul_left_comm _ u w⟩
 
 /-- **Stability of the coloop summand under the deletion pullback $\theta_i$**: for a finite matroid
 $M$, any element $i$ and $p, q \in \mathbb{N}$, the product $u v$ of
@@ -1314,13 +1256,8 @@ theorem mul_mem_coloopSummand {p q : ℕ} {u v : ChowRing M} (hu : u ∈ deletio
   · rw [coloopSummand_zero, Submodule.mem_bot] at hv
     rw [hv, mul_zero]
     exact Submodule.zero_mem _
-  obtain ⟨a, ha, rfl⟩ := hu
-  obtain ⟨b, hb, rfl⟩ := mem_coloopSummand_succ.mp hv
-  rw [← add_assoc, mem_coloopSummand_succ]
-  refine ⟨a * b, mul_mem_gradedPiece _ ha hb, ?_⟩
-  rw [map_mul]
-  change _ = deletionPullback M i a * _
-  ring
+  obtain ⟨w, hw, rfl⟩ := hv
+  exact ⟨u * w, mul_mem_deletionSummand hu hw, mul_left_comm _ u w⟩
 
 /-- If $i \in E$ is not a coloop of a finite matroid $M$ with ground set $E$, then the coloop
 summand `coloopSummand M i q` vanishes in every degree $q$. -/
@@ -1435,41 +1372,20 @@ theorem chowDegree_flatSummand_mul_flatSummand (hr : M.eRank = r + 1)
   obtain ⟨a, ha, rfl⟩ := (mem_flatSummand_succ F).mp hu
   obtain ⟨b, hb, rfl⟩ := (mem_flatSummand_succ F').mp hv
   have hne : F.1.1 ≠ F'.1.1 := fun h => hFF' (Subtype.ext (Subtype.ext h))
+  rw [mul_mul_mul_comm, mul_comm, ← map_mul]
+  have nested {G H : deletionFlats M i} (h : G.1.1 ⊂ H.1.1) :
+      chowDegree M hr (deletionPullback M i (a * b) *
+        (xOf M (insert i G.1.1) * xOf M (insert i H.1.1))) = 0 := by
+    rw [xOf_insert_mul_xOf_insert_of_ssubset i h]
+    exact chowDegree_deletionSummand_mul_flatSummand hr G
+      ⟨_, mul_mem_gradedPiece _ ha hb, rfl⟩
+      ((mem_flatSummand_succ G).mpr ⟨_, x_mem_gradedPiece_one _ H.1, rfl⟩)
   by_cases h₁ : F.1.1 ⊆ F'.1.1
-  · have h := xOf_insert_mul_xOf_insert_of_ssubset (M := M) (i := i)
-      (Set.ssubset_iff_subset_ne.mpr ⟨h₁, hne⟩)
-    have hmem : xOf M (insert i F.1.1) * deletionPullback M i (x _ F'.1 * (a * b)) ∈
-        flatSummand F (1 + (p + q) + 1) := by
-      rw [mem_flatSummand_succ]
-      exact ⟨_, mul_mem_gradedPiece _ (x_mem_gradedPiece_one _ _)
-        (mul_mem_gradedPiece _ ha hb), rfl⟩
-    have heq : xOf M (insert i F.1.1) * deletionPullback M i a *
-        (xOf M (insert i F'.1.1) * deletionPullback M i b) =
-        xOf M (insert i F.1.1) * deletionPullback M i (x _ F'.1 * (a * b)) := by
-      rw [map_mul, map_mul]
-      linear_combination (deletionPullback M i a * deletionPullback M i b) * h
-    rw [heq]
-    exact chowDegree_eq_zero_of_mem_flatSummand hr F hmem
+  · exact nested (Set.ssubset_iff_subset_ne.mpr ⟨h₁, hne⟩)
   by_cases h₂ : F'.1.1 ⊆ F.1.1
-  · have h := xOf_insert_mul_xOf_insert_of_ssubset (M := M) (i := i)
-      (Set.ssubset_iff_subset_ne.mpr ⟨h₂, hne.symm⟩)
-    have hmem : xOf M (insert i F'.1.1) * deletionPullback M i (x _ F.1 * (a * b)) ∈
-        flatSummand F' (1 + (p + q) + 1) := by
-      rw [mem_flatSummand_succ]
-      exact ⟨_, mul_mem_gradedPiece _ (x_mem_gradedPiece_one _ _)
-        (mul_mem_gradedPiece _ ha hb), rfl⟩
-    have heq : xOf M (insert i F.1.1) * deletionPullback M i a *
-        (xOf M (insert i F'.1.1) * deletionPullback M i b) =
-        xOf M (insert i F'.1.1) * deletionPullback M i (x _ F.1 * (a * b)) := by
-      rw [map_mul, map_mul]
-      linear_combination (deletionPullback M i a * deletionPullback M i b) * h
-    rw [heq]
-    exact chowDegree_eq_zero_of_mem_flatSummand hr F' hmem
-  · have h := xOf_insert_mul_xOf_insert_of_not_subset (M := M) (i := i) h₁ h₂
-    have heq : xOf M (insert i F.1.1) * deletionPullback M i a *
-        (xOf M (insert i F'.1.1) * deletionPullback M i b) = 0 := by
-      linear_combination (deletionPullback M i a * deletionPullback M i b) * h
-    rw [heq, map_zero]
+  · rw [mul_comm (xOf M (insert i F.1.1))]
+    exact nested (Set.ssubset_iff_subset_ne.mpr ⟨h₂, hne.symm⟩)
+  · rw [xOf_insert_mul_xOf_insert_of_not_subset i h₁ h₂, mul_zero, map_zero]
 
 omit [M.Loopless] in
 /-- **The coloop summand annihilates the summand of `F`**: for a finite matroid $M$ with ground set
@@ -1490,10 +1406,9 @@ theorem coloopSummand_mul_flatSummand (F : deletionFlats M i) {p q : ℕ} {u v :
   rcases q with _ | q
   · rw [flatSummand_zero, Submodule.mem_bot] at hv
     rw [hv, mul_zero]
-  obtain ⟨a, ha, rfl⟩ := mem_coloopSummand_succ.mp hu
-  obtain ⟨b, hb, rfl⟩ := (mem_flatSummand_succ F).mp hv
-  have h := xOf_ground_diff_mul_xOf_insert (M := M) (i := i) F.1
-  linear_combination (deletionPullback M i a * deletionPullback M i b) * h
+  obtain ⟨a, -, rfl⟩ := mem_coloopSummand_succ.mp hu
+  obtain ⟨b, -, rfl⟩ := (mem_flatSummand_succ F).mp hv
+  rw [mul_mul_mul_comm, xOf_ground_diff_mul_xOf_insert i F.1, zero_mul]
 
 /-- **$\theta_i(A^*(M \setminus \{i\})_{\mathbb{R}})$ is isotropic when `i` is a coloop**: if `i` is
 a coloop of a finite loopless matroid $M$, $M$ has rank $r' + 2$ and $M \setminus \{i\}$ has rank
@@ -1750,19 +1665,7 @@ theorem deletionPullback_ellClass_mul_flatSummandEmbedding (F : deletionFlats M 
       have := K.2.1.subset_ground h
       rw [_root_.Matroid.contract_ground] at this
       exact this.2 (mem_insertFlat F)
-    simp only [hGi]
-    congr 2
-    ext e
-    simp only [Set.mem_sdiff, Set.mem_union, insertFlat_val, Set.mem_insert_iff,
-      Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨he | he | he, hei⟩
-      · exact Or.inl he
-      · exact absurd he hei
-      · exact Or.inr he
-    · rintro (he | he)
-      · exact ⟨Or.inl he, fun h => hK (h ▸ he)⟩
-      · exact ⟨Or.inr (Or.inr he), fun h => hi (h ▸ he)⟩
+    simp only [Set.union_sdiff_distrib, Set.sdiff_singleton_eq_self hK, hGi]
   -- The second factor.
   have e₂ : ellClass (M ↾ (insertFlat F).1) (fun K => (fun S => c' (S \ {i})) K -
       (fun S => c' (S \ {i})) (insertFlat F).1 * if i ∈ K then 1 else 0) =

@@ -132,7 +132,8 @@ def IsVerticalQuasiIso {N : ShuffleAlgebraFunctor k} {V W : AffineModulePoint N}
     (f : V ⟶ W) : Prop :=
   (∃ h : V.algebra = W.algebra, HEq f.algebra (eqToHom h)) ∧ QuasiIso f.map
 
-/-- A functor into an enhanced category inverts precisely the actual vertical weak maps. -/
+/-- A functor into an enhanced category inverts every actual vertical weak map (and possibly other
+maps). -/
 def InvertsVerticalQuasiIso (N : ShuffleAlgebraFunctor k) (Z : SSet.{u + 1})
     (a : (MathlibExt.AlgebraicGeometry.SimplicialDerivedModels.mapping
       (nerve (AffineModulePoint N)) Z) _⦋0⦌) : Prop :=

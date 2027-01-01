@@ -11,6 +11,7 @@ Let $\pi = (p_1, \dots, p_n)$ and $\sigma = (q_1, \dots, q_m)$ be nonempty seque
 ## Proof depends on
 
 - [Minimum spanning trees contain bottleneck paths](minimum-spanning-trees-contain-bottleneck-paths.md)
+- [Bottleneck Path Linear](bottleneck-path-linear.md)
 
 ## Sources
 

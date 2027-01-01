@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/probabilistic-serial-with-quotas/supply.md"}], "id": "af_450e465c2d2d06c71b4355e3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RandomAssignment.Supply"}}]}

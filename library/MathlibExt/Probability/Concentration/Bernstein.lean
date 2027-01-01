@@ -38,7 +38,7 @@ private lemma tsum_eq_add_tsum_shift_two {f : ℕ → ℝ} (hf : Summable f) :
     ∑' b, f b = f 0 + f 1 + ∑' b, f (b + 2) := by
   have h1 : Summable (fun b => f (b + 1)) := (summable_nat_add_iff 1).mpr hf
   rw [hf.tsum_eq_zero_add, h1.tsum_eq_zero_add]
-  show f 0 + (f 1 + ∑' b, f (b + 2)) = f 0 + f 1 + ∑' b, f (b + 2)
+  change f 0 + (f 1 + ∑' b, f (b + 2)) = f 0 + f 1 + ∑' b, f (b + 2)
   ring
 
 private lemma exp_sub_one_sub (y : ℝ) :
@@ -70,7 +70,13 @@ private lemma two_mul_three_pow_le_factorial (k : ℕ) :
           push_cast
           ring
 
-private lemma exp_sub_one_sub_le {u : ℝ} (hu0 : 0 ≤ u) (hu3 : u < 3) :
+/-- **For $0 \le u < 3$, $e^u - 1 - u$ is at most $u^2/(2(1 - u/3))$.** For every real $u$ with
+$0 \le u < 3$, $$e^u - 1 - u \le \frac{u^2/2}{1 - u/3}.$$
+
+Source: the bound of the exponential series by a geometric series in Bernstein's inequality:
+S. Bernstein (1924); see Boucheron, Lugosi and Massart, *Concentration Inequalities* (2013),
+Section 2.7 (not read; unverified). -/
+lemma exp_sub_one_sub_le {u : ℝ} (hu0 : 0 ≤ u) (hu3 : u < 3) :
     Real.exp u - 1 - u ≤ u ^ 2 / 2 / (1 - u / 3) := by
   have hS := Real.summable_pow_div_factorial u
   have hS2 : Summable (fun k : ℕ => u ^ (k + 2) / ((k + 2).factorial : ℝ)) :=
@@ -151,7 +157,12 @@ private lemma bennett_scalar {lam M x : ℝ} (hlam : 0 ≤ lam) (hM : 0 < M) (hx
   rw [hring] at hle
   linarith
 
-private lemma integrable_exp_mul_of_bounded {Ω : Type*} [MeasurableSpace Ω]
+/-- **For $\lambda \ge 0$ and a measurable random variable $X$ under a probability measure, with
+$|X| \le M$ almost surely, the
+variable $e^{\lambda X}$ is integrable.**
+
+Source: derived here. -/
+lemma integrable_exp_mul_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Ω → ℝ} {lam M : ℝ} (hlam0 : 0 ≤ lam)
     (hXm : Measurable X) (hbdd : ∀ᵐ ω ∂P, |X ω| ≤ M) :
@@ -166,7 +177,13 @@ private lemma integrable_exp_mul_of_bounded {Ω : Type*} [MeasurableSpace Ω]
         mul_le_mul_of_nonneg_left (le_abs_self _) hlam0
     _ ≤ lam * M := mul_le_mul_of_nonneg_left hω hlam0
 
-private lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
+/-- **For a centered measurable random variable $X$ under a probability measure, with $|X| \le M$
+almost surely, $M > 0$, and
+$0 \le \lambda$ with $\lambda M < 3$, the moment-generating function satisfies
+$\mathbb E[e^{\lambda X}] \le \exp\bigl(\lambda^2 \mathbb E[X^2] / (2 (1 - \lambda M / 3))\bigr)$.**
+
+Source: derived here. -/
+lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {M : ℝ} {X : Ω → ℝ} {lam : ℝ}
     (hM : 0 < M) (hlam0 : 0 ≤ lam) (hlam3 : lam * M < 3)
@@ -198,7 +215,7 @@ private lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     filter_upwards [hbdd] with ω hω
     exact bennett_scalar hlam0 hM hω
   have hreal : P.real Set.univ = 1 := by
-    show (P Set.univ).toReal = 1
+    change (P Set.univ).toReal = 1
     rw [measure_univ, ENNReal.toReal_one]
   have hInt1 : ∫ ω, (1 : ℝ) ∂P = 1 := by
     rw [integral_const, hreal, one_smul]
@@ -215,7 +232,7 @@ private lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     rw [e1, e2, e3, e4, hmean, hInt1]
     ring
   have hmgf : mgf X P lam ≤ 1 + K * (∫ ω, (X ω) ^ 2 ∂P) := by
-    show (∫ ω, Real.exp (lam * X ω) ∂P) ≤ _
+    change (∫ ω, Real.exp (lam * X ω) ∂P) ≤ _
     rw [← hIntg_eq]
     exact hmono
   have hexp : (1 : ℝ) + K * (∫ ω, (X ω) ^ 2 ∂P)
@@ -442,7 +459,7 @@ theorem bernstein_inequality {Ω : Type*} [MeasurableSpace Ω]
           bernstein_one_sided hMpos hVpos htpos hYindep hYmeas hmean' hbdd' hvar'
         have hYset : {ω | t ≤ ∑ i, (-(X i)) ω} = {ω | t ≤ -(∑ i, X i ω)} := by
           ext ω
-          show (t ≤ ∑ i, (-(X i)) ω) ↔ (t ≤ -(∑ i, X i ω))
+          change (t ≤ ∑ i, (-(X i)) ω) ↔ (t ≤ -(∑ i, X i ω))
           have heq : (∑ i, (-(X i)) ω) = -(∑ i, X i ω) := by
             simp only [Pi.neg_apply]
             exact Finset.sum_neg_distrib _
@@ -450,7 +467,7 @@ theorem bernstein_inequality {Ω : Type*} [MeasurableSpace Ω]
         have hsub : {ω | t ≤ |∑ i, X i ω|}
             ⊆ {ω | t ≤ ∑ i, X i ω} ∪ {ω | t ≤ -(∑ i, X i ω)} := by
           intro ω hω
-          show t ≤ ∑ i, X i ω ∨ t ≤ -(∑ i, X i ω)
+          change t ≤ ∑ i, X i ω ∨ t ≤ -(∑ i, X i ω)
           have hω' : t ≤ |∑ i, X i ω| := hω
           rcases le_total 0 (∑ i, X i ω) with hnn | hnp
           · left

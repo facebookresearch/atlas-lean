@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/many-to-many-stability/many-to-many-matching/definitions/pairwise-stability.md"}], "id": "af_5c51e38460a12cc5a0ac28db", "object": [{"location": {"declaration": "MathlibExt.GameTheory.ManyToManyMatching.Matching.IsPairwiseStable"}}]}

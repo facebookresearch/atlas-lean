@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/additive-combinatorics/additive-systems-for-the-integers/place-weight.md"}], "id": "af_fdbc90958bb29834f5100843", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Additive.CanonicalCollectionsWanted.placeWeight"}}]}

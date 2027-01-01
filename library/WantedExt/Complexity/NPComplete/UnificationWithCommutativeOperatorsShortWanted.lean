@@ -22,7 +22,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnificationWithCommutativeOperatorsWanted
+public import CSLibExt.Complexity.NPComplete.UnificationWithCommutativeOperatorsDefs
 
 @[expose] public section
 
@@ -42,7 +42,7 @@ for `1 ≤ i ≤ n`, where `e ≡ f` if and only if `e = f`, or `e = (a + b)`, `
 either `a ≡ c` and `b ≡ d`, or `a ≡ d` and `b ≡ c`?
 
 The instance, its token encoding and the question are those of
-`UnificationWithCommutativeOperatorsWanted`
+`UnificationWithCommutativeOperatorsDefs`
 (`UnificationWithCommutativeOperators.UnificationWithCommutativeOperatorsInstance`,
 `UnificationWithCommutativeOperators.WellFormed` and
 `UnificationWithCommutativeOperators.UnificationWithCommutativeOperatorsFeasible`). In the

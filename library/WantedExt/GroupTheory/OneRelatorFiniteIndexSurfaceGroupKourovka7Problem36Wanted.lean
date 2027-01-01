@@ -19,7 +19,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.SurfacePresentation
-public import WantedExt.GroupTheory.OnCoherenceOfOneRelatorGroupsWanted
+public import Mathlib.GroupTheory.ResiduallyFinite
+public import MathlibExt.GroupTheory.OneRelatorGroup
 
 @[expose] public section
 
@@ -32,7 +33,7 @@ Mel'nikov). UnsolvedMath record UM-00700433 (`KOU-7.36`), dataset ulamai/Unsolve
 CC BY 4.0.
 
 Defined by a single defining relation is `Group.OneRelator` from
-`WantedExt/GroupTheory/OnCoherenceOfOneRelatorGroupsWanted.lean`: isomorphic to `⟨x₁, …, xₙ | r⟩`
+`MathlibExt/GroupTheory/OneRelatorGroup.lean`: isomorphic to `⟨x₁, …, xₙ | r⟩`
 for some `n` and word `r` (`r = 1` allowed, so free groups of finite rank qualify). Fundamental
 groups of compact surfaces are given by the classification of surfaces: free groups (surfaces with
 boundary) and the closed surface groups `⟨a₁, b₁, …, a_g, b_g | [a₁, b₁] ⋯ [a_g, b_g]⟩` and `⟨c₁, …,

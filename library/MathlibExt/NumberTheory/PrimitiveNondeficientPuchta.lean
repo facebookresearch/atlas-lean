@@ -18,14 +18,14 @@ import all MathlibExt.NumberTheory.PrimitiveNondeficient
 /-!
 # Generalized Puchta lemma for primitive non-deficient numbers
 
-Let $n$ be primitive non-deficient with $k$ distinct prime factors and least prime factor $p_1$,
-where $(p_1, k) \ne (3, 3)$. For rational $0 < \alpha < 1$ with $H(n) \ge 2 + \alpha$, where
-$H(n)$ is the product of $p/(p-1)$ over the prime divisors of $n$, some prime divisor $p$ with
-exponent $a$ in $n$ satisfies $p^{a+1} < \max(2(k+2+p_1)/\alpha, k(k+1))$.
+Let $n$ be primitive non-deficient with $k$ distinct prime factors and least prime factor $p_1$.
+For rational $\alpha > 0$ with $H(n) \ge 2 + \alpha$, where $H(n)$ is the product of $p/(p-1)$
+over the prime divisors of $n$, some prime divisor $p$ with exponent $a$ in $n$ satisfies
+$p^{a+1} < \max(2(k+2+p_1)/\alpha, k(k+1))$.
 The proof compares the correction product for $h(n)$ with an upper bound from the deficient
 proper divisor $n/p_1$. It uses an existing telescoping-product bound $p_1 \le k$ in place of
-Zelinsky's deduction from Grün's bound. The estimates do not need the exception on $(p_1,k)$
-or the upper bound on $\alpha$; both hypotheses are kept as in Lemma 9.
+Zelinsky's deduction from Grün's bound; unlike Zelinsky's Lemma 9, the Lean theorem assumes
+neither $(p_1, k) \ne (3, 3)$ nor $\alpha < 1$.
 
 ## References
 
@@ -47,21 +47,22 @@ set_option autoImplicit false
 namespace MathlibExt.NumberTheory.PrimitiveNondeficientWanted
 
 /-- **Generalized Puchta lemma.** Let $n$ be a primitive non-deficient number with $k$ distinct
-prime factors, the least of which is $p_1$, and suppose that $(p_1, k) \ne (3, 3)$. Let $\alpha$
-be a rational number with $0 < \alpha < 1$ such that $H(n) \ge 2 + \alpha$, where
+prime factors, the least of which is $p_1$. Let $\alpha > 0$
+be a rational number such that $H(n) \ge 2 + \alpha$, where
 $H(n) = \prod_p p/(p-1)$ is the product over the distinct primes $p$ dividing $n$. Then some
 prime factor $p$ of $n$ satisfies $p^{a+1} < \max\bigl(2(k + 2 + p_1)/\alpha,\ k(k+1)\bigr)$,
 where $a$ is the exponent of $p$ in $n$.
 
 Source: Joshua Zelinsky, "Must a Primitive Non-Deficient Number
 Always Have a Small Component?", Lemma 9
-(label `GeneralizedPuchtalemma`). -/
+(label `GeneralizedPuchtalemma`).
+The source assumes $(p_1, k) \ne (3, 3)$ and $\alpha < 1$; the bound without those two assumptions
+is derived here. -/
 public theorem exists_pow_factorization_add_one_lt_max
     (n p₁ : ℕ) (hn : IsPrimitiveNondeficient n)
     (hp₁ : p₁ ∈ n.primeFactors)
     (hmin : ∀ q ∈ n.primeFactors, p₁ ≤ q)
-    (hne : ¬ (p₁ = 3 ∧ n.primeFactors.card = 3))
-    (α : ℚ) (hα0 : 0 < α) (hα1 : α < 1)
+    (α : ℚ) (hα0 : 0 < α)
     (hH : 2 + α ≤ abundancySup n) :
     ∃ p ∈ n.primeFactors,
       ((p ^ (n.factorization p + 1) : ℕ) : ℚ) <
@@ -69,8 +70,6 @@ public theorem exists_pow_factorization_add_one_lt_max
           (2 * ((n.primeFactors.card : ℚ) + 2 + (p₁ : ℚ)) / α)
           ((n.primeFactors.card : ℚ) *
             ((n.primeFactors.card : ℚ) + 1)) := by
-  have _ := hne
-  have _ := hα1
   let k : ℚ := n.primeFactors.card
   let B := max (2 * (k + 2 + (p₁ : ℚ)) / α) (k * (k + 1))
   change ∃ p ∈ n.primeFactors, ((p ^ (n.factorization p + 1) : ℕ) : ℚ) < B

@@ -1,33 +1,37 @@
 # Presburger arithmetic with the generalized polynomial ⌊βn⌊αn⌉⌉ is undecidable
 
-Adding to Presburger arithmetic over the integers the function n ↦ ⌊βn⌊αn⌉⌉, built with the nearest-integer operation, yields an undecidable first-order theory whenever 1, α, α² are linearly independent over the rationals and β is nonzero.
-
-**Setting.** For a real number $x$ let $\lfloor x\rceil=\lfloor x+1/2\rfloor$ be the nearest integer to $x$. *Generalized polynomials* are the functions $\mathbb Z\to\mathbb R$ built from real polynomials using the integer part function, addition and multiplication. For $\alpha,\beta\in\mathbb R$ consider
+**Theorem A (Konieczny).** Fix $\alpha,\beta\in\mathbb R$ with $\beta\ne 0$ such that $1,\alpha,\alpha^2$ are linearly independent over $\mathbb Q$. Let $g:\mathbb Z\to\mathbb Z$ be the [twice-rounded product](twice-rounded-product.md)
 
 $$
-g(n)=\bigl\lfloor\beta n\lfloor\alpha n\rceil\bigr\rceil\qquad(n\in\mathbb Z),
+g(n)=\bigl\lfloor\beta n\lfloor\alpha n\rceil\bigr\rceil,
+\qquad \lfloor x\rceil=\lfloor x+1/2\rfloor.
 $$
 
-and the first-order theories $\mathrm{Th}(\mathbb Z;<,+,g)$ and $\mathrm{Th}(\mathbb Z;+,1,g)$, with $g$ a unary function symbol.
+Then the first-order theory of $(\mathbb Z;<,+,g)$ is undecidable. There is no algorithm that, given a sentence with strict order, addition and a unary function symbol for $g$, decides whether it is true in this structure.
 
-**Theorem (Konieczny).** Let $\alpha,\beta\in\mathbb R$ with $\beta\neq0$ be such that $1,\alpha,\alpha^2$ are linearly independent over $\mathbb Q$. Then the first-order theory of $(\mathbb Z;<,+,g)$ is undecidable (Theorem A of the source), and so is the first-order theory of $(\mathbb Z;+,1,g)$ (Corollary 1.2).
+## Remarks
 
-For an ordinary polynomial $f$ of degree at least $2$, multiplication is definable in $(\mathbb Z;+,f)$, so undecidability is immediate; for generalized polynomials no such definition is available, and the source conjectures that $\mathrm{Th}(\mathbb Z;<,+,g)$ is undecidable for every generalized polynomial $g$ with $\liminf_{n\to\infty}|g(n)|/n^2>0$. The theorem verifies this for one family. The source also proves undecidability of $\mathrm{Th}(\mathbb Z;<,+,g)$ for a bounded generalized polynomial, the quadratic Sturmian-type sequence $g(n)=1$ if the distance $\|\alpha n^2\|_{\mathbb R/\mathbb Z}$ from $\alpha n^2$ to the nearest integer is less than $\rho$ and $g(n)=0$ otherwise, whenever $0<\rho<1/4$ and $\alpha$ is not a rational linear combination of $1$ and $\rho$ (Theorem B).
+The source's claims beyond the statement above.
+
+- The base theory of $(\mathbb Z;<,+)$ is a presentation of [decidable Presburger arithmetic](../../../first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md). For an ordinary integer-valued polynomial of degree at least two, addition and that polynomial already define multiplication (§1.1, pp. 1:1–1:2).
+- Konieczny uses multiplication on finite sets at a common scale (§1.3, p. 1:3). In §§3.5–3.6 the [definable endpoints](definable-progression-endpoints.md) and the [second-difference test](quadratic-progression-test.md) select progressions on which $g$ agrees with a quadratic. For positive integers $m,a,b,c$, the test in (3.19) asks for such a progression of step $m$ containing $a,b,a+b,m+c$, together with the equality $D_g(m,c)=D_g(a,b)$, where $D_g(x,y)=g(x+y)-g(x)-g(y)+g(0)$ by (3.3). The undecidability criterion is [Proposition 2.1](poor-mans-multiplication.md).
+- [Corollary 1.2](twice-rounded-product-without-order.md) treats the language with $1$ instead of order. The wider growth conjecture is described under [generalized polynomials](generalized-polynomials.md).
+- Theorem B (§1.2, p. 1:3) gives a bounded example. For real $\alpha,\rho$ with $0<\rho<1/4$ and $\alpha\notin\mathbb Q+\mathbb Q\rho$, let $b(n)$ be $1$ when the [distance to the nearest integer](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/littlewood-conjecture/dist-to-nearest-int.md) of $\alpha n^2$ is less than $\rho$, and $0$ otherwise. Then the first-order theory of $(\mathbb Z;<,+,b)$ is undecidable.
 
 ## Depends on
 
-- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
+- [The twice-rounded product ⌊βn⌊αn⌉⌉](twice-rounded-product.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
+- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
+- [Deciding membership in a set of sentences](../decides-sentence-set.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The core is a "poor man's multiplication" lemma: if $Q\subseteq\mathbb Z^4$ contains only tuples of the form $(m,km,lm,klm)$ and, for every finite $F\subseteq\mathbb Z^2$, some $m\neq0$ with $(m,km,lm,klm)\in Q$ for all $(k,l)\in F$, then $\mathrm{Th}(\mathbb Z;+,1,Q)$ is undecidable, because the partial operations $a\times_m b=c\iff(m,a,b,c)\in Q$ behave like multiplication on any finite set, which suffices to interpret arithmetic on finite initial segments and hence to encode undecidable problems. The main work is to define such a set $Q$ in $(\mathbb Z;<,+,g)$, which is where the linear independence of $1,\alpha,\alpha^2$ is used. For the version without order, the relation $<$ is definable in $(\mathbb Z;+,1,g)$ through a result essentially due to Neale that every sufficiently large integer is a sum of a bounded number of values $n\lfloor\alpha n\rceil$. A good expansion links pages for the poor man's multiplication lemma and for the definability of order.
+- [Undecidability with addition, 1 and poor man's multiplication](poor-mans-multiplication.md)
+- [Definable endpoints of progressions for the twice-rounded product](definable-progression-endpoints.md)
+- [A second-difference test for quadratic behavior on a progression](quadratic-progression-test.md)
 
 ## Sources
 
-- J. Konieczny, "Decidability of extensions of Presburger arithmetic by generalised polynomials", *Logical Methods in Computer Science* 21(4), paper 1, 2025, doi:[10.46298/lmcs-21(4:1)2025](https://doi.org/10.46298/lmcs-21(4:1)2025); read in arXiv:2402.09647v4 ([arXiv](https://arxiv.org/abs/2402.09647v4)): Theorems A and B and Corollary 1.2 in the introduction, the conjecture before them, and Proposition 2.1 (poor man's multiplication) opening Section 2.
+- Jakub Konieczny, [*Decidability of extensions of Presburger arithmetic by generalised polynomials*](https://arxiv.org/abs/2402.09647v4), Logical Methods in Computer Science 21(4), paper 1 (2025), doi:10.46298/lmcs-21(4:1)2025. §§1.1–1.3, pp. 1:1–1:3, Conjecture 1.1, Theorem A, (1.3), Corollary 1.2, (1.4), Theorem B and proof outline; §2, Proposition 2.1, p. 1:6; §3.2, (3.3), p. 1:8; §§3.5–3.6, pp. 1:12–1:14, Lemma 3.7 and (3.16)–(3.19).

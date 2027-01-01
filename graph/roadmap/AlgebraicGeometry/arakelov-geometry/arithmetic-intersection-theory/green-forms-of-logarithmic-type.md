@@ -45,31 +45,59 @@ logarithmic type along $Y$ such that $dd^c [g_Y] + \delta_Y$ is smooth; for exam
    $Y$ of codimension $p$ on $M$, classes $g \in \widetilde{\mathcal{D}}^{p-1,p-1}(M)$ of real
    currents with $dd^c g + \delta_Y$ smooth, differ by an element of $\widetilde{A}^{p-1,p-1}(M)$.
 
-A good expansion has pages for:
-
-- the local integrability and functoriality of forms of logarithmic type (Gillet–Soulé 1.3.3–1.3.4);
-- the proof of item 1: first for a smooth $Y$ in a projective $X$ with surjective restriction maps
-  on cohomology, by blowing up $Y$, then in general by an embedded modification making the inverse
-  image of $Y$ a divisor with normal crossings, the $\partial\bar\partial$-lemma on a smooth
-  projective compactification, and restriction to $X$ (Gillet–Soulé 1.3.6–1.3.9);
-- the star product and its properties, items 2 and 3 (Gillet–Soulé §§2.1–2.2; Bost–Gillet–Soulé
-  §1.3);
-- the proof of item 4, from the equality of the $d$-, $\partial$- and $\bar\partial$-cohomology of
-  currents and of smooth forms (Gillet–Soulé, proof of Theorem 1.2.2).
-
 ## Depends on
 
-- [Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/poincare-lelong-formula.md), for currents of
-  integration and the Green form $-\log \lVert s \rVert^2$ of a divisor
+- [Dolbeault complex and cohomology](../../hodge-theory/kahler-hodge-theory/dolbeault-complex-and-cohomology.md),
+  for forms of type $(p,q)$ and the operators $\partial$ and $\bar\partial$
+- [Currents of integration and the support theorems](../../birational-geometry/l2-extension-and-currents/currents-of-integration.md),
+  for currents on complex manifolds, proper push-forwards and integration over the regular locus
+  of an analytic set
+- [Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/poincare-lelong-formula.md),
+  for the normalization $dd^c = \frac{i}{2\pi}\partial\bar\partial$ and the norm of a meromorphic
+  section $s$ of a holomorphic line bundle with a smooth hermitian metric
+- [Chow groups with supports and their products](chow-groups-with-supports.md), for cycles of given
+  codimension and the intersection multiplicities in $Y \cdot Z$ for properly intersecting cycles
 - [Resolution of singularities of quasi-projective varieties](../../birational-geometry/resolution-of-singularities/resolution-of-singularities-of-quasi-projective-varieties.md),
   for the resolutions $\psi_j$ in the definition of the star product
 
 ## Proof depends on
 
+- [Currents of integration and the support theorems](../../birational-geometry/l2-extension-and-currents/currents-of-integration.md),
+  for local finiteness of the volume of the regular locus and closedness of the integration current
+- [Poincaré–Lelong formula](../../birational-geometry/l2-extension-and-currents/poincare-lelong-formula.md),
+  for the Green equation of $-\log \lVert s \rVert^2$ in codimension one
+- [Blow-ups along smooth centres and total transforms](../../birational-geometry/resolution-of-singularities/blow-ups-along-smooth-centres.md),
+  for smoothness of the blow-up and its exceptional divisor in the smooth-centre case of item 1
 - [Principalization of ideal sheaves in characteristic zero](../../birational-geometry/resolution-of-singularities/principalization-of-ideal-sheaves.md),
-  for the embedded modification in the proof of item 1
+  for a modification with normal crossing support over $Y$ in item 1
 - [Resolution of singularities of quasi-projective varieties](../../birational-geometry/resolution-of-singularities/resolution-of-singularities-of-quasi-projective-varieties.md),
-  for the smooth projective compactification in the proof of item 1
+  for resolution of the projective closure in item 1
+- [The $\partial\bar\partial$-lemma](../../hodge-theory/kahler-hodge-theory/frolicher-degeneration-and-ddbar-lemma.md),
+  for exact closed forms of pure type on a smooth projective compactification in item 1
+
+## Expansion
+
+A good expansion separates the following definitions and results:
+
+- **Logarithmic type.** The local normal crossing expression and the push-forward of forms by
+  integration along the smooth fibres over $X \setminus Y$; the local integrability and
+  functoriality of forms of logarithmic type (Gillet–Soulé 1.3.3–1.3.4).
+- **Green forms.** The Green equation for the current of a locally integrable form; existence in
+  item 1 for smooth $Y$ in projective $X$ with surjective restriction maps on cohomology, and
+  existence for arbitrary closed irreducible $Y$ of positive codimension in smooth quasi-projective
+  $X$ (Gillet–Soulé 1.3.6–1.3.9).
+- **Star product of representatives.** Local integrability of $\psi_j^* g_Y$ and independence of
+  $g_Y \wedge \delta_Z$ from the resolutions under the one-sided condition on the components of
+  $Z$ in item 2; the Green equation for $Y \cdot Z$ under the stronger hypothesis of proper
+  intersection.
+- **Star product on classes.** Independence of representatives and commutativity for properly
+  intersecting pairs in item 2, and associativity for triples meeting properly both pairwise and
+  jointly in item 3 (Gillet–Soulé §§2.1–2.2; Bost–Gillet–Soulé §1.3).
+- **Forms and currents on a complex manifold.** The comparison of the $d$-, $\partial$- and
+  $\bar\partial$-cohomology of currents and of smooth forms (Gillet–Soulé, proof of Theorem 1.2.2).
+  Item 4 has three distinct conclusions: existence of a smooth representative for $\gamma$ when
+  $\partial\bar\partial\gamma$ is smooth, injectivity of the map on quotients, and existence of
+  a smooth representative for the difference of two Green currents for the same cycle.
 
 ## Sources
 

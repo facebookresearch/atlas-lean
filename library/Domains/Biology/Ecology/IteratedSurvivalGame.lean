@@ -70,15 +70,32 @@ open MeasureTheory ProbabilityTheory Finset unitInterval
 
 namespace Domains.Biology.Ecology.IteratedSurvivalGame
 
--- The two single-step actions: cooperate (`C`) and defect (`D`).
+/-- **Actions in the iterated survival game.** The two actions, $C$ and $D$, that a player can play
+in one step.
+
+Source: as defined on the repository page `step-kernel.md` in the folder `iterated-survival-games/`
+of `graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`evolutionary-games-and-cooperation/`, which credits O. Salagnac and J. Wakeley, Journal of
+Mathematical Biology 82 (2021), Article 17 (Sect. 1 (Table 1; survival is independent across the
+two players and across the steps) and Sect. 2 (the transition matrices (2)–(5) are this kernel
+with the two states in which the individual is dead merged)), and gives no full reference for it
+(not read; unverified). -/
 inductive Action
   | C
   | D
   deriving DecidableEq
 
--- `survival a b c d x y`: the probability that an individual playing `x` against a partner
--- playing `y` survives one step, `a` for `C` against `C`, `b` for `C` against `D`, `c` for `D`
--- against `C` and `d` for `D` against `D` (Table 1 of the source).
+/-- **Survival probabilities of one step.** For $a, b, c, d \in [0, 1]$, the probability that an
+individual playing $x$ against a partner playing $y$ survives one step is $a$ for $C$ against $C$,
+$b$ for $C$ against $D$, $c$ for $D$ against $C$ and $d$ for $D$ against $D$.
+
+Source: as defined on the repository page `step-kernel.md` in the folder `iterated-survival-games/`
+of `graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`evolutionary-games-and-cooperation/`, which credits O. Salagnac and J. Wakeley, Journal of
+Mathematical Biology 82 (2021), Article 17 (Sect. 1 (Table 1; survival is independent across the
+two players and across the steps) and Sect. 2 (the transition matrices (2)–(5) are this kernel
+with the two states in which the individual is dead merged)), and gives no full reference for it
+(not read; unverified). -/
 def survival (a b c d : I) : Action → Action → I
   | .C, .C => a
   | .C, .D => b
@@ -428,16 +445,16 @@ all $x, y$ and equals $(x^m - y^m)/(x - y)$ when $x \ne y$. Then the probability
 $A(S_j; S_i)$ (`survivalProb a b c d a₀ n j i`) that an individual playing $S_j$ against a
 partner playing $S_i$ is alive after the $n$ steps satisfies the following. For $j \ge i$,
 
-$$A(S_j;S_i) = a^{2(n-j)}(bc)^{j-i}d^{2i} + a(1-a)\,a_0^{j}\,G_{n-j}(a_0, a^2)
-+ c(1-b)\,a^{2(n-j)}a_0^{i}\,G_{j-i}(a_0, bc)
-+ d(1-d)\,a^{2(n-j)}(bc)^{j-i}\,G_{i}(a_0, d^2).$$
+$$A(S_j;S_i) = a^{2(n-j)}(bc)^{j-i}d^{2i} + a(1-a)\,a_0^{j}\,G_{n-j}(a_0, a^2) +
+c(1-b)\,a^{2(n-j)}a_0^{i}\,G_{j-i}(a_0, bc) +
+d(1-d)\,a^{2(n-j)}(bc)^{j-i}\,G_{i}(a_0, d^2).$$
 
 For $j \le i$ the same formula holds with $b$ and $c$ exchanged and $i$ and $j$ exchanged.
 Against the fully cooperative partner $S_0$, when $a > 0$, $a_0 \ne a^2$ and $a_0 \ne bc$,
 
-$$A(S_j;S_0) = \frac{a-a^2}{a_0-a^2}\,a_0^{n}
-+ a^{2n}\left[\frac{a_0-c}{a_0-bc}\Big(\frac{bc}{a^2}\Big)^{j}
-+ \Big(\frac{c-bc}{a_0-bc}-\frac{a-a^2}{a_0-a^2}\Big)\Big(\frac{a_0}{a^2}\Big)^{j}\right].$$
+$$A(S_j;S_0) = \frac{a-a^2}{a_0-a^2}\,a_0^{n} +
+a^{2n}\left[\frac{a_0-c}{a_0-bc}\Big(\frac{bc}{a^2}\Big)^{j} +
+\Big(\frac{c-bc}{a_0-bc}-\frac{a-a^2}{a_0-a^2}\Big)\Big(\frac{a_0}{a^2}\Big)^{j}\right].$$
 
 Without these three conditions, $A(S_j; S_0)$ is the same for every value of $d$. The source takes
 all five survival probabilities in the open interval from $0$ to $1$ and $a > d$; the theorem does

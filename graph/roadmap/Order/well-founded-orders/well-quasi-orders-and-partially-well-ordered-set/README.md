@@ -9,6 +9,8 @@ On the natural numbers, a strictly decreasing sequence could never supply a forw
 ## Statements
 
 - [Well-quasi-ordered relations (`WellQuasiOrdered`)](well-quasi-orders-and-partially-well-ordered-set.md).
+- [Finite multisets over a well-quasi-order are well-quasi-ordered](finite-multisets-over-a-well-quasi-order.md)
+- [Labelled forests of bounded depth are well-quasi-ordered](labelled-forests-of-bounded-depth.md)
 
 ## In Mathlib
 

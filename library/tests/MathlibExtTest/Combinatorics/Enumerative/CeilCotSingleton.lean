@@ -14,7 +14,7 @@ open Real
 
 -- At the first admissible index the three ceilings are 0, 1, and 2.
 example : {n : ℕ | 1 ≤ n ∧ ⌈cot (π / (2 * n))⌉ = 1} = {2} := by
-  apply (MetaMathlibExt.ceil_cot_singleton_iff 1 2 (by decide) (by decide)).2
+  apply (MetaMathlibExt.ceil_cot_singleton_iff 1 2 (by decide)).2
   norm_num [cot_eq_cos_div_sin, sin_pi_div_two, cos_pi_div_two, sin_pi_div_four,
     cos_pi_div_four, sin_pi_div_six, cos_pi_div_six, Int.ceil_eq_iff]
   constructor <;> nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_nonneg 3]
@@ -22,7 +22,7 @@ example : {n : ℕ | 1 ≤ n ∧ ⌈cot (π / (2 * n))⌉ = 1} = {2} := by
 -- The fiber of 4 is not the singleton {5}: the next ceiling is already at most 4.
 example : {n : ℕ | 1 ≤ n ∧ ⌈cot (π / (2 * n))⌉ = 4} ≠ {5} := by
   intro h
-  have hnext := ((MetaMathlibExt.ceil_cot_singleton_iff 4 5 (by decide) (by decide)).1 h).2.2
+  have hnext := ((MetaMathlibExt.ceil_cot_singleton_iff 4 5 (by decide)).1 h).2.2
   norm_num at hnext
   have ht : 1 / 4 < tan (π / 12) :=
     lt_trans (by linarith [pi_gt_three]) (lt_tan (by positivity) (by linarith [pi_pos]))
@@ -185,7 +185,7 @@ example : Nat.nth A 0 = 1 ∧ Nat.nth B 0 = 2 := by
     simp only [Int.cast_neg, Int.cast_natCast, mul_neg, div_neg, ← tan_inv_eq_cot, tan_neg,
       inv_neg, Int.floor_neg]
   obtain ⟨h₁, h₂, h₃⟩ := first_ceilings
-  have hfiber := (MetaMathlibExt.ceil_cot_singleton_iff 1 2 le_rfl le_rfl).mpr
+  have hfiber := (MetaMathlibExt.ceil_cot_singleton_iff 1 2 le_rfl).mpr
     ⟨show g 1 = (1 : ℤ) - 1 from h₁, h₂, show g 3 = (1 : ℤ) + 1 from h₃⟩
   have hu := (Set.eq_singleton_iff_unique_mem.mp hfiber).2
   have ha : A 1 := ⟨le_rfl, 2, ⟨le_rfl, by rw [hneg, h₂]; norm_num⟩, fun m hm =>

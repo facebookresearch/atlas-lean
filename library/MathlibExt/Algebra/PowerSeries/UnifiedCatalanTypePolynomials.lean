@@ -78,26 +78,33 @@ theorem constantCoeff_trinomialNegPowSeries (lam c α β : ℝ) {m : ℕ} (hm : 
   simp
 
 /-- **The trinomial series at exponent one.** For all real numbers $\alpha, \beta$ and every
-natural number $m \ne 0$, the formal expansion of $(1 - \alpha t + \beta t^m)^{-\lambda}$ in
-powers of $t$ at $\lambda = -1$ is the polynomial $1 - \alpha t + \beta t^m$ itself.
+natural number $m$, the negative real power of the trinomial $1 - \alpha t + \beta t^m$ with
+exponent $\lambda = -1$ as a power series in $t$, that is, the binomial series $(1 + u)^1 = 1 + u$
+with $u = -\alpha t + \beta t^m$ substituted, is the polynomial $1 - \alpha t + \beta t^m$ itself.
+Since $1 + u$ is a polynomial in $u$, this holds also for $m = 0$, where the constant term of $u$ is
+$\beta$ and need not vanish. The paper's formal expansion of
+$(1 - \alpha t + \beta t^m)^{-\lambda}$ in powers of $t$
+at $\lambda = -1$, for $m \ne 0$, is the special case.
 
 Source: M. A. Pathan and T. Usman, *Unified Catalan-Type Polynomials with Matrix
 Formulations and Applications*, INTEGERS 26 (2026), Article A105, Equation (6). -/
-theorem trinomialNegPowSeries_neg_one (α β : ℝ) {m : ℕ} (hm : m ≠ 0) :
+theorem trinomialNegPowSeries_neg_one (α β : ℝ) {m : ℕ} :
     trinomialNegPowSeries (-1) 1 α β m = 1 - C α * X + C β * X ^ m := by
-  set u : PowerSeries ℝ := C (-α / 1) * X + C (β / 1) * X ^ m with hu_def
-  have hu0 : constantCoeff u = 0 := by simp [u, hm]
-  have hu : HasSubst u := HasSubst.of_constantCoeff_zero' hu0
-  have hone : subst u (1 : PowerSeries ℝ) = 1 := by
-    rw [← coe_substAlgHom hu, map_one]
+  -- Substituting into the polynomial `1 + X` needs no `HasSubst`.
+  have hsubst (u : PowerSeries ℝ) : subst u (1 + X : PowerSeries ℝ) = 1 + u := by
+    have h : (1 + X : PowerSeries ℝ) =
+        (((1 + MvPolynomial.X () : MvPolynomial Unit ℝ)) : MvPowerSeries Unit ℝ) := by
+      simp [PowerSeries.X]
+    rw [PowerSeries.subst_def, h, MvPowerSeries.subst_coe]
+    simp
   have h1 : (-(-1 : ℝ)) = ((1 : ℕ) : ℝ) := by norm_num
   unfold trinomialNegPowSeries
-  rw [← hu_def, h1, binomialSeries_nat, pow_one, subst_add hu, subst_X hu, hone]
-  simp [u, map_neg]
+  rw [h1, binomialSeries_nat, pow_one, hsubst]
+  simp [map_neg]
   ring
 
-/-- **Kampé de Fériet polynomials.** For natural numbers $m, n$ and elements $x, y$ of a
-commutative $\mathbb{R}$-algebra, the Kampé de Fériet (two-variable Hermite) polynomial is
+/-- **Kampé de Fériet polynomials.** For natural numbers $m, n$ and elements $x, y$ of an
+$\mathbb{R}$-algebra, the Kampé de Fériet (two-variable Hermite) polynomial is
 
 $$H^m_n(x, y) = \sum_{r=0}^{q} \frac{n!}{r!\,(n - m r)!}\, y^r x^{n - m r},$$
 
@@ -107,18 +114,18 @@ power series in $t$.
 
 Source: M. A. Pathan and T. Usman, *Unified Catalan-Type Polynomials with Matrix
 Formulations and Applications*, INTEGERS 26 (2026), Article A105, Equation (2). -/
-noncomputable def kampeDeFerietHermite {A : Type*} [CommRing A] [Algebra ℝ A] (m n : ℕ)
+noncomputable def kampeDeFerietHermite {A : Type*} [Semiring A] [Algebra ℝ A] (m n : ℕ)
     (x y : A) : A :=
   ∑ r ∈ Finset.range (n / m + 1),
     ((n.factorial : ℝ) / ((r.factorial : ℝ) * ((n - m * r).factorial : ℝ))) •
       (y ^ r * x ^ (n - m * r))
 
 /-- **The zeroth Kampé de Fériet polynomial.** For every natural number $m$ and all elements
-$x, y$ of a commutative $\mathbb{R}$-algebra, $H^m_0(x, y) = 1$.
+$x, y$ of an $\mathbb{R}$-algebra, $H^m_0(x, y) = 1$.
 
 Source: M. A. Pathan and T. Usman, *Unified Catalan-Type Polynomials with Matrix
 Formulations and Applications*, INTEGERS 26 (2026), Article A105, Equation (2). -/
-theorem kampeDeFerietHermite_zero {A : Type*} [CommRing A] [Algebra ℝ A] (m : ℕ) (x y : A) :
+theorem kampeDeFerietHermite_zero {A : Type*} [Semiring A] [Algebra ℝ A] (m : ℕ) (x y : A) :
     kampeDeFerietHermite m 0 x y = 1 := by
   simp [kampeDeFerietHermite]
 

@@ -28,12 +28,12 @@ The right side is the image of the minor ideal under $S\to R$. For $n=2$ the emp
 
 ## Proof depends on
 
-- The Hilbert–Burch theorem, as recalled by the authors on p. 7, identifies generators of $I$ with signed maximal minors, presenting $R$ as a specialization of the generic maximal-minor quotient for a matrix with $n-1$ rows and $n$ columns.
+- [Recovering height-two generators from the signed maximal minors](recovering-generators-from-the-relation-matrix.md)
 - Corollary 3.4 applied to this specialization yields the ideal of minors of size $n-2$ in $R$, with exponent $n-(n-1)=1$.
 
 ## Expansion
 
-Formalize Corollary 3.5 for a generically Gorenstein graded quotient by a perfect height-two ideal, using its minimal Hilbert–Burch presentation to compute the canonical trace.
+Check the hypotheses of Corollaries 3.4 and 3.5 against the source. After identifying the maximal minors with the defining ideal, verify that the transposed matrix gives the required specialization of the generic maximal-minor quotient and compute the exponent in its trace formula.
 
 ## Sources
 

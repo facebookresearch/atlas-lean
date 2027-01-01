@@ -5,20 +5,31 @@ Let $(P_1, P_2, \dots)$ have the GEM($\theta$) distribution, $P_1 = W_1$ and $P_
 ## Depends on
 
 - [Stick-breaking weights](../../../../Probability/bayesian-statistics/dirichlet-process/stick-weight.md)
+- [The GEM law](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/gem-measure.md)
+- [Decreasing rearrangement of the weights](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/rank-desc.md)
+- [The Poisson–Dirichlet law](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/pd-measure.md)
+- [Tie partition of a sequence of draws](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/tie-partition.md)
 - [Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp.md)
 - [Closed-form law of the Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp-prob.md)
 
 ## Proof depends on
 
+- [Almost-sure nonnegativity and unit sum of the GEM weights](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/ae-has-sum-gem-measure.md)
+- [Characterization of a prescribed tie partition by equalities among draws](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/tie-partition-eq-iff.md)
+- [Measurability of the tie partition event](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/measurable-set-tie-partition-eq.md)
+- [Integral of a countable sum of nonnegative functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/nonnegative-series.md)
+- [Mixed moments of a beta variable and its complement](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/beta-distribution/integral-pow-mul-one-sub-pow-beta-measur.md)
+- [Beta-function ratio as a quotient of rising factorials](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/beta-add-nat-div-beta.md)
+- [Probability of a prescribed set partition under the Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp-apply.md)
+- [Hoppe's urn law for the block sizes of the Chinese restaurant process](crp-map-block-sizes-eq-hoppe-law.md)
 - [Ewens sampling formula](ewens-prob.md)
 - [The allelic partition of the Chinese restaurant process follows the Ewens sampling formula](crp-map-block-sizes.md)
 
 ## Expansion
 
-1. The GEM($\theta$) and PD($\theta$) distributions, and the size-biased permutation relating them.
-2. The [Ewens sampling formula](ewens-prob.md) and the [Chinese restaurant process and Hoppe's urn](crp-map-block-sizes.md).
-3. The computation of $P(\Pi_n = \pi)$ given GEM weights, by conditioning on the order of first appearance and Beta integrals.
-4. The equality with the Chinese restaurant law.
+1. The GEM($\theta$) law of the PD($\theta$) masses in size-biased order (order of first appearance in an infinite i.i.d. sample from those masses).
+2. The conditional probability of $\Pi_n = \pi$ given the weights as a sum of $\prod_{B \in \pi} P_{j_B}^{|B|}$ over pairwise distinct block labels $j_B$.
+3. The equality of the GEM($\theta$) mean of this sum with the Chinese restaurant probability of $\pi$.
 
 ## Sources
 

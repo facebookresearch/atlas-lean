@@ -20,12 +20,12 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartition
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountTwoThreeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesOneDivF1CubeThreeDissection
 
-import all MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Combinatorics.Enumerative.Partition.Basic
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -33,7 +33,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.KTupleRegularPartitions
+import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
 /-!
 # Congruences for `ℓ`-regular tripartitions, `ℓ ∈ {2, 3}` — remaining 3-dissections
@@ -50,6 +53,8 @@ open scoped PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
 
+open QSeriesTransfer
+
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
@@ -58,7 +63,8 @@ local notation "𝔣" => qEulerProduct
 
 namespace regularTripartitionComplete
 
-open oddDistincts_pentagonal_recurrence QPochhammer
+open one_div_f1_pow_four_eight_twelve_two_dissection QPochhammer
+open f1_mul_f3_two_dissection (norm_pow_lt_one)
 
 /-- A primitive cube root of unity in `ℂ`. -/
 private noncomputable def omega : ℂ :=
@@ -71,19 +77,20 @@ private lemma omega_sq_add_omega_add_one : omega ^ 2 + omega + 1 = 0 := by
   · simp only [omega, sq, Complex.add_im, Complex.mul_im, Complex.one_im, Complex.zero_im]
     ring
 
-private lemma omega_cube : omega ^ 3 = 1 := by
-  linear_combination (omega - 1) * omega_sq_add_omega_add_one
+private lemma omega_primitive : IsPrimitiveRoot omega 3 := by
+  apply isPrimitiveRoot_of_mem_nthRootsFinset (by decide : Nat.Prime 3)
+  · apply (Polynomial.mem_nthRootsFinset (by decide : 0 < 3) 1).mpr
+    linear_combination (omega - 1) * omega_sq_add_omega_add_one
+  · intro h
+    have := omega_sq_add_omega_add_one
+    norm_num [h] at this
 
 private lemma prod_omega_cube (a b : ℂ) :
     (a + b) * (a + omega * b) * (a + omega ^ 2 * b) = a ^ 3 + b ^ 3 := by
   linear_combination (a ^ 2 * b + a * b ^ 2) * omega_sq_add_omega_add_one +
-    (a * b ^ 2 + b ^ 3) * omega_cube
+    (a * b ^ 2 + b ^ 3) * omega_primitive.pow_eq_one
 
-private lemma norm_omega : ‖omega‖ = 1 := by
-  rw [Complex.norm_def, Complex.normSq_apply]
-  have h : -(1 / 2 : ℝ) * -(1 / 2) + Real.sqrt 3 / 2 * (Real.sqrt 3 / 2) = 1 := by
-    nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)]
-  simp only [omega, h, Real.sqrt_one]
+private lemma norm_omega : ‖omega‖ = 1 := omega_primitive.norm'_eq_one (by decide)
 
 private lemma norm_omega_mul {q : ℂ} (h : ‖q‖ < 1) : ‖omega * q‖ < 1 := by
   rw [norm_mul, norm_omega, one_mul]; exact h
@@ -91,8 +98,7 @@ private lemma norm_omega_mul {q : ℂ} (h : ‖q‖ < 1) : ‖omega * q‖ < 1 :
 private lemma norm_omega_sq_mul {q : ℂ} (h : ‖q‖ < 1) : ‖omega ^ 2 * q‖ < 1 := by
   rw [norm_mul, norm_pow, norm_omega, one_pow, one_mul]; exact h
 
-private lemma omega_ne_zero : omega ≠ 0 := by
-  intro h; have := norm_omega; simp [h] at this
+private lemma omega_ne_zero : omega ≠ 0 := omega_primitive.ne_zero (by decide)
 
 private lemma euler_eq_qPoch {q : ℂ} (hq : ‖q‖ < 1) :
     eulerFunction q = qPochhammerInfRaw q q := by
@@ -102,14 +108,14 @@ private lemma euler_eq_qPoch {q : ℂ} (hq : ‖q‖ < 1) :
 
 private lemma euler_pow_eq_qPoch {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) :
     eulerFunction (q ^ k) = qPochhammerInfRaw (q ^ k) (q ^ k) :=
-  euler_eq_qPoch (norm_pow_lt hq hk)
+  euler_eq_qPoch (norm_pow_lt_one hq hk)
 
 private lemma prod_omega_factor_dvd (q : ℂ) (m : ℕ) :
     (1 - q ^ (3 * m)) * (1 - (omega * q) ^ (3 * m)) * (1 - (omega ^ 2 * q) ^ (3 * m)) =
       (1 - q ^ (3 * m)) ^ 3 := by
-  rw [mul_pow, mul_pow, pow_mul omega 3 m, omega_cube, one_pow, one_mul,
+  rw [mul_pow, mul_pow, pow_mul omega 3 m, omega_primitive.pow_eq_one, one_pow, one_mul,
     ← pow_mul omega 2 (3 * m), show 2 * (3 * m) = 3 * (2 * m) by ring, pow_mul omega 3 (2 * m),
-    omega_cube, one_pow, one_mul]
+    omega_primitive.pow_eq_one, one_pow, one_mul]
   ring
 
 private lemma prod_omega_factor_mod1 (q : ℂ) (m : ℕ) :
@@ -117,10 +123,10 @@ private lemma prod_omega_factor_mod1 (q : ℂ) (m : ℕ) :
         (1 - (omega ^ 2 * q) ^ (3 * m + 1)) =
       1 - q ^ (3 * (3 * m + 1)) := by
   have h1 : omega ^ (3 * m + 1) = omega := by
-    rw [pow_add, pow_mul, omega_cube, one_pow, one_mul, pow_one]
+    rw [pow_add, pow_mul, omega_primitive.pow_eq_one, one_pow, one_mul, pow_one]
   have h2 : (omega ^ 2) ^ (3 * m + 1) = omega ^ 2 := by
     rw [← pow_mul, show 2 * (3 * m + 1) = 3 * (2 * m) + 2 by ring, pow_add, pow_mul,
-      omega_cube, one_pow, one_mul]
+      omega_primitive.pow_eq_one, one_pow, one_mul]
   rw [mul_pow, mul_pow, h1, h2]
   have h3 : q ^ (3 * (3 * m + 1)) = (q ^ (3 * m + 1)) ^ 3 := by rw [← pow_mul]; ring_nf
   rw [h3]
@@ -132,10 +138,10 @@ private lemma prod_omega_factor_mod2 (q : ℂ) (m : ℕ) :
         (1 - (omega ^ 2 * q) ^ (3 * m + 2)) =
       1 - q ^ (3 * (3 * m + 2)) := by
   have h1 : omega ^ (3 * m + 2) = omega ^ 2 := by
-    rw [pow_add, pow_mul, omega_cube, one_pow, one_mul]
+    rw [pow_add, pow_mul, omega_primitive.pow_eq_one, one_pow, one_mul]
   have h2 : (omega ^ 2) ^ (3 * m + 2) = omega := by
     rw [← pow_mul, show 2 * (3 * m + 2) = 3 * (2 * m + 1) + 1 by ring, pow_add, pow_mul,
-      omega_cube, one_pow, one_mul, pow_one]
+      omega_primitive.pow_eq_one, one_pow, one_mul, pow_one]
   rw [mul_pow, mul_pow, h1, h2]
   have h3 : q ^ (3 * (3 * m + 2)) = (q ^ (3 * m + 2)) ^ 3 := by rw [← pow_mul]; ring_nf
   rw [h3]
@@ -163,11 +169,11 @@ private lemma euler_prod_omega {q : ℂ} (h : ‖q‖ < 1) :
   have h0 := hasProd_euler_mod3 h
   have h1 := hasProd_euler_mod3 (norm_omega_mul h)
   have h2 := hasProd_euler_mod3 (norm_omega_sq_mul h)
-  have h9 := (hasProd_eulerFunction (norm_pow_lt h (by decide : (9 : ℕ) ≠ 0))).congr_fun
+  have h9 := (hasProd_eulerFunction (norm_pow_lt_one h (by decide : (9 : ℕ) ≠ 0))).congr_fun
     (g := fun m : ℕ => 1 - q ^ (9 * m + 9)) (fun m => by rw [← pow_mul]; ring_nf)
   have hlhs := ((h0.mul h1).mul h2).mul h9
-  have h3 := hasProd_euler_mod3 (norm_pow_lt h (by decide : (3 : ℕ) ≠ 0))
-  have h3' := (hasProd_eulerFunction (norm_pow_lt h (by decide : (3 : ℕ) ≠ 0))).congr_fun
+  have h3 := hasProd_euler_mod3 (norm_pow_lt_one h (by decide : (3 : ℕ) ≠ 0))
+  have h3' := (hasProd_eulerFunction (norm_pow_lt_one h (by decide : (3 : ℕ) ≠ 0))).congr_fun
     (g := fun m : ℕ => 1 - q ^ (3 * m + 3)) (fun m => by rw [← pow_mul]; ring_nf)
   have hrhs := h3.mul ((h3'.mul h3').mul h3')
   have hval : eulerFunction (q ^ 3) *
@@ -189,12 +195,12 @@ private lemma euler_prod_omega {q : ℂ} (h : ‖q‖ < 1) :
   ring
 
 private lemma omega_pow_three_mul (k : ℕ) (q : ℂ) : (omega * q) ^ (3 * k) = q ^ (3 * k) := by
-  rw [mul_pow, pow_mul, omega_cube, one_pow, one_mul]
+  rw [mul_pow, pow_mul, omega_primitive.pow_eq_one, one_pow, one_mul]
 
 private lemma omega_sq_pow_three_mul (k : ℕ) (q : ℂ) :
     (omega ^ 2 * q) ^ (3 * k) = q ^ (3 * k) := by
-  rw [mul_pow, ← pow_mul, show 2 * (3 * k) = 3 * (2 * k) by ring, pow_mul, omega_cube,
-    one_pow, one_mul]
+  rw [mul_pow, ← pow_mul, show 2 * (3 * k) = 3 * (2 * k) by ring, pow_mul,
+    omega_primitive.pow_eq_one, one_pow, one_mul]
 
 /-- Analytic 3-dissection of `f₁² / f₂` in terms of `eulerFunction`. -/
 private lemma f1_sq_div_f2_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
@@ -203,10 +209,10 @@ private lemma f1_sq_div_f2_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1)
         2 * q * (eulerFunction (q ^ 3) * eulerFunction (q ^ 18) ^ 2 /
           (eulerFunction (q ^ 6) * eulerFunction (q ^ 9))) := by
   have hc := eulerFunction_sq_mul_three_dissection hq h
-  have n2 := euler_ne (norm_pow_lt h two_ne_zero)
-  have n6 := euler_ne (norm_pow_lt h (by decide : (6 : ℕ) ≠ 0))
-  have n9 := euler_ne (norm_pow_lt h (by decide : (9 : ℕ) ≠ 0))
-  have n18 := euler_ne (norm_pow_lt h (by decide : (18 : ℕ) ≠ 0))
+  have n2 := eulerFunction_ne_zero (norm_pow_lt_one h two_ne_zero)
+  have n6 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (6 : ℕ) ≠ 0))
+  have n9 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (9 : ℕ) ≠ 0))
+  have n18 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (18 : ℕ) ≠ 0))
   field_simp
   linear_combination hc
 
@@ -242,12 +248,12 @@ private lemma analytic_f2_cube_div_f1_cube {q : ℂ} (hq : q ≠ 0) (h : ‖q‖
   set f6 := eulerFunction (q ^ 6)
   set f9 := eulerFunction (q ^ 9)
   set f18 := eulerFunction (q ^ 18)
-  have n1 : f1 ≠ 0 := euler_ne h
-  have n2 : f2 ≠ 0 := euler_ne (norm_pow_lt h two_ne_zero)
-  have n3 : f3 ≠ 0 := euler_ne (norm_pow_lt h (by decide : (3 : ℕ) ≠ 0))
-  have n6 : f6 ≠ 0 := euler_ne (norm_pow_lt h (by decide : (6 : ℕ) ≠ 0))
-  have n9 : f9 ≠ 0 := euler_ne (norm_pow_lt h (by decide : (9 : ℕ) ≠ 0))
-  have n18 : f18 ≠ 0 := euler_ne (norm_pow_lt h (by decide : (18 : ℕ) ≠ 0))
+  have n1 : f1 ≠ 0 := eulerFunction_ne_zero h
+  have n2 : f2 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h two_ne_zero)
+  have n3 : f3 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (3 : ℕ) ≠ 0))
+  have n6 : f6 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (6 : ℕ) ≠ 0))
+  have n9 : f9 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (9 : ℕ) ≠ 0))
+  have n18 : f18 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (18 : ℕ) ≠ 0))
   set u := f9 ^ 2 / f18
   set v := f3 * f18 ^ 2 / (f6 * f9)
   set w := f6 * f9 ^ 2 / (f3 * f18)
@@ -268,11 +274,11 @@ private lemma analytic_f2_cube_div_f1_cube {q : ℂ} (hq : q ≠ 0) (h : ‖q‖
     euler_prod_omega h
   have hprod2 : f2 * eulerFunction ((omega * q) ^ 2) *
       eulerFunction ((omega ^ 2 * q) ^ 2) * f18 = f6 ^ 4 := by
-    have hp := euler_prod_omega (norm_pow_lt h two_ne_zero)
+    have hp := euler_prod_omega (norm_pow_lt_one h two_ne_zero)
     have e1 : (omega * q) ^ 2 = omega ^ 2 * q ^ 2 := by ring
     have e2 : (omega ^ 2 * q) ^ 2 = omega * q ^ 2 := by
       calc (omega ^ 2 * q) ^ 2 = omega ^ 3 * omega * q ^ 2 := by ring
-        _ = omega * q ^ 2 := by rw [omega_cube, one_mul]
+        _ = omega * q ^ 2 := by rw [omega_primitive.pow_eq_one, one_mul]
     have e3 : (q ^ 2) ^ 9 = q ^ 18 := by rw [← pow_mul]
     have e4 : (q ^ 2) ^ 3 = q ^ 6 := by rw [← pow_mul]
     rw [e1, e2]
@@ -288,8 +294,8 @@ private lemma analytic_f2_cube_div_f1_cube {q : ℂ} (hq : q ≠ 0) (h : ‖q‖
     rw [← hmul, ← h0, ← h1, ← h2]
     set d1 := eulerFunction ((omega * q) ^ 2)
     set d2 := eulerFunction ((omega ^ 2 * q) ^ 2)
-    have n2a : d1 ≠ 0 := euler_ne (norm_pow_lt (norm_omega_mul h) two_ne_zero)
-    have n2b : d2 ≠ 0 := euler_ne (norm_pow_lt (norm_omega_sq_mul h) two_ne_zero)
+    have n2a : d1 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one (norm_omega_mul h) two_ne_zero)
+    have n2b : d2 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one (norm_omega_sq_mul h) two_ne_zero)
     have hlhs : (f1 ^ 2 / f2) *
         (eulerFunction (omega * q) ^ 2 / d1) *
         (eulerFunction (omega ^ 2 * q) ^ 2 / d2) *
@@ -343,23 +349,12 @@ private lemma analytic_f2_cube_div_f1_cube {q : ℂ} (hq : q ≠ 0) (h : ‖q‖
   rw [hlhs_eq, hrhs_eq] at hmul_both
   exact hmul_both
 
-private lemma represents_X_local : Represents (X : ℤ⟦X⟧) id := by
-  intro τ
-  simpa +contextual [coeff_X, apply_ite, ite_mul] using
-    hasSum_ite_eq (1 : ℕ) (Function.Periodic.qParam 1 (τ : ℂ))
-
 private lemma represents_const_nat (k : ℕ) : Represents (k : ℤ⟦X⟧) (fun _ => (k : ℂ)) := by
   simpa using represents_const (k : ℤ)
 
-private lemma represents_add {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hF : Represents F f) (hG : Represents G g) :
-    Represents (F + G) (fun q => f q + g q) := by
-  intro τ
-  simpa [map_add, add_mul] using (hF τ).add (hG τ)
-
 end regularTripartitionComplete
 
-open regularTripartitionComplete oddDistincts_pentagonal_recurrence in
+open regularTripartitionComplete one_div_f1_pow_four_eight_twelve_two_dissection in
 /-- **Toh's 3-dissection of $f_2^3 / f_1^3$.** For $k \ge 1$ let
 $f_k = \prod_{m \ge 1} (1 - q^{km})$ be the Euler product, an integer power series in $q$. Then
 $$
@@ -385,7 +380,7 @@ public theorem f2_cube_div_f1_cube_three_dissection :
   have h6 := represents_euler 6 (by decide)
   have h9 := represents_euler 9 (by decide)
   have h18 := represents_euler 18 (by decide)
-  have hx := represents_X_local
+  have hx := represents_X
   have hlhs := (((h2.pow 3).mul (h3.pow 8)).mul h9).mul h18
   have t0 := (((h3.pow 7).mul h6).mul h9).mul h18
   have t1 := (((represents_const_nat 3).mul hx).mul (h6.pow 4)).mul (h9.pow 6)
@@ -393,7 +388,7 @@ public theorem f2_cube_div_f1_cube_three_dissection :
     (h9.pow 3)).mul (h18.pow 3))
   have t3 := (((((represents_const_nat 12).mul (hx.pow 3)).mul (h3.pow 2)).mul
     (h6.pow 2)).mul (h18.pow 6))
-  have hrhs := (h1.pow 3).mul (represents_add (represents_add (represents_add t0 t1) t2) t3)
+  have hrhs := (h1.pow 3).mul (((t0.add t1).add t2).add t3)
   exact hlhs.eq_of_eval hrhs (fun _ => analytic_f2_cube_div_f1_cube)
 
 /-! ## The 3-dissection of 3-regular tripartitions -/
@@ -491,9 +486,10 @@ private lemma coeff_expand_mul_extract {R : Type*} [CommRing R] {d : ℕ} (hd : 
       nlinarith
     rw [coeff_expand_of_not_dvd _ hd _ hndvd, zero_mul]
 
-/-- Extracting `3*n + r` from `expand 3 D * F = expand 3 N₀ + X * expand 3 N₁ + X² * expand 3 N₂`.
--/
-private lemma extract_three_slices {R : Type*} [CommRing R] {D F N0 N1 N2 : R⟦X⟧}
+/-- Over a commutative ring, if `D(X³) F(X) = N₀(X³) + X N₁(X³) + X² N₂(X³)`, then for
+`r = 0, 1, 2` the series with coefficients `[X^(3n + r)] F` multiplied by `D` equals `Nᵣ`.
+No invertibility assumption on `D` is needed. -/
+public lemma extract_three_slices {R : Type*} [CommRing R] {D F N0 N1 N2 : R⟦X⟧}
     (h : PowerSeries.expand 3 (by decide) D * F =
       PowerSeries.expand 3 (by decide) N0 + X * PowerSeries.expand 3 (by decide) N1 +
         X ^ 2 * PowerSeries.expand 3 (by decide) N2) :

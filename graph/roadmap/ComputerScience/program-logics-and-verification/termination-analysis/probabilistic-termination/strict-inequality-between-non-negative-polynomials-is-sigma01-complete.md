@@ -9,11 +9,9 @@ For any positive integer $k$, consider pairs $(P, Q)$ of multivariate polynomial
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-## Expansion
-
-- Prove that for any integer-coefficient polynomial $D(x_1, \ldots, x_k)$, writing $D(x_1, \ldots, x_k)^2 - 1 = P(x_1, \ldots, x_k) - Q(x_1, \ldots, x_k)$ with non-negative integer-coefficient polynomials $P, Q$ gives, for every $(n_1, \ldots, n_k) \in \mathbb{N}^k$, $D(n_1, \ldots, n_k) = 0$ if and only if $P(n_1, \ldots, n_k) < Q(n_1, \ldots, n_k)$ (Kobayashi, Dal Lago and Grellois, 2020, LMCS 16(4:2), proof of Lemma 3.1, p. 2:11).
-- Prove that the set of satisfiable Diophantine equations over $\mathbb{N}$ is [$\Sigma^0_1$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)-complete (via [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)) and that the set of pairs $(P, Q)$ with $P(n_1, \ldots, n_k) < Q(n_1, \ldots, n_k)$ for some tuple in $\mathbb{N}^k$ is recursively enumerable, hence in $\Sigma^0_1$ (stated without proof in Kobayashi, Dal Lago and Grellois, 2020, LMCS 16(4:2), proof of Lemma 3.1, p. 2:11).
+- [Σ₁ is the class of recursively enumerable predicates](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
+- [Solvability of Diophantine equations over the natural numbers is Σ⁰₁-complete](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/solvability-of-diophantine-equations-over-the-naturals-is-sigma01-complete.md)
+- [Zeros of an integer polynomial as a strict inequality between polynomials with non-negative coefficients](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/zeros-of-an-integer-polynomial-as-a-strict-inequality.md)
 
 ## Sources
 

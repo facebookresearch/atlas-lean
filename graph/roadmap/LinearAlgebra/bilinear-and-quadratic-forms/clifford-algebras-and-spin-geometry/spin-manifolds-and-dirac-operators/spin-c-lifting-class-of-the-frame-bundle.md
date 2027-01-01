@@ -22,12 +22,8 @@ denotes smooth circle-valued functions, not the constant circle sheaf.
 ## Proof depends on
 
 - [Obstruction to a spin structure](stiefel-whitney-obstruction-to-spin-structures.md)
-
-## Expansion
-
-Compare the sign cocycle for the spin cover with its image under inclusion of
-signs in the circle. Track the two connecting homomorphisms for multiplication
-by two and for the exponential sequence.
+- [Exactness for the integral Bockstein at two](../../../../Topology/algebraic-topology/homology-cohomology/part-01/integral-bockstein-at-two.md), for the connecting map $\beta_2$.
+- [Naturality of the connecting morphisms of short exact complexes](../../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/functorial-exact-six-term-homology-sequences/nat-trans.md), for the comparison of the two coefficient sequences.
 
 ## Sources
 

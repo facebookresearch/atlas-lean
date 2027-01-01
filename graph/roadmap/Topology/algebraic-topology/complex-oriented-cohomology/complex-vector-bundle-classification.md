@@ -17,7 +17,11 @@ $m^*H\cong\operatorname{pr}_1^*H\otimes\operatorname{pr}_2^*H$.
 
 - [CW complexes](../homotopy-theory/cw-complex.md)
 - [Homotopy of continuous maps](../homotopy-theory/homotopy.md)
-- [Isomorphism classes of complex vector bundles](bundle-classification-prerequisites/complex-bundle-classes.md)
+- [Isomorphism classes of complex vector bundles](bundle-classification-prerequisites/complex-bundle-quotient.md)
+- [Pullback on isomorphism classes of complex vector bundles](bundle-classification-prerequisites/pullback-of-complex-bundles.md)
+- [Whitney sum of complex vector bundles](bundle-classification-prerequisites/whitney-sum.md)
+- [Tensor product of numerable complex vector bundles](bundle-classification-prerequisites/tensor-product-bundle.md)
+- [Linear Hom bundles and the dual of a complex vector bundle](bundle-classification-prerequisites/hom-and-dual-bundles.md)
 - [The tautological complex bundle in the Grassmannian model](bundle-classification-prerequisites/tautological-complex-bundle.md)
 
 ## Proof depends on

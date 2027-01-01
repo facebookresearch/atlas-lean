@@ -15,8 +15,8 @@ Let $(Q_t)$ be a strongly continuous positive contraction semigroup on $C[0, 1]$
 - [Contraction property of the Wright–Fisher diffusion semigroup](norm-wf-semigroup-le.md)
 - [Strong continuity of the Wright–Fisher diffusion semigroup](tendsto-wf-semigroup-nhds-ge-zero.md), for continuity at zero.
 - [Polynomials form a core for the neutral Wright–Fisher semigroup](polynomials-form-a-core-for-the-neutral-wf-semig.md)
-- [Range criterion for a core of a semigroup generator](../../../../../Analysis/operator-theory/core-criterion-for-semigroup-generators.md), for the equivalence between the core property and the two density conditions.
-- [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/necessity-half-of-hille-yosida-generators-of-con.md), for the resolvent formula at every $\lambda>0$.
+- [Dense range criterion for a core of a contraction semigroup generator](../../../../../Analysis/operator-theory/dense-range-test-for-a-generator-core.md), for the equivalence between the core property and the two density conditions.
+- [Laplace resolvent of a contraction semigroup](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/laplace-resolvent-of-contraction-semigroups.md), for the resolvent formula at every $\lambda>0$.
 - [Continuous linear maps commute with interval integrals](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md), for point evaluation on $C[0,1]$.
 - [Uniqueness from a one-sided Laplace transform on a real ray](../../../../../Analysis/harmonic-analysis/integral-transforms/uniqueness-of-laplace-and-mellin-transforms/uniqueness-on-a-real-laplace-ray.md), for bounded continuous real functions of time.
 

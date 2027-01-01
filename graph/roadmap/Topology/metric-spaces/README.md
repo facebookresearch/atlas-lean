@@ -15,6 +15,7 @@ Metric, pseudometric and extended metric spaces: balls, boundedness and diameter
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](heine-borel.md)
 - [Open ball in a pseudometric space](metric-open-ball.md)
 - [Ultrametric distance](is-ultrametric-dist.md)
+- [Triangle inequality for pseudometric distance](triangle-inequality-for-pseudometric-distance.md)
 - [The distance to a set is 1-Lipschitz](distance-to-a-set.md)
 - [The distance to a nonempty set vanishes exactly on its closure](distance-to-a-set-vanishes-exactly-on-the-closure.md)
 - [A thickening of a compact set stays inside an open set containing it](compact-set-thickening-in-an-open-set.md)

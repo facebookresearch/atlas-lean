@@ -211,10 +211,6 @@ private theorem ex_congr {g h : (Fin n → β) → ℝ} (hgh : ∀ u, g u = h u)
 private theorem ex_one : ex s (fun _ => 1) = 1 := by
   unfold ex; simp only [mul_one]; exact s.sum_prod_noise
 
-private theorem ex_nonneg {g : (Fin n → β) → ℝ} (hg : ∀ u, 0 ≤ g u) : 0 ≤ ex s g :=
-  Finset.sum_nonneg fun u _ =>
-    mul_nonneg (Finset.prod_nonneg fun k _ => (s.noise k).weights_nonneg _) (hg u)
-
 private theorem ex_mono {g h : (Fin n → β) → ℝ} (hgh : ∀ u, g u ≤ h u) : ex s g ≤ ex s h :=
   Finset.sum_le_sum fun u _ =>
     mul_le_mul_of_nonneg_left (hgh u) (Finset.prod_nonneg fun k _ => (s.noise k).weights_nonneg _)

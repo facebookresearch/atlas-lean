@@ -22,6 +22,7 @@
 - [Time to the most recent common ancestor of the whole population under Kingman’s coalescent](time-to-the-most-recent-common-ancestor-of-the-w.md)
 - [Law of the total branch length of Kingman's coalescent](law-of-the-total-branch-length-of-kingman-s-coal.md)
 - [Laplace transform of the time to the most recent common ancestor in Kingman's coalescent](tmrca-laplace-transform.md)
+- [Closed form of the Laplace transform of the coalescent time of the whole population](closed-form-laplace-transform-of-the-population-tmrca.md)
 
 ## Watterson's estimator
 
@@ -51,6 +52,7 @@
 - [Cyclical pedigree model](cyclical-pedigree-model/README.md)
 - [Genealogy of stationary continuous-state branching populations](genealogy-of-stationary-continuous-state-branching-populations/README.md)
 - [Sample genealogies of critical birth–death processes](sample-genealogies-of-critical-birth-death-processes/README.md)
+- [Kingman moments](kingman-moments.md)
 - [Mutation-rate ratio from segregating-site counts](mutation-rate-ratio-from-segregating-site-counts.md)
 
 ## Mutation-rate ratios from segregating-site counts

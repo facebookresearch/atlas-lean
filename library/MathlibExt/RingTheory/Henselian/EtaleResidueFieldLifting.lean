@@ -43,6 +43,7 @@ public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import Mathlib.RingTheory.TensorProduct.Basic
 public import Mathlib.RingTheory.Unramified.Basic
 public import Mathlib.RingTheory.Unramified.LocalRing
+import Mathlib.RingTheory.LocalRing.Etale
 import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
 import Mathlib.RingTheory.Smooth.Flat
 import Mathlib.Tactic
@@ -64,12 +65,8 @@ open IsLocalRing
 private theorem hensSplit_map_maximalIdeal_le {R : Type u} [CommRing R] [IsLocalRing R]
     {S : Type v} [CommRing S] [Algebra R S] [Module.Finite R S] (m : Ideal S) (hm : m.IsMaximal) :
     (maximalIdeal R).map (algebraMap R S) ≤ m := by
-  rw [Ideal.map_le_iff_le_comap]
-  haveI := hm
-  have hmax : (m.comap (algebraMap R S)).IsMaximal :=
-    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (algebraMap R S)
-      (fun x => Algebra.IsIntegral.isIntegral x) m
-  rw [IsLocalRing.eq_maximalIdeal hmax]
+  have := Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) m
+  exact Ideal.map_le_iff_le_comap.mpr (IsLocalRing.eq_maximalIdeal this).ge
 
 /-- For a commutative local ring `R` and a commutative `R`-algebra `S` that is finite as an
 `R`-module, the quotient `S ⧸ 𝔪_R S` by the extension of the maximal ideal of `R` is an
@@ -81,26 +78,6 @@ private theorem hensSplit_isArtinianRing_quotient {R : Type u} [CommRing R] [IsL
   have : Module.Finite (R ⧸ maximalIdeal R) (S ⧸ (maximalIdeal R).map (algebraMap R S)) :=
     .of_restrictScalars_finite R _ _
   exact .of_finite (R ⧸ maximalIdeal R) _
-
-private theorem hensSplit_finite_maximalSpectrum {R : Type u} [CommRing R] [IsLocalRing R]
-    {S : Type v} [CommRing S] [Algebra R S] [Module.Finite R S] : Finite (MaximalSpectrum S) := by
-  set J : Ideal S := (maximalIdeal R).map (algebraMap R S) with hJ
-  have : IsArtinianRing (S ⧸ J) := hensSplit_isArtinianRing_quotient (R := R)
-  let F : MaximalSpectrum S → MaximalSpectrum (S ⧸ J) := fun m =>
-    have := m.isMaximal
-    ⟨m.asIdeal.map (Ideal.Quotient.mk J),
-      Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective
-        (by rw [Ideal.mk_ker]; exact hensSplit_map_maximalIdeal_le (R := R) _ m.isMaximal)⟩
-  refine Finite.of_injective F ?_
-  intro m₁ m₂ h
-  have h2 : (m₁.asIdeal.map (Ideal.Quotient.mk J)).comap (Ideal.Quotient.mk J) =
-      (m₂.asIdeal.map (Ideal.Quotient.mk J)).comap (Ideal.Quotient.mk J) := by
-    have := congrArg MaximalSpectrum.asIdeal h
-    simp only [F] at this
-    rw [this]
-  rw [Ideal.comap_map_mk (hensSplit_map_maximalIdeal_le (R := R) _ m₁.isMaximal),
-    Ideal.comap_map_mk (hensSplit_map_maximalIdeal_le (R := R) _ m₂.isMaximal)] at h2
-  exact MaximalSpectrum.ext h2
 
 private theorem hensSplit_isIdempotentElem_eq_of_mk_eq {R : Type u} [CommRing R]
   [HenselianLocalRing R]
@@ -141,91 +118,31 @@ private theorem hensSplit_isLocalRing_quotient {S : Type v} [CommRing S] (e : S)
 
 end hensSplitHelpers
 
+/-- A commutative algebra `S` that is finite as a module over a Henselian local ring `R` has a
+finite complete system of orthogonal idempotents `e` such that every quotient
+`S ⧸ (1 - e i)` is a local ring. -/
 private theorem HenselianLocalRing.exists_completeOrthogonalIdempotents_quotient
     {R : Type u} [CommRing R] [HenselianLocalRing R]
     {S : Type v} [CommRing S] [Algebra R S] [Module.Finite R S] :
-    ∃ (_ : Fintype (MaximalSpectrum S)) (e : MaximalSpectrum S → S),
-      CompleteOrthogonalIdempotents e ∧
-      (∀ m : MaximalSpectrum S, e m ∉ m.asIdeal) ∧
-      (∀ m m' : MaximalSpectrum S, m ≠ m' → e m ∈ m'.asIdeal) ∧
-      (∀ m : MaximalSpectrum S, IsLocalRing (S ⧸ Ideal.span {1 - e m})) := by
+    ∃ (ι : Type v) (_ : Fintype ι) (e : ι → S), CompleteOrthogonalIdempotents e ∧
+      ∀ i, IsLocalRing (S ⧸ Ideal.span {1 - e i}) := by
   classical
-  haveI : Finite (MaximalSpectrum S) := hensSplit_finite_maximalSpectrum (R := R)
-  letI : Fintype (MaximalSpectrum S) := Fintype.ofFinite _
-  set J : Ideal S := (IsLocalRing.maximalIdeal R).map (algebraMap R S) with hJ
+  set J : Ideal S := (IsLocalRing.maximalIdeal R).map (algebraMap R S)
   have : IsArtinianRing (S ⧸ J) := hensSplit_isArtinianRing_quotient (R := R)
-  have hJle : ∀ m : MaximalSpectrum S, J ≤ m.asIdeal := fun m =>
-    hensSplit_map_maximalIdeal_le (R := R) m.asIdeal m.isMaximal
-
-  let P : MaximalSpectrum S → Type v := fun m => S ⧸ m.asIdeal
-  let π : S →+* (∀ m, P m) := RingHom.pi fun m => Ideal.Quotient.mk m.asIdeal
-  have hcop : Pairwise (Function.onFun IsCoprime fun m : MaximalSpectrum S => m.asIdeal) := by
-    intro m m' h
-    rw [Function.onFun, Ideal.isCoprime_iff_sup_eq]
-    exact Ideal.IsMaximal.coprime_of_ne m.isMaximal m'.isMaximal
-      (fun h' => h (MaximalSpectrum.ext h'))
-  have hπ : Function.Surjective π := by
-    intro x
-    obtain ⟨r, hr⟩ := Ideal.pi_quotient_surjective hcop x
-    exact ⟨r, funext hr⟩
-  have hJπ : ∀ s ∈ J, π s = 0 := by
-    intro s hs
-    funext m
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr (hJle m hs)
-  let ψ : S ⧸ J →+* (∀ m, P m) := Ideal.Quotient.lift J π hJπ
-  have hψmk : ∀ s, ψ (Ideal.Quotient.mk J s) = π s := fun s => Ideal.Quotient.lift_mk J π hJπ
-  have hψ : Function.Surjective ψ := by
-    intro x
-    obtain ⟨s, hs⟩ := hπ x
-    exact ⟨Ideal.Quotient.mk J s, by rw [hψmk, hs]⟩
-
+  let := Fintype.ofFinite (MaximalSpectrum (S ⧸ J))
+  let P : MaximalSpectrum (S ⧸ J) → Type v := fun m => (S ⧸ J) ⧸ m.asIdeal
+  let ψ : S ⧸ J →+* (∀ m, P m) := RingHom.pi fun m => Ideal.Quotient.mk m.asIdeal
+  have hψ : Function.Surjective ψ :=
+    (IsArtinianRing.quotNilradicalEquivPi (S ⧸ J)).surjective.comp Ideal.Quotient.mk_surjective
   have hnil : ∀ x ∈ RingHom.ker ψ, IsNilpotent x := by
     intro x hx
-    obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective x
-    have hs : ∀ m : MaximalSpectrum S, s ∈ m.asIdeal := by
-      intro m
-      have h0 : π s = 0 := by rw [← hψmk]; exact hx
-      exact Ideal.Quotient.eq_zero_iff_mem.mp (congrFun h0 m)
-    have hmem : Ideal.Quotient.mk J s ∈ Ideal.jacobson (⊥ : Ideal (S ⧸ J)) := by
-      rw [Ideal.jacobson, Ideal.mem_sInf]
-      rintro N ⟨-, hN⟩
-      haveI := hN
-      have hNc : (N.comap (Ideal.Quotient.mk J)).IsMaximal :=
-        Ideal.comap_isMaximal_of_surjective (Ideal.Quotient.mk J) Ideal.Quotient.mk_surjective
-      exact hs ⟨_, hNc⟩
-    rw [Ideal.jacobson_bot] at hmem
-    obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson (S ⧸ J)
-    refine ⟨n, ?_⟩
-    have := Ideal.pow_mem_pow hmem n
-    rw [hn] at this
-    simpa using this
-
-  have hf : CompleteOrthogonalIdempotents fun m : MaximalSpectrum S => (Pi.single m 1 : ∀ m, P m) :=
-    CompleteOrthogonalIdempotents.single P
-  obtain ⟨ē, hē, hēf⟩ :=
-    CompleteOrthogonalIdempotents.lift_of_isNilpotent_ker ψ hnil hf (fun m => hψ _)
-
-  have hex := fun m : MaximalSpectrum S =>
-    (HenselianLocalRing.existsUnique_isIdempotentElem_mk_eq_of_moduleFinite (ē m) (hē.idem
-      m)).exists
+    rw [← mem_nilradical, IsArtinianRing.nilradical_eq_iInf, Ideal.mem_iInf]
+    exact fun m => Ideal.Quotient.eq_zero_iff_mem.mp (congrFun hx m)
+  obtain ⟨ē, hē, hēψ⟩ := CompleteOrthogonalIdempotents.lift_of_isNilpotent_ker ψ hnil
+    (CompleteOrthogonalIdempotents.single P) (fun m => hψ _)
+  have hex := fun m => (HenselianLocalRing.existsUnique_isIdempotentElem_mk_eq_of_moduleFinite
+    (ē m) (hē.idem m)).exists
   choose e he hemk using hex
-  have hπe : ∀ m m' : MaximalSpectrum S,
-      Ideal.Quotient.mk m'.asIdeal (e m) = (Pi.single m 1 : ∀ m, P m) m' := by
-    intro m m'
-    have h1 : π (e m) = Pi.single m 1 := by
-      rw [← hψmk, hemk]
-      exact congrFun hēf m
-    exact congrFun h1 m'
-  have hnotMem : ∀ m : MaximalSpectrum S, e m ∉ m.asIdeal := by
-    intro m hm
-    have h1 := hπe m m
-    rw [Ideal.Quotient.eq_zero_iff_mem.mpr hm, Pi.single_eq_same] at h1
-    exact m.isMaximal.ne_top (Ideal.Quotient.zero_eq_one_iff.mp h1)
-  have hmem : ∀ m m' : MaximalSpectrum S, m ≠ m' → e m ∈ m'.asIdeal := by
-    intro m m' h
-    have h1 := hπe m m'
-    rw [Pi.single_eq_of_ne (Ne.symm h)] at h1
-    exact Ideal.Quotient.eq_zero_iff_mem.mp h1
   have hortho : OrthogonalIdempotents e := by
     refine ⟨he, ?_⟩
     intro m m' h
@@ -239,15 +156,22 @@ private theorem HenselianLocalRing.exists_completeOrthogonalIdempotents_quotient
     rw [map_sum, map_one]
     simp_rw [hemk]
     exact hē.complete
-  refine ⟨inferInstance, e, ⟨hortho, hcomplete⟩, hnotMem, hmem, ?_⟩
-
-  intro m
-  refine hensSplit_isLocalRing_quotient (e m) m.asIdeal m.isMaximal ?_ ?_
-  · have h1 := hπe m m
-    rw [Pi.single_eq_same] at h1
-    rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_one, h1, sub_self]
-  · intro m' hm' hne
-    exact hmem m ⟨m', hm'⟩ (fun h => hne (congrArg MaximalSpectrum.asIdeal h).symm)
+  refine ⟨_, inferInstance, e, ⟨hortho, hcomplete⟩, fun m => ?_⟩
+  have := m.isMaximal
+  have hē' := fun m' => congrFun (congrFun hēψ m) m'
+  refine hensSplit_isLocalRing_quotient (e m) (m.asIdeal.comap (Ideal.Quotient.mk J))
+    (Ideal.comap_isMaximal_of_surjective _ Ideal.Quotient.mk_surjective) ?_ ?_
+  · rw [Ideal.mem_comap, map_sub, map_one, hemk, ← Ideal.Quotient.eq_zero_iff_mem, map_sub,
+      map_one, sub_eq_zero]
+    exact ((hē' m).trans (Pi.single_eq_same m 1)).symm
+  · intro n hn hne
+    have hJn : J ≤ n := hensSplit_map_maximalIdeal_le (R := R) n hn
+    have hn' : (n.map (Ideal.Quotient.mk J)).IsMaximal :=
+      Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective
+        (by rwa [Ideal.mk_ker])
+    rw [← Ideal.comap_map_mk hJn, Ideal.mem_comap, hemk, ← Ideal.Quotient.eq_zero_iff_mem]
+    refine (hē' ⟨_, hn'⟩).trans (Pi.single_eq_of_ne (fun h => hne ?_) 1)
+    rw [← h, Ideal.comap_map_mk hJn]
 
 set_option autoImplicit false
 
@@ -261,48 +185,18 @@ private theorem Algebra.Etale.algHom_ext_of_forall_sub_mem_map_maximalIdeal_of_h
     (φ ψ : E →ₐ[R] B)
     (h : ∀ x : E, φ x - ψ x ∈ Ideal.map (algebraMap R B) (IsLocalRing.maximalIdeal R)) :
     φ = ψ := by
-  classical
-  set I : Ideal B := Ideal.map (algebraMap R B) (IsLocalRing.maximalIdeal R)
-
-  have hIJ : I ≤ Ideal.jacobson (⊥ : Ideal B) :=
-    le_sInf fun J hJ => hensSplit_map_maximalIdeal_le (R := R) J hJ.2
-
-  set e : E ⊗[R] E := Algebra.FormallyUnramified.elem R E with he
-  have he1 : ∀ s : E, ((1 : E) ⊗ₜ[R] s - s ⊗ₜ[R] (1 : E)) * e = 0 :=
-    fun s => Algebra.FormallyUnramified.one_tmul_sub_tmul_one_mul_elem s
-  have he2 : Algebra.TensorProduct.lmul' R e = 1 := Algebra.FormallyUnramified.lmul_elem
-  set Φ : E ⊗[R] E →ₐ[R] B := Algebra.TensorProduct.productMap φ ψ with hΦ
-
-  have hΦμ : ∀ t : E ⊗[R] E, Φ t - φ (Algebra.TensorProduct.lmul' R t) ∈ I := by
-    intro t
-    induction t using TensorProduct.inductionOn with
-    | tmul a b =>
-        rw [hΦ, Algebra.TensorProduct.productMap_apply_tmul,
-          Algebra.TensorProduct.lmul'_apply_tmul, map_mul,
-          ← mul_sub]
-        refine I.mul_mem_left _ ?_
-        have := I.neg_mem (h b)
-        rwa [neg_sub] at this
-    | add u v hu hv =>
-        rw [map_add, map_add, map_add]
-        convert I.add_mem hu hv using 1
-        ring
-  have hΦe : Φ e - 1 ∈ Ideal.jacobson (⊥ : Ideal B) := by
-    apply hIJ
-    simpa [he2] using hΦμ e
-  have hunit : IsUnit (Φ e) :=
-    Ideal.isUnit_of_sub_one_mem_jacobson _ (by rwa [← Ideal.jacobson_bot])
-
-  refine AlgHom.ext fun x => ?_
-  have hdx : Φ (x ⊗ₜ[R] 1 - 1 ⊗ₜ[R] x) = φ x - ψ x := by
-    rw [map_sub, hΦ, Algebra.TensorProduct.productMap_apply_tmul,
-      Algebra.TensorProduct.productMap_apply_tmul,
-      map_one, map_one, mul_one, one_mul]
-  have hann : (x ⊗ₜ[R] (1 : E) - (1 : E) ⊗ₜ[R] x) * e = 0 := by
-    rw [← neg_sub, neg_mul, he1 x, neg_zero]
-  have hkey : (φ x - ψ x) * Φ e = 0 := by
-    rw [← hdx, ← map_mul, hann, map_zero]
-  exact sub_eq_zero.mp (hunit.mul_left_eq_zero.mp hkey)
+  have hmem : 1 - Algebra.FormallyUnramified.equalizerIdempotent φ ψ ∈
+      Ideal.jacobson (⊥ : Ideal B) := by
+    have hle : Ideal.span (Set.range fun x => φ x - ψ x) ≤ Ideal.jacobson ⊥ :=
+      (Ideal.span_le.mpr (Set.range_subset_iff.mpr h)).trans
+        (le_sInf fun J hJ => hensSplit_map_maximalIdeal_le J hJ.2)
+    rw [← Algebra.FormallyUnramified.span_equalizerIdempotent_one_sub_eq] at hle
+    exact hle (Ideal.mem_span_singleton_self _)
+  rw [← Algebra.FormallyUnramified.equalizerIdempotent_eq_one_iff]
+  refine (IsIdempotentElem.iff_eq_one_of_isUnit (Ideal.isUnit_of_sub_one_mem_jacobson _ ?_)).mp
+    (Algebra.FormallyUnramified.isIdempotentElem_equalizerIdempotent φ ψ)
+  rw [← Ideal.jacobson_bot, ← neg_sub]
+  exact neg_mem hmem
 
 set_option autoImplicit false
 
@@ -322,12 +216,6 @@ private theorem isLocalHom_algebraMap_of_moduleFinite [IsLocalRing A] [IsLocalRi
     IsLocalHom (algebraMap A B) :=
   ((local_hom_tfae (algebraMap A B)).out 1 3).mpr
     (hensSplit_map_maximalIdeal_le (maximalIdeal B) (maximalIdeal.isMaximal B))
-
-private theorem restrictScalars_maximalIdeal_le_smul_top [IsLocalRing A] [IsLocalRing B]
-    (h : (maximalIdeal A).map (algebraMap A B) = maximalIdeal B) :
-    ((maximalIdeal B).restrictScalars A : Submodule A B) ≤ maximalIdeal A • (⊤ : Submodule A B) :=
-      by
-  rw [Ideal.smul_top_eq_map, h]
 
 end LocalHom
 
@@ -398,49 +286,28 @@ private theorem exists_algHom_of_isLocalRing [IsLocalRing C]
     obtain ⟨c, rfl⟩ := residue_surjective (R := C) x
     exact ⟨c ⊗ₜ 1, by rw [hpbar, map_one, mul_one]⟩
 
-  obtain ⟨hfin, e, hce, hnot, -, hloc⟩ :=
+  obtain ⟨_, _, e, hce, hloc⟩ :=
     HenselianLocalRing.exists_completeOrthogonalIdempotents_quotient
       (R := R) (S := C ⊗[R] O)
-  let m₀ : MaximalSpectrum (C ⊗[R] O) :=
-    ⟨RingHom.ker (pbar : C ⊗[R] O →+* ResidueField C), RingHom.ker_isMaximal_of_surjective _ hpsurj⟩
-  have he₀ : pbar (e m₀) = 1 := by
-    have hne : pbar (e m₀) ≠ 0 := fun h => hnot m₀ (by
-      show e m₀ ∈ RingHom.ker (pbar : C ⊗[R] O →+* ResidueField C)
-      rwa [RingHom.mem_ker])
-    have hid : IsIdempotentElem (pbar (e m₀)) := (hce.idem m₀).map pbar
-    exact (IsIdempotentElem.iff_eq_zero_or_one.mp hid).resolve_left hne
-  let I : Ideal (C ⊗[R] O) := Ideal.span {1 - e m₀}
-  haveI hL : IsLocalRing ((C ⊗[R] O) ⧸ I) := hloc m₀
+  obtain ⟨i, hi⟩ : ∃ i, pbar (e i) ≠ 0 := by
+    by_contra! h
+    simpa [h] using congrArg pbar hce.complete
+  have he₀ : pbar (e i) = 1 :=
+    (IsIdempotentElem.iff_eq_zero_or_one.mp ((hce.idem i).map pbar)).resolve_left hi
+  let I : Ideal (C ⊗[R] O) := Ideal.span {1 - e i}
+  haveI hL : IsLocalRing ((C ⊗[R] O) ⧸ I) := hloc i
 
   haveI : IsLocalHom (algebraMap C ((C ⊗[R] O) ⧸ I)) :=
     isLocalHom_algebraMap_of_moduleFinite (A := C) (B := (C ⊗[R] O) ⧸ I)
   haveI : Algebra.FormallyUnramified C ((C ⊗[R] O) ⧸ I) := Algebra.FormallyUnramified.quotient I
 
   haveI : Module.Flat C ((C ⊗[R] O) ⧸ I) := by
-    let r : (C ⊗[R] O) →ₗ[C] ((C ⊗[R] O) ⧸ I) := (Ideal.Quotient.mkₐ C I).toLinearMap
-    let i₀ : ((C ⊗[R] O) ⧸ I.restrictScalars C) →ₗ[C] (C ⊗[R] O) :=
-      (I.restrictScalars C).liftQ (LinearMap.mulLeft C (e m₀)) (by
-        intro x hx
-        rw [Submodule.restrictScalars_mem, Ideal.mem_span_singleton] at hx
-        obtain ⟨y, rfl⟩ := hx
-        rw [LinearMap.mem_ker, LinearMap.mulLeft_apply, ← mul_assoc, (hce.idem
-          m₀).mul_one_sub_self, zero_mul])
-    let i : ((C ⊗[R] O) ⧸ I) →ₗ[C] (C ⊗[R] O) :=
-      i₀ ∘ₗ (Submodule.Quotient.restrictScalarsEquiv C I).symm.toLinearMap
-    refine Module.Flat.of_retract i r ?_
-    apply LinearMap.ext
-    intro x
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
-    show Ideal.Quotient.mk I (i₀ ((Submodule.Quotient.restrictScalarsEquiv C I).symm
-      (Ideal.Quotient.mk I x))) =
-      Ideal.Quotient.mk I x
-    rw [show (Submodule.Quotient.restrictScalarsEquiv C I).symm (Ideal.Quotient.mk I x) =
-        Submodule.Quotient.mk x from rfl]
-    show Ideal.Quotient.mk I (e m₀ * x) = Ideal.Quotient.mk I x
-    rw [Ideal.Quotient.eq, Ideal.mem_span_singleton]
-    exact ⟨-x, by ring⟩
+    have := IsLocalization.away_of_isIdempotentElem (hce.idem i)
+      (Ideal.mk_ker (I := I)) Ideal.Quotient.mk_surjective
+    have : Module.Flat (C ⊗[R] O) ((C ⊗[R] O) ⧸ I) :=
+      IsLocalization.flat _ (Submonoid.powers (e i))
+    exact .trans C (C ⊗[R] O) _
   haveI : Module.Free C ((C ⊗[R] O) ⧸ I) := Module.free_of_flat_of_isLocalRing
-  have hmL := Algebra.FormallyUnramified.map_maximalIdeal (R := C) (S := (C ⊗[R] O) ⧸ I)
 
   let pL : ((C ⊗[R] O) ⧸ I) →ₐ[C] ResidueField C := Ideal.Quotient.liftₐ I pbar (by
     intro a ha
@@ -448,52 +315,23 @@ private theorem exists_algHom_of_isLocalRing [IsLocalRing C]
     obtain ⟨b, rfl⟩ := ha
     rw [map_mul, map_sub, map_one, he₀, sub_self, zero_mul])
   have hpL : ∀ d, pL (Ideal.Quotient.mk I d) = pbar d := fun d => rfl
-  have hpLsurj : Function.Surjective pL := by
-    intro x
-    obtain ⟨d, rfl⟩ := hpsurj x
-    exact ⟨Ideal.Quotient.mk I d, rfl⟩
   let ιₐ : C →ₐ[C] ((C ⊗[R] O) ⧸ I) := Algebra.ofId C ((C ⊗[R] O) ⧸ I)
 
   have hιsurj : Function.Surjective ιₐ := by
-    have key : (⊤ : Submodule C ((C ⊗[R] O) ⧸ I)) ≤ LinearMap.range ιₐ.toLinearMap ⊔
-        (maximalIdeal ((C ⊗[R] O) ⧸ I)).restrictScalars C := by
-      intro ℓ _
-      obtain ⟨c, hc⟩ := residue_surjective (R := C) (pL ℓ)
-      have hmem : ℓ - ιₐ c ∈ maximalIdeal ((C ⊗[R] O) ⧸ I) := by
-        rw [mem_maximalIdeal, mem_nonunits_iff]
-        intro hu
-        apply (hu.map pL).ne_zero
-        rw [map_sub, sub_eq_zero, ← hc]
-        exact (pL.commutes c).symm
-      exact Submodule.mem_sup.mpr ⟨ιₐ c, ⟨c, rfl⟩, ℓ - ιₐ c, hmem, by abel⟩
-    have hsmul : ((maximalIdeal ((C ⊗[R] O) ⧸ I)).restrictScalars C : Submodule C ((C ⊗[R] O) ⧸ I))
-      ≤
-        maximalIdeal C • (⊤ : Submodule C ((C ⊗[R] O) ⧸ I)) :=
-      restrictScalars_maximalIdeal_le_smul_top (A := C) (B := (C ⊗[R] O) ⧸ I) hmL
-    have hle : (⊤ : Submodule C ((C ⊗[R] O) ⧸ I)) ≤ LinearMap.range ιₐ.toLinearMap :=
-      Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
-        (ringJacobson_eq_maximalIdeal C).ge (key.trans (sup_le_sup_left hsmul _))
-    intro ℓ
-    obtain ⟨c, hc⟩ := hle (Submodule.mem_top : ℓ ∈ ⊤)
-    exact ⟨c, hc⟩
-
-  have hιinj : Function.Injective ιₐ := by
-    let b := Module.Free.chooseBasis C ((C ⊗[R] O) ⧸ I)
-    obtain ⟨i₀⟩ := b.index_nonempty
-    let g : C →ₗ[C] C := (b.coord i₀) ∘ₗ ιₐ.toLinearMap
-    have hg : Function.Surjective g := by
-      intro t
-      obtain ⟨c, hc⟩ := hιsurj (t • b i₀)
-      refine ⟨c, ?_⟩
-      show b.coord i₀ (ιₐ c) = t
-      rw [hc, map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_eq_same,
-        smul_eq_mul,
-        mul_one]
-    have hginj := OrzechProperty.injective_of_surjective_endomorphism g hg
-    intro x y hxy
-    apply hginj
-    show b.coord i₀ (ιₐ x) = b.coord i₀ (ιₐ y)
-    rw [hxy]
+    refine Algebra.surjective_algebraMap_iff.mpr ?_
+    rw [← Algebra.adjoin_singleton_zero, eq_comm, ← adjoin_residue_eq_top_iff_adjoin_eq_top,
+      map_zero, Algebra.adjoin_singleton_zero, eq_comm, ← Algebra.surjective_algebraMap_iff]
+    intro x
+    obtain ⟨ℓ, rfl⟩ := residue_surjective x
+    obtain ⟨c, hc⟩ := residue_surjective (R := C) (pL ℓ)
+    refine ⟨residue C c, sub_eq_zero.mp ?_⟩
+    change residue _ (ιₐ c - ℓ) = 0
+    rw [residue_eq_zero_iff, mem_maximalIdeal, mem_nonunits_iff]
+    intro hu
+    apply (hu.map pL).ne_zero
+    rw [map_sub, sub_eq_zero, ← hc]
+    exact pL.commutes c
+  have hιinj : Function.Injective ιₐ := FaithfulSMul.algebraMap_injective C _
 
   let E : C ≃ₐ[C] ((C ⊗[R] O) ⧸ I) := AlgEquiv.ofBijective ιₐ ⟨hιinj, hιsurj⟩
   let σ : (C ⊗[R] O) →ₐ[C] C := (E.symm : ((C ⊗[R] O) ⧸ I) →ₐ[C] C).comp (Ideal.Quotient.mkₐ C I)
@@ -586,12 +424,12 @@ private theorem exists_algHom
     ∃ ψ : O →ₐ[R] C, Algebra.TensorProduct.map (AlgHom.id (ResidueField R) (ResidueField R)) ψ =
       ψbar := by
   classical
-  obtain ⟨hfin, e, hce, -, -, hloc⟩ :=
+  obtain ⟨ι, _, e, hce, hloc⟩ :=
     HenselianLocalRing.exists_completeOrthogonalIdempotents_quotient
       (R := R) (S := C)
 
-  let Cq : MaximalSpectrum C → Type w := fun m => C ⧸ Ideal.span {1 - e m}
-  let π : (m : MaximalSpectrum C) → (C →ₐ[R] Cq m) :=
+  let Cq : ι → Type w := fun m => C ⧸ Ideal.span {1 - e m}
+  let π : (m : ι) → (C →ₐ[R] Cq m) :=
     fun m => Ideal.Quotient.mkₐ R (Ideal.span {1 - e m})
   have hψm : ∀ m, ∃ ψm : O →ₐ[R] Cq m,
       Algebra.TensorProduct.map (AlgHom.id (ResidueField R) (ResidueField R)) ψm =
@@ -603,12 +441,12 @@ private theorem exists_algHom
     exact exists_algHom_of_isLocalRing _
   choose ψm hψm using hψm
 
-  let Φ : C →ₐ[R] ((m : MaximalSpectrum C) → Cq m) := AlgHom.pi π
+  let Φ : C →ₐ[R] ((m : ι) → Cq m) := AlgHom.pi π
   have hΦ : Function.Bijective Φ := by
     have := CompleteOrthogonalIdempotents.bijective_pi hce
     exact this
-  let EΦ : C ≃ₐ[R] ((m : MaximalSpectrum C) → Cq m) := AlgEquiv.ofBijective Φ hΦ
-  let ψ : O →ₐ[R] C := (EΦ.symm : ((m : MaximalSpectrum C) → Cq m) →ₐ[R] C).comp (AlgHom.pi ψm)
+  let EΦ : C ≃ₐ[R] ((m : ι) → Cq m) := AlgEquiv.ofBijective Φ hΦ
+  let ψ : O →ₐ[R] C := (EΦ.symm : ((m : ι) → Cq m) →ₐ[R] C).comp (AlgHom.pi ψm)
   have hπψ : ∀ m, (π m).comp ψ = ψm m := by
     intro m
     apply AlgHom.ext

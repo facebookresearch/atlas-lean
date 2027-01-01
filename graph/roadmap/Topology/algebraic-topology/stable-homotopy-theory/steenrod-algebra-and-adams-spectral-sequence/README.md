@@ -4,6 +4,10 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 
 ## Pages
 
+- [Relative cup pairing for an excisive CW triad](relative-cup-pairing-mod-two.md)
+- [Axioms for a family of mod-2 squares](mod-two-square-family.md)
+- [Realization of the mod-2 square axioms by higher cup products](cup-i-squares.md)
+- [Uniqueness from the mod-2 square axioms](steenrod-square-uniqueness.md)
 - [Mod-2 Steenrod squares](steenrod-squares.md)
 - [Cartan formula for Steenrod operations](cartan-formula-steenrod-operations.md)
 - [Mod-2 Adem relations](adem-relations-mod-two.md)
@@ -12,6 +16,11 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 - [Serre–Cartan admissible basis of the Steenrod algebra](serre-cartan-admissible-basis.md)
 - [Milnor dual Steenrod algebra](milnor-dual-steenrod-algebra.md)
 - [Mod-p Adams resolution of a spectrum](adams-resolution.md)
+- [Exact couple of the mod-p Adams tower](adams-tower-exact-couple.md)
+- [The first Adams page as a Hom complex over the Steenrod algebra](adams-first-page-complex.md)
+- [Normalization with the terminal Steenrod coaction](normalization-with-the-terminal-steenrod-coaction.md)
+- [Degreewise duality of the Steenrod bar and cobar calculations](degreewise-duality-of-the-steenrod-bar-and-cobar-calculations.md)
+- [Pairing of Adams resolutions of the sphere](adams-resolution-pairing.md)
 - [Classical mod-p Adams spectral sequence](classical-adams-spectral-sequence.md)
 - [Convergence and vanishing line of the Adams spectral sequence](adams-spectral-sequence-convergence.md)
 - [Low-degree Adams E2 relations from Adem identities](adams-h0-h1-vanishing-adem-relation.md)

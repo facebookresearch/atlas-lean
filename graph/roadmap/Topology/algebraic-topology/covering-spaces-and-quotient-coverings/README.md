@@ -32,3 +32,6 @@
 - [Proj basepoint](proj-basepoint.md)
 - [Existence of universal covering spaces](exists-is-covering-map-simply-connected.md)
 - [Semilocally Simply Connected Space](semilocally-simply-connected-space-2.md)
+- [The character of a double cover](character-of-a-double-cover.md)
+- [Connected double covers and nonzero characters](connected-double-covers-and-nonzero-characters.md)
+- [Sheets of a path-connected cover correspond to cosets of the image subgroup](number-of-sheets-equals-index-of-image-subgroup.md)

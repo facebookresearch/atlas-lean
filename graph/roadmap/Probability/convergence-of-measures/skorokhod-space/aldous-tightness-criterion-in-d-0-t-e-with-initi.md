@@ -17,12 +17,15 @@ Condition 2 implies condition 1. Neither can be dropped in favour of condition 3
 ## Proof depends on
 
 - [D([0,T],E) is Polish for Polish E](d-0-t-e-is-polish-for-polish-e.md)
+- [Aldous oscillation control without compact containment](aldous-oscillation-control-without-compact-containment.md), which turns condition 3 into the modulus condition of the next page
 - [Tightness in $D([0,T],E)$ from compact containment and the modulus $w'$](tightness-in-d-via-the-modulus-w-prime.md)
 - [C-tightness: tight laws with vanishing maximal jumps have continuous limit points](c-tightness-criterion.md)
 
 ## Expansion
 
-A proof page must establish tightness from conditions 1–3 through a modulus criterion for relative compactness in $D([0,T],E)$; fix from the sources the convention at the terminal time (here $\tau_n+\delta_n$ is truncated at $T$); prove the continuity of limits under vanishing maximal jumps; and record the guard example and the two automatic cases.
+A good expansion starts by finding the number and page of the theorem in Aldous's paper and of the compact containment criterion in Chapter 3 of Ethier and Kurtz,
+cited below, and compares the condition with its truncation at $T$. The steps have pages of their own, listed under Proof depends on. What is left is the deduction
+of tightness from them, the continuity of limits, and the example and the two automatic cases of the last paragraph.
 
 ## Sources
 

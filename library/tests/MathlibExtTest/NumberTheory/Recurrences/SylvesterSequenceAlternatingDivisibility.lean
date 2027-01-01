@@ -18,10 +18,10 @@ open MathlibExt.NumberTheory.Recurrences.SylvesterSequenceWanted
 -- Starting at `S₂ = 7`, both signs occur modulo `7² + 1 = 50`.
 example : (sylvesterNumber 3 : ℤ) % 50 = 43 := by
   have h : (-7 : ℤ) ≡ (sylvesterNumber 3 : ℤ) [ZMOD 50] :=
-    Int.modEq_iff_dvd.mpr (sylvester_sq_add_one_dvd_sub 2 3 (by decide) (by decide))
+    Int.modEq_iff_dvd.mpr (sylvester_sq_add_one_dvd_sub 2 3 (by decide))
   exact h.symm
 
 example : (sylvesterNumber 4 : ℤ) % 50 = 7 := by
   have h : (7 : ℤ) ≡ (sylvesterNumber 4 : ℤ) [ZMOD 50] :=
-    Int.modEq_iff_dvd.mpr (sylvester_sq_add_one_dvd_sub 2 4 (by decide) (by decide))
+    Int.modEq_iff_dvd.mpr (sylvester_sq_add_one_dvd_sub 2 4 (by decide))
   exact h.symm

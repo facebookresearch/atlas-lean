@@ -121,9 +121,6 @@ theorem complexity_le {n : ℕ+} {e : Expr} (he : e.eval = (n : ℕ)) : complexi
   classical
   exact Nat.find_min' (Pred_nonempty n) ⟨e, he, rfl⟩
 
-theorem complexity_le_count (n : ℕ+) (e : Expr) (he : e.eval = (n : ℕ)) :
-    complexity n ≤ e.count := complexity_le he
-
 theorem one_le_complexity (n : ℕ+) : 1 ≤ complexity n := by
   obtain ⟨e, _, hcount⟩ := exists_optimal n
   have hpos := e.count_pos

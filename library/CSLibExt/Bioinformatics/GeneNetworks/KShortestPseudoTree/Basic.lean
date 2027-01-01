@@ -216,21 +216,9 @@ private theorem IsSimplePath.append_cons {A R : List V} {b : V} (hA : IsSimplePa
   · exact hR.nodup.notMem (List.eq_of_mem_singleton hxb ▸ hxR)
 
 theorem IsSimplePath.eq_singleton {p : List V} (h : IsSimplePath G s s p) : p = [s] := by
-  obtain ⟨h1, h2, -, h4⟩ := isSimplePath_iff.mp h
-  obtain ⟨t, rfl⟩ : ∃ t, p = s :: t := by
-    cases p with
-    | nil => simp at h1
-    | cons u t =>
-      have hu : u = s := Option.some.inj h1
-      exact ⟨t, by rw [hu]⟩
-  cases t with
-  | nil => rfl
-  | cons w t =>
-    exfalso
-    have hmem : s ∈ w :: t := by
-      rw [List.getLast?_cons_cons] at h2
-      exact List.mem_of_getLast? h2
-    exact (List.nodup_cons.mp h4).1 hmem
+  obtain ⟨_, rfl⟩ := (h.nodup.head_eq_getLast_iff h.ne_nil).mp
+    (h.1.head_eq.trans h.1.getLast_eq.symm)
+  simpa using h.head?_eq
 
 theorem isSimplePath_singleton : IsSimplePath G s s [s] :=
   ⟨List.isChainFromTo_singleton, List.nodup_singleton s⟩
@@ -287,14 +275,7 @@ section TopPaths
 variable {G : Digraph V} {d : V → V → ℝ} {s a : V} {k : ℕ}
 
 theorem mem_simplePaths {p : List V} : p ∈ simplePaths G s a ↔ IsSimplePath G s a p := by
-  unfold simplePaths
-  simp only [Finset.mem_filter]
-  constructor
-  · exact fun h => h.2
-  · intro h
-    refine ⟨?_, h⟩
-    simp only [Finset.mem_map, Finset.mem_univ, Function.Embedding.subtype_apply, true_and]
-    exact ⟨⟨p, h.nodup⟩, rfl⟩
+  simpa [simplePaths, Subtype.exists] using (fun h : IsSimplePath G s a p => h.nodup)
 
 theorem mem_shorterPaths {p q : List V} :
     q ∈ shorterPaths G d s a p ↔ q ∈ simplePaths G s a ∧ pathLength d q < pathLength d p := by
@@ -365,27 +346,14 @@ theorem card_topPaths (hinj : Set.InjOn (pathLength d) (simplePaths G s a)) :
     · exact (hlt q hq p hp h').ne h.symm
   have himage : S.image rank = Finset.range S.card := by
     refine Finset.eq_of_subset_of_card_le ?_ ?_
-    · intro x hx
-      obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
-      exact Finset.mem_range.mpr (card_shorterPaths_lt hp)
+    · exact Finset.image_subset_iff.mpr fun _ hp => Finset.mem_range.mpr (card_shorterPaths_lt hp)
     · rw [Finset.card_range, Finset.card_image_of_injOn hinjr]
-  have htop : topPaths G d s k a = S.filter fun p => rank p < k := rfl
-  have himage' : (S.filter fun p => rank p < k).image rank =
-      (Finset.range S.card).filter (· < k) := by
-    rw [← himage]
-    ext x
-    simp only [Finset.mem_image, Finset.mem_filter]
-    constructor
-    · rintro ⟨p, ⟨hp, hpk⟩, rfl⟩
-      exact ⟨⟨p, hp, rfl⟩, hpk⟩
-    · rintro ⟨⟨p, hp, rfl⟩, hpk⟩
-      exact ⟨p, ⟨hp, hpk⟩, rfl⟩
   have hrange : (Finset.range S.card).filter (· < k) = Finset.range (min k S.card) := by
     ext x
-    simp only [Finset.mem_filter, Finset.mem_range]
-    omega
-  rw [htop, ← Finset.card_image_of_injOn (hinjr.mono (Finset.filter_subset _ _)), himage',
-    hrange, Finset.card_range]
+    simp [and_comm]
+  change (S.filter fun p => rank p < k).card = min k S.card
+  rw [← Finset.card_image_of_injOn (hinjr.mono (Finset.filter_subset _ _)),
+    ← Finset.filter_image (p := (· < k)), himage, hrange, Finset.card_range]
 
 theorem card_topPaths_le (hinj : Set.InjOn (pathLength d) (simplePaths G s a)) :
     (topPaths G d s k a).card ≤ k :=
@@ -447,21 +415,7 @@ variable {G : Digraph V} {d : V → V → ℝ} {s : V} {k : ℕ}
 
 omit [Fintype V] in
 theorem mem_prefixes {p q : List V} : q ∈ prefixes p ↔ q ≠ [] ∧ q <+: p := by
-  unfold prefixes
-  rw [List.mem_toFinset]
-  cases p with
-  | nil => simp
-  | cons u t =>
-    simp only [List.inits_cons, List.tail_cons, List.mem_map, List.mem_inits]
-    constructor
-    · rintro ⟨r, hr, rfl⟩
-      exact ⟨List.cons_ne_nil _ _, (List.prefix_cons_inj u).mpr hr⟩
-    · rintro ⟨hq, hpre⟩
-      cases q with
-      | nil => exact absurd rfl hq
-      | cons w r =>
-        obtain ⟨rfl, hr⟩ : w = u ∧ r <+: t := List.cons_prefix_cons.mp hpre
-        exact ⟨r, hr, rfl⟩
+  cases p <;> cases q <;> simp [prefixes, and_comm, eq_comm]
 
 theorem mem_pseudoTree {q : List V} :
     q ∈ pseudoTree G d s k ↔ q = [s] ∨ ∃ a, a ≠ s ∧ ∃ p ∈ topPaths G d s k a, q ≠ [] ∧ q <+: p := by
@@ -479,16 +433,7 @@ theorem mem_pseudoTree_of_mem_topPaths {a : V} (ha : a ≠ s) {p : List V}
 theorem mem_pseudoTree_of_prefix {q r : List V} (hq : q ∈ pseudoTree G d s k) (hr : r ≠ [])
     (hrq : r <+: q) : r ∈ pseudoTree G d s k := by
   rcases mem_pseudoTree.mp hq with rfl | ⟨a, ha, p, hp, -, hqp⟩
-  · obtain ⟨t, ht⟩ := hrq
-    cases r with
-    | nil => exact absurd rfl hr
-    | cons u r =>
-      cases r with
-      | nil =>
-        simp only [List.cons_append, List.nil_append, List.cons.injEq] at ht
-        rw [ht.1]
-        exact singleton_mem_pseudoTree
-      | cons w r => simp at ht
+  · exact mem_pseudoTree.mpr (Or.inl (hrq.eq_of_length_le (List.length_pos_iff.mpr hr)))
   · exact mem_pseudoTree.mpr (Or.inr ⟨a, ha, p, hp, hr, hrq.trans hqp⟩)
 
 theorem pseudoTree_mono {k' : ℕ} (h : k ≤ k') : pseudoTree G d s k ⊆ pseudoTree G d s k' := by
@@ -601,23 +546,15 @@ theorem exists_mem_drop_or_exists_prefix_mem_topPaths_of_isDummyNode {a : V} {P 
   have hlt : pathLength d Q < pathLength d (P.take (i + 1)) :=
     pathLength_lt_of_mem_topPaths hQ (mem_simplePaths.mpr hP1s) hP1
   -- The vertex `B` does not occur again on `P` after position `i`.
-  have hBnot : P[i] ∉ P.drop (i + 1) := by
-    have hnd := hPs.nodup
-    rw [← List.take_append_drop (i + 1) P, List.nodup_append] at hnd
-    have hmem : P[i] ∈ P.take (i + 1) := by
-      rw [List.mem_iff_getElem]
-      exact ⟨i, by simp only [List.length_take]; omega, by simp⟩
-    exact fun h => hnd.2.2 _ hmem _ h rfl
-  -- Write `Q` as its last vertex `B` appended to its other vertices.
-  obtain ⟨Q', hQ'⟩ : ∃ Q', Q = Q' ++ [P[i]] := by
-    refine ⟨Q.dropLast, ?_⟩
-    have := List.dropLast_append_getLast? (l := Q) (a := P[i]) hQs.getLast?_eq_some
-    exact this.symm
   have hdrop : P.drop i = P[i] :: P.drop (i + 1) := List.drop_eq_getElem_cons hi
+  have htail : IsSimplePath G P[i] a (P[i] :: P.drop (i + 1)) := hdrop ▸ hPs.drop hi
+  have hBnot := htail.nodup.notMem
+  -- Write `Q` as its last vertex `B` appended to its other vertices.
+  obtain ⟨Q', hQ'⟩ := List.getLast?_eq_some_iff.mp hQs.getLast?_eq_some
   refine ⟨Q ++ P.drop (i + 1), ?_, List.prefix_append _ _⟩
   have hRs : IsSimplePath G s a (Q ++ P.drop (i + 1)) := by
     rw [hQ', List.append_assoc, List.singleton_append]
-    refine (hQ' ▸ hQs).append_cons (hdrop ▸ hPs.drop hi) fun x hx hxP => ?_
+    refine (hQ' ▸ hQs).append_cons htail fun x hx hxP => ?_
     have hxB : x ≠ P[i] := fun h => hBnot (h ▸ hxP)
     exact hmeet x (hQ' ▸ List.mem_append_left _ hx) hxB (hdrop ▸ List.mem_cons_of_mem _ hxP)
   refine mem_topPaths_of_pathLength_le (mem_simplePaths.mpr hRs) hP ?_
@@ -681,33 +618,19 @@ theorem card_pseudoTree_le (hinj : ∀ a, Set.InjOn (pathLength d) (simplePaths 
     (hk : 1 ≤ k) : (pseudoTree G d s k).card ≤ Fintype.card V ^ 2 * k := by
   set n := Fintype.card V
   have hn : 1 ≤ n := Fintype.card_pos_iff.mpr ⟨s⟩
-  have hpaths : ∀ a, ((topPaths G d s k a).biUnion prefixes).card ≤ k * n := by
-    intro a
-    refine (Finset.card_biUnion_le).trans ?_
-    calc ∑ p ∈ topPaths G d s k a, (prefixes p).card
-        ≤ ∑ _p ∈ topPaths G d s k a, n := by
-          refine Finset.sum_le_sum fun p hp => (card_prefixes_le p).trans ?_
-          exact (mem_simplePaths.mp (topPaths_subset_simplePaths hp)).nodup.length_le_card
-      _ = (topPaths G d s k a).card * n := by rw [Finset.sum_const, smul_eq_mul]
-      _ ≤ k * n := Nat.mul_le_mul_right _ (card_topPaths_le (hinj a))
-  calc (pseudoTree G d s k).card
-      ≤ ((Finset.univ.erase s).biUnion fun a => (topPaths G d s k a).biUnion prefixes).card + 1 :=
-        Finset.card_insert_le _ _
-    _ ≤ (∑ a ∈ Finset.univ.erase s, ((topPaths G d s k a).biUnion prefixes).card) + 1 :=
-        Nat.add_le_add_right Finset.card_biUnion_le _
-    _ ≤ (∑ _a ∈ Finset.univ.erase s, k * n) + 1 :=
-        Nat.add_le_add_right (Finset.sum_le_sum fun a _ => hpaths a) _
-    _ = (n - 1) * (k * n) + 1 := by
-        rw [Finset.sum_const, smul_eq_mul, Finset.card_erase_of_mem (Finset.mem_univ s),
-          Finset.card_univ]
-    _ ≤ n ^ 2 * k := by
-        have h1 : (n - 1) * (k * n) + k * n = n ^ 2 * k := by
-          obtain ⟨m, hm⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-          rw [hm, Nat.add_sub_cancel]
-          ring
-        have h2 : 1 ≤ k * n := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
-        calc (n - 1) * (k * n) + 1 ≤ (n - 1) * (k * n) + k * n := Nat.add_le_add_left h2 _
-          _ = n ^ 2 * k := h1
+  have hpaths (a : V) : ((topPaths G d s k a).biUnion prefixes).card ≤ k * n := by
+    refine (Finset.card_biUnion_le_card_mul _ _ n ?_).trans
+      (Nat.mul_le_mul_right n (card_topPaths_le (hinj a)))
+    exact fun p hp => (card_prefixes_le p).trans
+      (mem_simplePaths.mp (topPaths_subset_simplePaths hp)).nodup.length_le_card
+  unfold pseudoTree
+  refine (Finset.card_insert_le _ _).trans ?_
+  calc
+    _ ≤ (Finset.univ.erase s).card * (k * n) + k * n :=
+      Nat.add_le_add (Finset.card_biUnion_le_card_mul _ _ _ fun a _ => hpaths a) (Nat.mul_pos hk hn)
+    _ = n ^ 2 * k := by
+      rw [← add_one_mul, Finset.card_erase_add_one (Finset.mem_univ s), Finset.card_univ,
+        pow_two, mul_assoc, mul_comm k n]
 
 end Count
 
@@ -832,12 +755,8 @@ theorem pseudoTree_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v)
     intro p hp p' hp' hlast
     obtain ⟨b, hb, hpb⟩ := exists_mem_topPaths_one_of_mem_pseudoTree hd hp
     obtain ⟨b', hb', hpb'⟩ := exists_mem_topPaths_one_of_mem_pseudoTree hd hp'
-    rw [hb, hb'] at hlast
-    cases Option.some_injective _ hlast
-    have h1 := (mem_topPaths_one.mp hpb).2 p' (topPaths_subset_simplePaths hpb')
-    have h2 := (mem_topPaths_one.mp hpb').2 p (topPaths_subset_simplePaths hpb)
-    exact hinj b (topPaths_subset_simplePaths hpb) (topPaths_subset_simplePaths hpb')
-      (le_antisymm h1 h2)
+    obtain rfl := Option.some.inj (hb.symm.trans (hlast.trans hb'))
+    exact Finset.card_le_one_iff.mp (card_topPaths_le (hinj b)) hpb hpb'
   have hspan : ∀ b, (simplePaths G s b).Nonempty →
       ∃ p ∈ pseudoTree G d s 1, p.getLast? = some b := by
     intro b hb

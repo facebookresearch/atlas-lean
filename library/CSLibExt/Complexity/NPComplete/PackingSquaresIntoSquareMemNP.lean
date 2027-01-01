@@ -14,10 +14,14 @@ public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # Packing squares into a square belongs to NP
@@ -32,7 +36,7 @@ are the identity. The reduction from SAT is in `PackingSquaresIntoSquareHardness
 -/
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan ListChecks
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw Bits)
 
@@ -70,53 +74,25 @@ public def placementCheck (dx dy : List Bool → List Bool) (W H rs ps : List Bo
 
 /-! ### Running time on arbitrary strings -/
 
-private theorem polyEndLE {a b c : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) :
-    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) ≤ decodeNat (c s)) := by
-  convert polyNotB (polyNatLt hc (polyEncodeAdd ha hb)) using 2 with s
-  rw [Bool.eq_iff_iff]
-  simp
-
--- Appending a top bit embeds *raw* strings injectively into binary naturals.
-private theorem polySameRecord {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime fun s => decide (f s = g s) := by
-  have inj : Function.Injective (fun b : Bits => decodeNat (b ++ [true])) := by
-    intro a b h
-    have he := congrArg encodeNat h
-    simpa [← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      Cslib.Complexity.FramedCNF.normalizeNat] using he
-  simpa only [inj.eq_iff] using
-    polyNatEq (polyAppend hf (polyConst [true])) (polyAppend hg (polyConst [true]))
-
-private theorem polyCompareRow {dx dy : Bits → Bits} (hx : IsPolyTime dx) (hy : IsPolyTime dy) :
-    IsPolyTime fun s => compareRow dx dy (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := by
-  have r := polyFirstFrame.comp polyFirstFrame
-  have p := polyFirstFrame.comp polyAfterFrame
-  have t := polyAfterFrame.comp polyFirstFrame
-  have q := polyAfterFrame.comp polyAfterFrame
-  have px := p.comp polyFirstFrame
-  have py := p.comp polyAfterFrame
-  have qx := q.comp polyFirstFrame
-  have qy := q.comp polyAfterFrame
-  exact combine Bool.or (polySameRecord p q) (combine Bool.or (combine Bool.or (combine Bool.or
-    (polyEndLE px (r.comp hx) qx) (polyEndLE qx (t.comp hx) px))
-    (polyEndLE py (r.comp hy) qy)) (polyEndLE qy (t.comp hy) py))
+attribute [local fun_prop] PolyRaw.le
 
 private theorem polyCheckRow {dx dy : Bits → Bits} (hx : IsPolyTime dx) (hy : IsPolyTime dy) :
     IsPolyTime fun s => checkRow dx dy (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) := by
-  have r := polyAfterFrame.comp polyFirstFrame
-  have p := polyAfterFrame.comp polyAfterFrame
-  have c := polyFirstFrame.comp polyAfterFrame
-  have rest := c.comp polyAfterFrame
-  have pos := combine Bool.and (polyNatLt (polyConst []) (r.comp hx))
-    (polyNatLt (polyConst []) (r.comp hy))
-  have inside := combine Bool.and (combine Bool.and pos
-    (polyEndLE (p.comp polyFirstFrame) (r.comp hx) (polyFirstFrame.comp polyFirstFrame)))
-    (polyEndLE (p.comp polyAfterFrame) (r.comp hy) (c.comp polyFirstFrame))
-  exact combine Bool.and inside (polyAll2 (P := compareRow dx dy) (polyCompareRow hx hy)
-    (polyPack r p) (rest.comp polyFirstFrame) (rest.comp polyAfterFrame))
+  have hx := PolyRaw.of_bits hx
+  have hy := PolyRaw.of_bits hy
+  have first := PolyRaw.of_bits polyFirstFrame
+  have after := PolyRaw.of_bits polyAfterFrame
+  have frame := PolyRaw.of_bits polyDelimit
+  have num : PolyRaw fun s : Bits => decodeNat s := .of_bits PolyTime.bitsNat
+  have row : IsPolyTime fun s => compareRow dx dy (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) := by
+    unfold compareRow separate dimensions corner
+    exact PolyRaw.isPolyTime (by fun_prop)
+  unfold checkRow fits dimensions corner
+  exact combine Bool.and (PolyRaw.isPolyTime (by fun_prop)) (polyAll2 row
+    (PolyRaw.isPolyTime (by fun_prop)) (PolyRaw.isPolyTime (by fun_prop))
+    (PolyRaw.isPolyTime (by fun_prop)))
 
 /-- The placement test runs in polynomial time for polynomial-time dimension projections,
 box bounds, item list and certificate, all supplied as bit strings. -/
@@ -133,36 +109,8 @@ private theorem lockstep {rs ps : List Bits} {R P : Bits} (hr : undelimitBlocks 
     (hp : undelimitBlocks P = some ps) (f : Bits → Bits → Bits → Bool) (c : Bits) :
     all2 f c R P = true ↔ ps.length = rs.length ∧
       ∀ j < rs.length, f c (rs.getD j []) (ps.getD j []) = true := by
-  simp only [all2, hr, hp, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-  rw [eq_comm (a := rs.length)]
-  refine and_congr_right fun hl => ?_
-  constructor
-  · intro h j hj
-    have hz : j < (rs.zip ps).length := by simp [hl, hj]
-    simpa only [List.getElem_zip, List.getD_eq_getElem _ _ hj,
-      List.getD_eq_getElem ps _ (by omega : j < ps.length)] using h _ (List.getElem_mem hz)
-  · intro h z hz
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hz
-    rw [List.length_zip, hl, min_self] at hj
-    simpa only [List.getElem_zip, List.getD_eq_getElem _ _ hj,
-      List.getD_eq_getElem ps _ (by omega : j < ps.length)] using h j hj
-
-private theorem distinct_records {P : Bits} {ps : List Bits} (hp : undelimitBlocks P = some ps) :
-    FrameCount.countCheck false P [true, true] = true ↔
-      ∀ j < ps.length, ∀ k < ps.length, j < k → ps.getD j [] ≠ ps.getD k [] := by
-  have h : FrameCount.countCheck false P [true, true] = true ↔ ps.Nodup := by
-    simp only [FrameCount.countCheck, hp, List.all_eq_true, beq_iff_eq, decide_eq_false_iff_not,
-      List.length_cons, List.length_nil, List.nodup_iff_count_eq_one]
-    exact forall_congr' fun p => forall_congr' fun hmem => by
-      have := List.count_pos_iff.mpr hmem
-      omega
-  rw [h, List.Nodup, List.pairwise_iff_getElem]
-  constructor
-  · intro hn j hj k hk hjk
-    rw [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hk]
-    exact hn j k hj hk hjk
-  · intro hn j k hj hk hjk
-    simpa only [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hk] using hn j hj k hk hjk
+  simp only [all2, hr, hp, Bool.and_eq_true, decide_eq_true_eq, eq_comm (a := rs.length)]
+  exact and_congr_right fun h => all_zip_eq_true_iff [] [] h.symm
 
 private def Layout (i : StripPackingInstance) (ps : List (ℕ × ℕ)) : Prop :=
   ps.length = i.1.length ∧
@@ -174,90 +122,53 @@ private def Layout (i : StripPackingInstance) (ps : List (ℕ × ℕ)) : Prop :=
 private theorem layout_iff (i : StripPackingInstance) :
     (∃ ps, Layout i ps) ↔ WellFormed i ∧ StripPackingFeasible i := by
   simp only [Layout, fits, separate, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-    StripPackingFeasible, or_assoc]
+    StripPackingFeasible, WellFormed, or_assoc, List.forall_mem_iff_getElem]
   constructor
   · rintro ⟨ps, hl, hf, hs⟩
-    refine ⟨?_, ps, hl, fun j hj => ⟨(hf j hj).1.2, (hf j hj).2⟩, hs⟩
-    intro r hr
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hr
-    simpa only [List.getD_eq_getElem _ _ hj] using (hf j hj).1.1
+    exact ⟨fun j hj => by simpa [hj] using (hf j hj).1.1, ps, hl,
+      fun j hj => ⟨(hf j hj).1.2, (hf j hj).2⟩, hs⟩
   · rintro ⟨hw, ps, hl, hf, hs⟩
-    refine ⟨ps, hl, fun j hj => ⟨⟨hw _ ?_, (hf j hj).1⟩, (hf j hj).2⟩, hs⟩
-    rw [List.getD_eq_getElem _ _ hj]
-    exact List.getElem_mem _
+    exact ⟨ps, hl, fun j hj => ⟨⟨by simpa [hj] using hw j hj, (hf j hj).1⟩, (hf j hj).2⟩, hs⟩
 
 private theorem placementCheck_iff {rs ps : List Bits} {R P : Bits}
     (hr : undelimitBlocks R = some rs) (hp : undelimitBlocks P = some ps)
     (dx dy : Bits → Bits) (W H : Bits) :
     placementCheck dx dy W H R P = true ↔
       Layout (rs.map (dimensions dx dy), decodeNat W, decodeNat H) (ps.map corner) := by
-  simp only [placementCheck, Bool.and_eq_true, distinct_records hp, lockstep hr hp, checkRow,
+  have distinct : FrameCount.countCheck false P [true, true] = true ↔ ps.Nodup :=
+    distinctFrames_iff hp
+  simp only [placementCheck, Bool.and_eq_true, distinct, lockstep hr hp, checkRow,
     firstFrame_delimit, afterFrame_delimit, compareRow, Bool.or_eq_true, decide_eq_true_eq,
     Layout, List.length_map]
-  have read (l : List Bits) (f : Bits → ℕ × ℕ) (j : ℕ) (hj : j < l.length) :
-      (l.map f).getD j (0, 0) = f (l.getD j []) := by
-    rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map,
-      List.getD_eq_getElem _ _ hj]
+  rw [and_left_comm, List.Nodup, List.pairwise_iff_getElem]
+  refine and_congr_right fun hl => ?_
+  simp +contextual only [hl, true_and, getD_map_of_lt (a := []) (b := (0, 0))]
   constructor
-  · rintro ⟨hd, hl, hall⟩
-    refine ⟨hl, ?_, ?_⟩
-    · intro j hj
-      rw [read _ _ _ hj, read ps _ _ (by omega)]
-      exact (hall j hj).1
-    · intro j hj k hk hjk
-      rw [read _ _ _ hj, read ps _ j (by omega), read _ _ _ hk, read ps _ k (by omega)]
-      exact ((hall j hj).2.2 k hk).resolve_left (hd j (by omega) k (by omega) hjk)
-  · rintro ⟨hl, hf, hs⟩
-    simp only [← hl] at hf hs
-    refine ⟨?_, hl, ?_⟩
-    · intro j hj k hk hjk he
-      have hj' := hf j hj
-      have hk' := hf k hk
-      have h := hs j hj k hk hjk
-      rw [read ps _ _ hj] at hj' h
-      rw [read ps _ _ hk] at hk' h
-      simp only [he, fits, separate, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
-        at hj' hk' h
-      omega
-    · intro j hj
-      have hj' : j < ps.length := by omega
-      have h := hf j hj'
-      rw [read _ _ _ hj, read _ _ _ hj'] at h
-      refine ⟨h, hl, ?_⟩
-      intro k hk
-      have hk' : k < ps.length := by omega
-      rcases lt_trichotomy j k with hjk | rfl | hkj
-      · right
-        have h := hs j hj' k hk' hjk
-        rw [read _ _ _ hj, read _ _ _ hj', read _ _ _ hk, read _ _ _ hk'] at h
-        exact h
-      · exact Or.inl rfl
-      · right
-        have h := hs k hk' j hj' hkj
-        rw [read _ _ _ hk, read _ _ _ hk', read _ _ _ hj, read _ _ _ hj'] at h
-        simp only [separate, Bool.or_eq_true] at h ⊢
-        tauto
+  · rintro ⟨hd, h⟩
+    refine ⟨fun j hj => (h j hj).1, fun j hj k hk hjk => ((h j hj).2 k hk).resolve_left ?_⟩
+    grind
+  · rintro ⟨hf, hs⟩
+    refine ⟨fun j k hj hk hjk he => ?_, fun j hj => ⟨hf j hj, fun k hk => ?_⟩⟩
+    · grind [fits, separate]
+    · rcases lt_trichotomy j k with h | rfl | h
+      · exact .inr (hs j hj k hk h)
+      · exact .inl rfl
+      · grind [separate]
 
 /-! ### A short certificate for every packing -/
 
 private theorem layout_length {i : StripPackingInstance} {ps : List (ℕ × ℕ)} (h : Layout i ps) :
     (bitEncode ps).length ≤ i.1.length * (4 * i.2.1.size + 2 * i.2.2.size + 3) := by
-  have small (p : ℕ × ℕ) (hp : p ∈ ps) : p.1.size ≤ i.2.1.size ∧ p.2.size ≤ i.2.2.size := by
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hp
-    have hf := h.2.1 j (h.1 ▸ hj)
-    simp only [fits, Bool.and_eq_true, decide_eq_true_eq, List.getD_eq_getElem _ _ hj] at hf
-    exact ⟨Nat.size_le_size (by omega), Nat.size_le_size (by omega)⟩
   rw [← h.1]
-  clear h
-  induction ps with
-  | nil => exact Nat.zero_le _
-  | cons p ps ih =>
-    obtain ⟨hx, hy⟩ := small p List.mem_cons_self
-    have ht := ih fun q hq => small q (List.mem_cons_of_mem p hq)
-    change (delimit (bitEncode p) ++ bitEncode ps).length ≤ _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      List.length_cons, Nat.add_mul ps.length, one_mul]
-    omega
+  refine (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le
+    (m := 2 * i.2.1.size + 1 + i.2.2.size) fun p hp => ?_).trans_eq (by ring)
+  obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hp
+  have hf := h.2.1 j (h.1 ▸ hj)
+  simp only [fits, Bool.and_eq_true, decide_eq_true_eq, List.getD_eq_getElem _ _ hj] at hf
+  have hx := Nat.size_le_size (show ps[j].1 ≤ i.2.1 by omega)
+  have hy := Nat.size_le_size (show ps[j].2 ≤ i.2.2 by omega)
+  rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+  omega
 
 /-- Suppose `R` parses as item records `rs`, with width and height read by `dx` and `dy`.
 There is an accepted certificate of at most `budget` bits exactly when the resulting strip

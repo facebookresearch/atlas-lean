@@ -22,4 +22,4 @@ The scan stops after at most $n$ band tests: step 1 already ensured $q\le C_n$, 
 ## Sources
 
 - G. Strang and E. Herman, *Calculus Volume 2*, [§2.2, “Determining Volumes by Slicing,” constant-cross-section cylinder](https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing). Each increment here is area times thickness.
-- T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, [§5.2, “Piecewise linear interpolation,” Eq. (5.2.1)](https://fncbook.com/pwlin/). Here the tabulated pairs for interpolation are **(cumulative volume, height)**. The scan and endpoint convention specify how to select the segment.
+- T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, §5.2, “Piecewise linear interpolation,” Eq. (5.2.1). Here the tabulated pairs for interpolation are **(cumulative volume, height)**. The scan and endpoint convention specify how to select the segment.

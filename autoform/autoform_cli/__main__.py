@@ -1,4 +1,4 @@
-"""Command-line entry point for Autoform's project utilities."""
+"""Command-line entry point of autoform, ATLAS-Lean's tool for contributors."""
 
 from __future__ import annotations
 
@@ -6,14 +6,13 @@ import argparse
 import importlib.metadata
 import json
 import os
-import shlex
 import signal
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from . import status
+from . import board, merges, picker, reviews, status, submissions, tasks
 from ._repository import git
 from .annotations import scan as scan_links
 from .audit import audit_blueprint
@@ -28,7 +27,6 @@ from .graph import (
     catalogs_without_ledger,
     informal_cycle_warnings,
     load_graph,
-    pinned_list_omissions,
 )
 from .lean import (
     _name_prefix,
@@ -37,13 +35,9 @@ from .lean import (
     resolve_lean_root,
     snapshot_project_sources,
 )
-from .library.citations import library_citation_warnings
-from .library.listing import indexed_packages
-from .library.locate import LibraryError, WorkspaceError
-from .library.search import LibraryResult, library_argument, search_with_libraries
 from .markdown import local_target_issue
 from .move import CLAIMS, MoveError, apply_move, plan_move
-from .runtime import RuntimeProjectionError, projection_omissions, resolve_runtime_paths
+from .runtime import RuntimeProjectionError, projection_omissions
 from .search import SearchError, search_blueprint, statement_preview
 from .status import DECLARATION_LABELS
 from .work import WORK_SCHEMA, WorkError, list_nodes_to_expand, list_ready_work, work_context
@@ -70,15 +64,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         # reap every child, and Popen would report each exit status as 0. Autoform
         # waits for its own children.
         signal.signal(signal.SIGCHLD, signal.SIG_DFL)
-    parser = argparse.ArgumentParser(prog="autoform")
+    parser = argparse.ArgumentParser(
+        prog="autoform",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="ATLAS-Lean's tool for contributors: find, claim and hand in work, review pull requests and\n"
+        "land them (maintainers), and check, search, move and render the graph in your clone.",
+        epilog=f"Start with the docs, https://github.com/{picker.REPOSITORY}/blob/main/docs/README.md:\n"
+        "each command's --help names its page.",
+    )
     parser.add_argument(
         "--version", action=_Version, nargs=0, default=argparse.SUPPRESS, help="show the version and exit"
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
+    _add_task_parser(subparsers)
+    submissions.add_parser(subparsers)
+    reviews.add_parser(subparsers)
+    board.add_parser(subparsers)
+    merges.add_parser(subparsers)
     _add_check_parser(subparsers)
     _add_audit_parser(subparsers)
-    _add_work_parser(subparsers)
     _add_search_parser(subparsers)
     _add_move_parser(subparsers)
     _add_render_parser(subparsers)
@@ -91,12 +96,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     # calls it unguarded would run its whole command again in each worker.
     args.page_workers = argv is None
 
+    if hasattr(args, "handler"):
+        # Every contributor command stops on a Failure, with its reason as the error, and writes nothing more.
+        try:
+            return args.handler(args)
+        except picker.Failure as failure:
+            print(f"error: {picker.shown(failure)}", file=sys.stderr)
+            return 1
     if args.command == "check":
         return _check(args)
     if args.command == "audit":
         return _audit(args)
-    if args.command == "work":
-        return _work(args)
     if args.command == "search":
         return _search(args)
     if args.command == "move":
@@ -126,15 +136,15 @@ def _byte_order_mark_warnings(graph: Graph) -> list[str]:
 def _source_link_issues(graph: Graph) -> tuple[list[str], list[str]]:
     """Name each ``## Sources`` link to a local path that is not a file in the blueprint, or is hidden.
 
-    Returns the errors, then the warnings. The generated workflows gate on
-    ``check`` and run ``audit`` only as a report, and render publishes a missing
-    or escaping target broken: a page a strict MkDocs build cannot find, or the
-    link's text alone. Render omits hidden files, so a hidden target is refused
-    too, unless it is a note under ``sources/`` that exists. Only a repository
-    link reaches that note, which render writes once the verified commit holds
-    it, so it is only warned about: it must be committed. A link whose
-    text wraps across lines is only warned about too. Fragments and other
-    schemes stay with ``audit``, whose anchor check renders each cited note.
+    Returns the errors, then the warnings. CI gates on ``check``, not on
+    ``audit``, and render publishes a missing or escaping target broken: a page
+    a strict MkDocs build cannot find, or the link's text alone. Render omits
+    hidden files, so a hidden target is refused too, unless it is a note under
+    ``sources/`` that exists. Only a repository link reaches that note, which
+    render writes once the verified commit holds it, so it is only warned
+    about: it must be committed. A link whose text wraps across lines is only
+    warned about too. Fragments and other schemes stay with ``audit``, whose
+    anchor check renders each cited note.
     """
     rejected = {
         "source-not-found": "does not resolve to a file",
@@ -177,13 +187,13 @@ def _source_link_issues(graph: Graph) -> tuple[list[str], list[str]]:
 def _formalizable_container_warnings(graph: Graph) -> list[str]:
     """Name each article that sets ``declaration`` and also contains articles.
 
-    The generated workflows gate on ``check`` and run ``audit``, which reports
-    these as ``formalizable-container``, only as a report. Nothing counts or
-    schedules a container's own declaration, yet its scope is drawn complete
-    once its leaves are proved. The site still builds, so ``check`` warns rather
-    than fails. The message names the move because deleting only
-    ``declaration:`` silences both commands, and a container left with ``lean:``
-    and ``statement:`` is still drawn complete while its own proof is open.
+    CI gates on ``check``, not on ``audit``, which reports these as
+    ``formalizable-container``. Nothing counts or schedules a container's own
+    declaration, yet its scope is drawn complete once its leaves are proved.
+    The site still builds, so ``check`` warns rather than fails. The message
+    names the move because deleting only ``declaration:`` silences both
+    commands, and a container left with ``lean:`` and ``statement:`` is still
+    drawn complete while its own proof is open.
     """
     containers = {node.parent for node in graph.nodes.values() if node.parent is not None}
     return [
@@ -259,106 +269,109 @@ def _add_check_parser(subparsers: argparse._SubParsersAction) -> None:
 
 
 def _check(args: argparse.Namespace) -> int:
+    _cache_state = None
+    if os.environ.get("ATLAS_GRAPH_CACHE") == "1":
+        from . import _check_cache
+
+        _cache_state = _check_cache.enter_check_scope(args.lean_root, args.blueprint_dir)
     try:
-        graph = load_graph(args.blueprint_dir, site_reading=True)
-    except GraphValidationError as exc:
-        for issue in exc.issues:
-            print(f"error: {issue}")
-        return 1
-    source_issues, source_warnings = _source_link_issues(graph)
-    if source_issues:
-        for issue in source_issues:
-            print(f"error: {issue}")
-        return 1
-    # Check looks each lean: name up and builds no permalink, so it scans only the
-    # sources that could declare one and skips the Git work a linker does. One
-    # capture serves the library citation check too.
-    index = None
-    if args.lean_root is not None:
-        names = frozenset(name for node in graph.nodes.values() for name in declaration_names(node.lean or ""))
         try:
-            root = resolve_lean_root(args.lean_root)
-            snapshot = snapshot_project_sources(root, names=names)
-            # The error for a name declared nowhere describes its parent, which a
-            # source spelling none of the names may declare.
-            parents = frozenset(_name_prefix(name) for name in names if not snapshot.index.occurrences(name))
-            if parents:
-                snapshot = snapshot_project_sources(root, names=names | parents)
-        except OSError as error:
-            print(f"error: {index_failure_message(error)}")
+            graph = load_graph(args.blueprint_dir, site_reading=True)
+        except GraphValidationError as exc:
+            for issue in exc.issues:
+                print(f"error: {issue}")
             return 1
-        index = snapshot.index
-        source_warnings += [
-            _human_text(warning) for warning in library_citation_warnings(graph, args.lean_root, snapshot)
-        ]
-
-    # The book's hero counts the same targets and inventories.
-    statuses = status.derive(graph)
-    target_statuses = {node_id: statuses[node_id] for node_id in _countable(graph)}
-    inventories = len(_module_inventories(graph))
-    summary = " · ".join(
-        f"{count} {state.label}" for state, count in status.summarize(target_statuses)
-    )
-    print(f"OK: {len(graph.nodes)} articles, {graph.edge_count} dependencies")
-    if summary:
-        print(f"    {summary}")
-    if inventories:
-        label = "module inventory" if inventories == 1 else "module inventories"
-        print(f"    {inventories} {label}")
-
-    if index is not None:
-        missing = [
-            f"{node.id}: declaration defined more than once in {args.lean_root}: {name} ({ambiguous})"
-            if (ambiguous := index.ambiguity(name))
-            else f"{node.id}: declaration not found in {args.lean_root}: {name}"
-            + ("; a name Lean generates is not indexed and belongs in the catalog's ledger" if node.catalog else "")
-            + ("" if node.catalog else _generated_name(index, name))
-            for node in graph.nodes.values()
-            for name in declaration_names(node.lean or "")
-            if index.find(name) is None
-        ]
-        for issue in missing:
-            print(f"error: {issue}")
-        if any(": declaration not found in " in issue and _GENERATED not in issue for issue in missing):
-            print(
-                "note: check resolves lean: names only in the project's own Lean files, not in Mathlib or other "
-                "dependencies under .lake; if a name is a shared library's declaration, record it in the article's "
-                "implementation note instead"
-            )
-        if missing:
+        source_issues, source_warnings = _source_link_issues(graph)
+        if source_issues:
+            for issue in source_issues:
+                print(f"error: {issue}")
             return 1
-        print(f"    {len(graph.lean_names())} declaration name(s) resolved in the Lean sources")
-    for omission in projection_omissions(graph):
-        print(f"warning: {omission}")
-    for omission in atlas_omissions(graph):
-        print(f"warning: atlas.json: {omission}")
-    for subject, omission in pinned_list_omissions(graph):
-        print(f"warning: {subject}: {omission}")
-    for node_id in catalogs_without_ledger(graph):
-        print(
-            f"warning: {node_id}: module catalog links no declaration ledger under blueprint/sources/ from '## Sources'"
+        # Check only looks each lean: name up, so it scans only the sources that
+        # could declare one.
+        index = None
+        if args.lean_root is not None:
+            names = frozenset(name for node in graph.nodes.values() for name in declaration_names(node.lean or ""))
+            try:
+                root = resolve_lean_root(args.lean_root)
+                snapshot = snapshot_project_sources(root, names=names)
+                # The error for a name declared nowhere describes its parent, which a
+                # source spelling none of the names may declare.
+                parents = frozenset(_name_prefix(name) for name in names if not snapshot.index.occurrences(name))
+                if parents:
+                    snapshot = snapshot_project_sources(root, names=names | parents)
+            except OSError as error:
+                print(f"error: {index_failure_message(error)}")
+                return 1
+            index = snapshot.index
+
+        # The targets and inventories, counted as the catalog and the map count them.
+        statuses = status.derive(graph)
+        target_statuses = {node_id: statuses[node_id] for node_id in _countable(graph)}
+        inventories = len(_module_inventories(graph))
+        summary = " · ".join(
+            f"{count} {state.label}" for state, count in status.summarize(target_statuses)
         )
-    for warning in (
-        _byte_order_mark_warnings(graph)
-        + _formalizable_container_warnings(graph)
-        + _unknown_declaration_warnings(graph)
-        + list(graph.warnings)
-        + [f"{node_id}: {warning}" for node_id, warning in graph.site_reading_warnings]
-        + informal_cycle_warnings(graph)
-        + source_warnings
-        + scan_links(graph.blueprint_dir)
-    ):
-        print(f"warning: {warning}")
-    # What the site would leave out or show as typed, and what would stop
-    # render; none of it fails check. Render reports the same, so the flag
-    # leaves all of it to render.
-    if not args.no_site_warnings:
-        from .ui.render import publication_issues
+        print(f"OK: {len(graph.nodes)} articles, {graph.edge_count} dependencies")
+        if summary:
+            print(f"    {summary}")
+        if inventories:
+            label = "module inventory" if inventories == 1 else "module inventories"
+            print(f"    {inventories} {label}")
 
-        issues = publication_issues(graph, Path(args.blueprint_dir), pool=args.page_workers)
-        for warning in issues:
+        if index is not None:
+            missing = [
+                f"{node.id}: declaration defined more than once in {args.lean_root}: {name} ({ambiguous})"
+                if (ambiguous := index.ambiguity(name))
+                else f"{node.id}: declaration not found in {args.lean_root}: {name}"
+                + ("; a name Lean generates is not indexed and belongs in the catalog's ledger" if node.catalog else "")
+                + ("" if node.catalog else _generated_name(index, name))
+                for node in graph.nodes.values()
+                for name in declaration_names(node.lean or "")
+                if index.find(name) is None
+            ]
+            for issue in missing:
+                print(f"error: {issue}")
+            if any(": declaration not found in " in issue and _GENERATED not in issue for issue in missing):
+                print(
+                    "note: check resolves lean: names only in the project's own Lean files, not in Mathlib or other "
+                    "dependencies under .lake; if a name is a shared library's declaration, record it in the article's "
+                    "implementation note instead"
+                )
+            if missing:
+                return 1
+            print(f"    {len(graph.lean_names())} declaration name(s) resolved in the Lean sources")
+        for omission in projection_omissions(graph):
+            print(f"warning: {omission}")
+        for omission in atlas_omissions(graph):
+            print(f"warning: atlas.json: {omission}")
+        for node_id in catalogs_without_ledger(graph):
+            print(
+                f"warning: {node_id}: module catalog links no declaration ledger under blueprint/sources/ from '## Sources'"
+            )
+        for warning in (
+            _byte_order_mark_warnings(graph)
+            + _formalizable_container_warnings(graph)
+            + _unknown_declaration_warnings(graph)
+            + list(graph.warnings)
+            + [f"{node_id}: {warning}" for node_id, warning in graph.site_reading_warnings]
+            + informal_cycle_warnings(graph)
+            + source_warnings
+            + scan_links(graph.blueprint_dir)
+        ):
             print(f"warning: {warning}")
-    return 0
+        # What the site would leave out or show as typed, and what would stop
+        # render; none of it fails check. Render reports the same, so the flag
+        # leaves all of it to render.
+        if not args.no_site_warnings:
+            from .ui.render import publication_issues
+
+            issues = publication_issues(graph, Path(args.blueprint_dir), pool=args.page_workers)
+            for warning in issues:
+                print(f"warning: {warning}")
+        return 0
+    finally:
+        if _cache_state is not None:
+            _check_cache.exit_scope(_cache_state)
 
 
 def _add_audit_parser(subparsers: argparse._SubParsersAction) -> None:
@@ -392,21 +405,32 @@ def _audit(args: argparse.Namespace) -> int:
     return 0 if result.clean else 1
 
 
-def _add_work_parser(subparsers: argparse._SubParsersAction) -> None:
-    work = subparsers.add_parser("work", help="inspect the Markdown-derived formalization frontier")
-    work_subparsers = work.add_subparsers(dest="work_command", required=True)
-    work_list = work_subparsers.add_parser("list", help="list ready formalization leaves")
+def _add_task_parser(subparsers: argparse._SubParsersAction) -> None:
+    # `work` was this object's name until the contributor commands joined it; ci.yml still runs `work list` and
+    # `work nodes`, so it stays an alias.
+    task = subparsers.add_parser(
+        "task", aliases=["work"], help="find, claim and release work; list the graph's tasks",
+        description="Find, claim and release work; list the graph's tasks.\n\nDocs: docs/contributing/picking-work.md",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    actions = task.add_subparsers(dest="action", required=True)
+    job_list = "\n\nDocs: docs/contributing/picking-work.md#the-job-list, autoform/autoform_cli/reference/work.md"
+    raw = argparse.RawDescriptionHelpFormatter
+    work_list = actions.add_parser("list", help="list ready formalization leaves", formatter_class=raw,
+                                   description="List the ready formalization leaves." + job_list)
     work_list.add_argument(
         "target", nargs="?", default=".", help="project root or blueprint directory"
     )
     work_list.add_argument("--json", action="store_true", help="write stable machine-readable output")
-    work_nodes = work_subparsers.add_parser("nodes", help="list the pages still to break down (not_ready)")
+    work_nodes = actions.add_parser("nodes", help="list the pages still to break down (not_ready)", formatter_class=raw,
+                                    description="List the pages still to break down." + job_list)
     work_nodes.add_argument(
         "target", nargs="?", default=".", help="project root or blueprint directory"
     )
     work_nodes.add_argument("--json", action="store_true", help="write stable machine-readable output")
-    work_context_parser = work_subparsers.add_parser(
-        "context", help="show one article's phase, dependencies, sources, and claim target"
+    work_context_parser = actions.add_parser(
+        "context", help="show one article's phase, dependencies, sources, and claim target", formatter_class=raw,
+        description="Show one article's phase, dependencies, sources and claim target." + job_list,
     )
     work_context_parser.add_argument("selector", help="path-derived node id or durable article_id")
     work_context_parser.add_argument(
@@ -415,15 +439,18 @@ def _add_work_parser(subparsers: argparse._SubParsersAction) -> None:
     work_context_parser.add_argument(
         "--json", action="store_true", help="write stable machine-readable output"
     )
+    for action in (work_list, work_nodes, work_context_parser):
+        action.set_defaults(handler=_work)
+    tasks.add_parsers(actions)
 
 
 def _work(args: argparse.Namespace) -> int:
     # Only loading the roadmap can fail on the project's paths; printing the
     # result stays outside, so an output error is not reported as one.
     try:
-        if args.work_command == "list":
+        if args.action == "list":
             frontier = list_ready_work(args.target)
-        elif args.work_command == "nodes":
+        elif args.action == "nodes":
             to_expand = list_nodes_to_expand(args.target)
         else:
             source_revision, item = work_context(args.target, args.selector)
@@ -438,7 +465,7 @@ def _work(args: argparse.Namespace) -> int:
         print("error: project or blueprint path cannot be read", file=sys.stderr)
         return 2
 
-    if args.work_command == "list":
+    if args.action == "list":
         if args.json:
             print(frontier.to_json())
             return 0
@@ -456,7 +483,7 @@ def _work(args: argparse.Namespace) -> int:
                 print("  revision: the statement was retracted")
         return 0
 
-    if args.work_command == "nodes":
+    if args.action == "nodes":
         if args.json:
             print(to_expand.to_json())
             return 0
@@ -523,72 +550,34 @@ def _add_search_parser(subparsers: argparse._SubParsersAction) -> None:
         "put -- before one starting with -",
     )
     search.add_argument("--lean-root", type=Path, help="resolve local Lean declaration targets")
-    search.add_argument(
-        "--limit",
-        type=int,
-        default=20,
-        metavar="N",
-        help="show at most N hits from the blueprint and from each --library (default 20)",
-    )
-    search.add_argument(
-        "--library",
-        action="append",
-        default=[],
-        dest="libraries",
-        type=_library_argument,
-        metavar="NAME[=INDEX]",
-        help="also search the index a locked Lake package publishes (repeatable); needs --lean-root. "
-        "INDEX reads the index from a file instead of the package's checkout",
-    )
+    search.add_argument("--limit", type=int, default=20, metavar="N", help="show at most N hits (default 20)")
     search.add_argument("--json", action="store_true", help="write stable machine-readable output")
 
 
 def _search(args: argparse.Namespace) -> int:
-    # Only reading the blueprint and the libraries can fail on the project's
-    # paths; printing the result stays outside, so an output error is not
-    # reported as one.
-    options = {"lean_root": args.lean_root, "limit": args.limit}
-    libraries: tuple[LibraryResult, ...] = ()
+    # Only reading the blueprint can fail on the project's paths; printing the
+    # result stays outside, so an output error is not reported as one.
     try:
-        if args.libraries:
-            combined = search_with_libraries(args.target, args.query, libraries=args.libraries, **options)
-            result, libraries = combined.blueprint, combined.libraries
-        else:
-            combined = None
-            result = search_blueprint(args.target, args.query, **options)
+        result = search_blueprint(args.target, args.query, lean_root=args.lean_root, limit=args.limit)
     except (GraphValidationError, RuntimeProjectionError) as error:
         for issue in error.issues:
             print(f"error: {_human_text(issue)}", file=sys.stderr)
         return 2
-    except (SearchError, WorkspaceError) as error:
+    except SearchError as error:
         print(f"error: {_human_text(error)}", file=sys.stderr)
         return 2
     except (OSError, RuntimeError, ValueError):
         print("error: project, blueprint, or Lean root path cannot be read", file=sys.stderr)
         return 2
 
-    # A library that cannot be verified warns rather than withholding the other hits (#325).
-    refused = () if combined is None else combined.refused
-    notes = [_human_text(f"warning: library {name}: {why}") for name, why in refused]
-    note = None if args.libraries else _unsearched_library_note(args.target, args.lean_root)
-    if note:
-        notes.append(note)
     if args.json:
-        print(result.to_json() if combined is None else combined.to_json())
-        for note in notes:
-            print(note, file=sys.stderr)
+        print(result.to_json())
         return 0
     # Every count comes first, and each hit's statement on its first line, so output cut short still shows them.
     if result.hits:
         print(f"{len(result.hits)} of {result.total_matches} matching article(s) shown.")
     else:
         print("No matching articles.")
-    for library in libraries:
-        if library.hits:
-            shown = f"{len(library.hits)} of {library.total_matches} matching declaration(s) shown."
-            print(_human_text(f"Library {library.name}: {shown}"))
-        else:
-            print(_human_text(f"Library {library.name}: no matching declarations."))
     for hit in result.hits:
         durable = f" [{hit.article_id}]" if hit.article_id else ""
         preview = statement_preview(hit)
@@ -608,80 +597,7 @@ def _search(args: argparse.Namespace) -> int:
         if hit.mathlib_declarations:
             print(_human_text("  Mathlib: " + ", ".join(hit.mathlib_declarations)))
         print("  Matched: " + ", ".join(hit.matched_fields))
-    for library in libraries:
-        _print_library(library)
-    if notes:
-        sys.stdout.flush()
-        for note in notes:
-            print(note, file=sys.stderr)
     return 0
-
-
-def _unsearched_library_note(target: str, lean_root: str | None) -> str | None:
-    """Name the locked packages that publish an index a blueprint-only search skipped.
-
-    An empty blueprint answers every query with no match, which reads as "this
-    result is new" although a library the project depends on may prove it.
-    The note is best effort: any failure to read the project leaves it out.
-    """
-
-    # Only the searched project's own root: an enclosing Lake project is not one it depends on.
-    try:
-        root = Path(lean_root) if lean_root else resolve_runtime_paths(target).project_root
-        if not (root / "lake-manifest.json").is_file():
-            return None
-        names = indexed_packages(root)
-    except (LibraryError, RuntimeProjectionError, WorkspaceError, OSError, ValueError):
-        return None
-    if not names:
-        return None
-    listed = " and ".join(names)
-    flags = " ".join(f"--library {_shell_quote_one_line(name)}" for name in names)
-    verb, pronoun = ("publishes a search index", "it") if len(names) == 1 else ("publish search indexes", "them")
-    return _human_text(
-        f"note: {listed} {verb} this search did not read; search {pronoun} too with "
-        f"--lean-root {_shell_quote_one_line(str(root))} {flags}"
-    )
-
-
-def _print_library(library: LibraryResult) -> None:
-    print(_human_text(f"Library {library.name} @ {library.revision[:12]}"))
-    for difference in library.differences:
-        what = difference.what if difference.name is None else difference.name
-        if difference.project is None:
-            held = (
-                "the project has no lean-toolchain"
-                if difference.name is None
-                else "the project locks no revision of it"
-            )
-        else:
-            held = f"project: {difference.project}"
-        print(_human_text(f"  differs: {what} {difference.library} ({held})"))
-    for hit in library.hits:
-        declaration = hit.declaration
-        heading = f"{declaration.name} ({declaration.kind}, {declaration.status})"
-        signature = _one_line(declaration.signature)
-        print(_human_text(f"{heading}: {signature}" if signature else heading))
-        print(_human_text(f"  {hit.source_file}:{declaration.line}"))
-        if hit.import_line is not None:
-            print(_human_text(f"  {hit.import_line}"))
-        if declaration.docstring:
-            print(_human_text(f"  Docstring: {_one_line(declaration.docstring)}"))
-        print("  Matched: " + ", ".join(hit.matched_fields))
-
-
-def _one_line(text: str) -> str:
-    """Cut library text to what fits one report line; the JSON output carries it whole."""
-
-    text = " ".join(text.split())
-    return text if len(text) <= 200 else text[:197].rstrip() + "..."
-
-
-def _library_argument(value: str):
-    try:
-        return library_argument(value)
-    except ValueError as error:
-        raise argparse.ArgumentTypeError(str(error)) from None
 
 
 def _human_text(value: object) -> str:
@@ -691,29 +607,6 @@ def _human_text(value: object) -> str:
         character if character.isprintable() else character.encode("unicode_escape").decode("ascii")
         for character in str(value)
     )
-
-
-def _shell_quote_one_line(value: str) -> str:
-    """Quote one filesystem argument without letting it forge another line.
-
-    Ordinary printable paths use the standard shell spelling. POSIX project
-    creation can also accept control bytes in filenames; Bash and Zsh ANSI-C
-    quoting keeps those paths executable while spelling every byte on one line.
-    """
-
-    if all(character.isprintable() and character not in "\r\n" for character in value):
-        return shlex.quote(value)
-    pieces: list[str] = []
-    for byte in os.fsencode(value):
-        if byte == 0x27:
-            pieces.append("\\'")
-        elif byte == 0x5C:
-            pieces.append("\\\\")
-        elif 0x20 <= byte <= 0x7E:
-            pieces.append(chr(byte))
-        else:
-            pieces.append(f"\\x{byte:02x}")
-    return "$'" + "".join(pieces) + "'"
 
 
 def _add_move_parser(subparsers: argparse._SubParsersAction) -> None:
@@ -777,16 +670,12 @@ def _move(args: argparse.Namespace) -> int:
 
 
 def _add_render_parser(subparsers: argparse._SubParsersAction) -> None:
-    render = subparsers.add_parser("render", help="build the publishable blueprint")
+    render = subparsers.add_parser(
+        "render", help="write the graph's data: the map's files and the dependency catalog the website reads"
+    )
     render.add_argument("blueprint_dir")
     render.add_argument("-o", "--output", default="site-src", help="output directory")
-    render.add_argument("--lean-root", type=Path, help="Lean project to link code from")
-    render.add_argument("--repository-url", help="project URL, e.g. https://github.com/owner/repo")
-    render.add_argument(
-        "--ref",
-        help="commit or branch to link; code links appear only if its local commit holds "
-        "the captured Lean sources, and links into the blueprint only if it also holds the blueprint",
-    )
+    render.add_argument("--lean-root", type=Path, help="Lean project whose sources declare the 'lean:' names")
     render.add_argument(
         "--require-declarations",
         action="store_true",
@@ -794,12 +683,18 @@ def _add_render_parser(subparsers: argparse._SubParsersAction) -> None:
         "or cannot be looked up because the sources cannot be read",
     )
     render.add_argument(
-        "--ileans",
-        type=Path,
-        metavar="DIR",
-        help="a Lean build's lib/lean directory, such as .lake/build/lib/lean, whose .ilean files say which "
-        "declaration each name in a statement's Lean means, so it links exactly that",
+        "--repository-url",
+        help="project URL, e.g. https://github.com/owner/repo (default: GitHub Actions' repository, else the origin "
+        "remote's)",
     )
+    render.add_argument(
+        "--ref",
+        help="commit or branch; publication.json names its commit as git_ref only if that commit holds every Lean "
+        "source render read (default: GITHUB_SHA in GitHub Actions, else HEAD)",
+    )
+    # The data names no Lean source position, so the .ilean files are not read; the option stays for the build
+    # scripts that still pass it.
+    render.add_argument("--ileans", type=Path, metavar="DIR", help=argparse.SUPPRESS)
 
 
 def _render(args: argparse.Namespace) -> int:
@@ -814,14 +709,13 @@ def _render(args: argparse.Namespace) -> int:
                 lean_root=args.lean_root,
                 repository_url=args.repository_url,
                 ref=args.ref,
-                ileans=args.ileans,
             )
     except (GraphValidationError, PublicationError) as exc:
         for issue in exc.issues:
             print(f"error: {issue}")
         return 1
 
-    print(f"{report.output_dir}: {report.pages} pages, {report.nodes} nodes, {report.linked} code links")
+    print(f"{report.output_dir}: {report.nodes} articles, {report.files} files")
     for issue in (*report.unresolved, *report.warnings):
         print(f"warning: {issue}")
     if report.unresolved and args.require_declarations:

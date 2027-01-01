@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/interleave.md"}], "id": "af_7bfa6e7789a826f5ddfc6b00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.RegisterTransducerSynthesisWanted.interleave"}}]}

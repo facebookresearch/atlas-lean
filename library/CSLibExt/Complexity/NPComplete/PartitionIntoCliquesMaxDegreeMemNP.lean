@@ -34,7 +34,7 @@ including all singletons. Conversely, choose one representative per nonempty blo
 Each pair is an edge in one orientation, so the list is short. The verifier counts occurrences
 of each endpoint in the two columns of the edge list together to check the degree bound. It
 normalizes both columns before counting, since distinct bit strings can encode the same number.
-The restriction `3 ≤ k` sets the range of the problem; the verifier works for any fixed `k`.
+The verifier works for any fixed `k`; NP-completeness needs `k ≥ 3`.
 -/
 
 @[expose] public section
@@ -48,11 +48,17 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialE
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
-private abbrev Pairs := List (ℕ × ℕ)
+/-- Lists of ordered pairs of natural numbers used for edges and assignments to representatives. -/
+public abbrev Pairs := List (ℕ × ℕ)
 
-private def linked (E : Pairs) (u v : ℕ) : Prop := (u, v) ∈ E ∨ (v, u) ∈ E
+/-- Two natural numbers are linked by a list of ordered pairs if the list contains their
+pair in at least one orientation. -/
+public def linked (E : Pairs) (u v : ℕ) : Prop := (u, v) ∈ E ∨ (v, u) ∈ E
 
-private def stars (E L : Pairs) : Prop :=
+/-- An assignment list `L` has distinct first entries, and each assignment links its first
+entry to its second in `E`. No second entry occurs as a first entry, and distinct first entries
+assigned to the same second entry are linked in `E`. -/
+public def stars (E L : Pairs) : Prop :=
   (L.map Prod.fst).Nodup ∧ ∀ p ∈ L, linked E p.1 p.2 ∧ ∀ q ∈ L,
     p.2 ≠ q.1 ∧ (p.2 = q.2 → p.1 ≠ q.1 → linked E p.1 q.1)
 
@@ -65,7 +71,10 @@ private theorem endpoints {i : PartitionIntoCliquesInstance}
   · obtain ⟨a, b, c, -⟩ := hw.1.2 _ h
     exact ⟨b, a, Ne.symm c⟩
 
-private theorem feasible_of_stars {i : PartitionIntoCliquesInstance}
+/-- For a well-formed PARTITION INTO CLIQUES instance with `n` vertices and bound `K`, if
+`L` satisfies `stars` for the edge list and `K + L.length = n`, then the vertices can be
+partitioned into at most `K` cliques. -/
+public theorem feasible_of_stars {i : PartitionIntoCliquesInstance}
     (hw : PartitionIntoCliques.WellFormed i) {L : Pairs} (hs : stars i.2.1 L)
     (hlen : i.2.2 + L.length = i.1) : PartitionIntoCliquesFeasible i := by
   classical
@@ -106,7 +115,10 @@ private theorem feasible_of_stars {i : PartitionIntoCliquesInstance}
     exact (hs.2 _ h).1
   · exact ((hs.2 _ h).2 _ g).2 rfl (fun e => huv (Fin.ext e))
 
-private theorem stars_of_feasible {i : PartitionIntoCliquesInstance}
+/-- For a well-formed PARTITION INTO CLIQUES instance with `n` vertices and bound `K`, a
+partition into at most `K` cliques implies the existence of a list `L` satisfying `stars` for the
+edge list and `K + L.length = n`. -/
+public theorem stars_of_feasible {i : PartitionIntoCliquesInstance}
     (hw : PartitionIntoCliques.WellFormed i) (hf : PartitionIntoCliquesFeasible i) :
     ∃ L : Pairs, i.2.2 + L.length = i.1 ∧ stars i.2.1 L := by
   classical
@@ -448,7 +460,10 @@ private theorem polyVerify (k : ℕ) : IsPolyTime (verify k) := by
 
 /-! ### Length bound and membership -/
 
-private theorem short {x : List Bool} {i : PartitionIntoCliquesInstance} (hx : bitDecode x = some i)
+/-- If `x` decodes to a well-formed PARTITION INTO CLIQUES instance with `n` vertices and
+bound `K`, and `L` satisfies `stars` for its edge list with `K + L.length = n`, the encoding of
+`(L.length, L)` has length at most `16 * (x.length + 1) ^ 2`. -/
+public theorem short {x : List Bool} {i : PartitionIntoCliquesInstance} (hx : bitDecode x = some i)
     (hw : PartitionIntoCliques.WellFormed i) {L : Pairs} (hs : stars i.2.1 L)
     (hlen : i.2.2 + L.length = i.1) :
     (bitEncode (L.length, L)).length ≤ 16 * (x.length + 1) ^ 2 := by
@@ -498,8 +513,8 @@ private theorem mem_NP_for_bound (k : ℕ) :
         exact ⟨hg, feasible_of_stars hg.1 hs he⟩
 
 /-- **PARTITION INTO CLIQUES on graphs of maximum degree at most `k` belongs to NP for every fixed
-`k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem partitionIntoCliquesMaxDegree_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+`k : ℕ`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem partitionIntoCliquesMaxDegree_mem_NP (k : ℕ) :
     partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP :=
   mem_NP_for_bound k
 

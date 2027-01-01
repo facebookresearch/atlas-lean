@@ -67,75 +67,49 @@ def weightedErdosSzekeres : Prop :=
 
 section Proof
 
-variable {n : ℕ} (x : Fin n → ℝ)
+variable {n : ℕ} (y x : Fin n → ℝ)
 
 open Classical in
-/-- The index sets of the increasing subsequences of `x` that end at `i`. -/
+/-- The index sets of the increasing subsequences of `y` that end at `i`. -/
 private noncomputable def incSets (i : Fin n) : Finset (Finset (Fin n)) :=
-  univ.filter fun I => i ∈ I ∧ (∀ j ∈ I, j ≤ i) ∧ MonotoneOn x ↑I
-
-open Classical in
-/-- The index sets of the decreasing subsequences of `x` that end at `i`. -/
-private noncomputable def decSets (i : Fin n) : Finset (Finset (Fin n)) :=
-  univ.filter fun I => i ∈ I ∧ (∀ j ∈ I, j ≤ i) ∧ AntitoneOn x ↑I
+  univ.filter fun I => i ∈ I ∧ (∀ j ∈ I, j ≤ i) ∧ MonotoneOn y ↑I
 
 private theorem mem_incSets {i : Fin n} {I : Finset (Fin n)} :
-    I ∈ incSets x i ↔ i ∈ I ∧ (∀ j ∈ I, j ≤ i) ∧ MonotoneOn x ↑I := by
+    I ∈ incSets y i ↔ i ∈ I ∧ (∀ j ∈ I, j ≤ i) ∧ MonotoneOn y ↑I := by
   classical
   simp [incSets]
 
-private theorem mem_decSets {i : Fin n} {I : Finset (Fin n)} :
-    I ∈ decSets x i ↔ i ∈ I ∧ (∀ j ∈ I, j ≤ i) ∧ AntitoneOn x ↑I := by
-  classical
-  simp [decSets]
-
-private theorem singleton_mem_incSets (i : Fin n) : {i} ∈ incSets x i := by
+private theorem singleton_mem_incSets (i : Fin n) : {i} ∈ incSets y i := by
   rw [mem_incSets, coe_singleton]
   exact ⟨mem_singleton_self i, fun j hj => (mem_singleton.1 hj).le,
-    Set.subsingleton_singleton.monotoneOn x⟩
+    Set.subsingleton_singleton.monotoneOn y⟩
 
-private theorem singleton_mem_decSets (i : Fin n) : {i} ∈ decSets x i := by
-  rw [mem_decSets, coe_singleton]
-  exact ⟨mem_singleton_self i, fun j hj => (mem_singleton.1 hj).le,
-    Set.subsingleton_singleton.antitoneOn x⟩
-
-/-- The largest sum of an increasing subsequence of `x` ending at `i`. -/
+/-- The largest sum of `x` over an increasing subsequence of `y` ending at `i`. This is `a i` for
+`y = x`, and `d i` for `y = -x`, whose increasing subsequences are the decreasing ones of `x`. -/
 private noncomputable def incWeight (i : Fin n) : ℝ :=
-  (incSets x i).sup' ⟨{i}, singleton_mem_incSets x i⟩ fun I => ∑ j ∈ I, x j
+  (incSets y i).sup' ⟨{i}, singleton_mem_incSets y i⟩ fun I => ∑ j ∈ I, x j
 
-/-- The largest sum of a decreasing subsequence of `x` ending at `i`. -/
-private noncomputable def decWeight (i : Fin n) : ℝ :=
-  (decSets x i).sup' ⟨{i}, singleton_mem_decSets x i⟩ fun I => ∑ j ∈ I, x j
-
-private theorem self_le_incWeight (i : Fin n) : x i ≤ incWeight x i := by
-  have h := le_sup' (fun I => ∑ j ∈ I, x j) (singleton_mem_incSets x i)
+private theorem self_le_incWeight (i : Fin n) : x i ≤ incWeight y x i := by
+  have h := le_sup' (fun I => ∑ j ∈ I, x j) (singleton_mem_incSets y i)
   rw [sum_singleton] at h
   exact h
 
-private theorem self_le_decWeight (i : Fin n) : x i ≤ decWeight x i := by
-  have h := le_sup' (fun I => ∑ j ∈ I, x j) (singleton_mem_decSets x i)
-  rw [sum_singleton] at h
-  exact h
-
-private theorem incWeight_mem (i : Fin n) : incWeight x i ∈ monotonicSubsequenceSums x := by
-  obtain ⟨I, hI, hsum⟩ := exists_mem_eq_sup' ⟨{i}, singleton_mem_incSets x i⟩
+private theorem exists_sum_eq_incWeight (i : Fin n) :
+    ∃ I : Finset (Fin n), MonotoneOn y ↑I ∧ ∑ j ∈ I, x j = incWeight y x i := by
+  obtain ⟨I, hI, hsum⟩ := exists_mem_eq_sup' ⟨{i}, singleton_mem_incSets y i⟩
     (fun I => ∑ j ∈ I, x j)
-  exact ⟨I, Or.inl ((mem_incSets x).1 hI).2.2, hsum.symm⟩
+  exact ⟨I, ((mem_incSets y).1 hI).2.2, hsum.symm⟩
 
-private theorem decWeight_mem (i : Fin n) : decWeight x i ∈ monotonicSubsequenceSums x := by
-  obtain ⟨I, hI, hsum⟩ := exists_mem_eq_sup' ⟨{i}, singleton_mem_decSets x i⟩
+/-- If `i < j` and `y i < y j`, then `incWeight y x i + x j ≤ incWeight y x j`, by appending `j` to
+an increasing subsequence of `y` ending at `i`. -/
+private theorem incWeight_add_le {i j : Fin n} (hij : i < j) (hy : y i < y j) :
+    incWeight y x i + x j ≤ incWeight y x j := by
+  obtain ⟨I, hI, hsum⟩ := exists_mem_eq_sup' ⟨{i}, singleton_mem_incSets y i⟩
     (fun I => ∑ j ∈ I, x j)
-  exact ⟨I, Or.inr ((mem_decSets x).1 hI).2.2, hsum.symm⟩
-
-/-- Appending `j` to an increasing subsequence ending at `i`. -/
-private theorem incWeight_add_le {i j : Fin n} (hij : i < j) (hx : x i < x j) :
-    incWeight x i + x j ≤ incWeight x j := by
-  obtain ⟨I, hI, hsum⟩ := exists_mem_eq_sup' ⟨{i}, singleton_mem_incSets x i⟩
-    (fun I => ∑ j ∈ I, x j)
-  obtain ⟨hiI, hle, hmono⟩ := (mem_incSets x).1 hI
+  obtain ⟨hiI, hle, hmono⟩ := (mem_incSets y).1 hI
   have hjI : j ∉ I := fun hj => (hle j hj).not_gt hij
-  have hmem : insert j I ∈ incSets x j := by
-    refine (mem_incSets x).2 ⟨mem_insert_self j I, ?_, ?_⟩
+  have hmem : insert j I ∈ incSets y j := by
+    refine (mem_incSets y).2 ⟨mem_insert_self j I, ?_, ?_⟩
     · intro m hm
       rcases mem_insert.1 hm with rfl | hm
       · exact le_rfl
@@ -145,52 +119,27 @@ private theorem incWeight_add_le {i j : Fin n} (hij : i < j) (hx : x i < x j) :
       rcases ha with rfl | ha <;> rcases hb with rfl | hb
       · exact le_rfl
       · exact absurd ((hab.trans (hle b hb)).trans_lt hij) (lt_irrefl _)
-      · exact (hmono ha hiI (hle a ha)).trans hx.le
+      · exact (hmono ha hiI (hle a ha)).trans hy.le
       · exact hmono ha hb hab
   have hle' := le_sup' (fun I => ∑ j ∈ I, x j) hmem
-  change incWeight x i = ∑ j ∈ I, x j at hsum
-  change ∑ j ∈ insert j I, x j ≤ incWeight x j at hle'
-  rw [sum_insert hjI] at hle'
-  linarith
-
-/-- Appending `j` to a decreasing subsequence ending at `i`. -/
-private theorem decWeight_add_le {i j : Fin n} (hij : i < j) (hx : x j < x i) :
-    decWeight x i + x j ≤ decWeight x j := by
-  obtain ⟨I, hI, hsum⟩ := exists_mem_eq_sup' ⟨{i}, singleton_mem_decSets x i⟩
-    (fun I => ∑ j ∈ I, x j)
-  obtain ⟨hiI, hle, hanti⟩ := (mem_decSets x).1 hI
-  have hjI : j ∉ I := fun hj => (hle j hj).not_gt hij
-  have hmem : insert j I ∈ decSets x j := by
-    refine (mem_decSets x).2 ⟨mem_insert_self j I, ?_, ?_⟩
-    · intro m hm
-      rcases mem_insert.1 hm with rfl | hm
-      · exact le_rfl
-      · exact (hle m hm).trans hij.le
-    · intro a ha b hb hab
-      simp only [coe_insert, Set.mem_insert_iff, mem_coe] at ha hb
-      rcases ha with rfl | ha <;> rcases hb with rfl | hb
-      · exact le_rfl
-      · exact absurd ((hab.trans (hle b hb)).trans_lt hij) (lt_irrefl _)
-      · exact hx.le.trans (hanti ha hiI (hle a ha))
-      · exact hanti ha hb hab
-  have hle' := le_sup' (fun I => ∑ j ∈ I, x j) hmem
-  change decWeight x i = ∑ j ∈ I, x j at hsum
-  change ∑ j ∈ insert j I, x j ≤ decWeight x j at hle'
+  change incWeight y x i = ∑ j ∈ I, x j at hsum
+  change ∑ j ∈ insert j I, x j ≤ incWeight y x j at hle'
   rw [sum_insert hjI] at hle'
   linarith
 
 /-- The square attached to the index `i`. -/
 private noncomputable def box (i : Fin n) : Set (ℝ × ℝ) :=
-  Set.Ioc (incWeight x i - x i) (incWeight x i) ×ˢ Set.Ioc (decWeight x i - x i) (decWeight x i)
+  Set.Ioc (incWeight x x i - x i) (incWeight x x i) ×ˢ
+    Set.Ioc (incWeight (-x) x i - x i) (incWeight (-x) x i)
 
 private theorem disjoint_box_of_lt (hx : Function.Injective x) {i j : Fin n} (hij : i < j) :
     Disjoint (box x i) (box x j) := by
   rw [Set.disjoint_left]
   rintro p ⟨⟨_, hp1⟩, ⟨_, hp2⟩⟩ ⟨⟨hq1, _⟩, ⟨hq2, _⟩⟩
   rcases lt_or_gt_of_ne (hx.ne hij.ne) with h | h
-  · have := incWeight_add_le x hij h
+  · have := incWeight_add_le x x hij h
     linarith
-  · have := decWeight_add_le x hij h
+  · have := incWeight_add_le (-x) x hij (neg_lt_neg h)
     linarith
 
 private theorem volume_box (hpos : ∀ i, 0 < x i) (i : Fin n) :
@@ -198,17 +147,18 @@ private theorem volume_box (hpos : ∀ i, 0 < x i) (i : Fin n) :
   rw [box, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioc, Real.volume_Ioc,
     sub_sub_cancel, sub_sub_cancel, ← ENNReal.ofReal_mul (hpos i).le, sq]
 
-/-- The squares `(a i - x i, a i] × (d i - x i, d i]` give `∑ x i ² ≤ A D`. -/
+/-- If `x` is injective with positive values and `0 < n`, the squares
+`(a i - x i, a i] × (d i - x i, d i]` give `∑ x i ² ≤ A D`. -/
 private theorem sum_sq_le (hx : Function.Injective x) (hpos : ∀ i, 0 < x i) (hn : 0 < n) :
     ∑ i, x i ^ 2 ≤
-      (univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight x)) *
-        (univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (decWeight x)) := by
-  set A := univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight x)
-  set D := univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (decWeight x)
-  have hA : ∀ i, incWeight x i ≤ A := fun i => le_sup' (incWeight x) (mem_univ i)
-  have hD : ∀ i, decWeight x i ≤ D := fun i => le_sup' (decWeight x) (mem_univ i)
-  have hA0 : 0 ≤ A := (hpos ⟨0, hn⟩).le.trans ((self_le_incWeight x _).trans (hA _))
-  have hD0 : 0 ≤ D := (hpos ⟨0, hn⟩).le.trans ((self_le_decWeight x _).trans (hD _))
+      (univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight x x)) *
+        (univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight (-x) x)) := by
+  set A := univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight x x)
+  set D := univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight (-x) x)
+  have hA : ∀ i, incWeight x x i ≤ A := fun i => le_sup' (incWeight x x) (mem_univ i)
+  have hD : ∀ i, incWeight (-x) x i ≤ D := fun i => le_sup' (incWeight (-x) x) (mem_univ i)
+  have hA0 : 0 ≤ A := (hpos ⟨0, hn⟩).le.trans ((self_le_incWeight x x _).trans (hA _))
+  have hD0 : 0 ≤ D := (hpos ⟨0, hn⟩).le.trans ((self_le_incWeight (-x) x _).trans (hD _))
   have hdisj : Set.PairwiseDisjoint (↑(univ : Finset (Fin n))) (box x) := by
     intro i _ j _ hij
     rcases lt_or_gt_of_ne hij with h | h
@@ -217,8 +167,8 @@ private theorem sum_sq_le (hx : Function.Injective x) (hpos : ∀ i, 0 < x i) (h
   have hsub : (⋃ i ∈ (univ : Finset (Fin n)), box x i) ⊆ Set.Icc 0 A ×ˢ Set.Icc 0 D := by
     refine Set.iUnion₂_subset fun i _ => ?_
     rintro p ⟨⟨hp1, hp1'⟩, ⟨hp2, hp2'⟩⟩
-    have h1 := self_le_incWeight x i
-    have h2 := self_le_decWeight x i
+    have h1 := self_le_incWeight x x i
+    have h2 := self_le_incWeight (-x) x i
     exact ⟨⟨by linarith, hp1'.trans (hA i)⟩, ⟨by linarith, hp2'.trans (hD i)⟩⟩
   have hmeas := measure_mono (μ := volume) hsub
   have hbig : volume (Set.Icc (0 : ℝ) A ×ˢ Set.Icc (0 : ℝ) D) = ENNReal.ofReal (A * D) := by
@@ -260,14 +210,14 @@ theorem weightedErdosSzekeres_holds : weightedErdosSzekeres := by
   intro k hk x hx hpos hsum
   have hn : 0 < k ^ 2 := pow_pos hk 2
   have hsq := sum_sq_le x hx hpos hn
-  set A := univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight x)
-  set D := univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (decWeight x)
-  obtain ⟨i, -, hi⟩ := exists_mem_eq_sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight x)
-  obtain ⟨j, -, hj⟩ := exists_mem_eq_sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (decWeight x)
-  change A = incWeight x i at hi
-  change D = decWeight x j at hj
-  have hA0 : 0 < A := hi ▸ (hpos i).trans_le (self_le_incWeight x i)
-  have hD0 : 0 < D := hj ▸ (hpos j).trans_le (self_le_decWeight x j)
+  set A := univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight x x)
+  set D := univ.sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight (-x) x)
+  obtain ⟨i, -, hi⟩ := exists_mem_eq_sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight x x)
+  obtain ⟨j, -, hj⟩ := exists_mem_eq_sup' (univ_nonempty_iff.2 ⟨⟨0, hn⟩⟩) (incWeight (-x) x)
+  change A = incWeight x x i at hi
+  change D = incWeight (-x) x j at hj
+  have hA0 : 0 < A := hi ▸ (hpos i).trans_le (self_le_incWeight x x i)
+  have hD0 : 0 < D := hj ▸ (hpos j).trans_le (self_le_incWeight (-x) x j)
   have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
   -- Cauchy–Schwarz: `1 = (∑ x i)² ≤ k² ∑ x i²`.
   have hcs := sq_sum_le_card_mul_sum_sq (s := (univ : Finset (Fin (k ^ 2)))) (f := x)
@@ -275,8 +225,10 @@ theorem weightedErdosSzekeres_holds : weightedErdosSzekeres := by
   push_cast at hcs
   by_contra hcon
   simp only [not_exists, not_and, not_le] at hcon
-  have hA : A < 1 / k := hi ▸ hcon _ (incWeight_mem x i)
-  have hD : D < 1 / k := hj ▸ hcon _ (decWeight_mem x j)
+  obtain ⟨I, hI, hIsum⟩ := exists_sum_eq_incWeight x x i
+  obtain ⟨J, hJ, hJsum⟩ := exists_sum_eq_incWeight (-x) x j
+  have hA : A < 1 / k := hi ▸ hcon _ ⟨I, Or.inl hI, hIsum⟩
+  have hD : D < 1 / k := hj ▸ hcon _ ⟨J, Or.inr (by simpa using hJ.neg), hJsum⟩
   have hAD : A * D < 1 / k * (1 / k) := mul_lt_mul'' hA hD hA0.le hD0.le
   have : (1 : ℝ) < 1 := by
     calc (1 : ℝ) = 1 ^ 2 := by norm_num

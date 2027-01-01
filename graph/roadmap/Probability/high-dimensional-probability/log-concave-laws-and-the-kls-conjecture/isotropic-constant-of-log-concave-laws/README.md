@@ -6,6 +6,7 @@
 - [Log-concave law](log-concave-law.md)
 - [Covariance matrices of log-concave laws are positive semidefinite](covariance-matrix-pos-semidef.md)
 - [Isotropic log-concave laws have identity covariance](covariance-matrix-eq-one-of-is-isotropic.md)
+- [Kernel and range of a covariance matrix](kernel-and-range-of-a-covariance-matrix.md)
 - [Uniform distribution on a convex body](body-law.md)
 - [Isotropic constant of a convex body](body-isotropic-constant.md)
 - [Isotropic constant of a log-concave law](law-isotropic-constant.md)

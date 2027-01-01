@@ -58,13 +58,30 @@ boundary, pp. 64–66).
 
 ## Depends on
 
+
 - [Simple normal crossing divisor](../simple-normal-crossing-divisor.md), for blow-up sequences, blow-up
   sequence functors and divisors with snc support
+- [Marked ideal sheaf](marked-ideal-sheaf.md)
+- [Birational transform of a marked ideal under a blow-up](birational-transform-of-marked-ideals.md)
+- [Smooth blow-up sequence of order at least the mark](marked-smooth-blow-up-sequence.md)
 
 ## Proof depends on
 
+
 - [Descent of blow-up sequence functors along smooth surjections](descent-of-blow-up-sequence-functors.md),
   for the globalization of local constructions by descent
+- [Derivative ideals under marked blow-up sequences](derivatives-under-marked-blow-ups.md)
+
+## Expansion
+
+The marked setup and the containment for transforms of derivative ideals are recorded in the dependency pages. The remaining steps are:
+
+- **Unmarked setup (§§5–6).** Define the unmarked birational transform and the sequences of exact order $m$ in Definitions 65–66. Account for the order bound under a blow-up of maximal order (Lemma 61) and the comparison of marked and unmarked sequences in Remark 67.
+- **Maximal contact and passage between dimensions (§§8–9).** Establish maximal contact and the resulting restriction of centre sequences, including commutation of the marked transform with hypersurface restriction under the hypotheses of Lemma 62. Establish the going-up property for derivative-balanced ideals and the two-way correspondence when the hypersurface and boundary satisfy the required normal-crossings condition.
+- **Uniqueness and tuning (§§10–11).** Establish étale equivalence of the eligible maximal-contact hypersurfaces and equality of the induced blow-up sequences. Define the tuned coefficient ideal and establish its balance, its maximal-contact invariance, and preservation of the order-reduction problem.
+- **Unmarked order reduction (§12; §§102–105).** Establish separation from the strict transform of a boundary label, reduction on the maximal-contact hypersurface, and compatibility of the local sequences on overlaps. The existing descent result supplies the descent mechanism; the compatibility check for Theorem 103, Step 3 (as in §37), and the argument through Theorem 105 still belong to this step. This is implication 70.1: Theorem 69 in dimensions at most $n-1$ gives Theorem 68 in dimension $n$.
+- **Marked order reduction (§13).** Establish implication 70.2 from Theorem 68 to Theorem 69 in dimension $n$. Account for Claim 71.2 in §§107–111: §108 reduces the embedding argument through the hypersurface case 103.3 and 107.3, and §§110–111 address 107.3 with empty boundary. The claim is at mark $1$ with empty boundary; it need not hold with nonempty boundary.
+- **Disconnected boundary labels.** The global monomial/nonmonomial split of Definition–Lemma 110 and §111, Step 1 does not in general commute with open restriction, as the example above shows. This does not obstruct existence of the sequences, but the printed argument does not verify functoriality for nonempty boundaries with disconnected labels. Full functoriality in that setting requires a construction checked for such labels.
 
 ## Sources
 

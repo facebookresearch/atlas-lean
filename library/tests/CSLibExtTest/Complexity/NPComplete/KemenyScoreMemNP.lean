@@ -14,53 +14,55 @@ import all CSLibExt.Complexity.NPComplete.KemenyScoreMemNP
 # KEMENY SCORE belongs to NP: tests
 
 Three candidates and the ballots `0, 1, 2` and `1, 0, 2`, which order the candidates `0` and `1`
-differently. The certificate of the ranking `0, 1, 2` lists the pair `(1, 0)` for the second
-ballot and passes the check with the bound `1`, on the decoded instance and, through
-`checkRaw_of_check`, on bit strings; it fails with the bound `0`, without that pair, and with a
-candidate list that repeats a candidate. A raw instance that writes the candidate `2` of the first
-ballot as the noncanonical numeral `[false]` decodes to the same instance and passes the raw check
-with the same certificate, while a candidate list that writes `2` that way fails `canonRaw`; the
-multiplicity check alone would count the two numerals of `2` as different. Without ballots the
-check passes with the empty certificate whatever the number of candidates.
+differently. The ranking `0, 1, 2` has one inversion against the second ballot and passes the check
+with the bound `1`; it fails with the bound `0`. The ranking `2, 1, 0`, which has more inversions, a
+list that repeats a candidate, a list that misses a candidate and an instance with a ballot that is
+not a ranking fail as well. A raw instance that writes the candidate `2` of the first ballot as the
+noncanonical numeral `[false]` decodes to the same instance and is a yes-instance too. Without
+ballots the check passes with the empty certificate whatever the number of candidates.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.KemenyScoreMemNP
 
-open MetaMathlibExt.BitstringEncoding Computability
-open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck)
+open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.KemenyScore
+
+example : kemenyScoreDec ∈ Cslib.Complexity.NP :=
+  kemenyScore_mem_NP
 
 -- Three candidates, the ballots `0, 1, 2` and `1, 0, 2`, and the bound `1`.
 private abbrev twoBallots : KemenyScoreInstance := (3, [[0, 1, 2], [1, 0, 2]], 1)
 
--- The certificate of the ranking `0, 1, 2`: the candidates, the ranking and its table of
--- positions, the tables of the two ballots, and the pairs that each ballot orders differently
--- from the ranking.
-private abbrev rankCert : Certificate :=
-  ([0, 1, 2], [0, 1, 2], [0, 1, 2], [[0, 1, 2], [1, 0, 2]], [[], [(1, 0)]])
-
-example : check twoBallots rankCert = true := by
+example : check twoBallots [0, 1, 2] = true := by
   decide
-
-example : checkRaw (bitEncode twoBallots) (bitEncode rankCert) = true :=
-  checkRaw_of_check (bitDecode_bitEncode _) (by decide)
 
 -- A passing certificate makes the instance well formed and feasible.
 example : WellFormed twoBallots ∧ KemenyScoreFeasible twoBallots :=
-  check_sound (c := rankCert) (by decide)
+  check_sound (π := [0, 1, 2]) (by decide)
 
--- With the bound `0` the one listed pair is too many.
-example : check (3, [[0, 1, 2], [1, 0, 2]], 0) rankCert = false := by
+-- With the bound `0` the one inversion is too many.
+example : check (3, [[0, 1, 2], [1, 0, 2]], 0) [0, 1, 2] = false := by
   decide
 
--- Without the pair `(1, 0)` the second ballot is not covered.
-example : check twoBallots ([0, 1, 2], [0, 1, 2], [0, 1, 2], [[0, 1, 2], [1, 0, 2]], [[], []]) =
-    false := by
+-- The ranking `2, 1, 0` has three inversions against the first ballot and two against the second.
+example : check twoBallots [2, 1, 0] = false := by
   decide
 
--- A candidate list that repeats `1` and misses `2` fails.
-example : check twoBallots ([0, 1, 1], [0, 1, 2], [0, 1, 2], [[0, 1, 2], [1, 0, 2]],
-    [[], [(1, 0)]]) = false := by
+example : check (3, [[0, 1, 2], [1, 0, 2]], 5) [2, 1, 0] = true := by
+  decide
+
+example : check (3, [[0, 1, 2], [1, 0, 2]], 4) [2, 1, 0] = false := by
+  decide
+
+-- A list that repeats `1` and misses `2` fails, and so does a list that only misses `2`.
+example : check twoBallots [0, 1, 1] = false := by
+  decide
+
+example : check twoBallots [0, 1] = false := by
+  decide
+
+-- A ballot that repeats `1` and misses `2` is not a ranking, so the instance fails.
+example : check (3, [[0, 1, 2], [1, 0, 1]], 9) [0, 1, 2] = false := by
   decide
 
 -- The first ballot with the candidate `2` written as `[false]`, which decodes to `2` but is not
@@ -78,25 +80,12 @@ example : instanceRaw ≠ bitEncode twoBallots := by
 private theorem decode_instanceRaw : bitDecode instanceRaw = some twoBallots := by
   decide
 
-example : checkRaw instanceRaw (bitEncode rankCert) = true :=
-  checkRaw_of_check decode_instanceRaw (by decide)
-
--- The raw check asks for canonical numerals in the candidate list.
-example : canonRaw (bitEncode ([0, 1, 2] : List ℕ)) = true := by
-  decide
-
-example : canonRaw ballotRaw = false := by
-  decide
-
--- The two numerals of `2` are different frames for the multiplicity check.
-example : countCheck false (delimit [false] ++ delimit [false, true]) [true, true] = true := by
-  decide
-
-example : decodeNat [false] = decodeNat [false, true] := by
-  decide
+example : kemenyScoreDec instanceRaw = true := by
+  simpa [kemenyScoreDec, decode_instanceRaw] using
+    check_sound (i := twoBallots) (π := [0, 1, 2]) (by decide)
 
 -- Without ballots the check passes with the empty certificate.
-example : check ((2 ^ 64, [], 5) : KemenyScoreInstance) ([], [], [], [], []) = true := by
+example : check ((2 ^ 64, [], 5) : KemenyScoreInstance) [] = true := by
   decide
 
 end CSLibExtTest.Complexity.NPComplete.KemenyScoreMemNP

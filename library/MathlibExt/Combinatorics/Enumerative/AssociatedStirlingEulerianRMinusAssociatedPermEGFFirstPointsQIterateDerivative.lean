@@ -44,126 +44,6 @@ namespace MetaMathlibExt
 
 section Helpers
 
-/-- Cycle-length characterization of `IsRMinusAssociatedCyclePerm`. -/
-private theorem isRMinus_iff {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    IsRMinusAssociatedCyclePerm r n σ ↔
-      ∀ i : Fin n, (Finset.univ.filter (σ.SameCycle i)).card ≤ r := by
-  have key : ∀ i, σ i ≠ i →
-      Finset.univ.filter (σ.SameCycle i) = (σ.cycleOf i).support := by
-    intro i hi
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [Equiv.Perm.mem_support_cycleOf_iff]
-    exact ⟨fun h => ⟨h, Equiv.Perm.mem_support.mpr hi⟩, fun h => h.1⟩
-  have fixed : ∀ i, σ i = i → Finset.univ.filter (σ.SameCycle i) = {i} := by
-    intro i hi
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro h
-      exact (h.eq_of_left hi).symm
-    · rintro rfl
-      exact Equiv.Perm.SameCycle.refl σ j
-  constructor
-  · rintro ⟨h1, h2⟩ i
-    by_cases hi : σ i = i
-    · rw [fixed i hi, Finset.card_singleton]
-      exact h1 i hi
-    · rw [key i hi]
-      apply h2
-      rw [Multiset.mem_toFinset, Equiv.Perm.cycleType_def, Multiset.mem_map]
-      exact ⟨σ.cycleOf i, Finset.mem_val.mpr
-        (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hi)),
-        rfl⟩
-  · intro h
-    constructor
-    · intro i hi
-      have hle := h i
-      rw [fixed i hi, Finset.card_singleton] at hle
-      exact hle
-    · intro k hk
-      rw [Multiset.mem_toFinset, Equiv.Perm.cycleType_def, Multiset.mem_map] at hk
-      obtain ⟨c, hc, rfl⟩ := hk
-      have hc' : c ∈ σ.cycleFactorsFinset := Finset.mem_val.mp hc
-      obtain ⟨a, ha⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
-      have hca : c = σ.cycleOf a := Equiv.Perm.cycle_is_cycleOf ha hc'
-      have hσa : σ a ≠ a :=
-        Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc' ha)
-      simp only [Function.comp_apply]
-      rw [hca, ← key a hσa]
-      exact h a
-
-private theorem eq_of_linear_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
-    (a f g : PowerSeries R) (hf : PowerSeries.derivative f = a * f)
-    (hg : PowerSeries.derivative g = a * g)
-    (h0 : PowerSeries.constantCoeff f = PowerSeries.constantCoeff g) : f = g := by
-  classical
-  apply PowerSeries.ext
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => simpa only [PowerSeries.coeff_zero_eq_constantCoeff] using h0
-    | succ n =>
-      have hp : PowerSeries.coeff n (a * f) = PowerSeries.coeff n (a * g) := by
-        rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-        apply Finset.sum_congr rfl
-        intro p hp
-        have hpn := Finset.mem_antidiagonal.mp hp
-        rw [ih p.2 (by omega)]
-      have h := congrArg (PowerSeries.coeff n) hf
-      have h' := congrArg (PowerSeries.coeff n) hg
-      rw [PowerSeries.coeff_derivative] at h h'
-      have he : PowerSeries.coeff (n + 1) f * (n + 1) =
-          PowerSeries.coeff (n + 1) g * (n + 1) := h.trans (hp.trans h'.symm)
-      have hu : IsUnit (n + 1 : R) := by
-        have hq : IsUnit (n + 1 : ℚ) := isUnit_iff_ne_zero.mpr (by positivity)
-        simpa only [map_add, map_natCast, map_one] using hq.map (algebraMap ℚ R)
-      exact hu.mul_right_cancel he
-
-private theorem eq_subst_exp_of_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
-    (F A : PowerSeries R) (hF : PowerSeries.constantCoeff F = 0)
-    (hA : PowerSeries.constantCoeff A = 1)
-    (hd : PowerSeries.derivative A = PowerSeries.derivative F * A) :
-    A = PowerSeries.subst F (PowerSeries.exp R) := by
-  apply eq_of_linear_derivative (PowerSeries.derivative F) A _ hd
-  · rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hF),
-      PowerSeries.derivative_exp, mul_comm]
-  · rw [hA]
-    symm
-    exact (PowerSeries.constantCoeff_subst_of_constantCoeff_zero hF
-      (PowerSeries.exp R)).trans (by simp)
-
-private theorem factorial_succ_weight {R : Type*} [CommRing R] [Algebra ℚ R]
-    (n : ℕ) (a : R) :
-    (((n + 1).factorial : ℚ)⁻¹) • a * (n + 1) = ((n.factorial : ℚ)⁻¹) • a := by
-  have h := congrArg (PowerSeries.coeff n) (PowerSeries.derivative_exp R)
-  simp only [PowerSeries.coeff_derivative, PowerSeries.coeff_exp] at h
-  simpa only [Algebra.smul_def, one_div, mul_assoc, mul_left_comm, mul_comm] using
-    congrArg (fun c => c * a) h
-
-private theorem factorial_choose_weight {R : Type*} [CommRing R] [Algebra ℚ R]
-    (n j : ℕ) (hj : j ≤ n) (a b : R) :
-    (((j.factorial : ℚ)⁻¹) • a) * ((((n - j).factorial : ℚ)⁻¹) • b) =
-      ((n.factorial : ℚ)⁻¹) • ((n.choose j : R) * a * b) := by
-  have hc : (n.choose j : ℚ) * (j.factorial : ℚ) * ((n - j).factorial : ℚ) =
-      (n.factorial : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
-  have hn : (n.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have hjf : (j.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-  have hnj : ((n - j).factorial : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (n - j)
-  have hq : (j.factorial : ℚ)⁻¹ * ((n - j).factorial : ℚ)⁻¹ =
-      (n.factorial : ℚ)⁻¹ * (n.choose j : ℚ) := by
-    field_simp
-    nlinarith [hc]
-  simp only [Algebra.smul_def]
-  calc
-    _ = algebraMap ℚ R ((j.factorial : ℚ)⁻¹ * ((n - j).factorial : ℚ)⁻¹) * (a * b) := by
-      rw [map_mul]
-      ring
-    _ = _ := by rw [hq, map_mul, map_natCast]; ring
-
 
 private abbrev good (r s n : ℕ) (p : Equiv.Perm (Fin n)) :=
   IsRMinusAssociatedCyclePerm r n p ∧ FirstPointsInDistinctCycles s n p
@@ -173,7 +53,7 @@ private abbrev circle (r n : ℕ) (p : Equiv.Perm (Fin n)) :=
 
 private theorem bounded_iff {r n : ℕ} (p : Equiv.Perm (Fin n)) :
     IsRMinusAssociatedCyclePerm r n p ↔ ∀ i, (orbitFinset p i).card ≤ r := by
-  rw [isRMinus_iff]
+  rw [isRMinusAssociatedCyclePerm_iff_card_sameCycle_le]
   have h (i : Fin n) : Finset.univ.filter (p.SameCycle i) = orbitFinset p i := by
     ext j
     simp [mem_orbitFinset]
@@ -377,11 +257,12 @@ private theorem coeff_marked (r s n : ℕ) :
   | succ k ih =>
     intro m
     rw [Function.iterate_succ_apply', PowerSeries.coeff_derivative, ih,
-      factorial_succ_weight, Nat.add_right_comm m 1 k, Nat.add_assoc]
+      inv_factorial_succ_smul_mul_succ, Nat.add_right_comm m 1 k, Nat.add_assoc]
 
 private theorem coeff_factor (r n : ℕ) :
     PowerSeries.coeff n (factor x r) = (n.factorial : ℚ)⁻¹ • cycles x r (n + 1) := by
-  rw [factor, PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF, factorial_succ_weight]
+  rw [factor, PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF,
+    inv_factorial_succ_smul_mul_succ]
   simp only [one_pow, mul_one, cycles]
 
 private theorem step (r s : ℕ) :
@@ -396,7 +277,7 @@ private theorem step (r s : ℕ) :
     Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j hj
-  rw [coeff_factor, coeff_marked, factorial_choose_weight n j
+  rw [coeff_factor, coeff_marked, inv_factorial_smul_mul_inv_factorial_sub_smul n j
     (Nat.le_of_lt_succ (Finset.mem_range.mp hj))]
   simp only [Algebra.smul_def]
   ring
@@ -439,7 +320,7 @@ private theorem weighted_exp (r : ℕ) (L : PowerSeries R)
       PowerSeries.derivative_exp, hL, unmarked_derivative, map_one, one_mul, mul_comm] at h
     exact h
   rw [unmarked x q r 0 (by decide)]
-  apply eq_subst_exp_of_derivative
+  apply eq_subst_exp_of_derivative_eq_derivative_mul
   · simp [hL0]
   · exact unmarked_const x q r
   · rw [unmarked_derivative, Derivation.leibniz, PowerSeries.derivative_C, hd]
@@ -452,7 +333,7 @@ private theorem factor_eq (r : ℕ) (hr : 1 ≤ r) :
   unfold factor circle
   rw [circularRMinusPermEGF_eq x r hr, map_add, PowerSeries.derivative_X, map_sum]
   simp only [PowerSeries.derivative_C_mul_X_pow, Nat.cast_add, Nat.cast_one,
-    factorial_succ_weight, Nat.add_sub_cancel]
+    inv_factorial_succ_smul_mul_succ, Nat.add_sub_cancel]
 
 end Helpers
 

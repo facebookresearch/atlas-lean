@@ -21,11 +21,11 @@ citing Corneil (1985)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.ColoringK4ClawDiamondFreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ColoringK4ClawDiamondFreeWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -55,7 +55,7 @@ a `Finset` of vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`. "Fr
 induced subgraph isomorphic to the forbidden graph: Mathlib's `SimpleGraph.IsIndContained` (an
 induced embedding) with the star `completeBipartiteGraph (Fin 1) (Fin 4)`, as in
 `IndependentSetK14FreeWanted`, and with the diamond `ColoringK4ClawDiamondFree.diamond` from
-`ColoringK4ClawDiamondFreeWanted` (`K_4` on `Fin 4` minus the edge `{0, 1}`), reused unchanged.
+`ColoringK4ClawDiamondFreeDefs` (`K_4` on `Fin 4` minus the edge `{0, 1}`), reused unchanged.
 
 Weights and `k` are natural numbers in the canonical binary encoding. ISGCI states real
 weights; a finite encoding gives rational weights, which scale to integers by a common

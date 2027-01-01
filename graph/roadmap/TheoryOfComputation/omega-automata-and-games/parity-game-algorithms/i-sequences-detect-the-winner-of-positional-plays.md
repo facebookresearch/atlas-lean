@@ -1,6 +1,6 @@
 # Long i-sequences detect the winner of a positional play
 
-Let $\pi$ be a play of a [parity game](../parity-games/parity-game.md) with $n$ positions.
+Let $\pi$ be a play of a [parity game](../parity-games/parity-game.md) with $n$ positions, whose priorities are positive integers.
 
 1. If the largest priority seen infinitely often in $\pi$ is even, then prefixes of $\pi$ contain [$i$-sequences for Eve](i-sequences-and-records.md) for every $i$. After the
    last visit of a larger priority, the visits to that priority form such sequences.

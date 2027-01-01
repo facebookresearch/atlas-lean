@@ -194,11 +194,6 @@ private lemma onLine_injective (s δ : ℝ) : Function.Injective (onLine s δ) :
 private lemma dispersalGain_pos (hs : 0 < s) (hδ : 0 < δ) : 0 < dispersalGain s δ := by
   unfold dispersalGain; positivity
 
-private lemma dispersalGain_lt (hs : 0 < s) (hδ : 0 < δ) : dispersalGain s δ < δ := by
-  unfold dispersalGain
-  rw [div_lt_iff₀ (by positivity)]
-  nlinarith [mul_pos hδ hδ]
-
 private lemma field_eq_zero_iff (z : Fin 2 → ℝ) :
     field m e h δ s z = 0 ↔ uDot m e h δ (z 0) (z 1) = 0 ∧ vDot s δ (z 0) (z 1) = 0 := by
   constructor

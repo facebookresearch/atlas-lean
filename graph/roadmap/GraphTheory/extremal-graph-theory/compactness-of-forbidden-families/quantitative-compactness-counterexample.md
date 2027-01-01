@@ -29,3 +29,4 @@ Specify the finite forbidden family and check connectedness, bipartiteness and c
 - [Pinned statement: `quantitativeCompactnessCounterexample`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_CompactnessConjecture.lean#L52-L69)
 - [OpenAI's formal development: family bound from the host bound](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L9209-L9236)
 - [OpenAI's formal development: `quantitativeCompactnessCounterexample`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L9320-L9346)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

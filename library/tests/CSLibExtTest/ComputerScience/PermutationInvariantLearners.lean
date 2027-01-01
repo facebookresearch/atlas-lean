@@ -58,7 +58,7 @@ example (D : Measure (Bool × Bool)) [IsProbabilityMeasure D] :
       ∂(Measure.pi fun _ : Fin (2 + 1) => D))
       = ∫ T, risk zeroOneLoss D (majorityLearner 2 T)
         ∂(Measure.pi fun _ : Fin 2 => D) :=
-  integral_leaveOneOutError_eq_integral_risk 2 majorityLearner majorityLearner_perm D
+  integral_leaveOneOutError_eq_integral_risk 2 majorityLearner D
     majorityLearner_meas
 
 -- The same expectation read through CSLib's error.
@@ -69,7 +69,7 @@ example (D : Measure (Bool × Bool)) [IsProbabilityMeasure D] :
         ∂(Measure.pi fun _ : Fin 2 => D) := by
   have hbridge : ∀ h : Bool → Bool, risk zeroOneLoss D h = (error D h).toReal :=
     fun h => risk_zeroOneLoss_eq_toReal_error D h MeasurableSet.of_discrete
-  rw [integral_leaveOneOutError_eq_integral_risk 2 majorityLearner majorityLearner_perm D
+  rw [integral_leaveOneOutError_eq_integral_risk 2 majorityLearner D
     majorityLearner_meas]
   simp only [hbridge]
 

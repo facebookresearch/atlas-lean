@@ -15,6 +15,10 @@ shape of the likelihood of a finite sample, which can have several stationary po
 
 - [Linkage disequilibrium](linkage-diseq.md)
 
+## Expansion
+
+Any number of loci, an estimate from a sample, and an example without random union of haplotypes are on the page [Haplotype frequencies at several loci from genotype frequencies](haplotype-frequencies-from-genotypes-at-several-loci.md). For the last sentence of the statement see the page on the [haplotype-frequency EM](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/expectation-maximization-algorithm/haplotype-frequency-em-from-unphased-genotypes-a.md); a further expansion gives a sample whose likelihood has several stationary points.
+
 ## Sources
 
 - W. G. Hill, "Estimation of linkage disequilibrium in randomly mating populations", Heredity 33 (1974), 229–239, <https://doi.org/10.1038/hdy.1974.89> (two-locus genotype probabilities under random mating). The identification is derived above.

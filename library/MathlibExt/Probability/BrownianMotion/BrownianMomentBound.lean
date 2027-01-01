@@ -180,39 +180,9 @@ theorem brownianFiniteDimensionalPiLaw_isKolmogorovProcess (I : Finset ℝ) :
   · intro t
     fun_prop
   · intro s t
-    let L : EuclideanSpace ℝ I →L[ℝ] ℝ := EuclideanSpace.proj t - EuclideanSpace.proj s
-    have hmem : MemLp (fun x : EuclideanSpace ℝ I ↦ x t - x s) 4
-        (brownianFiniteDimensionalLaw I) := by
-      simpa [L, Pi.sub_def] using
-        (IsGaussian.memLp_dual (brownianFiniteDimensionalLaw I) L 4 (by simp))
-    have hintE : Integrable (fun x : EuclideanSpace ℝ I ↦ ‖x t - x s‖ ^ 4)
-        (brownianFiniteDimensionalLaw I) :=
-      hmem.integrable_norm_pow (by norm_num)
-    have hint : Integrable (fun x : I → ℝ ↦ ‖x t - x s‖ ^ 4)
-        (brownianFiniteDimensionalPiLaw I) := by
-      rw [brownianFiniteDimensionalPiLaw,
-        integrable_map_measure (by fun_prop)
-          (WithLp.measurable_ofLp 2 (I → ℝ)).aemeasurable]
-      simpa [Function.comp_def] using hintE
-    calc
-      ∫⁻ x, edist (x s) (x t) ^ (4 : ℝ) ∂(brownianFiniteDimensionalPiLaw I) =
-          ENNReal.ofReal (∫ x, ‖x t - x s‖ ^ 4
-            ∂(brownianFiniteDimensionalPiLaw I)) := by
-        rw [ofReal_integral_eq_lintegral_ofReal hint
-          (ae_of_all _ fun _ ↦ by positivity)]
-        apply lintegral_congr
-        intro x
-        rw [edist_dist]
-        simp [Real.dist_eq, Real.norm_eq_abs, abs_sub_comm]
-      _ = ENNReal.ofReal (3 * |(t : ℝ) - (s : ℝ)| ^ 2) := by
-        rw [integral_norm_increment_pow_four_brownianFiniteDimensionalPiLaw]
-      _ = (3 : NNReal) * edist s t ^ (2 : ℝ) := by
-        rw [edist_dist, Subtype.dist_eq, Real.dist_eq]
-        simp only [abs_sub_comm, sq_abs, Nat.ofNat_nonneg, ENNReal.ofReal_mul,
-          ENNReal.ofReal_ofNat, ENNReal.coe_ofNat, ENNReal.rpow_ofNat]
-        congr 1
-        rw [← ENNReal.ofReal_pow (abs_nonneg _) 2, sq_abs]
-      _ ≤ (3 : NNReal) * edist s t ^ (2 : ℝ) := le_rfl
+    rw [brownianFiniteDimensionalPiLaw,
+      lintegral_map (by fun_prop) (WithLp.measurable_ofLp 2 (I → ℝ))]
+    exact (brownianFiniteDimensionalLaw_isKolmogorovProcess I).kolmogorovCondition s t
   · norm_num
   · norm_num
 

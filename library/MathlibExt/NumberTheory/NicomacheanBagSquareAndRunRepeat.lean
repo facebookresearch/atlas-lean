@@ -389,13 +389,6 @@ private theorem nicomacheanNu_runRepeat (j : ℕ) (m : ℤ) :
   push_cast at hs ⊢
   linear_combination (2 * (j : ℤ) * m) * hs
 
-private theorem nat_sqrt_sq (d : ℕ) : Nat.sqrt (d ^ 2) = d := by
-  have h1 : Nat.sqrt (d ^ 2) * Nat.sqrt (d ^ 2) ≤ d ^ 2 := Nat.sqrt_le (d ^ 2)
-  have h2 : d ^ 2 < (Nat.sqrt (d ^ 2) + 1) * (Nat.sqrt (d ^ 2) + 1) := Nat.lt_succ_sqrt (d ^ 2)
-  have hle : Nat.sqrt (d ^ 2) ≤ d := by nlinarith
-  have hlt : d < Nat.sqrt (d ^ 2) + 1 := by nlinarith
-  omega
-
 private theorem runRepeat_admissible_iff (j : ℕ) :
     (0 < j ∧ ∃ m : ℤ, 0 < m ∧ nicomacheanNu (runRepeat j m) = 0) ↔
       0 < j ∧ ∃ d : ℕ, 2 * j ^ 2 + 3 * j + 2 = d ^ 2 := by
@@ -966,7 +959,7 @@ theorem nicomachean_run_repeat_generatingFunctions :
   have hM_eq : ∀ k, M k = jSeq k + dSeq k := by
     intro k
     dsimp [M]
-    rw [hJ_eq k, (jSeq_dSeq_spec k).2.2.2, nat_sqrt_sq]
+    rw [hJ_eq k, (jSeq_dSeq_spec k).2.2.2, Nat.sqrt_eq']
   refine ⟨?_, ?_, ?_⟩
   · intro k
     rw [hJ_eq k, hM_eq k]

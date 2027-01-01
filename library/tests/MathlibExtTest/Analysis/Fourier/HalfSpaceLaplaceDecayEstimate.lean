@@ -23,11 +23,9 @@ example (x : R2) : point3 x 0 ∈ LowerHalfSpace ∧ point3 x 0 ∉ OpenLowerHal
 example (x : R2) (z : ℝ) : point3 x z ∈ OpenLowerHalfSpace ↔ z < 0 := by
   simp [OpenLowerHalfSpace, point3]
 
--- The zero trace and its extension satisfy all hypotheses, including uniform decay.
+-- The zero trace and its extension satisfy all hypotheses.
 example : ∃ C : ℝ, 0 < C ∧ ∀ z : ℝ, z ≤ 0 → ∀ _x : R2, |(0 : ℝ)| ≤ C * (1 + |z|)⁻¹ := by
   apply exists_abs_le_inv_one_add_abs_of_harmonic_lowerHalfSpace
     (φ := 0) (u := fun _ => 0) (InnerProductSpace.harmonicOnNhd_const 0) continuousOn_const
   · exact ⟨0, by simp⟩
   · simp
-  · intro ε hε
-    exact Filter.Eventually.of_forall fun _ _ => by simpa using hε

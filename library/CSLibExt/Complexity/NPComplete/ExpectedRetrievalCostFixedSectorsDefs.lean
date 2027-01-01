@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostDefs
 /-!
 # EXPECTED RETRIEVAL COST with a fixed number of sectors: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+The membership proof in `CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsMemNP`
+and the reduction statement in
+`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted` share these definitions.
 
 For a fixed number `m ≥ 2` of sectors:
 INSTANCE: a set `R` of records, a rational probability `p(r) ∈ [0, 1]` for each `r ∈ R`, with
@@ -28,10 +28,9 @@ into disjoint subsets `R₁, R₂, …, Rₘ` such that, if `p(Rᵢ) = ∑_{r �
 of `p(Rᵢ) · p(Rⱼ) · d(i, j)` is at most `K`?
 
 This is EXPECTED RETRIEVAL COST (`MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost`) with
-the number of sectors a constant `m` of the problem rather than part of the instance; two
-`theorem_wanted` statements, in
-`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted`, state for every fixed
-`m ≥ 2` membership in NP and a reduction from SAT. The allocation (a surjective map
+the number of sectors a constant `m` of the problem rather than part of the instance. For each
+fixed `m ≥ 2` the problem belongs to NP; the reduction from SAT is still wanted. The allocation
+(a surjective map
 `f : R → Fin m`, `Rᵢ = f⁻¹(i)`, so every block of the partition is nonempty) and its cost
 (`retrievalCost`) are the parent's.
 

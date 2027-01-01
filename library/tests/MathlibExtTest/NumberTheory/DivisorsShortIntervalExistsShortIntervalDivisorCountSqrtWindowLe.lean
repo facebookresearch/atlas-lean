@@ -29,7 +29,6 @@ example : ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ∀ i : ℕ, 1 ≤ i →
       C * min (i : ℝ) (i / (4 * 1 * 1 * n).primeFactors.card +
         (4 * 1 * 1 * n).primeFactors.card * Real.log (4 * 1 * 1 * n).primeFactors.card ^ 2) :=
   exists_shortIntervalDivisorCount_sqrt_window_le 1 1 (by norm_num) (by norm_num)
-    (Nat.coprime_one_left 1)
 
 -- The explicit bound holds for `a = b = 2`, which are not coprime.
 example (n : ℕ) (hn : 1 ≤ n) (i : ℕ) (hi : 1 ≤ i) :

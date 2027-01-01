@@ -36,67 +36,18 @@ private theorem unitLaw_ae_Ioo : ∀ᵐ x ∂quantileLaw, x ∈ Set.Ioo (0 : ℝ
   filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioc, hne] with x hx hn
   exact ⟨hx.1, lt_of_le_of_ne hx.2 hn⟩
 
-private theorem reflect_map : quantileLaw.map (fun x : ℝ => 1 - x) = quantileLaw := by
-  apply Measure.ext_of_Iic
-  intro x
-  have hm : Measurable (fun x : ℝ => 1 - x) := measurable_const.sub measurable_id
-  rw [Measure.map_apply hm measurableSet_Iic]
-  rw [quantileLaw, Measure.restrict_apply (hm measurableSet_Iic),
-    Measure.restrict_apply measurableSet_Iic]
-  have he : (fun y : ℝ => 1 - y) ⁻¹' Set.Iic x ∩ Set.Ioc 0 1 = Set.Ici (1-x) ∩ Set.Ioc 0 1 := by
-    ext y
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_Iic, Set.mem_Ici]
-    exact and_congr_left' (by constructor <;> intro h <;> linarith)
-  rw [he]
-  by_cases h0 : x < 0
-  · have hl : Set.Ici (1-x) ∩ Set.Ioc (0 : ℝ) 1 = ∅ := by
-      ext y
-      simp only [Set.mem_inter_iff, Set.mem_Ici, Set.mem_Ioc, Set.notMem_empty, iff_false]
-      rintro ⟨h,h'⟩; linarith [h'.2]
-    have hr : Set.Iic x ∩ Set.Ioc (0 : ℝ) 1 = ∅ := by
-      ext y
-      simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Ioc, Set.notMem_empty, iff_false]
-      rintro ⟨h,h'⟩; linarith [h'.1]
-    rw [hl, hr]
-  · by_cases h1 : 1 ≤ x
-    · have hl : Set.Ici (1-x) ∩ Set.Ioc (0 : ℝ) 1 = Set.Ioc 0 1 :=
-        Set.inter_eq_right.mpr (fun y hy => show 1 - x ≤ y by linarith [hy.1])
-      have hr : Set.Iic x ∩ Set.Ioc (0 : ℝ) 1 = Set.Ioc 0 1 :=
-        Set.inter_eq_right.mpr (fun _ hy => hy.2.trans h1)
-      rw [hl, hr]
-    · have hn : 0 < 1 - x := by linarith
-      have hl : Set.Ici (1-x) ∩ Set.Ioc (0 : ℝ) 1 = Set.Icc (1-x) 1 := by
-        ext y
-        exact ⟨fun h => ⟨h.1,h.2.2⟩, fun h => ⟨h.1,hn.trans_le h.1,h.2⟩⟩
-      have hr : Set.Iic x ∩ Set.Ioc (0 : ℝ) 1 = Set.Ioc 0 x := by
-        ext y
-        exact ⟨fun h => ⟨h.2.1,h.1⟩, fun h => ⟨h.2,h.1,h.2.trans (le_of_not_ge h1)⟩⟩
-      rw [hl, hr, Real.volume_Icc, Real.volume_Ioc]
-      congr 1
-      ring
+private theorem measurePreserving_reflect :
+    MeasurePreserving (fun x : ℝ => 1 - x) quantileLaw quantileLaw := by
+  simpa [quantileLaw, restrict_Ioc_eq_restrict_Icc, preimage_const_sub_Icc] using
+    (volume.measurePreserving_sub_left (1 : ℝ)).restrict_preimage
+      (measurableSet_Icc (a := 0) (b := 1))
 
-private lemma reflect_ae (f : ℝ → ℝ) (hf : AEMeasurable f quantileLaw) :
-    AEMeasurable (fun x => f (1 - x)) quantileLaw :=
-  hf.comp_quasiMeasurePreserving (⟨measurable_const.sub measurable_id, reflect_map⟩ :
-    MeasurePreserving (fun x : ℝ => 1 - x) quantileLaw quantileLaw).quasiMeasurePreserving
-
-private lemma reflect_quantile_map (ν : Measure ℝ) [IsProbabilityMeasure ν]
+private lemma hasLaw_reflected_quantilePrice (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (h0 : ν (Set.Iio 0) = 0) :
-    quantileLaw.map (fun x => quantilePrice ν (1-x)) = ν := by
-  have hv : AEMeasurable (quantilePrice ν) quantileLaw :=
-    aemeasurable_restrict_of_antitoneOn measurableSet_Ioc (antitoneOn_quantilePrice h0)
-  have hr : MeasurePreserving (fun x : ℝ => 1 - x) quantileLaw quantileLaw :=
-    ⟨measurable_const.sub measurable_id, reflect_map⟩
-  apply Measure.ext_of_Iic
-  intro x
-  rw [Measure.map_apply_of_aemeasurable (reflect_ae _ hv) measurableSet_Iic]
-  have hmap : quantileLaw.map (quantilePrice ν) = ν := map_quantilePrice_restrict_Ioc h0
-  conv_rhs => rw [← hmap, Measure.map_apply_of_aemeasurable hv measurableSet_Iic]
-  change quantileLaw ((fun y : ℝ => 1-y) ⁻¹' (quantilePrice ν ⁻¹' Set.Iic x)) =
-    quantileLaw (quantilePrice ν ⁻¹' Set.Iic x)
-  have hm : NullMeasurableSet (quantilePrice ν ⁻¹' Set.Iic x) quantileLaw :=
-    hv.nullMeasurable measurableSet_Iic
-  exact hr.measure_preimage hm
+    ProbabilityTheory.HasLaw (fun x => quantilePrice ν (1 - x)) ν quantileLaw := by
+  have hq : ProbabilityTheory.HasLaw (quantilePrice ν) ν quantileLaw :=
+    ⟨aemeasurable_quantilePrice h0, map_quantilePrice_restrict_Ioc h0⟩
+  exact hq.fun_comp measurePreserving_reflect.hasLaw
 
 private theorem measurable_winReport (n : ℕ) :
     Measurable (fun t : Fin (n+2) → ℝ => t (vickreyWinner t)) := by
@@ -132,9 +83,7 @@ theorem map_reflected_profile (ν : Measure ℝ) [IsProbabilityMeasure ν]
     let b (x : Fin m → ℝ) (i : Fin m) := f (x i)
     M.map b = Measure.pi (fun _ : Fin m => ν) ∧ AEMeasurable b M := by
   dsimp only
-  have hf := reflect_ae _ (aemeasurable_restrict_of_antitoneOn measurableSet_Ioc
-    (antitoneOn_quantilePrice h0))
-  have hν := reflect_quantile_map ν h0
+  obtain ⟨hf, hν⟩ := hasLaw_reflected_quantilePrice ν h0
   have : IsProbabilityMeasure (quantileLaw.map (fun x => quantilePrice ν (1-x))) :=
     hν ▸ inferInstance
   constructor
@@ -154,8 +103,7 @@ theorem integral_vickreyPrice_eq_weighted_raw (ν : Measure ℝ) [IsProbabilityM
   let f (x : ℝ) := quantilePrice ν (1-x)
   let M := Measure.pi fun _ : Fin (n+2) => quantileLaw
   let b (x : Fin (n+2) → ℝ) (i : Fin (n+2)) := f (x i)
-  have hf : AEMeasurable f quantileLaw := reflect_ae _
-    (aemeasurable_restrict_of_antitoneOn measurableSet_Ioc (antitoneOn_quantilePrice h0))
+  have hf : AEMeasurable f quantileLaw := (hasLaw_reflected_quantilePrice ν h0).aemeasurable
   obtain ⟨hbmap, hb⟩ : M.map b = Measure.pi (fun _ : Fin (n+2) => ν) ∧ AEMeasurable b M :=
     map_reflected_profile ν h0 (n+2)
   rw [← hbmap, integral_map hb measurable_vickreyPrice.aestronglyMeasurable]
@@ -257,8 +205,7 @@ theorem integrable_vickreyPrice_of_rawRegular (ν : Measure ℝ) [IsProbabilityM
     have hgi : Integrable g quantileLaw := by
       exact hg.integrableOn_Icc.mono_set Ioc_subset_Icc_self
     have hgi' : Integrable (fun q => g (1-q)) quantileLaw :=
-      (show MeasurePreserving (fun x : ℝ => 1-x) quantileLaw quantileLaw from
-        ⟨measurable_const.sub measurable_id, reflect_map⟩).integrable_comp_of_integrable hgi
+      measurePreserving_reflect.integrable_comp_of_integrable hgi
     refine hgi'.congr ?_
     filter_upwards [unitLaw_ae_Ioo] with q hq
     have hq' : 1-q ∈ Set.Ioo (0 : ℝ) 1 := ⟨sub_pos.mpr hq.2, sub_lt_self _ hq.1⟩
@@ -286,9 +233,7 @@ private theorem rawSlope_integrable (ν : Measure ℝ) [IsProbabilityMeasure ν]
 theorem reflectedSlope_integrable (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (h0 : ν (Set.Iio 0) = 0) (hr : IsRegular ν) :
     Integrable (fun x => rightSlope (revenueCurve ν) (1-x)) quantileLaw :=
-  (show MeasurePreserving (fun x : ℝ => 1 - x) quantileLaw quantileLaw from
-    ⟨measurable_const.sub measurable_id, reflect_map⟩).integrable_comp_of_integrable
-      (rawSlope_integrable ν h0 hr)
+  measurePreserving_reflect.integrable_comp_of_integrable (rawSlope_integrable ν h0 hr)
 
 /-- The winning virtual surplus in quantile space, before adding the top-tail boundary. -/
 theorem integral_highest_rawSlope (ν : Measure ℝ) [IsProbabilityMeasure ν]

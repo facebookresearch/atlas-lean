@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/mean-payoff-automata/mean-payoff-value-of-a-real-sequence.md"}], "id": "af_d0980202825a46ce208c3c03", "object": [{"location": {"declaration": "Cslib.Automata.MeanPayoff.Mode.eval"}}]}

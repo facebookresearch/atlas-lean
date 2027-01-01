@@ -1200,15 +1200,6 @@ private lemma measurableSet_fsurvAt (a : ℝ) (j k : Regime) (s : ℝ) :
     MeasurableSet (fsurvAt birth death a j k s) :=
   (measurable_id.prodMk measurable_const) (measurableSet_fsurvAt_joint hbirth hdeath a j k)
 
-private lemma measurableSet_fresAt (a : ℝ) (j k : Regime) (s : ℝ) :
-    MeasurableSet (fresAt birth death a j k s) := by
-  have : fresAt birth death a j k s =
-      ⋃ d, (fun u : Noise Regime => (u, k, s)) ⁻¹' fresSet birth death 0 1 a j d 0 := by
-    ext u; simp [fresAt]
-  rw [this]
-  exact MeasurableSet.iUnion fun d =>
-    (measurable_id.prodMk measurable_const) (measurableSet_fres_fsurv hbirth hdeath a j d 0).1
-
 
 end Limits
 

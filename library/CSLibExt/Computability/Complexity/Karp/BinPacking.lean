@@ -97,7 +97,9 @@ private theorem sublist_complement {α : Type} {s a : List α} (hs : s.Sublist a
     obtain ⟨r, hr⟩ := ih
     exact ⟨r, hr.cons x⟩
 
-private theorem two_bins (as : List ℕ) :
+/-- Let `S` be the sum of a list of natural numbers. Its doubled entries fit into two bins of
+capacity `S` if and only if the list has a sublist whose sum `s` satisfies `2s = S`. -/
+public theorem two_bins (as : List ℕ) :
     BinPackingFeasible (as.map (· * 2), as.sum, 2) ↔ Partition.PartitionFeasible as := by
   rw [Partition.feasible_iff_doubled_sublist]
   constructor

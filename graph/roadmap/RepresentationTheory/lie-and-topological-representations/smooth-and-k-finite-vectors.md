@@ -28,12 +28,8 @@ with Haar measure of total mass $1$.
 
 ## Expansion
 
-A good expansion has pages for the integrated action and the smoothness of $\pi(f)v$, for Dirac
-sequences on Lie groups, for the density of smooth vectors, for the isotypic projections and the
-density of $K$-finite vectors (from the density of matrix coefficients in $C(K)$, which follows from
-[point separation](representations-of-compact-groups/peter-weyl-point-separation.md) by the complex
-Stone–Weierstrass theorem, the coefficients forming a unital algebra closed under conjugation), and
-for the Hilbert direct sum in the unitary case, each citing the sources below with locators.
+
+[Density of smooth K-finite vectors for real reductive groups](density-of-smooth-k-finite-vectors-for-real-reductive-groups.md) covers the joint density assertion for Fréchet representations when $G$ is real reductive and $K$ is maximal compact. The integrated action, smoothing and the derived Lie algebra action, smooth Dirac sequences and smooth-vector density, isotypic projections and $K$-finite density, joint density for arbitrary compact subgroups of Lie groups, and the unitary Hilbert direct-sum decomposition remain to be broken down.
 
 ## Depends on
 

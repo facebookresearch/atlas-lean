@@ -11,6 +11,7 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 - [Simplex optimality, unboundedness, and improvement criteria](simplex-optimality-and-unboundedness-criteria.md)
 - [Bland's anti-cycling theorem for the simplex method](bland-anti-cycling-theorem.md)
 - [Ghouila–Houri equicoloring criterion](ghouila-houri-total-unimodularity-criterion.md)
+- [Veinott–Dantzig theorem on integral extreme points](veinott-dantzig-integral-extreme-points.md)
 - [Hoffman–Kruskal characterization of total unimodularity](hoffman-kruskal-characterization.md)
 - [Total unimodularity of directed and bipartite incidence matrices](bipartite-and-directed-incidence-total-unimodularity.md)
 - [Hilbert bases and the Giles–Pulleyblank TDI theorem](hilbert-basis-and-giles-pulleyblank-tdi-theorem.md)
@@ -19,7 +20,9 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 - [Finite Chvátal–Gomory rank of rational polyhedra](chvatal-gomory-finite-rank-theorem.md)
 - [Well-described polyhedra and separation/optimization oracles](well-described-polyhedra-and-oracles.md)
 - [Polarity of separation and optimization](polarity-of-separation-and-optimization.md)
-- [Equivalence of separation and optimization for well-described polyhedra](equivalence-of-separation-and-optimization.md)
+- [The separation and optimization problems for a convex body](separation-and-optimization-problems.md)
+- [Separation and optimization are polynomially equivalent for convex bodies](separation-optimization-equivalence-for-convex-bodies.md)
+- [Strong separation and optimization for a solvable class of rational polytopes](strong-problems-for-rational-polytopes.md)
 - [Fractional matching polytope and Balinski's half-integrality theorem](fractional-matching-polytope-and-half-integrality.md)
 - [Matching polytope integrality gap on K_3 and bipartite integrality on C_4](triangle-matching-integrality-gap-and-bipartite-check.md)
 - [Is Feasible Basis](is-feasible-basis.md)
@@ -29,6 +32,7 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 
 ## Related topics
 
+- [Equivalence of separation and optimization for well-described polyhedra](../../../GraphTheory/graph-invariants-and-labelings/theta-sandwich-and-perfect-graph-optimization/separation-optimization-equivalence.md)
 - [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md): Farkas alternatives, weak and strong linear programming duality, and basic feasible solutions.
 - [Total dual integrality](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/README.md): totally dual integral systems and the Edmonds–Giles integrality theorem.
 - [Integer programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/README.md): branch and bound and single-cut Chvátal–Gomory validity.

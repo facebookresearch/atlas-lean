@@ -171,7 +171,8 @@ structure IsCorrectBernoulliIdentification (π : Policy k) (τ : Trajectory k �
   error : ∀ μ : BernoulliIdentificationInstance k,
     (trajectoryLaw μ.bandit π).real {ω | recommend ω ≠ μ.best} ≤ (δ : ℝ)
 
-private lemma measurable_count {τ : Trajectory k → WithTop ℕ}
+-- The stopped count of an arm is measurable when the stopping rule is a stopping time.
+lemma measurable_stoppedPullCount {τ : Trajectory k → WithTop ℕ}
     (hτ : IsStoppingTime (observationFiltration k) τ) (a : Fin k) :
     Measurable (stoppedPullCount τ a) := by
   unfold stoppedPullCount
@@ -179,6 +180,20 @@ private lemma measurable_count {τ : Trajectory k → WithTop ℕ}
     ((observationFiltration k).le j _ (hτ.measurableSet_gt j)).inter
       ((measurable_pi_apply j).fst (measurableSet_singleton a))
   fun_prop (disch := apply m)
+
+-- The expected stopping time is the sum of the expected stopped counts of the arms.
+lemma lintegral_eq_sum_stoppedPullCount (ν : StochasticBandit k) (π : Policy k)
+    {τ : Trajectory k → WithTop ℕ} (hτ : IsStoppingTime (observationFiltration k) τ)
+    (hfin : ∀ᵐ ω ∂trajectoryLaw ν π, τ ω ≠ ⊤) :
+    ∫⁻ ω, ENat.toENNReal (τ ω) ∂trajectoryLaw ν π =
+      ∑ a, ∫⁻ ω, stoppedPullCount τ a ω ∂trajectoryLaw ν π := by
+  rw [← lintegral_finsetSum _ (fun a _ ↦ measurable_stoppedPullCount hτ a)]
+  refine lintegral_congr_ae ?_
+  filter_upwards [hfin] with ω hw
+  obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.mp hw
+  simp_rw [stoppedPullCount_of_eq hn.symm]
+  rw [← Nat.cast_sum, sum_pullCount, ← hn]
+  rfl
 
 /-- **Bernoulli fixed-confidence sample floor.** Let every arm have an interior success
 probability and let one arm have strictly largest mean. Suppose the same sampling policy,
@@ -205,12 +220,7 @@ theorem characteristicTime_mul_binaryRelativeEntropy_le_expectedStop [NeZero k]
   let P := trajectoryLaw μ.bandit π
   let c (a : Fin k) := ∫⁻ ω, stoppedPullCount τ a ω ∂P
   apply floor_of_all_alternatives _ _ μ c
-  · dsimp [c]; rw [← lintegral_finsetSum _ (fun a _ ↦ measurable_count ok.stopping a)]
-    apply lintegral_congr_ae
-    filter_upwards [ok.finite μ] with ω hw
-    obtain ⟨n,hn⟩ := WithTop.ne_top_iff_exists.mp hw
-    simp_rw [stoppedPullCount_of_eq hn.symm]
-    rw [← Nat.cast_sum, sum_pullCount, ← hn]; rfl
+  · exact (lintegral_eq_sum_stoppedPullCount μ.bandit π ok.stopping (ok.finite μ)).symm
   · intro l hl
     let Q := trajectoryLaw l.bandit π
     let E := {ω | recommend ω ≠ μ.best}

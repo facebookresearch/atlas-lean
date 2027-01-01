@@ -58,7 +58,7 @@ namespace MathlibExt.Analysis.Control
 
 /-- The right-hand side of the observer-based closed loop is multiplication by its matrix. -/
 private theorem closedLoop_mulVec {n m p R : Type*} [Fintype n] [Fintype m] [Fintype p]
-    [CommRing R] (A : Matrix n n R) (B : Matrix n m R) (C : Matrix p n R) (F : Matrix m n R)
+    [Ring R] (A : Matrix n n R) (B : Matrix n m R) (C : Matrix p n R) (F : Matrix m n R)
     (L : Matrix n p R) (x z : n → R) :
     fromBlocks A (B * F) (-(L * C)) (A + L * C + B * F) *ᵥ Sum.elim x z =
       Sum.elim (A *ᵥ x + B *ᵥ (F *ᵥ z)) ((A + L * C + B * F) *ᵥ z - L *ᵥ (C *ᵥ x)) := by
@@ -66,22 +66,22 @@ private theorem closedLoop_mulVec {n m p R : Type*} [Fintype n] [Fintype m] [Fin
     neg_add_eq_sub]
 
 /-- The change of coordinates `[[I, 0], [-I, I]]` sends `(x, z)` to `(x, z - x)`. -/
-private theorem coordChange_mulVec {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
+private theorem coordChange_mulVec {n R : Type*} [Fintype n] [DecidableEq n] [Ring R]
     (x z : n → R) :
     (fromBlocks 1 0 (-1) 1 : Matrix (n ⊕ n) (n ⊕ n) R) *ᵥ Sum.elim x z = Sum.elim x (z - x) := by
   simp [fromBlocks_mulVec, neg_mulVec, neg_add_eq_sub]
 
-private theorem coordChange_mul_inv {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R] :
+private theorem coordChange_mul_inv {n R : Type*} [Fintype n] [DecidableEq n] [Ring R] :
     (fromBlocks 1 0 (-1) 1 : Matrix (n ⊕ n) (n ⊕ n) R) * fromBlocks 1 0 1 1 = 1 := by
   simp [fromBlocks_multiply]
 
-private theorem coordChange_inv_mul {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R] :
+private theorem coordChange_inv_mul {n R : Type*} [Fintype n] [DecidableEq n] [Ring R] :
     (fromBlocks 1 0 1 1 : Matrix (n ⊕ n) (n ⊕ n) R) * fromBlocks 1 0 (-1) 1 = 1 := by
   simp [fromBlocks_multiply]
 
 /-- In the coordinates `(x, z - x)` the closed-loop matrix is block upper triangular. -/
 private theorem coordChange_conj {n m p R : Type*} [Fintype n] [DecidableEq n] [Fintype m]
-    [Fintype p] [CommRing R] (A : Matrix n n R) (B : Matrix n m R) (C : Matrix p n R)
+    [Fintype p] [Ring R] (A : Matrix n n R) (B : Matrix n m R) (C : Matrix p n R)
     (F : Matrix m n R) (L : Matrix n p R) :
     (fromBlocks 1 0 (-1) 1 : Matrix (n ⊕ n) (n ⊕ n) R) *
         fromBlocks A (B * F) (-(L * C)) (A + L * C + B * F) * fromBlocks 1 0 1 1 =

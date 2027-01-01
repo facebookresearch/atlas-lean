@@ -4,7 +4,9 @@ Let $\Sigma$ and $Q$ be finite nonempty sets of symbols and states, with $n=|\Si
 
 ## Depends on
 
-- [Groups of reversible Turing machines](groups-of-reversible-turing-machines.md)
+- [Reversible Machines](reversible-turing-machine-group.md)
+- [Is Classical](classical-turing-machines.md)
+- [Elementary Machines](elementary-turing-machines.md)
 
 ## Proof depends on
 

@@ -21,6 +21,7 @@ Lower bounds on the minimax risk $\inf_{\hat\theta} \sup_\theta \mathbb{E}_\thet
 - [Comparison of statistical experiments](comparison-of-statistical-experiments/README.md)
 - [Differentially private minimax theory](differentially-private-minimax-theory/README.md)
 - [Federated and multi-site statistical inference](federated-and-multi-site-inference/README.md)
+- [Open conjectures](open-conjectures/README.md)
 
 ## Related topics
 

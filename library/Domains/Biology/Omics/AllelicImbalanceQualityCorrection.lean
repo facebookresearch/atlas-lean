@@ -251,8 +251,6 @@ variable (θ : AIMixture)
 
 theorem shape₁_pos : 0 < θ.shape₁ := zero_lt_one.trans θ.one_lt_shape₁
 
-theorem one_sub_weight_nonneg : 0 ≤ 1 - θ.weight := sub_nonneg.mpr θ.weight_le_one
-
 end AIMixture
 
 /-- The **pooled AI law of a bin** (Mendelevich et al. 2021, Eq. (4)): the probability that `k` of
@@ -280,7 +278,8 @@ private theorem betaBinomialPMF_nonneg {n : ℕ} {α β : ℝ} (hα : 0 < α) (h
 theorem pooledMass_nonneg (θ : AIMixture) (c k : ℕ) : 0 ≤ pooledMass θ c k :=
   add_nonneg
     (mul_nonneg θ.weight_nonneg (betaBinomialPMF_nonneg θ.shape₁_pos θ.shape₁_pos k))
-    (mul_nonneg θ.one_sub_weight_nonneg (betaBinomialPMF_nonneg θ.shape₂_pos θ.shape₂_pos k))
+    (mul_nonneg (sub_nonneg.mpr θ.weight_le_one)
+      (betaBinomialPMF_nonneg θ.shape₂_pos θ.shape₂_pos k))
 
 /-- The pooled AI law of a bin is a probability law on `{0, …, 2 c}`. -/
 theorem sum_pooledMass (θ : AIMixture) (c : ℕ) :

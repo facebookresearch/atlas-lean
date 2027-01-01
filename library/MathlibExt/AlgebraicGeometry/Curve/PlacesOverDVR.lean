@@ -120,35 +120,18 @@ theorem mem_center_iff_ord_pos (hw : ∀ r : R, algebraMap R F r ∈ w.toValuati
     simpa using (IsFractionRing.injective R F).ne_iff.mpr hr
   rw [mem_center_iff, w.mem_maximalIdeal_iff_ord_pos hr']
 
-omit [IsDedekindDomain R] [IsFractionRing R F] in
-private theorem inv_algebraMap_mem (hw : ∀ r : R, algebraMap R F r ∈ w.toValuationSubring)
-    {s : R} (hs : IsUnit (chartHom w hw s)) :
-    (algebraMap R F s)⁻¹ ∈ w.toValuationSubring := by
-  obtain ⟨u, hu⟩ := hs
-  have hcoe : ((u : w.toValuationSubring) : F) = algebraMap R F s := by rw [hu]; rfl
-  have h1 : (((u⁻¹ : w.toValuationSubringˣ) : w.toValuationSubring) : F)
-      * algebraMap R F s = 1 := by
-    have hmul := congrArg (fun a : w.toValuationSubring => (a : F)) u.inv_mul
-    push_cast at hmul
-    rwa [hcoe] at hmul
-  rw [← eq_inv_of_mul_eq_one_left h1]
-  exact SetLike.coe_mem _
-
 theorem center_ne_bot (hw : ∀ r : R, algebraMap R F r ∈ w.toValuationSubring) :
     center R w hw ≠ ⊥ := by
   intro hbot
   apply w.ne_top'
-  have hunit : ∀ r : R, r ≠ 0 → IsUnit (chartHom w hw r) := by
-    intro r hr
-    by_contra hu
-    have : r ∈ center R w hw :=
-      (mem_center_iff w hw).mpr ((IsLocalRing.mem_maximalIdeal _).mpr hu)
-    rw [hbot] at this
-    exact hr (by simpa using this)
   refine SetLike.ext fun x => ⟨fun _ => ValuationSubring.mem_top x, fun _ => ?_⟩
   obtain ⟨a, b, hb, hx⟩ := IsFractionRing.div_surjective (A := R) x
-  rw [← hx, div_eq_mul_inv]
-  exact mul_mem (hw a) (inv_algebraMap_mem w hw (hunit b (nonZeroDivisors.ne_zero hb)))
+  have hb' : b ∉ center R w hw := by simpa [hbot] using nonZeroDivisors.ne_zero hb
+  have hu : IsUnit (chartHom w hw b) := IsLocalRing.notMem_maximalIdeal.mp hb'
+  rw [← hx, ← ValuationSubring.valuation_le_one_iff, map_div₀, ← coe_chartHom w hw b,
+    (w.toValuationSubring.valuation_eq_one_iff _).mp hu, div_one,
+    ValuationSubring.valuation_le_one_iff]
+  exact hw a
 
 variable (R) in
 def centerHeightOneSpectrum (hw : ∀ r : R, algebraMap R F r ∈ w.toValuationSubring) :
@@ -165,9 +148,10 @@ theorem valuationSubringAtPrime_centerHeightOneSpectrum_le
     HeightOneSpectrum.valuationSubringAtPrime F (centerHeightOneSpectrum R w hw) ≤
       w.toValuationSubring := by
   rintro x ⟨a, s, hs, rfl⟩
-  refine mul_mem (hw a) (inv_algebraMap_mem w hw ?_)
-  rw [← IsLocalRing.notMem_maximalIdeal]
-  exact fun hmem => hs ((mem_center_iff w hw).mpr hmem)
+  have hu : IsUnit (chartHom w hw s) := IsLocalRing.notMem_maximalIdeal.mp hs
+  refine mul_mem (hw a) ?_
+  rw [← ValuationSubring.valuation_le_one_iff, map_inv₀, ← coe_chartHom w hw s,
+    (w.toValuationSubring.valuation_eq_one_iff _).mp hu, inv_one]
 
 theorem toValuationSubring_eq_of_forall_mem
     (hw : ∀ r : R, algebraMap R F r ∈ w.toValuationSubring) :

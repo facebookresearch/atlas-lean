@@ -1,28 +1,28 @@
 # Generalized arc consistency of GRAMMAR for linear grammars in quadratic time
 
-For a linear context-free grammar, one with at most one nonterminal on every right-hand side, the CYK-based domain consistency propagator of the GRAMMAR constraint runs in $O(n^2|G|)$ time, matching the quadratic membership test for linear languages.
+A finite context-free grammar $G=(N,T,P,S)$ is **linear** if the right-hand side of each production contains at most one nonterminal. Here $N$ and $T$ are the nonterminal and terminal alphabets, $P$ is the set of productions, and $S\in N$ is the start symbol. No production has an empty right-hand side. Write $|G|=\sum_{A\to\alpha\in P}|A\alpha|$, where $|A\alpha|$ counts symbols on both sides of the production.
 
-A context-free grammar without empty productions is **linear** when every production has at most one nonterminal on its right-hand side. Linear languages strictly contain the regular languages and are strictly contained in the context-free languages. Let $|G|=\sum_{A\to\alpha}|A\alpha|$ and consider $\mathrm{GRAMMAR}(G,[X_1,\dots,X_n])$ as on the [GRAMMAR and REGULAR constraints](grammar-constraint.md) page.
-
-**Theorem.** If $G$ is linear and $n\ge1$, there is a propagator enforcing [generalized arc consistency](../generalized-arc-consistency.md) on $\mathrm{GRAMMAR}(G,[X_1,\dots,X_n])$ in $O(n^2|G|)$ time, counting table operations with constant-time tests of whether a terminal lies in a domain (reading and writing the domains adds $O(\sum_i|D(X_i)|)$).
+**Theorem.** Let $n\ge1$, and let distinct variables $X_1,\ldots,X_n$ have finite domains $D_1,\ldots,D_n$, respectively. There is a generalized arc consistency propagator for $\mathrm{GRAMMAR}(G,[X_1,\ldots,X_n])$ that reports failure if no word in $L(G)$ respects all the domains, and otherwise retains $a\in D_i$ exactly when some word $a_1\cdots a_n\in L(G)$ has $a_i=a$ and $a_j\in D_j$ for every $1\le j\le n$. For a nonempty production set the propagator takes $O(n^2|G|)$ table operations with indexed symbols and constant-time domain membership tests. Scanning explicit domain values to apply pruning adds $O(\sum_{i=1}^n|D_i|)$ time. If $P$ is empty, the propagator reports failure immediately.
 
 ## Depends on
 
-- [GRAMMAR and REGULAR constraints](grammar-constraint.md): the constraint and the grammar size.
-- [Generalized arc consistency](../generalized-arc-consistency.md): the consistency enforced.
+- [GRAMMAR and REGULAR constraints](grammar-constraint.md): the language membership constraint on the sequence of values.
+- [Generalized arc consistency](../generalized-arc-consistency.md): support for a domain value.
 
 ## Proof depends on
 
-None.
+- [Linear-size CYK form for linear grammars](linear-grammar-cyk-form.md): a language-preserving conversion that gives each binary rule a child forced to yield one terminal.
+- [The CYK table invariant for position domains](cyk-domain-table-correctness.md): computes the feasible nonterminals for each interval, including closure under unit rules.
+- [CYK marking characterizes support for GRAMMAR](cyk-grammar-support-marking.md): identifies the values that occur in complete parses.
 
-## Expansion
+## Proof
 
-In $O(|G|)$ time put $G$ in the form $A\to aB$, $A\to Ba$, $A\to a$ (the source cites Theorem 12.3 of Wagner and Wechsung's *Computational Complexity* for this normal form of linear grammars and describes the splitting of long productions), then replace each terminal $a$ occurring beside a nonterminal by a new nonterminal $Y_a$ with $Y_a\to a$, which yields Chomsky normal form without enlarging the CYK table beyond its diagonal entries for the $Y_a$. The propagator is the monolithic CYK-based propagator of Quimper–Walsh (CP 2006) and Sellmann (CP 2006), whose domain consistency the source takes from those papers: a bottom-up table of nonterminals over the domains, then a top-down marking from $S$ that keeps only entries on a parse of the whole sequence and prunes the unmarked terminals. It builds a table of $O(n^2|N|)$ entries and then marks the entries reachable from $S$; its cost is the number of one-step expansions of table entries. For an arbitrary grammar an entry $A\in V[i,j]$ can be expanded in $O(nF(A))$ ways ($F(A)$ the number of productions with left side $A$, one per split point), giving $O(n^3|G|)$; for a linear grammar one side of every binary production generates a single symbol, so there is only one split point per production and $O(F(A))$ expansions, giving $n^2\sum_A F(A)=O(n^2|G|)$.
+Convert $G$ to the equivalent grammar $H$ in linear-size CYK form. Run the bottom-up feasibility pass and then the top-down support pass on $H$. Since $L(H)=L(G)$, the values supported by the two grammars are the same.
 
-*Missing proof prerequisites (not expanded here).* A complete expansion adds pages for three results. (i) The CYK-based GAC propagator for GRAMMAR: for a grammar in Chomsky normal form, the bottom-up table over the domains satisfies $A\in V[i,j]$ iff $A$ derives some word $a_i\cdots a_{i+j-1}$ with every $a_l\in D(X_l)$, and the top-down marking from $S$ keeps exactly the terminals that occur in some parse of a word in the product of the domains, so pruning the unmarked terminals enforces GAC (Quimper–Walsh CP 2006, Sellmann CP 2006); it extends the single-word correctness of indexed CYK to products of domains. (ii) The normal form $A\to aB\mid Ba\mid a$ for linear grammars without empty productions, computed in $O(|G|)$ time (Wagner–Wechsung, Theorem 12.3). (iii) The counting argument above for the number of one-step expansions, which gives $O(n^2|G|)$ once (i) and (ii) are available.
+For a span with boundaries $i<j$, a binary production with a designated lexical left child can split only at $i+1$; one with a designated lexical right child can split only at $j-1$. A span of length one admits no binary split. Thus there is at most one candidate split per binary rule per span, rather than a scan over the interior boundaries. Lexical rules need only be tested on spans of length one. Unit rules keep the span unchanged: the bottom-up pass closes the set of feasible entries by reverse reachability on the unit-rule graph, and the top-down pass processes each marked entry at most once. Neither pass enumerates unit chains.
 
-The source extends the bound to weighted linear grammars and observes that "fixed-growth" grammars, a subclass containing the regular grammars, allow linear-time propagation.
+There are $n(n+1)/2$ nonempty spans. On each span the work of initializing entries, testing rule instances, and traversing unit edges is linear in the number of rules and the number of nonterminals appearing in those rules, with one extra entry for the start symbol if needed. Both counts are $O(|G|)$ for nonempty $P$. The same bound covers recording terminal supports, so the total table work is $O(n^2|G|)$. When $n=1$, only lexical rules and unit reachability are needed.
 
 ## Sources
 
-- G. Katsirelos, S. Maneth, N. Narodytska and T. Walsh, "Restricted global grammar constraints", *Principles and Practice of Constraint Programming – CP 2009*, Lecture Notes in Computer Science 5732 (2009), 501–508, doi:10.1007/978-3-642-04244-7_40. Linear grammars and Theorem 3 with its proof, §4 of arXiv:0906.5233v1, [https://arxiv.org/abs/0906.5233v1](https://arxiv.org/abs/0906.5233v1).
+- G. Katsirelos, S. Maneth, N. Narodytska, and T. Walsh, [Restricted Global Grammar Constraints](https://arxiv.org/html/0906.5233v1), CP 2009. See §2 for grammar size, §3, Definition 1, for the constraint, and §4, Theorem 4.1 and its proof, for quadratic-time propagation.

@@ -39,7 +39,7 @@ example : (fareyRank 5 (1 / (2 : ℕ)) : ℚ) =
       (2 : ℕ) * ∑ j ∈ Finset.Icc 1 (5 / 2), (Nat.totient j : ℚ) -
       ∑ j ∈ Finset.Icc 1 (5 / 2), ∑ d ∈ j.divisors,
         (ArithmeticFunction.moebius d : ℚ) * (((5 % d : ℕ) : ℚ) / d) :=
-  fareyRank_inv_formula 2 5 (by norm_num) (by norm_num)
+  fareyRank_inv_formula 2 5 (by norm_num)
 
 -- For c = 3, k = p = 1, L = 6 and A = 3 * (1 + 1/2 + 2/3) - 4 = 5/2.
 -- The denominator counts by numerator (1, 2, 3) are (2, 1, 0), (14, 4, 0), and (12, 3, 0).

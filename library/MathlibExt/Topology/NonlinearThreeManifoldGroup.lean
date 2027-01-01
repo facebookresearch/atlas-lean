@@ -309,11 +309,8 @@ private theorem fpart_qp_not_mem_K : qp ∉ K := by
   set h := pt⁻¹ * v with hh
   have hv' : v = pt * h := by rw [hh, mul_inv_cancel_left]
   obtain ⟨⟨n₀, h₀⟩, ⟨n₁, h₁⟩, ⟨n₂, h₂⟩, ⟨n₃, h₃⟩⟩ := hmem
-  have hnorm : ‖(h : ℍ[ℝ])‖ = 1 := by simp
-  have hsq : (n₀ : ℝ) ^ 2 + n₁ ^ 2 + n₂ ^ 2 + n₃ ^ 2 = 1 := by
-    have := Quaternion.normSq_eq_norm_mul_self (h : ℍ[ℝ])
-    rw [hnorm, Quaternion.normSq_def'] at this
-    rw [h₀, h₁, h₂, h₃]; linarith
+  have hsq := q_sq_sum h
+  rw [← h₀, ← h₁, ← h₂, ← h₃] at hsq
   have hsqZ : n₀ ^ 2 + n₁ ^ 2 + n₂ ^ 2 + n₃ ^ 2 = 1 := by exact_mod_cast hsq
   have hpt : (pt : ℍ[ℝ]) = ⟨1 / 2, 1 / 2, 1 / 2, 1 / 2⟩ := rfl
   have hvq' : (v : ℍ[ℝ]) = (pt : ℍ[ℝ]) * (h : ℍ[ℝ]) := by rw [hv']; rfl
@@ -321,27 +318,10 @@ private theorem fpart_qp_not_mem_K : qp ∉ K := by
   have hv2 : (v : ℍ[ℝ]).re = 0 ∨ (v : ℍ[ℝ]).imI = 0 ∨ (v : ℍ[ℝ]).imJ = 0 ∨
       (v : ℍ[ℝ]).imK = 0 := hv
   rw [hvq', hpt] at hv2
-  rcases hv2 with hz | hz | hz | hz
-  · simp only [Quaternion.re_mul] at hz
-    rw [← h₀, ← h₁, ← h₂, ← h₃] at hz
-    have : ((n₀ - n₁ - n₂ - n₃ : ℤ) : ℝ) = 0 := by push_cast; linarith
-    have : n₀ - n₁ - n₂ - n₃ = 0 := by exact_mod_cast this
-    omega
-  · simp only [Quaternion.imI_mul] at hz
-    rw [← h₀, ← h₁, ← h₂, ← h₃] at hz
-    have : ((n₀ + n₁ - n₂ + n₃ : ℤ) : ℝ) = 0 := by push_cast; linarith
-    have : n₀ + n₁ - n₂ + n₃ = 0 := by exact_mod_cast this
-    omega
-  · simp only [Quaternion.imJ_mul] at hz
-    rw [← h₀, ← h₁, ← h₂, ← h₃] at hz
-    have : ((n₀ + n₁ + n₂ - n₃ : ℤ) : ℝ) = 0 := by push_cast; linarith
-    have : n₀ + n₁ + n₂ - n₃ = 0 := by exact_mod_cast this
-    omega
-  · simp only [Quaternion.imK_mul] at hz
-    rw [← h₀, ← h₁, ← h₂, ← h₃] at hz
-    have : ((n₀ - n₁ + n₂ + n₃ : ℤ) : ℝ) = 0 := by push_cast; linarith
-    have : n₀ - n₁ + n₂ + n₃ = 0 := by exact_mod_cast this
-    omega
+  rcases hv2 with hz | hz | hz | hz <;>
+    simp only [Quaternion.re_mul, Quaternion.imI_mul, Quaternion.imJ_mul, Quaternion.imK_mul,
+      ← h₀, ← h₁, ← h₂, ← h₃] at hz <;>
+    field_simp at hz <;> norm_cast at hz <;> omega
 
 /-- The image of the safe set is compact. -/
 private theorem fpart_isCompact_K : IsCompact K := by
@@ -1023,17 +1003,9 @@ private theorem continuous_ψfun : Continuous ψfun := by
       exact (φ.continuousAt_symm hmem).comp_of_eq harg rfl
   have hfg : ∀ x : X, (0 : ℝ) = x.1.2 → x.1.1 = φ.symm (c₀ + lam x.1.2 • dir x.1.1) := by
     intro x hx
-    have h2 : x.1.2 ^ 2 = f x.1.1 := x.2
-    have h0 : f x.1.1 = 0 := by
-      rw [← h2, ← hx]
-      norm_num
-    obtain ⟨hs, hd⟩ := f_spec (show f x.1.1 < R - r by rw [h0, R_sub_r]; exact r_pos)
-    rw [h0, zero_add] at hd
-    have hne : φ x.1.1 ≠ c₀ := by
-      intro h
-      rw [h, dist_self] at hd
-      exact r_pos.ne hd
-    rw [← hx, xt_lam_zero, ← hd, xt_add_dist_smul_dir hne, φ.left_inv hs]
+    obtain ⟨hs, hδ⟩ := xc_mem_UB hx.symm
+    have hd : dist (φ x.1.1) c₀ = r := by simpa [← hx] using (xc_spec_UB hδ).2
+    rw [← hx, xt_lam_zero, ← hd, xt_add_dist_smul_dir (xc_ne_c₀ hδ), φ.left_inv hs]
   unfold ψfun
   exact continuous_if_le continuous_const (by fun_prop) (by fun_prop) hg hfg
 
@@ -1092,11 +1064,8 @@ private def βℍ (t : ℝ) : ℍ[ℝ] := ⟨Real.cos (Real.pi / 2 * t), 0, Real
 
 /-- A quaternion whose coordinates have square sum one has norm one. -/
 private theorem l1_norm_eq_one {q : ℍ[ℝ]} (h : q.re ^ 2 + q.imI ^ 2 + q.imJ ^ 2 + q.imK ^ 2 = 1) :
-    ‖q‖ = 1 := by
-  have h2 : ‖q‖ * ‖q‖ = 1 := by
-    rw [← Quaternion.normSq_eq_norm_mul_self, Quaternion.normSq_def']
-    exact h
-  nlinarith [norm_nonneg q]
+    ‖q‖ = 1 :=
+  (q_norm_mk q.re q.imI q.imJ q.imK).trans (by rw [h, Real.sqrt_one])
 
 private theorem norm_αℍ (t : ℝ) : ‖αℍ t‖ = 1 := l1_norm_eq_one (by simp [αℍ])
 private theorem norm_βℍ (t : ℝ) : ‖βℍ t‖ = 1 := l1_norm_eq_one (by simp [βℍ])
@@ -1121,15 +1090,15 @@ private theorem l1_continuous_quat {Y : Type*} [TopologicalSpace Y] {a b c d : Y
   rw [h]
   fun_prop
 
-private theorem l1_continuous_αS : Continuous αS := by
-  unfold αS mkS3 αℍ
-  exact (l1_continuous_quat (by fun_prop) (by fun_prop) continuous_const
-    continuous_const).subtype_mk _
+private theorem l1_continuous_αℍ : Continuous αℍ :=
+  l1_continuous_quat (by fun_prop) (by fun_prop) continuous_const continuous_const
 
-private theorem l1_continuous_βS : Continuous βS := by
-  unfold βS mkS3 βℍ
-  exact (l1_continuous_quat (by fun_prop) continuous_const (by fun_prop)
-    continuous_const).subtype_mk _
+private theorem l1_continuous_βℍ : Continuous βℍ :=
+  l1_continuous_quat (by fun_prop) continuous_const (by fun_prop) continuous_const
+
+private theorem l1_continuous_αS : Continuous αS := l1_continuous_αℍ.subtype_mk _
+
+private theorem l1_continuous_βS : Continuous βS := l1_continuous_βℍ.subtype_mk _
 
 /-- A unit quaternion with integer coordinates lies in `Q₈`. -/
 private theorem l1_mem_Q8 {v : S3} (a b c d : ℤ) (ha : (v : ℍ[ℝ]).re = a) (hb : (v : ℍ[ℝ]).imI = b)
@@ -1141,13 +1110,11 @@ private theorem l1_proj_eq_one {v : S3} (hv : v ∈ Q8) : proj v = proj 1 := by
   have h := QuotientGroup.mk_mul_of_mem (1 : S3) hv
   rwa [one_mul] at h
 
-private theorem l1_eI_mem : eI ∈ Q8 :=
-  l1_mem_Q8 0 1 0 0 (by simp [eI, mkS3]) (by simp [eI, mkS3]) (by simp [eI, mkS3])
-    (by simp [eI, mkS3])
+private theorem l1_eI_mem : eI ∈ Q8 := by
+  apply l1_mem_Q8 0 1 0 0 <;> simp [eI, mkS3]
 
-private theorem l1_eJ_mem : eJ ∈ Q8 :=
-  l1_mem_Q8 0 0 1 0 (by simp [eJ, mkS3]) (by simp [eJ, mkS3]) (by simp [eJ, mkS3])
-    (by simp [eJ, mkS3])
+private theorem l1_eJ_mem : eJ ∈ Q8 := by
+  apply l1_mem_Q8 0 0 1 0 <;> simp [eJ, mkS3]
 
 private theorem l1_αS_zero : αS 0 = 1 := by
   apply Subtype.ext
@@ -1159,43 +1126,31 @@ private theorem l1_βS_zero : βS 0 = 1 := by
   change βℍ 0 = 1
   ext <;> simp [βℍ]
 
-private theorem l1_αS_one_mem : αS 1 ∈ Q8 :=
-  l1_mem_Q8 0 1 0 0 (by simp [αS, mkS3, αℍ]) (by simp [αS, mkS3, αℍ]) (by simp [αS, mkS3, αℍ])
-    (by simp [αS, mkS3, αℍ])
+private theorem l1_αS_one : αS 1 = eI := by
+  apply Subtype.ext
+  change αℍ 1 = ⟨0, 1, 0, 0⟩
+  ext <;> simp [αℍ]
 
-private theorem l1_βS_one_mem : βS 1 ∈ Q8 :=
-  l1_mem_Q8 0 0 1 0 (by simp [βS, mkS3, βℍ]) (by simp [βS, mkS3, βℍ]) (by simp [βS, mkS3, βℍ])
-    (by simp [βS, mkS3, βℍ])
+private theorem l1_βS_one_mem : βS 1 ∈ Q8 := by
+  apply l1_mem_Q8 0 0 1 0 <;> simp [βS, mkS3, βℍ]
+
+/-- The loop `t ↦ proj (g t)` in the safe region, for a continuous `g : ℝ → S³` with all values in
+`Zs`, `g 0 = 1` and `g 1 ∈ Q₈`. -/
+private def l1_loop (g : ℝ → S3) (hg : Continuous g) (hZ : ∀ t, g t ∈ Zs) (h0 : g 0 = 1)
+    (h1 : g 1 ∈ Q8) : Path q₀ q₀ where
+  toFun t := ⟨proj (g t), g t, hZ t, rfl⟩
+  continuous_toFun :=
+    (QuotientGroup.continuous_mk.comp (hg.comp continuous_subtype_val)).subtype_mk _
+  source' := Subtype.ext (congrArg proj h0)
+  target' := Subtype.ext (l1_proj_eq_one h1)
 
 /-- The loop `a` (image of the quarter circle from `1` to `i`). -/
-private def loopA : Path q₀ q₀ where
-  toFun t := ⟨proj (αS t), αS t, αS_mem_Zs t, rfl⟩
-  continuous_toFun :=
-    (QuotientGroup.continuous_mk.comp (l1_continuous_αS.comp continuous_subtype_val)).subtype_mk _
-  source' := by
-    apply Subtype.ext
-    change proj (αS ((0 : unitInterval) : ℝ)) = proj 1
-    rw [Set.Icc.coe_zero, l1_αS_zero]
-  target' := by
-    apply Subtype.ext
-    change proj (αS ((1 : unitInterval) : ℝ)) = proj 1
-    rw [Set.Icc.coe_one]
-    exact l1_proj_eq_one l1_αS_one_mem
+private def loopA : Path q₀ q₀ :=
+  l1_loop αS l1_continuous_αS αS_mem_Zs l1_αS_zero (l1_αS_one ▸ l1_eI_mem)
 
 /-- The loop `b` (image of the quarter circle from `1` to `j`). -/
-private def loopB : Path q₀ q₀ where
-  toFun t := ⟨proj (βS t), βS t, βS_mem_Zs t, rfl⟩
-  continuous_toFun :=
-    (QuotientGroup.continuous_mk.comp (l1_continuous_βS.comp continuous_subtype_val)).subtype_mk _
-  source' := by
-    apply Subtype.ext
-    change proj (βS ((0 : unitInterval) : ℝ)) = proj 1
-    rw [Set.Icc.coe_zero, l1_βS_zero]
-  target' := by
-    apply Subtype.ext
-    change proj (βS ((1 : unitInterval) : ℝ)) = proj 1
-    rw [Set.Icc.coe_one]
-    exact l1_proj_eq_one l1_βS_one_mem
+private def loopB : Path q₀ q₀ :=
+  l1_loop βS l1_continuous_βS βS_mem_Zs l1_βS_zero l1_βS_one_mem
 
 /-- The class of `loopA`. -/
 private def a' : FundamentalGroup KK q₀ :=
@@ -1228,102 +1183,60 @@ private theorem l1_continuous_HS : Continuous fun p : ℝ × ℝ => l1_HS p.1 p.
   exact (l1_continuous_quat (by fun_prop) (by fun_prop) (by fun_prop)
     continuous_const).subtype_mk _
 
-/-- The point of the safe region given by `l1_HS s t`. -/
-private def l1_Hk (s t : ℝ) : KK := ⟨proj (l1_HS s t), l1_HS s t, l1_HS_mem_Zs s t, rfl⟩
-
-private theorem l1_Hk_zero (s : ℝ) : l1_Hk s 0 = q₀ := by
-  apply Subtype.ext
-  change proj (l1_HS s 0) = proj 1
-  congr 1
+private theorem l1_HS_zero (s : ℝ) : l1_HS s 0 = 1 := by
   apply Subtype.ext
   change l1_Hℍ s 0 = 1
   ext <;> simp [l1_Hℍ]
 
-private theorem l1_Hk_one (s : ℝ) : l1_Hk s 1 = q₀ := by
-  apply Subtype.ext
-  change proj (l1_HS s 1) = proj 1
-  exact l1_proj_eq_one (l1_mem_Q8 (-1) 0 0 0 (by simp [l1_HS, mkS3, l1_Hℍ])
-    (by simp [l1_HS, mkS3, l1_Hℍ]) (by simp [l1_HS, mkS3, l1_Hℍ]) (by simp [l1_HS, mkS3, l1_Hℍ]))
+private theorem l1_HS_one_mem (s : ℝ) : l1_HS s 1 ∈ Q8 := by
+  apply l1_mem_Q8 (-1) 0 0 0 <;> simp [l1_HS, mkS3, l1_Hℍ]
 
-/-- The loop `t ↦ l1_Hk s t`. -/
-private def l1_P (s : ℝ) : Path q₀ q₀ where
-  toFun t := l1_Hk s t
-  continuous_toFun :=
-    (QuotientGroup.continuous_mk.comp (l1_continuous_HS.comp
-      (continuous_const.prodMk continuous_subtype_val))).subtype_mk _
-  source' := by
-    show l1_Hk s ((0 : unitInterval) : ℝ) = q₀
-    rw [Set.Icc.coe_zero, l1_Hk_zero]
-  target' := by
-    show l1_Hk s ((1 : unitInterval) : ℝ) = q₀
-    rw [Set.Icc.coe_one, l1_Hk_one]
+/-- The loop `t ↦ proj (l1_HS s t)`. -/
+private def l1_P (s : ℝ) : Path q₀ q₀ :=
+  l1_loop (l1_HS s) (l1_continuous_HS.comp (continuous_const.prodMk continuous_id))
+    (l1_HS_mem_Zs s) (l1_HS_zero s) (l1_HS_one_mem s)
 
 /-- A homotopy from `l1_P 0` to `l1_P 1`. -/
 private def l1_homotopy : Path.Homotopy (l1_P 0) (l1_P 1) where
-  toFun x := l1_Hk x.1 x.2
+  toFun x := l1_P x.1 x.2
   continuous_toFun :=
     (QuotientGroup.continuous_mk.comp (l1_continuous_HS.comp
       ((continuous_subtype_val.comp continuous_fst).prodMk
         (continuous_subtype_val.comp continuous_snd)))).subtype_mk _
-  map_zero_left t := by
-    change l1_Hk ((0 : unitInterval) : ℝ) t = l1_Hk 0 t
-    rw [Set.Icc.coe_zero]
-  map_one_left t := by
-    change l1_Hk ((1 : unitInterval) : ℝ) t = l1_Hk 1 t
-    rw [Set.Icc.coe_one]
+  map_zero_left _ := rfl
+  map_one_left _ := rfl
   prop' s t ht := by
-    change l1_Hk s t = l1_Hk 0 t
     rcases ht with rfl | rfl
-    · rw [Set.Icc.coe_zero, l1_Hk_zero, l1_Hk_zero]
-    · rw [Set.Icc.coe_one, l1_Hk_one, l1_Hk_one]
+    · exact (l1_P s).source.trans (l1_P 0).source.symm
+    · exact (l1_P s).target.trans (l1_P 0).target.symm
 
-private theorem l1_αS_two_mul (t : ℝ) : αS (2 * t) = l1_HS 0 t := by
-  apply Subtype.ext
-  change αℍ (2 * t) = l1_Hℍ 0 t
-  have h : Real.pi / 2 * (2 * t) = Real.pi * t := by ring
-  ext <;> simp [αℍ, l1_Hℍ, h]
+private theorem l1_angle_two_mul (t : ℝ) : Real.pi / 2 * (2 * t) = Real.pi * t := by ring
 
-private theorem l1_βS_two_mul (t : ℝ) : βS (2 * t) = l1_HS 1 t := by
-  apply Subtype.ext
-  change βℍ (2 * t) = l1_Hℍ 1 t
-  have h : Real.pi / 2 * (2 * t) = Real.pi * t := by ring
-  ext <;> simp [βℍ, l1_Hℍ, h]
+private theorem l1_angle_sub_one (t : ℝ) :
+    Real.pi / 2 * (2 * t - 1) = Real.pi * t - Real.pi / 2 := by ring
 
-private theorem l1_αS_sub_mul (t : ℝ) : αS (2 * t - 1) * eI = l1_HS 0 t := by
-  apply Subtype.ext
-  change αℍ (2 * t - 1) * ⟨0, 1, 0, 0⟩ = l1_Hℍ 0 t
-  have h : Real.pi / 2 * (2 * t - 1) = Real.pi * t - Real.pi / 2 := by ring
-  ext <;> simp [αℍ, l1_Hℍ, h, Real.sin_sub_pi_div_two, Real.cos_sub_pi_div_two]
-
-private theorem l1_βS_sub_mul (t : ℝ) : βS (2 * t - 1) * eJ = l1_HS 1 t := by
-  apply Subtype.ext
-  change βℍ (2 * t - 1) * ⟨0, 0, 1, 0⟩ = l1_Hℍ 1 t
-  have h : Real.pi / 2 * (2 * t - 1) = Real.pi * t - Real.pi / 2 := by ring
-  ext <;> simp [βℍ, l1_Hℍ, h, Real.sin_sub_pi_div_two, Real.cos_sub_pi_div_two]
+/-- Let the loop `γ` be `t ↦ proj (g t)` on `[0, 1]` for some `g : ℝ → S³`, and let `q ∈ Q₈` and
+`s` be such that `g (2 t) = l1_HS s t` and `g (2 t - 1) q = l1_HS s t` for all real `t`. Then `γ`
+run twice is `l1_P s`. -/
+private theorem l1_trans_self (γ : Path q₀ q₀) (g : ℝ → S3) (hγ : ∀ t, (γ t : Q) = proj (g t))
+    {q : S3} (hq : q ∈ Q8) (s : ℝ) (h₁ : ∀ t, (g (2 * t) : ℍ[ℝ]) = l1_HS s t)
+    (h₂ : ∀ t, (g (2 * t - 1) : ℍ[ℝ]) * q = l1_HS s t) : γ.trans γ = l1_P s := by
+  refine Path.ext (funext fun t => Subtype.ext ?_)
+  rw [Path.trans_apply]
+  split_ifs
+  · exact (hγ _).trans (congrArg proj (Subtype.ext (h₁ t)))
+  · exact (hγ _).trans ((QuotientGroup.mk_mul_of_mem _ hq).symm.trans
+      (congrArg proj (Subtype.ext (h₂ t))))
 
 private theorem l1_trans_A : loopA.trans loopA = l1_P 0 := by
-  refine Path.ext (funext fun t => ?_)
-  rw [Path.trans_apply]
-  split_ifs with h
-  · apply Subtype.ext
-    change proj (αS (2 * (t : ℝ))) = proj (l1_HS 0 t)
-    rw [l1_αS_two_mul]
-  · apply Subtype.ext
-    change proj (αS (2 * (t : ℝ) - 1)) = proj (l1_HS 0 t)
-    rw [← l1_αS_sub_mul]
-    exact (QuotientGroup.mk_mul_of_mem _ l1_eI_mem).symm
+  refine l1_trans_self loopA αS (fun _ => rfl) l1_eI_mem 0 (fun t => ?_) fun t => ?_ <;>
+    ext <;> simp [αS, eI, mkS3, αℍ, l1_HS, l1_Hℍ, l1_angle_two_mul, l1_angle_sub_one,
+      Real.sin_sub_pi_div_two, Real.cos_sub_pi_div_two]
 
 private theorem l1_trans_B : loopB.trans loopB = l1_P 1 := by
-  refine Path.ext (funext fun t => ?_)
-  rw [Path.trans_apply]
-  split_ifs with h
-  · apply Subtype.ext
-    change proj (βS (2 * (t : ℝ))) = proj (l1_HS 1 t)
-    rw [l1_βS_two_mul]
-  · apply Subtype.ext
-    change proj (βS (2 * (t : ℝ) - 1)) = proj (l1_HS 1 t)
-    rw [← l1_βS_sub_mul]
-    exact (QuotientGroup.mk_mul_of_mem _ l1_eJ_mem).symm
+  refine l1_trans_self loopB βS (fun _ => rfl) l1_eJ_mem 1 (fun t => ?_) fun t => ?_ <;>
+    ext <;> simp [βS, eJ, mkS3, βℍ, l1_HS, l1_Hℍ, l1_angle_two_mul, l1_angle_sub_one,
+      Real.sin_sub_pi_div_two, Real.cos_sub_pi_div_two]
 
 /-! ## The quaternion relations between `a'` and `b'` -/
 
@@ -1410,26 +1323,6 @@ private def l2_path (f : ℝ → ℍ[ℝ]) (hf : Continuous f) (hC : ∀ t : uni
   source' := Subtype.ext h0
   target' := Subtype.ext h1
 
-private theorem l2_continuous_αℍ : Continuous αℍ := by
-  have h : αℍ = fun t => (Real.cos (Real.pi / 2 * t) : ℍ[ℝ]) +
-      Real.sin (Real.pi / 2 * t) • (⟨0, 1, 0, 0⟩ : ℍ[ℝ]) := by
-    funext t
-    ext <;> simp [αℍ]
-  rw [h]
-  exact (Quaternion.continuous_coe.comp (Real.continuous_cos.comp
-    (continuous_const.mul continuous_id))).add
-    ((Real.continuous_sin.comp (continuous_const.mul continuous_id)).smul continuous_const)
-
-private theorem l2_continuous_βℍ : Continuous βℍ := by
-  have h : βℍ = fun t => (Real.cos (Real.pi / 2 * t) : ℍ[ℝ]) +
-      Real.sin (Real.pi / 2 * t) • (⟨0, 0, 1, 0⟩ : ℍ[ℝ]) := by
-    funext t
-    ext <;> simp [βℍ]
-  rw [h]
-  exact (Quaternion.continuous_coe.comp (Real.continuous_cos.comp
-    (continuous_const.mul continuous_id))).add
-    ((Real.continuous_sin.comp (continuous_const.mul continuous_id)).smul continuous_const)
-
 private theorem l2_cos_nonneg (t : unitInterval) : 0 ≤ Real.cos (Real.pi / 2 * t) := by
   have h0 := unitInterval.nonneg t
   have h1 := unitInterval.le_one t
@@ -1442,9 +1335,8 @@ private theorem l2_norm_nk : ‖(⟨0, 0, 0, -1⟩ : ℍ[ℝ])‖ = 1 := by
 /-- The unit quaternion `-k`. -/
 private def l2_nk : S3 := mkS3 ⟨0, 0, 0, -1⟩ l2_norm_nk
 
-private theorem l2_nk_mem : l2_nk ∈ Q8 :=
-  ⟨⟨0, by simp [l2_nk, mkS3]⟩, ⟨0, by simp [l2_nk, mkS3]⟩, ⟨0, by simp [l2_nk, mkS3]⟩,
-    ⟨-1, by simp [l2_nk, mkS3]⟩⟩
+private theorem l2_nk_mem : l2_nk ∈ Q8 := by
+  apply l1_mem_Q8 0 0 0 (-1) <;> simp [l2_nk, mkS3]
 
 /-- The point `1` of `l2_C`. -/
 private def l2_c1 : l2_C := ⟨1, l2_one_mem⟩
@@ -1479,23 +1371,23 @@ private theorem l2_Ak_mem (t : unitInterval) : l2_fAk t ∈ l2_C := by
 
 /-- Lift of `loopA`: the quarter circle from `1` to `i`. -/
 private def l2_A : Path l2_c1 l2_ci :=
-  l2_path αℍ l2_continuous_αℍ l2_A_mem (by ext <;> simp [αℍ, l2_c1])
+  l2_path αℍ l1_continuous_αℍ l2_A_mem (by ext <;> simp [αℍ, l2_c1])
     (by ext <;> simp [αℍ, l2_ci])
 
 /-- Lift of `loopB` starting at `i`: the quarter circle `t ↦ βℍ t * i` from `i` to `-k`. -/
 private def l2_Bi : Path l2_ci l2_cnk :=
-  l2_path l2_fBi (l2_continuous_βℍ.mul continuous_const) l2_Bi_mem
+  l2_path l2_fBi (l1_continuous_βℍ.mul continuous_const) l2_Bi_mem
     (by ext <;> simp [l2_fBi, βℍ, l2_ci]) (by ext <;> simp [l2_fBi, βℍ, l2_cnk])
 
 /-- Lift of `loopB`: the quarter circle from `1` to `j`. -/
 private def l2_B : Path l2_c1 l2_cj :=
-  l2_path βℍ l2_continuous_βℍ l2_B_mem (by ext <;> simp [βℍ, l2_c1])
+  l2_path βℍ l1_continuous_βℍ l2_B_mem (by ext <;> simp [βℍ, l2_c1])
     (by ext <;> simp [βℍ, l2_cj])
 
 /-- Lift of `loopA.symm` starting at `j`: `t ↦ αℍ (1 - t) * (-k)` from `j` to `-k`. -/
 private def l2_Ak : Path l2_cj l2_cnk :=
   l2_path l2_fAk
-    ((l2_continuous_αℍ.comp (continuous_const.sub continuous_id)).mul continuous_const)
+    ((l1_continuous_αℍ.comp (continuous_const.sub continuous_id)).mul continuous_const)
     l2_Ak_mem (by ext <;> simp [l2_fAk, αℍ, l2_cj]) (by ext <;> simp [l2_fAk, αℍ, l2_cnk])
 
 private theorem l2_src : q₀ = l2_N l2_c1 :=
@@ -1504,45 +1396,35 @@ private theorem l2_src : q₀ = l2_N l2_c1 :=
 private theorem l2_tgt : q₀ = l2_N l2_cnk :=
   Subtype.ext (l2_N_eq l2_cnk 1 l2_nk l2_nk_mem (one_mul _).symm).symm
 
-private theorem l2_A_eq (t : unitInterval) : loopA t = l2_N (l2_A t) := by
-  apply Subtype.ext
-  rw [l2_N_eq (l2_A t) (αS t) 1 Q8.one_mem (by change αℍ t = αℍ t * 1; rw [mul_one])]
-  rfl
+private theorem l2_A_eq (t : unitInterval) : loopA t = l2_N (l2_A t) :=
+  Subtype.ext (l2_N_eq (l2_A t) (αS t) 1 Q8.one_mem (mul_one _).symm).symm
 
-private theorem l2_Bi_eq (t : unitInterval) : loopB t = l2_N (l2_Bi t) := by
-  apply Subtype.ext
-  rw [l2_N_eq (l2_Bi t) (βS t) eI l1_eI_mem rfl]
-  rfl
+private theorem l2_Bi_eq (t : unitInterval) : loopB t = l2_N (l2_Bi t) :=
+  Subtype.ext (l2_N_eq (l2_Bi t) (βS t) eI l1_eI_mem rfl).symm
 
-private theorem l2_B_eq (t : unitInterval) : loopB t = l2_N (l2_B t) := by
-  apply Subtype.ext
-  rw [l2_N_eq (l2_B t) (βS t) 1 Q8.one_mem (by change βℍ t = βℍ t * 1; rw [mul_one])]
-  rfl
+private theorem l2_B_eq (t : unitInterval) : loopB t = l2_N (l2_B t) :=
+  Subtype.ext (l2_N_eq (l2_B t) (βS t) 1 Q8.one_mem (mul_one _).symm).symm
 
-private theorem l2_Ak_eq (t : unitInterval) : loopA.symm t = l2_N (l2_Ak t) := by
-  apply Subtype.ext
-  rw [l2_N_eq (l2_Ak t) (αS (1 - t)) l2_nk l2_nk_mem rfl]
-  rfl
+private theorem l2_Ak_eq (t : unitInterval) : loopA.symm t = l2_N (l2_Ak t) :=
+  Subtype.ext (l2_N_eq (l2_Ak t) (αS (1 - t)) l2_nk l2_nk_mem rfl).symm
 
-private theorem l2_trans_eq {x y z : KK} {x' y' z' : l2_C} (γ₁ : Path x y) (γ₂ : Path y z)
-    (p₁ : Path x' y') (p₂ : Path y' z') (h₁ : ∀ t, γ₁ t = l2_N (p₁ t))
-    (h₂ : ∀ t, γ₂ t = l2_N (p₂ t)) (t : unitInterval) :
-    (γ₁.trans γ₂) t = l2_N ((p₁.trans p₂) t) := by
+/-- Let `γ₁` from `q₀` to `y` and `γ₂` from `y` to `q₀` be paths in the safe region, and `p₁` from
+`l2_c1` to `y'` and `p₂` from `y'` to `l2_cnk` paths in `l2_C`, with `γ₁ t = l2_N (p₁ t)` and
+`γ₂ t = l2_N (p₂ t)` for all `t`. Then `γ₁.trans γ₂` is the image of `p₁.trans p₂` under `l2_N`. -/
+private theorem l2_trans_eq {y : KK} {y' : l2_C} (γ₁ : Path q₀ y) (γ₂ : Path y q₀)
+    (p₁ : Path l2_c1 y') (p₂ : Path y' l2_cnk) (h₁ : ∀ t, γ₁ t = l2_N (p₁ t))
+    (h₂ : ∀ t, γ₂ t = l2_N (p₂ t)) :
+    γ₁.trans γ₂ = ((p₁.trans p₂).map l2_N.continuous).cast l2_src l2_tgt := by
+  refine Path.ext (funext fun t => ?_)
+  change (γ₁.trans γ₂) t = l2_N ((p₁.trans p₂) t)
   rw [Path.trans_apply, Path.trans_apply]
   split_ifs
   · exact h₁ _
   · exact h₂ _
 
 private theorem l2_homotopic : (loopA.trans loopB).Homotopic (loopB.trans loopA.symm) := by
-  have e₁ : loopA.trans loopB =
-      ((l2_A.trans l2_Bi).map l2_N.continuous).cast l2_src l2_tgt := by
-    refine Path.ext (funext fun t => ?_)
-    exact l2_trans_eq loopA loopB l2_A l2_Bi l2_A_eq l2_Bi_eq t
-  have e₂ : loopB.trans loopA.symm =
-      ((l2_B.trans l2_Ak).map l2_N.continuous).cast l2_src l2_tgt := by
-    refine Path.ext (funext fun t => ?_)
-    exact l2_trans_eq loopB loopA.symm l2_B l2_Ak l2_B_eq l2_Ak_eq t
-  rw [e₁, e₂]
+  rw [l2_trans_eq loopA loopB l2_A l2_Bi l2_A_eq l2_Bi_eq,
+    l2_trans_eq loopB loopA.symm l2_B l2_Ak l2_B_eq l2_Ak_eq]
   exact ((SimplyConnectedSpace.paths_homotopic (l2_A.trans l2_Bi) (l2_B.trans l2_Ak)).map
     l2_N).pathCast l2_src l2_tgt
 
@@ -1553,11 +1435,6 @@ private theorem rel2 : b' * a' = a'⁻¹ * b' := by
   rw [Path.Homotopic.Quotient.eq.mpr l2_homotopic]
 
 /-! ## The monodromy of `a'²` is nontrivial -/
-
-private theorem q_αS_one : αS 1 = eI := by
-  apply Subtype.ext
-  change αℍ 1 = ⟨0, 1, 0, 0⟩
-  ext <;> simp [αℍ]
 
 /-- The element `i` of `Q₈`, acting on `S³` by right multiplication. -/
 private def q_gI : Q8.op := ⟨MulOpposite.op eI, Subgroup.mem_op.mpr l1_eI_mem⟩
@@ -1581,7 +1458,7 @@ private theorem q_mono_a :
   · change αS ((0 : unitInterval) : ℝ) = 1
     rw [Set.Icc.coe_zero]; exact l1_αS_zero
   · change αS ((1 : unitInterval) : ℝ) = 1 * eI
-    rw [Set.Icc.coe_one, one_mul]; exact q_αS_one
+    rw [Set.Icc.coe_one, one_mul]; exact l1_αS_one
 
 /-- The loop `a'²` stays nontrivial in `S³/Q₈`: its monodromy is right multiplication by `-1`. -/
 private theorem mono_ne : FundamentalGroup.map inclK q₀ (a' * a') ≠ 1 := by
@@ -1638,21 +1515,11 @@ private theorem gl_linearIndependent {V : Type*} [AddCommGroup V] [Module ℝ V]
   simp only [map_add, map_smul, map_zero, hB0, hB1, hB2, hB3] at hB
   have hAB := congrArg A hB
   simp only [map_add, map_smul, map_zero, map_neg, hA0, hA1, hA2, hA3] at hAB
-  have key : (g 0 ^ 2 + g 1 ^ 2 + g 2 ^ 2 + g 3 ^ 2) • u0 = 0 := by
+  have key : (∑ i, g i ^ 2) • u0 = 0 := by
+    rw [Fin.sum_univ_four]
     linear_combination (norm := module) g 0 • hg - g 1 • hA - g 2 • hB - g 3 • hAB
-  have hsum : g 0 ^ 2 + g 1 ^ 2 + g 2 ^ 2 + g 3 ^ 2 = 0 :=
-    (smul_eq_zero.mp key).resolve_right h0
-  have s0 := sq_nonneg (g 0)
-  have s1 := sq_nonneg (g 1)
-  have s2 := sq_nonneg (g 2)
-  have s3 := sq_nonneg (g 3)
-  have z0 : g 0 = 0 := pow_eq_zero_iff two_ne_zero |>.mp (by linarith)
-  have z1 : g 1 = 0 := pow_eq_zero_iff two_ne_zero |>.mp (by linarith)
-  have z2 : g 2 = 0 := pow_eq_zero_iff two_ne_zero |>.mp (by linarith)
-  have z3 : g 3 = 0 := pow_eq_zero_iff two_ne_zero |>.mp (by linarith)
-  intro i
-  fin_cases i
-  exacts [z0, z1, z2, z3]
+  exact fun i => pow_eq_zero_iff two_ne_zero |>.mp ((Finset.sum_eq_zero_iff_of_nonneg
+    fun i _ => sq_nonneg (g i)).mp ((smul_eq_zero.mp key).resolve_right h0) i (Finset.mem_univ i))
 
 /-- If `a² = b²`, `b a = a⁻¹ b` and `a² ≠ 1`, every injective homomorphism to `GL(4, ℝ)` sends
 `a²` to `-1`. -/
@@ -1744,11 +1611,7 @@ private theorem map_map {A B C : Type*} [TopologicalSpace A] [TopologicalSpace B
     FundamentalGroup.map g (f a) (FundamentalGroup.map f a u) =
       FundamentalGroup.map (g.comp f) a u := by
   apply CategoryTheory.End.ext
-  obtain ⟨P, hP⟩ := Path.Homotopic.Quotient.mk_surjective u.asHom
-  change Path.Homotopic.Quotient.map (Path.Homotopic.Quotient.map u.asHom f) g =
-    Path.Homotopic.Quotient.map u.asHom (g.comp f)
-  rw [← hP]
-  rfl
+  exact Path.Homotopic.Quotient.map_comp.symm
 
 /-- A constant map induces the trivial homomorphism. -/
 private theorem map_const_eq_one {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
@@ -1781,45 +1644,29 @@ private theorem exists_nonlinear : ∃ (M : Closed3Manifold) (x : M.carrier),
   refine ⟨⟨X⟩, x₀, fun ρ hρ => ?_⟩
   let c : Path (Φn q₀) x₀ := PathConnectedSpace.somePath _ _
   let E := FundamentalGroup.fundamentalGroupMulEquivOfPath c
-  let a₁ : FundamentalGroup X x₀ := FundamentalGroup.map Φp q₀ a'
-  let b₁ : FundamentalGroup X x₀ := FundamentalGroup.map Φp q₀ b'
-  let a₂ : FundamentalGroup X x₀ := E (FundamentalGroup.map Φn q₀ a')
-  let b₂ : FundamentalGroup X x₀ := E (FundamentalGroup.map Φn q₀ b')
-  have r11 : a₁ * a₁ = b₁ * b₁ := by
-    simp only [a₁, b₁]; rw [← map_mul, ← map_mul, rel1]
-  have r12 : b₁ * a₁ = a₁⁻¹ * b₁ := by
-    simp only [a₁, b₁]; rw [← map_mul, ← map_inv, ← map_mul, rel2]
-  have r21 : a₂ * a₂ = b₂ * b₂ := by
-    simp only [a₂, b₂]; rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, rel1]
-  have r22 : b₂ * a₂ = a₂⁻¹ * b₂ := by
-    simp only [a₂, b₂]
-    rw [← map_mul, ← map_mul, ← map_inv, ← map_inv, ← map_mul, ← map_mul, rel2]
-  have hsq1 : a₁ * a₁ = FundamentalGroup.map Φp q₀ (a' * a') := by
-    simp only [a₁]; rw [← map_mul]
-  have hsq2 : a₂ * a₂ = E (FundamentalGroup.map Φn q₀ (a' * a')) := by
-    simp only [a₂]; rw [← map_mul, ← map_mul]
-  have hψ1 : FundamentalGroup.map ψ x₀ (a₁ * a₁) ≠ 1 := by
-    rw [hsq1]
-    exact (map_map Φp ψ q₀ (a' * a')).trans_ne (map_ne_one_of_eq_inclK _ ψ_comp_Φp)
-  have n1 : a₁ * a₁ ≠ 1 := fun h => hψ1 (by rw [h, map_one])
-  have n2 : a₂ * a₂ ≠ 1 := by
+  -- `ρ` sends `F (a' * a')` to `-1` for every homomorphism `F` with `F (a' * a') ≠ 1`.
+  have key : ∀ F : FundamentalGroup KK q₀ →* FundamentalGroup X x₀, F (a' * a') ≠ 1 →
+      ρ (F (a' * a')) = -1 := by
+    intro F hF
+    rw [map_mul] at hF ⊢
+    exact gl_lemma ρ hρ (F a') (F b') (by rw [← map_mul, rel1, map_mul])
+      (by rw [← map_mul, rel2, map_mul, map_inv]) hF
+  have hψ1 : FundamentalGroup.map ψ x₀ (FundamentalGroup.map Φp q₀ (a' * a')) ≠ 1 :=
+    (map_map Φp ψ q₀ (a' * a')).trans_ne (map_ne_one_of_eq_inclK _ ψ_comp_Φp)
+  have n1 : FundamentalGroup.map Φp q₀ (a' * a') ≠ 1 := fun h => hψ1 (by rw [h, map_one])
+  have n2 : E (FundamentalGroup.map Φn q₀ (a' * a')) ≠ 1 := by
     intro h
-    rw [hsq2] at h
     have h' : FundamentalGroup.map Φn q₀ (a' * a') = 1 := E.injective (h.trans E.map_one.symm)
-    have : FundamentalGroup.map (ψ.comp τ) (Φn q₀) (FundamentalGroup.map Φn q₀ (a' * a')) = 1 := by
-      rw [h', map_one]
-    exact map_ne_one_of_eq_inclK _ ψτ_comp_Φn ((map_map Φn (ψ.comp τ) q₀ (a' * a')).symm.trans this)
-  have n3 : a₁ * a₁ ≠ a₂ * a₂ := by
-    intro h
-    apply hψ1
-    rw [h, hsq2]
-    change FundamentalGroup.map ψ x₀
-      (FundamentalGroup.fundamentalGroupMulEquivOfPath c (FundamentalGroup.map Φn q₀ (a' * a'))) = 1
-    rw [FundamentalGroup.map_fundamentalGroupMulEquivOfPath ψ c, map_map Φn ψ q₀ (a' * a'),
-      map_eq_one_of_eq_const _ ψ_comp_Φn, map_one]
-  have e1 := gl_lemma ρ hρ a₁ b₁ r11 r12 n1
-  have e2 := gl_lemma ρ hρ a₂ b₂ r21 r22 n2
-  exact n3 (hρ (e1.trans e2.symm))
+    exact map_ne_one_of_eq_inclK _ ψτ_comp_Φn
+      ((map_map Φn (ψ.comp τ) q₀ (a' * a')).symm.trans (by rw [h', map_one]))
+  have h := hρ ((key (FundamentalGroup.map Φp q₀) n1).trans
+    (key (E.toMonoidHom.comp (FundamentalGroup.map Φn q₀)) n2).symm)
+  apply hψ1
+  rw [h]
+  change FundamentalGroup.map ψ x₀
+    (FundamentalGroup.fundamentalGroupMulEquivOfPath c (FundamentalGroup.map Φn q₀ (a' * a'))) = 1
+  rw [FundamentalGroup.map_fundamentalGroupMulEquivOfPath ψ c, map_map Φn ψ q₀ (a' * a'),
+    map_eq_one_of_eq_const _ ψ_comp_Φn, map_one]
 
 end
 

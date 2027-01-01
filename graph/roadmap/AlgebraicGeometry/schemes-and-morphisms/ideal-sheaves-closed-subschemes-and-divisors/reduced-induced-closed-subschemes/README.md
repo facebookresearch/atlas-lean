@@ -7,6 +7,10 @@
 - [Universal property of the reduced subscheme on a closed subset](exists-lift-subscheme-vanishing-ideal.md)
 - [Reducedness and kernel bound for the vanishing-ideal subscheme](is-reduced-subscheme-vanishing-ideal-and.md)
 
+## The reduction of an affine scheme
+
+- [The reduction of an affine scheme on its affine opens](reduction-of-an-affine-scheme-on-affine-opens.md)
+
 ## Lifting through closed immersions
 
 - [Unique lifting of maps from reduced schemes through closed immersions](exists-unique-comp-eq-of-range-subset-of.md)

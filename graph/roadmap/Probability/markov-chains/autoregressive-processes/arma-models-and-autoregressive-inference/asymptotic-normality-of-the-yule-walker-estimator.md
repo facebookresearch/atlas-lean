@@ -10,20 +10,32 @@ $$
 
 ## Expansion
 
-The node needs: consistency $\hat\gamma(h) \to \gamma(h)$ by the ergodic theorem for the causal linear process, hence $\hat\Gamma_p \to \Gamma_p$, which is positive definite because $\sigma^2 > 0$; so the singular event (possible in finite samples, e.g. when all observations coincide) has probability tending to zero and the fallback value is irrelevant asymptotically; the identity $\hat\phi - \phi = \hat\Gamma_p^{-1}(n^{-1}\sum_t \mathbf{X}_{t-1} Z_t) + o_P(n^{-1/2})$ with $\mathbf{X}_{t-1} = (X_{t-1}, \dots, X_{t-p})^\top$; and the Lindeberg martingale central limit theorem for $n^{-1/2}\sum_t \mathbf{X}_{t-1} Z_t$, whose conditional covariance converges to $\sigma^2\Gamma_p$. Slutsky's lemma combines these.
+Write $\mathbf X_{t-1} = (X_{t-1}, \ldots, X_{t-p})^\top$ and
+$S_n = n^{-1/2}\sum_{t=1}^n \mathbf X_{t-1} Z_t$. The remaining results are:
+
+- Convergence in probability of $\hat\gamma(h)$ to $\gamma(h)$ for $0 \le h \le p$ and of $\hat\Gamma_p$ to the positive definite matrix $\Gamma_p$.
+- Vanishing probability of singularity of $\hat\Gamma_p$ and convergence in probability of $\hat\Gamma_p^{-1}$ to $\Gamma_p^{-1}$, with the sample inverse set to zero on singular samples.
+- The linearization $\sqrt n\,(\hat\phi - \phi) - \hat\Gamma_p^{-1} S_n \to 0$ in probability.
+- The conditional Lindeberg condition for the summands of $S_n$ and convergence in probability of the sum of their conditional covariance matrices to $\sigma^2\Gamma_p$. For the $t$th summand the conditioning is on $\sigma(Z_s : s < t)$.
+- The Gaussian limit $S_n \rightsquigarrow N_p(0,\sigma^2\Gamma_p)$ and consistency of $\hat\sigma^2$.
+- The limit $A_n Y_n + R_n \rightsquigarrow A Y$ for random matrices $A_n$ and vectors $Y_n,R_n$ when $Y_n \rightsquigarrow Y$ and $A_n,R_n$ converge in probability to a constant matrix $A$ and zero, respectively.
 
 ## Depends on
 
 - [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
 - [Multivariate Yule–Walker equations and block-Toeplitz positive definiteness](../../../../InformationTheory/signal-processing/multivariate-connectivity-and-spectral-granger/multivariate-yule-walker-equations.md)
-- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md)
+- [Causal filter representation of an ARMA solution](causal-filter-representation.md)
 
 ## Proof depends on
 
 - [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
 - [Multivariate Yule–Walker equations and block-Toeplitz positive definiteness](../../../../InformationTheory/signal-processing/multivariate-connectivity-and-spectral-granger/multivariate-yule-walker-equations.md)
-- [Causality and invertibility criteria for ARMA processes](causality-and-invertibility-of-arma-processes.md)
+- [Existence and uniqueness of a stationary ARMA solution](stationary-solution-criterion-for-arma.md)
+- [Causality criterion for a stationary ARMA solution](causality-criterion-for-arma.md)
 - [Martingale CLT under the conditional-variance normalization](../../../central-limit-theorems/martingale-clt-under-the-conditional-variance-no/tendsto-in-distribution-martingale-cond.md)
+- [Cramér–Wold device](../../../convergence-of-measures/cramer-wold-theorem/cramer-wold-device.md)
+- [Continuity of matrix inversion](continuity-of-matrix-inversion.md)
+- [Continuous mapping for convergence in probability to a constant](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/comp-const-of-continuous-at.md)
 
 ## Sources
 

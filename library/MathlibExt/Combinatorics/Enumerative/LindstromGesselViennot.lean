@@ -16,131 +16,14 @@ import Mathlib.Tactic.Ring
 section
 namespace MetaMathlibExt
 
-/-- First-occurrence split. -/
-private theorem lgv_firstSplit {V : Type*} (l : List V) (v : V) (h : v ∈ l) :
-    ∃ A B, l = A ++ v :: B ∧ ∀ u ∈ A, u ≠ v := by
-  revert h
-  induction l with
-  | nil => intro h; simp at h
-  | cons x xs ih =>
-    intro h
-    rw [List.mem_cons] at h
-    rcases h with rfl | hmem
-    · exact ⟨[], xs, rfl, by simp⟩
-    · by_cases hx : x = v
-      · subst hx
-        exact ⟨[], xs, rfl, by simp⟩
-      · obtain ⟨A, B, hAB, hfirst⟩ := ih hmem
-        refine ⟨x :: A, B, by rw [hAB, List.cons_append], ?_⟩
-        intro u hu
-        rw [List.mem_cons] at hu
-        rcases hu with hua | hu
-        · rw [hua]; exact hx
-        · exact hfirst u hu
-
-/-- Uniqueness of first-occurrence splits. -/
-private theorem lgv_firstSplit_unique {V : Type*} {v : V} {l A B A' B' : List V}
-    (h : l = A ++ v :: B) (hA : ∀ u ∈ A, u ≠ v)
-    (h' : l = A' ++ v :: B') (hA' : ∀ u ∈ A', u ≠ v) : A = A' ∧ B = B' := by
-  revert l A' B B' h hA h' hA'
-  induction A with
-  | nil =>
-    -- binders come back in creation order: l, B, A', B'
-    intro l B A' B' h hA h' hA'
-    cases A' with
-    | nil =>
-      have hBB : B = B' := by
-        have h2 := h.symm.trans h'
-        simpa using h2
-      exact ⟨rfl, hBB⟩
-    | cons a rest =>
-      have hcc := h'.symm.trans h
-      simp only [List.cons_append] at hcc
-      have hcc2 : a = v ∧ rest ++ v :: B' = B := by simpa using hcc
-      exact absurd hcc2.1 (hA' a (by simp))
-  | cons a A ih =>
-    intro l B A' B' h hA h' hA'
-    cases A' with
-    | nil =>
-      have hcc := h.symm.trans h'
-      simp only [List.cons_append] at hcc
-      have hcc2 : a = v ∧ A ++ v :: B = B' := by simpa using hcc
-      exact absurd hcc2.1 (hA a (by simp))
-    | cons a' rest =>
-      have hcc := h.symm.trans h'
-      simp only [List.cons_append] at hcc
-      have hcc2 : a = a' ∧ A ++ v :: B = rest ++ v :: B' := by simpa using hcc
-      obtain ⟨haa, htail⟩ := hcc2
-      subst haa
-      obtain ⟨rfl, rfl⟩ := ih (l := A ++ v :: B) (B := B) (A' := rest) (B' := B') rfl
-        (fun u hu => hA u (List.mem_cons_of_mem _ hu))
-        htail
-        (fun u hu => hA' u (List.mem_cons_of_mem _ hu))
-      exact ⟨rfl, rfl⟩
-
-/-- Ranks strictly increase before the split vertex. -/
-private theorem lgv_rank_before {V : Type*} (E : V → V → Prop) (rank : V → ℕ)
+/-- Along an `E`-chain through `v`, ranks before `v` are smaller and ranks after `v` are larger. -/
+private theorem lgv_rank_split {V : Type*} (E : V → V → Prop) (rank : V → ℕ)
     (hAcyc : ∀ u v, E u v → rank u < rank v)
     (A : List V) (v : V) (B : List V) (hchain : (A ++ v :: B).IsChain E) :
-    ∀ u ∈ A, rank u < rank v := by
-  revert hchain
-  induction A with
-  | nil => intro hchain u hu; simp at hu
-  | cons a A ih =>
-    intro hchain u hu
-    simp only [List.cons_append] at hchain
-    rw [List.isChain_cons] at hchain
-    obtain ⟨hlink, htail⟩ := hchain
-    rw [List.mem_cons] at hu
-    rcases hu with hua | huA
-    · rw [hua]
-      cases A with
-      | nil =>
-        have hE : E a v := hlink v rfl
-        exact hAcyc a v hE
-      | cons a' rest =>
-        have hE : E a a' := hlink a' rfl
-        have hlt : rank a' < rank v :=
-          ih htail a' (by simp)
-        exact lt_trans (hAcyc a a' hE) hlt
-    · exact ih htail u huA
-
-/-- Ranks strictly increase after the head. -/
-private theorem lgv_rank_after {V : Type*} (E : V → V → Prop) (rank : V → ℕ)
-    (hAcyc : ∀ u v, E u v → rank u < rank v)
-    (x : V) (D : List V) (hchain : (x :: D).IsChain E) :
-    ∀ w ∈ D, rank x < rank w := by
-  revert hchain
-  induction D generalizing x with
-  | nil => intro hchain w hw; simp at hw
-  | cons d D ih =>
-    intro hchain w hw
-    rw [List.isChain_cons] at hchain
-    obtain ⟨hlink, htail⟩ := hchain
-    rw [List.mem_cons] at hw
-    have hEd : E x d := hlink d rfl
-    rcases hw with hwx | hwD
-    · rw [hwx]; exact hAcyc x d hEd
-    · exact lt_trans (hAcyc x d hEd) (ih d htail w hwD)
-
-/-- Chain restricted to prefix through `v`. -/
-private theorem lgv_chain_prefix {V : Type*} (E : V → V → Prop)
-    (A : List V) (v : V) (B : List V) (hchain : (A ++ v :: B).IsChain E) :
-    (A ++ [v]).IsChain E := by
-  have htake := List.IsChain.take hchain (A.length + 1)
-  have heq : (A ++ v :: B).take (A.length + 1) = A ++ [v] := by
-    rw [List.take_append]
-    simp
-  rw [heq] at htake
-  exact htake
-
-/-- Chain restricted to suffix from `v`. -/
-private theorem lgv_chain_suffix {V : Type*} (E : V → V → Prop)
-    (A : List V) (v : V) (B : List V) (hchain : (A ++ v :: B).IsChain E) :
-    (v :: B).IsChain E := by
-  have hdrop := List.IsChain.drop hchain A.length
-  rw [List.drop_left] at hdrop
-  exact hdrop
+    (∀ u ∈ A, rank u < rank v) ∧ ∀ w ∈ B, rank v < rank w := by
+  have h := ((List.isChain_map rank).2 (hchain.imp hAcyc)).pairwise
+  rw [List.pairwise_map, List.pairwise_append, List.pairwise_cons] at h
+  exact ⟨fun u hu => h.2.2 u hu v List.mem_cons_self, h.2.1.1⟩
 
 /-- **Weight of a vertex-list path.** For edge weights `wt : V → V → R`, the weight of a path
 `v₀ v₁ ⋯ v_m`, given as the list of its vertices, is the product `∏ wt vₜ vₜ₊₁` of the weights of
@@ -200,10 +83,7 @@ private theorem lgv_tailSwap {V : Type*} (E : V → V → Prop) {s t : V}
   · cases A₁ <;> exact hs
   · rw [List.getLast?_append_of_ne_nil _ (List.cons_ne_nil v B₂)] at ht ⊢
     exact ht
-  · have h := List.IsChain.append_overlap (lgv_chain_prefix E A₁ v B₁ h₁)
-      (lgv_chain_suffix E A₂ v B₂ h₂) (List.cons_ne_nil v [])
-    rw [List.append_assoc] at h
-    exact h
+  · exact List.isChain_split.mpr ⟨(List.isChain_split.mp h₁).1, (List.isChain_split.mp h₂).2⟩
 
 /-- **Weighted Lindström–Gessel–Viennot lemma, noncrossing form.** Let `E` be an acyclic
 relation on `V` (witnessed by a rank function increasing along edges), with edge weights
@@ -241,17 +121,6 @@ theorem lindstrom_gessel_viennot_weighted
         ∀ i j : Fin n, i ≠ j → Disjoint (F i).toFinset (F j).toFinset)) :
     ∑ F ∈ S, ∏ i, lgvPathWeight wt (F i) = Matrix.det e := by
   classical
-  have hNodup : ∀ (i j : Fin n) (p : List V), p ∈ P i j → p.Nodup := by
-    intro i j p hp
-    have h := (hPath i j p).mp hp
-    have hc : p.IsChain (fun u v : V => rank u < rank v) :=
-      h.2.2.imp (fun a b hh => hAcyc a b hh)
-    have : Trans (fun u v : V => rank u < rank v) (fun u v : V => rank u < rank v)
-        (fun u v : V => rank u < rank v) :=
-      ⟨fun {_ _ _} hab hbc => lt_trans hab hbc⟩
-    have : Std.Irrefl (fun u v : V => rank u < rank v) :=
-      ⟨fun {_} hh => lt_irrefl _ hh⟩
-    exact (hc.pairwise).nodup
   have hinv : ∀ (σ : Equiv.Perm (Fin n)), σ ≠ 1 →
       ∃ i j : Fin n, i < j ∧ σ j < σ i := by
     intro σ hσ
@@ -367,7 +236,7 @@ theorem lindstrom_gessel_viennot_weighted
   -- (Finset.min'), then the shared vertex v* of rank r*.
   -- Swap tails after v*: F' i* = pre_i ++ v* :: suf_j, F' j* = pre_j ++ v* :: suf_i,
   -- σ' = σ * swap i* j*.  Sign flips via sign_mul/sign_swap; validity via
-  -- IsChain.append_overlap with overlap [v*]; head/last preserved; ranks strictly
+  -- List.isChain_split at v*; head/last preserved; ranks strictly
   -- increase so pre has rank < r* and suf has rank > r*, hence the canonical
   -- quadruple is preserved and the map is a fixed-point-free involution, as
   -- verified by the minimal-rank stability argument below.
@@ -375,8 +244,7 @@ theorem lindstrom_gessel_viennot_weighted
     classical
     have hcanon : ∀ c : (Σ σ : Equiv.Perm (Fin n), ∀ i, ↥(P i (σ i))), Coll c →
         ∃ (r : ℕ) (i j : Fin n) (v : V) (Ai Bi Aj Bj : List V),
-        (c.2 i).1 = Ai ++ v :: Bi ∧ (∀ u ∈ Ai, u ≠ v) ∧
-        (c.2 j).1 = Aj ++ v :: Bj ∧ (∀ u ∈ Aj, u ≠ v) ∧
+        (c.2 i).1 = Ai ++ v :: Bi ∧ (c.2 j).1 = Aj ++ v :: Bj ∧
         j ≠ i ∧ v ∈ (c.2 i).1 ∧ v ∈ (c.2 j).1 ∧ rank v = r ∧
         (∀ a b w, w ∈ (c.2 a).1 → w ∈ (c.2 b).1 → a ≠ b → r ≤ rank w) ∧
         (∀ a b w, b ≠ a → w ∈ (c.2 a).1 → w ∈ (c.2 b).1 → rank w = r → i ≤ a) ∧
@@ -434,12 +302,10 @@ theorem lindstrom_gessel_viennot_weighted
       have hjmem : j ∈ Jset := Finset.min'_mem _ _
       rw [hJdef, Finset.mem_filter] at hjmem
       obtain ⟨-, hji, w, hwi, hwj, hrw⟩ := hjmem
-      obtain ⟨Ai, Bi, hAi, hAif⟩ := lgv_firstSplit _ _ hwi
-      obtain ⟨Aj, Bj, hAj, hAjf⟩ := lgv_firstSplit _ _ hwj
-      exact ⟨r, i, j, w, Ai, Bi, Aj, Bj, hAi, hAif, hAj, hAjf, hji, hwi, hwj, hrw, hrmin, himin,
-          hjmin⟩
-    choose r i j v Ai Bi Aj Bj hsplit_i hfirst_i hsplit_j hfirst_j hji hv1 hv2 hrank hrmin himin
-        hjmin using hcanon
+      obtain ⟨Ai, Bi, hAi⟩ := List.append_of_mem hwi
+      obtain ⟨Aj, Bj, hAj⟩ := List.append_of_mem hwj
+      exact ⟨r, i, j, w, Ai, Bi, Aj, Bj, hAi, hAj, hji, hwi, hwj, hrw, hrmin, himin, hjmin⟩
+    choose r i j v Ai Bi Aj Bj hsplit_i hsplit_j hji hv1 hv2 hrank hrmin himin hjmin using hcanon
     have hch : ∀ (a b : Fin n) (p : List V), p ∈ P a b → p.IsChain E :=
       fun a b p hp => ((hPath a b p).mp hp).2.2
     have hmem_i : ∀ c (hc : Coll c) (k : Fin n) (_ : k = i c hc),
@@ -527,30 +393,14 @@ theorem lindstrom_gessel_viennot_weighted
       intro c hc
       rw [← hsplit_j c hc]
       exact hch _ _ _ (c.2 (j c hc)).2
-    have hrankAi : ∀ c hc (u : V), u ∈ Ai c hc → rank u < r c hc := by
-      intro c hc u hu
-      have hlt := lgv_rank_before E rank hAcyc (Ai c hc) (v c hc) (Bi c hc)
-        (hchain_i c hc) u hu
-      rw [hrank c hc] at hlt
-      exact hlt
-    have hrankBi : ∀ c hc (w : V), w ∈ Bi c hc → r c hc < rank w := by
-      intro c hc w hw
-      have hS := lgv_chain_suffix E (Ai c hc) (v c hc) (Bi c hc) (hchain_i c hc)
-      have hlt := lgv_rank_after E rank hAcyc (v c hc) (Bi c hc) hS w hw
-      rw [← hrank c hc]
-      exact hlt
-    have hrankAj : ∀ c hc (u : V), u ∈ Aj c hc → rank u < r c hc := by
-      intro c hc u hu
-      have hlt := lgv_rank_before E rank hAcyc (Aj c hc) (v c hc) (Bj c hc)
-        (hchain_j c hc) u hu
-      rw [hrank c hc] at hlt
-      exact hlt
-    have hrankBj : ∀ c hc (w : V), w ∈ Bj c hc → r c hc < rank w := by
-      intro c hc w hw
-      have hS := lgv_chain_suffix E (Aj c hc) (v c hc) (Bj c hc) (hchain_j c hc)
-      have hlt := lgv_rank_after E rank hAcyc (v c hc) (Bj c hc) hS w hw
-      rw [← hrank c hc]
-      exact hlt
+    have hrankAi : ∀ c hc (u : V), u ∈ Ai c hc → rank u < r c hc := fun c hc u hu =>
+      ((lgv_rank_split E rank hAcyc _ _ _ (hchain_i c hc)).1 u hu).trans_eq (hrank c hc)
+    have hrankBi : ∀ c hc (w : V), w ∈ Bi c hc → r c hc < rank w := fun c hc w hw =>
+      (hrank c hc).symm.trans_lt ((lgv_rank_split E rank hAcyc _ _ _ (hchain_i c hc)).2 w hw)
+    have hrankAj : ∀ c hc (u : V), u ∈ Aj c hc → rank u < r c hc := fun c hc u hu =>
+      ((lgv_rank_split E rank hAcyc _ _ _ (hchain_j c hc)).1 u hu).trans_eq (hrank c hc)
+    have hrankBj : ∀ c hc (w : V), w ∈ Bj c hc → r c hc < rank w := fun c hc w hw =>
+      (hrank c hc).symm.trans_lt ((lgv_rank_split E rank hAcyc _ _ _ (hchain_j c hc)).2 w hw)
     have hsub_i : ∀ c hc (w : V), w ∈ ((hswap c hc).2 (i c hc)).1 → rank w = r c hc →
         w ∈ (c.2 (i c hc)).1 := by
       intro c hc w hw hrw
@@ -717,25 +567,6 @@ theorem lindstrom_gessel_viennot_weighted
         have hne : j (hswap c hc) hc' ≠ i c hc := by
           rw [← hi']; exact hji _ _
         exact hjmin c hc _ _ h1 h2 hrw' hne
-    have hvv : ∀ c (hc : Coll c) (hc' : Coll (hswap c hc)),
-        v (hswap c hc) hc' = v c hc := by
-      intro c hc hc'
-      have hi' := hii c hc hc'
-      have hrw' : rank (v (hswap c hc) hc') = r c hc := by
-        rw [← hrr c hc hc']; exact hrank _ _
-      have hmem : v (hswap c hc) hc' ∈ Ai c hc ++ v c hc :: Bj c hc := by
-        have h := hv1 (hswap c hc) hc'
-        rw [hi', hsnd_i c hc _ rfl] at h
-        exact h
-      rw [List.mem_append, List.mem_cons] at hmem
-      rcases hmem with hAi | hvv | hBj
-      · have hlt := hrankAi c hc _ hAi
-        rw [hrw'] at hlt
-        exact absurd hlt (lt_irrefl _)
-      · exact hvv
-      · have hgt := hrankBj c hc _ hBj
-        rw [hrw'] at hgt
-        exact absurd hgt (lt_irrefl _)
     have hsign : ∀ c (hc : Coll c), W c + W (hswap c hc) = 0 := by
       intro c hc
       have hss : (hswap c hc).1.sign = c.1.sign * -1 := by
@@ -784,47 +615,21 @@ theorem lindstrom_gessel_viennot_weighted
       change hswap (hswap a h2) h3 = a
       have hi' := hii a h2 h3
       have hj' := hjj a h2 h3
-      have hv' := hvv a h2 h3
+      have hr' : rank (v (hswap a h2) h3) = r a h2 := (hrank _ h3).trans (hrr a h2 h3)
+      obtain ⟨hA1, hv', hB1⟩ := (List.append_cons_inj_of_notMem
+        (fun h => (hrankAi a h2 _ h).ne hr') (fun h => (hrankBj a h2 _ h).ne' hr')).mp
+        ((hsnd_i a h2 _ hi').symm.trans (hsplit_i _ h3))
+      obtain ⟨hA2, -, hB2⟩ := (List.append_cons_inj_of_notMem
+        (fun h => (hrankAj a h2 _ h).ne hr') (fun h => (hrankBi a h2 _ h).ne' hr')).mp
+        ((hsnd_j a h2 _ hj').symm.trans (hsplit_j _ h3))
       have hσ2 : (hswap (hswap a h2) h3).1 = a.1 := by
         rw [hfst, hfst, hi', hj', mul_assoc, Equiv.swap_mul_self, mul_one]
       have hF2 : ∀ k, ((hswap (hswap a h2) h3).2 k).1 = ((a.2 k).1) := by
         intro k
         by_cases hk1 : k = i (hswap a h2) h3
-        · have e1 : ((hswap a h2).2 (i (hswap a h2) h3)).1 =
-              Ai a h2 ++ v (hswap a h2) h3 :: Bj a h2 := by
-            rw [hi', hv']; exact hsnd_i a h2 _ rfl
-          have e2 : ((hswap a h2).2 (j (hswap a h2) h3)).1 =
-              Aj a h2 ++ v (hswap a h2) h3 :: Bi a h2 := by
-            rw [hj', hv']; exact hsnd_j a h2 _ rfl
-          have hfAi : ∀ u ∈ Ai a h2, u ≠ v (hswap a h2) h3 := by
-            rw [hv']; exact hfirst_i a h2
-          have hfAj : ∀ u ∈ Aj a h2, u ≠ v (hswap a h2) h3 := by
-            rw [hv']; exact hfirst_j a h2
-          have hU1 := lgv_firstSplit_unique e1 hfAi
-            (hsplit_i _ _) (hfirst_i _ _)
-          have hU2 := lgv_firstSplit_unique e2 hfAj
-            (hsplit_j _ _) (hfirst_j _ _)
-          have hkk : k = i a h2 := hk1.trans hi'
-          rw [hsnd_i _ _ _ hk1, ← hU1.1, hv', ← hU2.2, hkk]
-          exact (hsplit_i a h2).symm
+        · rw [hsnd_i _ _ _ hk1, ← hA1, ← hv', ← hB2, hk1.trans hi', hsplit_i a h2]
         · by_cases hk2 : k = j (hswap a h2) h3
-          · have e1 : ((hswap a h2).2 (i (hswap a h2) h3)).1 =
-                Ai a h2 ++ v (hswap a h2) h3 :: Bj a h2 := by
-              rw [hi', hv']; exact hsnd_i a h2 _ rfl
-            have e2 : ((hswap a h2).2 (j (hswap a h2) h3)).1 =
-                Aj a h2 ++ v (hswap a h2) h3 :: Bi a h2 := by
-              rw [hj', hv']; exact hsnd_j a h2 _ rfl
-            have hfAi : ∀ u ∈ Ai a h2, u ≠ v (hswap a h2) h3 := by
-              rw [hv']; exact hfirst_i a h2
-            have hfAj : ∀ u ∈ Aj a h2, u ≠ v (hswap a h2) h3 := by
-              rw [hv']; exact hfirst_j a h2
-            have hU1 := lgv_firstSplit_unique e1 hfAi
-              (hsplit_i _ _) (hfirst_i _ _)
-            have hU2 := lgv_firstSplit_unique e2 hfAj
-              (hsplit_j _ _) (hfirst_j _ _)
-            have hkk : k = j a h2 := hk2.trans hj'
-            rw [hsnd_j _ _ _ hk2, ← hU2.1, hv', ← hU1.2, hkk]
-            exact (hsplit_j a h2).symm
+          · rw [hsnd_j _ _ _ hk2, ← hA2, ← hv', ← hB1, hk2.trans hj', hsplit_j a h2]
           · have h1 : ((hswap (hswap a h2) h3).2 k).1 = (((hswap a h2).2 k).1) := by
               rw [hsnd_o _ _ _ hk1 hk2]
             have hki : k ≠ i a h2 := fun hkk => hk1 (hi'.symm ▸ hkk)

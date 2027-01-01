@@ -20,17 +20,6 @@ If $0<\mu\le1$, then $\mathbb E[D]=+\infty$ as an extended nonnegative expectati
 
 The first statement concerns convergence of expectations as well as convergence in law. The second concerns the stationary gap, not an inference from convergence in law about individual finite-trajectory means.
 
-## Expansion
-
-- Prove that, for every $n\ge1$, the topmost gap $d_{1,n}$ and the lowest gap $L_n$, the difference of the two smallest values among $S_0,\dots,S_n$, have the same law (Pitman and Tang, 2023, Corollary 1.4).
-- Prove that $D$ has the law of the limit $W_1$ of Pitman and Tang's Corollary 1.4, given by $\mathbb P(W_1>w)=\mathbb P(S_{\tau^+}>w)\,\mathbb P(-S_{\tau_0^-}>w)$ for $w>0$, where $\tau_0^-=\inf\{j\ge1:S_j\le0\}$ (Pitman and Tang, 2023, Corollary 1.4).
-- Prove that if $\mathbb E|X_1|<\infty$ and $\mathbb E X_1=0$, then $\lim_{n\to\infty}\mathbb E[L_n]=\mathbb E[D]=\mathbb E[X_1^+]$, where $X_1^+=\max(X_1,0)$ (Pitman and Tang, 2023, Corollary 1.5(ii), Eq. (1.14) for $k=1$).
-- Prove that $\mathbb E|X_1|<\infty$ when $1<\mu<2$ (not covered in Pitman and Tang, 2023).
-- Prove that $\mathbb E X_1=0$ and $\mathbb E[X_1^+]=\tfrac12\mathbb E|X_1|$ for integrable symmetric increments (not covered in Pitman and Tang, 2023).
-- Prove that $\mathbb E[D]=\int_0^\infty\mathbb P(D>\delta)\,d\delta=+\infty$ when $0<\mu\le1$ (stated without proof in Majumdar, Mounaix and Schehr, 2014, §III.B, after Eq. (50)).
-
-The divergent-mean branch uses the large-gap survival tail and the layer-cake formula at power one, not convergence in distribution alone.
-
 ## Depends on
 
 - [Order statistics and gaps of a one-dimensional random walk](order-statistics-and-gaps-of-random-walks.md)
@@ -42,6 +31,8 @@ The divergent-mean branch uses the large-gap survival tail and the layer-cake fo
 
 ## Proof depends on
 
+- [Top and bottom gaps of a random walk have the same law](equal-laws-of-the-extreme-gaps.md)
+- [Mean of the stationary first gap for integrable increments](mean-of-the-stationary-first-gap-for-integrable-increments.md): with $\mathbb E|X_1|<\infty$ for $\mu>1$ by the density tail, and $\mathbb E[X_1^+]=\tfrac12\mathbb E|X_1|$ by symmetry.
 - [Power-law tail of the stationary first gap of a Lévy flight](stationary-levy-first-gap-power-tail.md)
 - [Layer-cake formula for powers](../../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
 

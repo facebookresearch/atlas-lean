@@ -71,75 +71,6 @@ exceeds the price sellers receive by exactly the tax, `Pd q - Ps q = τ`. -/
 def IsTaxEquilibrium (Pd Ps : ℝ → ℝ) (τ q : ℝ) : Prop :=
   Pd q - Ps q = τ
 
-private theorem isBigO_nonneg_bound {α : Type*} {E F : Type*} [Norm E] [SeminormedAddGroup F]
-    {l : Filter α} {f : α → E} {g : α → F}
-    (h : f =O[l] g) : ∃ c : ℝ, 0 ≤ c ∧ ∀ᶠ x in l, ‖f x‖ ≤ c * ‖g x‖ := by
-  rw [Asymptotics.isBigO_iff] at h
-  obtain ⟨c, hc⟩ := h
-  refine ⟨max c 0, le_max_right _ _, ?_⟩
-  filter_upwards [hc] with x hx
-  calc ‖f x‖ ≤ c * ‖g x‖ := hx
-    _ ≤ max c 0 * ‖g x‖ :=
-      mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg (g x))
-
-private theorem norm_sub_le_of_mem_uIoc {t p q : ℝ} (h : t ∈ Set.uIoc p q) :
-    ‖t - p‖ ≤ ‖q - p‖ ∧ ‖t - q‖ ≤ ‖p - q‖ := by
-  rw [Set.mem_uIoc] at h
-  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · constructor
-    · rw [Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_of_nonneg (sub_nonneg.mpr h1.le),
-        abs_of_nonneg (sub_nonneg.mpr (le_trans h1.le h2))]
-      exact sub_le_sub_right h2 p
-    · rw [Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_of_nonpos (sub_nonpos.mpr h2),
-        abs_of_nonpos (sub_nonpos.mpr (lt_of_lt_of_le h1 h2).le)]
-      linarith
-  · constructor
-    · rw [Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_of_nonpos (sub_nonpos.mpr h2),
-        abs_of_nonpos (sub_nonpos.mpr (lt_of_lt_of_le h1 h2).le)]
-      linarith
-    · rw [Real.norm_eq_abs, Real.norm_eq_abs,
-        abs_of_nonneg (sub_nonneg.mpr h1.le),
-        abs_of_nonneg (sub_nonneg.mpr (le_trans h1.le h2))]
-      exact sub_le_sub_right h2 q
-
-private theorem exists_linear_bound_of_contDiffAt {g : ℝ → ℝ} {a : ℝ}
-    (hg : ContDiffAt ℝ 1 g a) (hga : g a = 0) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x in 𝓝 a, ‖g x‖ ≤ C * ‖x - a‖ := by
-  obtain ⟨u, hu_mem, hu⟩ := hg.contDiffOn le_rfl (fun h => absurd h (by decide))
-  obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp hu_mem
-  have hB : ContDiffOn ℝ 1 g (Metric.ball a r) := hu.mono hr_sub
-  have hderiv : ∀ x ∈ Metric.ball a r, DifferentiableAt ℝ g x := fun x hx =>
-    (hB.differentiableOn (by decide)).differentiableAt (Metric.isOpen_ball.mem_nhds hx)
-  have hcont : ContinuousAt (deriv g) a :=
-    (hB.continuousOn_deriv_of_isOpen Metric.isOpen_ball le_rfl).continuousAt
-      (Metric.ball_mem_nhds a hr_pos)
-  have hM_pos : (0 : ℝ) < ‖deriv g a‖ + 1 := by
-    have hnn : (0 : ℝ) ≤ ‖deriv g a‖ := norm_nonneg _
-    linarith
-  have hev : ∀ᶠ x in 𝓝 a, ‖deriv g x‖ ≤ ‖deriv g a‖ + 1 :=
-    hcont.norm.eventually (eventually_le_nhds (lt_add_one _))
-  obtain ⟨r₂, hr₂_pos, hr₂_sub⟩ := Metric.mem_nhds_iff.mp hev
-  have hr'_pos : (0 : ℝ) < min r r₂ := lt_min hr_pos hr₂_pos
-  refine ⟨‖deriv g a‖ + 1, le_of_lt hM_pos, ?_⟩
-  filter_upwards [Metric.ball_mem_nhds a hr'_pos] with x hx
-  have hbound : ∀ y ∈ Metric.ball a (min r r₂), ‖deriv g y‖ ≤ ‖deriv g a‖ + 1 := by
-    intro y hy
-    have hy₂ : y ∈ Metric.ball a r₂ := by
-      rw [Metric.mem_ball] at hy ⊢
-      exact lt_of_lt_of_le hy (min_le_right r r₂)
-    exact hr₂_sub hy₂
-  have hderiv' : ∀ y ∈ Metric.ball a (min r r₂), DifferentiableAt ℝ g y := fun y hy =>
-    hderiv y (by
-      rw [Metric.mem_ball] at hy ⊢
-      exact lt_of_lt_of_le hy (min_le_left r r₂))
-  have ha_mem : a ∈ Metric.ball a (min r r₂) := Metric.mem_ball_self hr'_pos
-  have hle := Convex.norm_image_sub_le_of_norm_deriv_le hderiv' hbound
-    (convex_ball a (min r r₂)) ha_mem hx
-  simpa [hga] using hle
-
 /-- Integrating a bound `‖f t‖ ≤ C * ‖t - a‖ ^ n` (with `0 ≤ C`) that holds on
 `Set.uIoc a x` gives `‖∫ t in a..x, f t‖ ≤ C * ‖x - a‖ ^ (n + 1)`. -/
 private theorem norm_intervalIntegral_le_of_norm_le_pow {f : ℝ → ℝ} {a x C : ℝ} {n : ℕ}
@@ -147,7 +78,8 @@ private theorem norm_intervalIntegral_le_of_norm_le_pow {f : ℝ → ℝ} {a x C
     ‖∫ t in a..x, f t‖ ≤ C * ‖x - a‖ ^ (n + 1) := by
   have hpt : ∀ t ∈ Set.uIoc a x, ‖f t‖ ≤ C * ‖x - a‖ ^ n := fun t ht =>
     (h t ht).trans (mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (norm_nonneg _) (norm_sub_le_of_mem_uIoc ht).1 n) hC)
+      (pow_le_pow_left₀ (norm_nonneg _)
+        (Set.abs_sub_left_of_mem_uIcc (Set.uIoc_subset_uIcc ht)) n) hC)
   calc ‖∫ t in a..x, f t‖ ≤ (C * ‖x - a‖ ^ n) * |x - a| :=
         intervalIntegral.norm_integral_le_of_norm_le_const hpt
     _ = C * ‖x - a‖ ^ (n + 1) := by rw [← Real.norm_eq_abs]; ring
@@ -162,8 +94,10 @@ private theorem exists_quad_bound_of_contDiffAt {g : ℝ → ℝ} {a : ℝ}
     hB.deriv_of_isOpen Metric.isOpen_ball (by decide)
   have hg'a_at : ContDiffAt ℝ 1 (deriv g) a :=
     hB1.contDiffAt (Metric.ball_mem_nhds a hr_pos)
-  obtain ⟨C₁, hC₁_nonneg, hC₁⟩ :=
-    exists_linear_bound_of_contDiffAt hg'a_at hg'a
+  obtain ⟨C₁, hC₁_nonneg, hC₁'⟩ :=
+    (hg'a_at.differentiableAt one_ne_zero).isBigO_sub.exists_nonneg
+  have hC₁ := hC₁'.bound
+  simp only [hg'a, sub_zero] at hC₁
   obtain ⟨r₂, hr₂_pos, hr₂_sub⟩ := Metric.mem_nhds_iff.mp hC₁
   have hr'_pos : (0 : ℝ) < min r r₂ := lt_min hr_pos hr₂_pos
   refine ⟨C₁, hC₁_nonneg, ?_⟩
@@ -426,33 +360,9 @@ theorem deadweightLoss_sub_harberger_isBigO {Pd Ps : ℝ → ℝ} {qstar : ℝ} 
     exact hRqO.congr' hDecomp.symm EventuallyEq.rfl
   have hMain : (fun τ : ℝ => s * (q τ - qstar) ^ 2 / 2 - τ ^ 2 / (2 * s))
       =O[𝓝 0] (fun τ : ℝ => τ ^ 3) := by
-    obtain ⟨c₁, hc₁_nonneg, hc₁⟩ := isBigO_nonneg_bound hF1
-    obtain ⟨c₂, hc₂_nonneg, hc₂⟩ := isBigO_nonneg_bound hF2
-    have hAlg : ∀ τ : ℝ, s * (q τ - qstar) ^ 2 / 2 - τ ^ 2 / (2 * s)
-        = (s * (q τ - qstar) - τ) * (s * (q τ - qstar) + τ) / (2 * s) := by
-      intro τ
-      field_simp
-      ring
-    have h2s_pos : (0:ℝ) < ‖2 * s‖ := by
-      have h2s : (0:ℝ) < 2 * s := by linarith [hslope]
-      rw [Real.norm_eq_abs, abs_of_pos h2s]
-      exact h2s
-    refine Asymptotics.IsBigO.of_bound (c₁ * c₂ / ‖2 * s‖) ?_
-    filter_upwards [hc₁, hc₂] with τ h1 h2
-    show ‖s * (q τ - qstar) ^ 2 / 2 - τ ^ 2 / (2 * s)‖ ≤ (c₁ * c₂ / ‖2 * s‖) * ‖τ ^ 3‖
-    rw [hAlg]
-    have h1' : ‖s * (q τ - qstar) - τ‖ ≤ c₁ * ‖τ‖ := h1
-    have h2' : ‖s * (q τ - qstar) + τ‖ ≤ c₂ * ‖τ‖ ^ 2 := by
-      rw [← norm_pow]
-      exact h2
-    rw [norm_div, norm_mul, norm_pow]
-    rw [div_le_iff₀ h2s_pos]
-    have hK : (c₁ * c₂ / ‖2 * s‖ * ‖τ‖ ^ 3) * ‖2 * s‖
-        = (c₁ * ‖τ‖) * (c₂ * ‖τ‖ ^ 2) := by
-      have h2s_ne' : ‖2 * s‖ ≠ 0 := ne_of_gt h2s_pos
-      field_simp
-    rw [hK]
-    exact mul_le_mul h1' h2' (norm_nonneg _) (mul_nonneg hc₁_nonneg (norm_nonneg _))
+    refine ((hF1.mul hF2).const_mul_left (2 * s)⁻¹).congr (fun τ => ?_) (fun τ => by ring)
+    field_simp
+    ring
   obtain ⟨rR, hrR_pos, hrR_sub⟩ := Metric.mem_nhds_iff.mp hCR'
   obtain ⟨uR, huR_mem, huR⟩ := hR_at.contDiffOn le_rfl (fun h => absurd h (by decide))
   obtain ⟨rC, hrC_pos, hrC_sub⟩ := Metric.mem_nhds_iff.mp huR_mem

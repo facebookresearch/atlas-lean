@@ -6,4 +6,4 @@ the actual decoding and rounding errors of the integer computation and
 whose accumulation errors are zero. Overflow only removes this
 guarantee: the equation fails on a trace whose running sum saturates at
 exactly one step, and still holds on a trace where only a rounded
-product leaves the code range.
+product leaves the code range. Any natural width `w` is allowed (at `w = 0`, `signedMinCode 0 = -1` and `signedMaxCode 0 = 0`).

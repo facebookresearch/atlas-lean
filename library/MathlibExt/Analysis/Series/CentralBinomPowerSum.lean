@@ -153,11 +153,6 @@ private lemma summable_centralBinom_mul (x : ℝ) (hx : |x| < 1 / 4) :
   simpa using summable_centralBinom_weight 0 (fun _ => 1) (fun _ => zero_le_one)
     (fun n => (pow_zero (n : ℝ)).ge) x hx
 
-private lemma summable_centralBinom_pow_mul (m : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
-    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * (n : ℝ) ^ m * x ^ n) :=
-  summable_centralBinom_weight m (fun n => (n : ℝ) ^ m) (fun n => by positivity)
-    (fun n => le_refl _) x hx
-
 private lemma summable_centralBinom_desc (k : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
     Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) :=
   summable_centralBinom_weight k (fun n => (n.descFactorial k : ℝ)) (fun n => Nat.cast_nonneg _)

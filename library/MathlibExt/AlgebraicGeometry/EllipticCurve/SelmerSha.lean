@@ -32,6 +32,7 @@ the Selmer group (`WeierstrassCurve.range_kummerMap_le_selmerGroup`), which give
 (`WeierstrassCurve.ker_kummerMapSelmer`), its range is the kernel of `selmerToSha`
 (`WeierstrassCurve.range_kummerMapSelmer`), and the range of `selmerToSha` is the `m`-torsion
 `AddSubgroup.torsionBy _ m` of the Tate-Shafarevich group (`WeierstrassCurve.range_selmerToSha`).
+The last statement also holds for `m = 0`, so it does not assume `m ≠ 0`.
 Here `G_K = Field.absoluteGaloisGroup K`, and cohomology groups are the underlying `ℤ`-modules of
 continuous cohomology.
 -/
@@ -133,14 +134,15 @@ theorem range_kummerMapSelmer (hm : m ≠ 0) :
 
 omit [DecidableEq K] in
 /-- Let `W` be an elliptic curve over a perfect field `K`, let `f` be a family of field extensions
-of `K` and let `m ≠ 0` be a natural number. Then the range of the map `W.selmerToSha f m` from the
+of `K` and let `m` be a natural number. Then the range of the map `W.selmerToSha f m` from the
 `m`-Selmer group to the Tate-Shafarevich group
 `ContinuousCohomology.tateShafarevich f W.galoisPoints 1` is the `m`-torsion subgroup
-`AddSubgroup.torsionBy _ m` of the Tate-Shafarevich group. -/
-theorem range_selmerToSha (hm : m ≠ 0) :
+`AddSubgroup.torsionBy _ m` of the Tate-Shafarevich group. The usual statement, for `m ≠ 0`, is
+the special case; for `m = 0` both sides are the whole Tate-Shafarevich group. -/
+theorem range_selmerToSha :
     (W.selmerToSha f m).range =
       AddSubgroup.torsionBy (ContinuousCohomology.tateShafarevich f W.galoisPoints 1) m := by
-  have h := W.range_map_torsionTopRepι hm 1
+  have h := W.range_map_torsionTopRepι (m := m) 1
   ext x
   rw [AddMonoidHom.mem_range]
   constructor

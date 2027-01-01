@@ -28,3 +28,7 @@ Prediction from labelled data: least squares, ridge, lasso, logistic regression,
 - [Message-passing GNNs and 1-WL color refinement](message-passing-gnns-and-1-wl-color-refinement.md)
 - [GD on overparameterized two-layer ReLU networks reaches zero training loss (Du et al.)](gd-on-overparameterized-two-layer-relu-networks-reaches-zero.md)
 - [Regularized Loss Minimization, Stability and SGD](regularized-loss-minimization-and-sgd/README.md)
+- [Empirical tangent Gram matrix for a two-layer ReLU network](empirical-relu-tangent-gram.md)
+- [Gaussian population tangent Gram matrix for two-layer ReLU](gaussian-relu-tangent-gram.md)
+- [Tangent Gram identity for two-layer ReLU gradient flow](relu-kernel-gradient-flow.md)
+- [Tangent Gram decomposition of a two-layer ReLU gradient step](relu-kernel-prediction-step.md)

@@ -1,14 +1,14 @@
 # Fixed points are strongly pairwise stable, and strong pairwise stability implies pairwise stability
 
-In a [many-to-many matching](many-to-many-matching-pairwise-and-setwise-stability.md) market with arbitrary strict preferences,
+In a [finite many-to-many matching market](many-to-many-matching/definitions/market.md) with arbitrary strict preferences,
 
 $$\mathcal E(P) \subseteq S^*(P) \subseteq S(P),$$
 
-where $\mathcal E(P)$ is the [fix-point set](the-fixed-point-operator-of-many-to-many-matching.md), and $S^*(P)$ and $S(P)$ are the [stable\* and the pairwise stable matchings](strongly-pairwise-stable-many-to-many-matchings.md).
+where $\mathcal E(P)$ is the [fix-point set](fixed-point-operator-of-many-to-many-matching/fixed-point-set.md), and $S^*(P)$ and $S(P)$ are the [stable\* and the pairwise stable matchings](strongly-pairwise-stable-many-to-many-matchings.md).
 
 ## Depends on
 
-- [The fixed-point operator of many-to-many matching](the-fixed-point-operator-of-many-to-many-matching.md)
+- [The fixed-point set of the many-to-many operator](fixed-point-operator-of-many-to-many-matching/fixed-point-set.md)
 - [Strongly pairwise stable many-to-many matchings](strongly-pairwise-stable-many-to-many-matchings.md)
 
 ## Proof depends on

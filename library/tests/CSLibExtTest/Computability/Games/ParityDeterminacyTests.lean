@@ -132,8 +132,8 @@ theorem winningRegion_odd : game.WinningRegion .odd = {2} := by
 /-- Positional determinacy turns "`even` has no winning strategy from `2`" into a winning
 positional strategy of `odd` from `2`. -/
 example : (2 : Fin 3) ∈ game.WinningRegion .odd :=
-  (mem_winningRegion_or_mem_winningRegion_opponent game 3
-    (fun v => by simp only [game]; omega) 2 .even).resolve_left two_notMem_winningRegion_even
+  (mem_winningRegion_or_mem_winningRegion_opponent game 2 .even).resolve_left
+    two_notMem_winningRegion_even
 
 /-- In a pair of strategies covering every position, the strategy of `even` wins from `0` and
 `1`, and the strategy of `odd` wins from `2`. -/
@@ -203,8 +203,7 @@ example : (∀ v, Xor (v ∈ game.WinningRegion .even) (v ∈ game.WinningRegion
   simp at hmem
 
 /-- The theorem applies to games whose positions form a type in `Type`. -/
-example : ∀ {Pos : Type} [Finite Pos] (G : ParityGame Pos) (d : ℕ)
-    (_hd : ∀ v, G.priority v ≤ d) (v : Pos) (p : Player),
+example : ∀ {Pos : Type} [Finite Pos] (G : ParityGame Pos) (v : Pos) (p : Player),
     v ∈ G.WinningRegion p ∨ v ∈ G.WinningRegion p.opponent :=
   mem_winningRegion_or_mem_winningRegion_opponent
 

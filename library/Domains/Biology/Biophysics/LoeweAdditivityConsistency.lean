@@ -91,73 +91,28 @@ def LoeweConsistent (f₁ f₂ : ℝ → ℝ) : Prop :=
 
 /-! ### Ranges of the curves -/
 
--- A monotone curve with limit `L` stays at or below `L`.
-private theorem le_of_monotoneOn_tendsto {f : ℝ → ℝ} {L : ℝ} (hm : MonotoneOn f (Ici 0))
-    (hL : Tendsto f atTop (𝓝 L)) {x : ℝ} (hx : 0 ≤ x) : f x ≤ L :=
-  ge_of_tendsto hL (by
-    filter_upwards [eventually_ge_atTop x] with y hy
-    exact hm hx (hx.trans hy) hy)
+-- A strictly increasing curve stays strictly below its limit at every finite dose.
+private theorem lt_limit {f : ℝ → ℝ} {L x : ℝ} (hm : StrictMonoOn f (Ici 0))
+    (hL : Tendsto f atTop (𝓝 L)) (hx : 0 ≤ x) : f x < L := by
+  obtain ⟨z, hxz⟩ := exists_gt x
+  have hz := hx.trans hxz.le
+  refine (hm hx hz hxz).trans_le (ge_of_tendsto hL ?_)
+  filter_upwards [eventually_ge_atTop z] with y hy
+  exact hm.monotoneOn hz (hz.trans hy) hy
 
--- A continuous, strictly increasing curve takes every value in `[f 0, L)` at some dose `≥ 0`.
-private theorem image_Ici_of_strictMonoOn {f : ℝ → ℝ} {L : ℝ} (hc : ContinuousOn f (Ici 0))
-    (hm : StrictMonoOn f (Ici 0)) (hL : Tendsto f atTop (𝓝 L)) :
-    f '' Ici 0 = Ico (f 0) L := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx0 : 0 ≤ x := hx
-    have h1 : f x < f (x + 1) := hm hx (mem_Ici.2 (by linarith)) (by linarith)
-    exact ⟨hm.monotoneOn (mem_Ici.2 le_rfl) hx hx0,
-      h1.trans_le (le_of_monotoneOn_tendsto hm.monotoneOn hL (by linarith))⟩
-  · rintro ⟨hy0, hyL⟩
-    obtain ⟨b, hb, hb0⟩ := ((hL.eventually (lt_mem_nhds hyL)).and
-      (eventually_ge_atTop 0)).exists
-    obtain ⟨x, hx, hxy⟩ := intermediate_value_Icc hb0 (hc.mono Icc_subset_Ici_self)
-      ⟨hy0, hb.le⟩
-    exact ⟨x, hx.1, hxy⟩
-
--- A continuous, strictly decreasing curve takes every value in `(L, f 0]` at some dose `≥ 0`.
-private theorem image_Ici_of_strictAntiOn {f : ℝ → ℝ} {L : ℝ} (hc : ContinuousOn f (Ici 0))
-    (hm : StrictAntiOn f (Ici 0)) (hL : Tendsto f atTop (𝓝 L)) :
-    f '' Ici 0 = Ioc L (f 0) := by
-  have h := image_Ici_of_strictMonoOn hc.neg hm.neg hL.neg
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hmem : (-f) x ∈ Ico ((-f) 0) (-L) := h ▸ ⟨x, hx, rfl⟩
-    simp only [Pi.neg_apply, mem_Ico, neg_le_neg_iff, neg_lt_neg_iff] at hmem
-    exact ⟨hmem.2, hmem.1⟩
-  · rintro ⟨hyL, hy0⟩
-    have hmem : -y ∈ Ico ((-f) 0) (-L) := by
-      simp only [Pi.neg_apply, mem_Ico, neg_le_neg_iff, neg_lt_neg_iff]
-      exact ⟨hy0, hyL⟩
-    obtain ⟨x, hx, hxy⟩ := h ▸ hmem
-    exact ⟨x, hx, by simpa using hxy⟩
-
--- Under the standing assumptions both curves take the same values on doses `≥ 0`.
-private theorem image_eq {f₁ f₂ : ℝ → ℝ} {L : ℝ}
-    (hc₁ : ContinuousOn f₁ (Ici 0)) (hc₂ : ContinuousOn f₂ (Ici 0))
-    (hm₁ : StrictMonoOn f₁ (Ici 0) ∨ StrictAntiOn f₁ (Ici 0))
-    (hm₂ : StrictMonoOn f₂ (Ici 0) ∨ StrictAntiOn f₂ (Ici 0))
-    (h0 : f₁ 0 = f₂ 0) (hL₁ : Tendsto f₁ atTop (𝓝 L)) (hL₂ : Tendsto f₂ atTop (𝓝 L)) :
-    f₁ '' Ici 0 = f₂ '' Ici 0 := by
-  have h01 : (0 : ℝ) ∈ Ici 0 := mem_Ici.2 le_rfl
-  have h11 : (1 : ℝ) ∈ Ici 0 := mem_Ici.2 zero_le_one
-  rcases hm₁ with hm₁ | hm₁ <;> rcases hm₂ with hm₂ | hm₂
-  · rw [image_Ici_of_strictMonoOn hc₁ hm₁ hL₁, image_Ici_of_strictMonoOn hc₂ hm₂ hL₂, h0]
-  · have a := hm₁ h01 h11 zero_lt_one
-    have b := le_of_monotoneOn_tendsto hm₁.monotoneOn hL₁ zero_le_one
-    have c := hm₂ h01 h11 zero_lt_one
-    have d := le_of_monotoneOn_tendsto hm₂.antitoneOn.neg hL₂.neg zero_le_one
-    simp only [neg_le_neg_iff] at d
-    linarith
-  · have a := hm₂ h01 h11 zero_lt_one
-    have b := le_of_monotoneOn_tendsto hm₂.monotoneOn hL₂ zero_le_one
-    have c := hm₁ h01 h11 zero_lt_one
-    have d := le_of_monotoneOn_tendsto hm₁.antitoneOn.neg hL₁.neg zero_le_one
-    simp only [neg_le_neg_iff] at d
-    linarith
-  · rw [image_Ici_of_strictAntiOn hc₁ hm₁ hL₁, image_Ici_of_strictAntiOn hc₂ hm₂ hL₂, h0]
+-- The range includes the initial value but not the limit, in either direction.
+private theorem curve_image {f : ℝ → ℝ} {L : ℝ} (hc : ContinuousOn f (Ici 0))
+    (hm : StrictMonoOn f (Ici 0) ∨ StrictAntiOn f (Ici 0)) (hL : Tendsto f atTop (𝓝 L)) :
+    f '' Ici 0 = Ico (f 0) L ∪ Ioc L (f 0) := by
+  have htail := le_principal_iff.mpr (Ici_mem_atTop (0 : ℝ))
+  refine Subset.antisymm ?_ (union_subset
+    (isPreconnected_Ici.intermediate_value_Ico self_mem_Ici htail hc hL)
+    (isPreconnected_Ici.intermediate_value_Ioc self_mem_Ici htail hc hL))
+  rintro _ ⟨x, hx, rfl⟩
+  rcases hm with hm | hm
+  · exact Or.inl ⟨hm.monotoneOn self_mem_Ici hx hx, lt_limit hm hL hx⟩
+  · have hlt := lt_limit hm.neg hL.neg hx
+    exact Or.inr ⟨neg_lt_neg_iff.mp hlt, hm.antitoneOn self_mem_Ici hx hx⟩
 
 /-! ### Equivalent doses -/
 
@@ -167,19 +122,15 @@ private theorem equivDose_spec {f g : ℝ → ℝ} (himg : g '' Ici 0 ⊆ f '' I
   Function.invFunOn_pos (himg ⟨x, mem_Ici.2 hx, rfl⟩)
 
 -- It is the only such dose when `f` is injective on doses `≥ 0`.
-private theorem eq_equivDose {f g : ℝ → ℝ} (himg : g '' Ici 0 ⊆ f '' Ici 0)
-    (hinj : InjOn f (Ici 0)) {x d : ℝ} (hx : 0 ≤ x) (hd : 0 ≤ d) (hfd : f d = g x) :
-    d = equivDose f g x :=
-  hinj (mem_Ici.2 hd) (mem_Ici.2 (equivDose_spec himg hx).1)
-    (hfd.trans (equivDose_spec himg hx).2.symm)
+private theorem eq_equivDose {f g : ℝ → ℝ} (hinj : InjOn f (Ici 0)) {x d : ℝ}
+    (hd : 0 ≤ d) (hfd : f d = g x) : d = equivDose f g x := by
+  rw [equivDose, ← hfd, hinj.leftInvOn_invFunOn hd]
 
 -- The equivalent-dose maps of two curves with the same values undo each other.
 private theorem equivDose_equivDose {f g : ℝ → ℝ} (himg : f '' Ici 0 = g '' Ici 0)
     (hinj : InjOn f (Ici 0)) {x : ℝ} (hx : 0 ≤ x) :
-    equivDose f g (equivDose g f x) = x := by
-  obtain ⟨h1, h2⟩ := equivDose_spec himg.le hx
-  obtain ⟨h3, h4⟩ := equivDose_spec himg.symm.le h1
-  exact hinj (mem_Ici.2 h3) (mem_Ici.2 hx) (h4.trans h2)
+    equivDose f g (equivDose g f x) = x :=
+  (eq_equivDose hinj hx (equivDose_spec himg.le hx).2.symm).symm
 
 /-! ### Additive functions on the half-line -/
 
@@ -205,6 +156,22 @@ section General
 
 variable {f₁ f₂ : ℝ → ℝ}
 
+-- A positive dose has a positive equivalent dose.
+private theorem equivDose_pos (himg : f₁ '' Ici 0 = f₂ '' Ici 0) (hinj₂ : InjOn f₂ (Ici 0))
+    (h0 : f₁ 0 = f₂ 0) {x : ℝ} (hx : 0 < x) : 0 < equivDose f₁ f₂ x := by
+  refine lt_of_le_of_ne (equivDose_spec himg.symm.le hx.le).1 fun h => ?_
+  have h1 := (equivDose_spec himg.symm.le hx.le).2
+  rw [← h, h0] at h1
+  exact hx.ne (hinj₂ (mem_Ici.2 le_rfl) (mem_Ici.2 hx.le) h1)
+
+-- If one conversion multiplies by `c`, the reverse conversion divides by `c`.
+private theorem equivDose_reverse (himg : f₁ '' Ici 0 = f₂ '' Ici 0)
+    (hinj₁ : InjOn f₁ (Ici 0)) {c : ℝ} (hc : 0 < c)
+    (hg : ∀ x, 0 ≤ x → equivDose f₁ f₂ x = c * x) {x : ℝ} (hx : 0 ≤ x) :
+    equivDose f₂ f₁ x = x / c := by
+  rw [eq_div_iff hc.ne', mul_comm, ← hg _ (equivDose_spec himg.le hx).1,
+    equivDose_equivDose himg hinj₁ hx]
+
 -- With proportional equivalent doses, both surfaces are `f₁ (x₁ + c * x₂)`.
 private theorem surfaces_of_proportional (himg : f₁ '' Ici 0 = f₂ '' Ici 0)
     (hinj₁ : InjOn f₁ (Ici 0)) {c : ℝ} (hc : 0 < c)
@@ -212,12 +179,7 @@ private theorem surfaces_of_proportional (himg : f₁ '' Ici 0 = f₂ '' Ici 0)
     surfaceTwoToOne f₁ f₂ x₁ x₂ = f₁ (x₁ + c * x₂) ∧
       surfaceOneToTwo f₁ f₂ x₁ x₂ = f₁ (x₁ + c * x₂) ∧
       f₁ (x₁ + c * x₂) = f₂ (x₁ / c + x₂) := by
-  have hh : equivDose f₂ f₁ x₁ = x₁ / c := by
-    have h1 := equivDose_equivDose himg hinj₁ hx₁
-    have h2 := hg _ (equivDose_spec himg.le hx₁).1
-    rw [h2] at h1
-    field_simp
-    linarith
+  have hh := equivDose_reverse himg hinj₁ hc hg hx₁
   have hsum : 0 ≤ x₁ / c + x₂ := by positivity
   have hkey : f₂ (x₁ / c + x₂) = f₁ (x₁ + c * x₂) := by
     rw [← (equivDose_spec himg.symm.le hsum).2, hg _ hsum]
@@ -241,43 +203,16 @@ private theorem proportional_of_loeweConsistent (himg : f₁ '' Ici 0 = f₂ '' 
     (hcons : LoeweConsistent f₁ f₂) :
     ∃ c > 0, (∀ x₂, 0 ≤ x₂ → equivDose f₁ f₂ x₂ = c * x₂) ∧
       (∀ x₁, 0 ≤ x₁ → equivDose f₂ f₁ x₁ = x₁ / c) := by
-  set g := equivDose f₁ f₂ with hgdef
-  set h := equivDose f₂ f₁ with hhdef
-  have hg (x : ℝ) (hx : 0 ≤ x) : 0 ≤ g x ∧ f₁ (g x) = f₂ x := equivDose_spec himg.symm.le hx
-  have hh (x : ℝ) (hx : 0 ≤ x) : 0 ≤ h x ∧ f₂ (h x) = f₁ x := equivDose_spec himg.le hx
-  have hgh (x : ℝ) (hx : 0 ≤ x) : g (h x) = x := equivDose_equivDose himg hinj₁ hx
-  have hhg (x : ℝ) (hx : 0 ≤ x) : h (g x) = x := equivDose_equivDose himg.symm hinj₂ hx
-  have hg0 : g 0 = 0 := (eq_equivDose himg.symm.le hinj₁ le_rfl le_rfl h0).symm
-  -- Applying `f₁⁻¹` to the consistency condition.
-  have hshift (x₁ x₂ : ℝ) (hx₁ : 0 ≤ x₁) (hx₂ : 0 ≤ x₂) : x₁ + g x₂ = g (h x₁ + x₂) := by
-    have hs : 0 ≤ h x₁ + x₂ := add_nonneg (hh x₁ hx₁).1 hx₂
-    refine hinj₁ (mem_Ici.2 (add_nonneg hx₁ (hg x₂ hx₂).1)) (mem_Ici.2 (hg _ hs).1) ?_
-    rw [(hg _ hs).2]
-    exact hcons x₁ x₂ hx₁ hx₂
+  let g := equivDose f₁ f₂
+  have hg (x : ℝ) (hx : 0 ≤ x) : 0 ≤ g x := (equivDose_spec himg.symm.le hx).1
+  -- Apply `f₁⁻¹` to the consistency condition at doses `g u` and `v`.
   have hadd (u v : ℝ) (hu : 0 ≤ u) (hv : 0 ≤ v) : g (u + v) = g u + g v := by
-    have := hshift (g u) v (hg u hu).1 hv
-    rw [hhg u hu] at this
-    exact this.symm
-  have hlin (x : ℝ) (hx : 0 ≤ x) : g x = g 1 * x :=
-    eq_mul_of_add (fun x hx => (hg x hx).1) hadd hx
-  have hc : 0 < g 1 := by
-    refine lt_of_le_of_ne (hg 1 zero_le_one).1 fun h1 => ?_
-    have := hhg 1 zero_le_one
-    rw [← h1, ← hg0, hhg 0 le_rfl] at this
-    exact zero_ne_one this
-  refine ⟨g 1, hc, hlin, fun x hx => ?_⟩
-  have h1 := hgh x hx
-  rw [hlin _ (hh x hx).1] at h1
-  field_simp
-  linarith
-
--- A positive dose has a positive equivalent dose.
-private theorem equivDose_pos (himg : f₁ '' Ici 0 = f₂ '' Ici 0) (hinj₂ : InjOn f₂ (Ici 0))
-    (h0 : f₁ 0 = f₂ 0) {x : ℝ} (hx : 0 < x) : 0 < equivDose f₁ f₂ x := by
-  refine lt_of_le_of_ne (equivDose_spec himg.symm.le hx.le).1 fun h => ?_
-  have h1 := (equivDose_spec himg.symm.le hx.le).2
-  rw [← h, h0] at h1
-  exact hx.ne (hinj₂ (mem_Ici.2 le_rfl) (mem_Ici.2 hx.le) h1)
+    have h := hcons (equivDose f₁ f₂ u) v (hg u hu) hv
+    rw [surfaceTwoToOne, surfaceOneToTwo, equivDose_equivDose himg.symm hinj₂ hu] at h
+    exact (eq_equivDose hinj₁ (add_nonneg (hg u hu) (hg v hv)) h).symm
+  have hlin (x : ℝ) (hx : 0 ≤ x) : g x = g 1 * x := eq_mul_of_add hg hadd hx
+  have hc : 0 < g 1 := equivDose_pos himg hinj₂ h0 one_pos
+  exact ⟨g 1, hc, hlin, fun _ hx => equivDose_reverse himg hinj₁ hc hlin hx⟩
 
 -- Under the consistency condition, the isobole of `f₂→₁` at an attained response `y` is the line
 -- `x₁ + c * x₂ = f₁⁻¹ y`, and the general isobole equation picks out the same response.
@@ -325,6 +260,16 @@ private theorem isoboles_of_proportional (himg : f₁ '' Ici 0 = f₂ '' Ici 0)
       field_simp
     rw [hsum, div_eq_one_iff_eq (by positivity)]
 
+-- Translation on the log-dose axis is rescaling on the positive half-line.
+private theorem log_shift_iff_rescale {c : ℝ} (hc : 0 < c) :
+    (∀ u, f₂ (Real.exp u) = f₁ (Real.exp (Real.log c + u))) ↔
+      ∀ x, 0 < x → f₂ x = f₁ (c * x) := by
+  constructor
+  · intro h x hx
+    simpa only [Real.exp_add, Real.exp_log hc, Real.exp_log hx] using h (Real.log x)
+  · intro h u
+    rw [Real.exp_add, Real.exp_log hc, h _ (Real.exp_pos u)]
+
 -- The general part of the theorem, for curves satisfying the standing assumptions.
 private theorem general_part {L : ℝ}
     (hc₁ : ContinuousOn f₁ (Ici 0)) (hc₂ : ContinuousOn f₂ (Ici 0))
@@ -351,43 +296,38 @@ private theorem general_part {L : ℝ}
       (∀ y ∈ f₁ '' Ici 0, ∀ x₁ x₂, 0 ≤ x₁ → 0 ≤ x₂ → (x₁ ≠ 0 ∨ x₂ ≠ 0) →
         (x₁ / Function.invFunOn f₁ (Ici 0) y + x₂ / Function.invFunOn f₂ (Ici 0) y = 1 ↔
           y = surfaceTwoToOne f₁ f₂ x₁ x₂))) := by
-  have himg := image_eq hc₁ hc₂ hm₁ hm₂ h0 hL₁ hL₂
+  have himg : f₁ '' Ici 0 = f₂ '' Ici 0 := by
+    rw [curve_image hc₁ hm₁ hL₁, curve_image hc₂ hm₂ hL₂, h0]
   have hinj₁ : InjOn f₁ (Ici 0) := hm₁.elim StrictMonoOn.injOn StrictAntiOn.injOn
   have hinj₂ : InjOn f₂ (Ici 0) := hm₂.elim StrictMonoOn.injOn StrictAntiOn.injOn
-  have hg0 : equivDose f₁ f₂ 0 = 0 :=
-    (eq_equivDose himg.symm.le hinj₁ le_rfl le_rfl h0).symm
-  -- Proportionality of the first equivalent dose alone gives the condition.
-  have hback : (∃ c > 0, ∀ x, 0 ≤ x → equivDose f₁ f₂ x = c * x) → LoeweConsistent f₁ f₂ :=
-    fun ⟨c, hc, hg⟩ => loeweConsistent_of_proportional himg hinj₁ hc hg
+  have hprop := proportional_of_loeweConsistent himg hinj₁ hinj₂ h0
+  -- Both log-dose characterizations give proportionality only at positive doses.
+  have hback (c : ℝ) (hc : 0 < c) (hg : ∀ x, 0 < x → equivDose f₁ f₂ x = c * x) :
+      LoeweConsistent f₁ f₂ := by
+    refine loeweConsistent_of_proportional himg hinj₁ hc fun x hx => ?_
+    rcases hx.eq_or_lt with h | h
+    · rw [← h, mul_zero]
+      exact (eq_equivDose hinj₁ le_rfl h0).symm
+    · exact hg x h
   refine ⟨fun x₂ hx₂ => ⟨(equivDose_spec himg.symm.le hx₂).1,
-      (equivDose_spec himg.symm.le hx₂).2, fun x₁ hx₁ h => eq_equivDose himg.symm.le hinj₁ hx₂
-        hx₁ h⟩,
+      (equivDose_spec himg.symm.le hx₂).2, fun x₁ hx₁ h => eq_equivDose hinj₁ hx₁ h⟩,
     fun x₁ hx₁ => ⟨(equivDose_spec himg.le hx₁).1, (equivDose_spec himg.le hx₁).2,
-      fun x₂ hx₂ h => eq_equivDose himg.le hinj₂ hx₁ hx₂ h⟩,
-    ⟨proportional_of_loeweConsistent himg hinj₁ hinj₂ h0,
-      fun ⟨c, hc, hg, _⟩ => hback ⟨c, hc, hg⟩⟩, ⟨fun h => ?_, fun ⟨c, hc, hlog⟩ => ?_⟩,
-    ⟨fun h => ?_, fun ⟨c, hc, hshift⟩ => ?_⟩, fun h => ?_⟩
-  · obtain ⟨c, hc, hg, -⟩ := proportional_of_loeweConsistent himg hinj₁ hinj₂ h0 h
+      fun x₂ hx₂ h => eq_equivDose hinj₂ hx₂ h⟩,
+    ⟨hprop, fun ⟨c, hc, hg, _⟩ => loeweConsistent_of_proportional himg hinj₁ hc hg⟩,
+    ⟨fun h => ?_, fun ⟨c, hc, hlog⟩ => ?_⟩, ⟨fun h => ?_, fun ⟨c, hc, hshift⟩ => ?_⟩, fun h => ?_⟩
+  · obtain ⟨c, hc, hg, -⟩ := hprop h
     exact ⟨c, hc, fun x hx => by rw [hg x hx.le, Real.log_mul hc.ne' hx.ne']⟩
-  · refine hback ⟨c, hc, fun x hx => ?_⟩
-    rcases hx.eq_or_lt with h | h
-    · rw [← h, hg0, mul_zero]
-    · have hpos := equivDose_pos himg hinj₂ h0 h
-      refine Real.log_injOn_pos (mem_Ioi.2 hpos) (mem_Ioi.2 (mul_pos hc h)) ?_
-      rw [hlog x h, Real.log_mul hc.ne' h.ne']
-  · obtain ⟨c, hc, hg, -⟩ := proportional_of_loeweConsistent himg hinj₁ hinj₂ h0 h
-    refine ⟨c, hc, fun u => ?_⟩
-    rw [Real.exp_add, Real.exp_log hc, ← hg _ (Real.exp_pos u).le,
-      (equivDose_spec himg.symm.le (Real.exp_pos u).le).2]
-  · refine hback ⟨c, hc, fun x hx => ?_⟩
-    rcases hx.eq_or_lt with h | h
-    · rw [← h, hg0, mul_zero]
-    · refine hinj₁ (mem_Ici.2 (equivDose_spec himg.symm.le hx).1)
-        (mem_Ici.2 (mul_nonneg hc.le hx)) ?_
-      have := hshift (Real.log x)
-      rw [Real.exp_add, Real.exp_log hc, Real.exp_log h] at this
-      rw [(equivDose_spec himg.symm.le hx).2, this]
-  · obtain ⟨c, hc, hg, -⟩ := proportional_of_loeweConsistent himg hinj₁ hinj₂ h0 h
+  · refine hback c hc fun x hx => ?_
+    have hpos := equivDose_pos himg hinj₂ h0 hx
+    refine Real.log_injOn_pos (mem_Ioi.2 hpos) (mem_Ioi.2 (mul_pos hc hx)) ?_
+    rw [hlog x hx, Real.log_mul hc.ne' hx.ne']
+  · obtain ⟨c, hc, hg, -⟩ := hprop h
+    refine ⟨c, hc, (log_shift_iff_rescale hc).2 fun x hx => ?_⟩
+    rw [← hg x hx.le, (equivDose_spec himg.symm.le hx.le).2]
+  · refine hback c hc fun x hx => ?_
+    have h := (log_shift_iff_rescale hc).1 hshift x hx
+    exact (eq_equivDose hinj₁ (mul_pos hc hx).le h.symm).symm
+  · obtain ⟨c, hc, hg, -⟩ := hprop h
     exact ⟨c, hc, hg, fun x₁ x₂ hx₁ hx₂ => surfaces_of_proportional himg hinj₁ hc hg hx₁ hx₂,
       isoboles_of_proportional himg hinj₁ hc hg⟩
 
@@ -482,21 +422,11 @@ private theorem hill_shift_spec {f₁ f₂ : ℝ → ℝ} {y₀₁ yInf₁ e₁ 
   have hZero : y₀₁ = y₀₂ := tendsto_nhds_unique (hfun ▸ hzero₂) hzero₁ |>.symm
   -- Equal powers at every positive dose.
   have hpow (x : ℝ) (hx : 0 < x) : (x / e₂) ^ s₂ = (c * x / e₁) ^ s₁ := by
-    have h := hshift (Real.log x)
-    rw [Real.exp_add, Real.exp_log hc, Real.exp_log hx, hf₂ x hx.le,
-      hf₁ _ (mul_pos hc hx).le, ← hZero, ← hInf] at h
-    have hd : y₀₁ - yInf₁ ≠ 0 := sub_ne_zero.2 hy₁
-    have h1 : 0 < 1 + (x / e₂) ^ s₂ := by
-      have := Real.rpow_nonneg (div_nonneg hx.le he₂.le) s₂
-      positivity
-    have h2 : 0 < 1 + (c * x / e₁) ^ s₁ := by
-      have := Real.rpow_nonneg (div_nonneg (mul_pos hc hx).le he₁.le) s₁
-      positivity
-    have h3 : (y₀₁ - yInf₁) / (1 + (x / e₂) ^ s₂) = (y₀₁ - yInf₁) / (1 + (c * x / e₁) ^ s₁) := by
-      linarith
-    rw [div_eq_div_iff h1.ne' h2.ne'] at h3
-    have h4 := mul_left_cancel₀ hd h3
-    linarith
+    have h := (log_shift_iff_rescale hc).1 hshift x hx
+    rw [hf₂ x hx.le, hf₁ _ (mul_pos hc hx).le, ← hZero, ← hInf] at h
+    have heq := add_left_cancel h
+    simp only [div_eq_mul_inv] at heq ⊢
+    exact add_left_cancel (inv_injective (mul_left_cancel₀ (sub_ne_zero.2 hy₁) heq))
   -- At `x = e₂` the shift factor is `e₁ / e₂`.
   have hce : c * e₂ / e₁ = 1 := by
     have h := hpow e₂ he₂
@@ -548,9 +478,9 @@ private theorem hill_part {f₁ f₂ : ℝ → ℝ} {y₀₁ yInf₁ e₁ s₁ y
       obtain ⟨h1, h2, h3, -⟩ := hill_shift_spec he₁ hs₁ hy₁ he₂ hs₂ hy₂ hf₁ hf₂ hc hshift
       exact ⟨h1, h2, h3⟩
     · rintro ⟨rfl, rfl, rfl⟩
-      refine ⟨e₁ / e₂, by positivity, fun u => ?_⟩
-      rw [Real.exp_add, Real.exp_log (by positivity)]
-      exact (hill_rescale he₁ he₂ hs₁ hf₁ hf₂ (Real.exp_pos u).le).symm
+      have hc := div_pos he₁ he₂
+      refine ⟨e₁ / e₂, hc, (log_shift_iff_rescale hc).2 fun x hx => ?_⟩
+      exact (hill_rescale he₁ he₂ hs₁ hf₁ hf₂ hx.le).symm
   refine ⟨hshift_iff, fun c hc hshift =>
     (hill_shift_spec he₁ hs₁ hy₁ he₂ hs₂ hy₂ hf₁ hf₂ hc hshift).2.2.2, fun h0 hInf => ?_⟩
   obtain ⟨hc₁, hm₁, h0₁, hL₁, -⟩ := hill_props he₁ hs₁ hy₁ hf₁

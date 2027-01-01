@@ -65,35 +65,6 @@ namespace MathlibExt.Analysis.Series.Tauberian
 
 open Filter Topology Set Finset
 
-/-- A sequence converging to `0` is bounded in absolute value. -/
-private theorem exists_bound_of_tendsto_zero {b : ℕ → ℝ}
-    (hb : Tendsto b atTop (𝓝 0)) :
-    ∃ M : ℝ, 0 ≤ M ∧ ∀ n, |b n| ≤ M := by
-  obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp hb) 1 one_pos
-  refine ⟨1 + ∑ n ∈ Finset.range N, |b n|, by
-    exact add_nonneg zero_le_one (Finset.sum_nonneg (fun _ _ => abs_nonneg _)), fun n => ?_⟩
-  by_cases hn : n < N
-  · calc |b n| ≤ ∑ k ∈ Finset.range N, |b k| :=
-          Finset.single_le_sum (f := fun k => |b k|) (fun i _ => abs_nonneg _) (Finset.mem_range.mpr hn)
-      _ ≤ 1 + ∑ k ∈ Finset.range N, |b k| := le_add_of_nonneg_left zero_le_one
-  · have h := hN n (Nat.le_of_not_lt hn)
-    rw [Real.dist_eq, sub_zero] at h
-    exact h.le.trans (le_add_of_nonneg_right (Finset.sum_nonneg (fun i _ => abs_nonneg _)))
-
-/-- For `r ∈ [0, 1]`, `1 - r ^ n ≤ n * (1 - r)`. -/
-private theorem one_sub_pow_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (n : ℕ) :
-    1 - r ^ n ≤ n * (1 - r) := by
-  have h := geom_sum_mul r n
-  have hsum : ∑ k ∈ Finset.range n, r ^ k ≤ n := by
-    calc ∑ k ∈ Finset.range n, r ^ k
-        ≤ ∑ _k ∈ Finset.range n, (1 : ℝ) :=
-          Finset.sum_le_sum fun k _ => pow_le_one₀ hr0 hr1
-      _ = n := by simp
-  have heq : 1 - r ^ n = (∑ k ∈ Finset.range n, r ^ k) * (1 - r) := by
-    linear_combination h
-  rw [heq]
-  exact mul_le_mul_of_nonneg_right hsum (by linarith)
-
 /-- For `n ≠ 0`, the bound `|n * x| ≤ c` gives `|x| ≤ c / n`. -/
 private theorem abs_le_div_of_abs_natCast_mul_le {x c : ℝ} {n : ℕ} (hn : n ≠ 0)
     (h : |(n : ℝ) * x| ≤ c) : |x| ≤ c / n := by
@@ -107,7 +78,8 @@ theorem tauber_tendsto_partial_sums {a : ℕ → ℝ} {A : ℝ}
     (hAbel : Tendsto (fun r => ∑' n, a n * r ^ n) (𝓝[<] 1) (𝓝 A))
     (hTaub : Tendsto (fun n : ℕ => (n : ℝ) * a n) atTop (𝓝 0)) :
     Tendsto (fun N => ∑ n ∈ Finset.range N, a n) atTop (𝓝 A) := by
-  obtain ⟨M, hM0, hM⟩ := exists_bound_of_tendsto_zero hTaub
+  obtain ⟨M, hM0, hM⟩ := (Metric.isBounded_range_of_tendsto _ hTaub).exists_pos_norm_le
+  simp only [Set.forall_mem_range, Real.norm_eq_abs] at hM
   have hsum : ∀ r ∈ Set.Ico (0 : ℝ) 1, Summable (fun n => a n * r ^ n) := by
     intro r ⟨hr0, hr1⟩
     refine Summable.of_norm_bounded (g := fun n => (M + |a 0|) * r ^ n) ?_ ?_
@@ -116,7 +88,7 @@ theorem tauber_tendsto_partial_sums {a : ℕ → ℝ} {A : ℝ}
       rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg hr0]
       apply mul_le_mul_of_nonneg_right _ (pow_nonneg hr0 n)
       rcases eq_or_ne n 0 with rfl | hn
-      · simp [le_add_of_nonneg_left hM0]
+      · simp [le_add_of_nonneg_left hM0.le]
       · have hn1 : (1 : ℝ) ≤ n := by
           exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
         calc |a n| ≤ M / n := abs_le_div_of_abs_natCast_mul_le hn (hM n)
@@ -192,7 +164,8 @@ theorem tauber_tendsto_partial_sums {a : ℕ → ℝ} {A : ℝ}
             have h := hN1 n hn.1
             rwa [Real.dist_eq, sub_zero] at h
           have hle1 : |a n| ≤ δ / (n : ℝ) := abs_le_div_of_abs_natCast_mul_le hn0 habs.le
-          have hle2 : 1 - r ^ n ≤ (n : ℝ) * (1 - r) := one_sub_pow_le hr0 hr1.le n
+          have hle2 : 1 - r ^ n ≤ (n : ℝ) * (1 - r) := by
+            linarith only [one_add_mul_sub_le_pow ((neg_nonpos.mpr zero_le_one).trans hr0) n]
           have hnonneg : 0 ≤ 1 - r ^ n := by
             have hle : r ^ n ≤ 1 := pow_le_one₀ hr0 hr1.le
             linarith

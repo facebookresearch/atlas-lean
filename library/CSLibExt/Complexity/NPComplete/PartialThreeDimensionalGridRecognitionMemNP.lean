@@ -74,23 +74,6 @@ private def verify (q : Word × Word) : Bool :=
   (bitDecode (α := UnitLengthTreeGridEmbeddingInstance) q.1).isSome &&
     gcCheck (delimit n ++ (delimit es ++ n)) es && tableCheck es q.2
 
-private theorem identityColoring (n : ℕ) (es : List (ℕ × ℕ)) :
-    ok n n es es = true ↔ WellFormed (n, es) := by
-  refine ⟨fun h => (sound h).1, ?_⟩
-  rintro ⟨hd, hw⟩
-  have hr := recs_map es id
-  simp only [List.map_id_fun, id_eq] at hr
-  simp only [ok, hr, Bool.and_eq_true, beq_self_eq_true, Bool.or_eq_true, beq_iff_eq,
-    bne_iff_ne, List.all_eq_true, allPairs_iff, List.pairwise_map, true_and]
-  refine ⟨⟨em _, ?_⟩, ?_⟩
-  · intro r h
-    obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
-    obtain ⟨hu, hv, hne, -⟩ := hw e he
-    exact (single_iff _ _ _).mpr ⟨hu, hv, hu, hv, hne, hne⟩
-  · refine hd.imp_of_mem fun {e f} he hf hne => (pairOk_iff _ _).mpr ?_
-    exact ⟨fun h => hne (Prod.ext h.1 h.2),
-      fun h => (hw f hf).2.2.2 ((Prod.ext h.1 h.2 : e = (f.2, f.1)) ▸ he), id, id, id, id⟩
-
 private theorem verify_iff {x w : Word} {n : ℕ} {es : List (ℕ × ℕ)}
     (hx : bitDecode x = some (n, es)) :
     verify (x, w) = true ↔ WellFormed (n, es) ∧ tableCheck (afterFrame x) w = true := by
@@ -101,7 +84,8 @@ private theorem verify_iff {x w : Word} {n : ℕ} {es : List (ℕ × ℕ)}
       Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
       Option.bind_some, hn, he, Option.map_some]
   simp only [verify, hx, Option.isSome_some, gcCheck, hg, he, Bool.true_and, Bool.and_eq_true,
-    identityColoring]
+    ok_self_iff_wellFormed]
+  rfl
 
 private def Placement (es : List (ℕ × ℕ)) (rs : List Word) : Prop :=
   (∀ r ∈ rs, ∀ s ∈ rs, label r = label s ↔ point r = point s) ∧

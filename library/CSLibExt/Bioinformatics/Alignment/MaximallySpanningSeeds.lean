@@ -459,67 +459,6 @@ private theorem length_extract_of_le {b e : ℕ} (he : e ≤ Q.length) :
   simp only [List.extract_eq_take_drop, List.length_take, List.length_drop]
   omega
 
-private theorem getElem?_extract' {b e k : ℕ} :
-    (Q.extract b e)[k]? = if k < e - b then Q[b + k]? else none := by
-  simp only [List.extract_eq_take_drop, List.getElem?_take, List.getElem?_drop]
-
-private theorem matchAt_extract_iff {b e r : ℕ} (he : e ≤ Q.length) :
-    MatchAt (Q.extract b e) R r ↔
-      r + (e - b) ≤ R.length ∧ ∀ k < e - b, R[r + k]? = Q[b + k]? := by
-  have hlen := length_extract_of_le (b := b) he
-  rw [matchAt_iff, List.prefix_iff_getElem?]
-  constructor
-  · rintro ⟨hr, h⟩
-    refine ⟨?_, fun k hk => ?_⟩
-    · rcases Nat.eq_zero_or_pos (e - b) with h0 | h0
-      · omega
-      · have h' := h (e - b - 1) (by omega)
-        rw [List.getElem?_drop] at h'
-        obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.mp h'
-        omega
-    · have h' := h k (by omega)
-      rw [List.getElem?_drop] at h'
-      rw [h', ← List.getElem?_eq_getElem, getElem?_extract']
-      simp [hk]
-  · rintro ⟨hr, h⟩
-    refine ⟨by omega, fun k hk => ?_⟩
-    rw [List.getElem?_drop, h k (by omega), ← List.getElem?_eq_getElem, getElem?_extract']
-    simp [show k < e - b by omega]
-
-private theorem matchAt_cons_iff {c : α} {s : List α} {r : ℕ} :
-    MatchAt (c :: s) R r ↔ R[r]? = some c ∧ MatchAt s R (r + 1) := by
-  simp only [matchAt_iff]
-  constructor
-  · rintro ⟨hr, h⟩
-    have hlt : r < R.length := by
-      have := h.length_le
-      simp only [List.length_cons, List.length_drop] at this
-      omega
-    rw [List.drop_eq_getElem_cons hlt, List.cons_prefix_cons] at h
-    exact ⟨by rw [List.getElem?_eq_getElem hlt, h.1], hlt, h.2⟩
-  · rintro ⟨h1, -, h2⟩
-    obtain ⟨hlt, hc⟩ := List.getElem?_eq_some_iff.mp h1
-    refine ⟨hlt.le, ?_⟩
-    rw [List.drop_eq_getElem_cons hlt, List.cons_prefix_cons]
-    exact ⟨hc.symm, h2⟩
-
-private theorem matchAt_append_singleton_iff {c : α} {s : List α} {r : ℕ} :
-    MatchAt (s ++ [c]) R r ↔ MatchAt s R r ∧ R[r + s.length]? = some c := by
-  simp only [matchAt_iff, List.prefix_iff_getElem?, List.length_append, List.length_singleton]
-  constructor
-  · rintro ⟨hr, h⟩
-    refine ⟨⟨hr, fun i hi => ?_⟩, ?_⟩
-    · rw [h i (by omega), List.getElem_append_left hi]
-    · rw [← List.getElem?_drop, h s.length (by omega), List.getElem_append_right (le_refl _)]
-      simp
-  · rintro ⟨⟨hr, h⟩, hc⟩
-    refine ⟨hr, fun i hi => ?_⟩
-    rcases Nat.lt_or_ge i s.length with hi' | hi'
-    · rw [h i hi', List.getElem_append_left hi']
-    · obtain rfl : i = s.length := by omega
-      rw [List.getElem?_drop, hc, List.getElem_append_right (le_refl _)]
-      simp
-
 private theorem extract_eq_cons {b e : ℕ} (hbe : b < e) (hb : b < Q.length) :
     Q.extract b e = Q[b] :: Q.extract (b + 1) e := by
   simp only [List.extract_eq_take_drop]
@@ -537,16 +476,11 @@ private theorem extract_self_succ {i : ℕ} (hi : i < Q.length) : Q.extract i (i
   simp [List.extract_eq_take_drop]
 
 private theorem exists_matchAt_extract_mono {b e b' e' : ℕ} (hb : b ≤ b') (he : e' ≤ e)
-    (hQ : e ≤ Q.length) (h : ∃ r, MatchAt (Q.extract b e) R r) :
-    ∃ r, MatchAt (Q.extract b' e') R r := by
-  obtain ⟨r, hr⟩ := h
-  rw [matchAt_extract_iff hQ] at hr
-  rcases Nat.lt_or_ge b' e' with hlt | hge
-  · refine ⟨r + (b' - b), (matchAt_extract_iff (he.trans hQ)).mpr ⟨by omega, fun k hk => ?_⟩⟩
-    have := hr.2 (b' - b + k) (by omega)
-    rw [show r + (b' - b) + k = r + (b' - b + k) by omega, this,
-      show b + (b' - b + k) = b' + k by omega]
-  · exact ⟨0, (matchAt_extract_iff (he.trans hQ)).mpr ⟨by omega, fun k hk => by omega⟩⟩
+    (h : ∃ r, MatchAt (Q.extract b e) R r) : ∃ r, MatchAt (Q.extract b' e') R r := by
+  rw [exists_matchAt_iff_isInfix, List.extract_eq_drop_take'] at h ⊢
+  refine List.IsInfix.trans ?_ h
+  exact List.infix_iff_suffix_prefix.mpr
+    ⟨_, List.drop_suffix_drop_left _ hb, (List.take_prefix_take_left he).drop b⟩
 
 end Windows
 
@@ -567,8 +501,8 @@ theorem mem_seeds_iff [DecidableEq α] (Q R : List α) (s : Seed) :
     exact hx
   · intro h
     obtain ⟨hl, hq, hm⟩ := h
-    have hr := ((matchAt_extract_iff hq).mp hm).1
-    rw [Nat.add_sub_cancel_left] at hr
+    have hr := ((matchAt_iff_suffix_take _ _ _).mp hm).1
+    rw [length_extract_of_le hq, Nat.add_sub_cancel_left] at hr
     simp only [seeds, Finset.mem_image, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
     refine ⟨(s.q, s.r, s.l), ⟨⟨?_, ?_, ?_⟩, hl, hq, hm⟩, rfl⟩ <;> dsimp only <;> omega
 
@@ -583,10 +517,8 @@ theorem mem_of_isFullyCovering {Q R : List α} {S : Finset Seed} (hS : ∀ s ∈
     (hcov : IsFullyCovering Q S) {c : α} (hc : c ∈ Q) : c ∈ R := by
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hc
   obtain ⟨s, hsS, hq, hil⟩ := hcov i hi
-  obtain ⟨-, hQ, hm⟩ := hS s hsS
-  have := ((matchAt_extract_iff hQ).mp hm).2 (i - s.q) (by omega)
-  rw [show s.q + (i - s.q) = i by omega, List.getElem?_eq_getElem hi] at this
-  exact List.mem_of_getElem? this
+  rw [← List.singleton_infix_iff, ← extract_self_succ hi, ← exists_matchAt_iff_isInfix]
+  exact exists_matchAt_extract_mono hq hil ⟨s.r, (hS s hsS).2.2⟩
 
 /-! ### The index operations -/
 
@@ -597,19 +529,31 @@ variable [DecidableEq α] {R : List α}
 private theorem mem_extendBackward_iff {c : α} {s : List α} {O : List ℕ}
     (hO : ∀ r, r ∈ O ↔ MatchAt s R r) (r : ℕ) :
     r ∈ extendBackward R c O ↔ MatchAt (c :: s) R r := by
-  simp only [extendBackward, List.mem_map, List.mem_filter, decide_eq_true_eq]
-  rw [matchAt_cons_iff]
+  simp only [extendBackward, List.mem_map, List.mem_filter, decide_eq_true_eq, hO]
   constructor
-  · rintro ⟨r', ⟨hr', hpos, hc⟩, rfl⟩
-    rw [show r' - 1 + 1 = r' by omega]
-    exact ⟨hc, (hO r').mp hr'⟩
-  · rintro ⟨hc, hm⟩
-    exact ⟨r + 1, ⟨(hO _).mpr hm, by omega, by simpa using hc⟩, by omega⟩
+  · rintro ⟨r', ⟨⟨hr, hp⟩, hpos, hc⟩, rfl⟩
+    refine ⟨(Nat.sub_le _ _).trans hr, ?_⟩
+    rw [List.drop_sub_one hpos, hc]
+    exact List.cons_prefix_cons.mpr ⟨rfl, hp⟩
+  · rintro ⟨-, hp⟩
+    obtain ⟨t, ht, hs⟩ := List.cons_prefix_iff.mp hp
+    have hc : R[r]? = some c := by rw [← List.head?_drop, ht, List.head?_cons]
+    obtain ⟨hr, -⟩ := List.getElem?_eq_some_iff.mp hc
+    refine ⟨r + 1, ⟨⟨hr, ?_⟩, Nat.succ_pos _, hc⟩, rfl⟩
+    rw [← List.tail_drop, ht, List.tail_cons]
+    exact hs
 
 private theorem mem_extendForward_iff {c : α} {s : List α} {O : List ℕ}
     (hO : ∀ r, r ∈ O ↔ MatchAt s R r) (r : ℕ) :
     r ∈ extendForward R c s.length O ↔ MatchAt (s ++ [c]) R r := by
-  simp only [extendForward, List.mem_filter, decide_eq_true_eq, matchAt_append_singleton_iff, hO]
+  simp only [extendForward, List.mem_filter, decide_eq_true_eq, hO, ← List.getElem?_drop]
+  constructor
+  · rintro ⟨⟨hr, hp⟩, hc⟩
+    obtain ⟨hlt, rfl⟩ := List.getElem?_eq_some_iff.mp hc
+    exact ⟨hr, List.concat_get_prefix hp hlt⟩
+  · rintro ⟨hr, hp⟩
+    refine ⟨⟨hr, (List.prefix_append _ _).trans hp⟩, ?_⟩
+    simpa using List.prefix_iff_getElem?.mp hp s.length (by simp)
 
 /-- **Backward extension prepends a character.** For every pattern `s` and character `c`, an offset
 belongs to `extendBackward R c (occurrences s R)` exactly when it is an occurrence of `c :: s` in
@@ -910,7 +854,7 @@ theorem isMaximallySpanning_maximallySpanning (Q R : List α) (i : ℕ) :
   obtain ⟨hb1, he1, hE1, hR1, hN1, hB1, hF1⟩ := backwardForward_spec (R := R) hi
   obtain ⟨hb2, he2, hE2, hR2, hN2, hB2, hF2⟩ := forwardBackward_spec (R := R) hi
   have hstart : startOccurrences Q R i ≠ [] :=
-    startOccurrences_ne_nil hi (exists_matchAt_extract_mono hq'i (by omega) hQ' hocc)
+    startOccurrences_ne_nil hi (exists_matchAt_extract_mono hq'i hil' hocc)
   obtain ⟨r1, hr1⟩ := List.exists_mem_of_ne_nil _ (fun h => hstart (hN1.mp h))
   obtain ⟨r2, hr2⟩ := List.exists_mem_of_ne_nil _ (fun h => hstart (hN2.mp h))
   have h1 : seedsBegin (maximallySpanning Q R i) ≤ (backwardForward Q R i).1 :=
@@ -924,18 +868,14 @@ theorem isMaximallySpanning_maximallySpanning (Q R : List α) (i : ℕ) :
     · exfalso
       rcases hB1 with h0 | hno
       · omega
-      · obtain ⟨r, hr⟩ := exists_matchAt_extract_mono
-          (b' := (backwardForward Q R i).1 - 1) (e' := i + 1) (by omega) (by omega) hQ' hocc
-        exact hno r hr
+      · exact not_exists.mpr hno (exists_matchAt_extract_mono (Nat.le_sub_one_of_lt hlt) hil' hocc)
     · exact hge
   · refine le_trans ?_ h2
     rcases Nat.lt_or_ge (forwardBackward Q R i).2.1 (s'.q + s'.l) with hlt | hge
     · exfalso
       rcases hF2 with h0 | hno
       · omega
-      · obtain ⟨r, hr⟩ := exists_matchAt_extract_mono
-          (b' := i) (e' := (forwardBackward Q R i).2.1 + 1) hq'i (by omega) hQ' hocc
-        exact hno r hr
+      · exact not_exists.mpr hno (exists_matchAt_extract_mono hq'i hlt hocc)
     · omega
 
 /-- **The span joins the two extension intervals.** The span at the position `i` is the least start
@@ -968,18 +908,14 @@ theorem maximallySpanningSpan_eq_min_max (Q R : List α) (i : ℕ) :
     · exfalso
       rcases hB1 with h0 | hno
       · omega
-      · obtain ⟨r, hr⟩ := exists_matchAt_extract_mono
-          (b' := (backwardForward Q R i).1 - 1) (e' := i + 1) (by omega) (by omega) hE2 hocc2
-        exact hno r hr
+      · exact not_exists.mpr hno (exists_matchAt_extract_mono (Nat.le_sub_one_of_lt hlt) he2 hocc2)
     · exact hge
   have he : (backwardForward Q R i).2.1 ≤ (forwardBackward Q R i).2.1 := by
     rcases Nat.lt_or_ge (forwardBackward Q R i).2.1 (backwardForward Q R i).2.1 with hlt | hge
     · exfalso
       rcases hF2 with h0 | hno
       · omega
-      · obtain ⟨r, hr⟩ := exists_matchAt_extract_mono
-          (b' := i) (e' := (forwardBackward Q R i).2.1 + 1) (by omega) (by omega) hE1 hocc1
-        exact hno r hr
+      · exact not_exists.mpr hno (exists_matchAt_extract_mono hb1 hlt hocc1)
     · exact hge
   simp only [maximallySpanningSpan, min_eq_left hb, max_eq_right he]
 
@@ -1043,19 +979,15 @@ theorem eq_of_mem_maximallySpanning_of_le {Q R : List α} {i : ℕ} {s s' : Seed
       · exfalso
         rcases hB1 with h0 | hno
         · omega
-        · obtain ⟨r, hr⟩ := exists_matchAt_extract_mono
-            (b' := (backwardForward Q R i).1 - 1) (e' := i + 1) (by omega) (by omega) hQ' hocc
-          exact hno r hr
+        · exact not_exists.mpr hno
+            (exists_matchAt_extract_mono (Nat.le_sub_one_of_lt hlt) (hcl.trans_le hl) hocc)
       · exact hge
     have hl1 : s'.q + s'.l ≤ (backwardForward Q R i).2.1 := by
       rcases Nat.lt_or_ge (backwardForward Q R i).2.1 (s'.q + s'.l) with hlt | hge
       · exfalso
         rcases hF1 with h0 | hno
         · omega
-        · obtain ⟨r, hr⟩ := exists_matchAt_extract_mono
-            (b' := (backwardForward Q R i).1) (e' := (backwardForward Q R i).2.1 + 1)
-            (by omega) (by omega) hQ' hocc
-          exact hno r hr
+        · exact not_exists.mpr hno (exists_matchAt_extract_mono (hq.trans hsq.le) hlt hocc)
       · exact hge
     omega
   · have hl2 : s'.q + s'.l ≤ (forwardBackward Q R i).2.1 := by
@@ -1063,19 +995,15 @@ theorem eq_of_mem_maximallySpanning_of_le {Q R : List α} {i : ℕ} {s s' : Seed
       · exfalso
         rcases hF2 with h0 | hno
         · omega
-        · obtain ⟨r, hr⟩ := exists_matchAt_extract_mono
-            (b' := i) (e' := (forwardBackward Q R i).2.1 + 1) (by omega) (by omega) hQ' hocc
-          exact hno r hr
+        · exact not_exists.mpr hno (exists_matchAt_extract_mono (hq.trans hcq) hlt hocc)
       · exact hge
     have hq2 : (forwardBackward Q R i).1 ≤ s'.q := by
       rcases Nat.lt_or_ge s'.q (forwardBackward Q R i).1 with hlt | hge
       · exfalso
         rcases hB2 with h0 | hno
         · omega
-        · obtain ⟨r, hr⟩ := exists_matchAt_extract_mono
-            (b' := (forwardBackward Q R i).1 - 1) (e' := (forwardBackward Q R i).2.1)
-            (by omega) (by omega) hQ' hocc
-          exact hno r hr
+        · exact not_exists.mpr hno
+            (exists_matchAt_extract_mono (Nat.le_sub_one_of_lt hlt) (by omega) hocc)
       · exact hge
     omega
 

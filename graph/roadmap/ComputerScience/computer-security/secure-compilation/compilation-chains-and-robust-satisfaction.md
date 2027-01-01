@@ -2,7 +2,11 @@
 
 A *compilation chain* consists of a source and a target language, each with partial programs $P$ and contexts $C$ that link into whole programs $C[P]$ and a
 semantics $C[P] \rightsquigarrow t$ producing traces $t$, together with a compiler
-mapping each source partial program $\mathsf P$ to a target partial program $\mathsf P{\downarrow}$; no structure is assumed on programs or contexts. Events are drawn from a nonempty set common to both languages. A *trace* is an infinite sequence of events, or a finite sequence of events ended by a
+mapping each source partial program $\mathsf P$ to a target partial program $\mathsf P{\downarrow}$; no structure is assumed on programs or contexts, and any partial program can be linked with any context. The traces of the two languages are of one and the same kind, built from events drawn from a nonempty set common to both languages; no determinism, no existence of traces and no correctness of the compiler is assumed.
+
+## Remarks
+
+The source's claims beyond the statement above (Appendix B for traces and prefixes, Sections 2.1 and 3.1 for properties). A *trace* is an infinite sequence of events, or a finite sequence of events ended by a
 *termination event* $\varepsilon$ (visible termination, possibly recording how the program ended) or by a *divergence marker* (silent divergence). A *finite prefix*
 $m$ is a finite sequence of events ended by a termination event $\varepsilon$ (a terminated prefix) or by the open-end symbol $\circ$ (a prefix that can still be extended).
 The *prefix relation* is $\varepsilon \le \varepsilon$, $\circ \le t$ for every trace $t$, and $e \cdot m' \le e \cdot t'$ whenever $m' \le t'$. So a terminated prefix extends only to the completed

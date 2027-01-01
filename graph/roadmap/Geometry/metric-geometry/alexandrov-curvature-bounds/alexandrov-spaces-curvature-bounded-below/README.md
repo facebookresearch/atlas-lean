@@ -20,12 +20,17 @@ Complete locally compact length spaces of Alexandrov curvature bounded below, To
 - [Angular packing in the presence of a strainer](angular-packing-bound.md)
 - [Compactness and diameter of the space of directions](compactness-of-directions.md)
 - [Local intervals in one-dimensional Alexandrov spaces](one-dimensional-alexandrov-neighbourhoods.md)
-- [Uniqueness of proper pointed length space limits](uniqueness-of-proper-pointed-limits.md)
+- [Trimming open ball approximations in proper length spaces](trimming-open-ball-approximations-in-proper-length-spaces.md)
+- [Uniqueness of a pointed proper length space limit](uniqueness-of-a-pointed-proper-length-space-limit.md)
 - [Pointed blow-up to the metric tangent cone](tangent-cone-as-pointed-limit.md)
 - [Nonnegative curvature of the tangent cone](nonnegative-curvature-of-the-tangent-cone.md)
 - [Curvature of the space of directions](curvature-of-the-space-of-directions.md)
 - [Dimensions of the space of directions and tangent cone](dimensions-of-directions-and-tangent-cone.md)
 - [Bishop–Gromov monotonicity and Perelman stability for Alexandrov spaces](alexandrov-bishop-gromov-and-stability.md)
+- [Admissible scalar functions on Alexandrov spaces](admissible-distance-function.md)
+- [Differential pairing for admissible scalar functions](admissible-differential-pairing.md)
+- [Upper semicontinuity of the admissible differential pairing](admissible-angle-pairing-upper-limit.md)
+- [Regular points of admissible maps](regular-admissible-distance-map.md)
 
 ## Dimension one
 

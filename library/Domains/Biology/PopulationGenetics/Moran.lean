@@ -13,9 +13,9 @@ public import Domains.Biology.PopulationGenetics.Diffusion.WrightFisher
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 import MathlibExt.Probability.ErgodicMarkovChain
+import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 
@@ -339,71 +339,13 @@ theorem moranFixation_le_pow {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) {N i : ℕ} (
   rw [hprod]
   linarith [pow_le_one₀ hr0.le hr1.le (n := m)]
 
-private theorem matPow_le_one {M : ℕ} (P : StochasticMatrix M) (t : ℕ)
-    (i j : Fin (M + 1)) : P.matPow t i j ≤ 1 := by
-  rw [← P.matPow_row_sum t i]
-  exact single_le_sum (fun k _ => P.matPow_nonneg t i k) (mem_univ j)
+private theorem moran_zero_absorbing {r : ℝ} (hr : 0 < r) (N : ℕ) :
+    (moranMatrix N hr).toMatrix 0 0 = 1 := by
+  simp [StochasticMatrix.toMatrix, moranMatrix, moranProb, moranUp]
 
-private theorem matPow_absorbing {M : ℕ} (P : StochasticMatrix M)
-    (e : Fin (M + 1)) (he : ∀ k, P.prob e k = if e = k then 1 else 0)
-    (t : ℕ) (j : Fin (M + 1)) : P.matPow t e j = if e = j then 1 else 0 := by
-  classical
-  induction t with
-  | zero => rfl
-  | succ t ih => simpa [StochasticMatrix.matPow, he, ite_mul] using ih
-
-private theorem matPow_endpoint_monotone {M : ℕ} (P : StochasticMatrix M)
-    (e : Fin (M + 1)) (he : ∀ k, P.prob e k = if e = k then 1 else 0)
-    (i : Fin (M + 1)) : Monotone (fun t => P.matPow t i e) := by
-  classical
-  apply monotone_nat_of_le_succ
-  intro t
-  induction t generalizing i with
-  | zero =>
-    by_cases hie : i = e
-    · subst i
-      simp [matPow_absorbing P e he]
-    · simpa [StochasticMatrix.matPow, hie] using P.matPow_nonneg 1 i e
-  | succ t ih =>
-    exact sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (ih k) (P.nonneg i k)
-
-private theorem endpoint_limit {M : ℕ} (P : StochasticMatrix M)
-    (e : Fin (M + 1)) (he : ∀ k, P.prob e k = if e = k then 1 else 0) :
-    ∃ f : Fin (M + 1) → ℝ,
-      (∀ i, Tendsto (fun t => P.matPow t i e) atTop (𝓝 (f i))) ∧
-      (∀ i, ∑ k, P.prob i k * f k = f i) := by
-  classical
-  let f : Fin (M + 1) → ℝ := fun i => ⨆ t, P.matPow t i e
-  have hf (i : Fin (M + 1)) :
-      Tendsto (fun t => P.matPow t i e) atTop (𝓝 (f i)) := by
-    apply tendsto_atTop_ciSup (matPow_endpoint_monotone P e he i)
-    exact ⟨1, by rintro _ ⟨t, rfl⟩; exact matPow_le_one P t i e⟩
-  refine ⟨f, hf, fun i => ?_⟩
-  have hs : Tendsto (fun t => ∑ k, P.prob i k * P.matPow t k e) atTop
-      (𝓝 (∑ k, P.prob i k * f k)) := by
-    exact tendsto_finsetSum _ fun k _ => (hf k).const_mul _
-  have ht : Tendsto (fun t => P.matPow (t + 1) i e) atTop (𝓝 (f i)) :=
-    (hf i).comp (tendsto_add_atTop_nat 1)
-  exact tendsto_nhds_unique hs ht
-
-private theorem moran_zero_absorbing (r : ℝ) (N : ℕ) (k : Fin (N + 1)) :
-    moranProb r N 0 k = if (0 : Fin (N + 1)) = k then 1 else 0 := by
-  have hu : moranUp r N 0 = 0 := by simp [moranUp]
-  unfold moranProb
-  rw [Fin.val_zero, hu, moranDown_zero]
-  rcases eq_or_ne k 0 with rfl | hk
-  · simp
-  · simp [hk, Ne.symm hk]
-
-private theorem moran_last_absorbing (r : ℝ) (N : ℕ) (k : Fin (N + 1)) :
-    moranProb r N (Fin.last N) k = if Fin.last N = k then 1 else 0 := by
-  classical
-  have hk : (k : ℕ) ≠ N + 1 := by omega
-  have hd : moranDown r N N = 0 := by simp [moranDown]
-  simp only [moranProb, Fin.val_last, hk, ite_false, moranUp_last, hd]
-  by_cases h : k = Fin.last N
-  · subst k; simp
-  · split_ifs <;> simp_all [eq_comm]
+private theorem moran_last_absorbing {r : ℝ} (hr : 0 < r) (N : ℕ) :
+    (moranMatrix N hr).toMatrix (Fin.last N) (Fin.last N) = 1 := by
+  simp [StochasticMatrix.toMatrix, moranMatrix, moranProb, moranDown]
 
 private theorem harmonic_eq_fixation {r : ℝ} (hr : 0 < r) {N : ℕ} (hN : N ≠ 0)
     (f : Fin (N + 1) → ℝ) (h0 : f 0 = 0) (h1 : f (Fin.last N) = 1)
@@ -427,16 +369,6 @@ private theorem harmonic_eq_fixation {r : ℝ} (hr : 0 < r) {N : ℕ} (hN : N �
   simpa only [hψ _ (Nat.lt_succ_iff.mp i.isLt)] using
     eq_moranFixation hr hN hz ho hh i (Nat.lt_succ_iff.mp i.isLt)
 
-private theorem endpoint_limit_at_absorbing {M : ℕ} (P : StochasticMatrix M)
-    (e j : Fin (M + 1)) (hj : ∀ k, P.prob j k = if j = k then 1 else 0)
-    (f : Fin (M + 1) → ℝ)
-    (hf : Tendsto (fun t => P.matPow t j e) atTop (𝓝 (f j))) :
-    f j = if j = e then 1 else 0 := by
-  apply tendsto_nhds_unique hf
-  simpa only [matPow_absorbing P j hj] using
-    (tendsto_const_nhds : Tendsto (fun _ : ℕ => if j = e then (1 : ℝ) else 0)
-      atTop (𝓝 (if j = e then 1 else 0)))
-
 /-- **Fixation probability of the chain.** For `N ≠ 0`, the probability that the Moran chain
 started at `i` is in state `N` after `t` steps tends to `φ_i` as `t → ∞`. Since `N` absorbs,
 this `t`-step probability is the probability of fixation by time `t`, so its limit is the
@@ -445,21 +377,20 @@ theorem tendsto_matPow_moranMatrix_last {r : ℝ} (hr : 0 < r) {N : ℕ} (hN : N
     (i : Fin (N + 1)) :
     Tendsto (fun t => (moranMatrix N hr).matPow t i (Fin.last N)) atTop
       (𝓝 (moranFixation r N i)) := by
-  obtain ⟨f, hf, hm⟩ := endpoint_limit (moranMatrix N hr) (Fin.last N)
-    (moran_last_absorbing r N)
-  have hne : (0 : Fin (N + 1)) ≠ Fin.last N := by
-    intro h
-    have hv := congrArg Fin.val h
-    simp only [Fin.val_zero, Fin.val_last] at hv
-    exact hN hv.symm
-  have hz : f 0 = 0 := by
-    simpa only [ite_eq_right hne] using endpoint_limit_at_absorbing (moranMatrix N hr)
-      (Fin.last N) 0 (moran_zero_absorbing r N) f (hf 0)
-  have ho : f (Fin.last N) = 1 := by
-    simpa only [ite_true] using endpoint_limit_at_absorbing (moranMatrix N hr)
-      (Fin.last N) (Fin.last N) (moran_last_absorbing r N) f (hf (Fin.last N))
-  have heq := harmonic_eq_fixation hr hN f hz ho hm i
-  simpa only [heq] using hf i
+  let A := (moranMatrix N hr).toMatrix
+  have hA : A ∈ Matrix.rowStochastic ℝ _ :=
+    Matrix.mem_rowStochastic_iff_sum.2 ⟨(moranMatrix N hr).nonneg, (moranMatrix N hr).row_sum⟩
+  let f := fun j => limUnder atTop fun n => (A ^ n) j (Fin.last N)
+  have hne : (0 : Fin (N + 1)) ≠ Fin.last N := fun h => hN (congrArg Fin.val h.symm)
+  have hz : f 0 = 0 :=
+    Matrix.limUnder_pow_apply_eq_zero_of_absorbing hA (moran_zero_absorbing hr N) hne
+  have ho : f (Fin.last N) = 1 :=
+    Matrix.limUnder_pow_apply_self_of_absorbing hA (moran_last_absorbing hr N)
+  have heq := harmonic_eq_fixation hr hN f hz ho (fun j =>
+    (Matrix.limUnder_pow_apply_eq_sum_of_absorbing hA (moran_last_absorbing hr N) j).symm) i
+  rw [← heq]
+  simp only [StochasticMatrix.matPow_eq_pow]
+  exact Matrix.tendsto_pow_apply_of_absorbing hA (moran_last_absorbing hr N) i
 
 /-- **Loss probability of the chain.** For `N ≠ 0`, the probability that the Moran chain
 started at `i` is in state `0` after `t` steps tends to `1 - φ_i`; together with
@@ -468,30 +399,29 @@ theorem tendsto_matPow_moranMatrix_zero {r : ℝ} (hr : 0 < r) {N : ℕ} (hN : N
     (i : Fin (N + 1)) :
     Tendsto (fun t => (moranMatrix N hr).matPow t i 0) atTop
       (𝓝 (1 - moranFixation r N i)) := by
-  obtain ⟨f, hf, hm⟩ := endpoint_limit (moranMatrix N hr) 0
-    (moran_zero_absorbing r N)
-  have hne : Fin.last N ≠ (0 : Fin (N + 1)) := by
-    intro h
-    have hv := congrArg Fin.val h
-    simp only [Fin.val_zero, Fin.val_last] at hv
-    exact hN hv
-  have hz : f 0 = 1 := by
-    simpa only [ite_true] using endpoint_limit_at_absorbing (moranMatrix N hr)
-      0 0 (moran_zero_absorbing r N) f (hf 0)
-  have ho : f (Fin.last N) = 0 := by
-    simpa only [ite_eq_right hne] using endpoint_limit_at_absorbing (moranMatrix N hr)
-      0 (Fin.last N) (moran_last_absorbing r N) f (hf (Fin.last N))
+  let A := (moranMatrix N hr).toMatrix
+  have hA : A ∈ Matrix.rowStochastic ℝ _ :=
+    Matrix.mem_rowStochastic_iff_sum.2 ⟨(moranMatrix N hr).nonneg, (moranMatrix N hr).row_sum⟩
+  let f := fun j => limUnder atTop fun n => (A ^ n) j 0
+  have hne : Fin.last N ≠ (0 : Fin (N + 1)) := fun h => hN (congrArg Fin.val h)
+  have hz : f 0 = 1 :=
+    Matrix.limUnder_pow_apply_self_of_absorbing hA (moran_zero_absorbing hr N)
+  have ho : f (Fin.last N) = 0 :=
+    Matrix.limUnder_pow_apply_eq_zero_of_absorbing hA (moran_last_absorbing hr N) hne
   have hg (j : Fin (N + 1)) :
       ∑ k, moranProb r N j k * (1 - f k) = 1 - f j := by
     simp_rw [mul_sub, mul_one]
     rw [sum_sub_distrib]
     have hs : ∑ k, moranProb r N j k = 1 := (moranMatrix N hr).row_sum j
-    have hh : ∑ k, moranProb r N j k * f k = f j := hm j
+    have hh : ∑ k, moranProb r N j k * f k = f j :=
+      (Matrix.limUnder_pow_apply_eq_sum_of_absorbing hA (moran_zero_absorbing hr N) j).symm
     rw [hs, hh]
   have heq := harmonic_eq_fixation hr hN (fun j => 1 - f j)
     (by simp [hz]) (by simp [ho]) hg i
   have hi : f i = 1 - moranFixation r N i := by linarith
-  simpa only [hi] using hf i
+  rw [← hi]
+  simp only [StochasticMatrix.matPow_eq_pow]
+  exact Matrix.tendsto_pow_apply_of_absorbing hA (moran_zero_absorbing hr N) i
 
 
 /-- Kimura's diffusion fixation probability at scaled selection `σ / 2` is

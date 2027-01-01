@@ -5,19 +5,26 @@ The Barratt–Eccles operad supplies a specific operad with contractible unbased
 ## Depends on
 
 - [Transfer to operadic algebras and modules](algebra-module-transfer.md)
-- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+- [Quillen equivalences](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+- [Simplicial set](../../simplicial-homotopy-theory/simplicial-set.md)
+- [Nerve of a category](../../simplicial-homotopy-theory/nerve-of-category.md)
+- [Codiscrete categories: definition](../../../CategoryTheory/examples-of-categories/codiscrete-categories/statement.md)
+- [Pullback from a smaller ordinal](../../simplicial-homotopy-theory/simplicial-sets/degenerate-simplices/pullback-from-a-smaller-ordinal.md)
+- [The cosimplicial family of standard simplices](../../simplicial-homotopy-theory/simplicial-sets/the-standard-simplices-as-representables/the-cosimplicial-family-of-standard-simplices.md)
+- [A boundary simplex omits a vertex](../../simplicial-homotopy-theory/simplicial-sets/boundaries-of-standard-simplices/a-boundary-simplex-omits-a-vertex.md)
+- [Generating a subcomplex below a degree cutoff](../../simplicial-homotopy-theory/simplicial-sets/the-skeletal-filtration-of-a-simplicial-set/generating-a-subcomplex-below-a-degree-cutoff.md)
+
+## Proof depends on
+
+- [Degenerate simplices as images of degeneracy maps](../../simplicial-homotopy-theory/simplicial-sets/degenerate-simplices/degenerate-simplices-as-images-of-degeneracy-maps.md)
 
 ## Expansion
 
-- **8.1** Construct the Barratt–Eccles operad with contractible arities and free symmetric actions, then its algebra model under the selected admissibility hypotheses.
-
-- **8.2** Use the explicit chaotic-groupoid nerve and its skeletal free cells.
-
-- **8.3** Retain every arity, including zero, with substitution, symmetric actions, units and algebra operations.
-
-- **8.4** Relate the free cells and contraction to ordinary projective profile cofibrancy, strong monoidal transport and the aritywise augmentation.
-
-- **8.5** Apply the stated change-of-operad adjunction and rectification criterion to the transported operad in its actual R-module target.
+- **8.1** The Barratt–Eccles operad with contractible arities and free symmetric actions, and its algebra model under the selected admissibility hypotheses.
+- **8.2** The chaotic-groupoid nerve, its nondegenerate tuples and the free cells of its skeletal filtration.
+- **8.3** Substitution, symmetric actions, units and algebra operations in every arity, including zero.
+- **8.4** Free cells, nonequivariant contraction, ordinary projective profile cofibrancy, strong monoidal transport and the aritywise augmentation.
+- **8.5** The change-of-operad adjunction and rectification criterion for the transported operad in the specified $R$-module category.
 
 ## Source-specific criteria
 

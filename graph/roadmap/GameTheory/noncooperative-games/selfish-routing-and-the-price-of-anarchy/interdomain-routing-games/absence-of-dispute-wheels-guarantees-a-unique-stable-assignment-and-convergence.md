@@ -7,10 +7,6 @@ Let $I$ be a stable paths problem: a finite simple graph with a destination $d$;
 3. BAD GADGET (vertices $0, \dots, 4$ with destination $0$, the edges $\{0, 1\}$, $\{0, 2\}$, $\{0, 3\}$, $\{1, 2\}$, $\{1, 3\}$, $\{2, 4\}$ and $\{3, 4\}$ of its permitted paths, and permitted paths, best first, $(1\,3\,0), (1\,0)$ at $1$; $(2\,1\,0), (2\,0)$ at $2$; $(3\,4\,2\,0), (3\,0)$ at $3$; and $(4\,2\,0), (4\,3\,0)$ at $4$) has no stable assignment and has a dispute wheel, of size $3$;
 4. DISAGREE (the triangle on $0, 1, 2$ with destination $0$ and permitted paths, best first, $(1\,2\,0), (1\,0)$ at $1$ and $(2\,1\,0), (2\,0)$ at $2$) has exactly two stable assignments and has a dispute wheel, of size $2$.
 
-## Depends on
-
-- [Stable paths problem and dispute wheels](stable-paths-problem-and-dispute-wheels.md)
-
 ## Sources
 
 - Timothy G. Griffin, F. Bruce Shepherd and Gordon Wilfong, "The Stable Paths Problem and Interdomain Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243; numbering of the authors' version on F. Bruce Shepherd's homepage (https://bshepherd.ca/img/papers/ton.pdf): Section V.C, Theorem V.3, and Section V.D, Theorem V.4, for the unique stable assignment without a dispute wheel and for a dispute wheel from two distinct stable assignments; Figures 2 (d) and 3, with Section III, for BAD GADGET and DISAGREE and their stable assignments; Section V.B for BAD GADGET's dispute wheel. The convergence of best-response dynamics with fair activation is derived here: the source proves convergence (Section V.E, Theorem V.9) for its Simple Path Vector Protocol, in which vertices exchange paths through message queues.

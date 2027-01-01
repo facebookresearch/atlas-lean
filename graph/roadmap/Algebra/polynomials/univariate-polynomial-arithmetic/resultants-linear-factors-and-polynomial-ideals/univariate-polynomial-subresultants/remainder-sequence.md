@@ -13,14 +13,19 @@ Call two nonzero polynomials similar if multiplying each by a suitable nonzero s
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../rings-and-fields/domain.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../rings-and-fields/commutative-ring-with-identity.md)
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
+- [Unique factorization tested by products of primes](../../../../../RingTheory/factorization-domains/criteria-for-unique-factorization/prime-factor-test.md), for the multiplicative monoid of $R$.
+- [Degree from the largest exponent](../../degree-from-the-largest-exponent/statement.md)
+- [Leading coefficient of a polynomial](../../degree-from-the-largest-exponent/leading-coefficient-of-a-polynomial.md), for $\operatorname{lc}(B)$ in the prescribed multiplier.
 
 ## Proof depends on
 
-None; this is a definition.
+- [Degree drop for equal leading terms](../../degree-from-the-largest-exponent/degree-drop-for-equal-leading-terms.md), for one cancellation of leading terms in pseudo-division.
+- [Degree bound for a difference of polynomials](../../degree-from-the-largest-exponent/degree-bound-for-a-difference-of-polynomials.md), for the difference of two candidate remainders.
+- [Natural degree of a product](../../natural-degree-of-a-product/statement.md), for nonzero multiples of $B$.
 
 ## Expansion
 
-The construction still needs local prerequisites for unique factorization domains, leading coefficients, and the uniquely determined pseudo-remainder after multiplication by the required leading-coefficient power (Brown–Traub, §3, p. 506). Ordinary polynomial division over a field is not a replacement for this operation over the coefficient domain.
+Existence and uniqueness of the pseudo-remainder in $R[X]$ for the prescribed multiplier $\operatorname{lc}(B)^{a-b+1}$.
 
 ## Related results
 

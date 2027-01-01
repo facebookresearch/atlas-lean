@@ -110,14 +110,8 @@ theorem psd_2x2 : (!![3, 6; 6, 17] : Matrix (Fin 2) (Fin 2) ℚ).PosSemidef :=
 theorem directly. -/
 theorem psd_2x2_via_main :
     (!![3, 6; 6, 17] : Matrix (Fin 2) (Fin 2) ℚ).PosSemidef := by
-  have hLower : (!![1, 0; 2, 1] : Matrix (Fin 2) (Fin 2) ℚ).IsLowerTriangular := by
-    decide
-  have hDiag : ∀ i : Fin 2,
-      (!![1, 0; 2, 1] : Matrix (Fin 2) (Fin 2) ℚ) i i = 1 := by decide
-  have hL : IsUnitLowerTriangular (!![1, 0; 2, 1] : Matrix (Fin 2) (Fin 2) ℚ) :=
-    ⟨hLower, hDiag⟩
   have hd : ∀ i : Fin 2, (0 : ℚ) ≤ (![3, 5] : Fin 2 → ℚ) i := by decide
-  exact ldl_posSemidef _ _ hL hd _ factor_2x2
+  exact ldl_posSemidef _ _ hd _ factor_2x2
 
 /-- Rejection: the same `Q` and `L` but with a negative entry in `d`. -/
 theorem reject_neg_d : checkLDL (!![3, 6; 6, 17] : Matrix (Fin 2) (Fin 2) ℚ)

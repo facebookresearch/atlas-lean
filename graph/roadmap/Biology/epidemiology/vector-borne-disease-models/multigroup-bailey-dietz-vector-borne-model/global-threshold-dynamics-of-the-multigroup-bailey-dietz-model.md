@@ -29,10 +29,10 @@ $$
 and, when the contact network is strongly connected,
 $\mathcal{R}_0^2 = \rho\left(\mathrm{diag}(\mu_h+\gamma_h)^{-1}\mathrm{diag}(\bar N_h)L\,\mathrm{diag}(\mu_v)^{-1}\mathrm{diag}(\bar N_v)M\right)$, the host-to-host reproduction number over two transmission steps (Proposition 2.1 of the source applied to the displayed next-generation matrix). This corrects Remark 3.1 of arXiv:1409.1470, which prints $\mathcal R_0^2=\rho\big(\mathrm{diag}(\mu_h+\gamma_h)^{-1}\mathrm{diag}(\mu_v)^{-1}\mathrm{diag}(\bar N_h)L\,\mathrm{diag}(\bar N_v)M\big)$; that expression differs in general from the square of the spectral radius above (6.533 against 8.300 in a numerical check).
 
-**Theorem.** Assume the host–vector contact network $\begin{pmatrix}0 & L\\ M & 0\end{pmatrix}$ is irreducible. For the reduced system:
+**Theorem.** Take $n\geq 1$, positive recruitment and death rates and nonnegative recovery rates. Assume the host–vector contact network $\begin{pmatrix}0 & L\\ M & 0\end{pmatrix}$ is irreducible. Feasible states are nonnegative with $S_h+I_h\leq \bar N_h$ and $I_v\leq \bar N_v$ componentwise. Stability is relative to this region.
 1. There is a unique endemic equilibrium, with all components positive, if and only if $\mathcal{R}_0 > 1$; when it exists it is locally asymptotically stable.
 2. If $\mathcal{R}_0 \le 1$, the disease-free equilibrium is globally asymptotically stable; if $\mathcal{R}_0 > 1$, it is unstable.
-3. If $\mathcal{R}_0 > 1$, the endemic equilibrium is globally asymptotically stable.
+3. If $\mathcal{R}_0 > 1$, the endemic equilibrium is globally asymptotically stable for initial states with at least one infected host or vector.
 
 Equilibria are therefore exactly the disease-free state and, above threshold, one endemic state, for any contact functions and any strongly connected bipartite contact structure.
 
@@ -40,6 +40,23 @@ Equilibria are therefore exactly the disease-free state and, above threshold, on
 
 - [Irreducibility of the bipartite host–vector contact network](irreducibility-of-the-bipartite-host-vector-contact-network.md)
 - [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Demographic rates of the multigroup Bailey–Dietz model](demography.md)
+- [Full Bailey–Dietz vector field with population-dependent contacts](full-field.md)
+- [Feasible states of the reduced Bailey–Dietz model](feasible-states.md)
+- [Reduced Bailey–Dietz vector field](reduced-field.md)
+- [Basic reproduction number of the multigroup Bailey–Dietz model](basic-reproduction-number.md)
+- [Lyapunov stability](../../epidemics-on-networks/adaptive-and-temporal-networks/awareness-dependent-sis-on-networks/lyapunov-stable.md)
+- [Local asymptotic stability](../../epidemics-on-networks/adaptive-and-temporal-networks/awareness-dependent-sis-on-networks/locally-asymptotically-stable.md)
+- [Instability](../../epidemics-on-networks/adaptive-and-temporal-networks/awareness-dependent-sis-on-networks/unstable.md)
+
+## Proof depends on
+
+- [Limiting populations in the full Bailey–Dietz system](population-limits.md)
+- [Reduction at the limiting host and vector populations](full-field-reduced.md)
+- [Disease-free equilibrium of the reduced Bailey–Dietz system](disease-free-equilibrium.md)
+- [One-step and two-step Bailey–Dietz spectral formulas](basic-reproduction-number-formulas.md)
+- [Positive left Perron vector of an irreducible matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/left-perron-vector-of-an-irreducible-matrix.md)
+- [LaSalle's invariance principle](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lasalle-s-invariance-principle/lasalle-invariant.md)
 
 ## Expansion
 

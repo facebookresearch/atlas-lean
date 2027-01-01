@@ -285,15 +285,8 @@ private lemma normal_normal (z v w : Circle) :
     ⟪normal (z, v), normal (z, w)⟫ = (v : ℂ).re * (w : ℂ).re +
       (v : ℂ).im * (w : ℂ).im := by
   rw [normal_inner]
-  have h₁ : ⟪radial z, normal (z, w)⟫ = (w : ℂ).re := by
-    rw [real_inner_comm (normal (z, w)) (radial z), normal_inner,
-      real_inner_comm (radial z) (binormal z), radial_self z, radial_binormal]
-    ring
-  have h₂ : ⟪binormal z, normal (z, w)⟫ = (w : ℂ).im := by
-    rw [real_inner_comm (normal (z, w)) (binormal z), normal_inner,
-      radial_binormal, binormal_self z]
-    ring
-  rw [h₁, h₂]
+  simp only [normal, inner_add_right, real_inner_smul_right, radial_self, binormal_self,
+    radial_binormal, real_inner_comm (radial z) (binormal z), mul_one, mul_zero, add_zero, zero_add]
 
 private lemma normal_norm (z w : Circle) : ‖normal (z, w)‖ = 1 := by
   have h := normal_normal z w w
@@ -351,23 +344,13 @@ private def fibre (a b : ℝ) : Set Circle := {w | 0 < a * (w : ℂ).re + b * (w
 
 private lemma fibre_connected {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) :
     IsConnected (fibre a b) := by
-  let s : Set ℂ := {w | 0 < a * w.re + b * w.im}
+  let L := a • Complex.reCLM + b • Complex.imCLM
+  let s : Set ℂ := {w | 0 < L w}
   let g (w : ℂ) : ℂ := ‖w‖⁻¹ • w
   have hs : IsConnected s := by
-    refine ⟨⟨⟨a, b⟩, ?_⟩, ?_⟩
-    · change 0 < a * a + b * b
-      rcases h with h | h <;> nlinarith [sq_pos_of_ne_zero h, sq_nonneg a, sq_nonneg b]
-    · apply Convex.isPreconnected
-      intro x hx y hy r t hr ht hrt
-      change 0 < a * (r • x + t • y).re + b * (r • x + t • y).im
-      change 0 < a * x.re + b * x.im at hx
-      change 0 < a * y.re + b * y.im at hy
-      simp only [Complex.add_re, Complex.add_im, Complex.real_smul, Complex.mul_re, Complex.mul_im,
-        Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-      rcases lt_or_eq_of_le hr with hr' | hr'
-      · nlinarith only [mul_pos hr' hx, mul_nonneg ht hy.le]
-      · have ht' : 0 < t := by linarith
-        nlinarith only [mul_nonneg hr hx.le, mul_pos ht' hy]
+    refine ⟨⟨⟨a, b⟩, ?_⟩, (convex_halfSpace_gt L.toLinearMap.isLinear 0).isPreconnected⟩
+    change 0 < a * a + b * b
+    rcases h with h | h <;> nlinarith [sq_pos_of_ne_zero h, sq_nonneg a, sq_nonneg b]
   have hn {w : ℂ} (hw : w ∈ s) : w ≠ 0 := by
     rintro rfl
     simp [s] at hw
@@ -387,12 +370,9 @@ private lemma fibre_connected {a b : ℝ} (h : a ≠ 0 ∨ b ≠ 0) :
     apply Circle.ext
     simp [G, g]
   · rintro ⟨v, rfl⟩
-    have hv : 0 < a * (v : ℂ).re + b * (v : ℂ).im := v.2
-    change 0 < a * (g v).re + b * (g v).im
-    convert mul_pos (inv_pos.mpr (norm_pos_iff.mpr (hn v.2))) hv using 1
-    simp only [g, Complex.real_smul, Complex.mul_re, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
-    ring
+    change 0 < L (‖(v : ℂ)‖⁻¹ • (v : ℂ))
+    rw [map_smul, smul_eq_mul]
+    exact mul_pos (inv_pos.mpr (norm_pos_iff.mpr (hn v.2))) v.2
 
 private lemma projection_connected {S : Set Torus} (hS : IsOpen S)
     (hbase : IsConnected (Prod.fst '' S))
@@ -429,13 +409,12 @@ private lemma shadows_connected (u : E3) (hu : ‖u‖ = 1) :
     simp [S, fibre, A, B, normal_inner, mul_comm]
   have hbase : (Prod.fst '' S)ᶜ.Subsingleton := by
     have hz (z : Circle) (h : z ∉ Prod.fst '' S) : ∃ a : ℝ, u = a • tangent z := by
-      apply parallel_of_orthogonal z u
-      · by_contra hn
-        obtain ⟨w, hw⟩ := (fibre_connected (Or.inl hn : A z ≠ 0 ∨ B z ≠ 0)).nonempty
+      have hzero : ¬ (A z ≠ 0 ∨ B z ≠ 0) := by
+        intro hn
+        obtain ⟨w, hw⟩ := (fibre_connected hn).nonempty
         exact h ⟨(z, w), (congrArg (w ∈ ·) (hf z)).mpr hw, rfl⟩
-      · by_contra hn
-        obtain ⟨w, hw⟩ := (fibre_connected (Or.inr hn : A z ≠ 0 ∨ B z ≠ 0)).nonempty
-        exact h ⟨(z, w), (congrArg (w ∈ ·) (hf z)).mpr hw, rfl⟩
+      push Not at hzero
+      exact parallel_of_orthogonal z u hzero.1 hzero.2
     intro z hz' w hw'
     obtain ⟨a, ha⟩ := hz z hz'
     obtain ⟨b, hb⟩ := hz w hw'
@@ -532,18 +511,19 @@ private lemma hasDerivAt_fibreNormal (p : ℝ × ℝ) :
   exact ((Real.hasDerivAt_cos p.2).smul_const (radial (expC p.1))).add
     ((Real.hasDerivAt_sin p.2).smul_const (binormal (expC p.1)))
 
+/-- If the tube normal along an angle path `c` has derivative `v` at `t`, then `v` is
+orthogonal to the normal at `c t`. -/
+private lemma normal_path_derivative (c : ℝ → ℝ × ℝ) {t : ℝ} {v : E3}
+    (hd : HasDerivAt (fun s ↦ angleNormal (c s)) v t) : ⟪angleNormal (c t), v⟫ = 0 := by
+  have hn (s : ℝ) : ‖angleNormal (c s)‖ = 1 :=
+    normal_norm (Circle.exp (c s).1) (Circle.exp (c s).2)
+  have h := hd.norm_sq
+  simp only [hn, one_pow] at h
+  simpa using h.unique (hasDerivAt_const t (1 : ℝ))
+
 private lemma normal_baseDerivative (p : ℝ × ℝ) :
     ⟪angleNormal p, baseDerivative p⟫ = 0 := by
-  have h := HasDerivAt.inner ℝ (hasDerivAt_baseNormal p) (hasDerivAt_baseNormal p)
-  have h' : HasDerivAt (fun _ : ℝ ↦ (1 : ℝ))
-      (⟪angleNormal p, baseDerivative p⟫ + ⟪baseDerivative p, angleNormal p⟫) p.1 := by
-    convert h using 1
-    funext t
-    change 1 = ⟪normal (Circle.exp t, Circle.exp p.2), normal (Circle.exp t, Circle.exp p.2)⟫
-    rw [real_inner_self_eq_norm_sq, normal_norm, one_pow]
-  have he := h'.unique (hasDerivAt_const p.1 (1 : ℝ))
-  rw [real_inner_comm (angleNormal p) (baseDerivative p)] at he
-  linarith
+  exact normal_path_derivative (fun t ↦ (t, p.2)) (hasDerivAt_baseNormal p)
 
 private def quarterTurn : Circle := ⟨Complex.I, mem_sphere_zero_iff_norm.mpr Complex.norm_I⟩
 
@@ -555,16 +535,7 @@ private lemma fibreDerivative_eq (p : ℝ × ℝ) :
 
 private lemma normal_fibreDerivative (p : ℝ × ℝ) :
     ⟪angleNormal p, fibreDerivative p⟫ = 0 := by
-  rw [fibreDerivative_eq]
-  change ⟪normal (Circle.exp p.1, Circle.exp p.2),
-    normal (Circle.exp p.1, quarterTurn * Circle.exp p.2)⟫ = 0
-  have h := normal_normal (Circle.exp p.1) (Circle.exp p.2) (quarterTurn * Circle.exp p.2)
-  change ⟪normal (expC p.1, expC p.2), normal (expC p.1, (quarterTurn : ℂ) * expC p.2)⟫ =
-    (expC p.2).re * ((quarterTurn : ℂ) * expC p.2).re +
-      (expC p.2).im * ((quarterTurn : ℂ) * expC p.2).im at h
-  refine h.trans ?_
-  simp [show (quarterTurn : ℂ) = Complex.I from rfl, Complex.mul_re, Complex.mul_im]
-  ring
+  exact normal_path_derivative (fun t ↦ (p.1, t)) (hasDerivAt_fibreNormal p)
 
 private lemma tube_partials (ε : ℝ) (p : ℝ × ℝ) :
     let L : E2 →L[ℝ] E3 := mfderiv (𝓡 2) spaceModel (tube ε) (angles p)
@@ -592,12 +563,7 @@ private lemma tube_partials (ε : ℝ) (p : ℝ × ℝ) :
     exact (core_derivative p.1).add ((hasDerivAt_baseNormal p).const_smul ε)
   · apply HasDerivAt.unique
       (hD.comp_hasDerivAt p.2 ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id p.2)))
-    change HasDerivAt (fun t : ℝ ↦ core (expC p.1) + ε • angleNormal (p.1, t))
-      (ε • fibreDerivative p) p.2
-    have h := (hasDerivAt_const p.2 (core (expC p.1))).add
-      ((hasDerivAt_fibreNormal p).const_smul ε)
-    rw [zero_add] at h
-    exact h
+    exact ((hasDerivAt_fibreNormal p).const_smul ε).const_add (core (expC p.1))
 
 private def angleBox : Set (ℝ × ℝ) :=
   Icc (-Real.pi) Real.pi ×ˢ Icc (-Real.pi) Real.pi
@@ -664,12 +630,8 @@ private lemma tube_differential (ε : ℝ) (hε : 0 < ε)
     have h₁ := (mul_eq_zero.mp h).resolve_right (hsmall p hp).ne'
     rw [hsplit, h₁, zero_smul, zero_add, hy, smul_smul] at hv
     have hne : fibreDerivative p ≠ 0 := by
-      rw [fibreDerivative_eq]
-      intro hzero
-      have hnorm := normal_norm (Circle.exp p.1) (quarterTurn * Circle.exp p.2)
-      change ‖normal (expC p.1, (quarterTurn : ℂ) * expC p.2)‖ = 1 at hnorm
-      change normal (expC p.1, (quarterTurn : ℂ) * expC p.2) = 0 at hzero
-      simp [hzero] at hnorm
+      rw [fibreDerivative_eq, ← norm_ne_zero_iff]
+      exact ne_of_eq_of_ne (normal_norm (Circle.exp p.1) (quarterTurn * Circle.exp p.2)) one_ne_zero
     have h₂ := (mul_eq_zero.mp ((smul_eq_zero.mp hv).resolve_right hne)).resolve_right hε.ne'
     exact Prod.ext h₁ h₂
   have hJ : Function.Surjective J :=

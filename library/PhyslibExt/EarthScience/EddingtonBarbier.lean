@@ -52,8 +52,8 @@ when `a + b ≠ 0`, the limb-darkening quotient `I₀ ν / I₀ 1 = (a + b * ν)
 
 The private lemmas `exp_weight_le` and `integrableOn_source_mul_exp` establish convergence;
 `weighted_hasDerivAt` and `weighted_continuousOn` establish the integrating-factor identity.
-`base_moment_zero`, `base_moment_one` and `source_integral_affine` evaluate the affine source
-integral, the first moment by `Real.integral_rpow_mul_exp_neg_mul_Ioi`.
+`source_integral_affine` evaluates the affine source integral using
+`Real.integral_rpow_mul_exp_neg_mul_Ioi` for both exponential moments.
 
 ## References
 
@@ -210,56 +210,6 @@ private theorem weighted_continuousOn (I : ℝ → ℝ) (μ : ℝ)
     Real.continuous_exp.comp (continuous_id'.neg.div_const μ)
   exact hE.continuousOn.mul hI.continuousOn
 
-/-- `base_moment_zero` evaluates the zeroth exponential moment: for `0 < ν`,
-`∫ t in Ici 0, 1 * exp (-t / ν) / ν = 1`. -/
-private theorem base_moment_zero (ν : ℝ) (hν : 0 < ν) :
-    (∫ t in Ici (0 : ℝ), (1 : ℝ) * Real.exp (-t / ν) / ν) = 1 := by
-  have hν0 : ν ≠ 0 := ne_of_gt hν
-  have hcongr : (fun t : ℝ => (1 : ℝ) * Real.exp (-t / ν) / ν)
-      = fun t => (1 / ν) • Real.exp ((-(1 / ν)) * t) := by
-    funext t
-    have hexp : -t / ν = (-(1 / ν)) * t := by ring
-    rw [hexp, smul_eq_mul]
-    ring
-  have hneg : (-(1 / ν) : ℝ) < 0 := by
-    have h : (0 : ℝ) < 1 / ν := one_div_pos.mpr hν
-    linarith
-  have hval := integral_exp_mul_Ioi (a := -(1 / ν)) hneg 0
-  have hmul : (∫ t in Ici (0 : ℝ), (1 / ν) • Real.exp ((-(1 / ν)) * t))
-      = (1 / ν) • ∫ t in Ioi (0 : ℝ), Real.exp ((-(1 / ν)) * t) := by
-    have h1 : (∫ t in Ici (0 : ℝ), (1 / ν) • Real.exp ((-(1 / ν)) * t))
-        = ∫ t in Ioi (0 : ℝ), (1 / ν) • Real.exp ((-(1 / ν)) * t) :=
-      integral_Ici_eq_integral_Ioi
-    have h2 : (∫ t in Ioi (0 : ℝ), (1 / ν) • Real.exp ((-(1 / ν)) * t))
-        = (1 / ν) • ∫ t in Ioi (0 : ℝ), Real.exp ((-(1 / ν)) * t) :=
-      integral_const_mul (1 / ν) (fun t : ℝ => Real.exp ((-(1 / ν)) * t))
-    exact h1.trans h2
-  rw [hcongr, hmul, hval]
-  simp only [mul_zero, Real.exp_zero, smul_eq_mul]
-  field_simp
-
-/-- `base_moment_one` evaluates the first exponential moment:
-for `0 < ν`, `∫ t in Ici 0, t * exp (-t / ν) / ν = ν`. It is
-`Real.integral_rpow_mul_exp_neg_mul_Ioi` at exponent `2` and rate `1 / ν`, with
-`Real.Gamma_two`, after converting `Ici` to `Ioi`. -/
-private theorem base_moment_one (ν : ℝ) (hν : 0 < ν) :
-    (∫ t in Ici (0 : ℝ), t * Real.exp (-t / ν) / ν) = ν := by
-  have hν0 : ν ≠ 0 := ne_of_gt hν
-  have hr : (0 : ℝ) < 1 / ν := one_div_pos.mpr hν
-  have hval : (∫ t in Ioi (0 : ℝ), t ^ ((2 : ℝ) - 1) * Real.exp (-((1 / ν) * t))) =
-      (1 / (1 / ν)) ^ (2 : ℝ) := by
-    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (r := 1 / ν) two_pos hr
-    rwa [Real.Gamma_two, mul_one] at h
-  have hfun : (fun t : ℝ => t * Real.exp (-t / ν) / ν)
-      = fun t : ℝ => (1 / ν) * (t ^ ((2 : ℝ) - 1) * Real.exp (-((1 / ν) * t))) := by
-    funext t
-    rw [show ((2 : ℝ) - 1) = 1 by norm_num, Real.rpow_one,
-      show -t / ν = -((1 / ν) * t) by ring]
-    ring
-  rw [integral_Ici_eq_integral_Ioi, hfun, integral_const_mul, hval, Real.rpow_two,
-    one_div_one_div]
-  field_simp
-
 /-- `source_integral_affine` evaluates the source integral for an affine
 source: if `S t = a + b * t` on
 `Ici 0` and `0 < ν`, then `∫ t in Ici 0, S t * exp (-t / ν) / ν = a + b * ν`, from the
@@ -295,23 +245,15 @@ private theorem source_integral_affine (S : ℝ → ℝ) (ν a b : ℝ) (hν : 0
         (a * ((1 : ℝ) * Real.exp (-t / ν) / ν) + b * (t * Real.exp (-t / ν) / ν)) := by
     apply setIntegral_congr_ae measurableSet_Ici
     exact Eventually.of_forall (fun t ht => by rw [hlinear t ht]; ring)
-  have hadd : (∫ t in Ici (0 : ℝ),
-        (a * ((1 : ℝ) * Real.exp (-t / ν) / ν) + b * (t * Real.exp (-t / ν) / ν)))
-      = (∫ t in Ici (0 : ℝ), a * ((1 : ℝ) * Real.exp (-t / ν) / ν))
-        + ∫ t in Ici (0 : ℝ), b * (t * Real.exp (-t / ν) / ν) :=
-    integral_add hA hB
-  have hmulA : (∫ t in Ici (0 : ℝ), a * ((1 : ℝ) * Real.exp (-t / ν) / ν))
-      = a * (∫ t in Ici (0 : ℝ), (1 : ℝ) * Real.exp (-t / ν) / ν) := by
-    have h := integral_const_mul a (fun t : ℝ => (1 : ℝ) * Real.exp (-t / ν) / ν)
-      (μ := volume.restrict (Ici 0))
-    simpa only [smul_eq_mul] using h
-  have hmulB : (∫ t in Ici (0 : ℝ), b * (t * Real.exp (-t / ν) / ν))
-      = b * (∫ t in Ici (0 : ℝ), t * Real.exp (-t / ν) / ν) := by
-    have h := integral_const_mul b (fun t : ℝ => t * Real.exp (-t / ν) / ν)
-      (μ := volume.restrict (Ici 0))
-    simpa only [smul_eq_mul] using h
-  rw [hcongr, hadd, hmulA, hmulB, base_moment_zero ν hν, base_moment_one ν hν]
-  ring
+  have hr := one_div_pos.mpr hν
+  have h₀ := Real.integral_rpow_mul_exp_neg_mul_Ioi one_pos hr
+  have h₁ := Real.integral_rpow_mul_exp_neg_mul_Ioi two_pos hr
+  simp only [sub_self, show (2 : ℝ) - 1 = 1 by norm_num, Real.rpow_zero, Real.rpow_one,
+    Real.rpow_two, Real.Gamma_one, Real.Gamma_two, one_div_one_div, one_div_mul_eq_div,
+    ← neg_div, one_mul, mul_one] at h₀ h₁
+  rw [hcongr, integral_add hA hB]
+  simp only [integral_const_mul, integral_Ici_eq_integral_Ioi, integral_div, one_mul, h₀, h₁]
+  rw [div_self hν0, mul_one, sq, mul_div_cancel_right₀ _ hν0]
 
 /-- In a semi-infinite plane-parallel atmosphere, let optical depth `t ≥ 0` increase inward.
 For `0 < μ ≤ 1`, a continuous source `S` of at most linear growth and a differentiable intensity

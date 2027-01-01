@@ -45,6 +45,8 @@ for any `q > 1/2`.
 * `StatMech.Probability.ptn_var_eq_fourierWeight`,
   `StatMech.Probability.ptn_totalInfl_eq_fourierWeight`: variance and total influence in
   Fourier form.
+* `StatMech.Probability.ptn_tensorStep_of_twoPoint`: the induction step from any one-coordinate
+  inequality on nonnegative functions.
 * `StatMech.Probability.ptn_hypercontractivity_fin`: `p`-biased hypercontractivity on
   `{0, 1}^n`.
 * `StatMech.Probability.ptn_lowDegreeWeight`: its Fourier form
@@ -339,13 +341,13 @@ theorem ptn_var_eq_fourierWeight {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (f : Conf
   rw [ptn_coeff_empty]
   ring
 
-theorem ptn_psi_jump {p : ℝ} (_hp0 : 0 < p) (_hp1 : p < 1) :
+theorem ptn_psi_jump {p : ℝ} :
     ptn_psi p true - ptn_psi p false = 1 / ptn_sigma p := by
   unfold ptn_psi; rw [ptn_val_true, ptn_val_false, div_sub_div_same]
   congr 1; ring
 
 omit [Fintype ι] in
-theorem ptn_pchar_deriv {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (S : Finset ι) (e : ι)
+theorem ptn_pchar_deriv {p : ℝ} (S : Finset ι) (e : ι)
     (ω : ConfigSpace ι) :
     ptn_pchar p S (StatMech.setOpen e ω) - ptn_pchar p S (StatMech.setClosed e ω)
       = if e ∈ S then (1 / ptn_sigma p) * ptn_pchar p (S.erase e) ω else 0 := by
@@ -362,7 +364,7 @@ theorem ptn_pchar_deriv {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (S : Finset ι) (e
       apply Finset.prod_congr rfl
       intro i hi; rw [StatMech.setClosed_of_ne (Finset.ne_of_mem_erase hi)]
     rw [hprodO, hprodC, StatMech.setOpen_self, StatMech.setClosed_self]
-    rw [← mul_sub, ptn_psi_jump hp0 hp1]
+    rw [← mul_sub, ptn_psi_jump]
     ring
   · rw [ite_eq_right he]
     unfold ptn_pchar
@@ -390,7 +392,7 @@ theorem ptn_deriv_fourier {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
       ptn_coeff p f S * ptn_pchar p S (StatMech.setOpen e ω)
         - ptn_coeff p f S * ptn_pchar p S (StatMech.setClosed e ω)
         = if e ∈ S then (ptn_coeff p f S / ptn_sigma p) * ptn_pchar p (S.erase e) ω else 0 := by
-    intro S; rw [← mul_sub, ptn_pchar_deriv hp0 hp1]
+    intro S; rw [← mul_sub, ptn_pchar_deriv]
     by_cases he : e ∈ S
     · rw [ite_eq_left he, ite_eq_left he]; rw [div_eq_mul_inv, div_eq_mul_inv, one_mul]; ring
     · rw [ite_eq_right he, ite_eq_right he, mul_zero]
@@ -746,14 +748,34 @@ theorem ptn_kbit_nonneg {p ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (hp0 : 0 �
   cases a <;> cases c <;>
     simp only [ptn_kbit_ff, ptn_kbit_ft, ptn_kbit_tf, ptn_kbit_tt] <;> nlinarith
 
-/-- Induction step of the tensorization: hypercontractivity on `{0, 1}^n` implies it on `{0,
-  1}^{n+1}`. -/
-theorem ptn_tensorStep {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1)
-    (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p)) (n : ℕ)
+/-- **Tensorization step for $p$-biased hypercontractivity.** Let $0 < p < 1$, $0 \le \rho \le 1$
+and $q > 0$. Write $\mu_p(1) = p$ and $\mu_p(0) = 1 - p$, and let
+$k(x, y) = \rho\,[x = y] + (1 - \rho)\,\mu_p(y)$ for bits $x, y \in \{0, 1\}$ be the one-coordinate
+noise kernel. Suppose that the noise operator satisfies the one-coordinate inequality on
+nonnegative functions: for all $u, v \ge 0$,
+$$
+(1 - p)\,\big(k(0, 0)\,u + k(0, 1)\,v\big)^2 + p\,\big(k(1, 0)\,u + k(1, 1)\,v\big)^2
+  \le \big((1 - p)\,u^q + p\,v^q\big)^{2/q}.
+$$
+Let $n \ge 0$ be an integer. If $\|T_\rho g\|_2 \le \|g\|_q$ for every
+$g : \{0, 1\}^n \to \mathbb{R}$, where $T_\rho$ is the $p$-biased noise operator and the norms are
+taken under the product Bernoulli($p$) measure, then $\|T_\rho f\|_2 \le \|f\|_q$ for every
+$f : \{0, 1\}^{n+1} \to \mathbb{R}$.
+
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (§10.1, Hypercontractivity Induction
+Theorem, p. 286)][odonnell2021boolean], which derives hypercontractivity of a product space from
+that of its factors. This induction step on the first coordinate, with the one-coordinate
+inequality assumed only for nonnegative functions, is derived here. -/
+theorem ptn_tensorStep_of_twoPoint {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
+    (h1 : ρ ≤ 1) (hq0 : 0 < q)
+    (htwo : ∀ u v : ℝ, 0 ≤ u → 0 ≤ v →
+      (1 - p) * (ptn_kbit p ρ false false * u + ptn_kbit p ρ false true * v) ^ 2
+          + p * (ptn_kbit p ρ true false * u + ptn_kbit p ρ true true * v) ^ 2
+        ≤ ((1 - p) * u ^ q + p * v ^ q) ^ (2 / q))
+    (n : ℕ)
     (ih : ∀ g : (Fin n → Bool) → ℝ, ptn_qnorm p 2 (ptn_kop p ρ g) ≤ ptn_qnorm p q g)
     (f : (Fin (n + 1) → Bool) → ℝ) :
     ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f := by
-  have hq0 : (0 : ℝ) < q := by linarith
   set g₀ : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons false ω') with hg0
   set g₁ : (Fin n → Bool) → ℝ := fun ω' => f (Fin.cons true ω') with hg1
   set F₀ := ptn_kop p ρ g₀ with hF0
@@ -772,48 +794,23 @@ theorem ptn_tensorStep {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ
   have hu2 : u ^ 2 = Eu := Real.sq_sqrt hEunn
   have hv2 : v ^ 2 = Ev := Real.sq_sqrt hEvnn
   have hCS : Euv ≤ u * v := by rw [hu, hv]; exact ptn_expect_inner_le hp0.le hp1.le F₀ F₁
-  have hLHS : ptn_qnormPow p 2 (ptn_kop p ρ f)
-      = (1 - p) * (ptn_kbit p ρ false false ^ 2 * Eu
-            + 2 * ptn_kbit p ρ false false * ptn_kbit p ρ false true * Euv
-            + ptn_kbit p ρ false true ^ 2 * Ev)
-        + p * (ptn_kbit p ρ true false ^ 2 * Eu
-            + 2 * ptn_kbit p ρ true false * ptn_kbit p ρ true true * Euv
-            + ptn_kbit p ρ true true ^ 2 * Ev) := by
-    rw [ptn_kop_l2sq_cons]
-    rw [ptn_expect_sq_lincomb p (ptn_kbit p ρ false false) (ptn_kbit p ρ false true) F₀ F₁,
-        ptn_expect_sq_lincomb p (ptn_kbit p ρ true false) (ptn_kbit p ρ true true) F₀ F₁]
-  have hcoef0 : 0 ≤ (1 - p) * (2 * ptn_kbit p ρ false false * ptn_kbit p ρ false true) := by
-    have := ptn_kbit_nonneg h0 h1 hp0.le hp1.le false false
-    have := ptn_kbit_nonneg h0 h1 hp0.le hp1.le false true
-    positivity
-  have hcoef1 : 0 ≤ p * (2 * ptn_kbit p ρ true false * ptn_kbit p ρ true true) := by
-    have := ptn_kbit_nonneg h0 h1 hp0.le hp1.le true false
-    have := ptn_kbit_nonneg h0 h1 hp0.le hp1.le true true
-    positivity
-  set a00 := ptn_kbit p ρ false false with ha00
-  set a01 := ptn_kbit p ρ false true with ha01
-  set a10 := ptn_kbit p ρ true false with ha10
-  set a11 := ptn_kbit p ρ true true with ha11
-  have hbound : ptn_qnormPow p 2 (ptn_kop p ρ f)
-      ≤ (1 - p) * (a00 * u + a01 * v) ^ 2 + p * (a10 * u + a11 * v) ^ 2 := by
-    rw [hLHS]
-    have hgoal : (1 - p) * (a00 * u + a01 * v) ^ 2 + p * (a10 * u + a11 * v) ^ 2
-        - ((1 - p) * (a00 ^ 2 * Eu + 2 * a00 * a01 * Euv + a01 ^ 2 * Ev)
-          + p * (a10 ^ 2 * Eu + 2 * a10 * a11 * Euv + a11 ^ 2 * Ev))
-        = (1 - p) * (2 * a00 * a01) * (u * v - Euv) + p * (2 * a10 * a11) * (u * v - Euv) := by
-      rw [← hu2, ← hv2]; ring
-    have hc0 : 0 ≤ (1 - p) * (2 * a00 * a01) * (u * v - Euv) :=
-      mul_nonneg hcoef0 (by linarith [hCS])
-    have hc1 : 0 ≤ p * (2 * a10 * a11) * (u * v - Euv) :=
-      mul_nonneg hcoef1 (by linarith [hCS])
-    linarith [hgoal, hc0, hc1]
-  have hquad := ptn_cons_quadform_eq (p := p) (q := q) (ρ := ρ) (u := u) (v := v) hρsq
-  have hpcx := pcx_two_point_value hp0 hp1 hq1 hq2 u v
-  rw [abs_of_nonneg hunn, abs_of_nonneg hvnn] at hpcx
+  -- Cauchy–Schwarz bounds the cross term in either row of the one-bit kernel.
+  have hrow {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+      OSSS.expect (OSSS.bernoulliWeight p) (fun ω => (a * F₀ ω + b * F₁ ω) ^ 2)
+        ≤ (a * u + b * v) ^ 2 := by
+    rw [ptn_expect_sq_lincomb]
+    change a ^ 2 * Eu + 2 * a * b * Euv + b ^ 2 * Ev ≤ _
+    calc
+      _ ≤ a ^ 2 * Eu + 2 * a * b * (u * v) + b ^ 2 * Ev := by gcongr
+      _ = (a * u + b * v) ^ 2 := by rw [← hu2, ← hv2]; ring
   have hstep1 : ptn_qnormPow p 2 (ptn_kop p ρ f)
       ≤ ((1 - p) * u ^ q + p * v ^ q) ^ (2 / q) := by
-    refine le_trans hbound ?_
-    rw [hquad]; exact hpcx
+    refine le_trans ?_ (htwo u v hunn hvnn)
+    rw [ptn_kop_l2sq_cons]
+    have hk := ptn_kbit_nonneg h0 h1 hp0.le hp1.le
+    exact add_le_add
+      (mul_le_mul_of_nonneg_left (hrow (hk false false) (hk false true)) (sub_nonneg.mpr hp1.le))
+      (mul_le_mul_of_nonneg_left (hrow (hk true false) (hk true true)) hp0.le)
   have hub : u ≤ ptn_qnorm p q g₀ := by
     have hsq : Eu = (ptn_qnorm p 2 F₀) ^ 2 := by
       rw [hEu, ← ptn_qnormPow2_eq_expect_sq, ptn_qnorm2_sq hp0.le hp1.le F₀]
@@ -854,25 +851,52 @@ theorem ptn_tensorStep {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ
         rw [← Real.rpow_mul (ptn_qnormPow_nonneg hp0.le hp1.le q f)]
         congr 1; field_simp
 
-/-- `p`-biased hypercontractivity on `{0, 1}^n`: `‖T_ρ f‖₂ ≤ ‖f‖_q` for `0 < p < 1`, `1 ≤ q ≤ 2` and
-  `ρ² = 4p(1-p)(q - 1)`. The noise rate is not optimal for `p ≠ 1/2`. -/
-theorem ptn_hypercontractivity_fin {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
-    (h1 : ρ ≤ 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p))
+/-- Induction step of the tensorization: hypercontractivity on `{0, 1}^n` implies it on `{0,
+  1}^{n+1}`. -/
+theorem ptn_tensorStep {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1)
+    (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p)) (n : ℕ)
+    (ih : ∀ g : (Fin n → Bool) → ℝ, ptn_qnorm p 2 (ptn_kop p ρ g) ≤ ptn_qnorm p q g)
+    (f : (Fin (n + 1) → Bool) → ℝ) :
+    ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f :=
+  ptn_tensorStep_of_twoPoint hp0 hp1 h0 h1 (by linarith) (fun u v hu hv => by
+    have h := pcx_two_point_value hp0 hp1 hq1 hq2 u v
+    rw [abs_of_nonneg hu, abs_of_nonneg hv] at h
+    rw [ptn_cons_quadform_eq hρsq]
+    exact h) n ih f
+
+section Tensorization
+
+-- All subsequent estimates depend on the two-point bound only through this step.
+variable {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq1 : 1 ≤ q)
+    (step : ∀ n : ℕ,
+      (∀ g : (Fin n → Bool) → ℝ, ptn_qnorm p 2 (ptn_kop p ρ g) ≤ ptn_qnorm p q g) →
+      ∀ f : (Fin (n + 1) → Bool) → ℝ, ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f)
+
+include hq1 step in
+theorem ptn_hypercontractivity_fin_of_step
     (n : ℕ) (f : (Fin n → Bool) → ℝ) :
     ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f := by
   induction n with
   | zero =>
     rw [ptn_kop_fin_zero, ptn_qnorm_fin_zero (by norm_num : (0 : ℝ) < 2),
         ptn_qnorm_fin_zero (by linarith : (0 : ℝ) < q)]
-  | succ m ih => exact ptn_tensorStep hp0 hp1 h0 h1 hq1 hq2 hρsq m (fun g => ih g) f
+  | succ m ih => exact step m ih f
 
-/-- Fourier form of `ptn_hypercontractivity_fin` on `{0, 1}^n`. -/
-theorem ptn_lowDegreeWeight_fin {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
+/-- `p`-biased hypercontractivity on `{0, 1}^n`: `‖T_ρ f‖₂ ≤ ‖f‖_q` for `0 < p < 1`, `1 ≤ q ≤ 2` and
+  `ρ² = 4p(1-p)(q - 1)`. The noise rate is not optimal for `p ≠ 1/2`. -/
+theorem ptn_hypercontractivity_fin {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
     (h1 : ρ ≤ 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p))
+    (n : ℕ) (f : (Fin n → Bool) → ℝ) :
+    ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f :=
+  ptn_hypercontractivity_fin_of_step hq1
+    (ptn_tensorStep hp0 hp1 h0 h1 hq1 hq2 hρsq) n f
+
+include hp0 hp1 hq1 step in
+theorem ptn_lowDegreeWeight_fin_of_step
     (n : ℕ) (f : (Fin n → Bool) → ℝ) :
     (∑ S : Finset (Fin n), (ρ ^ S.card) ^ 2 * (ptn_coeff p f S) ^ 2)
       ≤ (ptn_qnorm p q f) ^ 2 := by
-  have hhc := ptn_hypercontractivity_fin hp0 hp1 h0 h1 hq1 hq2 hρsq n f
+  have hhc := ptn_hypercontractivity_fin_of_step hq1 step n f
   have hlhsnn : 0 ≤ ptn_qnorm p 2 (ptn_kop p ρ f) :=
     Real.rpow_nonneg (ptn_qnormPow_nonneg hp0.le hp1.le 2 _) _
   have hrhsnn : 0 ≤ ptn_qnorm p q f := Real.rpow_nonneg (ptn_qnormPow_nonneg hp0.le hp1.le q f) _
@@ -881,6 +905,15 @@ theorem ptn_lowDegreeWeight_fin {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 :
   rw [ptn_qnorm2_sq hp0.le hp1.le, ptn_qnormPow2_eq_expect_sq, ptn_kop_eq_noiseOp hp0 hp1,
       ptn_noiseOp_l2sq hp0 hp1] at hsq
   exact hsq
+
+/-- Fourier form of `ptn_hypercontractivity_fin` on `{0, 1}^n`. -/
+theorem ptn_lowDegreeWeight_fin {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
+    (h1 : ρ ≤ 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p))
+    (n : ℕ) (f : (Fin n → Bool) → ℝ) :
+    (∑ S : Finset (Fin n), (ρ ^ S.card) ^ 2 * (ptn_coeff p f S) ^ 2)
+      ≤ (ptn_qnorm p q f) ^ 2 :=
+  ptn_lowDegreeWeight_fin_of_step hp0 hp1 hq1
+    (ptn_tensorStep hp0 hp1 h0 h1 hq1 hq2 hρsq) n f
 
 /-- For finite coordinate types `κ` and `ι` with decidable equality, reindexing a sum over
   `{0, 1}^ι` along `σ : κ ≃ ι`, for a summand that is a coordinatewise product `∏_i h i (x i)`
@@ -921,15 +954,13 @@ theorem ptn_kop_reindex {κ : Type*} [Fintype κ] [DecidableEq κ] (σ : κ ≃ 
   rw [← ptn_sum_prod_mul_reindex σ (fun i => ptn_kbit p ρ (y (σ.symm i))) f]
   simp only [Equiv.symm_apply_apply]
 
-/-- `p`-biased hypercontractivity in Fourier form on any finite index type: `∑_S ρ^{2|S|} f̂(S)² ≤
-  ‖f‖_q²` for `ρ² = 4p(1-p)(q - 1)`. -/
-theorem ptn_lowDegreeWeight {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
-    (h1 : ρ ≤ 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p))
+include hp0 hp1 hq1 step in
+theorem ptn_lowDegreeWeight_of_step
     (f : ConfigSpace ι → ℝ) :
     (∑ S : Finset ι, (ρ ^ S.card) ^ 2 * (ptn_coeff p f S) ^ 2)
       ≤ (ptn_qnorm p q f) ^ 2 := by
   set σ : Fin (Fintype.card ι) ≃ ι := (Fintype.equivFin ι).symm with hσ
-  have hfin := ptn_lowDegreeWeight_fin hp0 hp1 h0 h1 hq1 hq2 hρsq (Fintype.card ι)
+  have hfin := ptn_lowDegreeWeight_fin_of_step hp0 hp1 hq1 step (Fintype.card ι)
     (khc_reindex σ f)
   have hL :
       (∑ S : Finset (Fin (Fintype.card ι)),
@@ -942,6 +973,16 @@ theorem ptn_lowDegreeWeight {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 �
         = khc_reindex σ (fun x => (ptn_kop p ρ f x) ^ 2) from rfl, ptn_expect_reindex]
   rw [hL, ptn_qnorm_reindex σ p q f] at hfin
   exact hfin
+
+/-- `p`-biased hypercontractivity in Fourier form on any finite index type: `∑_S ρ^{2|S|} f̂(S)² ≤
+  ‖f‖_q²` for `ρ² = 4p(1-p)(q - 1)`. -/
+theorem ptn_lowDegreeWeight {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
+    (h1 : ρ ≤ 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p))
+    (f : ConfigSpace ι → ℝ) :
+    (∑ S : Finset ι, (ρ ^ S.card) ^ 2 * (ptn_coeff p f S) ^ 2)
+      ≤ (ptn_qnorm p q f) ^ 2 :=
+  ptn_lowDegreeWeight_of_step hp0 hp1 hq1
+    (ptn_tensorStep hp0 hp1 h0 h1 hq1 hq2 hρsq) f
 
 theorem ptn_qnormPow_deriv {p q : ℝ} (hq : 0 < q) (φ : ConfigSpace ι → Bool) (e : ι) :
     ptn_qnormPow p q (bph_deriv (fun ω => if φ ω then (1 : ℝ) else 0) e)
@@ -994,6 +1035,22 @@ theorem ptn_kop_deriv_l2sq {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (ρ : ℝ) (f :
   apply Finset.sum_congr rfl
   intro S _; ring
 
+include hp0 hp1 hq1 step in
+theorem ptn_perCoord_hc_of_step
+    (φ : ConfigSpace ι → Bool) (e : ι) :
+    (∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
+        (ρ ^ (S.erase e).card) ^ 2 * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S
+          / ptn_sigma p) ^ 2)
+      ≤ (OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) := by
+  set f := fun ω => if φ ω then (1 : ℝ) else 0 with hf
+  have hldw := ptn_lowDegreeWeight_of_step hp0 hp1 hq1 step (bph_deriv f e)
+  rw [show (∑ S : Finset ι, (ρ ^ S.card) ^ 2 * (ptn_coeff p (bph_deriv f e) S) ^ 2)
+      = OSSS.expect (OSSS.bernoulliWeight p) (fun x => (ptn_kop p ρ (bph_deriv f e) x) ^ 2) from by
+        rw [ptn_kop_eq_noiseOp hp0 hp1, ptn_noiseOp_l2sq hp0 hp1]] at hldw
+  rw [ptn_kop_deriv_l2sq hp0 hp1] at hldw
+  rw [ptn_qnorm_deriv_sq hp0 hp1 (by linarith : (0 : ℝ) < q)] at hldw
+  exact hldw
+
 /-- `p`-biased hypercontractivity applied to the discrete derivative `∂ₑ 1_A`. -/
 theorem ptn_perCoord_hc {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1)
     (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p))
@@ -1001,15 +1058,55 @@ theorem ptn_perCoord_hc {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ �
     (∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
         (ρ ^ (S.erase e).card) ^ 2 * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S
           / ptn_sigma p) ^ 2)
-      ≤ (OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) := by
-  set f := fun ω => if φ ω then (1 : ℝ) else 0 with hf
-  have hldw := ptn_lowDegreeWeight hp0 hp1 h0 h1 hq1 hq2 hρsq (bph_deriv f e)
-  rw [show (∑ S : Finset ι, (ρ ^ S.card) ^ 2 * (ptn_coeff p (bph_deriv f e) S) ^ 2)
-      = OSSS.expect (OSSS.bernoulliWeight p) (fun x => (ptn_kop p ρ (bph_deriv f e) x) ^ 2) from by
-        rw [ptn_kop_eq_noiseOp hp0 hp1, ptn_noiseOp_l2sq hp0 hp1]] at hldw
-  rw [ptn_kop_deriv_l2sq hp0 hp1] at hldw
-  rw [ptn_qnorm_deriv_sq hp0 hp1 (by linarith : (0 : ℝ) < q)] at hldw
-  exact hldw
+      ≤ (OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) :=
+  ptn_perCoord_hc_of_step hp0 hp1 hq1
+    (ptn_tensorStep hp0 hp1 h0 h1 hq1 hq2 hρsq) φ e
+
+/-- **Card-weighted Fourier sums as sums over coordinates.** Let $I$ be a finite set, let
+$\sigma \ne 0$ and $\rho$ be real numbers, and let $c$ be a real function on the subsets of $I$.
+Then
+$$
+\frac{1}{\sigma^2} \sum_{\emptyset \ne S \subseteq I} |S|\,\rho^{2(|S| - 1)}\,c(S)^2
+  = \sum_{e \in I}\ \sum_{S \subseteq I,\ e \in S} \rho^{2 |S \setminus \{e\}|}
+    \Big(\frac{c(S)}{\sigma}\Big)^2.
+$$
+The Lean sum on the left runs over all subsets; its term for the empty set is $0$, as the
+factor $|S|$ is $0$ and the truncated subtraction keeps the exponent at $0$. With the convention
+$x / 0 = 0$ the identity also holds for $\sigma = 0$, where both sides vanish.
+
+Source: derived here. -/
+theorem ptn_sum_card_mul_sq_eq_sum_coord (σ ρ : ℝ) (c : Finset ι → ℝ) :
+    (1 / σ ^ 2) * ∑ S : Finset ι, (S.card : ℝ) * ((ρ ^ (S.card - 1)) ^ 2 * c S ^ 2)
+      = ∑ e : ι, ∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
+          (ρ ^ (S.erase e).card) ^ 2 * (c S / σ) ^ 2 := by
+  have hinner : ∀ e : ι, (∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
+        (ρ ^ (S.erase e).card) ^ 2 * (c S / σ) ^ 2)
+      = (1 / σ ^ 2) * ∑ S : Finset ι,
+          (if e ∈ S then (ρ ^ (S.card - 1)) ^ 2 * c S ^ 2 else 0) := by
+    intro e
+    rw [Finset.sum_filter, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro S _
+    by_cases he : e ∈ S
+    · rw [ite_eq_left he, ite_eq_left he, Finset.card_erase_of_mem he, div_pow]; ring
+    · rw [ite_eq_right he, ite_eq_right he, mul_zero]
+  simp_rw [hinner]
+  rw [← Finset.mul_sum, Finset.sum_comm]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro S _
+  rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
+
+include hp0 hp1 hq1 step in
+theorem ptn_summed_hc_of_step
+    (φ : ConfigSpace ι → Bool) :
+    (1 / (ptn_sigma p) ^ 2) * ∑ S : Finset ι, (S.card : ℝ) * ((ρ ^ (S.card - 1)) ^ 2
+        * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
+      ≤ ∑ e : ι, (OSSS.infl (OSSS.bernoulliWeight p)
+          (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) :=
+  (ptn_sum_card_mul_sq_eq_sum_coord (ptn_sigma p) ρ
+    (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0))).trans_le
+    (Finset.sum_le_sum fun e _ => ptn_perCoord_hc_of_step hp0 hp1 hq1 step φ e)
 
 /-- `ptn_perCoord_hc` summed over all coordinates. -/
 theorem ptn_summed_hc {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1)
@@ -1018,42 +1115,9 @@ theorem ptn_summed_hc {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
     (1 / (ptn_sigma p) ^ 2) * ∑ S : Finset ι, (S.card : ℝ) * ((ρ ^ (S.card - 1)) ^ 2
         * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
       ≤ ∑ e : ι, (OSSS.infl (OSSS.bernoulliWeight p)
-          (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) := by
-  set σ2 := (ptn_sigma p) ^ 2 with hσ2
-  set cc := fun S : Finset ι => (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 with hcc
-  have hσ2pos : 0 < σ2 := by rw [hσ2]; exact pow_pos (ptn_sigma_pos hp0 hp1) 2
-  have hper : ∀ e : ι,
-      (1 / σ2) * ∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
-          (ρ ^ (S.erase e).card) ^ 2 * cc S
-        ≤ (OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e) ^
-            (2 / q) := by
-    intro e
-    have h := ptn_perCoord_hc hp0 hp1 h0 h1 hq1 hq2 hρsq φ e
-    refine le_trans (le_of_eq ?_) h
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro S _
-    rw [hcc, div_pow, one_div, hσ2]; ring
-  refine le_trans ?_ (Finset.sum_le_sum (fun e _ => hper e))
-  rw [← Finset.mul_sum]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply le_of_eq
-  symm
-  have hinner : ∀ e : ι, (∑ S ∈ univ.filter (fun S : Finset ι => e ∈ S),
-        (ρ ^ (S.erase e).card) ^ 2 * cc S)
-      = ∑ S : Finset ι, (if e ∈ S then (ρ ^ (S.card - 1)) ^ 2 * cc S else 0) := by
-    intro e
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro S _
-    by_cases he : e ∈ S
-    · rw [ite_eq_left he, ite_eq_left he, Finset.card_erase_of_mem he]
-    · rw [ite_eq_right he, ite_eq_right he]
-  simp_rw [hinner]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro S _
-  rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
+          (fun ω => if φ ω then (1 : ℝ) else 0) e) ^ (2 / q) :=
+  ptn_summed_hc_of_step hp0 hp1 hq1
+    (ptn_tensorStep hp0 hp1 h0 h1 hq1 hq2 hρsq) φ
 
 theorem ptn_cap_sum [Nonempty ι] {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2)
     (φ : ConfigSpace ι → Bool) :
@@ -1076,6 +1140,17 @@ theorem ptn_cap_sum [Nonempty ι] {p q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hq1 :
         rw [← Finset.mul_sum]
         rfl
 
+include hp0 hp1 hq1 step in
+theorem ptn_capped_hc_of_step [hι : Nonempty ι] (hq2 : q ≤ 2)
+    (φ : ConfigSpace ι → Bool) :
+    (1 / (ptn_sigma p) ^ 2) * ∑ S : Finset ι, (S.card : ℝ) * ((ρ ^ (S.card - 1)) ^ 2
+        * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
+      ≤ (maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)) ^ (2 / q - 1)
+        * totalInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) :=
+  le_trans (ptn_summed_hc_of_step hp0 hp1 hq1 step φ) (ptn_cap_sum hp0 hp1 hq1 hq2 φ)
+
+end Tensorization
+
 /-- The capped per-coordinate estimate under `μ_p`: `(1/(p(1-p))) ∑_S |S| ρ^{2(|S|-1)} f̂(S)² ≤
   δ^{2/q - 1} ∑ₑ Infₑ`, with `δ = maxₑ Infₑ`. -/
 theorem ptn_capped_hc [Nonempty ι] {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ)
@@ -1085,7 +1160,8 @@ theorem ptn_capped_hc [Nonempty ι] {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (
         * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
       ≤ (maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)) ^ (2 / q - 1)
         * totalInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) :=
-  le_trans (ptn_summed_hc hp0 hp1 h0 h1 hq1 hq2 hρsq φ) (ptn_cap_sum hp0 hp1 hq1 hq2 φ)
+  ptn_capped_hc_of_step hp0 hp1 hq1
+    (ptn_tensorStep hp0 hp1 h0 h1 hq1 hq2 hρsq) hq2 φ
 
 /-- The KKL inequality with constant `2` for every `p ∈ (1/2, q)` with `p < 1`, with the capped
   estimate `ptn_capped_hc` as a hypothesis. Not proved in this library for any `q > 1/2`. -/

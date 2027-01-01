@@ -14,7 +14,6 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 @[expose] public section
@@ -29,64 +28,6 @@ private def des (n : ℕ) (σ : Equiv.Perm (Fin n)) (i : Fin (n - 1)) : Prop :=
 private instance desDec (n : ℕ) (σ : Equiv.Perm (Fin n)) : DecidablePred (des n σ) :=
   fun _ => Nat.decLt _ _
 
-private lemma nat_toggle (X Y : ℕ) (h : X ≠ Y) : Y > X ↔ ¬ X > Y := by
-  constructor
-  · intro h1 h2
-    omega
-  · intro h1
-    omega
-
-private lemma toggle_des (n : ℕ) (a : Fin (n - 1)) (x y : Fin n) (hx : x.val = a.val)
-    (hy : y.val = a.val + 1) (ha1 : a.val < n) (ha2 : a.val + 1 < n)
-    (σ : Equiv.Perm (Fin n)) :
-    des n ((Equiv.swap x y).trans σ) a ↔ ¬ des n σ a := by
-  have hxy : x ≠ y := by
-    intro h
-    have h3 : x.val = y.val := congrArg Fin.val h
-    omega
-  have hxm : (⟨a.val, ha1⟩ : Fin n) = x := Fin.ext hx.symm
-  have hym : (⟨a.val + 1, ha2⟩ : Fin n) = y := Fin.ext hy.symm
-  have hne : (σ x).val ≠ (σ y).val := fun h => hxy (σ.injective (Fin.ext h))
-  have e1 : ((Equiv.swap x y).trans σ) x = σ y := by
-    rw [Equiv.trans_apply, Equiv.swap_apply_left]
-  have e2 : ((Equiv.swap x y).trans σ) y = σ x := by
-    rw [Equiv.trans_apply, Equiv.swap_apply_right]
-  unfold des
-  rw [hxm, hym, e1, e2]
-  exact nat_toggle _ _ hne
-
-private lemma pres_des (n : ℕ) (a j : Fin (n - 1)) (x y : Fin n) (hx : x.val = a.val)
-    (hy : y.val = a.val + 1) (h0 : a ≠ j) (h1 : a.val + 1 ≠ j.val)
-    (h2 : j.val + 1 ≠ a.val) (σ : Equiv.Perm (Fin n)) :
-    des n ((Equiv.swap x y).trans σ) j ↔ des n σ j := by
-  have h0v : a.val ≠ j.val := fun hcon => h0 (Fin.ext hcon)
-  have hj1 : j.val < n := by have h := j.isLt; omega
-  have hj2 : j.val + 1 < n := by have h := j.isLt; omega
-  have hne1 : (⟨j.val, hj1⟩ : Fin n) ≠ x := by
-    intro h
-    have h3 : j.val = x.val := Fin.ext_iff.mp h
-    omega
-  have hne2 : (⟨j.val, hj1⟩ : Fin n) ≠ y := by
-    intro h
-    have h3 : j.val = y.val := Fin.ext_iff.mp h
-    omega
-  have hne3 : (⟨j.val + 1, hj2⟩ : Fin n) ≠ x := by
-    intro h
-    have h3 : j.val + 1 = x.val := Fin.ext_iff.mp h
-    omega
-  have hne4 : (⟨j.val + 1, hj2⟩ : Fin n) ≠ y := by
-    intro h
-    have h3 : j.val + 1 = y.val := Fin.ext_iff.mp h
-    omega
-  have e1 : ((Equiv.swap x y).trans σ) ⟨j.val, hj1⟩ = σ ⟨j.val, hj1⟩ := by
-    rw [Equiv.trans_apply]
-    exact congrArg σ (Equiv.swap_apply_of_ne_of_ne hne1 hne2)
-  have e2 : ((Equiv.swap x y).trans σ) ⟨j.val + 1, hj2⟩ = σ ⟨j.val + 1, hj2⟩ := by
-    rw [Equiv.trans_apply]
-    exact congrArg σ (Equiv.swap_apply_of_ne_of_ne hne3 hne4)
-  unfold des
-  rw [e1, e2]
-
 private lemma key (n : ℕ) (p : ℝ) : ∀ (S : Finset (Fin (n - 1))),
     (∀ i ∈ S, ∀ j ∈ S, i ≠ j → i.val + 1 ≠ j.val ∧ j.val + 1 ≠ i.val) →
     ∑ σ : Equiv.Perm (Fin n), ∏ i ∈ S, (if des n σ i then p else 1)
@@ -96,132 +37,38 @@ private lemma key (n : ℕ) (p : ℝ) : ∀ (S : Finset (Fin (n - 1))),
   · intro _
     simp [Fintype.card_perm]
   · intro a s hnotmem ih hS
-    have hsep : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → i.val + 1 ≠ j.val ∧ j.val + 1 ≠ i.val := by
-      intro i hi j hj hne
-      exact hS i (Finset.mem_insert_of_mem hi) j (Finset.mem_insert_of_mem hj) hne
-    have ih' := ih hsep
-    have hdisj : ∀ j ∈ s, a ≠ j ∧ (a.val + 1 ≠ j.val ∧ j.val + 1 ≠ a.val) := by
-      intro j hj
-      have hne : a ≠ j := by
-        intro hcon
-        subst hcon
-        exact hnotmem hj
-      refine ⟨hne, ?_, ?_⟩
-      · exact (hS a (Finset.mem_insert_self a s) j (Finset.mem_insert_of_mem hj) hne).1
-      · exact (hS a (Finset.mem_insert_self a s) j (Finset.mem_insert_of_mem hj) hne).2
-    have hn0 : 0 < n := by
-      rcases Nat.eq_zero_or_pos n with h0 | hpos
-      · subst h0
-        exact absurd a.isLt (Nat.not_lt_zero _)
-      · exact hpos
-    have ha1 : a.val < n := lt_of_lt_of_le a.isLt (Nat.sub_le n 1)
-    have ha2 : a.val + 1 < n := by
-      have h1 : a.val + 1 ≤ n - 1 := a.isLt
-      have h2 : n - 1 < n := by omega
-      exact lt_of_le_of_lt h1 h2
-    set u : Fin n := ⟨a.val, ha1⟩ with hu_def
-    set v : Fin n := ⟨a.val + 1, ha2⟩ with hv_def
-    have hsw : (Equiv.swap u v).trans
-        (Equiv.swap u v) = Equiv.refl _ := by
-      ext z
-      simp
-    have hww : ∀ σ : Equiv.Perm (Fin n),
-        ((Equiv.swap u v).trans
-          ((Equiv.swap u v).trans σ)) = σ := by
-      intro σ
-      rw [← Equiv.trans_assoc, hsw, Equiv.refl_trans]
-    have htoggle : ∀ σ : Equiv.Perm (Fin n),
-        des n ((Equiv.swap u v).trans σ) a ↔
-          ¬ des n σ a := by
-      intro σ
-      exact toggle_des n a u v (by rw [hu_def]) (by rw [hv_def]) ha1 ha2 σ
-    have hpres : ∀ σ : Equiv.Perm (Fin n), ∀ j ∈ s,
-        des n ((Equiv.swap u v).trans σ) j ↔
-          des n σ j := by
-      intro σ j hj
-      obtain ⟨hnej, h1, h2⟩ := hdisj j hj
-      exact pres_des n a j u v (by rw [hu_def]) (by rw [hv_def]) hnej h1 h2 σ
-    have hAB : (∑ σ ∈ Finset.univ.filter (fun σ => des n σ a),
-          ∏ i ∈ s, (if des n σ i then p else (1:ℝ))) =
-        ∑ σ ∈ Finset.univ.filter (fun σ => ¬ des n σ a),
-          ∏ i ∈ s, (if des n σ i then p else (1:ℝ)) := by
-      apply Finset.sum_bij
-        (fun σ _ => (Equiv.swap u v).trans σ)
-      · intro σ hσ
-        rw [Finset.mem_filter] at hσ ⊢
-        refine ⟨Finset.mem_univ _, ?_⟩
-        rw [htoggle σ]
-        exact not_not_intro hσ.2
-      · intro σ₁ _ σ₂ _ h
-        have h2 := congrArg
-          (fun τ : Equiv.Perm (Fin n) =>
-            (Equiv.swap u v).trans τ) h
-        rwa [hww, hww] at h2
-      · intro τ hτ
-        rw [Finset.mem_filter] at hτ
-        refine ⟨(Equiv.swap u v).trans τ, ?_, ?_⟩
-        · rw [Finset.mem_filter]
-          refine ⟨Finset.mem_univ _, ?_⟩
-          rw [htoggle]
-          exact hτ.2
-        · exact hww τ
-      · intro σ hσ
-        rw [Finset.mem_filter] at hσ
+    specialize ih fun i hi j hj =>
+      hS i (Finset.mem_insert_of_mem hi) j (Finset.mem_insert_of_mem hj)
+    let u : Fin n := ⟨a.val, by omega⟩
+    let v : Fin n := ⟨a.val + 1, by omega⟩
+    let e := Equiv.mulRight (Equiv.swap u v)
+    let weight (t : Finset (Fin (n - 1))) (σ : Equiv.Perm (Fin n)) :=
+      ∏ i ∈ t, if des n σ i then p else 1
+    -- The swap toggles the new descent and leaves every factor indexed by s unchanged.
+    have hpair (σ : Equiv.Perm (Fin n)) :
+        weight (insert a s) σ + weight (insert a s) (e σ) = (1 + p) * weight s σ := by
+      have htoggle : des n (e σ) a ↔ ¬ des n σ a := by
+        have hne : (σ u).val ≠ (σ v).val :=
+          Fin.val_injective.ne (σ.injective.ne (by simp [u, v]))
+        simp only [des, e, Equiv.coe_mulRight, Equiv.Perm.mul_apply, u, v,
+          Equiv.swap_apply_left, Equiv.swap_apply_right]
+        exact ⟨not_lt_of_gt, fun h => lt_of_le_of_ne (le_of_not_gt h) hne⟩
+      have hpres : weight s (e σ) = weight s σ := by
         apply Finset.prod_congr rfl
         intro j hj
-        simp only [hpres σ j hj]
-    have hsum : (∑ σ : Equiv.Perm (Fin n),
-          ∏ i ∈ s, (if des n σ i then p else (1:ℝ)))
-        = (∑ σ ∈ Finset.univ.filter (fun σ => des n σ a),
-          ∏ i ∈ s, (if des n σ i then p else (1:ℝ)))
-          + (∑ σ ∈ Finset.univ.filter (fun σ => ¬ des n σ a),
-          ∏ i ∈ s, (if des n σ i then p else (1:ℝ))) := by
-      have h := Finset.sum_filter_add_sum_filter_not Finset.univ
-        (fun σ : Equiv.Perm (Fin n) => des n σ a)
-        (fun σ => ∏ i ∈ s, (if des n σ i then p else (1:ℝ)))
-      exact h.symm
-    have hprod : ∀ σ : Equiv.Perm (Fin n),
-        (∏ i ∈ insert a s, (if des n σ i then p else (1:ℝ)))
-          = (if des n σ a then p else 1) *
-            ∏ i ∈ s, (if des n σ i then p else (1:ℝ)) :=
-      fun σ => Finset.prod_insert (f := fun i => if des n σ i then p else (1:ℝ)) hnotmem
-    have hmain : (∑ σ : Equiv.Perm (Fin n),
-          (if des n σ a then p else (1:ℝ)) *
-            ∏ i ∈ s, (if des n σ i then p else (1:ℝ)))
-        = (1 + p) * (∑ σ ∈ Finset.univ.filter (fun σ => ¬ des n σ a),
-          ∏ i ∈ s, (if des n σ i then p else (1:ℝ))) := by
-      have e1 : (∑ σ : Equiv.Perm (Fin n),
-            (if des n σ a then p else (1:ℝ)) *
-              ∏ i ∈ s, (if des n σ i then p else (1:ℝ)))
-          = p * (∑ σ ∈ Finset.univ.filter (fun σ => des n σ a),
-            ∏ i ∈ s, (if des n σ i then p else (1:ℝ)))
-            + (∑ σ ∈ Finset.univ.filter (fun σ => ¬ des n σ a),
-            ∏ i ∈ s, (if des n σ i then p else (1:ℝ))) := by
-        rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
-          (fun σ : Equiv.Perm (Fin n) => des n σ a)]
-        congr 1
-        · rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro σ hσ
-          have h2 : des n σ a := (Finset.mem_filter.mp hσ).2
-          change (if des n σ a then p else (1:ℝ)) * _ = p * _
-          simp [h2]
-        · apply Finset.sum_congr rfl
-          intro σ hσ
-          have h2 : ¬ des n σ a := (Finset.mem_filter.mp hσ).2
-          change (if des n σ a then p else (1:ℝ)) * _ = _
-          simp [h2]
-      rw [e1, hAB]
-      ring
-    simp_rw [hprod]
-    rw [hmain]
-    have hB : (∑ σ ∈ Finset.univ.filter (fun σ => ¬ des n σ a),
-        ∏ i ∈ s, (if des n σ i then p else (1:ℝ)))
-        = (Nat.factorial n : ℝ) / 2 ^ s.card * (1 + p) ^ s.card / 2 := by
-      rw [hAB] at hsum
-      rw [ih'] at hsum
-      linarith
-    rw [hB, Finset.card_insert_of_notMem hnotmem, pow_succ, pow_succ]
+        have haj := (ne_of_mem_of_not_mem hj hnotmem).symm
+        obtain ⟨h₁, h₂⟩ := hS a (Finset.mem_insert_self _ _) j (Finset.mem_insert_of_mem hj) haj
+        simp (disch := simp only [ne_eq, Fin.mk.injEq]; omega) only
+          [des, e, Equiv.coe_mulRight, Equiv.Perm.mul_apply, u, v, Equiv.swap_apply_of_ne_of_ne]
+      unfold weight at hpres ⊢
+      simp only [Finset.prod_insert hnotmem, hpres, htoggle, ← add_mul]
+      by_cases h : des n σ a <;> simp [h, add_comm]
+    have hsum := Fintype.sum_congr _ _ hpair
+    rw [Finset.sum_add_distrib, Equiv.sum_comp e, ← Finset.mul_sum] at hsum
+    change (∑ σ, weight s σ) = _ at ih
+    change (∑ σ, weight (insert a s) σ) = _
+    rw [← add_self_div_two (∑ σ, weight (insert a s) σ), hsum, ih,
+      Finset.card_insert_of_notMem hnotmem, pow_succ, pow_succ]
     ring
 
 private lemma card_even_range (m : ℕ) : ((Finset.range m).filter Even).card = (m + 1) / 2 := by

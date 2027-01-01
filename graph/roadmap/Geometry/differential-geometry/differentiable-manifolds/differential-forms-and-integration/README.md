@@ -4,6 +4,7 @@ Differential forms on manifolds and up to a smooth boundary, orientations, integ
 
 - [Differential forms up to a smooth boundary](differential-forms-up-to-a-smooth-boundary/README.md)
 - [Local primitives of closed forms](local-primitives-of-closed-forms.md)
+- [Smooth primitives of a smooth family of exact one-forms](smooth-primitives-of-a-family-of-exact-one-forms.md)
 - [Orientations of manifolds](orientations-of-manifolds/README.md)
 - [Stokes’ theorem on a manifold with smooth boundary](stokes-theorem-on-manifolds-with-boundary/README.md)
 - [Compactly supported forms and wedge duality](compactly-supported-forms-and-duality/README.md)

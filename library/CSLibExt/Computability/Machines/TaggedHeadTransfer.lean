@@ -48,8 +48,6 @@ private theorem search {A Q} (l acc : List A) (q : Q) (a : A) (r : List (Option 
   | nil => rfl
   | cons b l ih => simpa [locate,List.append_assoc] using ih (b::acc)
 
-private abbrev Table (A Q : Type*) := List ((Q × A) × (Q × A × Bool))
-
 /-- **Simulate a partial transition by lookup and adjacent head transfer.**
 Scan from the beginning, look up the state and symbol in the list of instruction records,
 and write the table's replacement. For right motion, tag the next record or append a

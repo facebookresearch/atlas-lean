@@ -911,105 +911,30 @@ private theorem rpsUniform_exists :
   exact stdSimplex_of_weights (fun _ => 1 / 3)
     (fun _ => show (0 : ℝ) ≤ 1 / 3 by norm_num) hsum
 
-private theorem rps_uniform_mulVec (u : StdSimplex ℝ (Fin 3))
-    (hu : ∀ i, u.weights i = 1 / 3) (i : Fin 3) :
-    (rockPaperScissors *ᵥ u.weights) i = 0 := by
-  fin_cases i
-  · norm_num [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_three, hu, rockPaperScissors]
-  · norm_num [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_three, hu, rockPaperScissors]
-  · norm_num [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_three, hu, rockPaperScissors]
-
-private theorem rps_uniform_vecMul (u : StdSimplex ℝ (Fin 3))
-    (hu : ∀ i, u.weights i = 1 / 3) (j : Fin 3) :
-    (u.weights ᵥ* rockPaperScissors) j = 0 := by
-  fin_cases j
-  · norm_num [Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three, hu, rockPaperScissors]
-  · norm_num [Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three, hu, rockPaperScissors]
-  · norm_num [Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three, hu, rockPaperScissors]
-
-private theorem rps_payoff_right (u : StdSimplex ℝ (Fin 3))
-    (hu : ∀ i, u.weights i = 1 / 3) (p : StdSimplex ℝ (Fin 3)) :
-    p.weights ⬝ᵥ (rockPaperScissors *ᵥ u.weights) = 0 := by
-  calc p.weights ⬝ᵥ (rockPaperScissors *ᵥ u.weights)
-      = ∑ i, p.weights i * (rockPaperScissors *ᵥ u.weights) i := rfl
-    _ = 0 := by simp [rps_uniform_mulVec u hu]
-
-private theorem rps_payoff_left (u : StdSimplex ℝ (Fin 3))
-    (hu : ∀ i, u.weights i = 1 / 3) (q : StdSimplex ℝ (Fin 3)) :
-    u.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights) = 0 := by
-  have hexpand : u.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights)
-      = ∑ j, (u.weights ᵥ* rockPaperScissors) j * q.weights j := by
-    rw [Matrix.dot_mulVec_eq_sum_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Matrix.vecMul_apply_eq_sum, Finset.sum_mul]
-  rw [hexpand]
-  simp [rps_uniform_vecMul u hu]
+/-- Helper: some strategy with weight `1 / 3` on each action is both a maximin and a minimax
+strategy of rock-paper-scissors, and the game has value `0`. -/
+private theorem rps_uniform_certificate :
+    ∃ u : StdSimplex ℝ (Fin 3), (∀ i, u.weights i = 1 / 3) ∧
+      matrixGameValue rockPaperScissors = 0 ∧
+        IsMaximinStrategy rockPaperScissors u ∧ IsMinimaxStrategy rockPaperScissors u := by
+  obtain ⟨u, hu⟩ := rpsUniform_exists
+  refine ⟨u, hu, matrixGameValue_eq_of_certificate u u (fun j => ?_) fun i => ?_⟩
+  · fin_cases j <;>
+      norm_num [Matrix.vecMul_apply_eq_sum, Fin.sum_univ_three, hu, rockPaperScissors]
+  · fin_cases i <;>
+      norm_num [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_three, hu, rockPaperScissors]
 
 /-- Rock-paper-scissors has value zero. -/
 theorem matrixGameValue_rockPaperScissors : matrixGameValue rockPaperScissors = 0 := by
-  obtain ⟨u, hu⟩ := rpsUniform_exists
-  have hle : matrixGameValue rockPaperScissors ≤ 0 := by
-    have : Nonempty (Fin 3) := ⟨⟨0, by norm_num⟩⟩
-    exact ciSup_le (fun p =>
-      calc (⨅ q : StdSimplex ℝ (Fin 3),
-            p.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights))
-          ≤ p.weights ⬝ᵥ (rockPaperScissors *ᵥ u.weights) :=
-            ciInf_le (bddBelow_payoff_left rockPaperScissors p) u
-        _ = 0 := rps_payoff_right u hu p)
-  have hinf0 : (⨅ q : StdSimplex ℝ (Fin 3),
-      u.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights)) = 0 := by
-    apply le_antisymm
-    · exact ciInf_le_of_le (bddBelow_payoff_left rockPaperScissors u) u
-        (rps_payoff_left u hu u).le
-    · have : Nonempty (Fin 3) := ⟨⟨0, by norm_num⟩⟩
-      exact le_ciInf (fun q => (rps_payoff_left u hu q).ge)
-  have hge : 0 ≤ matrixGameValue rockPaperScissors :=
-    le_ciSup_of_le (bddAbove_maximin_range rockPaperScissors u) u hinf0.ge
-  exact le_antisymm hle hge
+  obtain ⟨-, -, h, -⟩ := rps_uniform_certificate
+  exact h
 
 /-- In rock-paper-scissors the uniform strategy, with weight `1 / 3` on each action, is a maximin
 strategy of the row player and a minimax strategy of the column player. -/
 theorem rockPaperScissors_uniform_optimal :
     ∃ p q : StdSimplex ℝ (Fin 3), (∀ i, p.weights i = 1 / 3) ∧ (∀ j, q.weights j = 1 / 3) ∧
       IsMaximinStrategy rockPaperScissors p ∧ IsMinimaxStrategy rockPaperScissors q := by
-  obtain ⟨u, hu⟩ := rpsUniform_exists
-  refine ⟨u, u, hu, hu, ?_, ?_⟩
-  · have hinf0 : (⨅ q : StdSimplex ℝ (Fin 3),
-        u.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights)) = 0 := by
-      apply le_antisymm
-      · exact ciInf_le_of_le (bddBelow_payoff_left rockPaperScissors u) u
-          (rps_payoff_left u hu u).le
-      · have : Nonempty (Fin 3) := ⟨⟨0, by norm_num⟩⟩
-        exact le_ciInf (fun q => (rps_payoff_left u hu q).ge)
-    have hsup0 : (⨆ p : StdSimplex ℝ (Fin 3), ⨅ q : StdSimplex ℝ (Fin 3),
-        p.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights)) = 0 :=
-      matrixGameValue_rockPaperScissors
-    change (⨅ q : StdSimplex ℝ (Fin 3),
-        u.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights))
-      = ⨆ p : StdSimplex ℝ (Fin 3), ⨅ q : StdSimplex ℝ (Fin 3),
-        p.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights)
-    rw [hinf0, hsup0]
-  · have hsup0' : (⨆ p : StdSimplex ℝ (Fin 3),
-        p.weights ⬝ᵥ (rockPaperScissors *ᵥ u.weights)) = 0 := by
-      apply le_antisymm
-      · have : Nonempty (Fin 3) := ⟨⟨0, by norm_num⟩⟩
-        exact ciSup_le (fun p => (rps_payoff_right u hu p).le)
-      · exact le_ciSup_of_le (bddAbove_payoff_right rockPaperScissors u) u
-          (rps_payoff_right u hu u).ge
-    have hminimax0 : (⨅ q' : StdSimplex ℝ (Fin 3), ⨆ p : StdSimplex ℝ (Fin 3),
-        p.weights ⬝ᵥ (rockPaperScissors *ᵥ q'.weights)) = 0 := by
-      have hmm := matrixGame_minimax (show 0 < 3 by norm_num) (show 0 < 3 by norm_num)
-        rockPaperScissors
-      have hval : (⨆ p : StdSimplex ℝ (Fin 3), ⨅ q : StdSimplex ℝ (Fin 3),
-          p.weights ⬝ᵥ (rockPaperScissors *ᵥ q.weights)) = 0 :=
-        matrixGameValue_rockPaperScissors
-      rw [← hmm]
-      exact hval
-    change (⨆ p : StdSimplex ℝ (Fin 3),
-        p.weights ⬝ᵥ (rockPaperScissors *ᵥ u.weights))
-      = ⨅ q' : StdSimplex ℝ (Fin 3), ⨆ p : StdSimplex ℝ (Fin 3),
-        p.weights ⬝ᵥ (rockPaperScissors *ᵥ q'.weights)
-    rw [hsup0', hminimax0]
+  obtain ⟨u, hu, -, h⟩ := rps_uniform_certificate
+  exact ⟨u, u, hu, hu, h⟩
 
 end MathlibExt.GameTheory.ZeroSumLP

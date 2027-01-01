@@ -194,15 +194,20 @@ private def ortho (L : Submodule ℝ (Fin n → ℝ)) : Submodule ℝ (Fin n →
     intro r a ha v hv
     rw [dotProduct_smul, ha v hv, smul_zero]
 
-private lemma deriv_dot {x : ℝ → Fin n → ℝ} {t : ℝ} (ht : 0 < t)
+private lemma deriv_dot {x : ℝ → Fin n → ℝ} {t : ℝ} (ht : 0 ≤ t)
     (hx : DifferentiableAt ℝ x t) (w : Fin n → ℝ)
     (h : ∀ r, 0 < r → w ⬝ᵥ x r = w ⬝ᵥ x 1) : w ⬝ᵥ deriv x t = 0 := by
   have hd : HasDerivAt (fun r ↦ w ⬝ᵥ x r) (w ⬝ᵥ deriv x t) t :=
     HasDerivAt.fun_sum fun j _ ↦ (hasDerivAt_pi.mp hx.hasDerivAt j).const_mul (w j)
-  have hc : HasDerivAt (fun _ : ℝ ↦ w ⬝ᵥ x 1) (w ⬝ᵥ deriv x t) t :=
-    hd.congr_of_eventuallyEq (by
-      filter_upwards [lt_mem_nhds ht] with r hr using (h r hr).symm)
-  exact hc.unique (hasDerivAt_const _ _)
+  have hEq : ∀ r ∈ Ioi t, w ⬝ᵥ x r = w ⬝ᵥ x 1 := fun r hr ↦ h r (ht.trans_lt hr)
+  have ht1 : w ⬝ᵥ x t = w ⬝ᵥ x 1 := by
+    have hc := (hd.continuousAt.continuousWithinAt (s := Ioi t)).tendsto
+    have h2 : Filter.Tendsto (fun r ↦ w ⬝ᵥ x r) (nhdsWithin t (Ioi t)) (nhds (w ⬝ᵥ x 1)) :=
+      tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun r hr ↦ (hEq r hr).symm)
+    exact tendsto_nhds_unique hc h2
+  have hc' : HasDerivWithinAt (fun _ : ℝ ↦ w ⬝ᵥ x 1) (w ⬝ᵥ deriv x t) (Ioi t) t :=
+    (hd.hasDerivWithinAt (s := Ioi t)).congr (fun r hr ↦ (hEq r hr).symm) ht1.symm
+  exact (uniqueDiffWithinAt_Ioi t).eq_deriv _ hc' (hasDerivWithinAt_const t _ _)
 
 private lemma energy {x s p q : Fin n → ℝ} {t : ℝ}
     (hc : ∀ i, x i * s i = t) (hd : ∀ i, p i * s i + x i * q i = 1)
@@ -303,9 +308,16 @@ private lemma majorant_integral (n : ℕ) (d : ℝ) :
           field_simp
   · simp [majorant, hd]
 
-private lemma majorant_bound {t d a : ℝ} (ht : 0 < t) (ha : 0 < a)
+private lemma majorant_bound {t d a : ℝ}
     (hl : t ^ 2 * a ≤ d) (hu : a * d ≤ ((n : ℝ) + 1) ^ 2) :
     ENNReal.ofReal (Real.sqrt (t * a) / t) ≤ majorant n d t := by
+  rcases le_or_gt t 0 with ht | ht
+  · rw [ENNReal.ofReal_of_nonpos (div_nonpos_of_nonneg_of_nonpos (Real.sqrt_nonneg _) ht)]
+    exact zero_le
+  rcases le_or_gt a 0 with ha | ha
+  · rw [Real.sqrt_eq_zero'.mpr (mul_nonpos_of_nonneg_of_nonpos ht.le ha), zero_div,
+      ENNReal.ofReal_zero]
+    exact zero_le
   have hd : 0 < d := lt_of_lt_of_le (by positivity) hl
   rw [majorant, ite_eq_left hd]
   split
@@ -333,9 +345,13 @@ private lemma sum_sqrt_bound (f : Fin n → ℝ) (hf : ∀ i, 0 ≤ f i) :
     rw [sq]
     exact mul_le_mul_of_nonneg_left (Finset.single_le_sum (fun j _ ↦ hf j) hi) (hf i)
 
-private lemma curvature_bound (x s : ℝ → Fin n → ℝ) {t : ℝ} (ht : 0 < t) :
+private lemma curvature_bound (x s : ℝ → Fin n → ℝ) {t : ℝ} :
     ENNReal.ofReal (curvature x s t / t) ≤
       ∑ i, ENNReal.ofReal (Real.sqrt (t * |deriv x t i * deriv s t i|) / t) := by
+  rcases le_or_gt t 0 with ht | ht
+  · rw [ENNReal.ofReal_of_nonpos (p := curvature x s t / t)
+      (div_nonpos_of_nonneg_of_nonpos (Real.sqrt_nonneg _) ht)]
+    exact zero_le
   let f (i : Fin n) := t * |deriv x t i * deriv s t i|
   have hf (i) : 0 ≤ f i := by unfold f; positivity
   have h : curvature x s t ≤ ∑ i, Real.sqrt (f i) := by
@@ -349,7 +365,7 @@ private lemma curvature_bound (x s : ℝ → Fin n → ℝ) {t : ℝ} (ht : 0 < 
 
 private lemma coordinate_bound {L : Submodule ℝ (Fin n → ℝ)}
     {F G : Finset (Fin n → ℝ)} (hF : Generates L F) (hG : Generates (ortho L) G)
-    {x s p q x₁ s₁ : Fin n → ℝ} {t : ℝ} (ht : 0 < t)
+    {x s p q x₁ s₁ : Fin n → ℝ} {t : ℝ}
     (hx : x - x₁ ∈ L) (hs : s - s₁ ∈ ortho L) (hp : p ∈ L) (hq : q ∈ ortho L)
     (hc : ∀ i, x i * s i = t) (hd : ∀ i, p i * s i + x i * q i = 1) (i : Fin n) :
     ENNReal.ofReal (Real.sqrt (t * |p i * q i|) / t) ≤
@@ -371,7 +387,7 @@ private lemma coordinate_bound {L : Submodule ℝ (Fin n → ℝ)}
   have sw := (abs_nonneg _).trans lw
   have sv := (abs_nonneg _).trans lv
   refine le_trans (b := majorant n (scale s₁ w i * scale x₁ v i) t) ?_ ?_
-  · apply majorant_bound ht (abs_pos.mpr hi)
+  · apply majorant_bound
     · rw [← he i, mul_comm |(x - t • p) i|]
       exact mul_le_mul lw lv (abs_nonneg _) sw
     · rw [abs_mul, mul_mul_mul_comm, sq]
@@ -386,9 +402,13 @@ private lemma path_bound {m : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
     (hG : Generates (ortho (LinearMap.ker A.mulVecLin)) G)
     {b : Fin m → ℝ} {c : Fin n → ℝ} {x s : ℝ → Fin n → ℝ} {y : ℝ → Fin m → ℝ}
     (h : ∀ t, 0 < t → IsCentralPathPoint A b c t (x t) (y t) (s t))
-    (t : ℝ) (ht : 0 < t) :
+    (t : ℝ) :
     ENNReal.ofReal (curvature x s t / t) ≤
       ∑ i, ∑ w ∈ F, ∑ v ∈ G, majorant n (scale (s 1) w i * scale (x 1) v i) t := by
+  rcases le_or_gt t 0 with ht | ht
+  · rw [ENNReal.ofReal_of_nonpos (p := curvature x s t / t)
+      (div_nonpos_of_nonneg_of_nonpos (Real.sqrt_nonneg _) ht)]
+    exact zero_le
   by_cases hx : DifferentiableAt ℝ x t
   · by_cases hs : DifferentiableAt ℝ s t
     · let L := LinearMap.ker A.mulVecLin
@@ -401,10 +421,10 @@ private lemma path_bound {m : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
       have hp : deriv x t ∈ L := by
         change A *ᵥ deriv x t = 0
         funext j
-        apply deriv_dot ht hx (A j)
+        apply deriv_dot ht.le hx (A j)
         intro r hr
         exact congrFun ((h r hr).2.1.trans (h 1 one_pos).2.1.symm) j
-      have hq : deriv s t ∈ ortho L := fun w hw ↦ deriv_dot ht hs w (he w hw)
+      have hq : deriv s t ∈ ortho L := fun w hw ↦ deriv_dot ht.le hs w (he w hw)
       have h₁ : x t - x 1 ∈ L := by
         change A *ᵥ (x t - x 1) = 0
         rw [mulVec_sub, (h t ht).2.1, (h 1 one_pos).2.1, sub_self]
@@ -416,8 +436,8 @@ private lemma path_bound {m : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
         exact (hm.congr_of_eventuallyEq (f₁ := id) (by
           filter_upwards [lt_mem_nhds ht] with r hr using ((h r hr).1 i).symm)).unique
             (hasDerivAt_id t)
-      exact (curvature_bound x s ht).trans (Finset.sum_le_sum fun i _ ↦
-        coordinate_bound hF hG ht h₁ h₂ hp hq (h t ht).1 hd i)
+      exact (curvature_bound x s (t := t)).trans (Finset.sum_le_sum fun i _ ↦
+        coordinate_bound hF hG h₁ h₂ hp hq (h t ht).1 hd i)
     · simp [curvature, deriv_zero_of_not_differentiableAt hs]
   · simp [curvature, deriv_zero_of_not_differentiableAt hx]
 
@@ -437,6 +457,10 @@ nonsingular submatrices); Theorem 2.4: I(0, ∞) ≤ O(n^{3.5} log(χ̄*_A + n))
 : D positive diagonal}; Lemma 2.1(ii): if κ vanishes somewhere it vanishes everywhere (the case
 excluded by A.3, where the integral is 0),
 https://optimization-online.org/wp-content/uploads/2005/09/1221.pdf.
+
+The formal proof does not use the rank condition `A.rank = m` or the standing assumptions; both
+are introduced as `_`. They are kept because they are part of the problem statement
+`curvatureIntegralBoundedByA`, and removing them would change that definition's meaning.
 -/
 public theorem curvatureIntegralBoundedByA_holds : curvatureIntegralBoundedByA
     := by
@@ -445,7 +469,7 @@ public theorem curvatureIntegralBoundedByA_holds : curvatureIntegralBoundedByA
   obtain ⟨G, hG⟩ := generators (ortho (LinearMap.ker A.mulVecLin))
   refine ⟨∑ _i : Fin n, ∑ _w ∈ F, ∑ _v ∈ G, (2 * (n + 1 : ℝ) + 2), ?_⟩
   intro b c _ x s y h
-  refine (setLIntegral_mono' measurableSet_Ioi (path_bound hF hG h)).trans ?_
+  refine (setLIntegral_mono' measurableSet_Ioi (fun t _ ↦ path_bound hF hG h t)).trans ?_
   rw [lintegral_finsetSum _ (fun _ _ ↦ by
     apply Finset.measurable_fun_sum
     intro w _

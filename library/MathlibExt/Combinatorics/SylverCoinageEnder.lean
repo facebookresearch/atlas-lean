@@ -75,7 +75,7 @@ public theorem isSylverNPosition_of_ender {M : Set ℕ} {F : ℕ}
   have hxF := lt_of_le_of_ne (hF.2 hxM) (ne_of_mem_of_not_mem hx hFnot)
   have hgen : F ∈ AddSubmonoid.closure (insert x M) := by
     by_contra hgap
-    exact sylverEnder_eliminates_largest_move hF hender hF1 x hxM hxF hgap
+    exact sylverEnder_eliminates_largest_move hF hender x hxM hxF hgap
   -- A winning reply to F would also win if played directly, since it generates F.
   by_contra hnext
   apply hn (.move hxM ?_)

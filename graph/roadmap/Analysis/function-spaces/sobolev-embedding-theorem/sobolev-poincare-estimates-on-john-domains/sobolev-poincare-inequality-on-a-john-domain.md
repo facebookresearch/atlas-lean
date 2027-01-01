@@ -15,17 +15,20 @@ These are integrals, not averages, in the two norms. No zero boundary values or 
 - [Bounded John domain](bounded-john-domain.md): the center lies inside the domain and the paths obey the displacement condition.
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): the function and its weak first derivatives lie in $L^p$ on the domain.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the hypothesis $u\in C^\infty(\Omega)$ means smoothness to every finite order on the open domain, not smooth extension to its boundary.
-- [Spatial mean](../../sobolev-classes-on-space-time-cylinders/spatial-mean.md): subtract the Lebesgue mean on the entire domain.
+- [Weak derivative of order `m` on a set](../../sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md): the components of $\nabla u$ are the first weak derivatives on $\Omega$.
+- [Spatial mean](../../sobolev-classes-on-space-time-cylinders/spatial-mean.md): $u_\Omega$ is the Lebesgue mean on the entire domain.
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the two exponents are $p^*$ for the centered function and $p$ for the gradient length.
 
 ## Proof depends on
 
-- [Pointwise potential estimate on a John domain](pointwise-potential-estimate-on-a-john-domain.md): bound $|u-u_\Omega|$ pointwise almost everywhere by the order-one potential of $|\nabla u|\mathbf1_\Omega$.
-- [Monotonicity of the integral almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): raise the nonnegative bound to the power $p^*$ and integrate; the potential norm on the whole space bounds the norm restricted to the domain.
+- [Pointwise potential estimate on a John domain](pointwise-potential-estimate-on-a-john-domain.md): the almost-everywhere bound for $|u-u_\Omega|$ by the order-one potential of $|\nabla u|\mathbf 1_\Omega$, with constant depending only on $n,c_J$.
+- [Restricting the measure computes an indicator seminorm](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/indicators-in-lp-spaces/restricting-the-measure-computes-an-indicator-se.md): the $L^p$ norm of $|\nabla u|$ on $\Omega$ equals the whole-space norm of its zero extension.
+- [Strong $L^p$ to $L^q$ bound for Riesz potentials](../../../harmonic-analysis/real-variable-methods/fractional-integration-and-riesz-potentials/strong-lp-to-lq-bound-for-riesz-potentials.md): the $L^p(\mathbb R^n)\to L^{p^*}(\mathbb R^n)$ bound for the unnormalized potential of order one, for $1<p<n$.
+- [Monotonicity of the integral almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): comparison of the integrals of the nonnegative $p^*$-th powers under almost-everywhere domination.
 
 ## Expansion
 
-Attach the strong Riesz-potential estimate $I_1:L^p(\mathbb R^n)\to L^{np/(n-p)}(\mathbb R^n)$ from §5.2, Theorem 5.17, pp. 129–130, used at the end of Theorem 5.33.
+The outstanding proof input for strong fractional integration is the [strong $L^p$ bound for centered maximal averages](../../../harmonic-analysis/real-variable-methods/level-set-bounds-for-centered-maximal-averages/strong-lp-bound-for-centered-maximal-averages.md) on $\mathbb R^n$.
 
 ## Sources
 

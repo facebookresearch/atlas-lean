@@ -13,6 +13,7 @@ import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Host
+import CSLibExt.Computability.Complexity.Karp.FlowShop.Verifier
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -1264,36 +1265,20 @@ private def normLabel (s : NormSite) : NormalizeMachine.Lab → Lab
 
 /-! ### Embeddings -/
 
-private def boolEmb {A : Type} (f : A → K) (hf : Injective f) :
-    SEmb (fun _ : A => Bool) (fun _ : K => Bool) :=
-  ⟨f, hf, fun _ => Equiv.refl _⟩
+open Cslib.Complexity.ClosestValidityTools (SplitKeys)
+open FlowShop.Verifier (normEmb)
 
-private def splitKey (s : SplitSite) : PairSplit.K → K
-  | .input => splitIn s
-  | .left => splitOut s
-  | .scratch => .splitTemp
+private def splitStacks (s : SplitSite) : SplitKeys K := by
+  refine ⟨splitIn s, splitOut s, .splitTemp, ?_, ?_, ?_⟩ <;> cases s <;> simp [splitIn, splitOut]
 
-private def splitEmb (s : SplitSite) : SEmb (fun _ : PairSplit.K => Bool) (fun _ : K => Bool) :=
-  boolEmb (splitKey s) (by
-    intro a b h
-    cases s <;> cases a <;> cases b <;> simp_all [splitKey, splitIn, splitOut])
-
-private def normKey (s : NormSite) : NormalizeMachine.K → K
-  | .input => normIn s
-  | .output => normOut s
-  | .buffer => .normTemp
-
-private def normEmb (s : NormSite) :
-    SEmb (fun _ : NormalizeMachine.K => Bool) (fun _ : K => Bool) :=
-  boolEmb (normKey s) (by
-    intro a b h
-    cases s <;> cases a <;> cases b <;> simp_all [normKey, normIn, normOut])
+private def normStacks (s : NormSite) : SplitKeys K := by
+  refine ⟨normIn s, normOut s, .normTemp, ?_, ?_, ?_⟩ <;> cases s <;> simp [normIn, normOut]
 
 /-! ### The program -/
 
 private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
-  | .split s l => mapS (splitEmb s) (splitLabel s) (PairSplit.prog l)
-  | .norm s l => mapS (normEmb s) (normLabel s) (NormalizeMachine.prog l)
+  | .split s l => mapS (splitStacks s).emb (splitLabel s) (PairSplit.prog l)
+  | .norm s l => mapS (normEmb (normStacks s)) (normLabel s) (NormalizeMachine.prog l)
   | .lt s f => ltRaw (ltArgs s).1 (ltArgs s).2 .s1 .s2 (fun f => .lt s f) (fun o => .ltR₁ s o) f
   | .ltR₁ s o => moveAll .s1 (ltArgs s).1 (.ltR₁ s o) (.ltR₂ s o)
   | .ltR₂ s o => moveAll .s2 (ltArgs s).2 (.ltR₂ s o) (afterLt s o)
@@ -1348,12 +1333,12 @@ private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   | .yes | .no => .halt
 
 private theorem split_embeds (s : SplitSite) :
-    Embeds (splitEmb s) (splitLabel s) PairSplit.prog prog := by
+    Embeds (splitStacks s).emb (splitLabel s) PairSplit.prog prog := by
   intro l
   cases l <;> simp [splitLabel, prog, PairSplit.prog]
 
 private theorem norm_embeds (s : NormSite) :
-    Embeds (normEmb s) (normLabel s) NormalizeMachine.prog prog := by
+    Embeds (normEmb (normStacks s)) (normLabel s) NormalizeMachine.prog prog := by
   intro l
   cases l <;> simp [normLabel, prog, NormalizeMachine.prog]
 
@@ -1365,24 +1350,6 @@ section Comp
 
 open MetaMathlibExt.BitstringEncoding Computability
 
-private theorem eq_of_agrees {A : Type} {E : SEmb (fun _ : A => Bool) (fun _ : K => Bool)}
-    {S T U : K → List Bool} {Q : A → List Bool}
-    (hT : Agree E Q T) (hU : Agree E Q U) (hFT : Frame E S T) (hFU : Frame E S U) :
-    T = U := by
-  classical
-  funext k
-  by_cases hk : ∃ a, E.e a = k
-  · obtain ⟨a, rfl⟩ := hk
-    exact (hT a).trans (hU a).symm
-  · have hne : ∀ a, E.e a ≠ k := fun a ha => hk ⟨a, ha⟩
-    exact (hFT k hne).trans (hFU k hne).symm
-
-private theorem splitIn_ne_out : ∀ s, splitIn s ≠ splitOut s := by decide
-private theorem splitTemp_ne_in : ∀ s, K.splitTemp ≠ splitIn s := by decide
-private theorem splitTemp_ne_out : ∀ s, K.splitTemp ≠ splitOut s := by decide
-private theorem normIn_ne_out : ∀ s, normIn s ≠ normOut s := by decide
-private theorem normTemp_ne_in : ∀ s, K.normTemp ≠ normIn s := by decide
-private theorem normTemp_ne_out : ∀ s, K.normTemp ≠ normOut s := by decide
 private theorem normTemp_ne_split : ∀ s, K.normTemp ≠ splitIn s := by decide
 private theorem copySrc_ne_dst : ∀ s, copySrc s ≠ copyDst s := by decide
 private theorem copySrc_ne_temp : ∀ s, copySrc s ≠ .copyTemp := by decide
@@ -1397,46 +1364,15 @@ private theorem split_run (s : SplitSite) (S : K → List Bool) (v : Bool)
       ⟨some (if (undelimit (S (splitIn s))).isSome then afterSplit s else .no), v', T⟩ ∧
       ∀ p r, undelimit (S (splitIn s)) = some (p, r) →
         T = update (update S (splitIn s) r) (splitOut s) p := by
-  have h₁ := splitIn_ne_out s
-  have h₂ := splitTemp_ne_in s
-  have h₃ := splitTemp_ne_out s
-  obtain ⟨v', T, hr, hf, ha⟩ := PairSplit.run_embedded (splitEmb s) (splitLabel s)
-    (split_embeds s) (S (splitIn s)) v S (by
-      intro k
-      cases k <;> simp [splitEmb, boolEmb, splitKey, PairSplit.st, hout, hbuf])
-  refine ⟨v', T, ?_, fun p r hp => ?_⟩
-  · cases h : (undelimit (S (splitIn s))).isSome <;> simpa [h, splitLabel] using hr
-  · refine eq_of_agrees (ha p r hp) ?_ hf ?_
-    · intro k
-      cases k <;> simp [splitEmb, boolEmb, splitKey, PairSplit.st, hbuf, h₁, h₂, h₃]
-    · intro k hk
-      have h₁ := hk PairSplit.K.input
-      have h₂ := hk PairSplit.K.left
-      simp only [splitEmb, boolEmb, splitKey] at h₁ h₂
-      simp [update_of_ne h₁.symm, update_of_ne h₂.symm]
+  simpa only [apply_ite (splitLabel s)] using!
+    FlowShop.Verifier.split_run (splitStacks s) (splitLabel s) (split_embeds s) S v hout hbuf
 
 private theorem norm_run (s : NormSite) (S : K → List Bool) (v : Bool)
     (hout : S (normOut s) = []) (hbuf : S .normTemp = []) :
     ∃ v', RunLe prog (2 * (S (normIn s)).length + 3)
       ⟨some (.norm s (.read none)), v, S⟩ ⟨some (afterNorm s), v',
-        update (update S (normIn s) []) (normOut s) (normalizeNat (S (normIn s)))⟩ := by
-  have h₁ := normIn_ne_out s
-  have h₂ := normTemp_ne_in s
-  have h₃ := normTemp_ne_out s
-  obtain ⟨v', hr⟩ := normalizeNat_run_frame (S (normIn s)) [] v
-  obtain ⟨T, ht, ha, hf⟩ := runLe_embed (normLabel s) (norm_embeds s) hr (S' := S) (by
-    intro k
-    cases k <;> simp [normEmb, boolEmb, normKey, NormalizeMachine.st, hout, hbuf])
-  have hs : T = update (update S (normIn s) []) (normOut s) (normalizeNat (S (normIn s))) := by
-    refine eq_of_agrees ha ?_ hf ?_
-    · intro k
-      cases k <;> simp [normEmb, boolEmb, normKey, NormalizeMachine.st, hbuf, h₁, h₂, h₃]
-    · intro k hk
-      have h₁ := hk NormalizeMachine.K.input
-      have h₂ := hk NormalizeMachine.K.output
-      simp only [normEmb, boolEmb, normKey] at h₁ h₂
-      simp [update_of_ne h₁.symm, update_of_ne h₂.symm]
-  exact ⟨v', hs ▸ ht⟩
+        update (update S (normIn s) []) (normOut s) (normalizeNat (S (normIn s)))⟩ :=
+  FlowShop.Verifier.norm_run (normStacks s) (normLabel s) (norm_embeds s) S v hout hbuf
 
 /-- Normalized number. -/
 private abbrev enc (p : List Bool) : List Bool := encodeNat (decodeNat p)

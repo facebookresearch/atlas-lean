@@ -145,12 +145,6 @@ private lemma lift_mk_substitute {G : Type*} [Group G] {m k : ℕ} (A : Fin k �
     rw [hs, ← FreeGroup.mul_mk, map_mul, ih]
     cases b <;> simp [← FreeGroup.inv_mk]
 
-private lemma getElem_cons_map {α β : Type*} (f : α → β) (a : α) (l : List α) (j : ℕ)
-    (h : j < (f a :: l.map f).length) :
-    (f a :: l.map f)[j] = f ((a :: l)[j]'(by simpa using h)) := by
-  cases j with
-  | zero => rfl
-  | succ j => simp
 
 private lemma solvable_cast {G : Type*} [Group G] {n m : ℕ} (h : m = n)
     (l r : Fin (n + 1) → G) (l' r' : Fin (m + 1) → G)

@@ -42,12 +42,14 @@ is injective. Thus a specified homomorphism on the reduction has at most one lif
 
 - [Yoneda lemma, covariant form](../../../CategoryTheory/categories-and-functors/yoneda-lemma-and-representable-functors/yoneda-lemma.md),
   for testing cancellation of multiplication by $p$ on the truncated coordinate algebras
+- [Cancellation on a formal p-divisible source](cancellation-on-a-formal-p-divisible-source.md)
+- [Formal group values on algebras with zero Frobenius](formal-group-values-on-algebras-with-zero-frobenius.md)
+- In a commutative algebra killed by $p$, the $p^j$-power map is additive. Its kernel is an ideal, also for a nonunital algebra.
+- In a short exact sequence of abelian groups, the product of annihilators of the outer groups annihilates the middle group.
 
 ## Expansion
 
-Separate cancellation of multiplication by $p$ on the source (Zink, Theorem 1.51 and Corollary
-1.53) from the vanishing of $pH(N)$ when $pN=0$ and $x^p=0$ for every $x\in N$ (Lemma 1.49).
-The reduction to these bounds is part of Lemma 1.55.
+Check the nilpotence bounds against the source. If a homomorphism vanishes after reduction, exactness puts its value on $N$ in $H(IN)$. Set $M=IN$. On $M/pM$ filter by the kernels of the successive $p^j$-power maps for $0\le j\le m$. This exhausts the quotient because each element of $I$ has zero $p^m$-th power. The successive factors have zero Frobenius, as do $p^jM/p^{j+1}M$ for $1\le j<n$, which have zero multiplication. Thus $p^{m+n-1}$ kills all these homomorphism values uniformly in $N$. Cancel multiplication by $p$ on the source repeatedly.
 
 ## Sources
 

@@ -41,7 +41,8 @@ and `>`?
 This is the restriction of `ConjunctiveSatisfiabilityFunctionsInequalitiesWanted` (Pratt's
 general term syntax, relations `≤`, `>`, `=`, `≠`) to Garey and Johnson's term shapes and to the
 relations `≤` and `>`. Terms are that module's node lists; `WellFormed` adds: every constant is
-`0` or `1`, every application has exactly one argument, and that argument is a variable or a
+`0` or `1`, written `(1, (0, 0), [])` or `(1, (1, 0), [])` (other ways to write them count as
+malformed), every application has exactly one argument, and that argument is a variable or a
 constant node (so terms are `0`, `1`, `u`, `f(0)`, `f(1)`, `f(u)`); every clause relation is `0`
 (`≤`) or `1` (`>`). The values of the terms `f(t)` come from a function `φ f` on the integers,
 so equal arguments give equal values, as in Pratt's combination of the theories of `≤` and of

@@ -37,6 +37,21 @@ example : BlockedByCoupleAndPair exampleMarket (placement exampleMarket [0, 1, 1
   · unfold Prefers
     decide
 
+example : check exampleMarket [1, 0, 0] = true := by decide
+
+example : check exampleMarket [1, 0] = false := by decide
+
+example : check exampleMarket [0, 1, 1] = false := by decide
+
+-- Only the first partner would move. This blocks with one hospital, not with a pair.
+private abbrev moveMarket : HospitalsResidentsWithCouplesInstance :=
+  ([(2, [50, 17]), (1, [50])], [], [((50, 17), [(1, 0), (0, 0)])])
+
+example : blockHospital moveMarket [0, 0] = true ∧ blockPair moveMarket [0, 0] = false := by
+  decide
+
+example : check moveMarket [0, 0] = false ∧ check moveMarket [1, 0] = true := by decide
+
 example : hospitalsResidentsWithCouplesDec ∈ Cslib.Complexity.NP :=
   hospitalsResidentsWithCouples_mem_NP
 

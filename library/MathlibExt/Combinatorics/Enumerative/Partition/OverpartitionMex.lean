@@ -17,15 +17,14 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Combinatorics.Enumerative.Partition.GenFun
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
-import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
 import Mathlib.Data.ZMod.Basic
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
-import all MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.Count
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
+import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.Count
 
 /-!
 # Minimal excludants of overpartitions
@@ -55,6 +54,9 @@ modulo `2^k` changes this series into the quotient, with the same integer coeffi
 -/
 
 namespace MetaMathlibExt
+
+open one_div_f1_pow_four_eight_twelve_two_dissection
+  (Represents represents_iff represents_const represents_euler represents_X)
 
 @[expose] public section
 
@@ -296,69 +298,17 @@ open UpperHalfPlane Function
 
 local notation "𝕢" => Periodic.qParam 1
 
-/-- A complex function represented by an integer power series on the punctured unit disk. -/
-private def Represents (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
-  ∀ τ : ℍ, HasSum (fun n : ℕ ↦ (F.coeff n : ℂ) * 𝕢 τ ^ n) (f (𝕢 τ))
-
-private theorem Represents.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g) :
-    Represents (F * G) (fun q ↦ f q * g q) := by
-  intro τ
-  let ι := Int.castRingHom ℂ
-  simpa [← map_mul, coeff_map, ι] using
-    ModularCurve.hasSum_qParam_mul 1 one_pos (map ι F) (map ι G)
-      (fun z ↦ f (𝕢 z)) (fun z ↦ g (𝕢 z))
-      (by simpa [coeff_map, ι, Represents] using hf)
-      (by simpa [coeff_map, ι, Represents] using hg) τ
-
-private theorem Represents.eq_of_eval {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : Represents F f) (hg : Represents G g)
-    (heq : ∀ q : ℂ, ‖q‖ < 1 → f q = g q) : F = G := by
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  let c (m : ℕ) : ℂ := (F.coeff m : ℂ) - G.coeff m
-  have hh := hasFPowerSeriesOnBall_cuspFunction (c := c) one_pos han (fun τ ↦ by
-    have he := heq _ (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-    simpa [c, smul_eq_mul, sub_mul, he] using (hf τ).sub (hg τ))
-  rw [hzero] at hh
-  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
-  apply PowerSeries.ext
-  intro n
-  have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) (c := c) n).mp
-    (congrFun hz n)
-  simpa [c, sub_eq_zero] using hc
-
-/-- For `‖q‖ < 1`, the coefficients of `pentagonalSeries ℤ`, cast to `ℂ`, sum against the
-powers of `q` to `eulerFunction q`. -/
-private theorem hasSum_eulerFunction_pentagonalSeries_int {q : ℂ} (hq : ‖q‖ < 1) :
-    HasSum (fun n : ℕ ↦ ((coeff n (pentagonalSeries ℤ) : ℤ) : ℂ) * q ^ n) (eulerFunction q) := by
-  refine (hasSum_eulerFunction_pentagonalSeries hq).congr_fun fun n ↦ ?_
-  congr 1
-  have hℤ := coeff_pentagonalSeries_mul_eq_extend ℤ n fun _ ↦ 1
-  have hℂ := coeff_pentagonalSeries_mul_eq_extend ℂ n fun _ ↦ 1
-  simp only [mul_one] at hℤ hℂ
-  rw [hℤ, hℂ, Function.apply_extend (Int.cast : ℤ → ℂ)]
-  simp [Function.comp_def, Int.coe_negOnePow, Pi.zero_def]
-
-private theorem represents_pentagonal : Represents (pentagonalSeries ℤ) eulerFunction :=
-  fun τ ↦ hasSum_eulerFunction_pentagonalSeries_int (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
+private theorem represents_pentagonal : Represents (pentagonalSeries ℤ) eulerFunction := by
+  simpa only [qEulerProduct_one, pow_one] using represents_euler 1 one_ne_zero
 
 private theorem represents_expand_two :
     Represents (expand 2 two_ne_zero (pentagonalSeries ℤ)) (fun q ↦ eulerFunction (q ^ 2)) := by
-  intro τ
-  have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hk1 : ‖𝕢 τ ^ 2‖ < 1 := by simpa using lt1
-  have inj : Function.Injective (2 * ·) := mul_right_injective₀ two_ne_zero
-  apply (inj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries_int hk1).congr_fun fun n ↦ ?_
-    simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-  · intro n hn
-    have hd : ¬ 2 ∣ n := fun ⟨c, hc⟩ => hn ⟨c, hc.symm⟩
-    simp [coeff_expand_of_not_dvd _ _ _ hd]
+  rw [← qEulerProduct_eq_expand]
+  exact represents_euler 2 two_ne_zero
 
 private theorem represents_triSeries :
     Represents triSeries (fun q ↦ ramanujanThetaRaw (q ^ 3) q) := by
+  rw [represents_iff]
   intro τ
   have lt1 : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
   apply (tri_strictMono.injective.hasSum_iff ?_).mp
@@ -372,7 +322,7 @@ private theorem triSeries_mul_pentagonal :
     triSeries * pentagonalSeries ℤ =
       expand 2 two_ne_zero (pentagonalSeries ℤ) * expand 2 two_ne_zero (pentagonalSeries ℤ) :=
   (represents_triSeries.mul represents_pentagonal).eq_of_eval
-    (represents_expand_two.mul represents_expand_two) fun _ hq => gauss_analytic hq
+    (represents_expand_two.mul represents_expand_two) fun _ _ hq => gauss_analytic hq
 
 end Transfer
 
@@ -616,7 +566,9 @@ private theorem summable_overpartitionCount {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t <
 /-- The overpartition series `∑ p̄(n) q^n` as a function of `q`. -/
 private noncomputable def opFun (q : ℂ) : ℂ := ∑' n : ℕ, (overpartitionCount n : ℂ) * q ^ n
 
-private theorem represents_op : Represents opSeries opFun := fun τ => by
+private theorem represents_op : Represents opSeries opFun := by
+  rw [represents_iff]
+  intro τ
   have hs : Summable fun n : ℕ => (overpartitionCount n : ℂ) * 𝕢 τ ^ n :=
     (summable_overpartitionCount (norm_nonneg _)
       (Periodic.norm_qParam_lt_one one_pos τ.im_pos)).of_norm_bounded fun n => by
@@ -637,6 +589,7 @@ private theorem norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k �
 
 private theorem represents_triSeriesR {r : ℕ} (hr : 0 < r) :
     Represents (triSeriesR r) (fun q => ramanujanThetaRaw ((q ^ r) ^ 3) (q ^ r)) := by
+  rw [represents_iff]
   intro τ
   have lt1 := norm_pow_lt_one (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hr.ne'
   apply ((triR_injective hr).hasSum_iff ?_).mp
@@ -711,13 +664,11 @@ public theorem sigmaMexOverpartition_generating_function
   let τ : ℍ := ⟨Periodic.invQParam 1 q, Periodic.im_invQParam_pos_of_norm_lt_one one_pos hq hq0⟩
   have hτ : Periodic.qParam 1 (τ : ℂ) = q := Periodic.qParam_right_inv one_ne_zero hq0
   -- The sum is the overpartition series times `ψ(q^r)`.
-  have hS := (represents_op.mul (represents_triSeriesR hr)) τ
+  have hS := represents_iff.mp (represents_op.mul (represents_triSeriesR hr)) τ
   simp only [hτ, coeff_opSeries_mul_triSeriesR _ hr, Int.cast_natCast] at hS
   -- The overpartition series times `f(q)²` is `f(q²)`.
-  have hP := ((represents_op.mul represents_pentagonal).mul represents_pentagonal) τ
-  rw [distinct_mul_pentagonal] at hP
-  have hP' := hP.unique (represents_expand_two τ)
-  simp only [hτ] at hP'
+  have hP' := ((represents_op.mul represents_pentagonal).mul represents_pentagonal).eval_eq
+    represents_expand_two distinct_mul_pentagonal hq0 hq
   have hq2 := norm_pow_lt_one hq two_ne_zero
   have hqr := norm_pow_lt_one hq hr.ne'
   have hq2r := norm_pow_lt_one hq (by omega : 2 * r ≠ 0)
@@ -753,10 +704,11 @@ private theorem repAt {F : ℤ⟦X⟧} {f : ℂ → ℂ} (h : Represents F f)
     HasSum (fun n : ℕ => (F.coeff n : ℂ) * q ^ n) (f q) := by
   let τ : ℍ := ⟨Periodic.invQParam 1 q, Periodic.im_invQParam_pos_of_norm_lt_one one_pos hq hq0⟩
   have hτ : 𝕢 (τ : ℂ) = q := Periodic.qParam_right_inv one_ne_zero hq0
-  simpa only [hτ] using h τ
+  simpa only [hτ] using represents_iff.mp h τ
 
 private theorem repExpand {F : ℤ⟦X⟧} {f : ℂ → ℂ} (h : Represents F f)
     (d : ℕ) (hd : d ≠ 0) : Represents (expand d hd F) (fun q => f (q ^ d)) := by
+  rw [represents_iff]
   intro τ
   have hh := repAt h (norm_pow_lt_one (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hd)
     (pow_ne_zero _ (Periodic.qParam_ne_zero _))
@@ -769,42 +721,25 @@ private theorem repExpand {F : ℤ⟦X⟧} {f : ℂ → ℂ} (h : Represents F f
     simp [coeff_expand_of_not_dvd _ _ _ hn']
 
 private theorem repOne : Represents (1 : ℤ⟦X⟧) (fun _ => 1) := by
-  intro τ
-  refine (hasSum_ite_eq (0 : ℕ) (1 : ℂ)).congr_fun fun n => ?_
-  rw [coeff_one]
-  split_ifs with h <;> simp_all
-
-private theorem repX : Represents X (fun q => q) := by
-  intro τ
-  simpa +contextual [coeff_X, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
-
-private theorem repPow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (h : Represents F f) (n : ℕ) :
-    Represents (F ^ n) (fun q => f q ^ n) := by
-  induction n with
-  | zero => simpa using repOne
-  | succ n ih => simpa only [pow_succ] using ih.mul h
-
-private theorem repEuler (d : ℕ) (hd : d ≠ 0) :
-    Represents (𝔣 d) (fun q => eulerFunction (q ^ d)) := by
-  rw [qEulerProduct_eq_expand d hd]
-  exact repExpand represents_pentagonal d hd
+  simpa using represents_const 1
 
 -- The reciprocal Euler product has the ordinary partition numbers as its coefficients.
 private noncomputable def partSeries : ℤ⟦X⟧ :=
   PowerSeries.mk fun n => Fintype.card (Nat.Partition n)
 
 private theorem repPart : Represents partSeries (fun q => (eulerFunction q)⁻¹) := by
+  rw [represents_iff]
   intro τ
   have hq : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have h := (ColoredPartitionsJensen.hasSum_card_partition hq).1
-  change HasSum (fun n : ℕ => (partSeries.coeff n : ℂ) * 𝕢 τ ^ n) (eulerFunction (𝕢 τ))⁻¹
   rw [eulerFunction_eq_tprod hq]
-  simpa [ColoredPartitionsJensen.partGen, ColoredPartitionsJensen.eulerP, partSeries] using h
+  simpa [ColoredPartitionsJensen.coef_eq_cnt, ColoredPartitionsJensen.cnt,
+    Finset.Nat.antidiagonalTuple_one, ColoredPartitionsJensen.partGen,
+    ColoredPartitionsJensen.eulerP, partSeries] using ColoredPartitionsJensen.hasSum_coef 1 hq
 
 private theorem euler_mul_part (d : ℕ) (hd : d ≠ 0) :
     𝔣 d * expand d hd partSeries = 1 := by
-  refine ((repEuler d hd).mul (repExpand repPart d hd)).eq_of_eval repOne ?_
-  intro q hq
+  refine ((represents_euler d hd).mul (repExpand repPart d hd)).eq_of_eval repOne ?_
+  intro q _ hq
   exact mul_inv_cancel₀ (eulerFunction_ne_zero (norm_pow_lt_one hq hd))
 
 -- Multiplication by this series changes none of the coefficients modulo `2 ^ k`.
@@ -830,11 +765,11 @@ private theorem repMex (r : ℕ) (hr : 0 < r) :
     Represents (opSeries * triSeriesR r) (fun q =>
       eulerFunction (q ^ 2) / eulerFunction q ^ 2 *
         (eulerFunction (q ^ (2 * r)) ^ 2 / eulerFunction (q ^ r))) := by
+  rw [represents_iff]
   intro τ
   have hq : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hop := (((represents_op.mul represents_pentagonal).mul represents_pentagonal) τ)
-  rw [distinct_mul_pentagonal] at hop
-  have hop' := hop.unique (represents_expand_two τ)
+  have hop' := ((represents_op.mul represents_pentagonal).mul represents_pentagonal).eval_eq
+    represents_expand_two distinct_mul_pentagonal (Periodic.qParam_ne_zero _) hq
   have he : opFun (𝕢 τ) = eulerFunction (𝕢 τ ^ 2) / eulerFunction (𝕢 τ) ^ 2 := by
     apply (eq_div_iff (pow_ne_zero _ (eulerFunction_ne_zero hq))).2
     simpa only [pow_two, mul_assoc] using hop'
@@ -846,7 +781,7 @@ private theorem repMex (r : ℕ) (hr : 0 < r) :
     have hpow : (𝕢 τ ^ r) ^ 2 = 𝕢 τ ^ (2 * r) := by rw [← pow_mul, Nat.mul_comm r 2]
     rw [hpow] at hψ
     simpa only [pow_two] using hψ
-  simpa only [he, hf] using (represents_op.mul (represents_triSeriesR hr)) τ
+  simpa only [he, hf] using represents_iff.mp (represents_op.mul (represents_triSeriesR hr)) τ
 
 -- The analytic simplification uses integer powers, including the negative exponent at `k = 1`.
 private theorem foldFactors (x a b c d : ℂ) (hc : c ≠ 0) (hd : d ≠ 0)
@@ -913,10 +848,10 @@ public theorem etaQuotient_sigmaMexOverpartition_modEq
       have hF : F.coeff 0 = 0 := by
         simp [F, B, mul_assoc, coeff_X_pow_mul', show ¬3 * r ≤ 0 by omega]
       simp [hs, hF]
-    have hB := (repPow repX (3 * r)).mul (repExpand (repMex r hr') 24 (by decide))
-    have hp := repEuler (24 * r) hd
+    have hB := (represents_X.pow (3 * r)).mul (repExpand (repMex r hr') 24 (by decide))
+    have hp := represents_euler (24 * r) hd
     have hi := repExpand repPart (24 * r * 2) (Nat.mul_ne_zero hd two_ne_zero)
-    have h := repAt (hB.mul ((repPow hp (2 ^ k)).mul (repPow hi (2 ^ (k - 1))))) hq hq0
+    have h := repAt (hB.mul ((hp.pow (2 ^ k)).mul (hi.pow (2 ^ (k - 1))))) hq hq0
     have hexp : (24 * r) * 2 = 48 * r := by omega
     have h24 := norm_pow_lt_one hq (show 24 ≠ 0 by decide)
     have h48 := norm_pow_lt_one hq (show 48 ≠ 0 by decide)

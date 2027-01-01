@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.SmoothManifoldSingularModels
+public import MathlibExt.AlgebraicGeometry.ManifoldChernComparisonsNativeSmoothSingularSource
 public import MathlibExt.AlgebraicGeometry.HarmonicChernWeilFormulas
 
 /-!
@@ -21,7 +22,9 @@ smooth singular simplex by the actual parameter integral.
 Neither a comparison map nor its quasi-isomorphism theorem is supplied
 as an unrelated cohomology isomorphism. The native quotient adapter is
 normalized on every closed form. Integration and de Rham comparison
-theorems remain separately sourced Wanted requests.
+theorems remain separately sourced Wanted requests. Closure of smooth
+singular simplices under the simplicial maps is not assumed: it is the
+proved `native_smooth_singular_source`, used here as a local instance.
 -/
 
 set_option backward.isDefEq.respectTransparency false
@@ -71,9 +74,11 @@ structure EvenDeRhamQuotientSource (q : ℕ) where
       ((realDeRhamComplex (n := n) (M := M)).homologyπ ((2 * q + 1) + 1)).hom
         ((closedFormCycles (n := n) (M := M) q).hom α)
 
-variable [SmoothSingularSource (n := n) (M := M)]
+attribute [local instance] native_smooth_singular_source
 
-/-- Integration is a cochain map fixed on the actual native generators of all smooth singular cochains. -/
+/-- Integration is a cochain map fixed on the actual native generators of all smooth singular
+cochains, on every smooth manifold: the smooth singular set is closed under the simplicial maps by
+`native_smooth_singular_source`, so no such closure is assumed. -/
 structure SingularIntegrationSource where
   map : realDeRhamComplex (n := n) (M := M) ⟶ smoothSingularCochains (n := n) (M := M) ℝ
   normalized : ∀ (p : ℕ) (α : GlobalForms ℝ (Coordinates n) M p)
@@ -81,7 +86,8 @@ structure SingularIntegrationSource where
       smoothCochainValue (n := n) ℝ p ((map.f p).hom α) σ =
         integrateSmoothSimplex (n := n) p α σ
 
-/-- The even de Rham class is sent by the actual native integration cochain map. -/
+/-- The even de Rham class is sent by the actual native integration cochain map, on every smooth
+manifold (closure of smooth singular simplices is `native_smooth_singular_source`, not assumed). -/
 def integratedEvenClass (I : SingularIntegrationSource (n := n) (M := M))
     (q : ℕ) (Q : EvenDeRhamQuotientSource (n := n) (M := M) q) :
     ModuleCat.of ℝ (EvenDeRham (n := n) (M := M) q) ⟶

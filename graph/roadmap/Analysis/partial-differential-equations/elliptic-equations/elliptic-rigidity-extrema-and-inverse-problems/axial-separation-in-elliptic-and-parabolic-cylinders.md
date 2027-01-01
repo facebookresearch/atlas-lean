@@ -23,18 +23,21 @@ The axial separation constant shifts the transverse parameter to $k^2-\gamma$. T
 
 ## Proof depends on
 
-- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
-- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
+- [Elliptic coordinates for planar Laplace problems](separated-dirichlet-modes-in-an-ellipse/elliptic-coordinates-for-planar-laplace-problems.md): the elliptic coordinate map.
+- [Laplace operator in confocal elliptic coordinates](separated-dirichlet-modes-in-an-ellipse/laplace-operator-in-confocal-elliptic-coordinates.md): $v_{ss}+v_{tt}=c^2(\sinh^2s+\sin^2t)(u_{xx}+u_{yy})$ at regular points.
+- [Laplace operator in parabolic coordinates](separation-in-planar-parabolic-coordinates/laplace-operator-in-parabolic-coordinates.md): $v_{ss}+v_{tt}=(s^2+t^2)(u_{xx}+u_{yy})$ away from the origin.
+- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): the axial derivatives of the pullback are those of $u$.
+- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): the derivatives of $S(s)T(t)Z(z)$.
+- A factor of a nonzero product of functions is not identically zero (plain text).
+
+## Related topics
+
+- [Separated equations for the elliptic drum](separated-dirichlet-modes-in-an-ellipse/separated-equations-for-the-elliptic-drum.md): the planar case without the axial variable.
+- [Paired quadratic equations for parabolic Helmholtz modes](separation-in-planar-parabolic-coordinates/paired-quadratic-equations-for-parabolic-helmholtz-modes.md): the planar parabolic case.
 
 ## Expansion
 
-A good expansion links:
-
-- a page for elliptic coordinates in the plane, the map $(s,t)\mapsto(c\cosh s\cos t,\,c\sinh s\sin t)$ with $c>0$;
-- the planar Laplacian in elliptic coordinates, $V_{ss}+V_{tt}=c^2(\sinh^2 s+\sin^2 t)(u_{xx}+u_{yy})$ (Ivrii, §6.3.4, pp. 224–225);
-- the planar Laplacian in parabolic coordinates, $V_{ss}+V_{tt}=(s^2+t^2)(u_{xx}+u_{yy})$ (Ivrii, §6.3.4, pp. 224–225);
-- a page for the Helmholtz equation $\Delta u+k^2u=0$ in three dimensions;
-- global existence of solutions of a linear second-order ordinary differential equation with continuous coefficients on an open interval.
+- Check the setting against Victor Ivrii, *Partial Differential Equations*, University of Toronto APM346, Appendix 8.A.5, Exercise 8.A.1, printed p. 278, and §6.3.4, (6.3.10) and (6.3.13), pp. 224–225.
 
 ## Sources
 

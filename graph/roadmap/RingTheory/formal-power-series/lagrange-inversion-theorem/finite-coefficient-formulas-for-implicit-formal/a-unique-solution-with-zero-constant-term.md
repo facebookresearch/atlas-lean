@@ -17,10 +17,12 @@ In fixed-point form, take $F(z,w)=z-G(z,w)$. The hypotheses then say $G(0,0)=0$ 
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md), to invert the coefficient of the unknown term at each degree.
 
 Writing $G=\sum_{j\ge0}g_j(w)z^j$, separate $g_1(0)\phi$ from the right side. After this term is moved to the left, equation (3.3) determines each coefficient of positive total degree from lower degrees; the same recursion constructs the solution.
+- [The normalized fixed-point expression depends on lower-degree coefficients](normalized-fixed-point-lower-degree-coefficients.md)
 
 ## Expansion
 
-Formalize the recursion and the equivalence of the two formulations in Sokal, Proposition 3.1(a)–(b), pp. 9–10.
+
+The coefficient lemma isolates the lower-degree dependence in Sokal’s equation (3.3). Use it to construct the zero-constant-term series by total-degree induction, prove that it is the unique solution of the fixed-point equation, and transfer the result to the implicit equation via $F(z,w)=z-G(z,w)$.
 
 ## Related results
 

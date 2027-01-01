@@ -13,7 +13,6 @@ public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.MinMax
 import Mathlib.Data.List.TakeWhile
 public import Mathlib.Data.List.Triplewise
 import Mathlib.Tactic.FinCases
@@ -171,6 +170,54 @@ theorem coeff_invSeqAvoidGF (B : Set (Fin 3 → ℕ)) (n : ℕ) :
 
 end
 
+public theorem invSeqBounded_append {m : ℕ} {p q : List ℕ} :
+    (∀ i (hi : i < (p ++ q).length), (p ++ q)[i] ≤ m + i) ↔
+      (∀ i (hi : i < p.length), p[i] ≤ m + i) ∧
+      (∀ i (hi : i < q.length), q[i] ≤ m + p.length + i) := by
+  constructor
+  · intro h
+    constructor
+    · intro i hi
+      have hb := h i (by simp; omega)
+      rwa [List.getElem_append_left hi] at hb
+    · intro i hi
+      have hb := h (p.length + i) (by simpa using hi)
+      rw [List.getElem_append_right (by omega)] at hb
+      simpa [Nat.add_assoc] using hb
+  · rintro ⟨hp, hq⟩ i hi
+    by_cases h : i < p.length
+    · simpa [List.getElem_append_left h] using hp i h
+    · rw [List.getElem_append_right (by omega)]
+      have := hq (i - p.length) (by simp at hi; omega)
+      omega
+
+public theorem invSeq_split_prefix {P : ℕ → Prop} {l : List ℕ}
+    (h : l.Pairwise fun x y => ¬ P x → ¬ P y) :
+    ∃ p q, l = p ++ q ∧ (∀ x ∈ p, P x) ∧ ∀ y ∈ q, ¬ P y := by
+  induction l with
+  | nil => exact ⟨[], [], rfl, by simp, by simp⟩
+  | cons x l ih =>
+    obtain ⟨hx, hl⟩ := List.pairwise_cons.mp h
+    by_cases hp : P x
+    · obtain ⟨p, q, rfl, hp', hq⟩ := ih hl
+      exact ⟨x :: p, q, rfl, by simpa using And.intro hp hp', hq⟩
+    · exact ⟨[], x :: l, rfl, by simp, by simpa using And.intro hp (fun y hy => hx y hy hp)⟩
+
+public def invSeqWordEquivOfFlip (R : Bool → ℕ → ℕ → ℕ → Prop) (B : List ℕ → Prop)
+    (f : List ℕ → List ℕ) (hf : ∀ {b : Bool} {l : List ℕ}, l.Triplewise (R b) → B l →
+      (f l).Perm l ∧ (f l).Triplewise (R !b) ∧ B (f l) ∧ f (f l) = l) (n : ℕ) :
+    let W (b : Bool) := {l : List ℕ // l.Triplewise (R b) ∧ B l ∧ l.length = n}
+    W false ≃ W true := by
+  intro W
+  let go {b : Bool} (w : W b) : W (!b) :=
+    let h := hf w.2.1 w.2.2.1
+    ⟨f w.1, h.2.1, h.2.2.1, h.1.length_eq.trans w.2.2.2⟩
+  exact {
+    toFun := go
+    invFun := go
+    left_inv w := Subtype.ext (hf w.2.1 w.2.2.1).2.2.2
+    right_inv w := Subtype.ext (hf w.2.1 w.2.2.1).2.2.2 }
+
 namespace invSeq_wilf_000_010_100_120_101_110
 
 /-- The first three conditions exclude `000` and `010`, `100`, and `120`, respectively.
@@ -182,51 +229,14 @@ private def Allowed (atEnd : Bool) (x y z : ℕ) : Prop :=
 @[expose] public def IsInversion (l : List ℕ) : Prop :=
   ∀ i (hi : i < l.length), l[i] ≤ i
 
-private def Valid (atEnd : Bool) (l : List ℕ) : Prop :=
-  l.Triplewise (Allowed atEnd) ∧ IsInversion l
-
 /-- The entries after the first occurrence of the block maximum. -/
 private def afterMax (atEnd : Bool) (a : ℕ) (t : List ℕ) (dup : Bool) : List ℕ :=
   if dup then (if atEnd then t ++ [a] else a :: t) else t
 
-private theorem mem_afterMax {atEnd dup : Bool} {a x : ℕ} {t : List ℕ} :
-    x ∈ afterMax atEnd a t dup ↔ x ∈ t ∨ (dup = true ∧ x = a) := by
-  cases dup <;> cases atEnd <;> simp [afterMax, or_comm]
-
-private theorem length_afterMax (atEnd : Bool) (a : ℕ) (t : List ℕ) (dup : Bool) :
-    (afterMax atEnd a t dup).length = t.length + dup.toNat := by
-  cases dup <;> cases atEnd <;> simp [afterMax]
-
-/-- The conditions on a block, which depend only on its first maximum and the entries other
-than that maximum. A block begins at a new record value. -/
-private structure BlockOk (p : List ℕ) (a : ℕ) (t : List ℕ) : Prop where
-  prefix_lt : ∀ x ∈ p, x < a
-  tail_lt : ∀ x ∈ t, x < a
-  separated : ∀ x ∈ p, ∀ y ∈ t, x < y
-  tail_nodup : t.Nodup
-  tail_120 : t.Triplewise (fun x y z => x < y → x ≤ z)
-  bound : a ≤ p.length
-
-private theorem BlockOk.congr {p q t : List ℕ} {a : ℕ} (h : BlockOk p a t)
-    (hm : ∀ x, x ∈ q ↔ x ∈ p) (hl : q.length = p.length) : BlockOk q a t :=
-  ⟨fun x hx => h.prefix_lt x ((hm x).1 hx), h.tail_lt,
-    fun x hx => h.separated x ((hm x).1 hx), h.tail_nodup, h.tail_120, hl ▸ h.bound⟩
-
-private theorem lt_of_mem_prefix {p t : List ℕ} {a x y : ℕ} {atEnd dup : Bool}
-    (h : BlockOk p a t) (hx : x ∈ p) (hy : y ∈ a :: afterMax atEnd a t dup) : x < y := by
-  rcases List.mem_cons.mp hy with rfl | hy
-  · exact h.prefix_lt _ hx
-  · rcases mem_afterMax.mp hy with ht | ⟨_, rfl⟩
-    · exact h.separated _ hx _ ht
-    · exact h.prefix_lt _ hx
-
-private theorem le_of_mem_block {a x : ℕ} {atEnd dup : Bool} {t : List ℕ}
-    (ht : ∀ y ∈ t, y < a) (hx : x ∈ a :: afterMax atEnd a t dup) : x ≤ a := by
-  rcases List.mem_cons.mp hx with rfl | hx
-  · exact le_rfl
-  · rcases mem_afterMax.mp hx with hx | ⟨_, rfl⟩
-    · exact (ht _ hx).le
-    · exact le_rfl
+private theorem afterMax_perm (atEnd dup : Bool) (a : ℕ) (t : List ℕ) :
+    (afterMax (!atEnd) a t dup).Perm (afterMax atEnd a t dup) := by
+  cases dup <;> cases atEnd <;>
+    simp [afterMax, List.perm_append_singleton, (List.perm_append_singleton a t).symm]
 
 private theorem Allowed.of_prefix {atEnd : Bool} {x y z : ℕ}
     (hy : x < y) (hz : x < z) : Allowed atEnd x y z := by
@@ -244,93 +254,46 @@ private theorem Allowed.same_start {atEnd : Bool} {a y : ℕ} (h : Allowed atEnd
     (hy : y ≤ a) : atEnd = false ∧ y < a := by
   cases atEnd <;> simp [Allowed] at h ⊢ <;> omega
 
-private theorem block_triplewise {p t : List ℕ} {a : ℕ} (h : BlockOk p a t)
-    (atEnd dup : Bool) : (a :: afterMax atEnd a t dup).Triplewise (Allowed atEnd) := by
-  have tail : t.Triplewise (Allowed atEnd) := by
-    have h120 := List.triplewise_iff_getElem.mp h.tail_120
-    rw [List.triplewise_iff_getElem]
-    have nd := List.pairwise_iff_getElem.mp h.tail_nodup
-    intro i j k hij hjk hk
-    have hxy := nd i j (by omega) (by omega) hij
-    have hxz := nd i k (by omega) hk (by omega)
-    have hyz := nd j k (by omega) hk hjk
-    have hle := h120 i j k hij hjk hk
-    cases atEnd <;> simpa [Allowed, hxy, hxz, hyz] using hle
-  have head : t.Pairwise (Allowed atEnd a) := by
-    have nd := List.pairwise_iff_getElem.mp h.tail_nodup
-    rw [List.pairwise_iff_getElem]
-    intro i j hi hj hij
-    have hi' := h.tail_lt _ (List.getElem_mem hi)
-    have hj' := h.tail_lt _ (List.getElem_mem hj)
-    have hne := nd i j hi hj hij
-    cases atEnd <;> simp [Allowed, ne_of_gt hj', ne_of_gt hi', hne, not_lt_of_gt hi']
+/-- A word with distinct entries whose triples all satisfy `Allowed atEnd` has all its triples
+in `Allowed atEnd'` too: the two conditions differ only when the first entry is repeated. -/
+private theorem triplewise_of_nodup {atEnd atEnd' : Bool} {l : List ℕ} (hn : l.Nodup)
+    (h : l.Triplewise (Allowed atEnd)) : l.Triplewise (Allowed atEnd') := by
+  induction h with
+  | nil => exact .nil
+  | @cons x l hx _ ih =>
+    obtain ⟨hxl, hl⟩ := List.nodup_cons.mp hn
+    refine .cons (hx.imp_of_mem fun {y z} hy hz hh => ?_) (ih hl)
+    have hxy : x ≠ y := fun he => hxl (he ▸ hy)
+    have hxz : x ≠ z := fun he => hxl (he ▸ hz)
+    cases atEnd' <;> simpa [Allowed, hxy, hxz] using And.intro hh.2.1 hh.2.2.1
+
+/-- If every entry of `t` is below `a` and the block formed by `a`, `t` and possibly a second
+`a` satisfies `Allowed atEnd`, then moving the second `a` to the other side of `t` gives a
+block satisfying the other condition. -/
+private theorem block_triplewise {atEnd dup : Bool} {a : ℕ} {t : List ℕ} (ht : ∀ x ∈ t, x < a)
+    (h : (a :: afterMax atEnd a t dup).Triplewise (Allowed atEnd)) :
+    (a :: afterMax (!atEnd) a t dup).Triplewise (Allowed !atEnd) := by
+  have hat : (a :: t).Triplewise (Allowed atEnd) := by
+    cases dup
+    · exact h
+    cases atEnd
+    · exact (List.triplewise_cons.mp h).2
+    · exact (List.triplewise_append (l₁ := a :: t).mp h).1
+  -- Avoidance of `100` makes the entries of `t` distinct.
+  have hn : (a :: t).Nodup := List.nodup_cons.mpr ⟨fun hx => (ht a hx).false,
+    (List.triplewise_cons.mp hat).1.imp_of_mem fun hx _ hh he => (ht _ hx).not_ge (hh.2.1 he)⟩
+  have hat' := triplewise_of_nodup (atEnd' := !atEnd) hn hat
   cases dup
-  · exact List.Triplewise.cons head tail
+  · exact hat'
   cases atEnd
-  · have hh : ∀ x ∈ t, Allowed false a a x := by
-      intro x hx
-      have hlt := h.tail_lt x hx
-      simp [Allowed, ne_of_gt hlt]
-    exact List.Triplewise.cons (List.pairwise_cons.mpr ⟨hh, head⟩)
-      (List.Triplewise.cons head tail)
-  · change (a :: (t ++ [a])).Triplewise (Allowed true)
-    apply List.Triplewise.cons
-    · rw [List.pairwise_append]
-      refine ⟨head, by simp, ?_⟩
-      intro x hx y hy
-      simp only [List.mem_singleton] at hy
-      subst y
-      have hlt := h.tail_lt x hx
-      simp [Allowed, hlt, ne_of_gt hlt, ne_of_lt hlt, not_lt_of_gt hlt]
-    · rw [List.triplewise_append]
-      refine ⟨tail, by simp, fun _ _ => by simp, ?_⟩
-      intro y hy
-      simp only [List.mem_singleton] at hy
-      subst y
-      rw [List.pairwise_iff_getElem]
-      intro i j hi hj _
-      exact Allowed.of_suffix (h.tail_lt _ (List.getElem_mem hi))
-        (h.tail_lt _ (List.getElem_mem hj))
-
-private theorem valid_append {p t : List ℕ} {a : ℕ} {atEnd dup : Bool}
-    (hp : Valid atEnd p) (h : BlockOk p a t) :
-    Valid atEnd (p ++ a :: afterMax atEnd a t dup) := by
-  refine ⟨List.triplewise_append.mpr ⟨hp.1, block_triplewise h _ _, ?_, ?_⟩, ?_⟩
-  · intro x hx
-    rw [List.pairwise_iff_getElem]
-    intro i j hi hj _
-    exact Allowed.of_prefix (lt_of_mem_prefix h hx (List.getElem_mem hi))
-      (lt_of_mem_prefix h hx (List.getElem_mem hj))
-  · intro y hy
-    rw [List.pairwise_iff_getElem]
-    intro i j hi hj _
-    exact Allowed.of_suffix (lt_of_mem_prefix h (List.getElem_mem hi) hy)
-      (lt_of_mem_prefix h (List.getElem_mem hj) hy)
-  · intro i hi
-    by_cases hpi : i < p.length
-    · rw [List.getElem_append_left hpi]
-      exact hp.2 i hpi
-    · rw [List.getElem_append_right (by omega)]
-      exact (le_of_mem_block h.tail_lt (List.getElem_mem _)).trans (by
-        have := h.bound
-        omega)
-
-private theorem split_at_first_max {a : ℕ} {l : List ℕ} (ha : a ∈ l)
-    (hle : ∀ x ∈ l, x ≤ a) : ∃ p r, l = p ++ a :: r ∧ ∀ x ∈ p, x < a := by
-  induction l with
-  | nil => simp at ha
-  | cons x l ih =>
-    by_cases h : x = a
-    · subst x
-      exact ⟨[], l, rfl, by simp⟩
-    · obtain ⟨p, r, he, hlt⟩ :=
-        ih ((List.mem_cons.mp ha).resolve_left (Ne.symm h))
-          (fun y hy => hle y (List.mem_cons_of_mem _ hy))
-      refine ⟨x :: p, r, by rw [he, List.cons_append], ?_⟩
-      intro y hy
-      rcases List.mem_cons.mp hy with rfl | hy
-      · exact lt_of_le_of_ne (hle _ (by simp)) h
-      · exact hlt _ hy
+  · refine List.triplewise_append (l₁ := a :: t).mpr ⟨hat', by simp, by simp, ?_⟩
+    simp only [List.mem_singleton, forall_eq]
+    refine List.pairwise_cons.mpr ⟨fun y hy => ?_, List.pairwise_of_forall_mem_list ?_⟩
+    · simp [Allowed, ht y hy, (ht y hy).ne, (ht y hy).not_gt]
+    · intro x hx y hy
+      simp [Allowed, (ht x hx).ne, (ht y hy).ne, (ht x hx).le]
+  · refine .cons (List.pairwise_cons.mpr ⟨fun x hx => ?_, (List.triplewise_cons.mp hat').1⟩) hat'
+    simp [Allowed, (ht x hx).ne']
 
 private theorem split_after_max {atEnd : Bool} {a : ℕ} {r : List ℕ}
     (h : r.Pairwise (Allowed atEnd a)) (hle : ∀ x ∈ r, x ≤ a) :
@@ -355,159 +318,79 @@ private theorem split_after_max {atEnd : Bool} {a : ℕ} {r : List ℕ}
     rintro rfl
     exact ha hx
 
-private theorem triplewise_without_copy {atEnd dup : Bool} {a : ℕ} {t : List ℕ}
-    (h : (a :: afterMax atEnd a t dup).Triplewise (Allowed atEnd)) :
-    (a :: t).Triplewise (Allowed atEnd) := by
-  cases dup
-  · exact h
-  cases atEnd
-  · exact (List.triplewise_cons.mp h).2
-  · change (a :: t ++ [a]).Triplewise (Allowed true) at h
-    exact (List.triplewise_append.mp h).1
-
--- Split at the first occurrence of the largest entry. The remaining entries below the
--- maximum are distinct by avoidance of 100, and exceed the prefix by avoidance of 010 and 120.
-private theorem valid_split {atEnd : Bool} {l : List ℕ} (h : Valid atEnd l) (hne : l ≠ []) :
-    ∃ p a t dup, l = p ++ a :: afterMax atEnd a t dup ∧ Valid atEnd p ∧ BlockOk p a t := by
-  obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.mp
-    (show l.max? ≠ none from fun he => hne (List.max?_eq_none_iff.mp he))
-  obtain ⟨hm, hle⟩ := List.max?_eq_some_iff.mp ha
-  obtain ⟨p, r, rfl, hplt⟩ := split_at_first_max hm hle
-  obtain ⟨hp, hs, hcross, _⟩ := List.triplewise_append.mp h.1
-  obtain ⟨t, dup, rfl, htlt⟩ := split_after_max (List.triplewise_cons.mp hs).1
-    (fun x hx => hle x (List.mem_append_right _ (List.mem_cons_of_mem _ hx)))
-  obtain ⟨hpairs, ht⟩ := List.triplewise_cons.mp (triplewise_without_copy hs)
-  refine ⟨p, a, t, dup, rfl, ⟨hp, ?_⟩, ⟨hplt, htlt, ?_, ?_, ?_, ?_⟩⟩
-  · intro i hi
-    have hb := h.2 i (by simp; omega)
-    rwa [List.getElem_append_left hi] at hb
-  · intro x hx y hy
-    have hy' : y ∈ afterMax atEnd a t dup := mem_afterMax.mpr (Or.inl hy)
-    have hxy := (List.pairwise_cons.mp (hcross x hx)).1 y hy'
-    have hxa := hplt x hx
-    have hya := htlt y hy
-    have hle := hxy.2.2.1 hxa
-    by_contra! hge
-    exact (not_lt_of_gt hxa) (hxy.1 (le_antisymm hle hge))
-  · rw [List.nodup_iff_pairwise_ne, List.pairwise_iff_getElem] at ⊢
-    rw [List.pairwise_iff_getElem] at hpairs
-    intro i j hi hj hij he
-    exact (not_le_of_gt (htlt _ (List.getElem_mem hi))) ((hpairs i j hi hj hij).2.1 he)
-  · exact ht.imp fun hh => hh.2.2.1
-  · have hb := h.2 p.length (by simp)
-    simpa [List.getElem_append_right (le_refl p.length)] using hb
-
--- Encode the blocks in reverse order, so the prefix is represented by the tail of the code.
-private abbrev Block := ℕ × List ℕ × Bool
-
-private def render (atEnd : Bool) : List Block → List ℕ
+/-- Cut the word before the first entry above its first entry `a`. In the block before the cut,
+move a second copy of `a`, if there is one, to the other side of the smaller entries. Then
+process the rest. `InversionSequenceWilf101110` makes the same cut but reverses the rest of the
+block instead. -/
+private def flip : List ℕ → List ℕ
   | [] => []
-  | (a, t, dup) :: c => render atEnd c ++ a :: afterMax atEnd a t dup
+  | a :: r =>
+    let s := r.takeWhile (· ≤ a)
+    a :: afterMax (s.head? == some a) a (s.erase a) (decide (a ∈ s)) ++
+      flip (r.dropWhile (· ≤ a))
+termination_by l => l.length
+decreasing_by exact Nat.lt_succ_of_le (List.length_dropWhile_le _ _)
 
-private theorem render_length (atEnd : Bool) (c : List Block) :
-    (render atEnd c).length = (render false c).length := by
-  induction c with
-  | nil => rfl
-  | cons b c ih =>
-    obtain ⟨a, t, dup⟩ := b
-    simp [render, length_afterMax, ih]
+/-- On a block whose entries in `t` are below its first entry `a`, followed by a word `w` with
+no entry at most `a`, `flip` moves the second copy of `a`, if any, and continues with `w`. -/
+private theorem flip_block {atEnd dup : Bool} {a : ℕ} {t w : List ℕ} (ht : ∀ x ∈ t, x < a)
+    (hw : ∀ y ∈ w, ¬ y ≤ a) :
+    flip (a :: afterMax atEnd a t dup ++ w) = a :: afterMax (!atEnd) a t dup ++ flip w := by
+  have ha : a ∉ t := fun h => (ht a h).false
+  have hs : ∀ x ∈ afterMax atEnd a t dup, decide (x ≤ a) = true := by
+    have := fun x hx => (ht x hx).le
+    cases dup <;> cases atEnd <;> simpa [afterMax, or_imp, forall_and] using this
+  have hcut : w.takeWhile (· ≤ a) = [] ∧ w.dropWhile (· ≤ a) = w := by
+    cases w with
+    | nil => simp
+    | cons y w => simp [hw y (by simp)]
+  rw [List.cons_append, flip, List.takeWhile_append_of_pos hs, List.dropWhile_append_of_pos hs,
+    hcut.1, hcut.2, List.append_nil]
+  congr 2
+  cases dup
+  · simp [afterMax, ha]
+  cases atEnd
+  · simp [afterMax]
+  cases t with
+  | nil => simp [afterMax]
+  | cons x t =>
+    have hat : a ∉ t := fun h => ha (List.mem_cons_of_mem _ h)
+    simp [afterMax, List.erase_append_right _ hat, (ht x (by simp)).ne]
 
-private theorem render_mem (atEnd : Bool) (c : List Block) (x : ℕ) :
-    x ∈ render atEnd c ↔ x ∈ render false c := by
-  induction c with
-  | nil => rfl
-  | cons b c ih =>
-    obtain ⟨a, t, dup⟩ := b
-    simp [render, mem_afterMax, ih]
-
-private inductive ValidCode : List Block → Prop
-  | nil : ValidCode []
-  | cons {c : List Block} {a : ℕ} {t : List ℕ} {dup : Bool} :
-      ValidCode c → BlockOk (render false c) a t → ValidCode ((a, t, dup) :: c)
-
-private theorem render_valid {c : List Block} (h : ValidCode c) (atEnd : Bool) :
-    Valid atEnd (render atEnd c) := by
-  induction h with
-  | nil => exact ⟨.nil, by simp [IsInversion, render]⟩
-  | @cons c a t dup hc hb ih =>
-    exact valid_append ih (hb.congr (render_mem atEnd c) (render_length atEnd c))
-
-private theorem code_exists {atEnd : Bool} {l : List ℕ} (h : Valid atEnd l) :
-    ∃ c, ValidCode c ∧ render atEnd c = l := by
-  by_cases hn : l = []
-  · exact ⟨[], .nil, hn.symm⟩
-  obtain ⟨p, a, t, dup, he, hp, hb⟩ := valid_split h hn
-  obtain ⟨c, hc, hec⟩ := code_exists hp
-  have hb' : BlockOk (render false c) a t := hb.congr
-    (fun x => (render_mem atEnd c x).symm.trans (hec ▸ Iff.rfl))
-    ((render_length atEnd c).symm.trans (congrArg List.length hec))
-  exact ⟨(a, t, dup) :: c, .cons hc hb', by rw [render, hec, ← he]⟩
+/-- If all triples of `l` satisfy `Allowed atEnd` and every `l[i]` is at most `m + i`, then
+`flip l` rearranges `l`, satisfies the other condition and the same bounds, and flips back. -/
+private theorem flip_spec {atEnd : Bool} {m : ℕ} {l : List ℕ}
+    (h : l.Triplewise (Allowed atEnd)) (hb : ∀ i (hi : i < l.length), l[i] ≤ m + i) :
+    (flip l).Perm l ∧ (flip l).Triplewise (Allowed !atEnd) ∧
+      (∀ i (hi : i < (flip l).length), (flip l)[i] ≤ m + i) ∧ flip (flip l) = l := by
+  cases l with
+  | nil => simp [flip]
+  | cons a r =>
+    have hr := (List.triplewise_cons.mp h).1
+    -- After an entry above `a`, avoidance of `010` and `120` keeps every entry above `a`.
+    obtain ⟨s, w, rfl, hs, hw⟩ := invSeq_split_prefix (P := (· ≤ a))
+      (hr.imp fun {x y} hh hx hy => by have := hh.1; have := hh.2.2.1; omega)
+    obtain ⟨t, dup, rfl, ht⟩ := split_after_max (List.pairwise_append.mp hr).1 hs
+    have ha : a ≤ m := by simpa using hb 0 (by simp)
+    rw [← List.cons_append] at h hb ⊢
+    obtain ⟨hblock, hwt, -⟩ := List.triplewise_append.mp h
+    obtain ⟨hperm, htrip, hbound, hinv⟩ := flip_spec hwt (invSeqBounded_append.mp hb).2
+    have hw' : ∀ y ∈ flip w, ¬ y ≤ a := fun y hy => hw y (hperm.mem_iff.mp hy)
+    have hp := (afterMax_perm atEnd dup a t).cons a
+    have hle : ∀ x ∈ a :: afterMax (!atEnd) a t dup, x ≤ a := fun x hx =>
+      List.forall_mem_cons (p := (· ≤ a)).mpr ⟨le_rfl, hs⟩ x (hp.mem_iff.mp hx)
+    have hlt : ∀ x ∈ a :: afterMax (!atEnd) a t dup, ∀ y ∈ flip w, x < y := fun x hx y hy =>
+      (hle x hx).trans_lt (lt_of_not_ge (hw' y hy))
+    rw [flip_block ht hw, flip_block ht hw', hinv, Bool.not_not]
+    refine ⟨hp.append hperm, List.triplewise_append.mpr ⟨block_triplewise ht hblock, htrip,
+      fun x hx => List.pairwise_of_forall_mem_list fun y hy z hz =>
+        .of_prefix (hlt x hx y hy) (hlt x hx z hz),
+      fun z hz => List.pairwise_of_forall_mem_list fun x hx y hy =>
+        .of_suffix (hlt x hx z hz) (hlt y hy z hz)⟩,
+      invSeqBounded_append.mpr ⟨fun i hi => ?_, by rwa [hp.length_eq]⟩, rfl⟩
+    exact (hle _ (List.getElem_mem hi)).trans (by omega)
 termination_by l.length
-decreasing_by simp [he]
-
-private theorem max?_append_block {p t : List ℕ} {a : ℕ} {atEnd dup : Bool}
-    (h : BlockOk p a t) :
-    (p ++ a :: afterMax atEnd a t dup).max? = some a := by
-  refine List.max?_eq_some_iff.mpr ⟨by simp, ?_⟩
-  intro x hx
-  rcases List.mem_append.mp hx with hx | hx
-  · exact (h.prefix_lt _ hx).le
-  · exact le_of_mem_block h.tail_lt hx
-
-private theorem takeWhile_append_block {p t : List ℕ} {a : ℕ} {atEnd dup : Bool}
-    (h : BlockOk p a t) :
-    (p ++ a :: afterMax atEnd a t dup).takeWhile (fun x => decide (x < a)) = p := by
-  rw [List.takeWhile_append_of_pos (fun _ hx => decide_eq_true (h.prefix_lt _ hx))]
-  simp
-
-private theorem filter_afterMax {t : List ℕ} {a : ℕ} {atEnd dup : Bool}
-    (ht : ∀ x ∈ t, x < a) :
-    (afterMax atEnd a t dup).filter (fun x => decide (x < a)) = t := by
-  have he := List.filter_eq_self.mpr (fun _ hx => decide_eq_true (ht _ hx))
-  cases atEnd <;> cases dup <;> simp [afterMax, he]
-
-private theorem render_inj {c c' : List Block} (hc : ValidCode c) (hc' : ValidCode c')
-    {atEnd : Bool} (he : render atEnd c = render atEnd c') : c = c' := by
-  induction hc generalizing c' with
-  | nil =>
-    cases hc' with
-    | nil => rfl
-    | cons => simp [render] at he
-  | @cons c a t dup hc hb ih =>
-    cases hc' with
-    | nil => simp [render] at he
-    | @cons c' a' t' dup' hc' hb' =>
-      have hp := hb.congr (render_mem atEnd c) (render_length atEnd c)
-      have hp' := hb'.congr (render_mem atEnd c') (render_length atEnd c')
-      simp only [render] at he
-      have ha : a = a' := by
-        simpa only [max?_append_block hp, max?_append_block hp', Option.some.injEq]
-          using congrArg List.max? he
-      subst a'
-      have hec : render atEnd c = render atEnd c' := by
-        simpa only [takeWhile_append_block hp, takeWhile_append_block hp'] using
-          congrArg (List.takeWhile fun x => decide (x < a)) he
-      have htail := (List.cons.inj (List.append_cancel_left (hec ▸ he))).2
-      have ht : t = t' := by
-        simpa only [filter_afterMax hp.tail_lt, filter_afterMax hp'.tail_lt] using
-          congrArg (List.filter fun x => decide (x < a)) htail
-      subst t'
-      have hd := congrArg List.length htail
-      simp only [length_afterMax, Nat.add_left_cancel_iff] at hd
-      have hdup : dup = dup' := by cases dup <;> cases dup' <;> simp_all
-      subst dup'
-      rw [ih hc' hec]
-
-private noncomputable def renderEquiv (atEnd : Bool) (n : ℕ) :
-    {c : List Block // ValidCode c ∧ (render false c).length = n} ≃
-      {l : List ℕ // Valid atEnd l ∧ l.length = n} :=
-  Equiv.ofBijective
-    (fun c => ⟨render atEnd c, render_valid c.2.1 atEnd,
-      (render_length atEnd c).trans c.2.2⟩)
-    ⟨fun c c' h => Subtype.ext (render_inj c.2.1 c'.2.1 (congrArg Subtype.val h)),
-      fun l => by
-        obtain ⟨c, hc, he⟩ := code_exists l.2.1
-        exact ⟨⟨c, hc, (render_length atEnd c).symm.trans (he ▸ l.2.2)⟩, Subtype.ext he⟩⟩
+decreasing_by subst_vars; simp
 
 private def patterns (atEnd : Bool) : Set (Fin 3 → ℕ) :=
   if atEnd then {![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 1, 0], ![1, 2, 0]}
@@ -535,28 +418,30 @@ private theorem allowed_iff (atEnd : Bool) (x y z : ℕ) :
     omega
   cases atEnd <;> simp [Allowed, patterns, h000, h010, h100, h101, h110, h120] <;> omega
 
-private theorem valid_ofFn_iff {n : ℕ} (atEnd : Bool) (e : Fin n → ℕ) :
-    Valid atEnd (List.ofFn e) ↔
+private theorem allowed_ofFn_iff {n : ℕ} (atEnd : Bool) (e : Fin n → ℕ) :
+    (List.ofFn e).Triplewise (Allowed atEnd) ∧ IsInversion (List.ofFn e) ↔
       (∀ i, e i ≤ i) ∧ ∀ p ∈ patterns atEnd, ¬ InvSeqContainsPattern e p := by
   have hbound : IsInversion (List.ofFn e) ↔ ∀ i, e i ≤ i := by
     simp [IsInversion, Fin.forall_iff]
-  rw [Valid, hbound, triplewise_ofFn_iff_forall_not_invSeqContainsPattern (allowed_iff atEnd),
+  rw [hbound, triplewise_ofFn_iff_forall_not_invSeqContainsPattern (allowed_iff atEnd),
     and_comm]
 
 private noncomputable def listEquiv (atEnd : Bool) (n : ℕ) :
     {e : Fin n → ℕ // (∀ i, e i ≤ i) ∧ ∀ p ∈ patterns atEnd, ¬ InvSeqContainsPattern e p} ≃
-      {l : List ℕ // Valid atEnd l ∧ l.length = n} :=
-  Equiv.ofBijective (fun e => ⟨List.ofFn e.1, (valid_ofFn_iff _ _).mpr e.2, List.length_ofFn⟩)
+      {l : List ℕ // l.Triplewise (Allowed atEnd) ∧ IsInversion l ∧ l.length = n} :=
+  Equiv.ofBijective (fun e => ⟨List.ofFn e.1, and_assoc.mp
+    ⟨(allowed_ofFn_iff _ _).mpr e.2, List.length_ofFn⟩⟩)
     ⟨fun e e' h => Subtype.ext (List.ofFn_injective (congrArg Subtype.val h)),
-      fun ⟨l, hl, hn⟩ => by
+      fun ⟨l, ht, hb, hn⟩ => by
         subst n
-        refine ⟨⟨l.get, (valid_ofFn_iff _ _).mp ?_⟩, Subtype.ext (List.ofFn_get l)⟩
-        simpa using hl⟩
+        refine ⟨⟨l.get, (allowed_ofFn_iff _ _).mp ?_⟩, Subtype.ext (List.ofFn_get l)⟩
+        simpa using And.intro ht hb⟩
 
 private theorem count_eq (n : ℕ) :
-    invSeqAvoidCount (patterns false) n = invSeqAvoidCount (patterns true) n :=
-  Nat.card_congr ((listEquiv false n).trans ((renderEquiv false n).symm.trans
-    ((renderEquiv true n).trans (listEquiv true n).symm)))
+    invSeqAvoidCount (patterns false) n = invSeqAvoidCount (patterns true) n := by
+  let e := invSeqWordEquivOfFlip Allowed IsInversion flip (fun ht hb => by
+    simpa [IsInversion] using flip_spec (m := 0) ht (by simpa [IsInversion] using hb)) n
+  exact Nat.card_congr ((listEquiv false n).trans (e.trans (listEquiv true n).symm))
 
 end invSeq_wilf_000_010_100_120_101_110
 

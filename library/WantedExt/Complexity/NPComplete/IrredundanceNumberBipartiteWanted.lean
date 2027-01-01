@@ -50,7 +50,7 @@ DOMINATING SET ([GT2]), since the irredundance number is at most the domination 
 The instance (vertex count `n`, simple edge list, `K`), the graph and the simple-edge-list
 conditions are those of `CSLibExt.Complexity.NPComplete.GraphColoringDefs`, reused unchanged;
 bipartiteness is Mathlib's `SimpleGraph.IsBipartite` (a proper 2-coloring), as in
-`ConnectedDominatingSetBipartiteWanted`. An isolated vertex is never redundant and does not change
+`ConnectedDominatingSetBipartiteDefs`. An isolated vertex is never redundant and does not change
 whether other vertices are, so it belongs to every maximal irredundant set. A certificate can list
 just the omitted vertices, all of which lie on edges, even with a binary vertex count.
 

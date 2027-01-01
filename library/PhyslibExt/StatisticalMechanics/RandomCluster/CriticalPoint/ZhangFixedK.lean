@@ -476,102 +476,31 @@ lemma zfk_boxHitsInfinite_subset_armUnion (k N : ℕ) (hkN : k ≤ N) :
         zrs_sideFamily (zfk_LeftArmEvent k N) 3 := by
   intro omega
   rintro ⟨x, hxK, hxInf⟩
-  obtain ⟨y, hyOutside, hxy⟩ := (cluster_infinite_iff omega x).mp hxInf N
-  rcases hxy with ⟨w⟩
-  classical
-  let P : ℕ → Prop := fun m => w.getVert m ∉ box 2 N
-  have hPend : P w.length := by simpa [P] using hyOutside
-  let j := Nat.find ⟨w.length, hPend⟩
-  have hjP : w.getVert j ∉ box 2 N := Nat.find_spec ⟨w.length, hPend⟩
-  have hjle : j ≤ w.length := Nat.find_le hPend
+  obtain ⟨y, hyOutside, ⟨w⟩⟩ := (cluster_infinite_iff omega x).mp hxInf N
   have hxN : x ∈ box 2 N := box_mono 2 hkN hxK
-  have hj0 : j ≠ 0 := by
-    intro hj
-    rw [hj, w.getVert_zero] at hjP
-    exact hjP hxN
-  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-  have hmlt : m < w.length := by omega
-  have hmnotP : ¬ P m := Nat.find_min ⟨w.length, hPend⟩ (by omega)
-  have hmBox : w.getVert m ∈ box 2 N := by simpa [P] using hmnotP
-  have hmRect : w.getVert m ∈ zfk_leftSquare N := by
-    simpa [zfk_leftSquare] using (zbd_mem_box_iff_rect N (w.getVert m)).mp hmBox
-  have hprefixSupp : ∀ z ∈ (w.take m).support, z ∈ box 2 N := by
-    intro z hz
-    rw [SimpleGraph.Walk.support_take] at hz
-    obtain ⟨r, hrlt, hrz⟩ := List.mem_iff_getElem.mp hz
-    rw [List.length_take] at hrlt
-    have hrle : r ≤ m := by omega
-    have hrw : z = w.getVert r := by
-      have hrlen : r ≤ w.length := by omega
-      rw [List.getElem_take] at hrz
-      rw [← hrz, ← SimpleGraph.Walk.getVert_eq_support_getElem w hrlen]
-    rw [hrw]
-    by_contra hrout
-    have : P r := by simpa [P] using hrout
-    exact (Nat.find_min ⟨w.length, hPend⟩ (by omega)) this
-  have hxm : ConnectedWithin 2 omega (box 2 N)
-      ⟨x, hxN⟩ ⟨w.getVert m, hmBox⟩ :=
-    ⟨(w.take m).induce (box 2 N) hprefixSupp⟩
-  have hxmRect : ConnectedWithin 2 omega (zfk_leftSquare N)
-      ⟨x, by simpa [zfk_leftSquare] using
-        (zbd_mem_box_iff_rect N x).mp hxN⟩ ⟨w.getVert m, hmRect⟩ := by
-    have hsub : box 2 N ⊆ zfk_leftSquare N := by
-      intro z hz
-      simpa [zfk_leftSquare] using (zbd_mem_box_iff_rect N z).mp hz
-    exact StatMech.Lattice.connectedWithin_mono_set omega hsub hxm
-  have hnextOutside : w.getVert (m + 1) ∉ box 2 N := by
-    simpa [hm] using hjP
-  have hadj := w.adj_getVert_succ hmlt
-  rw [mem_box] at hnextOutside
-  push Not at hnextOutside
-  obtain ⟨i, hiOutside⟩ := hnextOutside
-  have hmLe : ((w.getVert m) i).natAbs ≤ N := by
-    rw [mem_box] at hmBox
-    exact hmBox i
-  have hdiff : (((w.getVert (m + 1)) i) - ((w.getVert m) i)).natAbs ≤ 1 := by
-    have h := bxa_adj_coord_diff_le hadj.1 i
-    rw [show (w.getVert (m + 1)) i - (w.getVert m) i =
-      -((w.getVert m) i - (w.getVert (m + 1)) i) by ring, Int.natAbs_neg]
-    exact h
-  have htri : ((w.getVert (m + 1)) i).natAbs ≤
-      (((w.getVert (m + 1)) i) - ((w.getVert m) i)).natAbs +
-        ((w.getVert m) i).natAbs := by
-    have h := Int.natAbs_add_le
-      (((w.getVert (m + 1)) i) - ((w.getVert m) i)) ((w.getVert m) i)
-    rw [show ((w.getVert (m + 1)) i - (w.getVert m) i) + (w.getVert m) i =
-      (w.getVert (m + 1)) i by ring] at h
-    exact h
-  have hmEq : ((w.getVert m) i).natAbs = N := by omega
+  obtain ⟨u, v, q, hadj, -, -, hsafe, hout⟩ :=
+    rlc_walk_pred_first_exit_prefix w (· ∈ box 2 N) hxN hyOutside
+  have hu := hsafe u q.end_mem_support
+  have hsub : box 2 N ⊆ zfk_leftSquare N := fun z hz => (zbd_mem_box_iff_rect N z).mp hz
+  have hreach : ConnectedWithin 2 omega (zfk_leftSquare N) ⟨u, hsub hu⟩ ⟨x, hsub hxN⟩ :=
+    ⟨(q.induce (zfk_leftSquare N) (fun z hz => hsub (hsafe z hz))).reverse⟩
+  rw [mem_box] at hout
+  push Not at hout
+  obtain ⟨i, hi⟩ := hout
+  have hle := (mem_box.mp hu) i
+  have hdiff := bxa_adj_coord_diff_le hadj.1 i
+  have hside : u i = (N : ℤ) ∨ u i = -(N : ℤ) := by omega
   change omega ∈ zfk_LeftArmEvent k N ∪
     zrs_rot (zrs_rot (zfk_LeftArmEvent k N)) ∪
     zrs_rot (zfk_LeftArmEvent k N) ∪
     zrs_rot (zrs_rot (zrs_rot (zfk_LeftArmEvent k N)))
   rw [zfk_rot_leftArmEvent_eq_top, zfk_rot_topArmEvent_eq_right,
     zfk_rot_rightArmEvent_eq_bottom]
-  have hsign := Int.natAbs_eq ((w.getVert m) i)
-  fin_cases i
-  · rcases hsign with hpos | hneg
-    · change (w.getVert m 0).natAbs = N at hmEq
-      change w.getVert m 0 = ((w.getVert m 0).natAbs : ℤ) at hpos
-      exact Or.inl (Or.inl (Or.inr ⟨x, hxK, hxInf,
-        by simpa [zfk_leftSquare] using (zbd_mem_box_iff_rect N x).mp hxN,
-        ⟨w.getVert m, hmRect, by rw [hpos, hmEq]⟩, hxmRect.symm⟩))
-    · change (w.getVert m 0).natAbs = N at hmEq
-      change w.getVert m 0 = -((w.getVert m 0).natAbs : ℤ) at hneg
-      exact Or.inl (Or.inl (Or.inl ⟨x, hxK, hxInf,
-        by simpa [zfk_leftSquare] using (zbd_mem_box_iff_rect N x).mp hxN,
-        ⟨w.getVert m, hmRect, by rw [hneg, hmEq]⟩, hxmRect.symm⟩))
-  · rcases hsign with hpos | hneg
-    · change (w.getVert m 1).natAbs = N at hmEq
-      change w.getVert m 1 = ((w.getVert m 1).natAbs : ℤ) at hpos
-      exact Or.inl (Or.inr ⟨x, hxK, hxInf,
-        by simpa [zfk_leftSquare] using (zbd_mem_box_iff_rect N x).mp hxN,
-        ⟨w.getVert m, hmRect, by rw [hpos, hmEq]⟩, hxmRect.symm⟩)
-    · change (w.getVert m 1).natAbs = N at hmEq
-      change w.getVert m 1 = -((w.getVert m 1).natAbs : ℤ) at hneg
-      exact Or.inr ⟨x, hxK, hxInf,
-        by simpa [zfk_leftSquare] using (zbd_mem_box_iff_rect N x).mp hxN,
-        ⟨w.getVert m, hmRect, by rw [hneg, hmEq]⟩, hxmRect.symm⟩
+  fin_cases i <;> rcases hside with h | h
+  · exact Or.inl (Or.inl (Or.inr ⟨x, hxK, hxInf, hsub hxN, ⟨u, hsub hu, h⟩, hreach⟩))
+  · exact Or.inl (Or.inl (Or.inl ⟨x, hxK, hxInf, hsub hxN, ⟨u, hsub hu, h⟩, hreach⟩))
+  · exact Or.inl (Or.inr ⟨x, hxK, hxInf, hsub hxN, ⟨u, hsub hu, h⟩, hreach⟩)
+  · exact Or.inr ⟨x, hxK, hxInf, hsub hxN, ⟨u, hsub hu, h⟩, hreach⟩
 
 lemma zfk_armPair_eq_inter (k N : ℕ) :
     zfk_ArmPairEvent k N = zfk_LeftArmEvent k N ∩ zfk_RightArmEvent k N := by

@@ -8,4 +8,5 @@ Active trails, deterministic nodes, Bayes-ball marks and the cost of graph searc
 - [Bayes-ball identifies the D-separated nodes](bayes-ball-irrelevance.md)
 - [Incoming and outgoing lists for graph searches](incoming-and-outgoing-lists.md)
 - [Running time of Bayes-ball with marks](bayes-ball-running-time.md)
-- [Linear-time d-separation with precomputed ancestors](linear-time-d-separation-with-precomputed-ancestors.md)
+- [Reachability with precomputed collider flags](reachability-with-precomputed-collider-flags.md)
+- [Linear work bound for the flagged ancestral search](linear-work-bound-for-the-flagged-ancestral-search.md)

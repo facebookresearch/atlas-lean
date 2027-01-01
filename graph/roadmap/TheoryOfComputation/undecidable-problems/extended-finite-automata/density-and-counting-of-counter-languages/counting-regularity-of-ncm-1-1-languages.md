@@ -15,11 +15,18 @@ The machine built in the proof is $1$-reversal-bounded but not finitely ambiguou
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Padded halting histories with alternate step checks](padded-halting-histories.md)
+- [A one-counter machine for errors in padded histories](one-counter-history-errors.md)
+- [Counting-regularity in the two cases of the history test](balanced-prefix-counting-criterion.md)
+- [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-As in the pushdown case, the halting problem for a deterministic Turing machine $Z$ on a blank tape is reduced, now with all configurations padded to equal length, so that halting computations are written as $w = ID_1 \# ID_3 \# \cdots \# ID_{2k-1} \diamond ID_{2k}^R \# \cdots \# ID_2^R$ with a separator $\diamond$. Inputs are expected to have the shape $x w 1^n$ with $x \in (a+b)^+$. A real-time $\mathrm{NCM}(1, 1)$ machine $M_1$ guesses one of several errors and accepts if it finds it: the input does not have this shape; $|x|_a \ne n$; $w$ does not have the shape of a computation; the configurations do not all have the same length, or the first is not initial, or the last is not halting; or some odd-numbered step $ID_i \Rightarrow ID_{i+1}$ is wrong. Each check needs at most one counter reversal, the equal lengths of the configurations being what makes the last one possible. A machine $M_2$ does the same with $|x|_b$ and the even-numbered steps, and $M$ accepts $L(M_1) \cup L(M_2)$. If $Z$ does not halt, $\overline{L(M)} = \emptyset$; if it halts with computation $w$, $\overline{L(M)} = \{x w 1^n : |x|_a = |x|_b = n\}$, which is not counting-regular. So $\overline{L(M)}$, and by the generating-function argument also $L(M)$, is counting-regular if and only if $Z$ does not halt.
+The proof of Theorem 29 (pp. 18–19) starts with a deterministic single-tape Turing machine $Z$. It distinguishes an empty complement when $Z$ does not halt on the blank tape from a complement with one fixed middle word $w$ when it does. The counting argument is the one used in the [pushdown case](counting-regularity-of-pushdown-languages.md) (proofs of Theorems 27–28, p. 17).
+
+The linked halting theorem varies the input to a fixed machine. A source or checked proof is still needed for the effective passage to the restricted blank-tape machines used here. In particular, account for the requirement of $2k$ configurations with $k\ge 2$, and show why the endpoint and padding conventions give exactly one history in the halting case. Connect the resulting construction on machine descriptions to the two decision problems.
 
 ## Sources
 
-- O. H. Ibarra, I. McQuillan and B. Ravikumar, "On counting functions and slenderness of languages", *Theoretical Computer Science* 777:356–378, 2019, doi:[10.1016/j.tcs.2018.11.021](https://doi.org/10.1016/j.tcs.2018.11.021); numbering of arXiv:1903.03504v1: Theorem 29 with its proof and Theorem 30, in Section 6.
+- O. H. Ibarra, I. McQuillan and B. Ravikumar, *On counting functions and slenderness of languages*, Theoretical Computer Science 777 (2019), 356–378; [arXiv:1903.03504v1](https://arxiv.org/pdf/1903.03504v1), §6, proofs of Theorems 27–28, p. 17 (pushdown case), Theorem 29 and its proof, pp. 18–19, and the note on ambiguity and Theorem 30, p. 19.

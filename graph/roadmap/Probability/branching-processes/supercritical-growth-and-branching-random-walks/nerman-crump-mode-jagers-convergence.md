@@ -14,19 +14,41 @@ $$e^{-\alpha t}Z^\phi_t\to\frac{\int_0^\infty e^{-\alpha s}\,\mathbb E\phi(s)\,d
 
 and $\Pr(W>0)$ equals the probability of survival.
 
+Here $(\xi,\phi)$ denotes a pair with the common law of the individual marks. Write
+$\log^+ u=\max(\log u,0)$ for $u>0$, with $0\log^+0=0$. Survival means that every
+generation is nonempty. For $t\ge0$, the intrinsic martingale counts the coming generation:
+
+$$
+W_t=\sum_{x:\,\sigma_{p(x)}\le t<\sigma_x} e^{-\alpha\sigma_x},
+$$
+
+where $x$ ranges over non-root individuals and $p(x)$ is the parent of $x$. The information
+at time $t$ consists of the marks of the individuals born by $t$.
+
 ## Expansion
 
-Define the intrinsic martingale over the stopping lines of individuals born after successive generations and prove its uniform integrability under the x log x condition. Prove the convergence of expectations by the key renewal theorem applied to the renewal equation satisfied by the mean count. For almost sure convergence, decompose the population at a large time into subtrees of individuals born before that time, use the exponential envelopes on the reproduction intensity and on the characteristic to control the contribution of old individuals uniformly, and apply a strong law of large numbers to the independent subtrees, following Nerman's truncation and approximation of characteristics.
+The missing results are the conditional expectation formula for the coming generation
+in terms of the generation martingale limit, the renewal equation for the mean count,
+admissibility of the discounted mean count and its input, and the non-lattice key renewal
+theorem for $e^{-\alpha t}\mu(dt)$. The almost sure limit also needs a uniform bound on
+the contribution of old individuals, a strong law for independent subtrees and error
+bounds for truncated characteristics.
 
 ## Depends on
 
-- [The Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-theorem.md)
-- [Renewal processes](../../point-processes/renewal-processes/renewal-processes.md)
+- [Independent random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Martingales indexed by a preordered set](../../martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
 
 ## Proof depends on
 
-- [The Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-theorem.md)
-- [Elementary renewal theorem](../../point-processes/renewal-processes/elementary-renewal-theorem.md)
+- [Biggins' martingale convergence theorem for branching random walk](biggins-martingale-convergence-theorem.md)
+- [Independence of disjoint blocks of independent σ-algebras](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
+- [Uniform integrability of conditional expectations](../../martingales/uniform-integrability/uniform-integrable-cond-exp.md)
+- [Lévy's upward theorem](../../martingales/levy-s-upward-theorem/levy-upward-theorem.md)
+- [A Cramér root makes the tilted measure a probability measure](../../point-processes/renewal-limits-nonlattice-constants-versus-latti/is-probability-measure-tilted-of-integra.md)
+- [Admissible pair for the key renewal theorem](../../point-processes/renewal-limits-nonlattice-constants-versus-latti/key-renewal-admissible.md)
+- [Nonlattice constant identification assuming the key renewal theorem](../../point-processes/renewal-limits-nonlattice-constants-versus-latti/tendsto-scaled-of-key-renewal.md)
 
 ## Sources
 

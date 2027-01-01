@@ -29,19 +29,17 @@ Here $f^n$ and $f^{-n}$ are the iterates of $f$ and its inverse, respectively, a
 ## Depends on
 
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Smooth manifolds and the order of differentiability](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md)
+- [Tangent space at a point](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/tangent-space-at-a-point.md)
+- [The tangent bundle is a vector bundle](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/tangent-bundles/tangent-bundle-is-a-vector-bundle.md)
+- [Cⁿ Riemannian metric on a vector bundle](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/smooth-vector-bundles/cn-riemannian-metric-on-a-vector-bundle.md): the metric on $TM$.
+- [Diffeomorphism of class C^n](../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/diffeomorphism/diffeomorphism-of-class-cn.md): the case $n=1$, before the Hölder condition.
+- [The derivative of a map at a point](../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/derivatives-and-tangent-maps-on-manifolds/derivative-of-a-map-between-manifolds/the-derivative-of-a-map-at-a-point.md)
+- [Is Cont MDiff Subbundle](../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/smooth-sections-and-local-frames/is-cont-mdiff-subbundle.md): the case $n=0$ is a continuous subbundle.
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define smooth manifolds (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
-- Define Riemannian metrics on a smooth manifold (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
-- Define diffeomorphisms of a smooth manifold (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
-- Define the tangent space of a smooth manifold at a point (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
-- Define the tangent bundle of a smooth manifold (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
-- Define continuous subbundles of the tangent bundle (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
 
 ## Sources
 

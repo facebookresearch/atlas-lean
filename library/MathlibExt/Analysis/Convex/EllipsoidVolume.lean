@@ -83,12 +83,20 @@ theorem volume_ellipsoid {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) (a : F
     Measure.addHaar_image_linearMap, LinearMap.det_toLin', hA.posSemidef.det_sqrt]
   rw [RCLike.sqrt_real, abs_of_nonneg (Real.sqrt_nonneg _)]
 
-/-- **The central-cut matrix is positive definite.** For `n ≥ 2`, positive definite `A` and `c ≠ 0`,
-the matrix `A'` of the central-cut step is positive definite, so `E(a', A')` is again an ellipsoid:
-its inverse `(n² - 1) / n² · (A⁻¹ + 2 / (n - 1) · c cᵀ / (cᵀ A c))` is positive definite. -/
+/-- **The central-cut matrix is positive definite.** For `n ≥ 2` and positive definite `A`, the
+matrix `A'` of the central-cut step is positive definite, so `E(a', A')` is again an ellipsoid. For
+`c ≠ 0` its inverse `(n² - 1) / n² · (A⁻¹ + 2 / (n - 1) · c cᵀ / (cᵀ A c))` is positive definite;
+for `c = 0` the cut direction is `0` and `A' = n² / (n² - 1) · A`. -/
 theorem nextMatrix_posDef (hn : 2 ≤ n) {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
-    {c : Fin n → ℝ} (hc : c ≠ 0) : (nextMatrix A c).PosDef := by
+    {c : Fin n → ℝ} : (nextMatrix A c).PosDef := by
   have hN : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  by_cases hc : c = 0
+  · subst hc
+    have hN2 : (0 : ℝ) < (n : ℝ) ^ 2 - 1 := by nlinarith
+    have hb : cutDirection A 0 = 0 := by simp [cutDirection]
+    rw [show nextMatrix A 0 = ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)) • A by
+      simp [nextMatrix, hb]]
+    exact hA.smul (by positivity)
   have hN1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
   have hN2 : (0 : ℝ) < (n : ℝ) ^ 2 - 1 := by nlinarith
   have hpos : 0 < c ⬝ᵥ (A *ᵥ c) := by simpa using hA.dotProduct_mulVec_pos hc
@@ -98,7 +106,7 @@ theorem nextMatrix_posDef (hn : 2 ≤ n) {A : Matrix (Fin n) (Fin n) ℝ} (hA : 
     have := hA.det_pos
     positivity
   have hinv : (nextMatrix A c)⁻¹.PosDef := by
-    rw [nextMatrix_inv hA hc hn]
+    rw [nextMatrix_inv hA]
     apply PosDef.smul _ (by positivity)
     apply hA.inv.add_posSemidef
     apply PosSemidef.smul _ (by positivity)
@@ -119,9 +127,9 @@ theorem volume_nextEllipsoid (hn : 2 ≤ n) {A : Matrix (Fin n) (Fin n) ℝ} (hA
     apply div_nonneg <;> linarith
   have hprod : (0 : ℝ) ≤ ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)) ^ n * (((n : ℝ) - 1) / ((n : ℝ) + 1)) :=
     by positivity
-  rw [volume_ellipsoid (nextMatrix_posDef hn hA hc), volume_ellipsoid hA, det_nextMatrix hA hc,
+  rw [volume_ellipsoid (nextMatrix_posDef hn hA), volume_ellipsoid hA, det_nextMatrix hA hc,
     Real.sqrt_mul hprod, sqrt_detRatio_eq_volumeRatio hn,
-    ENNReal.ofReal_mul (volumeRatio_pos hn).le, mul_assoc]
+    ENNReal.ofReal_mul (volumeRatio_pos (by omega)).le, mul_assoc]
 
 /-- **The Euclidean unit ball lies in the unit cube.** `E(0, I) = {x : xᵀ x ≤ 1}` is contained in
 the closed ball of radius `1` for the sup norm of `Fin n → ℝ`. -/
@@ -186,6 +194,6 @@ theorem volume_nextEllipsoid_lt (hn : 2 ≤ n) {A : Matrix (Fin n) (Fin n) ℝ} 
     rw [volume_ellipsoid hA]
     exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top volume_unitEllipsoid_lt_top.ne
   exact ENNReal.mul_lt_mul_left hpos hfin
-    ((ENNReal.ofReal_lt_ofReal_iff (Real.exp_pos _)).mpr (volumeRatio_lt_exp hn))
+    ((ENNReal.ofReal_lt_ofReal_iff (Real.exp_pos _)).mpr volumeRatio_lt_exp)
 
 end MathlibExt.Analysis.Convex.EllipsoidMethod

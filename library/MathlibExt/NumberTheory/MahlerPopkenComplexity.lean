@@ -251,8 +251,8 @@ theorem mahlerPopkenComplexity_one_eq {n : ℕ} (hn : 1 ≤ n) :
       at h
   · obtain ⟨e, he, hcount⟩ :=
       mahlerPopkenComplexity_spec (m := 1) le_rfl hn
-    have h := IntegerComplexity.complexity_le_count ⟨n, hn⟩
-      e.toIntegerComplexityExpr (by
+    have h := IntegerComplexity.complexity_le (n := ⟨n, hn⟩)
+      (e := e.toIntegerComplexityExpr) (by
         simp [MahlerPopkenExpr.eval_toIntegerComplexityExpr, he])
     rwa [MahlerPopkenExpr.count_toIntegerComplexityExpr, hcount]
       at h

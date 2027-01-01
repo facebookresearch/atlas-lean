@@ -14,3 +14,4 @@ Verify the matrix-unit relations and embed each finite tensor algebra, with tran
 
 - OpenAI, [Comparator statement and definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Heisenberg.lean#L49-L212) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/271.md).
 - OpenAI, [Spontaneous magnetization in the quantum Heisenberg ferromagnet](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Spontaneous-magnetization-in-the-quantum-Heisenberg-ferromagnet-September-24-2026/paper.pdf) (September 24, 2026), accompanying preprint. The comparator above specifies the selected formal scope.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

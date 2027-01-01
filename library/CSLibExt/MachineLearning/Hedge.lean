@@ -11,7 +11,6 @@ module
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
-import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Hedge (multiplicative weights): the loss bound
@@ -146,6 +145,21 @@ theorem total_update_le {η : ℝ} {w ℓ : Fin n → ℝ} (hw : ∀ i, 0 < w i)
     _ ≤ total w * exp (-(1 - exp (-η)) * roundLoss w ℓ) :=
         mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
 
+-- If every round multiplies the total weight by at most `exp (r w ℓ)`, then a run multiplies it by
+-- at most `exp` of the sum `f` of the rounds' exponents.
+private theorem total_weights_le_of_round {η : ℝ} {P : (Fin n → ℝ) → Prop}
+    {r : (Fin n → ℝ) → (Fin n → ℝ) → ℝ} {f : List (Fin n → ℝ) → (Fin n → ℝ) → ℝ}
+    (hround : ∀ w ℓ, (∀ i, 0 < w i) → P ℓ → total (update η w ℓ) ≤ total w * exp (r w ℓ))
+    (hnil : ∀ w, f [] w = 0) (hcons : ∀ ℓ ls w, f (ℓ :: ls) w = r w ℓ + f ls (update η w ℓ)) :
+    ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ i, 0 < w i) → (∀ ℓ ∈ ls, P ℓ) →
+    total (weights η ls w) ≤ total w * exp (f ls w)
+  | [], w, _, _ => by simp [weights, hnil]
+  | ℓ :: ls, w, hw, hb => by
+      rw [weights, hcons, exp_add, ← mul_assoc]
+      exact (total_weights_le_of_round hround hnil hcons ls _ (update_pos hw ℓ)
+        fun ℓ' h => hb ℓ' (List.mem_cons_of_mem _ h)).trans
+        (mul_le_mul_of_nonneg_right (hround w ℓ hw (hb ℓ List.mem_cons_self)) (exp_pos _).le)
+
 /-- **Losses in the unit interval.** A finite sequence of loss vectors
 $\ell_1, \dots, \ell_T \in \mathbb{R}^n$ on $n$ experts has losses in $[0, 1]$ when
 $0 \le \ell_t(i) \le 1$ for every round $t$ and every expert $i$. -/
@@ -158,21 +172,10 @@ $W \exp(-(1 - e^{-\eta}) L)$, where $W$ is the total weight of $w$ and $L$ is th
 total loss over the rounds for the run from $w$ with learning rate $\eta$. -/
 theorem total_weights_le {η : ℝ} (hn : 0 < n) : ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ),
     (∀ i, 0 < w i) → Bounded ls →
-    total (weights η ls w) ≤ total w * exp (-(1 - exp (-η)) * algLoss η ls w)
-  | [], w, _, _ => by simp [weights, algLoss]
-  | ℓ :: ls, w, hw, hb => by
-      have hb' : Bounded ls := fun ℓ' h => hb ℓ' (List.mem_cons_of_mem _ h)
-      have hℓ := hb ℓ List.mem_cons_self
-      have ih := total_weights_le (η := η) hn ls (update η w ℓ) (update_pos hw ℓ) hb'
-      have hstep := total_update_le hw hn (fun i => (hℓ i).1) (fun i => (hℓ i).2) (η := η)
-      simp only [weights, algLoss]
-      calc total (weights η ls (update η w ℓ))
-          ≤ total (update η w ℓ) * exp (-(1 - exp (-η)) * algLoss η ls (update η w ℓ)) := ih
-        _ ≤ total w * exp (-(1 - exp (-η)) * roundLoss w ℓ) *
-            exp (-(1 - exp (-η)) * algLoss η ls (update η w ℓ)) :=
-          mul_le_mul_of_nonneg_right hstep (exp_pos _).le
-        _ = total w * exp (-(1 - exp (-η)) * (roundLoss w ℓ + algLoss η ls (update η w ℓ))) := by
-          rw [mul_assoc, ← exp_add]; ring_nf
+    total (weights η ls w) ≤ total w * exp (-(1 - exp (-η)) * algLoss η ls w) :=
+  total_weights_le_of_round
+    (fun _ _ hw hℓ => total_update_le hw hn (fun i => (hℓ i).1) fun i => (hℓ i).2)
+    (fun _ => mul_zero _) fun _ _ _ => mul_add _ _ _
 
 /-- **Closed form of the Hedge weights.** For every learning rate $\eta$, sequence of rounds,
 initial weights $w$ and expert $i$, the weight of expert $i$ after running Hedge on the rounds from
@@ -184,6 +187,19 @@ theorem weights_apply (η : ℝ) : ∀ (ls : List (Fin n → ℝ)) (w : Fin n �
       rw [weights, weights_apply η ls _ i, update, mul_assoc, ← exp_add]
       simp only [expertLoss, List.map_cons, List.sum_cons]
       ring_nf
+
+-- The final weight of expert `i` in a run from unit weights is at most the total weight; take
+-- logarithms.
+private theorem neg_mul_expertLoss_le {η x : ℝ} {ls : List (Fin n → ℝ)} (i : Fin n)
+    (h : total (weights η ls fun _ => 1) ≤ total (fun _ : Fin n => (1 : ℝ)) * exp x) :
+    -η * expertLoss i ls ≤ log n + x := by
+  have hn : (0 : ℝ) < n := Nat.cast_pos.2 (Fin.pos i)
+  have hlow : weights η ls (fun _ => 1) i ≤ total (weights η ls fun _ => 1) :=
+    single_le_sum (fun j _ => by rw [weights_apply]; positivity) (mem_univ i)
+  rw [weights_apply, one_mul] at hlow
+  have := log_le_log (exp_pos _) (hlow.trans h)
+  rwa [show total (fun _ : Fin n => (1 : ℝ)) = n by simp [total], log_exp,
+    log_mul hn.ne' (exp_pos _).ne', log_exp] at this
 
 /-- **The Hedge loss bound.** Let $\eta$ be a real number, and let $\ell_1, \dots, \ell_T$ be loss
 vectors in $[0, 1]^n$ for $n$ experts. Run Hedge with learning rate $\eta$ from unit weights, that
@@ -198,18 +214,8 @@ the bound $L \le (\log n + \eta L_i) / (1 - e^{-\eta})$ of Freund and Schapire (
 Littlestone and Warmuth). -/
 theorem algLoss_le {η : ℝ} (ls : List (Fin n → ℝ)) (hb : Bounded ls) (i : Fin n) :
     (1 - exp (-η)) * algLoss η ls (fun _ => 1) ≤ η * expertLoss i ls + log n := by
-  have hn : 0 < n := Fin.pos i
-  have hup := total_weights_le hn ls (fun _ => 1) (fun _ => one_pos) hb (η := η)
-  have htot : total (fun _ : Fin n => (1 : ℝ)) = n := by simp [total]
-  rw [htot] at hup
-  have hlow : weights η ls (fun _ => 1) i ≤ total (weights η ls fun _ => 1) :=
-    single_le_sum (fun j _ => by rw [weights_apply]; positivity) (mem_univ i)
-  rw [weights_apply, one_mul] at hlow
-  have hnpos : (0 : ℝ) < n := Nat.cast_pos.2 hn
-  have key : exp (-η * expertLoss i ls) ≤ n * exp (-(1 - exp (-η)) * algLoss η ls fun _ => 1) :=
-    hlow.trans hup
-  have := log_le_log (exp_pos _) key
-  rw [log_exp, log_mul hnpos.ne' (exp_pos _).ne', log_exp] at this
+  have := neg_mul_expertLoss_le i
+    (total_weights_le (Fin.pos i) ls (fun _ => 1) (fun _ => one_pos) hb (η := η))
   linarith
 
 /-! ## The second-order bound -/
@@ -236,6 +242,25 @@ $\ell_1, \dots, \ell_T \in \mathbb{R}^n$ on $n$ experts has nonnegative losses w
 $\ell_t(i) \ge 0$ for every round $t$ and every expert $i$. -/
 def Nonneg (ls : List (Fin n → ℝ)) : Prop := ∀ ℓ ∈ ls, ∀ i, 0 ≤ ℓ i
 
+-- One round with nonnegative losses, given a quadratic bound on `exp (-y)` for `y ≥ 0`.
+private theorem total_update_le_of_quad {η c : ℝ} {w ℓ : Fin n → ℝ} (hw : ∀ i, 0 < w i)
+    (hn : 0 < n) (hη : 0 ≤ η) (hℓ : ∀ i, 0 ≤ ℓ i)
+    (hc : ∀ y : ℝ, 0 ≤ y → exp (-y) ≤ 1 - y + c * y ^ 2) :
+    total (update η w ℓ) ≤ total w * exp (-η * roundLoss w ℓ + c * η ^ 2 * roundSq w ℓ) := by
+  have hW : 0 < total w := sum_pos (fun i _ => hw i) ⟨⟨0, hn⟩, mem_univ _⟩
+  calc total (update η w ℓ) ≤ ∑ i, w i * (1 - η * ℓ i + c * (η * ℓ i) ^ 2) :=
+        sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (by
+          rw [neg_mul]; exact hc _ (mul_nonneg hη (hℓ i))) (hw i).le
+    _ = total w - η * ∑ i, w i * ℓ i + c * η ^ 2 * ∑ i, w i * ℓ i ^ 2 := by
+        rw [total, mul_sum, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
+        exact sum_congr rfl fun i _ => by ring
+    _ = total w * ((-η * roundLoss w ℓ + c * η ^ 2 * roundSq w ℓ) + 1) := by
+        unfold roundLoss roundSq
+        field_simp
+        ring
+    _ ≤ total w * exp (-η * roundLoss w ℓ + c * η ^ 2 * roundSq w ℓ) :=
+        mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
+
 /-- **A round costs weight in proportion to the algorithm's loss, up to a second-order term.**
 Let $n > 0$, let $w$ be positive weights on $n$ experts, let $\ell$ be nonnegative losses, and let
 $\eta \ge 0$. Let $w'$ be the Hedge update of $w$ with learning rate $\eta$, so that
@@ -245,26 +270,8 @@ moment under the weights $w$. -/
 theorem total_update_le_sq {η : ℝ} {w ℓ : Fin n → ℝ} (hw : ∀ i, 0 < w i) (hn : 0 < n)
     (hη : 0 ≤ η) (hℓ : ∀ i, 0 ≤ ℓ i) :
     total (update η w ℓ) ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 * roundSq w ℓ) := by
-  have hW : 0 < total w := sum_pos (fun i _ => hw i) ⟨⟨0, hn⟩, mem_univ _⟩
-  have h1 : total (update η w ℓ) ≤
-      total w - η * ∑ i, w i * ℓ i + η ^ 2 * ∑ i, w i * ℓ i ^ 2 := by
-    unfold total update
-    calc ∑ i, w i * exp (-η * ℓ i) ≤ ∑ i, w i * (1 - η * ℓ i + (η * ℓ i) ^ 2) :=
-          sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (by
-            rw [neg_mul]; exact exp_neg_le_one_sub_add_sq _ (mul_nonneg hη (hℓ i))) (hw i).le
-      _ = ∑ i, w i - η * ∑ i, w i * ℓ i + η ^ 2 * ∑ i, w i * ℓ i ^ 2 := by
-          rw [mul_sum, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
-          exact sum_congr rfl fun i _ => by ring
-  have h2 : total w - η * ∑ i, w i * ℓ i + η ^ 2 * ∑ i, w i * ℓ i ^ 2 =
-      total w * (1 + (-η * roundLoss w ℓ + η ^ 2 * roundSq w ℓ)) := by
-    unfold roundLoss roundSq
-    field_simp
-    ring
-  rw [h2] at h1
-  calc total (update η w ℓ)
-      ≤ total w * ((-η * roundLoss w ℓ + η ^ 2 * roundSq w ℓ) + 1) := by linarith
-    _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 * roundSq w ℓ) :=
-        mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
+  simpa using total_update_le_of_quad (c := 1) hw hn hη hℓ
+    fun y hy => by simpa using exp_neg_le_one_sub_add_sq y hy
 
 /-- **Weight decay over a Hedge run, second-order form.** Let $n > 0$ and $\eta \ge 0$. For every
 sequence of rounds with nonnegative losses and all positive initial weights $w$ on $n$ experts,
@@ -274,22 +281,23 @@ loss over the rounds and $Q$ is the sum of the rounds' weighted second moments, 
 from $w$ with learning rate $\eta$. -/
 theorem total_weights_le_sq {η : ℝ} (hn : 0 < n) (hη : 0 ≤ η) :
     ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ i, 0 < w i) → Nonneg ls →
-    total (weights η ls w) ≤ total w * exp (-η * algLoss η ls w + η ^ 2 * algSq η ls w)
-  | [], w, _, _ => by simp [weights, algLoss, algSq]
-  | ℓ :: ls, w, hw, hb => by
-      have hb' : Nonneg ls := fun ℓ' h => hb ℓ' (List.mem_cons_of_mem _ h)
-      have ih := total_weights_le_sq hn hη ls (update η w ℓ) (update_pos hw ℓ) hb'
-      have hstep := total_update_le_sq hw hn hη (hb ℓ List.mem_cons_self)
-      simp only [weights, algLoss, algSq]
-      calc total (weights η ls (update η w ℓ))
-          ≤ total (update η w ℓ) *
-              exp (-η * algLoss η ls (update η w ℓ) + η ^ 2 * algSq η ls (update η w ℓ)) := ih
-        _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 * roundSq w ℓ) *
-              exp (-η * algLoss η ls (update η w ℓ) + η ^ 2 * algSq η ls (update η w ℓ)) :=
-          mul_le_mul_of_nonneg_right hstep (exp_pos _).le
-        _ = total w * exp (-η * (roundLoss w ℓ + algLoss η ls (update η w ℓ)) +
-              η ^ 2 * (roundSq w ℓ + algSq η ls (update η w ℓ))) := by
-          rw [mul_assoc, ← exp_add]; ring_nf
+    total (weights η ls w) ≤ total w * exp (-η * algLoss η ls w + η ^ 2 * algSq η ls w) :=
+  total_weights_le_of_round (fun _ _ hw hℓ => total_update_le_sq hw hn hη hℓ)
+    (fun _ => by simp [algLoss, algSq]) fun _ _ _ => by simp only [algLoss, algSq]; ring
+
+-- The regret bound that a quadratic bound on `exp (-y)` for `y ≥ 0` gives.
+private theorem algLoss_le_of_quad {η c : ℝ} (hη : 0 < η) {ls : List (Fin n → ℝ)}
+    (hb : Nonneg ls) (i : Fin n) (hc : ∀ y : ℝ, 0 ≤ y → exp (-y) ≤ 1 - y + c * y ^ 2) :
+    algLoss η ls (fun _ => 1) ≤
+      expertLoss i ls + c * η * algSq η ls (fun _ => 1) + log n / η := by
+  have := neg_mul_expertLoss_le i (total_weights_le_of_round
+    (f := fun ls w => -η * algLoss η ls w + c * η ^ 2 * algSq η ls w)
+    (fun _ _ hw hℓ => total_update_le_of_quad hw (Fin.pos i) hη.le hℓ hc)
+    (fun _ => by simp [algLoss, algSq]) (fun _ _ _ => by simp only [algLoss, algSq]; ring)
+    ls (fun _ => 1) (fun _ => one_pos) hb)
+  refine le_of_mul_le_mul_left ?_ hη
+  rw [mul_add, mul_add, mul_div_cancel₀ _ hη.ne']
+  linarith
 
 /-- **The second-order Hedge bound.** Let $\eta > 0$, and let $\ell_1, \dots, \ell_T$ be loss
 vectors in $\mathbb{R}^n$ for $n$ experts with $\ell_t(j) \ge 0$ for all $t$ and $j$. Run Hedge
@@ -305,21 +313,8 @@ Unlike the first-order Hedge loss bound, the losses need not be at most $1$. -/
 theorem algLoss_le_sq {η : ℝ} (hη : 0 < η) (ls : List (Fin n → ℝ)) (hb : Nonneg ls)
     (i : Fin n) :
     algLoss η ls (fun _ => 1) ≤ expertLoss i ls + η * algSq η ls (fun _ => 1) + log n / η := by
-  have hn : 0 < n := Fin.pos i
-  have hup := total_weights_le_sq hn hη.le ls (fun _ => 1) (fun _ => one_pos) hb
-  have htot : total (fun _ : Fin n => (1 : ℝ)) = n := by simp [total]
-  rw [htot] at hup
-  have hlow : weights η ls (fun _ => 1) i ≤ total (weights η ls fun _ => 1) :=
-    single_le_sum (fun j _ => by rw [weights_apply]; positivity) (mem_univ i)
-  rw [weights_apply, one_mul] at hlow
-  have hnpos : (0 : ℝ) < n := Nat.cast_pos.2 hn
-  have := log_le_log (exp_pos _) (hlow.trans hup)
-  rw [log_exp, log_mul hnpos.ne' (exp_pos _).ne', log_exp] at this
-  have key : η * algLoss η ls (fun _ => 1) ≤
-      η * (expertLoss i ls + η * algSq η ls (fun _ => 1) + log n / η) := by
-    rw [mul_add, mul_add, mul_div_cancel₀ _ hη.ne']
-    nlinarith
-  exact le_of_mul_le_mul_left key hη
+  simpa using algLoss_le_of_quad (c := 1) hη hb i
+    fun y hy => by simpa using exp_neg_le_one_sub_add_sq y hy
 
 /-- **The second-order Hedge bound with coefficient $\eta/2$.** Let $\eta > 0$, and let
 $\ell_1, \dots, \ell_T$ be loss vectors in $\mathbb{R}^n$ for $n$ experts with nonnegative losses,
@@ -342,89 +337,11 @@ theorem algLoss_le_half_sq {η : ℝ} (hη : 0 < η) (ls : List (Fin n → ℝ))
     (i : Fin n) :
     algLoss η ls (fun _ => 1) ≤
       expertLoss i ls + η / 2 * algSq η ls (fun _ => 1) + log n / η := by
-  have hn : 0 < n := Fin.pos i
-  -- Step 1: `exp (-y) ≤ 1 - y + y ^ 2 / 2` for `y ≥ 0`, from the power series of `exp`.
-  have hquad : ∀ y : ℝ, 0 ≤ y → exp (-y) ≤ 1 - y + y ^ 2 / 2 := by
-    intro y hy
-    have hser : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) ≤ exp y := by
-      rw [Real.exp_eq_exp_ℝ]
-      exact sum_le_hasSum (range 3) (fun k _ => by positivity)
-        (NormedSpace.expSeries_div_hasSum_exp y)
-    have h3 : ∑ k ∈ range 3, y ^ k / (k.factorial : ℝ) = 1 + y + y ^ 2 / 2 := by
-      simp [sum_range_succ, Nat.factorial]
-    rw [h3] at hser
-    have hq : 0 < 1 - y + y ^ 2 / 2 := by nlinarith [sq_nonneg (1 - y)]
-    have hprod : 1 ≤ exp y * (1 - y + y ^ 2 / 2) := by
-      have h4 : (1 + y + y ^ 2 / 2) * (1 - y + y ^ 2 / 2) = 1 + y ^ 4 / 4 := by ring
-      have h5 := mul_le_mul_of_nonneg_right hser hq.le
-      nlinarith [pow_nonneg hy 4]
-    have hinv : exp (-y) * exp y = 1 := by rw [← exp_add, neg_add_cancel, exp_zero]
-    calc exp (-y) = exp (-y) * 1 := (mul_one _).symm
-      _ ≤ exp (-y) * (exp y * (1 - y + y ^ 2 / 2)) :=
-          mul_le_mul_of_nonneg_left hprod (exp_pos _).le
-      _ = 1 - y + y ^ 2 / 2 := by rw [← mul_assoc, hinv, one_mul]
-  -- Step 2: one round, `W' ≤ W exp (-η L + η ^ 2 / 2 Q)`.
-  have hround : ∀ w ℓ : Fin n → ℝ, (∀ j, 0 < w j) → (∀ j, 0 ≤ ℓ j) →
-      total (update η w ℓ) ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) := by
-    intro w ℓ hw hℓ
-    have hW : 0 < total w := sum_pos (fun j _ => hw j) ⟨⟨0, hn⟩, mem_univ _⟩
-    have h1 : total (update η w ℓ) ≤
-        total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
-      unfold total update
-      calc ∑ j, w j * exp (-η * ℓ j) ≤ ∑ j, w j * (1 - η * ℓ j + (η * ℓ j) ^ 2 / 2) :=
-            Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (by
-              rw [neg_mul]; exact hquad _ (mul_nonneg hη.le (hℓ j))) (hw j).le
-        _ = ∑ j, w j - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 := by
-            rw [Finset.mul_sum, Finset.mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
-            exact sum_congr rfl fun j _ => by ring
-    have h2 : total w - η * ∑ j, w j * ℓ j + η ^ 2 / 2 * ∑ j, w j * ℓ j ^ 2 =
-        total w * (1 + (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ)) := by
-      unfold roundLoss roundSq
-      field_simp
-      ring
-    rw [h2] at h1
-    calc total (update η w ℓ)
-        ≤ total w * ((-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) + 1) := by linarith
-      _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) :=
-          mul_le_mul_of_nonneg_left (add_one_le_exp _) hW.le
-  -- Step 3: all rounds, by induction on the list of rounds.
-  have hall : ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ j, 0 < w j) → Nonneg ls →
-      total (weights η ls w) ≤
-        total w * exp (-η * algLoss η ls w + η ^ 2 / 2 * algSq η ls w) := by
-    intro ls
-    induction ls with
-    | nil => intro w _ _; simp [weights, algLoss, algSq]
-    | cons ℓ ls ih =>
-      intro w hw hb
-      have hb' : Nonneg ls := fun ℓ' h => hb ℓ' (List.mem_cons_of_mem _ h)
-      have h1 := ih (update η w ℓ) (update_pos hw ℓ) hb'
-      have hstep := hround w ℓ hw (hb ℓ List.mem_cons_self)
-      simp only [weights, algLoss, algSq]
-      calc total (weights η ls (update η w ℓ))
-          ≤ total (update η w ℓ) *
-              exp (-η * algLoss η ls (update η w ℓ) + η ^ 2 / 2 * algSq η ls (update η w ℓ)) :=
-            h1
-        _ ≤ total w * exp (-η * roundLoss w ℓ + η ^ 2 / 2 * roundSq w ℓ) *
-              exp (-η * algLoss η ls (update η w ℓ) + η ^ 2 / 2 * algSq η ls (update η w ℓ)) :=
-            mul_le_mul_of_nonneg_right hstep (exp_pos _).le
-        _ = total w * exp (-η * (roundLoss w ℓ + algLoss η ls (update η w ℓ)) +
-              η ^ 2 / 2 * (roundSq w ℓ + algSq η ls (update η w ℓ))) := by
-            rw [mul_assoc, ← exp_add]; ring_nf
-  -- Step 4: the weight of expert `i` is at most the total weight; take logarithms.
-  have hup := hall ls (fun _ => 1) (fun _ => one_pos) hb
-  have htot : total (fun _ : Fin n => (1 : ℝ)) = n := by simp [total]
-  rw [htot] at hup
-  have hlow : weights η ls (fun _ => 1) i ≤ total (weights η ls fun _ => 1) :=
-    single_le_sum (fun j _ => by rw [weights_apply]; positivity) (mem_univ i)
-  rw [weights_apply, one_mul] at hlow
-  have hnpos : (0 : ℝ) < n := Nat.cast_pos.2 hn
-  have := log_le_log (exp_pos _) (hlow.trans hup)
-  rw [log_exp, log_mul hnpos.ne' (exp_pos _).ne', log_exp] at this
-  have key : η * algLoss η ls (fun _ => 1) ≤
-      η * (expertLoss i ls + η / 2 * algSq η ls (fun _ => 1) + log n / η) := by
-    rw [mul_add, mul_add, mul_div_cancel₀ _ hη.ne']
-    nlinarith
-  exact le_of_mul_le_mul_left key hη
+  have hquad (y : ℝ) (hy : 0 ≤ y) : exp (-y) ≤ 1 - y + 1 / 2 * y ^ 2 := by
+    rw [exp_neg, inv_le_iff_one_le_mul₀ (exp_pos y)]
+    have hpos : 0 ≤ 1 - y + 1 / 2 * y ^ 2 := by nlinarith [sq_nonneg (y - 1)]
+    nlinarith [mul_le_mul_of_nonneg_left (quadratic_le_exp_of_nonneg hy) hpos, sq_nonneg (y ^ 2)]
+  exact (algLoss_le_of_quad hη hb i hquad).trans_eq (by ring)
 
 /-! ## Splitting a run -/
 

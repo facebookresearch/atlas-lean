@@ -82,10 +82,6 @@ private theorem starMin_spec {e : Finset ℕ} (he : e ∈ starEdges) :
   · intro x hx
     rw [starMin, hcard]; exact hmin x hx
 
-private theorem starMin_card {e : Finset ℕ} (he : e ∈ starEdges) :
-    e.card = starMin e :=
-  (starMin_spec he).2.1
-
 private theorem starMin_mem {e : Finset ℕ} (he : e ∈ starEdges) : starMin e ∈ e :=
   (starMin_spec he).1
 

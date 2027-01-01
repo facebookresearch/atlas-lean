@@ -16,10 +16,16 @@ Hence, under selection, the drift increments of distinct edges can be correlated
 
 ## Depends on
 
+- [One generation of haploid selection with relative fitnesses $1+s$ and $1$](../../../population-genetics/selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Binomial law of the allele count](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
 - [Admixture-graph drift model](../../f-statistics/patterson-s-f-statistics/drift-model.md)
 
 ## Proof depends on
 
+- [Conditional expectation of a function of a finite-valued count](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/cond-exp-comp-eq-sum.md)
+- [Unbiasedness of the binomial sample frequency](../../f-statistics/abba-baba-test-and-f-statistic-estimators/integral-div-of-has-law-binomial.md)
+- [Orthogonality of the conditional-expectation residual](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation-as-the-best-predictor/integral-sub-cond-exp-mul-eq-zero.md)
+- [Orthogonality of square-integrable martingale increments](../../../../Probability/martingales/square-integrable-martingales/integral-sub-mul-eq-zero.md)
 - [A pulse followed by binomial resampling realizes the drift model](neutral-wright-fisher-on-an-admixture-graph-real.md)
 - [Martingale problem for the Wright–Fisher diffusion](../../../population-genetics/diffusion-theory/fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md), for a diffusion-scale analogue of the computation
 
@@ -27,10 +33,9 @@ Hence, under selection, the drift increments of distinct edges can be correlated
 
 A full proof page must establish the following.
 
-- The conditional mean $\mathbb E[p_A\mid p_X]=\varphi_s(p_X)$ and $\varphi_s(x)-x=s\,x(1-x)/(1+sx)$, which give the displayed formula by conditioning on $p_X$.
-- The exact example: $\varphi_{1/10}(\frac14)=\frac{11}{41}$, so $p_X=\frac12$ with probability $2\cdot\frac{11}{41}\cdot\frac{30}{41}=\frac{660}{1681}$, while $p_X\in\{0,1\}$ contributes nothing; with $\varphi_{1/10}(\frac12)-\frac12=\frac1{42}$ this gives $\frac{660}{1681}\cdot\frac14\cdot\frac1{42}=\frac{55}{23534}$. With $\mathbb E\delta_1=\frac3{164}$ and $\mathbb E\delta_2=\frac{110}{11767}$ the covariance is $\frac{1045}{482447}$.
-- The role of the root: with $r=\frac12$ and $M=2$ the uncentred cross moment vanishes for every $s$, although the covariance does not ($-\frac{55}{194481}$ at $s=\frac1{10}$), so the example must fix $r$.
-- Why neutrality matters: under neutrality the frequency process is a martingale with independent update randomness, which is exactly what makes increments on distinct edges orthogonal.
+- The conditional mean $\mathbb E[p_A\mid p_X]=\varphi_s(p_X)$, the drift $\varphi_s(x)-x=s\,x(1-x)/(1+sx)$ for $x\in[0,1]$, and the martingale property of the frequency process under neutral updates with fresh randomness.
+- The exact cross moment and covariance at $M=2$, $r=\frac14$ and $s=\frac1{10}$, with increment means $\mathbb E\delta_1=\frac3{164}$ and $\mathbb E\delta_2=\frac{110}{11767}$.
+- The dependence on the root: at $M=2$ and $r=\frac12$, the uncentred cross moment vanishes for every $s>-1$, but the covariance is $-\frac{55}{194481}$ at $s=\frac1{10}$.
 
 ## Sources
 

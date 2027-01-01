@@ -43,19 +43,41 @@ every point of a smooth scheme of finite type over $k$. Items 3 and 4 hold for a
   blow-ups, blow-up sequences, exceptional sets and total transforms
 - [Geometrically reduced variety over a field](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the underlying variety over $k$, which 1, 2, 5 and 6 take smooth and of pure dimension $n$
+- [Perfect field](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/perfect-field.md)
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
+- [Regular local ring and regular system of parameters](../../../RingTheory/local-rings/regular-local-rings/regular-local-ring.md)
+- [Effective Cartier ideal sheaves](../../schemes-and-morphisms/ideal-sheaves-closed-subschemes-and-divisors/is-effective-cartier.md)
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
+- [Birational morphisms](../../not-yet-classified/birational-resolution/is-birational-morphism.md)
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Blowing up an effective Cartier divisor is an isomorphism](blow-up-of-an-effective-cartier-divisor.md),
+  for 3
+- [Blowing up commutes with flat base change](blow-up-and-flat-base-change.md), for 4
+
+The proofs of 1, 2, 5 and 6 use the inputs listed under Expansion.
+
+- [Stalks of smooth schemes over a regular ring are regular](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-regular-local-ring-stalk-of-smooth.md)
+- [Regular local rings are domains](../../../RingTheory/local-rings/regular-local-rings/regular-local-rings-are-domains/is-domain.md)
+- [Quotient of a regular local ring by a regular parameter is regular](../../../RingTheory/local-rings/regular-local-rings/quotient-span-singleton-of-not-mem-sq-of.md)
+- [Connected and irreducible components of a smooth scheme over a field coincide](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/connected-component-eq-irreducible-compo-2.md)
+- [Degree-one generators of the Rees algebra](../../../RingTheory/ideals-and-constructions/affine-dilatations/rees-degree-one-generators.md)
+- [An affine chart of the coordinate ideal](../../../RingTheory/ideals-and-constructions/affine-dilatations/coordinate-chart-presentation.md)
+- [The chart parameter generates the extended ideal](../../../RingTheory/ideals-and-constructions/affine-dilatations/parameter-and-extended-ideal.md)
+- [Changing the base ring of an affine blowup chart](../../../RingTheory/ideals-and-constructions/affine-dilatations/base-change-of-charts.md)
+- [Tensoring with a flat module preserves exactness](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
+- [Smooth algebras are flat](../../../RingTheory/algebras-and-differentials/smooth-and-formally-smooth-algebras/smooth-algebras-are-flat/flatness-of-the-underlying-module.md)
 
 ## Expansion
 
-A good expansion has pages for: the computations in a regular system of parameters behind 1 (Kollár,
+The remaining inputs are the smoothness criterion at regular points of schemes of finite type over
+perfect fields, restriction of coordinate divisors and the local monomial criterion for 1 (Kollár,
 16 and Definition 24); the charts $z_j = z_i u_j$ of the blow-up of a coordinate centre, after étale
-coordinates, for 2 and 6; the Rees algebra of an ideal sheaf, the blow-up of an effective Cartier
-divisor (Stacks Project, Tag 0807) and the compatibility of the Rees algebra with flat base change
-(Tag 0805), for 3 and 4; and the purity of the exceptional set of a birational morphism to a smooth
+coordinates, for 2 and 6; and the purity of the exceptional set of a birational morphism to a smooth
 variety, for 5 (Shafarevich, II.4.4).
+Items 2 and 5 also need the projective bundle description of the exceptional divisor over a smooth
+centre of positive codimension.
 
 ## Sources
 

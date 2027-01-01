@@ -11,7 +11,7 @@ public import MathlibExt.Analysis.PDE.PoissonDirichlet
 import MathlibExt.Analysis.Distribution.TestFunctionPartitionOfUnity
 import MathlibExt.Analysis.InnerProductSpace.WeakSequentialCompactness
 import MathlibExt.MeasureTheory.Integral.YoungConvolution
-import Mathlib.Analysis.Calculus.BumpFunction.Convolution
+public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.Calculus.MeanValue
@@ -597,10 +597,14 @@ private theorem strong_of_ae_contraction {v : E n → ℝ} {w : ℕ → E n → 
 private noncomputable def mollify (B : ContDiffBump (0 : E n)) (v : E n → ℝ) : E n → ℝ :=
   B.normed volume ⋆[lsmul ℝ ℝ] v
 
-private theorem mollify_tendsto {B : ℕ → ContDiffBump (0 : E n)}
+/-- **Mollification in L².** For square-integrable real functions on Euclidean space,
+convolution with normalized bumps centered at zero converges in L² to the function
+if the outer radii tend to zero and are at most twice the inner radii. -/
+public theorem mollify_tendsto {B : ℕ → ContDiffBump (0 : E n)}
     (hr : Tendsto (fun m => (B m).rOut) atTop (𝓝 0))
     (hb : ∀ m, (B m).rOut ≤ 2 * (B m).rIn) {v : E n → ℝ} (hv : MemLp v 2) :
-    Tendsto (fun m => eLpNorm (mollify (B m) v - v) 2 volume) atTop (𝓝 0) := by
+    Tendsto (fun m => eLpNorm (((B m).normed volume ⋆[lsmul ℝ ℝ] v) - v) 2 volume)
+      atTop (𝓝 0) := by
   have hK (m) : eLpNorm ((B m).normed volume) 1 volume = 1 := by
     rw [eLpNorm_one_eq_lintegral_eNorm (B m).continuous_normed.aestronglyMeasurable,
       ← ofReal_integral_norm_eq_lintegral_eNorm (B m).integrable_normed]

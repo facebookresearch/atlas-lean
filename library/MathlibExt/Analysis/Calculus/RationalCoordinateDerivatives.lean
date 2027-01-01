@@ -54,9 +54,11 @@ theorem partialDeriv_div_pow (p q : P) (m : ℕ) (i : Fin n) {x : Fin n → ℝ}
   field_simp [hx, pow_ne_zero m hx]
 
 private theorem partial_congr {F G : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} (i : Fin n)
-    (he : F =ᶠ[𝓝 x] G) : partialDeriv F i x = partialDeriv G i x := by
-  change lineDeriv ℝ F x (Pi.single i (1 : ℝ)) = lineDeriv ℝ G x (Pi.single i (1 : ℝ))
-  exact he.lineDeriv_eq
+    (he : (fun t : ℝ => F (x + t • Pi.single i (1 : ℝ))) =ᶠ[𝓝 0]
+      fun t : ℝ => G (x + t • Pi.single i (1 : ℝ))) :
+    partialDeriv F i x = partialDeriv G i x := by
+  rw [partialDeriv_spec, partialDeriv_spec]
+  exact he.deriv_eq
 
 /-- **Polynomial numerator for every ordered coordinate derivative of a rational function.**
 For each list of $k$ coordinate indices there is a polynomial $N$ such that, at every point with
@@ -78,7 +80,11 @@ theorem exists_numerator (p q : P) (indices : List (Fin n)) :
     have he : l.foldr (fun j g => partialDeriv g j) (fun y => eval y p / eval y q) =ᶠ[𝓝 x]
         (fun y => eval y N / eval y q ^ (l.length + 1)) := by
       filter_upwards [(hasFDerivAt_eval q x).continuousAt.eventually_ne hx] with y hy using hN y hy
-    rw [List.foldr_cons, partial_congr i he]
+    have hl : Tendsto (fun t : ℝ => x + t • Pi.single i (1 : ℝ)) (𝓝 0) (𝓝 x) := by
+      have : Continuous (fun t : ℝ => x + t • Pi.single i (1 : ℝ)) := by fun_prop
+      simpa using this.tendsto 0
+    rw [List.foldr_cons,
+      partial_congr (G := fun y => eval y N / eval y q ^ (l.length + 1)) i (he.comp_tendsto hl)]
     exact partialDeriv_div_pow N q l.length i hx
 
 end RationalCoordinateDerivatives

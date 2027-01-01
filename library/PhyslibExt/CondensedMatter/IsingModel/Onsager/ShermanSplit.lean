@@ -224,30 +224,6 @@ lemma ons_firstReturnSegment_last {e : E} {s : List E}
   rw [show e :: interior ++ [e] = (e :: interior) ++ [e] from rfl]
   exact List.getLast?_concat
 
-private lemma takeWhile_ne_eq_self (e : E) (l : List E)
-    (h : ∀ x ∈ l, x ≠ e) : l.takeWhile (fun x => x ≠ e) = l :=
-  List.takeWhile_eq_self_iff.mpr fun x hx => decide_eq_true (h x hx)
-
-private lemma dropWhile_ne_eq_nil (e : E) (l : List E)
-    (h : ∀ x ∈ l, x ≠ e) : l.dropWhile (fun x => x ≠ e) = [] :=
-  List.dropWhile_eq_nil_iff.mpr fun x hx => decide_eq_true (h x hx)
-
-private lemma dropWhile_head_eq_root (e : E) {l : List E} {x : E} {xs : List E}
-    (h : l.dropWhile (fun y => y ≠ e) = x :: xs) : x = e := by
-  induction l with
-  | nil => simp at h
-  | cons y ys ih =>
-      rw [List.dropWhile_cons] at h
-      by_cases hy : y ≠ e
-      · have hyb : decide (y ≠ e) = true := by simp [hy]
-        rw [ite_eq_left hyb] at h
-        exact ih h
-      · have hyb : ¬ decide (y ≠ e) = true := by simp [hy]
-        rw [ite_eq_right hyb] at h
-        have hy' : y = e := not_ne_iff.mp hy
-        injection h with hxy _
-        exact hxy.symm.trans hy'
-
 lemma ons_firstReturnSplit_glue (e : E) (ss : List (List E))
     (hfirst : ∀ s ∈ ss, ons_isFirstReturnSegment e s) :
     ons_firstReturnSplit e (ons_glue e ss) = ss ++ [[e]] := by
@@ -265,9 +241,9 @@ lemma ons_firstReturnSplit_glue (e : E) (ss : List (List E))
         exact ons_firstReturnSegment_head (hfirst' t ht)
       obtain ⟨tail, hglue⟩ := ons_glue_head e ss hhead
       have htake : interior.takeWhile (fun x => x ≠ e) = interior :=
-        takeWhile_ne_eq_self e interior hinterior
+        List.takeWhile_eq_self_iff.mpr (by simpa using hinterior)
       have hdrop : interior.dropWhile (fun x => x ≠ e) = [] :=
-        dropWhile_ne_eq_nil e interior hinterior
+        List.dropWhile_eq_nil_iff.mpr (by simpa using hinterior)
       have htakeAll :
           (interior ++ e :: tail).takeWhile (fun x => x ≠ e) = interior := by
         rw [List.takeWhile_append, htake]
@@ -311,7 +287,10 @@ lemma ons_firstReturnSplit_closed (e : E) (w : List E)
   | case3 x r e' post hpost ih =>
       have hx : x = e := by simpa using hhead
       subst x
-      have he' : e' = e := dropWhile_head_eq_root e hpost
+      have he' : e' = e := by
+        have h := List.head?_dropWhile_not (fun y => decide (y ≠ e)) r
+        rw [hpost] at h
+        simpa using h
       subst e'
       have hsegment : ons_isFirstReturnSegment e
           (e :: r.takeWhile (fun y => y ≠ e) ++ [e]) := by
@@ -330,21 +309,9 @@ lemma ons_firstReturnSplit_closed (e : E) (w : List E)
         · exact hsegment
         · exact hvalid s hs
 
-private lemma list_count_eq_sum_indicator (e : E) (l : List E) :
-    l.count e = (l.map fun x => if x = e then 1 else 0).sum := by
-  induction l with
-  | nil => rfl
-  | cons x xs ih =>
-      rw [List.count_cons, List.map_cons, List.sum_cons, ih]
-      by_cases hx : x = e <;> simp [hx, beq_iff_eq]; omega
-
 lemma ons_count_ofFn_eq_visitCount (e : E) {n : ℕ} (v : Fin n → E) :
     (List.ofFn v).count e = Fintype.card {k : Fin n // v k = e} := by
-  rw [list_count_eq_sum_indicator, List.map_ofFn, List.sum_ofFn]
-  change (∑ k : Fin n, if v k = e then 1 else 0) = _
-  rw [Finset.sum_boole]
-  rw [← Finset.card_subtype]
-  simp
+  rw [List.count_ofFn, Fintype.card_subtype]
 
 omit [DecidableEq E] in
 lemma ons_glue_append_terminal (e : E) (ss : List (List E)) :

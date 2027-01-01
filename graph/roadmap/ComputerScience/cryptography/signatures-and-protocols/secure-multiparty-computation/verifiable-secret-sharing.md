@@ -4,7 +4,8 @@ A verifiable secret sharing protocol among $n$ parties, one of them the dealer, 
 
 ## Depends on
 
-- [Security with abort against malicious adversaries](security-with-abort-against-malicious.md)
+- [A party's view and the joint view of a coalition](multiparty-security-against-semi-honest.md)
+- [A malicious adversary's control of corrupted parties](security-with-abort-against-malicious.md)
 
 ## Sources
 

@@ -22,4 +22,4 @@ The pair $(T+\delta,T-\delta)$ is not a permutation of $(T,T)$.
 
 ## Sources
 
-- T. Ekedahl and D. Laksov, [*Splitting algebras, symmetric functions and Galois theory*](https://arxiv.org/pdf/math/0211125v1), J. Algebra Appl. 4 (2005), 59–75. Locators in arXiv:math/0211125v1: §1.1, p. 3, for the ring and polynomial conventions; Remark 1.4, p. 4, for the square-zero example. For [uniqueness of the algebra map with specified images](ordered-factorizations.md), see §1.3, pp. 3–4, of the same version.
+- T. Ekedahl and D. Laksov, [*Splitting algebras, symmetric functions and Galois theory*](https://arxiv.org/pdf/math/0211125v1), J. Algebra Appl. 4 (2005), 59–75. Locators in arXiv:math/0211125v1: §1.1, p. 3, for the ring and polynomial conventions; Remark 1.4, p. 4, for the square-zero example. For [uniqueness of the algebra map with specified images](splitting-algebra-maps-and-ordered-roots.md), see §1.3, pp. 3–4, of the same version.

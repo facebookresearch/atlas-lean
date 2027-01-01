@@ -4,14 +4,14 @@ For a ground term $t$ let $\mathrm{Height}(t)$ be $1$ for a constant and $1 + \m
 $t = f(t_1, \dots, t_n)$. A *context* is a term $C$ with exactly one occurrence of a variable $x$, and $C[u]$ replaces $x$ by
 $u$; it is *trivial* if it is $x$ itself, $C^0 = x$ and $C^{n+1} = C^n[C]$.
 
-Let $L$ be a recognizable set of ground terms over a ranked alphabet, in the sense of
-[bottom-up finite tree automata](bottom-up-finite-tree-automata.md). There is a constant $k > 0$ such that every $t \in L$ with
+Let $L$ be a [recognizable tree language](bottom-up-runs-and-languages/is-recognizable.md) over a ranked alphabet.
+There is a constant $k > 0$ such that every $t \in L$ with
 $\mathrm{Height}(t) > k$ can be written $t = C[C'[u]]$ for a context $C$, a nontrivial context $C'$ and a ground term $u$ such
 that $C[C'^n[u]] \in L$ for every $n \ge 0$. One can take $k$ to be the number of states of an automaton recognizing $L$.
 
 ## Depends on
 
-- [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
+- [Recognizable tree language](bottom-up-runs-and-languages/is-recognizable.md)
 
 ## Sources
 

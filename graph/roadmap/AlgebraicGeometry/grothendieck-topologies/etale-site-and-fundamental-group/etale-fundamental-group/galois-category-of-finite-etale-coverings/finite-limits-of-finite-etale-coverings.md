@@ -7,14 +7,14 @@ product $Y \times_Z Y'$ of schemes, with its morphism to $X$, is finite étale o
 fibre product in $\mathrm{F\acute{E}t}_X$. Hence $\mathrm{F\acute{E}t}_X$ has all finite limits, and
 the inclusion of $\mathrm{F\acute{E}t}_X$ into the category of schemes over $X$ preserves them.
 
+## Proof sketch
+
 Finite étale morphisms contain the identities and are stable under composition and base change, so
 the fibre product of schemes over $X$ stays in $\mathrm{F\acute{E}t}_X$.
 
-## Depends on
-
-- [Finite Étale Over](../../etale-fibre-frobenius/finite-etale-over.md), for
+- Finite Étale Over, for
   the category $\mathrm{F\acute{E}t}_X$
-- [Étale morphisms of schemes](../../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md), for
+- Étale morphisms of schemes, for
   étale morphisms
 
 ## Sources

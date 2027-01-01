@@ -161,14 +161,6 @@ theorem get_neg_correct (t : QTree Bool) (n i j : Nat)
             simp [get, selectTree, hi, hj, ih0 _ _ _ h0,
               ih1 _ _ _ h1, ih2 _ _ _ h2, ih3 _ _ _ h3]
 
-private theorem max4_bounds (a b c d : Nat) :
-    a ≤ max (max a b) (max c d) ∧ b ≤ max (max a b) (max c d) ∧
-      c ≤ max (max a b) (max c d) ∧ d ≤ max (max a b) (max c d) :=
-  ⟨Nat.le_trans (Nat.le_max_left _ _) (Nat.le_max_left _ _),
-    Nat.le_trans (Nat.le_max_right _ _) (Nat.le_max_left _ _),
-    Nat.le_trans (Nat.le_max_left _ _) (Nat.le_max_right _ _),
-    Nat.le_trans (Nat.le_max_right _ _) (Nat.le_max_right _ _)⟩
-
 private theorem height_Qc_le_max
     (s0 s1 s2 s3 t0 t1 t2 t3 u0 u1 u2 u3 : QTree Bool)
     (h0 : height u0 ≤ max (height s0) (height t0))
@@ -177,74 +169,48 @@ private theorem height_Qc_le_max
     (h3 : height u3 ≤ max (height s3) (height t3)) :
     height (Qc u0 u1 u2 u3) ≤
       max (height (.Q s0 s1 s2 s3)) (height (.Q t0 t1 t2 t3)) := by
-  obtain ⟨hs0, hs1, hs2, hs3⟩ := max4_bounds (height s0) (height s1)
-    (height s2) (height s3)
-  obtain ⟨ht0, ht1, ht2, ht3⟩ := max4_bounds (height t0) (height t1)
-    (height t2) (height t3)
   refine Nat.le_trans (height_Qc_le _ _ _ _) ?_
-  simp only [height, Nat.succ_max_succ, Nat.succ_le_succ_iff, Nat.max_le]
-  exact ⟨⟨Nat.le_trans h0 (max_le_max hs0 ht0),
-    Nat.le_trans h1 (max_le_max hs1 ht1)⟩,
-    ⟨Nat.le_trans h2 (max_le_max hs2 ht2),
-      Nat.le_trans h3 (max_le_max hs3 ht3)⟩⟩
+  simp only [height, Nat.succ_max_succ, Nat.succ_le_succ_iff]
+  refine le_trans (max_le_max (max_le_max h0 h1) (max_le_max h2 h3)) ?_
+  exact le_of_eq (by ac_rfl)
 
 /-- Union height is bounded by the maximum input height. -/
 theorem height_qtUnion_le (t1 t2 : QTree Bool) :
     height (qtUnion t1 t2) ≤ max (height t1) (height t2) := by
-  induction t1 generalizing t2 with
-  | L b => cases b <;> simp [qtUnion, height]
-  | Q s0 s1 s2 s3 ih0 ih1 ih2 ih3 =>
-      cases t2 with
-      | L b => cases b <;> simp [qtUnion, height]
-      | Q t0 t1 t2 t3 =>
-          exact height_Qc_le_max _ _ _ _ _ _ _ _ _ _ _ _
-            (ih0 t0) (ih1 t1) (ih2 t2) (ih3 t3)
+  induction t1 generalizing t2
+  case L b => cases b <;> simp [qtUnion, height]
+  cases t2
+  case L b => cases b <;> simp [qtUnion, height]
+  apply height_Qc_le_max <;> apply_assumption
 
 /-- Difference height is bounded by the maximum input height. -/
 theorem height_qtDiff_le (t1 t2 : QTree Bool) :
     height (qtDiff t1 t2) ≤ max (height t1) (height t2) := by
-  induction t1 generalizing t2 with
-  | L b =>
-      cases b with
-      | false => simp [qtDiff, height]
-      | true => simpa [qtDiff, height] using height_neg_le t2
-  | Q s0 s1 s2 s3 ih0 ih1 ih2 ih3 =>
-      cases t2 with
-      | L b => cases b <;> simp [qtDiff, height]
-      | Q t0 t1 t2 t3 =>
-          exact height_Qc_le_max _ _ _ _ _ _ _ _ _ _ _ _
-            (ih0 t0) (ih1 t1) (ih2 t2) (ih3 t3)
+  induction t1 generalizing t2
+  case L b => cases b <;> simp [qtDiff, height, height_neg_le]
+  cases t2
+  case L b => cases b <;> simp [qtDiff, height]
+  apply height_Qc_le_max <;> apply_assumption
 
 /-- Union preserves compression when both inputs are compressed. -/
 theorem compressed_qtUnion (t1 t2 : QTree Bool)
     (hc : compressed t1 ∧ compressed t2) : compressed (qtUnion t1 t2) := by
-  induction t1 generalizing t2 with
-  | L b => cases b <;> simp_all [qtUnion, compressed]
-  | Q s0 s1 s2 s3 ih0 ih1 ih2 ih3 =>
-      cases t2 with
-      | L b => cases b <;> simp_all [qtUnion, compressed]
-      | Q t0 t1 t2 t3 =>
-          exact compressed_Qc _ _ _ _ (ih0 _ ⟨hc.1.1, hc.2.1⟩)
-            (ih1 _ ⟨hc.1.2.1, hc.2.2.1⟩)
-            (ih2 _ ⟨hc.1.2.2.1, hc.2.2.2.1⟩)
-            (ih3 _ ⟨hc.1.2.2.2.1, hc.2.2.2.2.1⟩)
+  induction t1 generalizing t2
+  case L b => cases b <;> simp [qtUnion, compressed, hc.2]
+  cases t2
+  case L b => cases b <;> simp_all [qtUnion, compressed]
+  simp only [compressed] at hc
+  apply compressed_Qc <;> grind
 
 /-- Difference preserves compression when both inputs are compressed. -/
 theorem compressed_qtDiff (t1 t2 : QTree Bool)
     (hc : compressed t1 ∧ compressed t2) : compressed (qtDiff t1 t2) := by
-  induction t1 generalizing t2 with
-  | L b =>
-      cases b with
-      | false => simp [qtDiff, compressed]
-      | true => exact compressed_neg t2 hc.2
-  | Q s0 s1 s2 s3 ih0 ih1 ih2 ih3 =>
-      cases t2 with
-      | L b => cases b <;> simp_all [qtDiff, compressed]
-      | Q t0 t1 t2 t3 =>
-          exact compressed_Qc _ _ _ _ (ih0 _ ⟨hc.1.1, hc.2.1⟩)
-            (ih1 _ ⟨hc.1.2.1, hc.2.2.1⟩)
-            (ih2 _ ⟨hc.1.2.2.1, hc.2.2.2.1⟩)
-            (ih3 _ ⟨hc.1.2.2.2.1, hc.2.2.2.2.1⟩)
+  induction t1 generalizing t2
+  case L b => cases b <;> simp [qtDiff, compressed, compressed_neg _ hc.2]
+  cases t2
+  case L b => cases b <;> simp_all [qtDiff, compressed]
+  simp only [compressed] at hc
+  apply compressed_Qc <;> grind
 
 /-- Union is pointwise Boolean disjunction at a scale bounding both heights. -/
 theorem get_qtUnion_correct (t1 t2 : QTree Bool) (n i j : Nat)

@@ -13,7 +13,7 @@ Amplify the error of a $\mathrm{BPP}$ machine to $2^{-n}$ on $m$ random bits. As
 
 ## Proof depends on
 
-- [Sipser-Gács-Lautemann: BPP is in $\Sigma_2^p$ and $\Pi_2^p$](../../randomized-and-quantum-complexity/sipser-gacs-lautemann.md)
+- [Sipser-Gács-Lautemann: BPP is in $\Sigma_2^p$ and $\Pi_2^p$](../../randomized-and-quantum-complexity/randomized-computation/sipser-gacs-lautemann.md)
 
 ## Sources
 

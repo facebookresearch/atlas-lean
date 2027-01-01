@@ -33,10 +33,10 @@ example :
     exact Nat.nth_count (by decide)
   norm_num [h₁, h₂]
 
-example (hRH : RiemannHypothesis) :
+example :
     let c : ℕ → ℝ := fun n => (Nat.nth IsCyclicNumber (n - 1) : ℝ)
     let p : ℕ → ℝ := fun n => (Nat.nth Nat.Prime (n - 1) : ℝ)
     (fun n => c (n + 1) - c n) =o[atTop] (fun n => Real.sqrt (p n) * Real.log (p n)) :=
-  cyclicNumber_gap_isLittleO_of_riemannHypothesis (hRH := hRH)
+  cyclicNumber_gap_isLittleO_of_riemannHypothesis
 
 end MetaMathlibExt.CyclicNumberGapsTest

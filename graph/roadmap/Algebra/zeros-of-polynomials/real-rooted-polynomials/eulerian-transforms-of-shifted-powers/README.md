@@ -3,7 +3,12 @@
 Replacing each monomial by an Eulerian polynomial need not preserve real roots, even when the input has just one negative zero. But for the powers of a fixed shift $t+q$ with $0<q\le1$, the transformed polynomials have simple real zeros that alternate from one degree to the next.
 
 - [Eulerian transforms of scaled powers eventually have nonreal roots](eventual-nonreal-roots.md)
-- [Strict interlacing for Eulerian transforms of consecutive shifted powers](strict-interlacing.md)
+- [The Eulerian transformation with weak excedances](weak-excedance-eulerian-transform.md)
+- [Normalized first-letter polynomials for a fixed shift](normalized-first-letter-recurrence.md)
+- [The first entry as an Eulerian transform](first-entry-and-the-shifted-power.md)
+- [Weak interlacing within each normalized row](interlacing-of-the-normalized-rows.md)
+- [Strict interlacing of the first two normalized entries](strictness-of-the-first-two-entries.md)
+- [Strict interlacing for Eulerian transforms of consecutive shifted powers](alternating-zeros-of-consecutive-transforms.md)
 
 ## Sources
 

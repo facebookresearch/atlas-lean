@@ -2,13 +2,19 @@
 
 Abelian varieties over fields: duals and polarizations, Zarhin's trick, the Néron model of an abelian variety and semistable reduction, complex multiplication, fake elliptic curves with their canonical polarizations and special formal O_D-modules, the p-divisible groups of abelian schemes and their deformations (Serre–Tate, Grothendieck–Messing), and moduli of polarized abelian varieties, including toroidal and minimal compactifications in the principally polarized case, and degenerations through semi-abelian schemes, with a subfield for abelian schemes over a general base. Jacobians of curves are under algebraic curves, and abelian varieties of dimension one under elliptic curves.
 
+- [Abelian variety, as an abelian scheme over a field](abelian-schemes/abelian-scheme.md)
 - [Rigidity, line bundles and duality of abelian varieties](rigidity-line-bundles-and-duality/README.md)
 - [Homomorphisms of abelian schemes and commutativity](homomorphisms-of-abelian-schemes.md)
 - [Flatness and etaleness criteria](flatness-and-etaleness-criteria-steps/README.md)
 - [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md)
+- [Rational maps from a smooth variety to an abelian variety extend](rational-maps-to-abelian-varieties-extend.md)
 - [Néron model of an abelian variety](neron-model.md)
 - [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](good-reduction-l-power-torsion-unramified.md)
 - [Semistable reduction theorem for abelian varieties](semistable-reduction-theorem.md)
+- [Semistable forms of a polarized abelian variety are finite in number](semistable-forms-of-a-polarized-abelian-variety.md)
+- [Specialization of semi-abelian homomorphisms](specialization-of-semi-abelian-homomorphisms.md)
+- [An unramified field of polarized isomorphisms](unramified-field-of-polarized-isomorphisms.md)
+- [Counting polarized forms over one Galois extension](counting-polarized-forms-over-one-galois-extension.md)
 - [Deformations and p-divisible groups](deformations-and-p-divisible-groups/README.md)
 - [Moduli of abelian varieties and their compactifications](moduli-and-compactifications/README.md)
 - [Stable Faltings height](stable-faltings-height/README.md)

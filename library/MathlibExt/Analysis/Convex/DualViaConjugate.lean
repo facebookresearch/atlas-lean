@@ -17,11 +17,12 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 # The Lagrange dual function of linearly constrained problems via the conjugate
 
 For the problem of minimizing `f₀ x` subject to linear inequality constraints
-`aᵢ x ≤ bᵢ` (`i : ι` finite) on a real normed space, the Lagrange dual function is expressed
-through the Fenchel conjugate `f₀*` of the objective:
+`aᵢ x ≤ bᵢ` (`i : ι` finite) on a real vector space carrying a topology (no norm is needed), the
+Lagrange dual function is expressed through the Fenchel conjugate `f₀*` of the objective:
 `g(μ) = -∑ᵢ μᵢ bᵢ - f₀*(-∑ᵢ μᵢ aᵢ)` (Boyd–Vandenberghe §5.1.6, eq. (5.11), without equality
-constraints). This is the bridge between conjugate functions and Lagrange duality: computing a
-dual problem amounts to computing a conjugate.
+constraints; their setting `ℝⁿ`, like any real normed space, is a special case). This is the bridge
+between conjugate functions and Lagrange duality: computing a dual problem amounts to computing a
+conjugate.
 -/
 
 @[expose] public section
@@ -52,16 +53,17 @@ private theorem coe_le_coe_sub_iff (c p : ℝ) (F : EReal) :
     rw [← EReal.coe_sub, EReal.coe_le_coe_iff, EReal.coe_le_coe_iff]
     constructor <;> intro h <;> linarith
 
-variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Fintype ι]
+variable {E ι : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [Fintype ι]
 
 /-- **The dual function of a linearly constrained problem is minus a conjugate.** For an objective
-`f₀ : E → ℝ` on a real normed space and linear inequality constraints `aᵢ x - bᵢ ≤ 0` with
-`aᵢ : E →L[ℝ] ℝ`, the Lagrange dual function over `D = E` is
+`f₀ : E → ℝ` on a real vector space `E` carrying a topology (no norm is needed) and linear
+inequality constraints `aᵢ x - bᵢ ≤ 0` with `aᵢ : E →L[ℝ] ℝ`, the Lagrange dual function over
+`D = E` is
 `g(μ) = -∑ᵢ μᵢ bᵢ - f₀*(-∑ᵢ μᵢ aᵢ)`, where `f₀*` is the Fenchel conjugate (`fenchelConj`).
 
 Source: S. Boyd and L. Vandenberghe, *Convex Optimization*, Cambridge University Press, 2004,
 §5.1.6 ("The Lagrange dual function and conjugate functions"), eq. (5.11), without equality
-constraints. -/
+constraints; their setting `E = ℝⁿ` is a special case. -/
 theorem dualFunction_linear_eq_neg_sub_fenchelConj (f₀ : E → ℝ) (a : ι → E →L[ℝ] ℝ)
     (b : ι → ℝ) (μ : ι → ℝ) :
     dualFunction Set.univ f₀ (fun i x => a i x - b i) μ =

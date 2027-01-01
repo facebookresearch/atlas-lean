@@ -17,17 +17,19 @@ Thus a leap is possible only at a power of $p$. The theorem does not say that a 
 ## Proof depends on
 
 - [Extension by one when the length is invertible in the base](invertible-length.md)
-- [The first nonpower multiples in the prime-characteristic induction](initial-nonpower-multiples.md)
 - [Detecting leaps on a quotient by logarithmic integrability](leaps-on-a-quotient.md)
 - [Finite higher derivations on a polynomial algebra extend indefinitely](polynomial-integrals.md)
+- [Bivariate substitution and the mixed coefficients of a Hasse–Schmidt correction](bivariate-correction.md), for the binomial coefficient that does not vanish modulo $p$
 - [A weighted correction isolates a higher component modulo an ideal](weighted-correction.md)
+- [Eliminating a block of early higher components at fixed final obstruction](eliminating-a-block-of-early-higher-components-at-fixed-final-obstruction.md)
+- [Right composition by a logarithmic sequence preserves the final obstruction](composition-preserves-top-obstruction.md)
 - [Integrating an early component with control of the final operator](extracting-a-first-component.md)
 - [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
 - [Series maps and the group law for higher derivations](composition.md)
 
-## Expansion
+## Related topics
 
-For multiples of $p$ use induction, with separate initial lengths in characteristic two and at odd primes. A polynomial presentation permits an unrestricted integral initially logarithmic through $n-1$. Apply the weighted correction and the extraction theorem under the induction hypothesis. After eliminating earlier error terms, invert the nonzero binomial coefficient in the prime field to cancel the unwanted top component; the first component is unchanged. This step requires the index estimates of §3.1.
+- [The first nonpower multiples in the prime-characteristic induction](initial-nonpower-multiples.md), the smallest cases.
 
 ## Sources
 

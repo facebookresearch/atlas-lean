@@ -163,7 +163,7 @@ theorem measurableSet_overlapConnectionEvent (m m' c d : ℤ) (p q : Site 2)
     MeasurableSet (overlapConnectionEvent m m' c d p q hp hq) :=
   measurableSet_connectedWithin _ ⟨p, hp⟩ ⟨q, hq⟩
 
-theorem hvHalf_glue_subset {a m m' b c d : ℤ} (ham : a ≤ m) (hmm' : m ≤ m')
+theorem hvHalf_glue_subset {a m m' b c d : ℤ} (ham : a ≤ m)
     (hm'b : m' ≤ b) {p q : Site 2}
     (hpO : p ∈ rect m m' c d) (hqO : q ∈ rect m m' c d)
     (hpL : p ∈ rect a m' c d) (hqR : q ∈ rect m b c d) :
@@ -171,7 +171,6 @@ theorem hvHalf_glue_subset {a m m' b c d : ℤ} (ham : a ≤ m) (hmm' : m ≤ m'
         ∩ overlapConnectionEvent m m' c d p q hpO hqO
         ∩ rightHalfCrossingEvent m b c d q hqR
       ⊆ horizontalCrossingEvent a b c d := by
-  have _hoverlap : m ≤ m' := hmm'
   rintro ω ⟨⟨⟨xL, hc1⟩, hcV⟩, ⟨yR, hc2⟩⟩
   exact hv_glue ham hm'b xL.2 hpO hpL hc1 hqO hcV yR.2 hqR hc2
 
@@ -193,7 +192,7 @@ private theorem PositivelyAssociated.mul_mul_le_of_inter_subset {E : Type*}
 
 theorem rsw_strip_glue (μ : Measure (ConfigSpace (Sym2 (Site 2))))
     [IsProbabilityMeasure μ] (hpa : PositivelyAssociated μ)
-    {a m m' b c d : ℤ} (ham : a ≤ m) (hmm' : m ≤ m') (hm'b : m' ≤ b)
+    {a m m' b c d : ℤ} (ham : a ≤ m) (hm'b : m' ≤ b)
     {p q : Site 2} (hpO : p ∈ rect m m' c d) (hqO : q ∈ rect m m' c d)
     (hpL : p ∈ rect a m' c d) (hqR : q ∈ rect m b c d) :
     μ.real (leftHalfCrossingEvent a m' c d p hpL)
@@ -207,7 +206,7 @@ theorem rsw_strip_glue (μ : Measure (ConfigSpace (Sym2 (Site 2))))
     (leftHalfCrossingEvent_isIncreasing a m' c d p hpL)
     (overlapConnectionEvent_isIncreasing m m' c d p q hpO hqO)
     (rightHalfCrossingEvent_isIncreasing m b c d q hqR)
-    (hvHalf_glue_subset ham hmm' hm'b hpO hqO hpL hqR)
+    (hvHalf_glue_subset ham hm'b hpO hqO hpL hqR)
 
 /-- For the configuration `ω`: horizontal crossings of `[a, m'] × [c, d]` and of `[m, b] × [c, d]`
 together with a vertical crossing of the overlap `[m, m'] × [c, d]` imply a horizontal crossing

@@ -87,10 +87,10 @@ example (α : ℝ) (hα : α ^ 3 = α ^ 2 + α + 1) (hl : 9 / 5 ≤ α) (hu : α
     change (smallWord 4).getD 2 0 = 1
     decide
   constructor
-  · refine (tribonacciSucc_record_indices α hα R hR 1 0 hi).1 ⟨by decide, fun m hm => ?_⟩
+  · refine (tribonacciSucc_record_indices α R hR 1 0 hi).1 ⟨by decide, fun m hm => ?_⟩
     rw [hOut 1 (by decide), hOut m (by omega)]
     exact record_one hu m hm
-  · refine (tribonacciSucc_record_indices α hα R hR 4 2 hj).2 ⟨by decide, fun m hm => ?_⟩
+  · refine (tribonacciSucc_record_indices α R hR 4 2 hj).2 ⟨by decide, fun m hm => ?_⟩
     rw [hOut 4 (by decide), hOut m (by omega)]
     exact record_four hl m hm
 

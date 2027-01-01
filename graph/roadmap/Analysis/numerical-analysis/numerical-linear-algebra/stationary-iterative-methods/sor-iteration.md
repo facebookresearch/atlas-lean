@@ -1,6 +1,6 @@
 # Successive overrelaxation
 
-Let $A = D - E - F$ be an $n \times n$ real or complex matrix with nonzero diagonal, split as for the [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md), and let $\omega \ne 0$ be a real parameter. The *successive overrelaxation* (SOR) iteration for $Ax = b$ takes a weighted combination of the old value and the Gauss–Seidel update, component by component:
+Let $A = D - E - F$ be an $n \times n$ real or complex matrix with nonzero diagonal, split as for the [Gauss–Seidel iteration](gauss-seidel-iteration.md), and let $\omega \ne 0$ be a real parameter. The *successive overrelaxation* (SOR) iteration for $Ax = b$ takes a weighted combination of the old value and the Gauss–Seidel update, component by component:
 
 $$x_{k+1, i} = (1 - \omega)\, x_{k, i} + \frac{\omega}{a_{ii}} \Bigl(b_i - \sum_{j < i} a_{ij} x_{k+1, j} - \sum_{j > i} a_{ij} x_{k, j}\Bigr), \qquad i = 1, \dots, n.$$
 
@@ -13,7 +13,7 @@ For $\omega = 1$ it is the Gauss–Seidel iteration; $\omega > 1$ is overrelaxat
 ## Depends on
 
 - [Splitting iteration](splitting-iteration.md)
-- [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Gauss–Seidel iteration](gauss-seidel-iteration.md)
 
 ## Sources
 

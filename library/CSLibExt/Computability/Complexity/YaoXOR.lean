@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Complexity.Classes
-import CSLibExt.Computability.Complexity.ACGateBridge
+import CSLibExt.Computability.Complexity.HardcoreModel
 import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Tactic.Linarith
 
@@ -19,18 +19,19 @@ import Mathlib.Tactic.Linarith
 `yao_xor_lemma` bounds the agreement of a Boolean circuit with the XOR of independent copies
 of a mildly hard function. The proof gives the gate-count exponent `c = 12`.
 
-The proof approximates the signed target by a function on a finite grid in `[-1, 1]`.
-Whenever a small circuit detects an error, its output moves the approximation one grid step,
-decreasing the mean squared error. A circuit stores the current grid value with one wire per
-level. At termination, hardness bounds the mean absolute value of the approximation, and
-conditioning on one input block at a time bounds the XOR correlation.
+The proof approximates the signed target by a function on a finite grid in `[-1, 1]`, the
+low-complexity model of `CSLibExt.Computability.Complexity.HardcoreModel`: whenever a small
+circuit detects an error, its output moves the approximation one grid step, decreasing the mean
+squared error, and a circuit stores the current grid value with one wire per level. At
+termination, hardness bounds the mean absolute value of the approximation, and conditioning on
+one input block at a time bounds the XOR correlation.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.KeyTheorems.YaoXOR
 
-open Cslib.Complexity.Classes
+open Cslib.Complexity.Classes Cslib.Complexity.HardcoreModel
 
 /-- **Encoded gates.** An encoded gate is a pair $(k, r)$ of a natural number $k$ (the gate kind)
 and a list $r$ of natural numbers (its references), the shared (kind, references) encoding of
@@ -107,44 +108,18 @@ private lemma values_snoc {n} (P : Program) (g : XORGate) (x : Bits n) :
 private lemma values_prefix {n} {P Q : Program} (h : P <+: Q) (x : Bits n) :
     values P x <+: values Q x := by
   obtain ⟨T, rfl⟩ := h
-  induction T using List.reverseRecOn with
-  | nil => simp
-  | append_singleton T g ih =>
-    rw [← List.append_assoc, values_snoc]
-    exact ih.trans (List.prefix_append ..)
+  exact circuitEval_prefix ⟨T.map _, (List.map_append ..).symm⟩ x
 
-private def Wire {n} (P : Program) (f : Bits n → Bool) : Prop :=
-  ∃ i, i < P.length ∧ ∀ x, (values P x).getD i false = f x
-
-private lemma Wire.mono {n} {P Q : Program} {f : Bits n → Bool} (h : Wire P f)
-    (hPQ : P <+: Q) : Wire Q f := by
-  obtain ⟨i, hi, hw⟩ := h
-  refine ⟨i, lt_of_lt_of_le hi hPQ.length_le, fun x => ?_⟩
-  obtain ⟨T, hT⟩ := values_prefix hPQ x
-  rw [← hT, List.getD_eq_getElem?_getD, List.getElem?_append_left (by simpa using hi)]
-  exact hw x
-
--- The postcondition can use any earlier wire, so updates share the existing circuit.
-private def Build (P : Program) (cost : ℕ) (post : Program → Prop) : Prop :=
-  ∃ Q, P <+: Q ∧ Q.length ≤ P.length + cost ∧ post Q
-
-private lemma Build.weaken {P : Program} {c d : ℕ} {A B : Program → Prop}
-    (h : Build P c A) (hc : c ≤ d) (hAB : ∀ Q, P <+: Q → A Q → B Q) : Build P d B := by
-  obtain ⟨Q, hp, hq, ha⟩ := h
-  exact ⟨Q, hp, by omega, hAB Q hp ha⟩
-
-private lemma Build.bind {P : Program} {c d : ℕ} {A B : Program → Prop}
-    (h : Build P c A) (next : ∀ Q, P <+: Q → A Q → Build Q d B) : Build P (c + d) B := by
-  obtain ⟨Q, hp, hq, ha⟩ := h
-  obtain ⟨R, hr, hs, hb⟩ := next Q hp ha
-  exact ⟨R, hp.trans hr, by omega, hb⟩
+-- Encoded programs need no invariant, so extensions keep `True`.
+private abbrev Wire {n} (P : Program) (f : Bits n → Bool) : Prop := HasWireOf (values (n := n)) P f
 
 private abbrev Emit {n} (P : Program) (cost : ℕ) (f : Bits n → Bool) :=
-  Build P cost (fun Q => Wire Q f)
+  Extends (fun _ => True) P cost (fun Q => Wire Q f)
 
 private lemma emit_gate {n} (P : Program) (g : XORGate) (f : Bits n → Bool)
     (hg : ∀ x, gateValue (values P x) x (acGateOfPair g) = f x) : Emit P 1 f := by
-  refine ⟨P ++ [g], List.prefix_append .., by simp, P.length, by simp, fun x => ?_⟩
+  refine ⟨P ++ [g], List.prefix_append .., by simp, fun _ => trivial, P.length, by simp,
+    fun x => ?_⟩
   rw [values_snoc, List.getD_eq_getElem?_getD, List.getElem?_append_right (by simp)]
   simpa using hg x
 
@@ -159,12 +134,12 @@ private lemma emit_not {n} {P : Program} {f : Bits n → Bool} (h : Wire P f) :
   apply emit_gate P (2, [i])
   simp [-List.getD_eq_getElem?_getD, acGateOfPair, gateValue, hi]
 
-private lemma emit_and {n} {P : Program} {f g : Bits n → Bool} (hf : Wire P f) (hg : Wire P g) :
-    Emit P 1 (fun x => f x && g x) := by
-  obtain ⟨i, _, hi⟩ := hf
-  obtain ⟨j, _, hj⟩ := hg
-  apply emit_gate P (3, [i, j])
-  simp [-List.getD_eq_getElem?_getD, acGateOfPair, gateValue, hi, hj]
+private lemma emit_all {n} {P : Program} {ι : Type*} (L : List ι) {f : ι → Bits n → Bool}
+    (h : ∀ j, Wire P (f j)) : Emit P 1 (fun x => L.all (fun j => f j x)) := by
+  classical
+  choose idx _ hv using h
+  apply emit_gate P (3, L.map idx)
+  simp [-List.getD_eq_getElem?_getD, acGateOfPair, gateValue, List.all_map, Function.comp_def, hv]
 
 private lemma emit_any {n} {P : Program} {ι : Type*} (L : List ι) {f : ι → Bits n → Bool}
     (h : ∀ j, Wire P (f j)) : Emit P 1 (fun x => L.any (fun j => f j x)) := by
@@ -173,67 +148,17 @@ private lemma emit_any {n} {P : Program} {ι : Type*} (L : List ι) {f : ι → 
   apply emit_gate P (4, L.map idx)
   simp [-List.getD_eq_getElem?_getD, acGateOfPair, gateValue, List.any_map, Function.comp_def, hv]
 
-private lemma build_all {n} {ι : Type*} (P : Program) (d : ℕ) (L : List ι)
-    (f : ι → Bits n → Bool)
-    (build : ∀ Q, P <+: Q → ∀ i, Emit Q d (f i)) :
-    Build P (L.length * d) (fun Q => ∀ i ∈ L, Wire Q (f i)) := by
-  induction L with
-  | nil => exact ⟨P, List.prefix_rfl, by simp, by simp⟩
-  | cons i L ih =>
-    simpa only [List.length_cons, Nat.succ_mul] using
-      ih.bind (B := fun Q => ∀ j ∈ i :: L, Wire Q (f j)) (d := d) (fun Q hp hw =>
-        (build Q hp i).weaken le_rfl (fun R hr hi j hj => by
-          rcases List.mem_cons.mp hj with rfl | hj
-          · exact hi
-          · exact (hw _ hj).mono hr))
+private def builder (n : ℕ) : Builder XORGate (Bits n) where
+  eval := values
+  length_eval P x := values_length P x
+  eval_prefix h x := values_prefix h x
+  Good _ := True
+  good_nil := trivial
+  const P b := emit_const P b
+  not h := emit_not h
+  all := @fun _ _ L _ h => emit_all L h
+  any := @fun _ _ L _ h => emit_any L h
 
-private lemma emit_or {n} {P : Program} {f g : Bits n → Bool} (hf : Wire P f) (hg : Wire P g) :
-    Emit P 1 (fun x => f x || g x) := by
-  obtain ⟨i, _, hi⟩ := hf
-  obtain ⟨j, _, hj⟩ := hg
-  apply emit_gate P (4, [i, j])
-  simp [-List.getD_eq_getElem?_getD, acGateOfPair, gateValue, hi, hj]
-
--- A unary encoding lets a single disjunction test membership in any set of states.
-private def Readable {n N} (P : Program) (u : Bits n → Fin N) : Prop :=
-  ∀ Q, P <+: Q → ∀ p : Fin N → Bool, Emit Q 1 (fun x => p (u x))
-
-private lemma readable_of_indicators {n N} {P : Program} {u : Bits n → Fin N}
-    (h : ∀ i, Wire P (fun x => decide (u x = i))) : Readable P u := by
-  intro Q hp p
-  let L := (List.finRange N).filter p
-  have eqv (x : Bits n) : L.any (fun i => decide (u x = i)) = p (u x) := by
-    apply Bool.eq_iff_iff.mpr
-    simp [L]
-  simpa only [eqv] using emit_any L (fun i => (h i).mono hp)
-
-private lemma build_transition {n N} {P : Program} {u : Bits n → Fin N} (hu : Readable P u)
-    {b : Bits n → Bool} (hb : Wire P b) (step : Fin N → Bool → Fin N) :
-    Build P (1 + N * 5) (fun Q => Readable Q (fun x => step (u x) (b x))) := by
-  apply (emit_not hb).bind
-  intro R hPR hnb
-  let p (i : Fin N) (x : Bits n) := decide (step (u x) (b x) = i)
-  have build (Q : Program) (hr : R <+: Q) (i : Fin N) : Emit Q 5 (p i) := by
-    apply (hu Q (hPR.trans hr) (fun j => decide (step j true = i))).bind (d := 4)
-    intro A ha ht
-    apply (hu A (hPR.trans (hr.trans ha)) (fun j => decide (step j false = i))).bind (d := 3)
-    intro B hab hf
-    let hQB := ha.trans hab
-    apply (emit_and (hb.mono (hPR.trans (hr.trans hQB))) (ht.mono hab)).bind (d := 2)
-    intro C hbc h1
-    apply (emit_and (hnb.mono (hr.trans (hQB.trans hbc))) (hf.mono hbc)).bind (d := 1)
-    intro D hcd h0
-    have eqv (x : Bits n) :
-        ((b x && decide (step (u x) true = i)) ||
-          (!(b x) && decide (step (u x) false = i))) = p i x := by
-      cases hx : b x <;> simp [p, hx]
-    simpa only [eqv] using emit_or (h1.mono hcd) h0
-  apply (build_all R 5 (List.finRange N) p build).weaken (by simp)
-  intro Q _ h
-  exact readable_of_indicators (fun i => h i (by simp))
-
--- Replace each input by a constant or an input of the new circuit. Gate indices are shifted
--- past the prefix, including forward references, which must continue to evaluate to false.
 private def renameGate {m n} (r : Fin m → Bool ⊕ Fin n) (off : ℕ) : ACGate m → XORGate
   | .var i => match r i with
     | .inl b => (1, [if b then 1 else 0])
@@ -243,10 +168,6 @@ private def renameGate {m n} (r : Fin m → Bool ⊕ Fin n) (off : ℕ) : ACGate
   | .andGate l => (3, l.map (off + ·))
   | .orGate l => (4, l.map (off + ·))
   | .modGate _ _ => (1, [0])
-
-private lemma getD_shift (u v : List Bool) (i : ℕ) :
-    (u ++ v).getD (u.length + i) false = v.getD i false := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_append_right]
 
 private lemma eval_renameGate {m n} (r : Fin m → Bool ⊕ Fin n) (a : Bits n) (u v : List Bool)
     (g : ACGate m) (hg : ∀ d l, g ≠ .modGate d l) :
@@ -258,13 +179,15 @@ private lemma eval_renameGate {m n} (r : Fin m → Bool ⊕ Fin n) (a : Bits n) 
     | inl b => cases b <;> simp [renameGate, h, acGateOfPair, gateValue]
     | inr j => simp [renameGate, h, acGateOfPair, gateValue, j.isLt]
   | const b => cases b <;> rfl
-  | notGate i => simp [-List.getD_eq_getElem?_getD, renameGate, acGateOfPair, gateValue, getD_shift]
+  | notGate i =>
+    simp [-List.getD_eq_getElem?_getD, renameGate, acGateOfPair, gateValue,
+      getD_append_length_add]
   | andGate l =>
     simp [-List.getD_eq_getElem?_getD, renameGate, acGateOfPair, gateValue, List.all_map,
-      Function.comp_def, getD_shift]
+      Function.comp_def, getD_append_length_add]
   | orGate l =>
     simp [-List.getD_eq_getElem?_getD, renameGate, acGateOfPair, gateValue, List.any_map,
-      Function.comp_def, getD_shift]
+      Function.comp_def, getD_append_length_add]
   | modGate d l => exact (hg d l rfl).elim
 
 private lemma decode_ne_mod {m} (g : XORGate) (d : ℕ) (l : List ℕ) :
@@ -286,18 +209,14 @@ private lemma emit_restriction {m n} (P C : Program) (hC : C ≠ []) (r : Fin m 
     Emit P C.length (fun a => prediction C (fun i => (r i).elim id a)) := by
   let D := C.map (fun g => renameGate r P.length (acGateOfPair g))
   have hpos : 0 < C.length := List.length_pos_iff.mpr hC
-  refine ⟨P ++ D, List.prefix_append .., by simp [D], P.length + (C.length - 1), by
-    simp [D]; omega, fun a => ?_⟩
+  refine ⟨P ++ D, List.prefix_append .., by simp [D], fun _ => trivial,
+    P.length + (C.length - 1), by simp [D]; omega, fun a => ?_⟩
   change (values (P ++ C.map _) a).getD _ false = _
-  rw [eval_rename, ← values_length P a, getD_shift]
+  rw [eval_rename, ← values_length P a, getD_append_length_add]
   simp [prediction, List.getLast?_eq_getElem?, values_length]
 
 open scoped BigOperators
 open Finset
-
-private def bitSign (b : Bool) : ℚ := if b then -1 else 1
-
-private lemma abs_bitSign (b : Bool) : |bitSign b| = 1 := by cases b <;> decide
 
 private lemma expect_cons {α : Type*} [Fintype α] {k : ℕ} (F : (Fin (k + 1) → α) → ℚ) :
     (𝔼 xs, F xs) = 𝔼 x, 𝔼 ys, F (Fin.cons x ys) := by
@@ -370,77 +289,6 @@ private lemma correlation_bound {α : Type*} [Fintype α] [Nonempty α]
     push_cast
     nlinarith
 
--- Integer scores from 0 to 2M represent the grid from -1 to 1.
-private abbrev Level (M : ℕ) := Fin (2 * M + 1)
-
-private def advance {M : ℕ} (j : Level M) (b : Bool) : Level M :=
-  if b then ⟨j.val - 1, by have := j.isLt; omega⟩
-  else ⟨min (j.val + 1) (2 * M), by omega⟩
-
-private def residual {M : ℕ} (target : Bool) (j : Level M) : ℚ :=
-  M * bitSign target - (j.val - (M : ℚ))
-
-private lemma loss_step {M : ℕ} (target b : Bool) (j : Level M) :
-    (residual target (advance j b)) ^ 2 ≤
-      (residual target j) ^ 2 - 2 * (residual target j * bitSign b) + 1 := by
-  have hj : j.val ≤ 2 * M := by have := j.isLt; omega
-  cases b
-  · by_cases h : j.val < 2 * M
-    · simp [advance, min_eq_left (by omega : j.val + 1 ≤ 2 * M), residual, bitSign]
-      ring_nf
-      rfl
-    · have h' : j.val = 2 * M := by omega
-      cases target <;> simp [advance, h', residual, bitSign] <;> nlinarith
-  · by_cases h : 1 ≤ j.val
-    · simp [advance, residual, bitSign, Nat.cast_sub h]
-      ring_nf
-      rfl
-    · have h' : j.val = 0 := by omega
-      cases target <;> simp [advance, h', residual, bitSign]
-      nlinarith
-
-private def loopCost (M d : ℕ) := d + (1 + (2 * M + 1) * 5)
-
--- A failed test decreases the squared error by at least one. The starting error is M².
-private lemma exists_model {n} (M d : ℕ) (f : Bits n → Bool) :
-    ∃ (P : Program) (u : Bits n → Level M),
-      P.length ≤ M ^ 2 * loopCost M d ∧ Readable P u ∧
-      ∀ h : Bits n → Bool, Emit P d h →
-        (𝔼 x, residual (f x) (u x) * bitSign (h x)) ≤ 1 := by
-  classical
-  by_contra! hbad
-  let B := loopCost M d
-  have iterate (t : ℕ) (ht : t ≤ M ^ 2 + 1) :
-      ∃ (P : Program) (u : Bits n → Level M),
-        P.length ≤ t * B ∧ Readable P u ∧
-          (𝔼 x, (residual (f x) (u x)) ^ 2) ≤ (M : ℚ) ^ 2 - t := by
-    induction t with
-    | zero =>
-      let j : Level M := ⟨M, by omega⟩
-      refine ⟨[], fun _ => j, by simp, fun Q _ p => emit_const Q (p j), ?_⟩
-      have h (x : Bits n) : residual (f x) j ^ 2 = (M : ℚ) ^ 2 := by
-        cases hx : f x <;> simp [j, residual, bitSign]
-      simp [h]
-    | succ t ih =>
-      obtain ⟨P, u, hP, hu, hpot⟩ := ih (by omega)
-      obtain ⟨h, hem, hcorr⟩ := hbad P u (hP.trans (Nat.mul_le_mul_right _ (by omega))) hu
-      obtain ⟨Q, hp, hQ, hw⟩ := hem
-      obtain ⟨R, _, hR, hur⟩ := build_transition
-        (P := Q) (fun S hqs => hu S (hp.trans hqs)) hw advance
-      refine ⟨R, _, ?_, hur, ?_⟩
-      · rw [Nat.succ_mul]
-        dsimp [B, loopCost] at *
-        omega
-      · have he := expect_le_expect (s := univ) (fun x _ => loss_step (f x) (h x) (u x))
-        simp only [Finset.expect_add_distrib, Finset.expect_sub_distrib, ← Finset.mul_expect,
-          Fintype.expect_const] at he
-        push_cast
-        linarith
-  obtain ⟨P, u, _, _, hu⟩ := iterate (M ^ 2 + 1) le_rfl
-  have hnonneg := expect_nonneg (s := univ) (fun x _ => sq_nonneg (residual (f x) (u x)))
-  push_cast at hu
-  linarith
-
 private lemma agreement_le_one {α : Type*} [Fintype α] [Nonempty α] (C : Program)
     (f : α → Bool) (enc : α → List Bool) : agreement C f enc ≤ 1 := by
   unfold agreement
@@ -475,15 +323,8 @@ private lemma hard_wire {n s} {δ : ℚ} {f h : Bits n → Bool}
   linarith [hard Q (by simpa [Q] using hs)]
 
 private lemma bitSign_xorOf {n k} (f : Bits n → Bool) (xs : Fin k → Bits n) :
-    bitSign (xorOf f xs) = ∏ i, bitSign (f (xs i)) := by
-  classical
-  simp only [bitSign, xorOf, xorFold, decide_eq_true_eq, Finset.prod_ite, prod_const,
-    one_pow, mul_one]
-  rw [neg_one_pow_eq_pow_mod_two]
-  have hm := Nat.mod_lt (univ.filter (fun i => f (xs i) = true)).card (by decide : 0 < 2)
-  split <;> rename_i h
-  · rw [h]; norm_num
-  · rw [show (univ.filter (fun i => f (xs i) = true)).card % 2 = 0 by omega]; norm_num
+    bitSign (xorOf f xs) = ∏ i, bitSign (f (xs i)) :=
+  bitSign_parity (fun i => f (xs i))
 
 private lemma emit_section {n k} (hn : 0 < n) (P C : Program) (hc : C ≠ [])
     (xs : Fin k → Bits n) (i : Fin k) :
@@ -499,49 +340,25 @@ private lemma emit_section {n k} (hn : 0 < n) (P C : Program) (hc : C ≠ [])
     by_cases heq : block v = i <;> simp [r, heq, Function.update_of_ne]
   simpa only [eqv] using emit_restriction P C hc r
 
-private def gridValue {M : ℕ} (j : Level M) : ℚ := (j.val - (M : ℚ)) / M
-
-private lemma grid_abs_le_one {M : ℕ} (hM : 0 < M) (j : Level M) :
-    |gridValue j| ≤ 1 := by
-  have hpos : (0 : ℚ) < M := by exact_mod_cast hM
-  have hj : j.val ≤ 2 * M := by have := j.isLt; omega
-  have hj' : (j.val : ℚ) ≤ 2 * M := by exact_mod_cast hj
-  rw [gridValue, abs_le]
-  constructor
-  · rw [le_div_iff₀ hpos]; linarith [Nat.cast_nonneg (α := ℚ) j.val]
-  · rw [div_le_iff₀ hpos]; linarith
-
-private lemma model_error {n M d} {P : Program} {f : Bits n → Bool} {u : Bits n → Level M}
-    (hM : 0 < M) (hg : ∀ h : Bits n → Bool, Emit P d h →
-      (𝔼 x, residual (f x) (u x) * bitSign (h x)) ≤ 1)
-    {h : Bits n → Bool} (he : Emit P d h) :
-    (𝔼 x, (bitSign (f x) - gridValue (u x)) * bitSign (h x)) ≤ 1 / M := by
-  have hpos : (0 : ℚ) < M := by exact_mod_cast hM
-  rw [le_div_iff₀ hpos, Finset.expect_mul]
-  convert hg h he using 2
-  dsimp [gridValue, residual]
-  field_simp
-
 -- The sign of the grid value is a one-gate lookup. Hardness bounds its correlation with
 -- the target, and the model error controls the difference from the mean absolute grid value.
 private lemma model_mean {n M d s} {δ : ℚ} {f : Bits n → Bool} {P : Program}
     {u : Bits n → Level M} (hM : 0 < M) (hd : 1 ≤ d) (hP : P.length + 2 ≤ s)
-    (hu : Readable P u)
+    (hu : (builder n).Readable P u)
     (hg : ∀ h : Bits n → Bool, Emit P d h →
       (𝔼 x, residual (f x) (u x) * bitSign (h x)) ≤ 1)
     (hard : ∀ C : Program, C.length ≤ s → agreement C f List.ofFn ≤ 1 - δ) :
-    (𝔼 x, |gridValue (u x)|) ≤ (1 - 2 * δ) + 1 / M := by
+    (𝔼 x, |gridVal M (u x)|) ≤ (1 - 2 * δ) + 1 / M := by
   classical
-  let p (j : Level M) := decide (gridValue j < 0)
-  have hh := hu P List.prefix_rfl p
-  obtain ⟨Q, _, hQ, hw⟩ := hh
+  let p (j : Level M) := decide (gridVal M j < 0)
+  obtain ⟨Q, _, hQ, -, hw⟩ := hu P List.prefix_rfl p
   have hc := hard_wire hard (by omega : Q.length + 1 ≤ s) hw
-  have he := model_error hM hg ((hu P List.prefix_rfl (fun j => !(p j))).weaken hd
-    (fun _ _ h => h))
+  have he := expect_error_le_of_residual hM f u (fun x => !(p (u x)))
+    (hg _ ((hu P List.prefix_rfl (fun j => !(p j))).weaken hd (fun _ _ h => h)))
   have iden (x : Bits n) :
-      (bitSign (f x) - gridValue (u x)) * bitSign (!(p (u x))) =
-        |gridValue (u x)| - bitSign (f x) * bitSign (p (u x)) := by
-    by_cases h : gridValue (u x) < 0
+      (bitSign (f x) - gridVal M (u x)) * bitSign (!(p (u x))) =
+        |gridVal M (u x)| - bitSign (f x) * bitSign (p (u x)) := by
+    by_cases h : gridVal M (u x) < 0
     · simp [p, bitSign, h, abs_of_neg h]; ring
     · simp [p, bitSign, h, abs_of_nonneg (le_of_not_gt h)]
   simp only [iden, expect_sub_distrib] at he
@@ -601,23 +418,24 @@ public theorem yao_xor_lemma :
   let M := (k + 1) ^ 2
   let d := C.length + 1
   have hM : 0 < M := by dsimp [M]; positivity
-  obtain ⟨P, u, hlen, hu, hg⟩ := exists_model M d f
+  obtain ⟨P, u, -, hlen, hu, hg⟩ := (builder n).exists_model M d f
   have hbudget := size_budget C.length (k + 1) (List.length_pos_iff.mpr hempty) (by omega)
   have hs : P.length + 2 ≤ s := by dsimp [M, d] at hlen; omega
   let pred (xs : Fin k → Bits n) := prediction C (xorFlat hn xs)
   -- Restrict to one block and test both polarities of the output.
   have hsec (i : Fin k) (xs : Fin k → Bits n) :
-      |𝔼 x, (bitSign (f x) - gridValue (u x)) * bitSign (pred (Function.update xs i x))| ≤
+      |𝔼 x, (bitSign (f x) - gridVal M (u x)) * bitSign (pred (Function.update xs i x))| ≤
         1 / M := by
     let h (x : Bits n) := pred (Function.update xs i x)
     have he : Emit P C.length h := emit_section hn P C hempty xs i
-    have hpos := model_error hM hg (he.weaken (by dsimp [d]; omega) (fun _ _ hw => hw))
-    have hneg := model_error hM hg (he.bind (d := 1) (fun _ _ hw => emit_not hw))
-    have neg (b : Bool) : bitSign (!b) = -bitSign b := by cases b <;> decide
-    simp only [neg, mul_neg, expect_neg_distrib] at hneg
+    have hpos := expect_error_le_of_residual hM f u h
+      (hg h (he.weaken (by dsimp [d]; omega) (fun _ _ hw => hw)))
+    have hneg := expect_error_le_of_residual hM f u (fun x => !(h x))
+      (hg _ (he.bind (d := 1) (fun _ _ hw => emit_not hw)))
+    simp only [bitSign_not, mul_neg, expect_neg_distrib] at hneg
     exact abs_le.mpr ⟨by dsimp [h] at hneg; linarith, hpos⟩
-  have hcorr := correlation_bound (fun x => bitSign (f x)) (fun x => gridValue (u x))
-    (fun _ => (abs_bitSign _).le) (fun _ => grid_abs_le_one hM _) hβ (by linarith)
+  have hcorr := correlation_bound (fun x => bitSign (f x)) (fun x => gridVal M (u x))
+    (fun _ => (abs_bitSign _).le) (fun _ => abs_gridVal_le_one hM _) hβ (by linarith)
     (by positivity : (0 : ℚ) ≤ 1 / M) (model_mean hM (by dsimp [d]; omega) hs hu hg hard) k
     (fun xs => bitSign (pred xs)) (fun _ => (abs_bitSign _).le) hsec
   have hv (xs : Fin k → Bits n) :

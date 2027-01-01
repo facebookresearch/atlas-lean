@@ -947,13 +947,6 @@ private def horner (i : I) (x a : Pt i) : List K → Pt i
   | [] => a
   | c :: l => add (base i c) (mult x (horner i x a l))
 
-private lemma vHorner (i : I) (x a : Pt i) (l : List K) :
-    val i (horner i x a l) =
-      (l.foldr (fun c z => algebraMap K (Q i) c + val i x * z) (val i a)) := by
-  induction l with
-  | nil => rfl
-  | cons c l ih => simp only [horner, vAdd, vMul, vBase, ih, List.foldr_cons]
-
 private lemma evalMon (i : I) (x : Pt i) (l : List K) :
     aeval (val i x) (monPoly l) = val i (horner i x (some 0) l) := by
   induction l with

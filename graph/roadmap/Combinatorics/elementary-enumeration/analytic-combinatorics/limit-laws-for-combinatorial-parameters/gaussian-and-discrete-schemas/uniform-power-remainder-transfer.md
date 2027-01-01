@@ -6,10 +6,6 @@ $$|F_u(z)|\le K(u)|(1-z)^{-a(u)}|,\qquad 0\le K(u)\le K,\quad |a(u)|\le A,\quad 
 
 Here $K,A,b$ are common bounds and the power uses the principal logarithm of $1-z$. Then, uniformly in $u$, $|[z^n]F_u(z)|\le CK n^{b-1}$ for all sufficiently large $n$, with $C$ depending only on $A,b$ and $\Delta$.
 
-## Expansion
-
-Missing: a comparison by a single real-power bound with a uniform constant on the transfer contour (Lemma IX.2 proof, pp. 668–669).
-
 ## Depends on
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
@@ -20,7 +16,8 @@ Missing: a comparison by a single real-power bound with a uniform constant on th
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds](../../../../../Analysis/complex-analysis/cauchy-theory/the-general-cauchy-theorem-and-integral-formula/curve-integral-dslope-eq-zero-and-cauchy.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
-- [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/local-transfer-contour-bound.md)
+- [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/local-contour-bound-for-delta-transfer.md)
+- [Uniform comparison of complex powers with real powers in a Delta domain](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/uniform-complex-power-comparison.md)
 
 ## Sources
 

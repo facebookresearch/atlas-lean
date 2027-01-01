@@ -303,35 +303,26 @@ private theorem inv_event {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
     (received_prefix_sent h.valid c).length_le
   have htake : ∀ a, a ≤ u.length → (u ++ [e]).take a = u.take a := fun a ha =>
     List.take_append_of_le_length ha
-  -- the message an event receives is at the head of the messages in transit
-  have hchan : ∀ (c : C) (L : List M), A.chan c = L.map some ∨ (∃ L₁ L₂ : List M, A.chan c =
-      L₁.map some ++ none :: L₂.map some ∧ L₁ ++ L₂ = L) →
-      ∀ m, e.recvOn c = some m → L.head? = some m := by
-    rintro c L hL m hm
-    have hh := hhead c m (recvOn_eq_some_iff.mp hm)
-    rcases hL with hL | ⟨L₁, L₂, hL, hL'⟩
-    · rw [hL, List.head?_map] at hh
-      simpa using hh
-    · rw [hL] at hh
-      cases L₁ with
-      | nil => simp at hh
-      | cons x L₁ =>
-        simp only [List.map_cons, List.cons_append, List.head?_cons, Option.some.injEq] at hh
-        rw [← hL', List.cons_append, List.head?_cons, hh]
-  have hchan' : ∀ c m, e.recvOn c = some m →
-      ((sent c u).drop (received c u).length).head? = some m := by
-    intro c m hm
-    by_cases hc : A.markerSent c = false ∨ A.markerReceived c = true
-    · exact hchan c _ (Or.inl (h.plain c hc)) m hm
-    · simp only [not_or, Bool.not_eq_false, Bool.not_eq_true] at hc
-      obtain ⟨a, L₁, L₂, -, hL, hL', -⟩ := h.marked c hc.1 hc.2
-      exact hchan c _ (Or.inr ⟨L₁, L₂, hL, hL'⟩) m hm
+  -- On a marked channel the received message must lead the list before the marker.
+  have beforeMarker {c : C} {m : M} {L₁ L₂ : List M}
+      (hL : A.chan c = L₁.map some ++ none :: L₂.map some) (hr : e.act = .recv c m) :
+      ∃ rest, L₁ = m :: rest := by
+    have hh := hhead c m hr
+    cases L₁ with
+    | nil => simp [hL] at hh
+    | cons x rest => exact ⟨rest, by simpa [hL] using hh⟩
   refine ⟨?_, ?_, h.rec_none, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · refine mtr_concat_iff.mpr ⟨h.valid, he, ?_, fun c m hact => ?_⟩
     · rw [← h.state]
       exact hpre
     · rw [run_initial_chan h.valid]
-      exact hchan' c m (recvOn_eq_some_iff.mpr hact)
+      by_cases hc : A.markerSent c = false ∨ A.markerReceived c = true
+      · simpa [h.plain c hc] using hhead c m hact
+      · simp only [not_or, Bool.not_eq_false, Bool.not_eq_true] at hc
+        obtain ⟨_, L₁, L₂, -, hL, hL', -⟩ := h.marked c hc.1 hc.2
+        obtain ⟨rest, rfl⟩ := beforeMarker hL hact
+        rw [← hL']
+        rfl
   · funext p
     rw [run_concat, next_state, ← h.state]
     simp only [SnapshotState.applyEvent, Function.update_apply, eq_comm (a := p)]
@@ -371,18 +362,7 @@ private theorem inv_event {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
       · cases e.sentOn c <;> simp [hL]
       · rw [Option.toList_none, List.append_nil, List.drop_append_of_le_length (hle c),
           ← List.append_assoc, hL']
-    · have hh : L₁.head? = some m := by
-        have := hhead c m (recvOn_eq_some_iff.mp hr)
-        rw [hL] at this
-        cases L₁ with
-        | nil => simp at this
-        | cons x L₁ => simpa using this
-      obtain ⟨L₁', rfl⟩ : ∃ L₁', L₁ = m :: L₁' := by
-        cases L₁ with
-        | nil => simp at hh
-        | cons x L₁ =>
-          simp only [List.head?_cons, Option.some.injEq] at hh
-          exact ⟨L₁, by rw [hh]⟩
+    · obtain ⟨L₁', rfl⟩ := beforeMarker hL (recvOn_eq_some_iff.mp hr)
       refine ⟨L₁', L₂, ha, by simp [hL], ?_, ?_⟩
       · rw [sentOn_eq_none_of_recvOn hr, Option.toList_none, List.append_nil, Option.toList_some,
           List.length_append, List.length_singleton, ← List.tail_drop, ← hL']
@@ -427,52 +407,39 @@ private theorem inv_recordAt {A : SnapshotState P C Q M} {u : List (Event P C Q 
     (hι : ι ≤ u.length) (hφ : u.length ≤ φ) :
     Inv sys ι φ (A.recordAt p) u (Function.update rec p (some u.length)) := by
   have hrp : rec p = none := by
-    by_contra hne
-    obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.mp hne
-    rw [(h.rec_some p a ha).2.2.2] at hp
-    exact Option.some_ne_none _ hp
+    cases e : rec p with
+    | none => rfl
+    | some a => simp [(h.rec_some p a e).2.2.2] at hp
+  have keep {q a} (ha : rec q = some a) : Function.update rec p (some u.length) q = some a := by
+    have hqp : q ≠ p := fun heq => by simp [heq, hrp] at ha
+    rw [Function.update_of_ne hqp, ha]
   refine ⟨h.valid, h.state, ?_, ?_, h.plain, ?_, ?_, ?_, ?_⟩
-  · intro q hq
+  · intro q
     by_cases hqp : q = p
-    · subst hqp
-      simp at hq
-    · rw [Function.update_of_ne hqp] at hq
-      simpa [SnapshotState.recordAt, Function.update_of_ne hqp] using h.rec_none q hq
-  · intro q a hq
+    · simp [hqp]
+    · simpa [SnapshotState.recordAt, hqp] using h.rec_none q
+  · intro q a
     by_cases hqp : q = p
-    · subst hqp
-      simp only [Function.update_self, Option.some.injEq] at hq
-      subst hq
-      refine ⟨le_rfl, hι, hφ, ?_⟩
-      simp [SnapshotState.recordAt, h.state]
-    · rw [Function.update_of_ne hqp] at hq
-      obtain ⟨h₁, h₂, h₃, h₄⟩ := h.rec_some q a hq
-      exact ⟨h₁, h₂, h₃, by simpa [SnapshotState.recordAt, Function.update_of_ne hqp] using h₄⟩
-  · intro c a ha hms
+    · subst q
+      simp only [Function.update_self, Option.some.injEq]
+      rintro rfl
+      exact ⟨le_rfl, hι, hφ, by simp [SnapshotState.recordAt, h.state]⟩
+    · simpa [SnapshotState.recordAt, hqp] using h.rec_some q a
+  · intro c a
     by_cases hcp : sys.src c = p
-    · rw [hcp, Function.update_self, Option.some.injEq] at ha
-      subst ha
+    · simp only [hcp, Function.update_self, Option.some.injEq]
+      rintro rfl _
       rw [List.take_length]
-    · rw [Function.update_of_ne hcp] at ha
-      exact h.unsent c a ha hms
+    · simpa [SnapshotState.recordAt, hcp] using h.unsent c a
   · intro c hms hmr
-    obtain ⟨a, L₁, L₂, ha, hL⟩ := h.marked c hms hmr
-    have hcp : sys.src c ≠ p := fun hcp => by rw [hcp, hrp] at ha; simp at ha
-    exact ⟨a, L₁, L₂, by rw [Function.update_of_ne hcp]; exact ha, hL⟩
+    obtain ⟨a, L₁, L₂, ha, rest⟩ := h.marked c hms hmr
+    exact ⟨a, L₁, L₂, keep ha, rest⟩
   · intro c hmr
-    obtain ⟨hms, k, a, a', hk, ha, ha', hak, hcnt, hrec⟩ := h.done c hmr
-    have hip : sys.src c ≠ p := fun hip => by rw [hip, hrp] at ha; simp at ha
-    have hjp : sys.tgt c ≠ p := fun hjp => by rw [hjp, hrp] at ha'; simp at ha'
-    exact ⟨hms, k, a, a', hk, by rw [Function.update_of_ne hip]; exact ha,
-      by rw [Function.update_of_ne hjp]; exact ha', hak, hcnt, hrec⟩
+    obtain ⟨hms, k, a, a', hk, ha, ha', rest⟩ := h.done c hmr
+    exact ⟨hms, k, a, a', hk, keep ha, keep ha', rest⟩
   · intro c hmr
-    have := h.collecting c hmr
-    by_cases hjp : sys.tgt c = p
-    · rw [hjp, hrp] at this
-      rw [hjp, Function.update_self]
-      simp [SnapshotState.recordAt, this]
-    · rw [Function.update_of_ne hjp]
-      exact this
+    by_cases hjp : sys.tgt c = p <;>
+      simpa [SnapshotState.recordAt, hjp, hrp] using h.collecting c hmr
 
 private theorem inv_addMarker {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
     {rec : P → Option ℕ} (h : Inv sys ι φ A u rec) {c : C}
@@ -481,40 +448,24 @@ private theorem inv_addMarker {A : SnapshotState P C Q M} {u : List (Event P C Q
   obtain ⟨a, ha⟩ := rec_eq_some h hsrc
   have hmr : A.markerReceived c = false := by
     by_contra hne
-    have := (h.done c (by simpa using hne)).1
-    rw [hms] at this
-    exact Bool.false_ne_true this
+    exact Bool.false_ne_true (hms.symm.trans (h.done c (by simpa using hne)).1)
   refine ⟨h.valid, h.state, h.rec_none, h.rec_some, ?_, ?_, ?_, ?_, h.collecting⟩
-  · intro d hd
+  all_goals
+    intro d
     by_cases hdc : d = c
-    · rw [hdc] at hd
-      simp [SnapshotState.addMarker, hmr] at hd
-    · simp only [SnapshotState.addMarker, Function.update_of_ne hdc] at hd ⊢
-      exact h.plain d hd
-  · intro d b hb hd
-    by_cases hdc : d = c
-    · rw [hdc] at hd
-      simp [SnapshotState.addMarker] at hd
-    · simp only [SnapshotState.addMarker, Function.update_of_ne hdc] at hd
-      exact h.unsent d b hb hd
-  · intro d hd hdr
-    by_cases hdc : d = c
-    · rw [hdc]
-      refine ⟨a, (sent c u).drop (received c u).length, [], ha, ?_, by simp, ?_⟩
-      · simp only [SnapshotState.addMarker, Function.update_self]
-        rw [h.plain c (Or.inl hms)]
-        simp
-      · rw [List.length_drop, ← h.unsent c a ha hms]
-        have := (received_prefix_sent h.valid c).length_le
-        omega
-    · simp only [SnapshotState.addMarker, Function.update_of_ne hdc] at hd hdr ⊢
-      exact h.marked d hd hdr
-  · intro d hd
-    by_cases hdc : d = c
-    · rw [hdc] at hd
-      simp [SnapshotState.addMarker, hmr] at hd
-    · simp only [SnapshotState.addMarker, Function.update_of_ne hdc] at hd ⊢
-      exact h.done d hd
+    case neg =>
+      simp only [SnapshotState.addMarker, Function.update_of_ne hdc]
+      first | exact h.plain d | exact h.unsent d | exact h.marked d | exact h.done d
+    subst d
+  · simp [SnapshotState.addMarker, hmr]
+  · simp [SnapshotState.addMarker]
+  · intro _ _
+    refine ⟨a, (sent c u).drop (received c u).length, [], ha, ?_, by simp, ?_⟩
+    · simp [SnapshotState.addMarker, h.plain c (Or.inl hms)]
+    · rw [List.length_drop, ← h.unsent c a ha hms]
+      have := (received_prefix_sent h.valid c).length_le
+      omega
+  · simp [SnapshotState.addMarker, hmr]
 
 private theorem inv_removeMarker {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
     {rec : P → Option ℕ} (h : Inv sys ι φ A u rec) {c : C}
@@ -531,42 +482,24 @@ private theorem inv_removeMarker {A : SnapshotState P C Q M} {u : List (Event P 
   obtain rfl : L₁ = [] := by
     cases L₁ with
     | nil => rfl
-    | cons x L₁ => rw [hL] at hhead; simp at hhead
+    | cons x L₁ => simp [hL] at hhead
   obtain ⟨a', ha'⟩ := rec_eq_some h hj
   refine ⟨h.valid, h.state, h.rec_none, h.rec_some, ?_, h.unsent, ?_, ?_, ?_⟩
-  · intro d hd
+  all_goals
+    intro d
     by_cases hdc : d = c
-    · rw [hdc]
-      simp only [SnapshotState.removeMarker, Function.update_self]
-      rw [hL, ← hL']
-      simp
-    · simp only [SnapshotState.removeMarker, Function.update_of_ne hdc] at hd ⊢
-      exact h.plain d hd
-  · intro d hd hdr
-    have hdc : d ≠ c := fun hdc => by
-      rw [hdc] at hdr
-      simp [SnapshotState.removeMarker] at hdr
-    simp only [SnapshotState.removeMarker, Function.update_of_ne hdc] at hdr ⊢
-    exact h.marked d hd hdr
-  · intro d hd
-    by_cases hdc : d = c
-    · rw [hdc]
-      refine ⟨hms, u.length, a, a', le_rfl, ha, ha', (h.rec_some _ a' ha').1, ?_, ?_⟩
-      · rw [List.take_length]
-        simpa using hcnt
-      · have := h.collecting c hmr
-        rw [ha'] at this
-        dsimp only at this
-        simp only [SnapshotState.removeMarker, List.take_length]
-        exact this
-    · simp only [SnapshotState.removeMarker, Function.update_of_ne hdc] at hd ⊢
-      exact h.done d hd
-  · intro d hd
-    have hdc : d ≠ c := fun hdc => by
-      rw [hdc] at hd
-      simp [SnapshotState.removeMarker] at hd
-    simp only [SnapshotState.removeMarker, Function.update_of_ne hdc] at hd
-    exact h.collecting d hd
+    case neg =>
+      simp only [SnapshotState.removeMarker, Function.update_of_ne hdc]
+      first | exact h.plain d | exact h.marked d | exact h.done d | exact h.collecting d
+    subst d
+  · simp [SnapshotState.removeMarker, hL, ← hL']
+  · simp [SnapshotState.removeMarker]
+  · intro _
+    have hc := h.collecting c hmr
+    rw [ha'] at hc
+    exact ⟨hms, u.length, a, a', le_rfl, ha, ha', (h.rec_some _ a' ha').1,
+      by simpa using hcnt, by simpa [SnapshotState.removeMarker] using hc⟩
+  · simp [SnapshotState.removeMarker]
 
 -- Every finite run of the algorithm keeps the bookkeeping, as long as each step of the
 -- algorithm itself comes after between `ι` and `φ` events of the system.
@@ -616,11 +549,7 @@ private theorem inv_run {σ : List (SnapshotStep P C Q M)} {A₀ A : SnapshotSta
           exact ⟨Function.update rec (sys.tgt c) (some u.length),
             inv_removeMarker (inv_recordAt h hjn hι hφ) hhead (by simp [SnapshotState.recordAt])⟩
       obtain ⟨rec₁, h₁⟩ := hstep
-      have h₂ : Inv sys ι φ ((if (A₀.recorded (sys.tgt c)).isSome then A₀ else
-          A₀.recordAt (sys.tgt c)).removeMarker c)
-          (u ++ (SnapshotStep.receiveMarker (P := P) (Q := Q) (M := M) c).event?.toList) rec₁ := by
-        simpa [SnapshotStep.event?] using h₁
-      exact ih h₂ hshift
+      exact ih (by simpa [SnapshotStep.event?] using h₁) hshift
 
 end SnapshotRuns
 

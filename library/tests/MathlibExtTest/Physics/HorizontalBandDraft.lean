@@ -23,7 +23,7 @@ Sources: G. Strang and E. Herman, *Calculus Volume 2*, §2.2, “Determining Vol
 the constant-cross-section cylinder,
 https://openstax.org/books/calculus-volume-2/pages/2-2-determining-volumes-by-slicing;
 T. Driscoll and R. Braun, *Fundamentals of Numerical Computation*, §5.2, “Piecewise linear
-interpolation,” Eq. (5.2.1), https://fncbook.com/pwlin/.
+interpolation,” Eq. (5.2.1).
 -/
 
 namespace MathlibExtTest.Physics.HorizontalBandDraft

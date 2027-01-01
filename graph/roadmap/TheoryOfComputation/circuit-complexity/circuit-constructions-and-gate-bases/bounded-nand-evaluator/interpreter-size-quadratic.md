@@ -8,4 +8,4 @@ interpreter contains at most $72s^2+s$ gates. The count excludes input and outpu
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The quadratic bound under the given restrictions on inputs and outputs is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The quadratic bound under the given restrictions on inputs and outputs is proved here.

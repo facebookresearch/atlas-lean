@@ -15,6 +15,7 @@ import Mathlib.Algebra.CharP.IntermediateField
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+import Mathlib.FieldTheory.PrimeField
 public import Mathlib.Order.CompletePartialOrder
 import Mathlib.RingTheory.Finiteness.Prod
 import Mathlib.RingTheory.Flat.TorsionFree
@@ -150,13 +151,6 @@ private lemma trisect_root : Polynomial.aeval (Real.cos (Real.pi / 9))
   rw [hae]
   linarith
 
-private lemma tower_mul (E F : IntermediateField ℚ ℝ) [Algebra ↥E ↥F]
-    [IsScalarTower ℚ ↥E ↥F] :
-    Module.finrank ℚ ↥E * Module.finrank ↥E ↥F = Module.finrank ℚ ↥F := by
-  have := Module.Free.of_divisionRing ℚ ↥E
-  have := Module.Free.of_divisionRing ↥E ↥F
-  exact Module.finrank_mul_finrank ℚ ↥E ↥F
-
 private lemma step_dvd (E F : IntermediateField ℚ ℝ) [Algebra ↥E ↥F]
     (b : ℝ) (hb : b ∈ F)
     (hval : ∀ a : ↥E, ((algebraMap ↥E ↥F a : ↥F) : ℝ) = (a : ℝ))
@@ -222,46 +216,12 @@ private lemma tower_two_pow (n : ℕ) (F : Fin (n + 1) → IntermediateField ℚ
         IsScalarTower.of_algHom (IntermediateField.inclusion hle)
       have hdvd : Module.finrank ↥(F j.castSucc) ↥(F j.succ) ∣ 2 :=
         step_dvd _ _ b hb hval hspan
-      have hmul : Module.finrank ℚ ↥(F j.succ)
-          = Module.finrank ℚ ↥(F j.castSucc)
-            * Module.finrank ↥(F j.castSucc) ↥(F j.succ) :=
-        (tower_mul _ _).symm
       have hcs : j.castSucc.val = j.val := rfl
       have hsc : (j.succ).val = j.val + 1 := rfl
-      rw [hmul, hsc, pow_succ]
+      rw [← Module.finrank_mul_finrank ℚ ↥(F j.castSucc) ↥(F j.succ), hsc, pow_succ]
       rw [hcs] at ih
       exact mul_dvd_mul ih hdvd
   exact motive (Fin.last n)
-
-private lemma toIF_le : ∀ {S T : Subfield ℝ} {hS : ∀ x : ℚ, algebraMap ℚ ℝ x ∈ S}
-    {hT : ∀ x : ℚ, algebraMap ℚ ℝ x ∈ T},
-    S ≤ T → Subfield.toIntermediateField S hS
-      ≤ Subfield.toIntermediateField T hT := by
-  intro S T hS hT h
-  exact SetLike.coe_subset_coe.mp h
-
-private lemma subfield_bot_eq : (⊥ : Subfield ℝ) = (Rat.castHom ℝ).fieldRange := by
-  symm
-  apply bot_unique
-  rw [← sInf_univ]
-  apply le_sInf
-  intro S _
-  apply SetLike.coe_subset_coe.mpr
-  intro y hy
-  obtain ⟨q, rfl⟩ := hy
-  exact SubfieldClass.ratCast_mem S q
-
-private lemma intermediate_bot_toSubfield :
-    (⊥ : IntermediateField ℚ ℝ).toSubfield = ⊥ := by
-  rw [subfield_bot_eq]
-  ext x
-  rw [IntermediateField.mem_toSubfield, IntermediateField.mem_bot,
-    RingHom.mem_fieldRange]
-  constructor
-  · rintro ⟨q, rfl⟩
-    exact ⟨q, rfl⟩
-  · rintro ⟨q, rfl⟩
-    exact ⟨q, rfl⟩
 
 private lemma trisect_pow_contradiction (Flast : IntermediateField ℚ ℝ) (n : ℕ)
     (hdeg3 : (minpoly ℚ (Real.cos (Real.pi / 9))).natDegree = 3)
@@ -329,38 +289,14 @@ private lemma trisect_not_constructible (IsConstructible : ℝ → Prop)
         (minpoly.ne_zero hInt)
       rwa [trisect_natDegree] at h
     omega
-  have hmemQ : ∀ (i : Fin (n + 1)) (q : ℚ), algebraMap ℚ ℝ q ∈ K i :=
-    fun i q => by simp
-  have hF0 : (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) 0 = ⊥ := by
-    change Subfield.toIntermediateField (K 0) (hmemQ 0) = ⊥
+  let F (i : Fin (n + 1)) : IntermediateField ℚ ℝ :=
+    (K i).toIntermediateField (SubfieldClass.ratCast_mem (K i))
+  have hF0 : F 0 = ⊥ := by
     apply IntermediateField.toSubfield_injective
-    have e1 : (Subfield.toIntermediateField (K 0) (hmemQ 0)).toSubfield
-        = K 0 := rfl
-    rw [e1, hK0]
-    exact intermediate_bot_toSubfield.symm
-  have hstepF : ∀ i : Fin n,
-      (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) i.castSucc
-        ≤ (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) i.succ ∧
-      ∃ b : ℝ, b ∈ (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) i.succ
-        ∧ b ^ 2 ∈ (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) i.castSucc
-        ∧ ∀ y : ℝ, y ∈ (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) i.succ
-          → ∃ u v : ℝ, u ∈ (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) i.castSucc
-            ∧ v ∈ (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) i.castSucc
-            ∧ y = u + b * v := by
-    intro i
-    obtain ⟨hle, b, hb, hb2, hspan⟩ := hstep i
-    change Subfield.toIntermediateField (K i.castSucc) _
-        ≤ Subfield.toIntermediateField (K i.succ) _ ∧ _
-    refine ⟨toIF_le hle, b, hb, hb2, ?_⟩
-    intro y hy
-    obtain ⟨u, v, hu, hv, rfl⟩ := hspan y hy
-    exact ⟨u, v, hu, hv, rfl⟩
-  have hpow := tower_two_pow n
-    (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) hF0 hstepF
-  have hcF : Real.cos (Real.pi / 9)
-      ∈ (fun i => Subfield.toIntermediateField (K i) (hmemQ i)) (Fin.last n) :=
-    hmem
-  exact trisect_pow_contradiction _ n hdeg3 hInt hcF hpow
+    rw [IntermediateField.bot_toSubfield, ← Subfield.bot_eq_of_charZero]
+    exact hK0
+  exact trisect_pow_contradiction (F (Fin.last n)) n hdeg3 hInt hmem
+    (tower_two_pow n F hF0 hstep)
 
 /-- **Impossibility of angle trisection.** Let "constructible" be any property of real numbers such
 that a real number $x$ is constructible exactly when there are $n \ge 0$ and subfields

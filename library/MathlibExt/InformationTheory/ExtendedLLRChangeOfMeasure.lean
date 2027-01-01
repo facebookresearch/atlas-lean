@@ -85,7 +85,7 @@ theorem extendedLLR_change_of_measure {X : Type*} [MeasurableSpace X] (P Q μ : 
     (p q : X → ℝ≥0) (hp : Measurable p) (hq : Measurable q)
     (hPp : ∀ s, MeasurableSet s → P s = ∫⁻ x in s, (p x : ℝ≥0∞) ∂μ)
     (hQq : ∀ s, MeasurableSet s → Q s = ∫⁻ x in s, (q x : ℝ≥0∞) ∂μ)
-    (b : ℝ) (hb : 1 < b) (h : X → ℝ≥0∞) (_hh : Measurable h) :
+    (b : ℝ) (hb : 1 < b) (h : X → ℝ≥0∞) :
     let T : X → EReal := fun x =>
       if 0 < p x then
         if 0 < q x then ((Real.logb b ((p x : ℝ) / (q x : ℝ)) : ℝ) : EReal) else ⊤

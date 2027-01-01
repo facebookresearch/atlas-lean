@@ -108,79 +108,25 @@ theorem staver_identity (n : ℕ) :
         (n : ℚ) / 2 * ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹) ∧
     (Odd n →
       ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹ = 0) := by
+  have htwo : (2 : ℚ) ≠ 0 := by norm_num
   constructor
   · intro heven
-    -- double the weighted sum and pair up
-    have h2 : 2 * (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℚ) ^ (n - k) * (k : ℚ) * ((Nat.choose n k : ℚ))⁻¹) =
-        ∑ k ∈ Finset.range (n + 1),
-          (-1 : ℚ) ^ k * (n : ℚ) * ((Nat.choose n k : ℚ))⁻¹ := by
-      have hexpand : 2 * (∑ k ∈ Finset.range (n + 1),
-            (-1 : ℚ) ^ (n - k) * (k : ℚ) * ((Nat.choose n k : ℚ))⁻¹) =
-          ∑ k ∈ Finset.range (n + 1),
-            (((-1 : ℚ) ^ (n - k) * (k : ℚ) +
-              (-1 : ℚ) ^ k * ((n - k : ℕ) : ℚ)) *
-              ((Nat.choose n k : ℚ))⁻¹) := by
-        rw [two_mul]
-        nth_rewrite 2 [staver_reflect_one]
-        rw [← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro k _
-        ring
-      rw [hexpand]
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hkle : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-      have hkn : (k : ℚ) + ((n - k : ℕ) : ℚ) = (n : ℚ) := by
-        exact_mod_cast Nat.add_sub_cancel' hkle
-      rw [staver_sign_even heven hkle]
-      linear_combination ((-1 : ℚ) ^ k * ((Nat.choose n k : ℚ))⁻¹) * hkn
-    -- double the scaled unweighted sum to the same target
-    have h0 : 2 * ((n : ℚ) / 2 * (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹)) =
-        ∑ k ∈ Finset.range (n + 1),
-          (-1 : ℚ) ^ k * (n : ℚ) * ((Nat.choose n k : ℚ))⁻¹ := by
-      have hmul : 2 * ((n : ℚ) / 2 * (∑ k ∈ Finset.range (n + 1),
-            (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹)) =
-          2 * ∑ k ∈ Finset.range (n + 1),
-            ((n : ℚ) / 2 * ((-1 : ℚ) ^ (n - k) *
-              ((Nat.choose n k : ℚ))⁻¹)) := by
-        congr 1
-        exact Finset.mul_sum _ _ _
-      rw [hmul, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hkle : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-      rw [staver_sign_even heven hkle]
-      ring
-    have hdone : 2 * (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℚ) ^ (n - k) * (k : ℚ) * ((Nat.choose n k : ℚ))⁻¹) =
-        2 * ((n : ℚ) / 2 * (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹)) := by
-      linarith [h2, h0]
-    exact mul_left_cancel₀ (by norm_num : (2 : ℚ) ≠ 0) hdone
+    rw [div_mul_eq_mul_div, eq_div_iff htwo, mul_two]
+    nth_rewrite 2 [staver_reflect_one]
+    rw [← Finset.sum_add_distrib, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+    rw [staver_sign_even heven hkn, Nat.cast_sub hkn]
+    ring
   · intro hodd
-    have h2 : 2 * (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹) =
-        ∑ k ∈ Finset.range (n + 1),
-          (((-1 : ℚ) ^ (n - k) + (-1 : ℚ) ^ k) *
-            ((Nat.choose n k : ℚ))⁻¹) := by
-      rw [two_mul]
-      nth_rewrite 2 [staver_reflect_zero]
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro k _
-      ring
-    have hterm : ∀ k ∈ Finset.range (n + 1),
-        (((-1 : ℚ) ^ (n - k) + (-1 : ℚ) ^ k) *
-          ((Nat.choose n k : ℚ))⁻¹) = 0 := by
-      intro k hk
-      have hkle : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
-      rw [staver_sign_odd hodd hkle, neg_add_cancel, zero_mul]
-    have hS : 2 * (∑ k ∈ Finset.range (n + 1),
-        (-1 : ℚ) ^ (n - k) * ((Nat.choose n k : ℚ))⁻¹) = 0 := by
-      rw [h2]
-      exact Finset.sum_eq_zero hterm
-    linarith
+    apply mul_right_cancel₀ htwo
+    rw [zero_mul, mul_two]
+    nth_rewrite 2 [staver_reflect_zero]
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_eq_zero
+    intro k hk
+    have hkn : k ≤ n := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+    rw [staver_sign_odd hodd hkn, neg_mul, neg_add_cancel]
 
 end MetaMathlibExt

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/order-dimension/is-realizer.md"}], "id": "af_988443b51dd4be660fc8b236", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FinPoset.IsRealizer"}}]}

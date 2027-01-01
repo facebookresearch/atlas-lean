@@ -7,4 +7,4 @@ then an incoming head from the left. A halted head stays unchanged.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The local update, including its behaviour on malformed neighbourhoods, is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The local update, including its behaviour on malformed neighbourhoods, is defined here.

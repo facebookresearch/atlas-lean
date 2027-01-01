@@ -14,7 +14,7 @@ A mechanism cannot remove priority violations from top trading cycles without in
 
 ## Related topics
 
-- [School choice: justified envy and DA](../../school-choice-justified-envy-and-da.md): the many-to-one model with capacities.
+- [Blocking pairs: waste and justified envy](../../school-choice-with-strict-priorities/blocking-pairs.md): the many-to-one model with capacities.
 - [Housing markets](../../housing-markets/README.md): top trading cycles with endowments rather than priorities.
 
 ## Sources

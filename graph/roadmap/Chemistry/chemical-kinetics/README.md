@@ -19,6 +19,7 @@ Rates of chemical reactions and reactors: integrated rate laws and half-lives, t
 - [Reaction-diffusion systems and flame fronts](reaction-diffusion-and-flame-fronts/README.md)
 - [Thermal runaway and combustion acoustics](thermal-runaway-and-combustion-acoustics/README.md)
 - [Particle population balances](particle-population-balances/README.md)
+- [Structure and dynamics of mass-action networks](structure-and-dynamics-of-mass-action-networks/README.md)
 - [Bioreactor balances](bioreactor-balances/README.md)
 - [Enzyme reactor reductions](enzyme-reactor-reductions/README.md)
 - [Thermal inactivation kinetics](thermal-inactivation-kinetics/README.md)

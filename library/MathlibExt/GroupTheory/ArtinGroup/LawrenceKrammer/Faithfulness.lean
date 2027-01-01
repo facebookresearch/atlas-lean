@@ -28,12 +28,15 @@ noncomputable section
 
 namespace CoxeterMatrix.ArtinGroup
 
+open Internal
+
 local notation "Braid" n:arg =>
   PresentedGroup (CoxeterMatrix.artinRelationsSet (CoxeterMatrix.A (n - 1)))
 
 -- Use the canonical Artin group's definitionally equal presented carrier internally.
 -- This fixes its group instance before rewriting products of words.
-private def representedHom (n : ℕ) (q : ℝ) (hq : q ≠ 0) :
+/-- The Lawrence–Krammer representation of the presented braid group for real `q ≠ 0`. -/
+@[expose] def Internal.representedHom (n : ℕ) (q : ℝ) (hq : q ≠ 0) :
     Braid n →*
       (Module.End (LaurentPolynomial ℝ) (LawrenceKrammerIndex n → LaurentPolynomial ℝ))ˣ :=
   lawrenceKrammerRep n q hq
@@ -43,19 +46,24 @@ private lemma representedHom_generator (n : ℕ) (q : ℝ) (hq : q ≠ 0) (k : F
       generatorOperator n (LaurentPolynomial.C q) (LaurentPolynomial.T 1) k.val :=
   representation_generator n q hq k
 
-private def wordValue {n : ℕ} (w : List (Fin (n - 1))) : Braid n :=
+/-- The braid spelled by a word in the generators. -/
+@[expose] def Internal.wordValue {n : ℕ} (w : List (Fin (n - 1))) : Braid n :=
   (w.map PresentedGroup.of).prod
 
-private lemma wordValue_nil (n : ℕ) : wordValue (n := n) [] = 1 := rfl
+/-- The empty word spells the trivial braid. -/
+lemma Internal.wordValue_nil (n : ℕ) : wordValue (n := n) [] = 1 := rfl
 
-private lemma wordValue_cons {n : ℕ} (k : Fin (n - 1)) (w : List (Fin (n - 1))) :
+/-- A nonempty word spells its first generator times the braid of the rest. -/
+lemma Internal.wordValue_cons {n : ℕ} (k : Fin (n - 1)) (w : List (Fin (n - 1))) :
     wordValue (k :: w) = PresentedGroup.of k * wordValue w := rfl
 
-private lemma wordValue_append {n : ℕ} (v w : List (Fin (n - 1))) :
+/-- Concatenated words spell the product of their braids. -/
+lemma Internal.wordValue_append {n : ℕ} (v w : List (Fin (n - 1))) :
     wordValue (v ++ w) = wordValue v * wordValue w := by
   simp only [wordValue, List.map_append, List.prod_append]
 
-private lemma braid_adjacent {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 = j.val) :
+/-- The braid relation for two neighbouring generators. -/
+lemma Internal.braid_adjacent {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 = j.val) :
     (PresentedGroup.of i : Braid n) * PresentedGroup.of j * PresentedGroup.of i =
       PresentedGroup.of j * PresentedGroup.of i * PresentedGroup.of j := by
   have hij : i ≠ j := by intro he; subst j; omega
@@ -71,7 +79,8 @@ private lemma braid_adjacent {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 = j.va
   simpa only [hm, CoxeterMatrix.alternatingWord, mul_one, CoxeterMatrix.ArtinGroup.of,
     mul_assoc] using hh
 
-private lemma braid_far {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 < j.val) :
+/-- The generators at `i` and `j` commute if `i + 1 < j`. -/
+lemma Internal.braid_far {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 < j.val) :
     (PresentedGroup.of i : Braid n) * PresentedGroup.of j =
       PresentedGroup.of j * PresentedGroup.of i := by
   have hij : i ≠ j := by intro he; subst j; omega
@@ -87,27 +96,33 @@ private lemma braid_far {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 < j.val) :
       ((CoxeterMatrix.A (n - 1)).M i j) at hh
   simpa only [hm, CoxeterMatrix.alternatingWord, mul_one, CoxeterMatrix.ArtinGroup.of] using hh
 
-private def PositiveEq {n : ℕ} (v w : List (Fin (n - 1))) : Prop :=
+/-- Equivalence of positive words: their values agree in every monoid under every assignment
+satisfying the braid relations. -/
+@[expose] def Internal.PositiveEq {n : ℕ} (v w : List (Fin (n - 1))) : Prop :=
   ∀ (M : Type) [Monoid M] (f : Fin (n - 1) → M),
     (∀ i j, i.val + 1 = j.val → f i * f j * f i = f j * f i * f j) →
     (∀ i j, i.val + 1 < j.val → f i * f j = f j * f i) →
       (v.map f).prod = (w.map f).prod
 
-private lemma PositiveEq.refl {n : ℕ} (w : List (Fin (n - 1))) : PositiveEq w w := by
+/-- Every positive word is equivalent to itself. -/
+lemma Internal.PositiveEq.refl {n : ℕ} (w : List (Fin (n - 1))) : PositiveEq w w := by
   intro M inst f h₁ h₂
   rfl
 
-private lemma PositiveEq.symm {n : ℕ} {v w : List (Fin (n - 1))}
+/-- Equivalence of positive words is symmetric. -/
+lemma Internal.PositiveEq.symm {n : ℕ} {v w : List (Fin (n - 1))}
     (h : PositiveEq v w) : PositiveEq w v := by
   intro M inst f h₁ h₂
   exact (h M f h₁ h₂).symm
 
-private lemma PositiveEq.trans {n : ℕ} {u v w : List (Fin (n - 1))}
+/-- Equivalence of positive words is transitive. -/
+lemma Internal.PositiveEq.trans {n : ℕ} {u v w : List (Fin (n - 1))}
     (h : PositiveEq u v) (h' : PositiveEq v w) : PositiveEq u w := by
   intro M inst f h₁ h₂
   exact (h M f h₁ h₂).trans (h' M f h₁ h₂)
 
-private lemma PositiveEq.cons {n : ℕ} {v w : List (Fin (n - 1))}
+/-- Equivalent positive words stay equivalent after a common first generator. -/
+lemma Internal.PositiveEq.cons {n : ℕ} {v w : List (Fin (n - 1))}
     (h : PositiveEq v w) (i : Fin (n - 1)) : PositiveEq (i :: v) (i :: w) := by
   intro M inst f h₁ h₂
   simp only [List.map_cons, List.prod_cons, h M f h₁ h₂]
@@ -119,17 +134,20 @@ private lemma positiveEq_adjacent {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 =
   rw [← mul_assoc, ← mul_assoc, h₁ i j h]
   simp only [mul_assoc]
 
-private lemma positiveEq_far {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 < j.val)
+/-- For `i + 1 < j`, swapping initial letters `i, j` gives an equivalent positive word. -/
+lemma Internal.positiveEq_far {n : ℕ} (i j : Fin (n - 1)) (h : i.val + 1 < j.val)
     (w : List (Fin (n - 1))) : PositiveEq (i :: j :: w) (j :: i :: w) := by
   intro M inst f h₁ h₂
   simp only [List.map_cons, List.prod_cons]
   rw [← mul_assoc, h₂ i j h, mul_assoc]
 
-private lemma PositiveEq.value {n : ℕ} {v w : List (Fin (n - 1))}
+/-- Equivalent positive words spell the same braid. -/
+lemma Internal.PositiveEq.value {n : ℕ} {v w : List (Fin (n - 1))}
     (h : PositiveEq v w) : wordValue v = wordValue w :=
   h (Braid n) PresentedGroup.of braid_adjacent braid_far
 
-private lemma PositiveEq.length {n : ℕ} {v w : List (Fin (n - 1))}
+/-- Equivalent positive words have the same length. -/
+lemma Internal.PositiveEq.length {n : ℕ} {v w : List (Fin (n - 1))}
     (h : PositiveEq v w) : v.length = w.length := by
   have hh := h (Multiplicative ℕ) (fun _ => Multiplicative.ofAdd 1)
     (by intros; rfl) (by intros; rfl)
@@ -141,7 +159,8 @@ private lemma PositiveEq.length {n : ℕ} {v w : List (Fin (n - 1))}
     | cons i z ih => simp [add_comm]
   simpa only [hel] using congrArg Multiplicative.toAdd hh
 
-private def wordOperator {R : Type*} [CommRing R] (n : ℕ) (q t : R)
+/-- The product of the generator operators along a word. -/
+@[expose] def Internal.wordOperator {R : Type*} [CommRing R] (n : ℕ) (q t : R)
     (w : List (Fin (n - 1))) : Module.End R ((LawrenceKrammerIndex n → R)) :=
   (w.map fun k => generatorOperator n q t k.val).prod
 
@@ -149,7 +168,7 @@ private lemma wordOperator_cons {R : Type*} [CommRing R] {n : ℕ} (q t : R) (k 
     (w : List (Fin (n - 1))) :
     wordOperator n q t (k :: w) = generatorOperator n q t k.val * wordOperator n q t w := rfl
 
-private lemma PositiveEq.operator {R : Type} [CommRing R] {n : ℕ}
+private lemma Internal.PositiveEq.operator {R : Type} [CommRing R] {n : ℕ}
     {v w : List (Fin (n - 1))} (h : PositiveEq v w) (q t : R) :
     wordOperator n q t v = wordOperator n q t w := by
   apply h
@@ -159,7 +178,8 @@ private lemma PositiveEq.operator {R : Type} [CommRing R] {n : ℕ}
   · intro i j hij
     exact generator_commute n q t i.val j.val hij (by have := j.isLt; omega)
 
-private def coordinateProjection {R : Type*} [CommRing R] (n i j : ℕ) :
+/-- The coordinate at a pair of strands, or zero when there is no such pair. -/
+@[expose] def Internal.coordinateProjection {R : Type*} [CommRing R] (n i j : ℕ) :
     (LawrenceKrammerIndex n → R) →ₗ[R] R :=
   if h : i < j ∧ j < n then
     LinearMap.proj (⟨(⟨i, h.1.trans h.2⟩, ⟨j, h.2⟩), h.1⟩ : LawrenceKrammerIndex n)
@@ -231,7 +251,9 @@ private lemma row_formula {R : Type*} [CommRing R] (n : ℕ) (q : R) (k i j : �
       ite_eq_right, ite_true, true_and, and_true,
       zero_mul, zero_smul, map_zero, zero_add, add_zero, mul_zero, smul_eq_mul]
 
-private def NonnegativeVector {n : ℕ} (v : LawrenceKrammerIndex n → ℝ) : Prop := ∀ p, 0 ≤ v p
+/-- All coordinates of the vector are nonnegative. -/
+@[expose] def Internal.NonnegativeVector {n : ℕ} (v : LawrenceKrammerIndex n → ℝ) : Prop :=
+  ∀ p, 0 ≤ v p
 
 private lemma projection_nonneg {n : ℕ} {v : (LawrenceKrammerIndex n → ℝ)}
     (hv : NonnegativeVector v) (i j : ℕ) : 0 ≤ coordinateProjection n i j v := by
@@ -259,7 +281,8 @@ private lemma generator_nonnegative (n : ℕ) (q : ℝ) (hq : 0 < q) (hq' : q < 
     | exact add_nonneg (mul_nonneg (sub_nonneg.mpr hq'.le) (projection_nonneg hv _ _))
         (mul_nonneg hq.le (projection_nonneg hv _ _))
 
-private def zeroStep (k : ℕ) (A : ℕ → ℕ → Prop) (i j : ℕ) : Prop :=
+/-- The update rule for a set of vanishing coordinates at a generator `k`. -/
+@[expose] def Internal.zeroStep (k : ℕ) (A : ℕ → ℕ → Prop) (i j : ℕ) : Prop :=
   if i = k ∧ j = k + 1 then True
   else if j = k then A i k ∧ A i (k + 1)
   else if j = k + 1 ∧ i < k then A i k
@@ -279,7 +302,9 @@ private lemma positive_add_zero {a b q : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   rw [add_eq_zero_iff_of_nonneg (mul_nonneg (sub_nonneg.mpr hq'.le) ha) hb]
   simp only [mul_eq_zero, (sub_pos.mpr hq').ne', false_or]
 
-private lemma zeroStep_formula (n : ℕ) (q : ℝ) (hq : 0 < q) (hq' : q < 1)
+/-- For `0 < q < 1`, on a nonnegative vector, generator `k` with `k + 1 < n` at `t = 0` updates the
+zeros at `i < j < n` by `zeroStep`. -/
+lemma Internal.zeroStep_formula (n : ℕ) (q : ℝ) (hq : 0 < q) (hq' : q < 1)
     (k i j : ℕ) (hk : k + 1 < n) (hij : i < j) (hjn : j < n)
     {v : (LawrenceKrammerIndex n → ℝ)} (hv : NonnegativeVector v) :
     coordinateProjection n i j (generatorOperator n q 0 k v) = 0 ↔
@@ -291,38 +316,51 @@ private lemma zeroStep_formula (n : ℕ) (q : ℝ) (hq : 0 < q) (hq' : q < 1)
   · exact positive_add_zero (projection_nonneg hv _ _) (projection_nonneg hv _ _) hq'
   · exact positive_combination_zero (projection_nonneg hv _ _) (projection_nonneg hv _ _) hq hq'
 
-private def startVector (n : ℕ) : (LawrenceKrammerIndex n → ℝ) := fun _ => 1
+/-- The vector with all coordinates equal to one. -/
+@[expose] def Internal.startVector (n : ℕ) : (LawrenceKrammerIndex n → ℝ) := fun _ => 1
 
-private def endpoint (n : ℕ) (q : ℝ) (w : List (Fin (n - 1))) : (LawrenceKrammerIndex n → ℝ) :=
+/-- The image at `t = 0` of the all-ones vector under a word. -/
+@[expose] def Internal.endpoint (n : ℕ) (q : ℝ) (w : List (Fin (n - 1))) :
+    (LawrenceKrammerIndex n → ℝ) :=
   wordOperator n q 0 w (startVector n)
 
-private lemma endpoint_nil (n : ℕ) (q : ℝ) : endpoint n q [] = startVector n := rfl
+/-- The empty word fixes the all-ones vector. -/
+lemma Internal.endpoint_nil (n : ℕ) (q : ℝ) : endpoint n q [] = startVector n := rfl
 
-private lemma endpoint_cons (n : ℕ) (q : ℝ) (k : Fin (n - 1)) (w : List (Fin (n - 1))) :
+/-- The first generator of a word acts last on the all-ones vector. -/
+lemma Internal.endpoint_cons (n : ℕ) (q : ℝ) (k : Fin (n - 1)) (w : List (Fin (n - 1))) :
     endpoint n q (k :: w) = generatorOperator n q 0 k.val (endpoint n q w) := rfl
 
-private lemma start_projection (n i j : ℕ) (hij : i < j) (hjn : j < n) :
+/-- At `i < j < n` the all-ones vector has coordinate one. -/
+lemma Internal.start_projection (n i j : ℕ) (hij : i < j) (hjn : j < n) :
     coordinateProjection n i j (startVector n) = 1 := by
   rw [coordinateProjection, dite_eq_left (show i < j ∧ j < n from ⟨hij, hjn⟩)]
   rfl
 
-private lemma endpoint_nonnegative (n : ℕ) (q : ℝ) (hq : 0 < q) (hq' : q < 1)
+/-- For `0 < q < 1`, the image of the all-ones vector at `t = 0` under a positive word is
+nonnegative. -/
+lemma Internal.endpoint_nonnegative (n : ℕ) (q : ℝ) (hq : 0 < q) (hq' : q < 1)
     (w : List (Fin (n - 1))) : NonnegativeVector (endpoint n q w) := by
   induction w with
   | nil => exact fun _ => zero_le_one
   | cons k w ih =>
     exact generator_nonnegative n q hq hq' k.val (by have := k.isLt; omega) ih
 
-private lemma PositiveEq.endpoint {n : ℕ} {v w : List (Fin (n - 1))}
+/-- Equivalent positive words give the same image of the all-ones vector. -/
+lemma Internal.PositiveEq.endpoint {n : ℕ} {v w : List (Fin (n - 1))}
     (h : PositiveEq v w) (q : ℝ) : endpoint n q v = endpoint n q w :=
   congrArg (fun f : Module.End ℝ ((LawrenceKrammerIndex n → ℝ)) => f (startVector n)) (h.operator q 0)
 
-private lemma endpoint_prefix_zero (n : ℕ) (q : ℝ) (k : Fin (n - 1))
+/-- At `t = 0`, applying a nonempty word to the all-ones vector gives zero in the coordinate of its
+first generator. -/
+lemma Internal.endpoint_prefix_zero (n : ℕ) (q : ℝ) (k : Fin (n - 1))
     (w : List (Fin (n - 1))) :
     coordinateProjection n k.val (k.val + 1) (endpoint n q (k :: w)) = 0 :=
   row_zero n q k.val (by have := k.isLt; omega) _
 
-private lemma detectable_prefix (n : ℕ) (q : ℝ) (hq : 0 < q) (hq' : q < 1)
+/-- For `0 < q < 1`, if coordinate `(k, k + 1)` vanishes at the endpoint, the word is equivalent to
+one beginning with `k`. -/
+lemma Internal.detectable_prefix (n : ℕ) (q : ℝ) (hq : 0 < q) (hq' : q < 1)
     (w : List (Fin (n - 1))) (k : Fin (n - 1))
     (hz : coordinateProjection n k.val (k.val + 1) (endpoint n q w) = 0) :
     ∃ v : List (Fin (n - 1)), PositiveEq w (k :: v) := by
@@ -450,7 +488,8 @@ private lemma representation_positive (n : ℕ) (q : ℝ) (hq : q ≠ 0)
     rw [wordValue_cons, map_mul, Units.val_mul, representedHom_generator n q hq k,
       ih, wordOperator_cons]
 
-private lemma equality_endpoint (n : ℕ) (q : ℝ) (hq : q ≠ 0)
+/-- For `q ≠ 0`, positive words with the same Lawrence–Krammer matrix give the same endpoint. -/
+lemma Internal.equality_endpoint (n : ℕ) (q : ℝ) (hq : q ≠ 0)
     (v w : List (Fin (n - 1)))
     (h : representedHom n q hq (wordValue v) = representedHom n q hq (wordValue w)) :
     endpoint n q v = endpoint n q w := by
@@ -500,10 +539,12 @@ private lemma positive_representation_injective (n : ℕ) (q : ℝ) (hq : 0 < q)
     have htail := mul_left_cancel h
     rw [hu.value, wordValue_cons, wordValue_cons, ih u htail]
 
-private def standardGenerator (n k : ℕ) : Braid n :=
+/-- The generator with the given index, or the trivial braid out of range. -/
+@[expose] def Internal.standardGenerator (n k : ℕ) : Braid n :=
   if h : k < n - 1 then PresentedGroup.of (⟨k, h⟩ : Fin (n - 1)) else 1
 
-private lemma standardGenerator_of {n : ℕ} (k : Fin (n - 1)) :
+/-- In range, the indexed generator is the presented one. -/
+lemma Internal.standardGenerator_of {n : ℕ} (k : Fin (n - 1)) :
     standardGenerator n k.val = PresentedGroup.of k := by
   simp only [standardGenerator, dite_eq_left k.isLt]
 
@@ -521,15 +562,19 @@ private lemma standardGenerator_far (n k l : ℕ) (hkl : k + 1 < l) (hl : l < n 
   simpa only [standardGenerator, dite_eq_left hk, dite_eq_left hl] using
     braid_far (⟨k, hk⟩ : Fin (n - 1)) ⟨l, hl⟩ hkl
 
-private def ascending (n : ℕ) : ℕ → Braid n
+/-- The product of the first generators in increasing order. -/
+@[expose] def Internal.ascending (n : ℕ) : ℕ → Braid n
   | 0 => 1
   | m + 1 => ascending n m * standardGenerator n m
 
-private def descending (n : ℕ) : ℕ → Braid n
+/-- The product of the first generators in decreasing order. -/
+@[expose] def Internal.descending (n : ℕ) : ℕ → Braid n
   | 0 => 1
   | m + 1 => standardGenerator n m * descending n m
 
-private def halfTwist (n : ℕ) : ℕ → Braid n
+/-- The half twist on the first `m + 1` strands for `m < n`, extended recursively with out-of-range
+generators equal to `1`. -/
+@[expose] def Internal.halfTwist (n : ℕ) : ℕ → Braid n
   | 0 => 1
   | m + 1 => halfTwist n m * descending n (m + 1)
 
@@ -576,7 +621,8 @@ private lemma triangle_identity (n m : ℕ) (hm : m < n - 1) :
                 _ = _ := by rw [hc]; simp only [mul_assoc]
       _ = ascending n (m + 1 + 1) * halfTwist n (m + 1) := rfl
 
-private lemma halfTwist_ascending (n m : ℕ) (hm : m < n - 1) :
+/-- For `m < n - 1`, the next half twist is the ascending product times the current half twist. -/
+lemma Internal.halfTwist_ascending (n m : ℕ) (hm : m < n - 1) :
     halfTwist n (m + 1) = ascending n (m + 1) * halfTwist n m :=
   triangle_identity n m hm
 
@@ -629,7 +675,9 @@ private lemma ascending_shift (n m i : ℕ) (hi : i < m) (hm : m < n - 1) :
             ← (standardGenerator_far n i (m + 1) (by omega) hm).eq, ← mul_assoc]
         _ = _ := by rw [ih him' (by omega), mul_assoc]; rfl
 
-private lemma halfTwist_reverse (n m i : ℕ) (hi : i < m) (hm : m ≤ n - 1) :
+/-- For `i < m ≤ n - 1`, the half twist on the first `m + 1` strands intertwines generators `i` and
+`m - 1 - i`. -/
+lemma Internal.halfTwist_reverse (n m i : ℕ) (hi : i < m) (hm : m ≤ n - 1) :
     halfTwist n m * standardGenerator n i =
       standardGenerator n (m - 1 - i) * halfTwist n m := by
   induction m generalizing i with
@@ -661,28 +709,34 @@ private lemma halfTwist_square_commutes (n m i : ℕ) (hi : i < m) (hm : m ≤ n
   rw [pow_two, mul_assoc, halfTwist_reverse n m i hi hm, ← mul_assoc,
     halfTwist_reverse n m (m - 1 - i) hr hm, hrr, mul_assoc]
 
-private def PositiveBraid {n : ℕ} (g : Braid n) : Prop :=
+/-- The braid is spelled by a positive word. -/
+@[expose] def Internal.PositiveBraid {n : ℕ} (g : Braid n) : Prop :=
   ∃ w : List (Fin (n - 1)), wordValue w = g
 
-private lemma positive_one (n : ℕ) : PositiveBraid (1 : Braid n) := ⟨[], rfl⟩
+/-- The trivial braid is positive. -/
+lemma Internal.positive_one (n : ℕ) : PositiveBraid (1 : Braid n) := ⟨[], rfl⟩
 
-private lemma positive_generator {n : ℕ} (k : Fin (n - 1)) :
+/-- Every generator is positive. -/
+lemma Internal.positive_generator {n : ℕ} (k : Fin (n - 1)) :
     PositiveBraid (PresentedGroup.of k : Braid n) :=
   ⟨[k], by simp [wordValue]⟩
 
-private lemma PositiveBraid.mul {n : ℕ} {g h : Braid n} (hg : PositiveBraid g) (hh : PositiveBraid h) :
-    PositiveBraid (g * h) := by
+/-- Products of positive braids are positive. -/
+lemma Internal.PositiveBraid.mul {n : ℕ} {g h : Braid n} (hg : PositiveBraid g)
+    (hh : PositiveBraid h) : PositiveBraid (g * h) := by
   obtain ⟨v, rfl⟩ := hg
   obtain ⟨w, rfl⟩ := hh
   exact ⟨v ++ w, wordValue_append v w⟩
 
-private lemma PositiveBraid.pow {n : ℕ} {g : Braid n} (hg : PositiveBraid g) (m : ℕ) :
+/-- Natural powers of positive braids are positive. -/
+lemma Internal.PositiveBraid.pow {n : ℕ} {g : Braid n} (hg : PositiveBraid g) (m : ℕ) :
     PositiveBraid (g ^ m) := by
   induction m with
   | zero => simpa only [pow_zero] using positive_one n
   | succ m ih => simpa only [pow_succ] using ih.mul hg
 
-private lemma positive_standardGenerator (n k : ℕ) : PositiveBraid (standardGenerator n k) := by
+/-- Every indexed generator is positive. -/
+lemma Internal.positive_standardGenerator (n k : ℕ) : PositiveBraid (standardGenerator n k) := by
   unfold standardGenerator
   split_ifs
   · exact positive_generator _
@@ -698,7 +752,8 @@ private lemma positive_descending (n m : ℕ) : PositiveBraid (descending n m) :
   | zero => exact positive_one n
   | succ m ih => exact (positive_standardGenerator n m).mul ih
 
-private lemma positive_halfTwist (n m : ℕ) : PositiveBraid (halfTwist n m) := by
+/-- Half twists are positive. -/
+lemma Internal.positive_halfTwist (n m : ℕ) : PositiveBraid (halfTwist n m) := by
   induction m with
   | zero => exact positive_one n
   | succ m ih => exact ih.mul (positive_descending n (m + 1))
@@ -724,9 +779,11 @@ private lemma halfTwist_right_divisor (n m i : ℕ) (hi : i < m) (hm : m ≤ n -
         rw [halfTwist, he, mul_assoc,
           ← descending_shift n (m + 1) m (by omega) (by omega), ← mul_assoc]
 
-private def centralTwist (n : ℕ) : Braid n := halfTwist n (n - 1) ^ 2
+/-- The full twist. -/
+@[expose] def Internal.centralTwist (n : ℕ) : Braid n := halfTwist n (n - 1) ^ 2
 
-private lemma centralTwist_positive (n : ℕ) : PositiveBraid (centralTwist n) :=
+/-- The full twist is positive. -/
+lemma Internal.centralTwist_positive (n : ℕ) : PositiveBraid (centralTwist n) :=
   (positive_halfTwist n (n - 1)).pow 2
 
 private lemma centralTwist_commutes_generator (n : ℕ) (k : Fin (n - 1)) :
@@ -734,7 +791,8 @@ private lemma centralTwist_commutes_generator (n : ℕ) (k : Fin (n - 1)) :
   rw [← standardGenerator_of k]
   exact halfTwist_square_commutes n (n - 1) k.val k.isLt le_rfl
 
-private lemma centralTwist_commutes (n : ℕ) (g : Braid n) : Commute (centralTwist n) g := by
+/-- The full twist is central. -/
+lemma Internal.centralTwist_commutes (n : ℕ) (g : Braid n) : Commute (centralTwist n) g := by
   induction g using PresentedGroup.induction_on with
   | H g =>
     induction g using FreeGroup.induction_on with
@@ -747,7 +805,8 @@ private lemma centralTwist_commutes (n : ℕ) (g : Braid n) : Commute (centralTw
       rw [map_mul]
       exact hg.mul_right hh
 
-private lemma centralTwist_inv_generator_positive (n : ℕ) (k : Fin (n - 1)) :
+/-- The full twist stays positive after removing one generator. -/
+lemma Internal.centralTwist_inv_generator_positive (n : ℕ) (k : Fin (n - 1)) :
     PositiveBraid (centralTwist n * (PresentedGroup.of k)⁻¹) := by
   obtain ⟨g, hg, he⟩ := halfTwist_right_divisor n (n - 1) k.val k.isLt le_rfl
   have he' : centralTwist n * (PresentedGroup.of k)⁻¹ = halfTwist n (n - 1) * g := by
@@ -756,7 +815,8 @@ private lemma centralTwist_inv_generator_positive (n : ℕ) (k : Fin (n - 1)) :
   rw [he']
   exact (positive_halfTwist n _).mul hg
 
-private lemma fraction_form (n : ℕ) (g : Braid n) :
+/-- Every braid is a positive braid divided by a power of the full twist. -/
+lemma Internal.fraction_form (n : ℕ) (g : Braid n) :
     ∃ (m : ℕ) (p : Braid n), PositiveBraid p ∧ g = (centralTwist n ^ m)⁻¹ * p := by
   induction g using PresentedGroup.induction_on with
   | H g =>

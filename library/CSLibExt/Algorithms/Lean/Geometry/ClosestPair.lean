@@ -179,13 +179,6 @@ theorem dist2_comm (p q : 𝕜 × 𝕜) : dist2 p q = dist2 q p := by
   simp only [dist2]
   ring
 
-theorem sq_sub_fst_le_dist2 (p q : 𝕜 × 𝕜) : (p.1 - q.1) ^ 2 ≤ dist2 p q :=
-  le_add_of_nonneg_right (sq_nonneg _)
-
-theorem sq_sub_snd_le_dist2 (p q : 𝕜 × 𝕜) : (q.2 - p.2) ^ 2 ≤ dist2 p q := by
-  rw [show (q.2 - p.2) ^ 2 = (p.2 - q.2) ^ 2 by ring]
-  exact le_add_of_nonneg_left (sq_nonneg _)
-
 omit [Field 𝕜] [IsStrictOrderedRing 𝕜] in
 private theorem optMin_eq_some {a b : Option 𝕜} {δ : 𝕜} (h : omin a b = some δ) :
     a = some δ ∨ b = some δ := by
@@ -498,7 +491,7 @@ theorem closestRec_isAnswer (xs : List (𝕜 × 𝕜)) (hs : xs.Pairwise fun a b
               · rw [List.mem_singleton.1 h]
             have hlq : l.1 ≤ q.1 := (List.pairwise_append.1 hsLR).2.2 l
               (by rw [hLl]; simp) q hqR
-            have hdx := sq_sub_fst_le_dist2 p q
+            have hdx : (p.1 - q.1) ^ 2 ≤ dist2 p q := le_add_of_nonneg_right (sq_nonneg _)
             have hpstrip : (p.1 - xmid) ^ 2 < δ := by
               have : (p.1 - xmid) ^ 2 ≤ (p.1 - q.1) ^ 2 := by
                 rw [hx, show (p.1 - l.1) ^ 2 = (l.1 - p.1) ^ 2 by ring,
@@ -513,7 +506,9 @@ theorem closestRec_isAnswer (xs : List (𝕜 × 𝕜)) (hs : xs.Pairwise fun a b
             have hpq_strip : [p, q] <+ strip := by
               have := hpq.filter fun p => decide ((p.1 - xmid) ^ 2 < δ)
               simpa [hpstrip, hqstrip] using this
-            have hgap := sq_sub_snd_le_dist2 p q
+            have hgap : (q.2 - p.2) ^ 2 ≤ dist2 p q := by
+              rw [show (q.2 - p.2) ^ 2 = (p.2 - q.2) ^ 2 by ring]
+              exact le_add_of_nonneg_left (sq_nonneg _)
             rcases pair_sublist_of_perm hperm.symm hpq_strip with h | h
             · exact stripScan_lower δ ys hsorted p q h (by linarith)
             · obtain ⟨d, hd, hdle⟩ := stripScan_lower δ ys hsorted q p h (by

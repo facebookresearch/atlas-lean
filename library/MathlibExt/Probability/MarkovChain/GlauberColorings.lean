@@ -13,6 +13,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.InformationTheory.Hamming
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.Finite
+import MathlibExt.Probability.ProbabilityMassFunction.ExpectationBind
 
 open scoped ENNReal
 
@@ -118,104 +119,6 @@ private noncomputable def glauberCoupleB {n q : ℕ} [Nonempty (Fin n)] [Nonempt
         (if IsProper adj (Function.update d i col) then
           Function.update d i col else d))
 
-private lemma uniform_toReal {α : Type*} [Fintype α] [Nonempty α] (a : α) :
-    ((PMF.uniformFintype α) a).toReal = 1 / (Fintype.card α : ℝ) := by
-  simp [PMF.uniformFintype_apply]
-
-private lemma uniform_ne_top {α : Type*} [Fintype α] [Nonempty α] (a : α) :
-    (PMF.uniformFintype α) a ≠ ⊤ := by
-  simp [PMF.uniformFintype_apply, Fintype.card_pos.ne']
-
-private lemma pure_toReal_dec {β : Type*} [DecidableEq β] (x z : β) :
-    ((PMF.pure x) z).toReal = (if z = x then (1 : ℝ) else 0) := by
-  rw [PMF.pure_apply]
-  by_cases h : z = x
-  · simp [h]
-  · simp [h]
-
-private lemma expect_single {α β : Type*} [Fintype α] [Nonempty α] [Fintype β] [DecidableEq β]
-    (g : α → β) (F : β → ℝ) :
-    (∑ z, (((PMF.uniformFintype α).bind (fun a => PMF.pure (g a))) z).toReal * F z)
-      = (1 / (Fintype.card α : ℝ)) * ∑ a, F (g a) := by
-  have hbind : ∀ z : β, (((PMF.uniformFintype α).bind (fun a => PMF.pure (g a))) z).toReal
-      = ∑ a, (((PMF.uniformFintype α) a).toReal * ((PMF.pure (g a)) z).toReal) := by
-    intro z
-    rw [PMF.bind_apply]
-    rw [tsum_fintype]
-    rw [ENNReal.toReal_sum]
-    · apply Finset.sum_congr rfl
-      intro a _
-      rw [ENNReal.toReal_mul]
-    · intro a _
-      apply ENNReal.mul_ne_top
-      · exact uniform_ne_top a
-      · exact PMF.apply_ne_top _ _
-  calc (∑ z, (((PMF.uniformFintype α).bind (fun a => PMF.pure (g a))) z).toReal * F z)
-      = ∑ z, ((∑ a, (((PMF.uniformFintype α) a).toReal * ((PMF.pure (g a)) z).toReal)) * F z) := by
-        apply Finset.sum_congr rfl
-        intro z _
-        rw [hbind z]
-    _ = ∑ z, ∑ a, ((((PMF.uniformFintype α) a).toReal * ((PMF.pure (g a)) z).toReal) * F z) := by
-        apply Finset.sum_congr rfl
-        intro z _
-        rw [Finset.sum_mul]
-    _ = ∑ a, ∑ z, ((((PMF.uniformFintype α) a).toReal * ((PMF.pure (g a)) z).toReal) * F z) := by
-        rw [Finset.sum_comm]
-    _ = ∑ a, (((PMF.uniformFintype α) a).toReal * F (g a)) := by
-        apply Finset.sum_congr rfl
-        intro a _
-        have hinner : ∀ z ∈ (Finset.univ : Finset β), ((((PMF.uniformFintype α) a).toReal * ((PMF.pure (g a)) z).toReal) * F z)
-            = (if z = g a then (((PMF.uniformFintype α) a).toReal * F (g a)) else 0) := by
-          intro z _
-          rw [pure_toReal_dec]
-          by_cases hz : z = g a
-          · simp [hz]
-          · simp [hz]
-        rw [Finset.sum_congr rfl hinner]
-        rw [Finset.sum_ite_eq' Finset.univ (g a) (fun _ => ((PMF.uniformFintype α) a).toReal * F (g a))]
-        simp
-    _ = (1 / (Fintype.card α : ℝ)) * ∑ a, F (g a) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro a _
-        rw [uniform_toReal]
-
-private lemma expect_bind {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
-    (p : PMF α) (f : α → PMF β) (F : β → ℝ) :
-    (∑ z, ((p.bind f z).toReal * F z))
-      = ∑ a, ((p a).toReal * (∑ z, ((f a z).toReal * F z))) := by
-  have hbind : ∀ z : β, ((p.bind f z).toReal)
-      = ∑ a, ((p a).toReal * (f a z).toReal) := by
-    intro z
-    rw [PMF.bind_apply]
-    rw [tsum_fintype]
-    rw [ENNReal.toReal_sum]
-    · apply Finset.sum_congr rfl
-      intro a _
-      rw [ENNReal.toReal_mul]
-    · intro a _
-      apply ENNReal.mul_ne_top
-      · exact PMF.apply_ne_top _ _
-      · exact PMF.apply_ne_top _ _
-  calc (∑ z, ((p.bind f z).toReal * F z))
-      = ∑ z, ((∑ a, ((p a).toReal * (f a z).toReal)) * F z) := by
-        apply Finset.sum_congr rfl
-        intro z _
-        rw [hbind z]
-    _ = ∑ z, ∑ a, (((p a).toReal * (f a z).toReal) * F z) := by
-        apply Finset.sum_congr rfl
-        intro z _
-        rw [Finset.sum_mul]
-    _ = ∑ a, ∑ z, (((p a).toReal * (f a z).toReal) * F z) := by
-        rw [Finset.sum_comm]
-    _ = ∑ a, ((p a).toReal * (∑ z, ((f a z).toReal * F z))) := by
-        apply Finset.sum_congr rfl
-        intro a _
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro z _
-        ring
-
 open Classical in
 private theorem expected_glauberCouple {n q : ℕ} [Nonempty (Fin n)] [Nonempty (Fin q)]
     (adj : Fin n → Fin n → Bool) (c d : Fin n → Fin q)
@@ -226,53 +129,11 @@ private theorem expected_glauberCouple {n q : ℕ} [Nonempty (Fin n)] [Nonempty 
             Function.update c i col else c),
           (if IsProper adj (Function.update d i col) then
             Function.update d i col else d)) := by
-  unfold glauberCoupleB
-  rw [expect_bind]
-  have hinner : ∀ i : Fin n, (∑ z, ((((PMF.uniformFintype (Fin q)).bind fun col =>
-      PMF.pure ((if IsProper adj (Function.update c i col) then
-          Function.update c i col else c),
-        (if IsProper adj (Function.update d i col) then
-          Function.update d i col else d))) z).toReal * F z))
-      = (1 / (Fintype.card (Fin q) : ℝ)) * ∑ col, F ((if IsProper adj (Function.update c i col) then
-            Function.update c i col else c),
-          (if IsProper adj (Function.update d i col) then
-            Function.update d i col else d)) := by
-    intro i
-    exact expect_single (fun col => ((if IsProper adj (Function.update c i col) then
-            Function.update c i col else c),
-          (if IsProper adj (Function.update d i col) then
-            Function.update d i col else d))) F
-  calc (∑ a, (((PMF.uniformFintype (Fin n)) a).toReal *
-        (∑ z, ((((PMF.uniformFintype (Fin q)).bind fun col =>
-          PMF.pure ((if IsProper adj (Function.update c a col) then
-              Function.update c a col else c),
-            (if IsProper adj (Function.update d a col) then
-              Function.update d a col else d))) z).toReal * F z))))
-      = ∑ i, (((PMF.uniformFintype (Fin n)) i).toReal *
-        ((1 / (Fintype.card (Fin q) : ℝ)) * ∑ col, F ((if IsProper adj (Function.update c i col) then
-            Function.update c i col else c),
-          (if IsProper adj (Function.update d i col) then
-            Function.update d i col else d)))) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [hinner i]
-    _ = ∑ i, ((1 / (Fintype.card (Fin n) : ℝ)) *
-        ((1 / (Fintype.card (Fin q) : ℝ)) * ∑ col, F ((if IsProper adj (Function.update c i col) then
-            Function.update c i col else c),
-          (if IsProper adj (Function.update d i col) then
-            Function.update d i col else d)))) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [uniform_toReal]
-    _ = (1 / ((Fintype.card (Fin n) : ℝ) * (Fintype.card (Fin q) : ℝ)))
-        * ∑ i, ∑ col, F ((if IsProper adj (Function.update c i col) then
-            Function.update c i col else c),
-          (if IsProper adj (Function.update d i col) then
-            Function.update d i col else d)) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        ring
+  have hpure (z : (Fin n → Fin q) × (Fin n → Fin q)) : (PMF.pure z).expect F = F z := by
+    simp [PMF.expect, PMF.toMeasure_pure]
+  rw [← PMF.expect_eq_sum, glauberCoupleB]
+  simp only [PMF.expect_bind, PMF.expect_uniformOfFintype, hpure]
+  rw [← Finset.mul_sum, ← mul_assoc, one_div, mul_inv]
 
 private lemma no_self {n q : ℕ} (adj : Fin n → Fin n → Bool) (c : Fin n → Fin q)
     (hc : IsProper adj c) (i : Fin n) : adj i i ≠ true := by
@@ -419,13 +280,6 @@ private lemma upd_val_c {n q : ℕ} (adj : Fin n → Fin n → Bool) (c : Fin n 
   by_cases h : IsProper adj (Function.update c i col)
   · simp [h, Function.update_self]
   · simp [h]
-
-open Classical in
-private lemma upd_val_d {n q : ℕ} (adj : Fin n → Fin n → Bool) (d : Fin n → Fin q)
-    (i : Fin n) (col : Fin q) :
-    (if IsProper adj (Function.update d i col) then Function.update d i col else d) i =
-      (if IsProper adj (Function.update d i col) then col else d i) :=
-  upd_val_c adj d i col
 
 open Classical in
 private lemma after_disagreeing {n q : ℕ} (adj : Fin n → Fin n → Bool)

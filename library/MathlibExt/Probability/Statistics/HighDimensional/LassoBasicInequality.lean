@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
+public import MathlibExt.Analysis.SquaredEuclideanNorm
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -34,10 +35,6 @@ namespace MathlibExt.Probability.Statistics.HighDimensional
 /-- `ℓ₁` norm of a coefficient vector: `∑ j, |θ j|`. -/
 noncomputable def l1norm {d : ℕ} (θ : Fin d → ℝ) : ℝ :=
   ∑ j : Fin d, |θ j|
-
-/-- Squared Euclidean norm of a vector: `∑ i, v i ^ 2`. -/
-noncomputable def sqL2norm {n : ℕ} (v : Fin n → ℝ) : ℝ :=
-  ∑ i, v i ^ 2
 
 /-- **Lasso estimator** (Rigollet, Definition 2.12): `θhat` minimizes the penalized criterion
 `(1/n) ‖Y - Xθ‖² + 2τ ‖θ‖₁` over all `θ`, with a positive tuning parameter `τ`.

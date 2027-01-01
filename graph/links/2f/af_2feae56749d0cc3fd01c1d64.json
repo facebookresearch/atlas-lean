@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/coalescent-based-summary-methods/species-split-length.md"}], "id": "af_2feae56749d0cc3fd01c1d64", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.AnchoredQuartet.speciesSplitLength"}}]}

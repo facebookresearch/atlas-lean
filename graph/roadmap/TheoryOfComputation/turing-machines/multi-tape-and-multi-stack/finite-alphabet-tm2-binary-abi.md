@@ -11,3 +11,4 @@ Both designated stack alphabets have specified bijections with `Bool`. The initi
 - [Application to paired binary input and seeds](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRecovery.lean#L62-L76)
 - [FinTM2, binary alphabet bijections, initialization, exact halt and polynomial budget](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/TuringMachine/Computable.lean#L46-L174)
 - [Statement tree operations and one-block step](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/TuringMachine/StackTuringMachine.lean#L125-L173)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

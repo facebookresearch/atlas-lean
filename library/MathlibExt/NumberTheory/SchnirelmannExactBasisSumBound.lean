@@ -214,11 +214,6 @@ private lemma pref_le (A : Set ℕ) (n : ℕ) : pref A n ≤ n := by
   rw [Nat.card_Ioc, Nat.sub_zero] at h
   exact_mod_cast h
 
-private lemma pref_mono (A : Set ℕ) {m n : ℕ} (hmn : m ≤ n) : pref A m ≤ pref A n := by
-  exact_mod_cast card_le_card (show slice A 0 m ⊆ slice A 0 n from fun j hj => by
-    simp only [slice, mem_filter, mem_Ioc] at hj ⊢
-    exact ⟨⟨hj.1.1, hj.1.2.trans hmn⟩, hj.2⟩)
-
 private lemma pref_split (A : Set ℕ) {m n : ℕ} (hmn : m ≤ n) :
     pref A n = pref A m + ((slice A m n).card : ℝ) := by
   have hunion : slice A 0 m ∪ slice A m n = slice A 0 n := by

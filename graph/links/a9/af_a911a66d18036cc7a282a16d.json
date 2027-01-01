@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/substitution-models/large-tree-limit-of-phylogenetic-mixtures/alignment-word.md"}], "id": "af_a911a66d18036cc7a282a16d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.GTRMixture.alignmentWord"}}]}

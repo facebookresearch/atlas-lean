@@ -18,3 +18,4 @@ The midpoint $\beta=(L+U)/2$ lies strictly between $L$ and $U$, with $0<\beta<1$
 - [Endpoints, exact width and midpoint inequalities](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L11457-L11503)
 - [Midpoint bounds, slack and positive exponent gain](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L11524-L11560)
 - [Extremal exponent](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L18125-L18131)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

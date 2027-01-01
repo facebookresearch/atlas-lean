@@ -9,3 +9,5 @@ The Eckmann–Hilton argument uses both identities. Substituting them into a two
 ## Statements
 
 - [Commutativity from the interchange law](statement.md) — `EckmannHilton.mul_comm`.
+- [Equality of unital operations under interchange](equality-of-interchanging-operations.md): the two orders of combination give the same binary operation.
+- [Associativity from the interchange law](associativity-from-interchange.md): the second operation is associative without assuming associativity of the first.

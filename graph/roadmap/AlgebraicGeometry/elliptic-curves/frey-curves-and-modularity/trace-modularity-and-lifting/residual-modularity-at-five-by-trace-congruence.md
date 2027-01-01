@@ -7,9 +7,9 @@ Let $W,W'$ be integral Weierstrass models and $N$ a natural number. Suppose $W'$
 - [Trace matching and levels](trace-matching-modularity-and-levels.md)
 - [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
-## Expansion
+## Proof depends on
 
-Compare the existing trace and residual modularity definitions; verify that every prime tested by the conclusion is good for $W'$ using the stated discriminant support condition.
+- [Every proper ideal of a commutative ring lies in a maximal ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md)
 
 ## Conventions
 

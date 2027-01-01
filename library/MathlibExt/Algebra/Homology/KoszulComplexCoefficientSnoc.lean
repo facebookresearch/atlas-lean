@@ -54,16 +54,19 @@ def familyTensorCoefficientReindexIso
   ((coefficientTensorFunctor R M).mapHomologicalComplex
     (ComplexShape.down ℕ)).mapIso (familyComplexReindexIso R a e)
 
-/-- Actual full-family coefficient Euler is invariant under original family
-reindexing, with every native homology term retained. -/
-theorem familyTensorCoefficientEuler_reindex [IsNoetherianRing R]
-    (a : Fin n → R) (M : ModuleCat.{v} R) [Module.Finite R M] (e : Fin n ≃ Fin n)
+/-- Actual full-family coefficient Euler of a Noetherian coefficient module is
+invariant under original family reindexing, with every native homology term
+retained. The finite-length hypothesis for the reindexed family follows from
+the original one, since both families span the same ideal. A finite module over
+a Noetherian ring is the special case. -/
+theorem familyTensorCoefficientEuler_reindex
+    (a : Fin n → R) (M : ModuleCat.{v} R) [IsNoetherian R M] (e : Fin n ≃ Fin n)
     (hquot : Module.length R
-      (R ⧸ (Ideal.span (Set.range a) ⊔ Module.annihilator R M)) ≠ ⊤)
-    (hquot' : Module.length R
-      (R ⧸ (Ideal.span (Set.range (fun j => a (e.symm j))) ⊔ Module.annihilator R M)) ≠ ⊤) :
+      (R ⧸ (Ideal.span (Set.range a) ⊔ Module.annihilator R M)) ≠ ⊤) :
     familyTensorCoefficientEuler R a M hquot =
-      familyTensorCoefficientEuler R (fun j => a (e.symm j)) M hquot' := by
+      familyTensorCoefficientEuler R (fun j => a (e.symm j)) M
+        (by rwa [show Set.range (fun j => a (e.symm j)) = Set.range a from
+          e.symm.surjective.range_comp a]) := by
   rw [familyTensorCoefficientEuler_eq, familyTensorCoefficientEuler_eq]
   apply Finset.sum_congr rfl
   intro j _
@@ -137,10 +140,11 @@ def familyTensorCoefficientHomologyIsoTermOfCoefficientsAnnihilate
     (familyTensorCoefficient_d_eq_zero_of_coefficients_annihilate R a M ha _ _)
     (familyTensorCoefficient_d_eq_zero_of_coefficients_annihilate R a M ha _ _)).homologyIso
 
-/-- Every positive-size family annihilating the original finite coefficient
-module has zero actual full-family Euler characteristic. -/
+/-- Every positive-size family annihilating the original Noetherian coefficient
+module has zero actual full-family Euler characteristic. A finite module over a
+Noetherian ring is the special case. -/
 theorem familyTensorCoefficientEuler_eq_zero_of_coefficients_annihilate
-    [IsNoetherianRing R] (a : Fin n → R) (M : ModuleCat.{v} R) [Module.Finite R M]
+    (a : Fin n → R) (M : ModuleCat.{v} R) [IsNoetherian R M]
     (hquot : Module.length R
       (R ⧸ (Ideal.span (Set.range a) ⊔ Module.annihilator R M)) ≠ ⊤)
     (ha : ∀ i, a i ∈ Module.annihilator R M) (hn : n ≠ 0) :

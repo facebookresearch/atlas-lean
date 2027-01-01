@@ -25,6 +25,9 @@ original one.
 * `WantedExt.Biology.ObservedPrevalencePoolingWanted.observedPrevalence`
 * `WantedExt.Biology.ObservedPrevalencePoolingWanted.observedPrevalence_pooling`
 
+No separate `2 ≤ N` premise is needed since two distinct indices `a, b : Fin N` already force
+`2 ≤ N`.
+
 Sources: Colwell et al. (2012), “Sample-based incidence data” and the incidence
 reference sample,
 https://www.uvm.edu/~ngotelli/manuscriptpdfs/Colwell_et_al_2012_JPE.pdf;
@@ -191,7 +194,7 @@ https://discrete.openmathbooks.org/dmoi2/sec_counting-addmult.html. Colwell et a
 the incidence frequency and Levin the two-set identity; the sources do not prove the
 pooling identity, the unchanged union or the example over `Bool`. -/
 public theorem observedPrevalence_pooling {N : ℕ} {F : Type*} [DecidableEq F]
-    (S : Fin N → Finset F) (a b : Fin N) (hN : 2 ≤ N) (hab : a ≠ b) :
+    (S : Fin N → Finset F) (a b : Fin N) (hab : a ≠ b) :
     Fintype.card {i : Fin N // i ≠ b} = N - 1 ∧
     (∀ f : F,
       sizeCurves.frequency (fun i f => f ∈ pooledRows S a b i) f =
@@ -203,7 +206,6 @@ public theorem observedPrevalence_pooling {N : ℕ} {F : Type*} [DecidableEq F]
     Finset.univ.biUnion (pooledRows S a b) = Finset.univ.biUnion S ∧
     (∃ T : Fin 2 → Finset Bool,
       observedPrevalence (pooledRows T 0 1) true ≠ observedPrevalence T true) := by
-  have _ := hN
   refine ⟨card_pooledIndex b, ?_, biUnion_pooledRows S a b hab, exists_ne_prevalence⟩
   intro f
   refine ⟨frequency_pooledRows S a b hab f, ?_⟩

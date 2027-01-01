@@ -123,16 +123,16 @@ private theorem eq_of_dyadic_powerSums (b : ℕ) (s t : Multiset ℕ)
       rwa [expansion s, expansion t, counts, Nat.add_right_cancel_iff] at hj
     rw [← split s, ← split t, tails, counts]
 
-set_option linter.unusedVariables false in
-/-- **Li's theorem: partitions are determined by their pairwise products.** Let $n$ be a positive
-integer and let $\lambda$ and $\mu$ be partitions of $n$. The pairwise products of the parts of
+/-- **Li's theorem: partitions are determined by their pairwise products.** Let $n$ be a natural
+number and let $\lambda$ and $\mu$ be partitions of $n$. The pairwise products of the parts of
 $\lambda$ and the pairwise products of the parts of $\mu$ form the same multiset if and only if
 $\lambda = \mu$.
 
 Source: Stella Jiahui Li, "A Note on Multiset Reconstruction from
-Pairwise Products and Total Sum", Theorem 1. -/
+Pairwise Products and Total Sum", Theorem 1. The source states it for $n \ge 1$; the case $n = 0$
+is derived here. -/
 theorem partition_pairwiseProducts_eq_iff
-    {n : ℕ} (hn : 0 < n) (lam mu : Nat.Partition n) :
+    {n : ℕ} (lam mu : Nat.Partition n) :
     pairwiseProducts lam.parts = pairwiseProducts mu.parts ↔ lam = mu := by
   refine ⟨fun hpre => Nat.Partition.ext ?_, fun h => h ▸ rfl⟩
   apply eq_of_dyadic_powerSums n _ _
@@ -150,20 +150,20 @@ theorem partition_pairwiseProducts_eq_iff
 
 set_option linter.unusedVariables false in
 /-- **Li's lemma: reconstruction from the largest part and pairwise products.** Let $n$ be a
-positive integer and let $\lambda$ and $\mu$ be partitions of $n$ with a common largest part,
-that is, some $a$ is a part of both $\lambda$ and $\mu$ and no part of either exceeds $a$. If the
-pairwise products of the parts of $\lambda$ and the pairwise products of the parts of $\mu$ form
-the same multiset, then $\lambda = \mu$.
+natural number and let $\lambda$ and $\mu$ be partitions of $n$ with a common largest part,
+that is, some $a$ is a part of both $\lambda$ and $\mu$ and no part of either exceeds $a$ (which
+forces $n \ge 1$). If the pairwise products of the parts of $\lambda$ and the pairwise products of
+the parts of $\mu$ form the same multiset, then $\lambda = \mu$.
 
 Source: Stella Jiahui Li, "A Note on Multiset Reconstruction from
 Pairwise Products and Total Sum", Lemma 1. -/
 theorem partition_eq_of_pairwiseProducts_eq_of_max_eq
-    {n : ℕ} (hn : 0 < n) (lam mu : Nat.Partition n)
+    {n : ℕ} (lam mu : Nat.Partition n)
     (hmax : ∃ a : ℕ, a ∈ lam.parts ∧ a ∈ mu.parts ∧
       (∀ x ∈ lam.parts, x ≤ a) ∧ (∀ x ∈ mu.parts, x ≤ a))
     (hpre : pairwiseProducts lam.parts = pairwiseProducts mu.parts) :
     lam = mu :=
-  (partition_pairwiseProducts_eq_iff hn lam mu).mp hpre
+  (partition_pairwiseProducts_eq_iff lam mu).mp hpre
 
 end MultisetReconstructionPairwiseProductsWanted
 end MathlibExt.Combinatorics.Enumerative.Partition

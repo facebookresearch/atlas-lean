@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Computability.Games.ArenaMemory
 public import CSLibExt.Computability.Games.Parity
 public import CSLibExt.Computability.Games.UniversalTree
+public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.Sets
 public import Mathlib.Data.Fintype.WithTopBot
 public import Mathlib.Data.List.Lex
@@ -29,8 +31,9 @@ over the moves from a position of Adam (the odd player).
 
 A *progress measure* over `t` maps each position `u` to a leaf of `t` or `⊤` so that
 `μ(v) ◁_p μ(u)` for some move from `u` to `v` if Eve owns `u`, and for every such move if Adam
-owns `u`, where `p` is the priority of `u`: the priority of a position is read as the priority of
-each move from it.
+owns `u`, where `p` is the priority of that move. In `Arena` even parallel edges can have
+independent priorities. In `ParityGame` all moves from `u` carry the priority of `u`;
+`Arena.isTreeProgressMeasure_source_iff` relates the two definitions.
 
 ## Main definitions
 
@@ -38,31 +41,25 @@ each move from it.
 * `Cslib.UniversalTreeWanted.Tree.LeafRel`: the relations `◁_p`, with the top element.
 * `Cslib.UniversalTreeWanted.Tree.leafStep`: the step function `δ_t`.
 * `Cslib.Games.ParityGame.treeProgressOperator`: the progress operator `O_t`.
-* `Cslib.Games.ParityGame.IsTreeProgressMeasure`: progress measures over a tree.
+* `Cslib.Games.ParityGame.IsTreeProgressMeasure`: progress measures for vertex priorities.
+* `Cslib.Games.Arena.IsTreeProgressMeasure` and `Cslib.Games.Arena.treeProgressOperator`: progress
+  measures and the operator for edge priorities.
 
 ## Main results
 
-* `Cslib.Games.ParityGame.isTreeProgressMeasure_iff_le_and_monotone`: the progress measures are
-  the pre-fixed points of `O_t`, the maps `μ` with `O_t(μ) ≤ μ`, and `O_t` is monotone.
+* `Cslib.Games.ParityGame.isTreeProgressMeasure_iff_le_and_monotone` and its `Arena` counterpart:
+  the progress measures are the pre-fixed points of `O_t`, the maps `μ` with `O_t(μ) ≤ μ`, and
+  `O_t` is monotone.
 
 ## Implementation notes
 
-* Fearnley and Fijalkow work with a tree of height `h`, whose leaves have `h` directions, indexed
-  by the odd numbers below `d = 2h` from the root down as `(D_{d-1}, D_{d-3}, …, D_1)`. They define
-  `◁_p` and `δ_t` for `p ∈ {1, …, d}`, and the operator `O_t` and progress measures for parity
-  games with priorities in `{1, …, d}` on their edges. The definitions here take every tree, every
-  `h`, every natural `p` and every parity game, and agree with theirs where theirs are defined: a
-  truncation keeps the first `h - ⌊p/2⌋` directions of a leaf, none when `⌊p/2⌋ ≥ h`, which for a
-  leaf of `h` directions and `1 ≤ p ≤ d` are the coordinates `D_q` with odd `q ≥ p`. The theorem
-  needs no height assumption.
+* In the `Arena` definitions the tree has height `h` and edge priorities lie in `{1, …, 2h}`.
+  The `ParityGame` definitions allow an arbitrary tree, truncation parameter `h` and natural
+  priorities. Truncation keeps the first `h - ⌊p/2⌋` directions of a leaf, none when `⌊p/2⌋ ≥ h`.
+  For a leaf of `h` directions and `1 ≤ p ≤ 2h`, these are the coordinates `D_q` with odd `q ≥ p`.
 * The least values in `δ_t` and `O_t`, and the largest in `O_t`, exist: `y ◁_p ⊤` for every `y`,
-  every position of a `Cslib.Games.ParityGame` has a move, and a tree has finitely many leaves, so
-  the leaves and `⊤` form a finite linear order.
-* `Cslib.Games.ParityGame` puts priorities on positions; each move from a position `u` carries the
-  priority of `u`, so a play meets the same priorities as with priorities on positions.
-* Fearnley and Fijalkow define a progress measure as a map `μ` with `O_t(μ) ≤ μ`, and unfold that
-  condition into the one on moves; here, as on the page, progress measures are defined by the
-  condition on moves, and `isTreeProgressMeasure_iff_le_and_monotone` gives the equivalence.
+  every position has a move, and a tree has finitely many leaves, so the leaves and `⊤` form a
+  finite linear order. In particular, the set of step values is finite even for infinite arenas.
 -/
 
 @[expose] public section
@@ -360,3 +357,115 @@ theorem isTreeProgressMeasure_iff_le_and_monotone :
         ((G.treeProgressOperator_le_iff_of_odd t h μ' hu _).mp le_rfl v hv)
 
 end Cslib.Games.ParityGame
+
+/-! ### Independently prioritised edges -/
+
+namespace Cslib.Games.Arena
+
+open Cslib.UniversalTreeWanted
+
+variable (A : Arena) {h : ℕ} (p : A.Edge → Set.Icc 1 (2 * h)) (t : {t : Tree // HasHeight t h})
+
+/-- **Ordered trees and progress measures for edge priorities.** Let `t` be an ordered tree whose
+leaves all have depth `h`. Each vertex of the arena has a move, and each edge `e` has its own
+priority `p(e)` from `1` to `2h`. A progress measure labels vertices by leaves or `⊤`. For a move
+from `u` to `v` of priority `k`, compare the label of `v` with that of `u`: the former must be
+strictly smaller for odd `k` and no larger for even `k`, comparing the first `h - ⌊k/2⌋` directions
+from the root lexicographically. A label `⊤` at `u` always passes this test, even against `⊤` at
+`v`; a label `⊤` at `v` fails it against any leaf at `u`. At each vertex owned by Eve the test
+must pass for some outgoing edge, and at each vertex owned by Adam for every outgoing edge. At
+height zero the priority range is empty, so an arena with such a labelling of edges has no vertices.
+
+Source: [J. Fearnley and N. Fijalkow, *Parity games*, in N. Fijalkow (ed.), *Games on Graphs:
+From Logic and Automata to Algorithms* (ch. 2, §2.5, definitions before Definition 2.2, ordering
+of leaves including Lemma 2.12, and progress measures,
+arXiv:2305.10546v2)][fijalkow2026games] (not read; unverified). -/
+def IsTreeProgressMeasure (μ : A.Vertex → WithTop t.val.Leaf) : Prop :=
+  ∀ u, (A.owner u = .even → ∃ e : A.Move u, t.val.LeafRel h (p e) (μ (A.target e)) (μ u)) ∧
+    (A.owner u = .odd → ∀ e : A.Move u, t.val.LeafRel h (p e) (μ (A.target e)) (μ u))
+
+/-- **Progress operator for edge priorities.** On an arena without dead ends and with priorities
+in `1, …, 2h`, let `μ` label vertices by leaves of the ordered tree `t` of height `h` or by `⊤`.
+Each edge to `v` of priority `k` contributes the least label `y` passing the edge test against
+`μ(v)`: either `y = ⊤`, or both labels are leaves and the first `h - ⌊k/2⌋` directions of `μ(v)`
+are lexicographically smaller than those of `y` for odd `k`, or no larger for even `k`. Here the
+minimum uses the full lexicographic order with `⊤` above the leaves. The operator takes the minimum
+of the outgoing contributions at Eve's vertices and the maximum at Adam's. The set of contributions
+is finite even if there are infinitely many edges.
+
+Source: [J. Fearnley and N. Fijalkow, *Parity games*, in N. Fijalkow (ed.), *Games on Graphs:
+From Logic and Automata to Algorithms* (ch. 2, §2.5, progress measures,
+arXiv:2305.10546v2)][fijalkow2026games] (not read; unverified). -/
+noncomputable def treeProgressOperator (μ : A.Vertex → WithTop t.val.Leaf) (u : A.Vertex) :
+    WithTop t.val.Leaf :=
+  let values := Set.range fun e : A.Move u => t.val.leafStep h (μ (A.target e)) (p e)
+  have hne : values.toFinite.toFinset.Nonempty := by
+    obtain ⟨e, he⟩ := A.total u
+    exact values.toFinite.toFinset_nonempty.mpr ⟨_, ⟨e, he⟩, rfl⟩
+  match A.owner u with
+  | .even => values.toFinite.toFinset.inf' hne id
+  | .odd => values.toFinite.toFinset.sup' hne id
+
+-- A proposed upper bound at one vertex can be checked on its outgoing edges.
+theorem treeProgressOperator_le_iff (μ : A.Vertex → WithTop t.val.Leaf) (u : A.Vertex)
+    (y : WithTop t.val.Leaf) :
+    A.treeProgressOperator p t μ u ≤ y ↔
+      (A.owner u = .even → ∃ e : A.Move u, t.val.LeafRel h (p e) (μ (A.target e)) y) ∧
+      (A.owner u = .odd → ∀ e : A.Move u, t.val.LeafRel h (p e) (μ (A.target e)) y) := by
+  cases ho : A.owner u <;>
+    simp only [treeProgressOperator, ho, Finset.inf'_le_iff, Finset.sup'_le_iff,
+      Set.Finite.mem_toFinset, id_eq, Set.exists_range_iff, Set.forall_mem_range,
+      Tree.leafStep_le_iff, true_implies, reduceCtorEq, false_implies, true_and, and_true]
+
+/-- **Pre-fixed points for edge priorities.** For an arena without dead ends, edge priorities in
+`1, …, 2h` and an ordered tree of height `h`, the progress operator is monotone in the pointwise
+order on labellings by leaves or `⊤`. A labelling is a progress measure exactly when applying the
+operator does not increase its value at any vertex.
+
+Source: [J. Fearnley and N. Fijalkow, *Parity games*, in N. Fijalkow (ed.), *Games on Graphs:
+From Logic and Automata to Algorithms* (ch. 2, §2.5, progress measures,
+arXiv:2305.10546v2)][fijalkow2026games] (not read; unverified). -/
+theorem isTreeProgressMeasure_iff_le_and_monotone :
+    (∀ μ, A.IsTreeProgressMeasure p t μ ↔ A.treeProgressOperator p t μ ≤ μ) ∧
+      Monotone (A.treeProgressOperator p t) := by
+  constructor
+  · intro μ
+    simp only [IsTreeProgressMeasure, Pi.le_def, treeProgressOperator_le_iff]
+  · intro μ ν hμ u
+    rw [treeProgressOperator_le_iff]
+    obtain ⟨he, ho⟩ := (A.treeProgressOperator_le_iff p t ν u _).mp le_rfl
+    constructor
+    · intro hu
+      obtain ⟨e, hrel⟩ := he hu
+      exact ⟨e, hrel.of_le_left (hμ _)⟩
+    · exact fun hu e => (ho hu e).of_le_left (hμ _)
+
+/-- **Vertex priorities on an arena.** Given a natural number at every vertex, keep the owners
+and use these numbers as priorities. A move between two vertices is possible precisely when an
+edge joins them in that direction. -/
+def withVertexPriorities (q : A.Vertex → ℕ) : ParityGame A.Vertex where
+  owner := A.owner
+  Move u v := ∃ e : A.Move u, A.target e = v
+  priority := q
+  serial u := by
+    obtain ⟨e, he⟩ := A.total u
+    exact ⟨_, ⟨e, he⟩, rfl⟩
+
+/-- **Moving priorities to outgoing edges.** For a tree of height `h` and vertex priorities in
+`1, …, 2h`, a labelling by leaves or `⊤` is a progress measure for the vertex game if and only
+if it is one for the same arena with each edge labelled by its source's priority. Derived here. -/
+theorem isTreeProgressMeasure_source_iff (q : A.Vertex → Set.Icc 1 (2 * h))
+    (μ : A.Vertex → WithTop t.val.Leaf) :
+    A.IsTreeProgressMeasure (fun e => q (A.source e)) t μ ↔
+      (A.withVertexPriorities (fun u => q u)).IsTreeProgressMeasure t.val h μ := by
+  apply forall_congr'
+  intro u
+  have src (e : A.Move u) : A.source e = u := e.property
+  simp only [src, withVertexPriorities, existsAndEq, true_and]
+  refine and_congr Iff.rfl (imp_congr_right fun _ => ?_)
+  constructor
+  · rintro hall _ ⟨e, rfl⟩
+    exact hall e
+  · exact fun hall e => hall _ ⟨e, rfl⟩
+
+end Cslib.Games.Arena

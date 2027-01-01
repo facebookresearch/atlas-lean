@@ -116,21 +116,9 @@ theorem localizedModuleIsoExtendScalarsApp_hom_mk_apply
       ((Shrink.linearEquiv R (LocalizedModule S M)).symm
         (LocalizedModule.mk m 1)) = LocalizedModule.mk m 1 by
     exact (equivShrink (LocalizedModule S M)).symm_apply_apply _]
-  rw [LocalizedModule.equivTensorProduct_apply_mk]
-  change (TensorProduct.AlgebraTensorModule.congr
-      (localizationRestrictScalarsLinearEquiv S)
-      (LinearEquiv.refl R M)).symm
-      (Localization.mk 1 1 ⊗ₜ[R] m) = _
-  change (TensorProduct.AlgebraTensorModule.congr
-      (localizationRestrictScalarsLinearEquiv S).symm
-      (LinearEquiv.refl R M).symm)
-      (Localization.mk 1 1 ⊗ₜ[R] m) = _
-  rw [TensorProduct.AlgebraTensorModule.congr_tmul]
-  rw [← Localization.mk_one]
-  rw [show (localizationRestrictScalarsLinearEquiv S).symm
-      (Localization.mk 1 1) = Localization.mk 1 1 by rfl]
-  rw [show (LinearEquiv.refl R M).symm m = m by rfl]
-  rfl
+  rw [LocalizedModule.equivTensorProduct_apply_mk, Localization.mk_one]
+  exact TensorProduct.AlgebraTensorModule.congr_symm_tmul
+    (localizationRestrictScalarsLinearEquiv S) (LinearEquiv.refl R M) 1 m
 
 /-- Naturality of the canonical localization/extension-of-scalars
 comparison. -/
@@ -277,44 +265,14 @@ theorem localizedExtensionLinearEquiv_mk_one_tmul
   change eT.symm (eL (LocalizedModule.mk ((1 : Q) ⊗ₜ[R, f] m) (1 : q.asIdeal.primeCompl))) = _
   apply eT.injective
   rw [LinearEquiv.apply_symm_apply]
-  have hL : eL (LocalizedModule.mk ((1 : Q) ⊗ₜ[R, f] m) (1 : q.asIdeal.primeCompl)) =
-      (1 : Qq) ⊗ₜ[R] m := by
-    have hloc := LocalizedModule.equivTensorProduct_apply_mk (M :=
-      (extendScalars f).obj M) q.asIdeal.primeCompl
-      ((1 : Q) ⊗ₜ[R, f] m) (1 : q.asIdeal.primeCompl)
-    have hcarrier := extendedCarrierTensorEquiv_tmul R Q f M 1 m
-    dsimp only [eL, eQ, LinearEquiv.trans_apply]
-    have hcongr := TensorProduct.AlgebraTensorModule.congr_tmul
-      (LinearEquiv.refl Qq Qq) (extendedCarrierTensorEquiv R Q f M)
-      (Localization.mk 1 (1 : q.asIdeal.primeCompl)) ((1 : Q) ⊗ₜ[R, f] m)
-    have hvalue := hcongr.trans (congrArg
-      (fun z => (Localization.mk 1 (1 : q.asIdeal.primeCompl) : Qq) ⊗ₜ[Q] z) hcarrier)
-    have hcancel := TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul R Q Qq (M :=
-      Qq) (N := M)
-      (Localization.mk 1 (1 : q.asIdeal.primeCompl) : Qq) m (1 : Q)
-    exact (congrArg (fun z => TensorProduct.AlgebraTensorModule.cancelBaseChange R Q Qq Qq M
-      (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl Qq Qq)
-        (extendedCarrierTensorEquiv R Q f M) z)) hloc).trans
-      ((congrArg (TensorProduct.AlgebraTensorModule.cancelBaseChange R Q Qq Qq M) hvalue).trans
-        (hcancel.trans (by simp only [one_smul, Localization.mk_one])))
-  have hT : eT ((1 : Qq) ⊗ₜ[Rr, fl] (LocalizedModule.mk m (1 : r.primeCompl))) =
-      (1 : Qq) ⊗ₜ[R] m := by
-    have hcarrier := extendedCarrierTensorEquiv_tmul Rr Qq fl
-      (ModuleCat.of Rr (LocalizedModule r.primeCompl M)) 1 (LocalizedModule.mk m (1 : r.primeCompl))
-    have hloc := LocalizedModule.equivTensorProduct_apply_mk (M :=
-      M) r.primeCompl m (1 : r.primeCompl)
-    dsimp only [eT, LinearEquiv.trans_apply]
-    have hcongr := TensorProduct.AlgebraTensorModule.congr_tmul
-      (LinearEquiv.refl Qq Qq) eR (1 : Qq) (LocalizedModule.mk m (1 : r.primeCompl))
-    have hvalue := hcongr.trans (congrArg (fun z => (1 : Qq) ⊗ₜ[Rr] z) hloc)
-    have hcancel := TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul R Rr Qq (M :=
-      Qq) (N := M)
-      (1 : Qq) m (Localization.mk 1 (1 : r.primeCompl) : Rr)
-    exact (congrArg (fun z => TensorProduct.AlgebraTensorModule.cancelBaseChange R Rr Qq Qq M
-      (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl Qq Qq) eR z)) hcarrier).trans
-      ((congrArg (TensorProduct.AlgebraTensorModule.cancelBaseChange R Rr Qq Qq M) hvalue).trans
-        (hcancel.trans (by simp only [Localization.mk_one, one_smul])))
-  exact hL.trans hT.symm
+  change eL _ = TensorProduct.AlgebraTensorModule.cancelBaseChange R Rr Qq Qq M
+    ((1 : Qq) ⊗ₜ[Rr] eR (LocalizedModule.mk m 1))
+  dsimp only [eL, eQ, eR, LinearEquiv.trans_apply]
+  rw [LocalizedModule.equivTensorProduct_apply_mk (M := (extendScalars f).obj M)
+    q.asIdeal.primeCompl ((1 : Q) ⊗ₜ[R, f] m) 1, LocalizedModule.equivTensorProduct_apply_mk]
+  change TensorProduct.AlgebraTensorModule.cancelBaseChange R Q Qq Qq M
+    ((Localization.mk 1 (1 : q.asIdeal.primeCompl) : Qq) ⊗ₜ[Q] ((1 : Q) ⊗ₜ[R] m)) = _
+  simp only [TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul, Localization.mk_one, one_smul]
 
 /-- Flat base change at corresponding primes multiplies original module
 length by the actual closed fiber length, including infinite module lengths. -/

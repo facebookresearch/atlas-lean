@@ -66,9 +66,9 @@ universe u v
 -- A bit-sliced Bloom filter index over the alphabet `A`: `η` hash functions on `k`-mers, shared
 -- by all datasets, and the set of distinct `k`-mers of each of `N` datasets.
 structure Index (A : Type u) (k m η N : ℕ) where
-  -- The hash functions `h_1, …, h_η : A^k → {0, …, m - 1}`.
+  /-- The hash functions `h_1, …, h_η : A^k → {0, …, m - 1}`. -/
   hash : Fin η → (Fin k → A) → Fin m
-  -- The set of distinct `k`-mers of each dataset.
+  /-- The set of distinct `k`-mers of each dataset. -/
   kmers : Fin N → Finset (Fin k → A)
 
 namespace Index

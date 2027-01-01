@@ -6,7 +6,7 @@ Consequently the excluded velocity sets have cross-sectional measure of order $(
 
 ## Depends on
 
-- [Hard-sphere N-particle flow and s-particle marginals](../hard-sphere-dynamics-and-marginals.md): free hard-sphere transport between collisions
+- [Hard-sphere phase space, collision law and pathological trajectories](hard-sphere-phase-space-and-collision-dynamics.md): free hard-sphere transport between collisions
 
 ## Sources
 

@@ -16,13 +16,13 @@ $$d(\alpha, I) = \frac{n - f(I\alpha^{-1}) + \chi(\alpha) + \chi(I)}{2} - \omega
 
 and an optimal scenario in canonical order can be computed in $O(n^2)$ time.
 
-## Depends on
-
-- [Number of cycles of a permutation](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/cycle-quotient-count.md)
-
 ## Expansion
 
-Any scenario is a product of 2-cycles equal to $I\alpha^{-1}$, fusions and fissions contributing one each and block-interchanges two, so the lemma bounds the event count from below by $n - f(I\alpha^{-1})$ weighted accordingly. Fusions and fissions are each forced in number within a component (every chromosome of $\alpha$ in the component must be merged into one and then split into the chromosomes of $I$), and choosing the fusion transpositions inside cycles of $I\alpha^{-1}$ keeps the count tight, leaving the block-interchanges to account for the remaining transpositions in pairs. Summing the per-component counts $\delta_i = n_{fu} + n_{bi} + n_{fi}$ gives the formula. The method was used to compare gene orders of multi-chromosomal circular bacterial genomes.
+Any scenario is a product of 2-cycles equal to $I\alpha^{-1}$, fusions and fissions contributing one each and block-interchanges two, so the lemma bounds the event count from below by $n - f(I\alpha^{-1})$ weighted accordingly. Let $\sigma$ be the current genome of a scenario. The number of connected components of $G(\sigma, I)$ starts at $\omega$ and ends at $\chi(I)$. Only a fission can increase it, by at most one, so at least $\chi(I) - \omega$ fissions are needed; reversing the scenario, at least $\chi(\alpha) - \omega$ fusions are needed. The canonical construction attains both bounds: it fuses the chromosomes of $\alpha$ in each component into one, performs the block-interchanges, and then splits the results into the chromosomes of $I$. A fusion transposition inside a cycle of the current relative permutation $I\sigma^{-1}$ lowers the remaining transposition distance $n - f(I\sigma^{-1})$ by one; the same argument in the reversed scenario gives the fissions, and the block-interchanges account for the remaining transpositions in pairs. Other optimal scenarios need not follow this order. Summing the per-component counts $\delta_i = n_{fu} + n_{bi} + n_{fi}$ gives the formula. The method was used to compare gene orders of multi-chromosomal circular bacterial genomes.
+
+Statement prerequisites:
+
+- [Number of cycles of a permutation](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/cycle-quotient-count.md)
 
 ## Sources
 

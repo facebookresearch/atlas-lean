@@ -591,10 +591,6 @@ private lemma chap7S_open (m N : ℕ) : IsOpen (chap7S m N) := by
   rw [heq]
   exact h1.inter h2
 
-private lemma chap7S_subset_U (m N : ℕ) : chap7S m N ⊆ chap7U m := by
-  intro r hr
-  exact hr.1
-
 private def chap7G (K J : ℕ) (x : ℂ) (r : ℂ) : ℂ :=
   ∑' n : ℕ, chap7g K J x n r
 

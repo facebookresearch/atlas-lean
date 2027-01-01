@@ -92,7 +92,7 @@ private theorem linearCombination_digit_decomposition_of_append_digit
   simpa only [C, mul_add, mul_assoc] using hlow.add hcarry
 
 /-- **Digit decomposition of shifted sums of constant terms modulo a prime.** Let $\alpha, \beta,
-\gamma$ be integers with $\alpha \ne 0$ or $\gamma \ne 0$, let $a_r$ be the constant term of
+\gamma$ be integers, let $a_r$ be the constant term of
 $(\alpha x^{-1} + \beta + \gamma x)^r$, let $p$ be a prime, let $h < p$ be a natural number, let
 $c_0, c_1, \ldots$ be integers, and let $b_r = \sum_{i=0}^{h} c_i a_{r+i}$. Let $q, k$ be natural
 numbers, let $m, n_0 < p$ be natural numbers with $m \ne p - 1$, put
@@ -103,9 +103,11 @@ a_{m+1} \sum_{i=p-n_0}^{h} c_i a_{i-(p-n_0)} \Big) \pmod p,$$
 where the last sum is empty when $h < p - n_0$.
 
 Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Lemma 1. -/
+INTEGERS 26 (2026), Article A22, Lemma 1.
+The source assumes $\alpha \ne 0$ or $\gamma \ne 0$; the case $\alpha = \gamma = 0$ (where
+$a_r = \beta^r$) is derived here. -/
 public theorem constantTermLinearCombination_digit_decomposition
-    (α β γ : ℤ) (hdegree : α ≠ 0 ∨ γ ≠ 0) (c : ℕ → ℤ)
+    (α β γ : ℤ) (c : ℕ → ℤ)
     (h p q m k n₀ n : ℕ) (hp : p.Prime) (hph : h < p)
     (hm : m < p) (hn₀ : n₀ < p) (hmne : m ≠ p - 1)
     (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀) :
@@ -119,8 +121,6 @@ public theorem constantTermLinearCombination_digit_decomposition
           (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))))
       [ZMOD p] := by
   intro a b C
-  -- Preserve the source's named degree assumption; the append law is valid more generally.
-  have _ := hdegree
   have hzero : a 0 = 1 := by
     simp only [a, pow_zero, AddMonoidAlgebra.coeff_one_zero]
   exact linearCombination_digit_decomposition_of_append_digit a hzero c h p q m k n₀ n

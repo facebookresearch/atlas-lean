@@ -37,10 +37,10 @@ example :
   have h := coeff_hermiteShift_mul_trinomialNegPowSeries 1 1 1 (-1) 2 3 5
   have h1 : trinomialNegPowSeries (-1) 1 (1 : ℕ) 5 1 =
       1 - C (1 : ℝ) * X + C (5 : ℝ) * X ^ 1 := by
-    simpa using trinomialNegPowSeries_neg_one (1 : ℝ) 5 (m := 1) one_ne_zero
+    simpa using trinomialNegPowSeries_neg_one (1 : ℝ) 5 (m := 1)
   have h2 : trinomialNegPowSeries (-1) 1 ((1 : ℕ) * 5) 1 1 =
       1 - C (5 : ℝ) * X + C (1 : ℝ) * X ^ 1 := by
-    simpa using trinomialNegPowSeries_neg_one (5 : ℝ) 1 (m := 1) one_ne_zero
+    simpa using trinomialNegPowSeries_neg_one (5 : ℝ) 1 (m := 1)
   dsimp only at h ⊢
   rw [h.1, h.2, h1, h2]
   simp [Finset.sum_range_succ, kampeDeFerietHermite]

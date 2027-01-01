@@ -41,33 +41,19 @@ public section
 
 namespace Cslib.Crypto.PublicKey.MLKEM
 
--- The canonical representative of `s` differs from `s` by a multiple of `q`, which shifts the
--- rounded value by a multiple of `2^d`.
-private theorem compress_intCast {q d : ℕ} [NeZero q] (s : ℤ) :
-    (coefficientCompression q d).1 (s : ZMod q) =
-      (round ((2 : ℚ) ^ d * s / q) : ZMod (2 ^ d)) := by
-  have hq : (q : ℚ) ≠ 0 := by exact_mod_cast NeZero.ne q
-  have hv : (((s : ZMod q).val : ℕ) : ℚ) = ((s % (q : ℤ) : ℤ) : ℚ) := by
-    rw [← ZMod.val_intCast]; push_cast; rfl
-  have key : (2 : ℚ) ^ d * (s : ZMod q).val / q =
-      2 ^ d * s / q - ((((2 ^ d : ℕ) : ℤ) * (s / (q : ℤ)) : ℤ) : ℚ) := by
-    rw [hv, Int.emod_def]; push_cast; field_simp
-  rw [compress_eq_of_mem_Ico (k := round ((2 : ℚ) ^ d * s / q) - ((2 ^ d : ℕ) : ℤ) * (s / q))
-      (by rw [key, ← round_eq_iff, round_sub_intCast]),
-    Int.cast_sub, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul, sub_zero]
-
--- The same for decompression, with the roles of `q` and `2^d` exchanged.
-private theorem decompress_intCast {q d : ℕ} [NeZero q] (k : ℤ) :
-    (coefficientCompression q d).2 (k : ZMod (2 ^ d)) =
-      (round ((q : ℚ) * k / 2 ^ d) : ZMod q) := by
-  have hv : (((k : ZMod (2 ^ d)).val : ℕ) : ℚ) = ((k % ((2 ^ d : ℕ) : ℤ) : ℤ) : ℚ) := by
-    rw [← ZMod.val_intCast]; push_cast; rfl
-  have key : (q : ℚ) * (k : ZMod (2 ^ d)).val / 2 ^ d =
-      q * k / 2 ^ d - (((q : ℤ) * (k / ((2 ^ d : ℕ) : ℤ)) : ℤ) : ℚ) := by
-    rw [hv, Int.emod_def]; push_cast; field_simp
-  rw [decompress_eq_of_mem_Ico (k := round ((q : ℚ) * k / 2 ^ d) - (q : ℤ) * (k / (2 ^ d : ℕ)))
-      (by rw [key, ← round_eq_iff, round_sub_intCast]),
-    Int.cast_sub, Int.cast_mul, Int.cast_natCast, ZMod.natCast_self, zero_mul, sub_zero]
+/-- Let $n > 0$ and $m$ be natural numbers. Replacing an integer $s$ by its least nonnegative
+residue modulo $n$ changes the nearest integer to $ms/n$ (ties rounded up) by a multiple of $m$. -/
+private lemma round_val_intCast {n : ℕ} [hn : NeZero n] (m : ℕ) (s : ℤ) :
+    (round ((m : ℚ) * (s : ZMod n).val / n) : ZMod m) =
+      (round ((m : ℚ) * s / n) : ZMod m) := by
+  have hn' : (n : ℚ) ≠ 0 := by exact_mod_cast hn.out
+  have key : (m : ℚ) * (s : ZMod n).val / n =
+      m * s / n - (((m : ℤ) * (s / n) : ℤ) : ℚ) := by
+    rw [← Int.cast_natCast (s : ZMod n).val, ZMod.val_intCast, Int.emod_def]
+    push_cast
+    field_simp
+  rw [key, round_sub_intCast, Int.cast_sub, Int.cast_mul, Int.cast_natCast,
+    ZMod.natCast_self, zero_mul, sub_zero]
 
 /-- **Rounding properties of ML-KEM compression.** Let $q \ge 1$ and $d \ge 0$ be natural
 numbers. For a natural number $m \ge 1$, let $\mathbb{Z}_m$ be the ring of integers modulo $m$.
@@ -105,90 +91,55 @@ theorem coefficientCompression_rounding (q d : ℕ) [NeZero q] :
     (∀ w : ZMod q, 4 * |w.valMinAbs| + 2 < q → ∀ μ : ZMod (2 ^ 1),
       (coefficientCompression q 1).1 ((coefficientCompression q 1).2 μ + w) = μ) := by
   have hq0 : (0 : ℚ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
-  have hP : (0 : ℚ) < 2 ^ d := by positivity
+  have roundDiv {a b : ℚ} {k : ℤ} (hb : 0 < b) :
+      round (a / b) = k ↔ ((k : ℚ) - 1 / 2) * b ≤ a ∧ a < (k + 1 / 2) * b := by
+    rw [round_eq_iff, Set.mem_Ico, le_div_iff₀ hb, div_lt_iff₀ hb]
+  -- The shift `c` and the decompression error together cost at most `|c| + 1/2` units.
+  have roundTrip (e : ℕ) (c : ℤ) (hc : (2 : ℚ) ^ e * (2 * |(c : ℚ)| + 1) < q)
+      (y : ZMod (2 ^ e)) :
+      (coefficientCompression q e).1 ((coefficientCompression q e).2 y + (c : ZMod q)) = y := by
+    set m : ℤ := round ((q : ℚ) * y.val / 2 ^ e) with hm
+    have hP : (0 : ℚ) < 2 ^ e := by positivity
+    obtain ⟨hl, hu⟩ := (roundDiv hP).mp hm.symm
+    have hr : round ((2 : ℚ) ^ e * ((m + c : ℤ) : ℚ) / q) = (y.val : ℤ) := by
+      rw [roundDiv hq0]
+      push_cast
+      constructor <;> linarith only [hl, hu, hc,
+        mul_le_mul_of_nonneg_left (neg_abs_le (c : ℚ)) hP.le,
+        mul_le_mul_of_nonneg_left (le_abs_self (c : ℚ)) hP.le]
+    have h := round_val_intCast (n := q) (2 ^ e) (m + c)
+    rw [Nat.cast_pow, Nat.cast_ofNat] at h
+    rw [decompress_eq_of_mem_Ico (round_eq_iff.mp hm.symm), ← Int.cast_add,
+      compress_eq_of_mem_Ico (round_eq_iff.mp rfl), h, hr, Int.cast_natCast, ZMod.natCast_zmod_val]
   refine ⟨?_, ?_, ?_⟩
   · intro hlt y
     have hlt' : (2 : ℚ) ^ d < q := by exact_mod_cast hlt
-    set k : ℕ := y.val with hk
-    set m : ℤ := round ((q : ℚ) * k / 2 ^ d) with hm
-    have hD : (coefficientCompression q d).2 y = (m : ZMod q) :=
-      decompress_eq_of_mem_Ico (round_eq_iff.mp hm.symm)
-    rw [hD, compress_intCast]
-    -- `m` is within `1/2` of `q k / 2^d`, so `2^d m / q` is within `2^d / (2q) < 1/2` of `k`.
-    have h1 := abs_sub_round ((q : ℚ) * k / 2 ^ d)
-    rw [← hm] at h1
-    have e1 : (q : ℚ) * k - 2 ^ d * m = 2 ^ d * ((q : ℚ) * k / 2 ^ d - m) := by
-      field_simp
-    have b1 : |(q : ℚ) * k - 2 ^ d * m| ≤ 2 ^ d / 2 := by
-      rw [e1, abs_mul, abs_of_pos hP]
-      calc (2 : ℚ) ^ d * |(q : ℚ) * k / 2 ^ d - m| ≤ 2 ^ d * (1 / 2) :=
-            mul_le_mul_of_nonneg_left h1 hP.le
-        _ = 2 ^ d / 2 := by ring
-    obtain ⟨b1l, b1u⟩ := abs_le.mp b1
-    have hr : round ((2 : ℚ) ^ d * m / q) = (k : ℤ) := by
-      rw [round_eq_iff, Set.mem_Ico, le_div_iff₀ hq0, div_lt_iff₀ hq0]
-      push_cast
-      constructor <;> linarith
-    rw [hr, Int.cast_natCast, hk, ZMod.natCast_zmod_val]
+    simpa using roundTrip d 0 (by simpa using hlt') y
   · intro x
-    set a : ℕ := x.val with ha
-    set k : ℤ := round ((2 : ℚ) ^ d * a / q) with hk
-    have hC : (coefficientCompression q d).1 x = (k : ZMod (2 ^ d)) :=
-      compress_eq_of_mem_Ico (round_eq_iff.mp hk.symm)
-    rw [hC, decompress_intCast]
+    set k : ℤ := round ((2 : ℚ) ^ d * x.val / q) with hk
+    have h := round_val_intCast (n := 2 ^ d) q k
+    rw [Nat.cast_pow, Nat.cast_ofNat] at h
+    rw [compress_eq_of_mem_Ico (round_eq_iff.mp hk.symm),
+      decompress_eq_of_mem_Ico (round_eq_iff.mp rfl), h]
     set m : ℤ := round ((q : ℚ) * k / 2 ^ d) with hm
-    have hx : x = ((a : ℤ) : ZMod q) := by rw [Int.cast_natCast, ha, ZMod.natCast_zmod_val]
-    have hsub : (m : ZMod q) - x = ((m - a : ℤ) : ZMod q) := by rw [Int.cast_sub, ← hx]
-    rw [hsub]
     -- The centered representative is the representative of least absolute value.
-    have hmin : |(((m - a : ℤ) : ZMod q)).valMinAbs| ≤ |m - a| := by
-      have := ZMod.natAbs_min_of_le_div_two q _ (m - a) (ZMod.coe_valMinAbs _)
+    have hsub : (m : ZMod q) - x = ((m - x.val : ℤ) : ZMod q) := by
+      rw [Int.cast_sub, Int.cast_natCast, ZMod.natCast_zmod_val]
+    rw [hsub]
+    refine le_trans (b := |m - x.val|) ?_ ?_
+    · rw [Int.abs_eq_natAbs, Int.abs_eq_natAbs]
+      exact_mod_cast ZMod.natAbs_min_of_le_div_two q _ (m - x.val) (ZMod.coe_valMinAbs _)
         (ZMod.natAbs_valMinAbs_le _)
-      rw [Int.abs_eq_natAbs, Int.abs_eq_natAbs]
-      exact_mod_cast this
-    refine hmin.trans ?_
-    -- `|m - a| ≤ 1/2 + q / 2^(d+1)`: decompression rounds by at most `1/2`, and compression by at
-    -- most `1/2`, which decompression scales by `q / 2^d`.
-    rw [round_eq, Int.le_floor]
+    -- At scale `2^d` the two rounding errors contribute at most `q/2` and `2^d/2`.
+    have hP : (0 : ℚ) < 2 ^ d := by positivity
+    obtain ⟨hkl, hku⟩ := (roundDiv hq0).mp hk.symm
+    obtain ⟨hml, hmu⟩ := (roundDiv hP).mp hm.symm
+    rw [round_eq, Int.le_floor, pow_succ]
     push_cast
-    have h1 := abs_sub_round ((q : ℚ) * k / 2 ^ d)
-    rw [← hm] at h1
-    have h2 := abs_sub_round ((2 : ℚ) ^ d * a / q)
-    rw [← hk] at h2
-    have hc : (0 : ℚ) < q / 2 ^ d := div_pos hq0 hP
-    set A : ℚ := (q : ℚ) * k / 2 ^ d - m with hA
-    set C : ℚ := (q : ℚ) / 2 ^ d * ((2 : ℚ) ^ d * a / q - k) with hC'
-    have hCb : |C| ≤ (q : ℚ) / 2 ^ d * (1 / 2) := by
-      rw [hC', abs_mul, abs_of_pos hc]
-      exact mul_le_mul_of_nonneg_left h2 hc.le
-    have e : (m : ℚ) - a = -A - C := by
-      rw [hA, hC']; field_simp; ring
-    have hhalf : (q : ℚ) / 2 ^ (d + 1) = (q : ℚ) / 2 ^ d * (1 / 2) := by
-      rw [pow_succ]; field_simp
-    rw [e, hhalf]
-    obtain ⟨h1l, h1u⟩ := abs_le.mp h1
-    obtain ⟨hCl, hCu⟩ := abs_le.mp hCb
     rw [abs_le]
-    constructor <;> linarith
+    constructor <;> field_simp <;> linarith only [hkl, hku, hml, hmu]
   · intro w hw μ
-    set c : ℤ := w.valMinAbs
-    have hwc : w = (c : ZMod q) := (ZMod.coe_valMinAbs w).symm
-    set v : ℕ := μ.val with hv
-    set h : ℤ := round ((q : ℚ) * v / (2 : ℚ) ^ 1) with hh
-    have hD : (coefficientCompression q 1).2 μ = (h : ZMod q) :=
-      decompress_eq_of_mem_Ico (round_eq_iff.mp hh.symm)
-    rw [hD, hwc, ← Int.cast_add, compress_intCast]
-    -- `2 (h + c) / q` is within `(1 + 2 |c|) / q < 1/2` of the bit `v`.
-    have h1 := abs_sub_round ((q : ℚ) * v / (2 : ℚ) ^ 1)
-    rw [← hh] at h1
-    obtain ⟨h1l, h1u⟩ := abs_le.mp h1
-    have hw' : (4 : ℚ) * |(c : ℚ)| + 2 < q := by exact_mod_cast hw
-    have hcl : -|(c : ℚ)| ≤ c := neg_abs_le _
-    have hcu : (c : ℚ) ≤ |(c : ℚ)| := le_abs_self _
-    have hr : round ((2 : ℚ) ^ 1 * ((h + c : ℤ) : ℚ) / q) = (v : ℤ) := by
-      rw [round_eq_iff, Set.mem_Ico, le_div_iff₀ hq0, div_lt_iff₀ hq0]
-      push_cast
-      constructor <;> linarith
-    rw [hr, Int.cast_natCast, hv, ZMod.natCast_zmod_val]
+    have hw' : (4 : ℚ) * |(w.valMinAbs : ℚ)| + 2 < q := by exact_mod_cast hw
+    simpa only [ZMod.coe_valMinAbs] using roundTrip 1 w.valMinAbs (by linarith only [hw']) μ
 
 end Cslib.Crypto.PublicKey.MLKEM

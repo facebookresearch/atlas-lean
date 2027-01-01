@@ -19,3 +19,4 @@ Verify polynomial rather than pointwise semantics for the native circuit, expand
 ## Sources
 
 - OpenAI, [ArithmeticHierarchy.lean, exact circuits, affine programs and second strict inclusion](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArithmeticHierarchy.lean#L11-L212).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

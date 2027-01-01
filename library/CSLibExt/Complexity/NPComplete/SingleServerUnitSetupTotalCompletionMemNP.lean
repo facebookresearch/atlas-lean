@@ -10,12 +10,13 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SingleServerUnitSetupTotalCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -31,14 +32,11 @@ Neither machine numbers nor times need to be enumerated.
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerUnitSetupTotalCompletion
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend unframeBits polyBlocks)
-open ResourceConstrainedScheduling (polyAddEq size_decodeNat_le blocks_of_decode consec
-  zip_all_eq_consec)
+open MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
+open ResourceConstrainedScheduling (size_decodeNat_le)
+open DecodedInputTests
 
 private abbrev Row := ℕ × ℕ × ℕ × ℕ × ℕ
 
@@ -157,156 +155,70 @@ private theorem check_complete {i : SingleServerUnitSetupTotalCompletionInstance
     refine Or.inr ⟨hserver j k h, ?_⟩
     exact or_iff_not_imp_left.mpr fun he => hmachine j k h (Fin.ext (not_not.mp he))
 
-/-! ### The verifier on raw bit strings -/
+/-! ### Polynomial-time checks on decoded rows -/
 
-private def readRow (b : List Bool) : Row :=
-  (decodeNat (firstFrame b), decodeNat (firstFrame (afterFrame b)),
-    decodeNat (firstFrame (afterFrame (afterFrame b))),
-    decodeNat (firstFrame (afterFrame (afterFrame (afterFrame b)))),
-    decodeNat (afterFrame (afterFrame (afterFrame (afterFrame b)))))
-
-private def jobRaw (x p b : List Bool) : Bool :=
-  jobOK (decodeNat (firstFrame x)) (decodeNat (afterFrame (afterFrame x))) (decodeNat p)
-    (readRow b)
-
--- An empty initial frame supplies total zero. The empty final frame asks for no further sum.
-private def stepRaw (_ a b : List Bool) : Bool :=
-  b.isEmpty || decide (total (readRow a) + finish (readRow b) = total (readRow b))
-
-private def pairRaw (a b : List Bool) : Bool := compatible (readRow a) (readRow b)
-
-private def checkRaw (x w : List Bool) : Bool :=
-  decide (0 < decodeNat (firstFrame x)) && all2 jobRaw x (firstFrame (afterFrame x)) w &&
-    all2 stepRaw [] (delimit [] ++ w) (w ++ delimit []) &&
-    allF (fun rows a => allF pairRaw a rows) w w
-
+-- Executable form of the check for examples on encoded inputs.
 private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := SingleServerUnitSetupTotalCompletionInstance) q.1).isSome &&
-    (bitDecode (α := List Row) q.2).isSome && checkRaw q.1 q.2
+  match bitDecode (α := SingleServerUnitSetupTotalCompletionInstance) q.1,
+      bitDecode (α := List Row) q.2 with
+  | some i, some rs => check i rs
+  | _, _ => false
 
-private theorem readRow_eq {b : List Bool} {r : Row} (h : bitDecode b = some r) :
-    readRow b = r := by
-  obtain ⟨m, t, s, c, u⟩ := r
-  obtain ⟨hm, h₁⟩ := decode_pair_fields h
-  obtain ⟨ht, h₂⟩ := decode_pair_fields h₁
-  obtain ⟨hs, h₃⟩ := decode_pair_fields h₂
-  obtain ⟨hc, hu⟩ := decode_pair_fields h₃
-  simp only [readRow, Option.some.inj hm, Option.some.inj ht, Option.some.inj hs,
-    Option.some.inj hc, Option.some.inj hu]
+private abbrev Input := SingleServerUnitSetupTotalCompletionInstance × List Row
 
-private theorem steps_eq {bs : List (List Bool)} {rs : List Row}
-    (h : List.Forall₂ (fun b r => bitDecode b = some r) bs rs) (a : List Bool) :
-    consec (stepRaw []) a bs = totalsOK (total (readRow a)) rs := by
-  induction h generalizing a with
-  | nil => rfl
-  | @cons b r bs rs hb _ ih =>
-    have hne : b ≠ [] := by
-      rintro rfl
-      have hn : bitDecode (α := Row) [] = none := rfl
-      rw [hn] at hb
-      cases hb
-    have he : b.isEmpty = false := by simpa using hne
-    simp [consec, stepRaw, he, ih, readRow_eq hb, totalsOK]
+-- Zip with a one-row shift, starting with total zero. The zip ends at the last real row.
+private theorem totalsPoly : Checks (fun z : Input => totalsOK 0 z.2 = true) := by
+  let first : Row := (0, 0, 0, 0, 0)
+  have steps (a : Row) (rs : List Row) : totalsOK (total a) rs = true ↔
+      ∀ p ∈ (a :: rs).zip rs, total p.1 + finish p.2 = total p.2 := by
+    induction rs generalizing a with
+    | nil => simp [totalsOK]
+    | cons r rs ih => simp [totalsOK, ih]
+  have pairs : Reads (fun z : Input => (first :: z.2).zip z.2) := by
+    have hn := polyCanonical_nat
+    have hr : PolyCanonical Row := polyCanonical_prod hn (polyCanonical_prod hn
+      (polyCanonical_prod hn (polyCanonical_prod hn hn)))
+    obtain ⟨C, hC, hc⟩ := polyCanonical_list hr
+    have hz : PolyRaw (fun rs : List Row => (first :: rs).zip rs) :=
+      (((PolyRaw.const first).cons PolyRaw.id).pair PolyRaw.id).comp PolyRaw.zip
+    obtain ⟨Z, hZ, he⟩ := hz
+    refine ⟨_, (polyAfterFrame.comp hC).comp hZ, fun hx => ?_⟩
+    simp only [Function.comp_apply, hc _ _ (decode_pair_fields hx).2, he, bitDecode_bitEncode]
+  change Checks (fun z : Input => totalsOK (total first) z.2 = true)
+  simp only [steps]
+  apply Checks.all pairs
+  have p := (Reads.self (α := Input × Row × Row)).snd
+  exact Checks.eq (Decoded.Readable.add p.fst.snd.snd.snd.snd p.snd.snd.snd.snd.fst)
+    p.snd.snd.snd.snd.snd
 
-private theorem steps_decode {w : List Bool} {rs : List Row} (hw : bitDecode w = some rs) :
-    all2 stepRaw [] (delimit [] ++ w) (w ++ delimit []) = totalsOK 0 rs := by
-  obtain ⟨bs, rfl, hb⟩ := blocks_of_decode hw
-  have h := all2_frames stepRaw [] ([] :: bs) (bs ++ [[]])
-  rw [zip_all_eq_consec, steps_eq hb] at h
-  simpa [show total (readRow []) = 0 from rfl] using h
-
-private theorem checkRaw_eq {x w : List Bool} {i : SingleServerUnitSetupTotalCompletionInstance}
-    {rs : List Row} (hx : bitDecode x = some i) (hw : bitDecode w = some rs) :
-    checkRaw x w = check i rs := by
-  obtain ⟨m, ps, K⟩ := i
-  obtain ⟨hm, hx'⟩ := decode_pair_fields hx
-  obtain ⟨hp, hK⟩ := decode_pair_fields hx'
-  rw [checkRaw, Option.some.inj hm, steps_decode hw,
-    all2_decode (Q := jobOK m K) hp hw (fun p b n r hn hr => by
-      rw [jobRaw, Option.some.inj hm, Option.some.inj hK, Option.some.inj hn, readRow_eq hr]),
-    allF_decode hw (fun a r ha => by
-      rw [allF_decode hw (Q := compatible r) (fun b s hb => by
-        rw [pairRaw, readRow_eq ha, readRow_eq hb])])]
-  rfl
-
-/-! ### Polynomial running time -/
-
-private theorem polyJob : IsPolyTime fun s =>
-    jobRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have x := polyFirstFrame
-  have b := polyAfterFrame.comp polyAfterFrame
-  have t := b.comp polyAfterFrame
-  have u := t.comp polyAfterFrame
-  have c := u.comp polyAfterFrame
-  have h₁ := polyNatLt (b.comp polyFirstFrame) (x.comp polyFirstFrame)
-  have h₂ := polyAddEq (t.comp polyFirstFrame) (polyConst [true]) (u.comp polyFirstFrame)
-  have h₃ := polyAddEq (u.comp polyFirstFrame) (polyAfterFrame.comp polyFirstFrame)
-    (c.comp polyFirstFrame)
-  have h₄ := polyNotB (polyNatLt (x.comp b) (c.comp polyAfterFrame))
-  exact combine Bool.and (combine Bool.and (combine Bool.and h₁ h₂) h₃) h₄
-
-private theorem polyStep : IsPolyTime fun s =>
-    stepRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) := by
-  have a := polyAfterFrame.comp polyFirstFrame
-  have b := polyAfterFrame.comp polyAfterFrame
-  have drop3 := b.comp polyAfterFrame
-  exact combine Bool.or (b.comp polyIsEmpty)
-    (polyAddEq ((a.comp drop3).comp polyAfterFrame) ((b.comp drop3).comp polyFirstFrame)
-      ((b.comp drop3).comp polyAfterFrame))
-
-private theorem polyPairRaw : IsPolyTime fun s => pairRaw (firstFrame s) (afterFrame s) := by
-  have a := polyFirstFrame
-  have b := polyAfterFrame
-  have ta := (a.comp b).comp a
-  have tb := (b.comp b).comp a
-  have drop3 := (b.comp b).comp b
-  have ca := a.comp drop3
-  have cb := b.comp drop3
-  exact combine Bool.or (polyNatEq (ca.comp b) (cb.comp b))
-    (combine Bool.and (polyNotB (polyNatEq ta tb))
-      (combine Bool.or (combine Bool.or (polyNotB (polyNatEq (a.comp a) (b.comp a)))
-        (polyNotB (polyNatLt tb (ca.comp a)))) (polyNotB (polyNatLt ta (cb.comp a)))))
-
-private theorem polyCheckRaw {x w : List Bool → List Bool} (hx : IsPolyTime x)
-    (hw : IsPolyTime w) : IsPolyTime fun s => checkRaw (x s) (w s) := by
-  have pos := polyNatLt (polyConst []) (hx.comp polyFirstFrame)
-  have jobs := polyAll2 polyJob hx ((hx.comp polyAfterFrame).comp polyFirstFrame) hw
-  have steps := polyAll2 polyStep (polyConst []) (polyPack (polyConst []) hw)
-    (polyAppend hw (polyConst (delimit [])))
-  have pairs := polyAllF (P := fun rows a => allF pairRaw a rows)
-    (polyAllF polyPairRaw polyAfterFrame polyFirstFrame) hw hw
-  exact combine Bool.and (combine Bool.and (combine Bool.and pos jobs) steps) pairs
-
-private theorem polyVerify : IsPolyTime verify := by
-  have input : PolyDecodable SingleServerUnitSetupTotalCompletionInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      polyDecodable_nat)
-  have row : PolyDecodable Row := polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-    polyDecodable_nat (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-      polyDecodable_nat)))
-  have unpack : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp unpack
-  have w := polyAfterFrame.comp unpack
-  refine polyFromRaw (combine Bool.and (combine Bool.and (input _ x)
-    (polyDecodable_list row _ w)) (polyCheckRaw x w)) ?_
-  rintro ⟨a, b⟩
-  simp only [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-    verify]
+private theorem checkPoly : Checks (fun z : Input => check z.1 z.2 = true) := by
+  have h := Reads.self (α := Input)
+  have jobs : Checks (fun z : Input =>
+      List.Forall₂ (fun p r => jobOK z.1.1 z.1.2.2 p r = true) z.1.2.1 z.2) := by
+    apply BusRouting.Reads.zip h.fst.snd.fst h.snd
+    simp only [jobOK, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true',
+      decide_eq_false_iff_not]
+    have p := (Reads.self (α := Input × ℕ × Row)).snd.fst
+    have r := (Reads.self (α := Input × ℕ × Row)).snd.snd
+    exact (((Checks.lt r.fst h.fst.fst.lift).and
+      (Checks.eq (Decoded.Readable.add r.snd.fst (Reads.const 1)) r.snd.snd.fst)).and
+      (Checks.eq (Decoded.Readable.add r.snd.snd.fst p) r.snd.snd.snd.fst)).and
+      (Checks.lt h.fst.snd.snd.lift r.snd.snd.snd.snd).not
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+  refine Checks.and (Checks.and (Checks.and (Checks.lt (Reads.const 0) h.fst.fst) ?_) totalsPoly) ?_
+  · simpa only [List.forall₂_iff_zip, Prod.forall] using jobs
+  · apply Checks.all h.snd
+    apply Checks.all h.snd.lift
+    simp only [compatible, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true',
+      decide_eq_false_iff_not, decide_eq_true_eq]
+    have a := (Reads.self (α := (Input × Row) × Row)).fst.snd
+    have b := (Reads.self (α := (Input × Row) × Row)).snd
+    apply Checks.or (Checks.eq a.snd.snd.snd.snd b.snd.snd.snd.snd)
+    apply Checks.and (Checks.eq a.snd.fst b.snd.fst).not
+    exact ((Checks.eq a.fst b.fst).not.or (Checks.lt b.snd.fst a.snd.snd.snd.fst).not).or
+      (Checks.lt a.snd.fst b.snd.snd.snd.fst).not
 
 /-! ### Certificate length and membership -/
-
-private theorem rows_length_le (rs : List Row) (b : ℕ)
-    (h : ∀ r ∈ rs, (bitEncode r).length ≤ 9 * b + 4) :
-    (bitEncode rs).length ≤ rs.length * (18 * b + 9) := by
-  induction rs with
-  | nil => exact Nat.zero_le _
-  | cons r rs ih =>
-    have hr := h r List.mem_cons_self
-    have ht := ih fun a ha => h a (List.mem_cons_of_mem _ ha)
-    change (delimit (bitEncode r) ++ bitEncode rs).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
 
 private theorem certificate_length {x : List Bool}
     {i : SingleServerUnitSetupTotalCompletionInstance} (hx : bitDecode x = some i)
@@ -324,8 +236,8 @@ private theorem certificate_length {x : List Bool}
     rw [Option.some.inj hb] at h₂
     simp only [List.length_append, length_delimit]
     omega
-  refine le_trans (rows_length_le _ (x.length + 1) ?_)
-    (Nat.mul_le_mul_right _ (by simpa using hn))
+  refine (length_bitEncode_list_le (l := List.ofFn f) (m := 9 * (x.length + 1) + 4) ?_).trans
+    (Nat.mul_le_mul (by simpa using hn) (by omega))
   intro r hr
   obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
   obtain ⟨_, hj, hu, _⟩ := (check_ofFn f).mp h
@@ -341,10 +253,8 @@ private theorem certificate_length {x : List Bool}
   have h₃ := hsize (v := processing (f j)) (by omega)
   have h₄ := hsize (hle.trans hK)
   have h₅ := hsize hK
-  change (delimit (bitEncode (f j).1) ++ (delimit (bitEncode (start (f j))) ++
-    (delimit (bitEncode (processing (f j))) ++ (delimit (bitEncode (finish (f j))) ++
-      bitEncode (total (f j)))))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  dsimp only [start, processing, finish, total] at h₂ h₃ h₄ h₅
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
 /-- **PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time
@@ -352,24 +262,18 @@ private theorem certificate_length {x : List Bool}
 checkable in polynomial time. -/
 public theorem singleServerUnitSetupTotalCompletion_mem_NP :
     singleServerUnitSetupTotalCompletionDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.X * (Polynomial.C 18 * (Polynomial.X + 1) + Polynomial.C 9),
-    verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := SingleServerUnitSetupTotalCompletionInstance) x with
-  | none => simp [singleServerUnitSetupTotalCompletionDec, hx, verify]
-  | some i =>
-    simp only [singleServerUnitSetupTotalCompletionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hs⟩
-      obtain ⟨f, hf⟩ := check_complete hw hs
-      refine ⟨bitEncode (List.ofFn f), ?_, ?_⟩
-      · simpa using certificate_length hx hf
-      · simp [verify, hx, bitDecode_bitEncode, checkRaw_eq hx (bitDecode_bitEncode _), hf]
-    · rintro ⟨w, _, hv⟩
-      cases hw : bitDecode (α := List Row) w with
-      | none => simp [verify, hw] at hv
-      | some rs =>
-        apply check_sound (rs := rs)
-        simpa [verify, hx, hw, checkRaw_eq hx hw] using hv
+  have hn := polyDecodable_nat
+  have hi := polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hn) hn)
+  have hr : PolyDecodable Row := polyDecodable_prod hn
+    (polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_prod hn hn)))
+  refine mem_NP_of_checks
+    (good := fun i => WellFormed i ∧ SingleServerUnitSetupTotalCompletionFeasible i)
+    (check := fun i rs => check i rs = true) hi (polyDecodable_list hr)
+    (Polynomial.X * (Polynomial.C 18 * (Polynomial.X + 1) + Polynomial.C 9))
+    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := SingleServerUnitSetupTotalCompletionInstance) x <;>
+      simp [singleServerUnitSetupTotalCompletionDec, hx]
+  · obtain ⟨f, hf⟩ := check_complete hg.1 hg.2
+    exact ⟨List.ofFn f, hf, by simpa using certificate_length hx hf⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SingleServerUnitSetupTotalCompletion

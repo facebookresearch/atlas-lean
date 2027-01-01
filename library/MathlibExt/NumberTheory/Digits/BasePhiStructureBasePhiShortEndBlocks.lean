@@ -293,10 +293,11 @@ private theorem exists_add_pow (n : ℕ) : ∀ (T : Finset ℤ) (k : ℤ),
     rw [Finset.sum_insert hk2']
     linarith
 
-/- Bergman's theorem, existence part: every natural number has a base phi expansion. The module
-`BasePhiRepresentations` proves a version of it in a private helper (`exists_bergman_above`),
-which cannot be used from here. -/
-private theorem exists_isBasePhiExpansion (N : ℕ) : ∃ S, IsBasePhiExpansion N S := by
+/-- **Every natural number has a base phi expansion.** For every natural number $N$ there is a
+finite set $S$ of integers with no two consecutive elements such that
+$N = \sum_{i \in S} \varphi^i$, where $\varphi$ is the golden ratio. This is the existence half of
+Bergman's theorem. -/
+public theorem exists_isBasePhiExpansion (N : ℕ) : ∃ S, IsBasePhiExpansion N S := by
   classical
   induction N with
   | zero => exact ⟨∅, isBasePhiExpansion_zero⟩
@@ -325,12 +326,45 @@ private theorem exists_bound (T : Finset ℤ) : ∃ d : ℕ, ∀ i ∈ T, -(d : 
   simp only [Nat.cast_add, Nat.cast_one]
   constructor <;> omega
 
-/- **The window of a base phi expansion.** Write the positive part of an expansion `S` of `N` as
-`a + bφ` (conjugate `a + bψ`), and put `c = N - a - b`. Then `t = aφ - b` (the conjugate of the
-positive part times `φ`) and `s = cφ - b` (the negative part times `φ`) satisfy the bounds below;
-the digits at positions `2, 1, 0` and `-1` are read off from them. -/
-private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) :
+/-- In a Bergman expansion, the digit at position $k$ is one exactly when the sum of
+$\psi^{i-k}$ over occupied positions $i \ge k$ exceeds $\varphi-1$, where $\psi=1-\varphi$
+is the golden conjugate. -/
+public theorem IsBergmanExpansion.mem_iff_conj_sum {S : Finset ℤ} (h : IsBergmanExpansion S)
+    (k : ℤ) : k ∈ S ↔ φ - 1 < ∑ i ∈ S.filter (k ≤ ·), ψ ^ (i - k) := by
+  obtain ⟨d, hd⟩ := exists_bound S
+  have hb := psi_sum_bounds (d + k.natAbs) k (S.filter (k ≤ ·))
+    (bergman_mono (Finset.filter_subset _ S) h) (fun i hi => by
+      obtain ⟨hi, hk⟩ := Finset.mem_filter.mp hi
+      have := hd i hi
+      omega)
+  simp only [Finset.mem_filter, le_refl, and_true] at hb
+  exact ⟨fun hk => (hb.1 hk).1, fun ht => of_not_not fun hk => (hb.2 hk).2.not_ge ht.le⟩
+
+/-- **Bounds on conjugate tail sums of Bergman sets.** Let $\psi = 1 - \varphi$ be the conjugate
+of the golden ratio $\varphi$, let $S$ be a finite set of integers with no two consecutive elements
+and let $k$ be an integer. Then the sum of $\psi^{i - k}$ over the elements $i \ge k$ of $S$ lies
+in $(\varphi - 1, \varphi)$ if $k \in S$, and in $(-1, \varphi - 1)$ if $k \notin S$. -/
+public theorem BasePhiConjugate.sum_zpow_sub_bounds {S : Finset ℤ} (hS : IsBergmanExpansion S)
+    (k : ℤ) :
+    (k ∈ S → φ - 1 < ∑ i ∈ S.filter (fun i => k ≤ i), ψ ^ (i - k) ∧
+        ∑ i ∈ S.filter (fun i => k ≤ i), ψ ^ (i - k) < φ) ∧
+      (k ∉ S → -1 < ∑ i ∈ S.filter (fun i => k ≤ i), ψ ^ (i - k) ∧
+        ∑ i ∈ S.filter (fun i => k ≤ i), ψ ^ (i - k) < φ - 1) := by
+  obtain ⟨d, hd⟩ := exists_bound S
+  have h := psi_sum_bounds (d - k).toNat k (S.filter fun i => k ≤ i)
+    (bergman_mono (Finset.filter_subset _ _) hS) fun i hi => by
+      obtain ⟨hiS, hki⟩ := Finset.mem_filter.mp hi
+      have := hd i hiS
+      omega
+  have hk : k ∈ S.filter (fun i => k ≤ i) ↔ k ∈ S := by simp
+  rwa [hk] at h
+
+namespace BasePhiWindow
+
+/- The window of an expansion, together with `t = φ * ∑ ψ ^ i` over its positions `i ≥ 0`. -/
+private theorem window_spec {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) :
     ∃ a b c : ℤ, 0 ≤ a ∧ 0 ≤ b ∧ (N : ℤ) = a + b + c ∧
+      a * φ - b = φ * ∑ i ∈ S.filter (fun i => 0 ≤ i), ψ ^ i ∧
       -φ < a * φ - b ∧ a * φ - b < φ + 1 ∧ 0 ≤ c * φ - b ∧ c * φ - b < φ ∧
       ((0 : ℤ) ∈ S → 1 < a * φ - b) ∧ ((0 : ℤ) ∉ S → a * φ - b < 1) ∧
       ((0 : ℤ) ∉ S → (1 : ℤ) ∈ S → a * φ - b < 1 - φ) ∧
@@ -441,6 +475,7 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
     rw [hTn']
     push_cast
     linear_combination (B : ℝ) * h3
+  refine ⟨ht, ?_⟩
   rw [ht, hs]
   -- digits at positions `0`, `1`, `2`
   rw [hmemp 0 le_rfl] at hP0
@@ -499,10 +534,36 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
   · intro h; exact (hN1.1 h).1
   · intro h; exact (hN1.2 h).2
 
-/- **Uniqueness in the window.** Two triples with the same sum `a + b + c` whose points
-`(aφ - b, cφ - b)` both lie in the window (with the junction condition) are equal: the window is a
+/-- **The window of a base phi expansion.** Let $\varphi$ be the golden ratio and $S$ a base phi
+expansion of a natural number $N$. There are integers $a, b \ge 0$ and $c$ with $N = a + b + c$
+such that $t = a\varphi - b$ and $s = c\varphi - b$ satisfy $-\varphi < t < \varphi + 1$ and
+$0 \le s < \varphi$, and the digits of $S$ at positions $2, 1, 0$ and $-1$ are determined by $t$
+and $s$ as follows: if $0 \in S$ then $t > 1$, and if $0 \notin S$ then $t < 1$; if
+$0 \notin S$ and $1 \in S$ then $t < 1 - \varphi$, and if $0, 1 \notin S$ then $t > 1 - \varphi$;
+if $0, 1 \notin S$ and $2 \in S$ then $t > 2 - \varphi$, and if $0, 1, 2 \notin S$ then
+$t < 2 - \varphi$; if $-1 \in S$ then $s \ge 1$, and if $-1 \notin S$ then $s < 1$. By
+`BasePhiWindow.coord_eq_mul_sum`, which identifies $t$ with $\varphi$ times the conjugate of the
+positive part $\sum_{i \in S,\ i \ge 0} \varphi^i$ of $S$, the number $a + b\varphi$ is then that
+positive part. -/
+public theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) :
+    ∃ a b c : ℤ, 0 ≤ a ∧ 0 ≤ b ∧ (N : ℤ) = a + b + c ∧
+      -φ < a * φ - b ∧ a * φ - b < φ + 1 ∧ 0 ≤ c * φ - b ∧ c * φ - b < φ ∧
+      ((0 : ℤ) ∈ S → 1 < a * φ - b) ∧ ((0 : ℤ) ∉ S → a * φ - b < 1) ∧
+      ((0 : ℤ) ∉ S → (1 : ℤ) ∈ S → a * φ - b < 1 - φ) ∧
+      ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → 1 - φ < a * φ - b) ∧
+      ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → (2 : ℤ) ∈ S → 2 - φ < a * φ - b) ∧
+      ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → (2 : ℤ) ∉ S → a * φ - b < 2 - φ) ∧
+      ((-1 : ℤ) ∈ S → 1 ≤ c * φ - b) ∧ ((-1 : ℤ) ∉ S → c * φ - b < 1) := by
+  obtain ⟨a, b, c, ha, hb, hN, -, h1, h2, h3, h4, d0, d0', d1, d1', d2, d2', dm, dm', -⟩ :=
+    window_spec hS
+  exact ⟨a, b, c, ha, hb, hN, h1, h2, h3, h4, d0, d0', d1, d1', d2, d2', dm, dm'⟩
+
+/-- **Uniqueness in the window.** Let $\varphi$ be the golden ratio. If two triples of integers
+$(a, b, c)$ and $(a', b', c')$ have the same sum and both points $(a\varphi - b, c\varphi - b)$ and
+$(a'\varphi - b', c'\varphi - b')$ lie in the window $-\varphi < t < \varphi + 1$,
+$0 \le s < \varphi$, with $s < 1$ whenever $t > 1$, then the triples are equal: the window is a
 fundamental domain of the lattice of such points. -/
-private theorem window_unique {a b c a' b' c' : ℤ} (h : a + b + c = a' + b' + c')
+public theorem window_unique {a b c a' b' c' : ℤ} (h : a + b + c = a' + b' + c')
     (h1 : -φ < a * φ - b) (h2 : a * φ - b < φ + 1) (h3 : 0 ≤ c * φ - b) (h4 : c * φ - b < φ)
     (h5 : 1 < a * φ - b → c * φ - b < 1)
     (h1' : -φ < a' * φ - b') (h2' : a' * φ - b' < φ + 1) (h3' : 0 ≤ c' * φ - b')
@@ -552,6 +613,31 @@ private theorem window_unique {a b c a' b' c' : ℤ} (h : a + b + c = a' + b' + 
     | (exfalso; have := h5' (by linarith); linarith)
     | (exfalso; have := h5 (by linarith); linarith)
 
+/-- **The coordinate `t` of the window.** Let $\varphi$ be the golden ratio, $\psi = 1 - \varphi$
+its conjugate and $S$ a base phi expansion of a natural number $N$. If integers $a, b, c$ with
+$N = a + b + c$ give a point $(t, s) = (a\varphi - b, c\varphi - b)$ in the window
+$-\varphi < t < \varphi + 1$, $0 \le s < \varphi$, with $s < 1$ whenever $t > 1$, then
+$t = \varphi \sum_{i \in S, i \ge 0} \psi^i$, that is, $\varphi$ times the conjugate of the
+positive part of $S$. This is `BasePhiWindow.window_unique` applied to the given triple and to the
+triple of the expansion $S$, for which the equation holds by construction. -/
+public theorem coord_eq_mul_sum {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) {a b c : ℤ}
+    (hN : (N : ℤ) = a + b + c) (h1 : -φ < a * φ - b) (h2 : a * φ - b < φ + 1)
+    (h3 : 0 ≤ c * φ - b) (h4 : c * φ - b < φ) (h5 : 1 < a * φ - b → c * φ - b < 1) :
+    a * φ - b = φ * ∑ i ∈ S.filter (fun i => 0 ≤ i), ψ ^ i := by
+  obtain ⟨a', b', c', -, -, hN', ht, k1, k2, k3, k4, -, d0', -, -, -, -, -, dm', -⟩ :=
+    window_spec hS
+  have k5 : 1 < a' * φ - b' → c' * φ - b' < 1 := fun ht1 => by
+    have h0 : (0 : ℤ) ∈ S := by
+      by_contra h0
+      linarith [d0' h0]
+    exact dm' fun hm => hS.1 (-1) hm (by simpa using h0)
+  obtain ⟨rfl, rfl, rfl⟩ := window_unique (hN'.symm.trans hN) k1 k2 k3 k4 k5 h1 h2 h3 h4 h5
+  exact ht
+
+end BasePhiWindow
+
+open BasePhiWindow
+
 private theorem window_junction {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S)
     {t s : ℝ} (d0 : (0 : ℤ) ∉ S → t < 1) (dm : (-1 : ℤ) ∉ S → s < 1) (ht : 1 < t) :
     s < 1 := by
@@ -569,7 +655,7 @@ public theorem basePhi_negative_window (N : ℕ) :
       ∃ a b c : ℤ, (N : ℤ) = a + b + c ∧ -φ < a * φ - b ∧ a * φ - b < φ + 1 ∧
         0 ≤ c * φ - b ∧ c * φ - b < φ ∧ (1 < a * φ - b → c * φ - b < 1) ∧ c * φ - b = s := by
   obtain ⟨S, hS⟩ := exists_isBasePhiExpansion N
-  obtain ⟨a, b, c, -, -, hs, h1, h2, h3, h4, -, d0, -, -, -, -, -, dm, he⟩ := window hS
+  obtain ⟨a, b, c, -, -, hs, -, h1, h2, h3, h4, -, d0, -, -, -, -, -, dm, he⟩ := window_spec hS
   have hj := window_junction hS d0 dm
   refine ⟨S, hS, fun s => ⟨fun h => ⟨a, b, c, hs, h1, h2, h3, h4, hj, he.trans h⟩, ?_⟩⟩
   rintro ⟨a', b', c', hs', k1, k2, k3, k4, kj, hk⟩
@@ -626,6 +712,22 @@ private theorem conv_one_bwd (n : ℕ) :
   have hφ := goldenRatio_bounds
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
+
+/-- If $S$ expands $N=\lfloor n\varphi\rfloor+2n+1$ in base phi, for a natural number $n$,
+then the conjugate value of its nonnegative positions, multiplied by $\varphi$, is
+$\varphi+\{n\varphi\}$, where braces denote fractional part. -/
+public theorem IsBasePhiExpansion.conj_sum_of_beatty_one {N n : ℕ} {S : Finset ℤ}
+    (hS : IsBasePhiExpansion N S) (hn : (N : ℤ) = generalizedBeatty 1 2 1 n) :
+    φ * ∑ i ∈ S.filter (0 ≤ ·), ψ ^ i = φ + Int.fract (n * φ) := by
+  obtain ⟨a, b, c, -, -, hs, ht, k1, k2, k3, k4, -, d0, -, -, -, -, -, dm, -⟩ := window_spec hS
+  have hj := window_junction hS d0 dm
+  obtain ⟨e, t1, t2, s1, s2⟩ := conv_one_bwd n
+  have hφ := Real.one_lt_goldenRatio
+  obtain ⟨rfl, rfl, rfl⟩ := window_unique (hs.symm.trans (hn.trans e.symm)) k1 k2 k3 k4 hj
+    (by linarith) t2 s1 (s2.trans hφ) (fun _ => s2)
+  rw [← ht, Int.fract]
+  push_cast
+  ring
 
 /- `R₁₀`, forward: `t ∈ (-φ, 1 - φ)` gives a term of `V(1, 2, -1)`. -/
 private theorem conv_ten_fwd {a b c : ℤ} (ha : 0 ≤ a) (ht1 : -φ < a * φ - b)
@@ -742,7 +844,7 @@ private theorem window_of_triple {N : ℕ} {a' b' c' : ℤ} (hsum : (N : ℤ) = 
       ((0 : ℤ) ∉ S → (1 : ℤ) ∉ S → (2 : ℤ) ∉ S → a' * φ - b' < 2 - φ) ∧
       ((-1 : ℤ) ∈ S → 1 ≤ c' * φ - b') ∧ ((-1 : ℤ) ∉ S → c' * φ - b' < 1) := by
   obtain ⟨S, hS⟩ := exists_isBasePhiExpansion N
-  obtain ⟨a, b, c, -, -, hs, k1, k2, k3, k4, d0, d0', d1, d1', d2, d2', dm, dm', -⟩ := window hS
+  obtain ⟨a, b, c, -, -, hs, k1, k2, k3, k4, d0, d0', d1, d1', d2, d2', dm, dm'⟩ := window hS
   have hj := window_junction hS d0' dm'
   obtain ⟨rfl, rfl, rfl⟩ := window_unique (hs.symm.trans hsum) k1 k2 k3 k4 hj h1 h2 h3 h4 h5
   exact ⟨S, hS, d0, d0', d1, d1', d2, d2', dm, dm'⟩
@@ -771,7 +873,7 @@ public theorem basePhi_short_end_blocks_iff (N : ℕ) :
   have hφ := goldenRatio_bounds
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · rintro ⟨S, hS, hblk⟩
-    obtain ⟨a, b, c, -, hb, hsum, -, ht2, hs1, -, d0, -, -, -, -, -, -, dm', -⟩ := window hS
+    obtain ⟨a, b, c, -, hb, hsum, -, ht2, hs1, -, d0, -, -, -, -, -, -, dm'⟩ := window hS
     have h0 : (0 : ℤ) ∈ S := by simpa [HasDigitBlock] using hblk
     rw [hsum]
     exact conv_one_fwd hb (d0 h0) ht2 hs1 (dm' fun hm => hS.1 (-1) hm (by simpa using h0))
@@ -800,7 +902,7 @@ public theorem basePhi_short_end_blocks_iff (N : ℕ) :
       linarith [d1' h0 h]
     simpa [HasDigitBlock] using ⟨h1, h0⟩
   · rintro ⟨S, hS, hblk⟩
-    obtain ⟨a, b, c, -, hb, hsum, -, -, hs1, -, -, d0', -, d1', -, -, -, dm', -⟩ := window hS
+    obtain ⟨a, b, c, -, hb, hsum, -, -, hs1, -, -, d0', -, d1', -, -, -, dm'⟩ := window hS
     have h : (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S ∧ (-1 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
     rw [hsum]
     exact conv_zzz_fwd hb (d1' h.2.1 h.1) (d0' h.2.1) hs1 (dm' h.2.2)
@@ -1091,7 +1193,7 @@ public theorem basePhi_short_end_blocks_zero (N : ℕ) (hN : 1 ≤ N) :
     have h : (2 : ℤ) ∉ S ∧ (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
     by_cases hm : (-1 : ℤ) ∈ S
     · exact Or.inr (T001.mp ⟨S, hS, by simpa [HasDigitBlock] using ⟨h.2.1, h.2.2, hm⟩⟩)
-    · obtain ⟨a, b, c, ha, -, hsum, -, -, hs1, -, -, -, -, d1', -, d2', -, dm', -⟩ := window hS
+    · obtain ⟨a, b, c, ha, -, hsum, -, -, hs1, -, -, -, -, d1', -, d2', -, dm'⟩ := window hS
       left
       rw [hsum]
       exact conv_zzzz_fwd ha (d1' h.2.2 h.2.1) (d2' h.2.2 h.2.1 h.1) hs1 (dm' hm)

@@ -83,15 +83,18 @@ private theorem quasiIsoAt_zero_single₀_iff {C : ChainComplex (ModuleCat.{t} R
     ShortComplex.ShortExact.moduleCat_exact_iff_function_exact, ModuleCat.epi_iff_surjective]
   rfl
 
-private theorem augmentation_exact :
+omit [QuasiIso π] in
+private theorem augmentation_exact [QuasiIsoAt π 0] :
     Function.Exact (Q.d 1 0).hom (π.f 0).hom :=
   ((quasiIsoAt_zero_single₀_iff R π).mp inferInstance).1
 
-private theorem augmentation_surjective : Function.Surjective (π.f 0).hom :=
+omit [QuasiIso π] in
+private theorem augmentation_surjective [QuasiIsoAt π 0] : Function.Surjective (π.f 0).hom :=
   ((quasiIsoAt_zero_single₀_iff R π).mp inferInstance).2
 
+omit [QuasiIso π] in
 include X π in
-private theorem positive_exact (n : ℕ) :
+private theorem positive_exact (n : ℕ) [QuasiIsoAt π (n + 1)] :
     Function.Exact (Q.d (n + 2) (n + 1)).hom (Q.d (n + 1) n).hom := by
   have hn : Q.ExactAt (n + 1) :=
     (quasiIsoAt_iff_exactAt' π (n + 1)

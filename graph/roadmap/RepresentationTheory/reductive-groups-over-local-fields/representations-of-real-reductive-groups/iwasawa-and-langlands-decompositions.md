@@ -22,16 +22,26 @@ Cartan involution $\theta$ and Cartan decomposition $\mathfrak{g} = \mathfrak{k}
 
 ## Expansion
 
-A good expansion has statement pages for the Iwasawa decomposition, for $G = \mathbf{P}(\mathbb{R})K$, for the
-Langlands decompositions of real parabolic subgroups and for the conjugacy of Cartan subalgebras, each
-citing the sources below with locators. $G = \mathbf{P}(\mathbb{R})K$ follows for every maximal compact $K$ and every
-parabolic $\mathbf{P}$ from the case of a minimal parabolic $\mathbf{P}_0 \supseteq AN$, since $\mathbf{P}$ contains a
-$G$-conjugate of $\mathbf{P}_0$ and all maximal compact subgroups are conjugate. Borel and Tits and Etingof treat
-semisimple groups; the reductive case reduces to it through the identity component of the centre, the derived
-group and the finitely many connected components of $G$. The decompositions extend to a
-connected semisimple Lie group with finite centre that is not linear: it is a finite central cover of the
-identity component of the real points of its adjoint group, and the decompositions lift, the kernel lying in
-$K$ and in $M$.
+The following steps still need sources and separate statements:
+
+- Establish $G=\mathbf P(\mathbb R)K$ for every real parabolic $\mathbf P$ and every maximal compact $K$.
+  Distinguish this from the compact model for the associated minimal parabolic and from the adelic
+  formula for a suitably chosen compact subgroup.
+- Relate the Lie group and algebraic descriptions: identify the associated
+  minimal parabolic, relate $Z_K(A)$ to $Z_K(\mathfrak a)$, identify $N_P$ with the unipotent radical and
+  establish $K\cap P=K\cap M_P$ for all standard $P$. Maximal compactness of $K\cap M_P$ in $M_P$ alone
+  is not the intersection statement.
+- Supply the reduction from reductive groups to the semisimple case via the connected centre, derived
+  group and component group, in particular for the algebraic description of $AN$ and for Cartan
+  conjugacy. Specify the class of subgroups in the maximality assertion for $AN$: the compact quotient
+  criterion in Borel and Tits, Proposition 9.3, concerns connected trigonalizable subgroups. Include
+  the centralizer definition of a Cartan subgroup.
+- State the conjugacy of Cartan subalgebras of a real semisimple Lie algebra under the adjoint group:
+  every Cartan subalgebra is conjugate to a $\theta$-stable one, and the maximally split and the maximally
+  compact $\theta$-stable ones are each unique up to conjugacy under $K$, from a usable source at a precise locator.
+- Treat connected semisimple Lie groups with finite centre that are not linear. Specify the cover of the
+  identity component of the adjoint real group, the lifting of the decompositions and the position of the
+  kernel in $K$ and $M$.
 
 ## Depends on
 
@@ -41,9 +51,17 @@ $K$ and in $M$.
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../../lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md), for $K$ and the
   Cartan decomposition
 - [Relative roots, root space decompositions and root subgroups of reductive groups](../../../GroupTheory/linear-groups/relative-root-systems-and-root-subgroups.md), for the restricted roots of $\mathfrak{a}$ in $\mathfrak{g}$ and their root spaces, the relative roots of the maximal $\mathbb{R}$-split torus whose real points contain $A$
+- [Cartan subalgebra](../../../Algebra/nonassociative-algebras/cartan-subalgebra.md), for the general Lie algebra notion
+- [Standard parabolic subgroups](../../../GroupTheory/linear-groups/standard-parabolic-k-subgroup.md), for the choice of a minimal parabolic
+- [Levi decompositions of parabolic subgroups](../../../GroupTheory/linear-groups/parabolic-levi-decomposition.md), for the algebraic Levi factor and unipotent radical
 
 ## Proof depends on
 
+- [Iwasawa decomposition of real reductive Lie groups](real-iwasawa-decomposition.md), for the diffeomorphism under the finite-kernel hypothesis and the algebraic description of $AN$ in the semisimple case
+- [Compact model of the minimal parabolic quotient](minimal-parabolic-compact-quotient.md), for $P_{\min}\backslash G$ and $K\cap P_{\min}$
+- [Langlands factors of standard real parabolic subgroups](langlands-factors-of-standard-parabolics.md), for the split components, centralizers and compact subgroups of $M_P$
+- [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](../../../GroupTheory/linear-groups/parabolic-subgroups-and-rational-bruhat-decomposition.md), for conjugacy over $\mathbb R$ to a standard parabolic
+- [Maximal compact preimage under a finite Lie group cover](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/maximal-compact-preimage-under-a-finite-lie-cover.md), for the compact factor in the covering problem
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../../lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md), for the conjugacy
   of maximal compact subgroups, including those of Lie groups with finitely many components
 - [Finiteness of the connected components of real algebraic varieties and groups](../connected-components-of-real-algebraic-groups.md),
@@ -51,6 +69,10 @@ $K$ and in $M$.
 
 ## Sources
 
+- B. Krötz and H. Schlichtkrull, *Harmonic Analysis for Real Spherical Spaces*, Acta Math. Sinica (English Ser.) 34 (2018), 341–370, arXiv:1612.01841v2, pp. 14–15 and §5.1, pp. 17–18 (finite-kernel realization, $KAN$ and the product $KP_{\min}$).
+- A. Borel and J. Tits, *Groupes réductifs*, Publ. Math. IHÉS 27 (1965), §§5.12–5.14, pp. 99–100 (standard parabolics and conjugacy), Proposition 9.3, pp. 126–127 and §14.7, pp. 147–148 (the connected trigonalizable subgroup in the semisimple case).
+- P. Etingof, *Lie Groups and Lie Algebras*, lecture notes, arXiv:2201.09397v5 (2026), §44.6, Theorem 44.20(i)–(v), pp. 229–231 (split dimension and conjugacy), and §51.6, Theorem 51.14 and Exercise 51.15, p. 265 (real semisimple forms) (not read; unverified).
+- J. Bernstein and B. Krötz, *Smooth Fréchet globalizations of Harish-Chandra modules*, Israel J. Math. 199 (2014), 45–111, arXiv:0812.1684v3, §4, p. 22, §9.3, p. 39 and §12.1.3, p. 54 (the standard factors, maximal compactness in $M_P$ and the quotient by $P_{\min}$).
 - A. Borel and J. Tits, "Groupes réductifs", Publ. Math. IHÉS 27 (1965), 55–150,
   <http://www.numdam.org/item?id=PMIHES_1965__27__55_0>: 14.7, pp. 147–148 (for $G$ semisimple over $\mathbb{R}$, the Cartan and Iwasawa decompositions,
   $(k, a, n) \mapsto kan$ a homeomorphism of $K \times A \times N$ onto $G_{\mathbb{R}}$, and $A \cdot N$ the identity component of

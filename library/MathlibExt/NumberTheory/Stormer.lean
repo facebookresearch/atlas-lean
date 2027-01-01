@@ -62,9 +62,6 @@ private theorem stormU_nonneg_lt_succ (a : ℤ) (ha : 2 ≤ a) (k : ℕ) :
     rw [hrec]
     nlinarith [ih.1, ih.2, ha]
 
-private theorem stormU_nonneg (a : ℤ) (ha : 2 ≤ a) (k : ℕ) : 0 ≤ stormU a k :=
-  (stormU_nonneg_lt_succ a ha k).1
-
 private theorem stormU_lt_succ (a : ℤ) (ha : 2 ≤ a) (k : ℕ) :
     stormU a k < stormU a (k + 1) :=
   (stormU_nonneg_lt_succ a ha k).2

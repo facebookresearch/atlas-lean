@@ -99,17 +99,17 @@ private theorem hp1 : pop 1 = 4 := by norm_num [pop]
 private theorem hp2 : pop 2 = 6 := by norm_num [pop]
 private theorem hc0 : comm 0 = 12 := by norm_num [comm]
 private theorem M_value : (∑ j, pop j) = 12 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, _, hB5, _, _, _, _, _, _⟩ := hB 2 e hmono
   have herase : Finset.univ.erase (0 : Fin 3) = {1, 2} := by decide
   rw [hB5, herase, Finset.sum_pair (by decide : (1 : Fin 3) ≠ 2), hp0, hp1, hp2]
   norm_num
 private theorem s_one : interveningPopulation pop dist 0 1 = 0 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, hB2, _, _, _, _, _, _, _, _, _⟩ := hB 2 e hmono
   exact hB2 (by decide : 0 < 2)
 private theorem s_two : interveningPopulation pop dist 0 2 = 4 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨hB1, _, _, _, _, _, _, _, _, _, _⟩ := hB 2 e hmono
   have h := hB1 1
   have hsing : Finset.univ.filter (fun a : Fin 2 => a < 1) = {0} := by decide
@@ -125,14 +125,14 @@ private theorem f_one : flux pop comm dist 0 1 = 8 := by
   norm_num [pop, comm]
 private theorem weight_one :
     pop 0 * pop 1 / ((pop 0 + 0) * (pop 0 + pop 1 + 0)) = 2 / 3 := by
-  obtain ⟨hA, _, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨hA, _, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   have h1 := hA 1 (by decide)
   rw [s_one] at h1
   rw [h1]
   norm_num [pop]
 private theorem weight_two :
     pop 0 * pop 2 / ((pop 0 + 4) * (pop 0 + pop 2 + 4)) = 1 / 6 := by
-  obtain ⟨hA, _, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨hA, _, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   have h2 := hA 2 (by decide)
   rw [s_two] at h2
   rw [h2]
@@ -140,7 +140,7 @@ private theorem weight_two :
 private theorem prefix_zero :
     (∑ k ∈ Finset.univ.filter (fun k : Fin 2 => k.val < 0), flux pop comm dist 0 ↑(e k)) =
       comm 0 * (1 - pop 0 / (pop 0 + 0)) := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, hB4, _, _, _, _, _, _, _⟩ := hB 2 e hmono
   have h := hB4 0 (by decide)
   have hempty : Finset.univ.filter (fun k : Fin 2 => k.val < 0) = ∅ := by decide
@@ -149,7 +149,7 @@ private theorem prefix_zero :
   exact h
 private theorem prefix_one :
     (∑ k ∈ Finset.univ.filter (fun k : Fin 2 => k.val < 1), flux pop comm dist 0 ↑(e k)) = 8 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, hB4, _, _, _, _, _, _, _⟩ := hB 2 e hmono
   have h := hB4 1 (by decide)
   have hsing : Finset.univ.filter (fun k : Fin 2 => k.val < 1) = {0} := by decide
@@ -158,7 +158,7 @@ private theorem prefix_one :
   norm_num
 private theorem prefix_two :
     (∑ k ∈ Finset.univ.filter (fun k : Fin 2 => k.val < 2), flux pop comm dist 0 ↑(e k)) = 10 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, hB4, _, _, _, _, _, _, _⟩ := hB 2 e hmono
   have h := hB4 2 (by decide)
   have huniv2 : Finset.univ.filter (fun k : Fin 2 => k.val < 2) = Finset.univ := by decide
@@ -169,38 +169,38 @@ private theorem prefix_two :
 private theorem step_recurrence :
     interveningPopulation pop dist 0 2 =
       interveningPopulation pop dist 0 1 + pop 1 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, hB3, _, _, _, _, _, _, _, _⟩ := hB 2 e hmono
   exact hB3 ⟨0, by decide⟩ (by decide)
 private theorem outflow_value :
     (∑ j ∈ Finset.univ.erase 0, flux pop comm dist 0 j) = 10 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, _, _, _, hB7, _, _, _, _⟩ := hB 2 e hmono
   rw [hB7, hc0, hp0, M_value]
   norm_num
 private theorem outflow_value_dest :
     (∑ j ∈ Finset.univ.erase 0, flux pop comm dist 0 j) = 10 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, _, _, hB6, _, _, _, _, _⟩ := hB 2 e hmono
   have herase : Finset.univ.erase (0 : Fin 3) = {1, 2} := by decide
   rw [hB6, herase, Finset.sum_pair (by decide : (1 : Fin 3) ≠ 2), hp0, hp1, hp2, hc0]
   norm_num
 private theorem shortfall_value :
     comm 0 - (∑ j ∈ Finset.univ.erase 0, flux pop comm dist 0 j) = 2 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, _, _, _, _, hB8, _, _, _⟩ := hB 2 e hmono
   rw [hB8, hc0, hp0, M_value]
   norm_num
 private theorem outflow_bounds :
     0 ≤ (∑ j ∈ Finset.univ.erase 0, flux pop comm dist 0 j) ∧
       (∑ j ∈ Finset.univ.erase 0, flux pop comm dist 0 j) ≤ 12 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, _, _, _, _, _, h9, h10, _⟩ := hB 2 e hmono
   rw [hc0] at h10
   exact ⟨h9, h10⟩
 private theorem outflow_strict :
     (∑ j ∈ Finset.univ.erase 0, flux pop comm dist 0 j) < 12 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, _, _, _, _, _, _, _, hB11⟩ := hB 2 e hmono
   have hTpos : 0 < comm 0 := by norm_num [comm]
   have h := (hB11 hTpos).1
@@ -208,7 +208,7 @@ private theorem outflow_strict :
   exact h
 private theorem rel_shortfall_value :
     (comm 0 - (∑ j ∈ Finset.univ.erase 0, flux pop comm dist 0 j)) / comm 0 = 1 / 6 := by
-  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, hB, _⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   obtain ⟨_, _, _, _, _, _, _, _, _, _, hB11⟩ := hB 2 e hmono
   have hTpos : 0 < comm 0 := by norm_num [comm]
   rw [(hB11 hTpos).2, hp0, M_value]
@@ -228,11 +228,11 @@ private theorem order_strict : ∀ j ∈ Finset.univ.erase (0 : Fin 3),
   · norm_num [dist, dist']
 private theorem ip_order_strict :
     interveningPopulation pop dist' 0 1 = interveningPopulation pop dist 0 1 := by
-  obtain ⟨_, _, hC⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, _, hC⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   exact (hC dist' hdist' order_strict 1 (by decide)).1
 private theorem flux_order_strict :
     flux pop comm dist' 0 1 = flux pop comm dist 0 1 := by
-  obtain ⟨_, _, hC⟩ := radiationModel_properties pop comm dist hpop hcomm hdist 0
+  obtain ⟨_, _, hC⟩ := radiationModel_properties pop comm dist hpop hcomm 0
   exact (hC dist' hdist' order_strict 1 (by decide)).2
 private theorem flux_order_strict_value : flux pop comm dist' 0 1 = 8 := by
   rw [flux_order_strict]
@@ -252,11 +252,11 @@ private theorem order_tie : ∀ j ∈ Finset.univ.erase (0 : Fin 3),
   · norm_num [distT, distT']
 private theorem ip_order_tie :
     interveningPopulation pop distT' 0 1 = interveningPopulation pop distT 0 1 := by
-  obtain ⟨_, _, hC⟩ := radiationModel_properties pop comm distT hpop hcomm hdistT 0
+  obtain ⟨_, _, hC⟩ := radiationModel_properties pop comm distT hpop hcomm 0
   exact (hC distT' hdistT' order_tie 1 (by decide)).1
 private theorem flux_order_tie :
     flux pop comm distT' 0 1 = flux pop comm distT 0 1 := by
-  obtain ⟨_, _, hC⟩ := radiationModel_properties pop comm distT hpop hcomm hdistT 0
+  obtain ⟨_, _, hC⟩ := radiationModel_properties pop comm distT hpop hcomm 0
   exact (hC distT' hdistT' order_tie 1 (by decide)).2
 private theorem sT_one : interveningPopulation pop distT 0 1 = 6 := by
   simp only [interveningPopulation]

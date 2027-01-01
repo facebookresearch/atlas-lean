@@ -1,4 +1,5 @@
 # Non Unital Ring Hom Map
 
-Let `A` be a possibly nonunital ring. Let `B` be a possibly nonunital ring. For natural numbers `n`
-and `phi : A →ₙ+* B`. Entrywise mapping of a finite square matrix by a nonunital ring homomorphism.
+Let `A` and `B` be possibly nonunital, not necessarily associative semirings; possibly nonunital
+rings are a special case. For natural numbers `n` and `phi : A →ₙ+* B`. Entrywise mapping of a
+finite square matrix by a nonunital ring homomorphism.

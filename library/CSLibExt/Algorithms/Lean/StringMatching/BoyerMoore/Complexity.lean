@@ -35,14 +35,13 @@ private theorem compareRight_constant {σ m n : Nat} (p : Vector (Fin σ) m)
     (ht : ∀ j : Fin n, t[j.val] = x) (s : Nat) (hs : s + m ≤ n) :
     (compareRight p t s hs m (by omega)).ret.mismatch = none ∧
       (compareRight p t s hs m (by omega)).ret.comparisons = m := by
-  have hspec := compareRight_spec p t s hs m (by omega)
+  obtain ⟨-, -, hspec, hsome⟩ := compareRight_spec p t s hs m (by omega)
   have hnone : (compareRight p t s hs m (by omega)).ret.mismatch = none := by
     cases hcmp : (compareRight p t s hs m (by omega)).ret.mismatch with
     | none => rfl
     | some i =>
-      have hneq := (hspec.2 i hcmp).2.1
-      exact False.elim (hneq ((hp i).trans (ht ⟨s + i.val, by omega⟩).symm))
-  exact ⟨hnone, (compareRight_cost p t s hs m (by omega)).2.2.1 hnone⟩
+      exact ((hsome i hcmp).2.1 ((hp i).trans (ht ⟨s + i.val, by omega⟩).symm)).elim
+  exact ⟨hnone, (hspec hnone).1⟩
 
 private theorem full_shift_constant {σ m : Nat} (p : Vector (Fin σ) m)
     (x : Fin σ) (hp : ∀ i : Fin m, p[i.val] = x) (hm : 0 < m) :

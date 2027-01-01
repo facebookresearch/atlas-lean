@@ -18,3 +18,4 @@ First identify the Gram entries with periodic autocorrelations, transport the si
 ## Sources
 
 - OpenAI, [Circulant Hadamard comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CirculantHadamard.lean#L13-L27) and [order reduction and final exclusion](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/CirculantHadamard/Main.lean#L17-L32).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

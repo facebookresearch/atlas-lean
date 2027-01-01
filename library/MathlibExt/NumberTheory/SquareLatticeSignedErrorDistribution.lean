@@ -43,10 +43,6 @@ private lemma delta (θ : ℝ) (ht : 0 < θ) : Tendsto (fun n : ℕ ↦
     have h := Int.fract_nonneg (((n+1:ℕ):ℝ)*θ); have l := Int.fract_lt_one (((n+1:ℕ):ℝ)*θ)
     nlinarith [mul_nonneg h (sub_nonneg.mpr l.le)]
 private def freq (P : ℕ → Prop) (N : ℕ) : ℝ := by classical exact ((range N).filter P).card/(N:ℝ)
-private lemma freqMono {P Q : ℕ → Prop} (h : ∀ n, P n → Q n) (N : ℕ) : freq P N≤freq Q N := by
-  classical
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg N)
-  exact_mod_cast card_le_card ((range N).monotone_filter_right fun n _ ↦ h n)
 private lemma freqEvent {P Q : ℕ → Prop} (h : ∀ᶠ n : ℕ in atTop, P n → Q n) :
     ∃ C : ℝ, ∀ N, freq P N≤freq Q N+C/N := by
   classical

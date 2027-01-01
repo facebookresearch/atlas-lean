@@ -1,5 +1,7 @@
 # Simplicial sets
 
+A simplicial set records simplices in each dimension, with face and degeneracy maps relating them. The [strict fiber](fiber.md) of a simplicial map over a vertex is a [pullback](fiber-is-pullback.md); it is not in general a homotopy fiber.
+
 - [Is Terminal Of Simplex](is-terminal-of-simplex.md)
 - [Fiber](fiber.md)
 - [Mem fiber const obj iff](mem-fiber-const-obj-iff.md)

@@ -1,7 +1,6 @@
-# The inf-convolution of a lower semicontinuous function is Lipschitz
+# The inf-convolution with a distance penalty is Lipschitz
 
-Let $X$ be a metric
-space with metric $d$, and let $f : X \to [0,\infty]$ be lower semicontinuous with $f(p) < \infty$
+Let $X$ be a metric space with metric $d$, and let $f : X \to [0,\infty]$ satisfy $f(p) < \infty$
 for at least one $p \in X$. For a natural number $n$ and $x \in X$ let
 
 $$
@@ -17,3 +16,5 @@ $f(p) < \infty$, so the difference is one of real numbers.
 ## Sources
 
 - MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Functional analysis; Nonlinear functional analysis), problem `ma_proofbench_l1_36`.
+
+The source assumes $f$ is lower semicontinuous; the general case without lower semicontinuity is derived here.

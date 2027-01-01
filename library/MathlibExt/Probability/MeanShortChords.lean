@@ -37,10 +37,6 @@ private theorem block_map_inv (E : ℕ ≃ ℕ) (B : Finset ℕ) :
   · intro hxB
     exact ⟨E.toEmbedding x, ⟨x, hxB, rfl⟩, Equiv.symm_apply_apply E x⟩
 
-private theorem block_map_inv' (E : ℕ ≃ ℕ) (B : Finset ℕ) :
-    (B.map E.symm.toEmbedding).map E.toEmbedding = B := by
-  simpa only [Equiv.symm_symm] using block_map_inv E.symm B
-
 private theorem range_map_symm_of (E : ℕ ≃ ℕ) (N : ℕ)
     (hR : (Finset.range N).map E.toEmbedding = Finset.range N) :
     (Finset.range N).map E.symm.toEmbedding = Finset.range N :=

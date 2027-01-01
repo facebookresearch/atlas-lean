@@ -57,9 +57,9 @@ open scoped ENNReal Polynomial Topology
 
 -- The closure of the polynomial algebra has the same coordinate spectrum as
 -- the ambient algebra when the complement of the compact set is connected.
-private lemma approximatePolynomial {K U : Set ℂ} (hK : IsCompact K)
-    (hc : IsPreconnected Kᶜ) (hU : IsOpen U) (hKU : K ⊆ U)
-    {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f U) {ε : ℝ} (hε : 0 < ε) :
+private lemma approximatePolynomial {K : Set ℂ} (hK : IsCompact K)
+    (hc : IsPreconnected Kᶜ)
+    {f : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f K) {ε : ℝ} (hε : 0 < ε) :
     ∃ p : ℂ[X], ∀ z ∈ K, ‖f z - p.eval z‖ < ε := by
   let : CompactSpace K := isCompact_iff_compactSpace.mp hK
   let Z : C(K, ℂ) := ⟨Subtype.val, continuous_subtype_val⟩
@@ -81,7 +81,8 @@ private lemma approximatePolynomial {K U : Set ℂ} (hK : IsCompact K)
       rwa [hspec]
     exact (Subalgebra.spectrum_eq_of_isPreconnected_compl S W hpre).trans hspec
   obtain ⟨p, q, hq, hrat⟩ :=
-    MathlibExt.Analysis.RungeWanted.ComplexAnalysis.runge K hK U hU hKU f hf
+    MathlibExt.Analysis.RungeWanted.ComplexAnalysis.runge K hK {x | AnalyticAt ℂ f x}
+      (isOpen_analyticAt ℂ f) (fun z hz => hf z hz) f (fun _ hz => hz)
       (ε / 2) (half_pos hε)
   have hu : IsUnit (aeval W q) := by
     apply spectrum.isUnit_of_zero_notMem (R := ℂ)
@@ -137,8 +138,14 @@ private lemma isCompact_rectangle {s t : Set ℝ} (hs : IsCompact s) (ht : IsCom
 private lemma isCompact_square (r : ℝ) : IsCompact (square r) :=
   isCompact_rectangle isCompact_Icc isCompact_Icc
 
-private lemma grid_compl_preconnected {s : Set ℝ} {a : ℝ} (ha : a ∉ s) :
+private lemma grid_compl_preconnected {s : Set ℝ} :
     IsPreconnected (rectangle s s)ᶜ := by
+  rcases em (∃ a, a ∉ s) with ⟨a, ha⟩ | hs
+  swap
+  · have huniv : rectangle s s = univ :=
+      eq_univ_of_forall fun _ => ⟨not_not.mp fun h => hs ⟨_, h⟩, not_not.mp fun h => hs ⟨_, h⟩⟩
+    rw [huniv, compl_univ]
+    exact isPreconnected_empty
   let V (x : ℝ) : Set (ℝ × ℝ) := {x} ×ˢ univ
   let H (y : ℝ) : Set (ℝ × ℝ) := univ ×ˢ {y}
   have hV x : IsPreconnected (V x) := isPreconnected_singleton.prod isPreconnected_univ
@@ -266,14 +273,13 @@ private lemma exists_approximation (n : ℕ) (p : ℂ[X]) :
   have hK : IsCompact (grid n) := by
     have h : IsCompact (intervals n) := (isCompact_Icc.union isCompact_Icc).union isCompact_Icc
     exact isCompact_rectangle h h
-  have hpre := grid_compl_preconnected (a := radius (n + 1) + 1) (s := intervals n)
-    (fun h => (lt_add_one _).not_ge (interval_bounds h).2)
+  have hpre := grid_compl_preconnected (s := intervals n)
   have hKU : grid n ⊆ D ∪ E := by
     intro z hz
     by_cases h : z ∈ square (radius n)
     · exact Or.inl (hpD h)
     · exact Or.inr (htE ⟨hz, h⟩)
-  obtain ⟨q, hq⟩ := approximatePolynomial hK hpre (hD.union hE) hKU hf (tolerance_pos n)
+  obtain ⟨q, hq⟩ := approximatePolynomial hK hpre (hf.mono hKU) (tolerance_pos n)
   refine ⟨q, fun z hz => ?_, fun z hz => ?_⟩
   · simpa [f, hpD hz, dist_eq_norm, norm_sub_rev] using hq z (square_subset_grid n hz)
   · have h : z ∉ D := fun hd => htE hz (hDE hd)
@@ -340,10 +346,10 @@ private lemma exists_entire_limit :
     rw [tolerance_succ] at h₁
     linarith [dist_triangle (f z) ((p (n + 1)).eval z) ((1 - 2 * tolerance n : ℝ) : ℂ)]
 
-private lemma volume_rectangle {s t : Set ℝ} (hs : MeasurableSet s) (ht : MeasurableSet t) :
+private lemma volume_rectangle {s t : Set ℝ} :
     volume (rectangle s t) = volume s * volume t := by
   rw [show rectangle s t = Complex.measurableEquivRealProd ⁻¹' (s ×ˢ t) from rfl,
-    Complex.volume_preserving_equiv_real_prod.measure_preimage (hs.prod ht).nullMeasurableSet,
+    Complex.volume_preserving_equiv_real_prod.measure_preimage_equiv,
     Measure.volume_eq_prod, Measure.prod_prod]
 
 private def gapIntervals (n : ℕ) : Set ℝ :=
@@ -385,7 +391,7 @@ private lemma volume_gaps_le (n : ℕ) : volume (gaps n) ≤ ENNReal.ofReal (tol
       (measure_mono hcover).trans (measure_union_le _ _)
     _ ≤ ENNReal.ofReal (2 * gap n) * ENNReal.ofReal (2 * R) +
         ENNReal.ofReal (2 * R) * ENNReal.ofReal (2 * gap n) := by
-      rw [volume_rectangle hJ measurableSet_Icc, volume_rectangle measurableSet_Icc hJ, hvolI]
+      rw [volume_rectangle (s := J) (t := I), volume_rectangle (s := I) (t := J), hvolI]
       gcongr
     _ = _ := by
       have hgap : 0 ≤ 2 * gap n := by linarith [gap_pos n]
@@ -438,7 +444,7 @@ private lemma square_and_gaps_cover (N : ℕ) {S : Set ℂ}
 
 private lemma complex_volume_univ : volume (univ : Set ℂ) = ⊤ := by
   have h : rectangle univ univ = univ := by simp [rectangle]
-  rw [← h, volume_rectangle MeasurableSet.univ MeasurableSet.univ]
+  rw [← h, volume_rectangle]
   simp
 
 private lemma counterexample :

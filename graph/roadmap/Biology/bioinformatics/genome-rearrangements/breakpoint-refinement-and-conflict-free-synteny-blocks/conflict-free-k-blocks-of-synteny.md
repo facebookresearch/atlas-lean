@@ -1,6 +1,6 @@
 # Conflict-free k-blocks of synteny
 
-**Anchors.** Given two genomes $G_r$ and $G_o$, an *anchor* is a pair of orthologous, non-overlapping markers, one in each genome, each marker in exactly one anchor. An anchor $a$ is described by its chromosomes, its ranks $a_r$, $a_o$ among markers on those chromosomes, and a relative orientation $\sigma_a \in \{+1,-1\}$. For anchors $a, b$ on the same chromosome pair,
+**Anchors.** Given two genomes $G_r$ and $G_o$, an *anchor* is a pair of orthologous, non-overlapping markers, one in each genome, each marker in exactly one anchor. The set of anchors is finite. An anchor $a$ is described by its chromosomes, its ranks $a_r$, $a_o$ among markers on those chromosomes, and a relative orientation $\sigma_a \in \{+1,-1\}$. For anchors $a, b$ on the same chromosome pair,
 
 $$d(a,b) = \max\bigl(|b_r - a_r|,\, |b_o - a_o|\bigr),$$
 
@@ -8,22 +8,20 @@ and $d(a,b) = \infty$ otherwise.
 
 **Chaining graph.** For an integer $k \ge 1$ let $G_k$ be the directed graph on anchors with an arc $ab$ whenever $a_r < b_r$, $d(a,b) \le k$, and either $a_o < b_o$ with both orientations positive, or $a_o > b_o$ with both orientations negative.
 
-**Conflicts.**
+**Conflicts.** Ignore arc directions when forming connected components. Both conflict tests use the original graph $G_k$. For each anchor $x$, put $u_x = \sigma_x x_o$. Comparing these signed ranks reverses the order in $G_o$ for negatively oriented components. Two anchors $x,y$ agree in order if both $x_r < y_r \iff u_x < u_y$ and $y_r < x_r \iff u_y < u_x$ hold.
 
-- Type I: arcs $ab$ and $cd$ in the same connected component of $G_k$ conflict if the markers of $a,b,c,d$ do not appear in the same order in both genomes.
-- Type II: an arc $ab$ in component $C$ conflicts if some anchor $x$ whose marker lies between those of $a$ and $b$ in one genome belongs to a different component with at least $k$ vertices.
+- Type I: an arc $ab$ conflicts if there is an arc $cd$ in the same component and some $x \in \{a,b\}$ and $y \in \{c,d\}$ do not agree in order.
+- Type II: an arc $ab$ in component $C$ conflicts if some anchor $x$ whose marker lies strictly between those of $a$ and $b$ on the same chromosome in either genome belongs to a different component with at least $k$ vertices.
 
-Let $H_k$ be the subgraph of $G_k$ keeping only non-conflicting arcs. A *$k$-block* is a connected component of $H_k$ with more than $k$ vertices; its extreme genomic coordinates define a synteny block.
+Delete all conflicting arcs simultaneously, keeping all anchors, to obtain $H_k$. A *$k$-block* is a connected component of $H_k$ with more than $k$ vertices.
 
-**Properties.**
+## Remarks
 
-1. Synteny blocks from distinct $k$-blocks never intersect, in either genome (no type II conflicts).
-2. Within a $k$-block the markers are totally ordered consistently in both genomes (no type I conflicts), so each end of a block is a single anchor and the block ends are orthologous.
-3. With $n$ anchors and fixed $k$, the $k$-blocks are computed in $O(nk^2 + n\log n)$ time: sorting gives the ranks, $G_k$ has at most $kn$ arcs, and each arc is checked for conflicts against at most $k$ other arcs or vertices.
+The source's claims beyond the statement above.
 
-## Expansion
-
-A single parameter $k$ serves both as the maximal gap for chaining (number of intervening out-of-order markers) and as the minimal block size; using the same value prevents a block from lying inside another and prevents an irrelevant small block from breaking a large one. Instead of resolving conflicts, an NP-hard problem in some formulations, conflicting arcs are discarded, which may shorten blocks; the shortened ends are recovered by the subsequent alignment-based refinement of the region between consecutive blocks. Non-overlap and orthologous extremities are exactly what that refinement requires, since it aligns the sequence between two consecutive blocks with the sequences flanking their orthologues.
+1. The [extreme genomic coordinates](mem-span-iff.md) of a $k$-block define its synteny block. See [disjoint physical spans](disjoint-span.md) and [disjoint rank spans](disjoint-rank-span.md).
+2. See [marker order within a block](block-order.md), [uniqueness of the end anchors](exists-unique-end.md) and [orthologous ends](end-other.md).
+3. For $n$ anchors and fixed $k$, Lemaitre, Tannier, Gautier and Sagot (2008, Methods: building the synteny blocks, complexity paragraph) give a running time of $O(nk^2 + n\log n)$ for finding the $k$-blocks. Sorting determines the ranks. The graph $G_k$ has at most $kn$ arcs, and the conflict test for each arc examines at most $k$ other arcs or vertices.
 
 ## Sources
 

@@ -1165,22 +1165,6 @@ private theorem chap9S_one_eq_integral :
     (∑' k : ℕ, chap9S 1 k) = ∫ t in (0 : ℝ)..1, chap9G t :=
   chap9S_eq_integral_chap9G zero_le_one le_rfl
 
-private theorem integral_chap9G_eq_integral_h :
-    (∫ t in (0 : ℝ)..1, chap9G t)
-      = ∫ s in (0 : ℝ)..(Real.pi / 2), chap9G (Real.sin s) * Real.cos s := by
-  have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) (Real.pi / 2),
-      HasDerivAt Real.sin (Real.cos x) x := fun x _ => Real.hasDerivAt_sin x
-  have hcont : ContinuousOn Real.cos (Set.uIcc (0 : ℝ) (Real.pi / 2)) :=
-    Real.continuous_cos.continuousOn
-  have hg : ContinuousOn chap9G (Real.sin '' Set.uIcc (0 : ℝ) (Real.pi / 2)) :=
-    continuous_chap9G.continuousOn
-  have hsub : (∫ x in (0 : ℝ)..(Real.pi / 2), (chap9G ∘ Real.sin) x * Real.cos x)
-      = ∫ x in Real.sin 0..Real.sin (Real.pi / 2), chap9G x :=
-    intervalIntegral.integral_comp_mul_deriv' hderiv hcont hg
-  rw [Real.sin_zero, Real.sin_pi_div_two] at hsub
-  rw [← hsub]
-  simp only [Function.comp_apply]
-
 private theorem sin_mem_Ioo_pi_half {θ : ℝ} (h0 : 0 < θ) (h1 : θ < Real.pi / 2) :
     Real.sin θ ∈ Set.Ioo (0 : ℝ) 1 := by
   have hpi : 0 < Real.pi := Real.pi_pos

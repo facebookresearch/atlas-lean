@@ -41,7 +41,9 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumBroadcastTimeFixedK
 
 open MinimumBroadcastTime
 
-private structure TimedCalls {α : Type} (adj : α → α → Prop) (base : Set α) (K : ℕ) where
+/-- A broadcast schedule records each vertex's reception time and, for non-originators,
+the earlier neighbor that called it. A sender calls at most one vertex per round. -/
+structure TimedCalls {α : Type} (adj : α → α → Prop) (base : Set α) (K : ℕ) where
   time : α → ℕ
   sender : α → α
   time_le : ∀ v, time v ≤ K
@@ -49,7 +51,8 @@ private structure TimedCalls {α : Type} (adj : α → α → Prop) (base : Set 
   call : ∀ v, 0 < time v → adj (sender v) v ∧ time (sender v) < time v
   unique : ∀ v w, 0 < time v → time v = time w → sender v = sender w → v = w
 
-private theorem feasible_iff_timedCalls (i : MinimumBroadcastTimeInstance) :
+/-- A broadcast is feasible exactly when it admits a schedule of first receptions. -/
+theorem feasible_iff_timedCalls (i : MinimumBroadcastTimeInstance) :
     MinimumBroadcastTimeFeasible i ↔
       Nonempty (TimedCalls (Graph i).Adj (baseSet i) i.2.2.2) := by
   classical
@@ -820,7 +823,9 @@ private def timedCalls_transfer {α β : Type} {adj₁ : α → α → Prop} {ad
     intro v w hv ht hs
     exact e.symm.injective (s.unique _ _ hv ht (e.injective hs))
 
-private theorem timedCalls_equiv {α β : Type} {adj₁ : α → α → Prop} {adj₂ : β → β → Prop}
+/-- Relabeling vertices while preserving adjacency and originators preserves the existence
+of a broadcast schedule with the given deadline. -/
+theorem timedCalls_equiv {α β : Type} {adj₁ : α → α → Prop} {adj₂ : β → β → Prop}
     {base₁ : Set α} {base₂ : Set β} {K : ℕ} (e : α ≃ β)
     (ha : ∀ u v, adj₂ (e u) (e v) ↔ adj₁ u v) (hb : ∀ u, e u ∈ base₂ ↔ u ∈ base₁) :
     Nonempty (TimedCalls adj₂ base₂ K) ↔ Nonempty (TimedCalls adj₁ base₁ K) := by
@@ -1619,15 +1624,12 @@ private theorem serialize_correct {K : ℕ} (hK : 4 ≤ K) (φ : DenseSAT.CNF) :
   exact (matrix_sat φ _ (bound_width φ)).symm
 
 open Cslib.Complexity.CookLevin.Hardness Cslib.Complexity.DenseSAT in
-/-- **SAT reduces to MINIMUM BROADCAST TIME for every fixed `K ≥ 4`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND49], comment (Garey and
-Johnson, unpublished). -/
-public theorem satDec_polyManyOneRed_minimumBroadcastTimeFixedK (K : ℕ) (hK : 4 ≤ K) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (minimumBroadcastTimeFixedKDec K)
-    := by
+/-- The fixed-bound SAT reduction produces a well-formed broadcast instance even on inputs
+that do not encode a formula. -/
+theorem exists_wellFormed_reduction (K : ℕ) (hK : 4 ≤ K) :
+    ∃ f : List Bool → List Bool, IsPolyTime f ∧ ∀ x, ∃ i,
+      f x = bitEncode i ∧ WellFormed (withBound K i) ∧
+      Cslib.CookLevin.satDec x = minimumBroadcastTimeFixedKDec K (f x) := by
   obtain ⟨p, R, ⟨V₀⟩, hR⟩ := Cslib.Complexity.SatVerifier.Machine.satDec_mem_NP
   let V : Turing.TM2ComputableInPolyTime Verifier.pairEncode (fun b : Bool => [b]) (R ∘ id) :=
     TM2Composition.compComputable ToCanonical.computable V₀
@@ -1636,8 +1638,21 @@ public theorem satDec_polyManyOneRed_minimumBroadcastTimeFixedK (K : ℕ) (hK : 
     (L' := fun a => Cslib.CookLevin.satDec a = true) (fun _ => Iff.rfl) hR x
   have he : ∃ φ, red V p x = DenseSAT.encodeCNF φ := ⟨_, rfl⟩
   obtain ⟨φ, hφ⟩ := he
+  refine ⟨_, ?_, gadget_wellFormed hK (matrix φ (DenseSAT.encodeCNF φ).length), ?_⟩
+  · rw [Function.comp_apply, hφ, serialize_apply hK]
   apply Bool.eq_iff_iff.mpr
   rw [Function.comp_apply, hφ, serialize_correct hK, ← hφ]
   exact hc
+
+/-- **SAT reduces to MINIMUM BROADCAST TIME for every fixed `K ≥ 4`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND49], comment (Garey and
+Johnson, unpublished). -/
+public theorem satDec_polyManyOneRed_minimumBroadcastTimeFixedK (K : ℕ) (hK : 4 ≤ K) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (minimumBroadcastTimeFixedKDec K) := by
+  obtain ⟨f, hf, h⟩ := exists_wellFormed_reduction K hK
+  exact ⟨f, hf, fun x => (h x).choose_spec.2.2⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumBroadcastTimeFixedK

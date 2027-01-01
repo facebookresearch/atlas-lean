@@ -9,7 +9,7 @@ Integrating by parts, $\mathbb{E}[\varphi(v) x(v)] = \mathbb{E}[\bar\varphi(v) x
 ## Depends on
 
 - [Ironed virtual valuation](ironed-virtual-valuation.md)
-- [Optimal auctions for regular distributions](../optimal-auctions-and-virtual-valuations/remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
+- [Optimal auctions for regular distributions](../optimal-auctions-and-virtual-valuations/optimality-of-virtual-surplus-maximization.md)
 
 ## Proof depends on
 

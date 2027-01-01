@@ -16,13 +16,15 @@ If a mass-action system has, for one vector of positive rate constants, a positi
 
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
-
-## Expansion
-
-*Proof in the source.* Proposition 3.6(a) uses the implicit function theorem to obtain a norm-open parameter neighbourhood, which is Zariski dense. Its eigenvalue clause uses the Hurwitz-determinant criterion, and its dimension clause uses the tangent-space dimension theorem cited there to Cox, Little and O'Shea, §9.6, Theorem 9.
-
-*Proof prerequisites.* The Hurwitz-determinant criterion for the number of eigenvalues with negative real part; the Zariski density of Euclidean balls in $\mathbb{R}^m$; the tangent-space dimension theorem for varieties. Part (b) of the proposition, on Tikhonov–Fenichel parameter values, is not stated here.
+- [Hurwitz determinants for the reduced mass-action characteristic polynomial](hurwitz-determinants-for-the-reduced-mass-action-characteristic-polynomial.md)
+- [Maximal Jacobian rank gives a positive component of stoichiometric codimension](maximal-jacobian-rank-gives-a-positive-component-of-stoichiometric-codimension.md)
+- [Nonempty Euclidean balls are Zariski dense](nonempty-euclidean-balls-are-zariski-dense.md)
+- [Deficient-Jacobian equilibrium locus](deficient-jacobian-equilibrium-locus.md)
+- [Vanishing-Hurwitz-determinant equilibrium locus](vanishing-hurwitz-determinant-equilibrium-locus.md)
+- [Exceptional equilibrium loci are real algebraic](exceptional-equilibrium-loci-are-real-algebraic.md)
+- [Positive zeros persist in a parameter ball](positive-zeros-persist-in-a-parameter-ball.md)
+- [A positive equilibrium has a local good neighbourhood](a-positive-equilibrium-has-a-local-good-neighbourhood.md)
 
 ## Sources
 
-- E. Feliu, S. Walcher and C. Wiuf, *Critical parameters for singular perturbation reductions of chemical reaction networks*, Journal of Nonlinear Science 32 (2022) 83, <https://doi.org/10.1007/s00332-022-09843-4>; published version, Definition 2.2 (stoichiometric subspace, dimension and codimension of a network), system (2), and Proposition 3.6(a) with its proof.
+- E. Feliu, S. Walcher and C. Wiuf, *Critical parameters for singular perturbation reductions of chemical reaction networks*, Journal of Nonlinear Science 32 (2022) 83, <https://doi.org/10.1007/s00332-022-09843-4>; published version, Definition 2.2 (stoichiometric subspace, dimension and codimension of a network), system (2), and Proposition 3.6(a) with its proof. Part (b) of the proposition, on Tikhonov–Fenichel parameter values, is not stated here.

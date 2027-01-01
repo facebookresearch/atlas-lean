@@ -86,7 +86,7 @@ example :
     ∑ β ∈ Finset.univ.filter (fun β : Fin 3 → Fin 3 => IsParkingFunction 3 β ∧ Monotone β),
       fiberCount β {1} = 5 := by
   calc
-    _ = countWith 3 (· > ·) {1} := sum_ndpf_multisetDescent_eq 3 {1} (by decide)
+    _ = countWith 3 (· > ·) {1} := sum_ndpf_multisetDescent_eq 3 {1}
     _ = 5 := by decide
 
 end MetaMathlibExt.sum_ndpf_multisetDescent_eq

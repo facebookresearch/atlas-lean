@@ -1,10 +1,12 @@
 # The orthocenter of an acute triangle is the incenter of its orthic triangle
 
-Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Euclidean affine space, so that $ABC$ is a nondegenerate triangle. Write $|XY|$ for the distance between points $X$ and $Y$, $\angle XYZ \in [0, \pi]$ for the unoriented angle at $Y$ between distinct points $X \ne Y \ne Z$, and $a = |BC|$, $b = |CA|$, $c = |AB|$ for the side lengths. Suppose that all three angles of the triangle are less than $\pi/2$. Let $D$, $E$, $F$ be the feet of the altitudes from $A$, $B$, $C$, the orthogonal projections of each vertex to the line through the other two, and let $H$ be the orthocenter, the common point of the three altitudes. Then $D$, $E$, $F$ are affinely independent, and $H$ is the incenter of the triangle $DEF$: it lies in its interior and on the internal bisectors of its three angles, so that
+Let $A$, $B$, $C$ be affinely independent points of a real Euclidean affine space (of any dimension), so that $ABC$ is a nondegenerate triangle. Write $|XY|$ for the distance between points $X$ and $Y$, $\angle XYZ \in [0, \pi]$ for the unoriented angle at $Y$ between distinct points $X \ne Y \ne Z$, and $a = |BC|$, $b = |CA|$, $c = |AB|$ for the side lengths. Suppose that all three angles of the triangle are less than $\pi/2$. Let $D$, $E$, $F$ be the feet of the altitudes from $A$, $B$, $C$, the orthogonal projections of each vertex to the line through the other two, and let $H$ be the orthocenter, the common point of the three altitudes. Then $D$, $E$, $F$ are affinely independent, and $H$ is the incenter of the triangle $DEF$: it lies in its interior and on the internal bisectors of its three angles, so that
 
 $$
 \angle EDH = \angle HDF, \qquad \angle FEH = \angle HED, \qquad \angle DFH = \angle HFE.
 $$
+
+Johnson, Kedlaya (not read; unverified) and Wikipedia state the theorem in the Euclidean plane; the general statement in an arbitrary real Euclidean affine space is derived here.
 
 ## Sources
 

@@ -183,6 +183,50 @@ private structure FinishListSortSuccessPost (state : MergeState κ ν)
   finalPhysicalBound :
     (MergeMemorySnapshot.ofState result.state).PhysicalBound
 
+private theorem finishListSortTraced_inactive_safe
+    (state : MergeState κ ν) (reverse : Bool) (inputSize : Nat)
+    (hInactive : (reverse && decide (1 < inputSize)) = false)
+    (hInv : TempStorageInv state.a state.alloced)
+    (hLive : state.a.Live)
+    (hPhysical : (MergeMemorySnapshot.ofState state).PhysicalBound)
+    (hMode : SortSlice.ValuesModeInvariant state.a.hasValues state.data) :
+    ∃ result, FinishListSortSuccessPost state reverse inputSize result := by
+  let result : ListSortImplResult κ ν :=
+    { state := mergeFreemem state, returnCode := 0, fuelExhausted := false }
+  have hFinish : finishListSortTraced? state reverse inputSize 0 false =
+      (TraceResult.pure result).appendMemoryEvent (listSortCleanupMemoryEvent state) := by
+    rw [finishListSortTraced?, ite_eq_right (by simpa using hInactive)]
+  have hEvents := finishListSortTraced_cleanup_event_inactive_exact
+    state reverse inputSize 0 false hInactive
+  have hFrame := mergeFreemem_frame state hInv
+  refine ⟨result, ?_⟩
+  exact
+    { resultEq := by rw [hFinish]; rfl
+      returnCode := rfl
+      resultFuel := rfl
+      traceSafety := by
+        rw [hFinish]
+        exact ListSortTraceSafety.appendMemoryEvent _ _ (ListSortTraceSafety.pure result)
+      memoryEventsValid := by
+        simpa [AccessTrace.memoryEventsValid, hEvents, MergeMemoryEvent.Valid,
+          listSortCleanupMemoryEvent] using
+          MergeMemoryEvent.cleanupValid_ofState_mergeFreemem state.a.hasValues state
+            hInv hLive rfl hMode
+      memoryEventsBounded := by
+        simp [AccessTrace.mergeMemoryEventsBounded, hEvents, listSortCleanupMemoryEvent]
+      memoryTail := by
+        refine ⟨[], MergeMemorySnapshot.ofState state, ?_, rfl⟩
+        rw [hEvents]
+        rfl
+      tempInvariant := mergeFreemem_tempStorageInv state hInv
+      valuesMode := by
+        change SortSlice.ValuesModeInvariant (mergeFreemem state).a.hasValues
+          (mergeFreemem state).data
+        rw [hFrame.2.2.2.2.2.2.2.1, hFrame.2.2.1]
+        exact hMode
+      hasValuesFrame := hFrame.2.2.2.2.2.2.2.1
+      finalPhysicalBound := MergeMemoryCallEvent.physicalBound_of_mergeFreemem state hPhysical }
+
 private theorem finishListSortTraced_success_safe
     (state : MergeState κ ν) (reverse : Bool) (inputSize : Nat)
     (hExtent : state.data.entries.size = inputSize)
@@ -193,60 +237,7 @@ private theorem finishListSortTraced_success_safe
     ∃ result, FinishListSortSuccessPost state reverse inputSize result := by
   cases reverse with
   | false =>
-      let result : ListSortImplResult κ ν :=
-        { state := mergeFreemem state
-          returnCode := 0
-          fuelExhausted := false }
-      refine ⟨result, ?_⟩
-      exact
-        { resultEq := by
-            simp [finishListSortTraced?, TraceResult.pure, result]
-          returnCode := rfl
-          resultFuel := rfl
-          traceSafety := by
-            simpa [finishListSortTraced?, result] using
-              (ListSortTraceSafety.appendMemoryEvent (TraceResult.pure result)
-                (listSortCleanupMemoryEvent state)
-                (ListSortTraceSafety.pure result))
-          memoryEventsValid := by
-            have hcleanup := MergeMemoryEvent.cleanupValid_ofState_mergeFreemem
-              state.a.hasValues state hInv hLive rfl hMode
-            rw [AccessTrace.memoryEventsValid]
-            intro event hevent
-            simp [finishListSortTraced?, TraceResult.pure,
-              TraceResult.appendMemoryEvent, AccessTrace.empty,
-              AccessTrace.singletonMemoryEvent] at hevent
-            subst event
-            simpa [MergeMemoryEvent.Valid, listSortCleanupMemoryEvent] using
-              hcleanup
-          memoryEventsBounded := by
-            rw [AccessTrace.mergeMemoryEventsBounded]
-            intro event hevent
-            simp [finishListSortTraced?, TraceResult.pure,
-              TraceResult.appendMemoryEvent, AccessTrace.empty,
-              AccessTrace.singletonMemoryEvent] at hevent
-            subst event
-            trivial
-          memoryTail := by
-            refine ⟨[], MergeMemorySnapshot.ofState state, ?_, rfl⟩
-            simp [finishListSortTraced?, TraceResult.pure,
-              TraceResult.appendMemoryEvent, AccessTrace.empty,
-              AccessTrace.singletonMemoryEvent, listSortCleanupMemoryEvent,
-              result]
-          tempInvariant := by
-            simpa [result] using mergeFreemem_tempStorageInv state hInv
-          valuesMode := by
-            have hframe := mergeFreemem_frame state hInv
-            change SortSlice.ValuesModeInvariant (mergeFreemem state).a.hasValues
-              (mergeFreemem state).data
-            rw [hframe.2.2.2.2.2.2.2.1, hframe.2.2.1]
-            exact hMode
-          hasValuesFrame := by
-            have hframe := mergeFreemem_frame state hInv
-            simpa [result] using hframe.2.2.2.2.2.2.2.1
-          finalPhysicalBound := by
-            simpa [result] using
-              MergeMemoryCallEvent.physicalBound_of_mergeFreemem state hPhysical }
+      exact finishListSortTraced_inactive_safe state false inputSize rfl hInv hLive hPhysical hMode
   | true =>
       by_cases hActive : 1 < inputSize
       · have hhi : Int.ofNat inputSize ≤
@@ -367,61 +358,8 @@ private theorem finishListSortTraced_success_safe
               simpa [result] using
                 MergeMemoryCallEvent.physicalBound_of_mergeFreemem updated
                   hupdatedPhysical }
-      · let result : ListSortImplResult κ ν :=
-          { state := mergeFreemem state
-            returnCode := 0
-            fuelExhausted := false }
-        refine ⟨result, ?_⟩
-        exact
-          { resultEq := by
-              simp [finishListSortTraced?, hActive, TraceResult.pure, result]
-            returnCode := rfl
-            resultFuel := rfl
-            traceSafety := by
-              simpa [finishListSortTraced?, hActive, result] using
-                (ListSortTraceSafety.appendMemoryEvent (TraceResult.pure result)
-                  (listSortCleanupMemoryEvent state)
-                  (ListSortTraceSafety.pure result))
-            memoryEventsValid := by
-              have hcleanup := MergeMemoryEvent.cleanupValid_ofState_mergeFreemem
-                state.a.hasValues state hInv hLive rfl hMode
-              rw [AccessTrace.memoryEventsValid]
-              intro event hevent
-              simp [finishListSortTraced?, hActive, TraceResult.pure,
-                TraceResult.appendMemoryEvent, AccessTrace.empty,
-                AccessTrace.singletonMemoryEvent] at hevent
-              subst event
-              simpa [MergeMemoryEvent.Valid, listSortCleanupMemoryEvent] using
-                hcleanup
-            memoryEventsBounded := by
-              rw [AccessTrace.mergeMemoryEventsBounded]
-              intro event hevent
-              simp [finishListSortTraced?, hActive, TraceResult.pure,
-                TraceResult.appendMemoryEvent, AccessTrace.empty,
-                AccessTrace.singletonMemoryEvent] at hevent
-              subst event
-              trivial
-            memoryTail := by
-              refine ⟨[], MergeMemorySnapshot.ofState state, ?_, rfl⟩
-              simp [finishListSortTraced?, hActive, TraceResult.pure,
-                TraceResult.appendMemoryEvent, AccessTrace.empty,
-                AccessTrace.singletonMemoryEvent, listSortCleanupMemoryEvent,
-                result]
-            tempInvariant := by
-              simpa [result] using mergeFreemem_tempStorageInv state hInv
-            valuesMode := by
-              have hframe := mergeFreemem_frame state hInv
-              change SortSlice.ValuesModeInvariant (mergeFreemem state).a.hasValues
-                (mergeFreemem state).data
-              rw [hframe.2.2.2.2.2.2.2.1, hframe.2.2.1]
-              exact hMode
-            hasValuesFrame := by
-              have hframe := mergeFreemem_frame state hInv
-              simpa [result] using hframe.2.2.2.2.2.2.2.1
-            finalPhysicalBound := by
-              simpa [result] using
-                MergeMemoryCallEvent.physicalBound_of_mergeFreemem state
-                  hPhysical }
+      · exact finishListSortTraced_inactive_safe state true inputSize (by simp [hActive])
+          hInv hLive hPhysical hMode
 
 /-! ## Scan invariant and certificates -/
 
@@ -595,6 +533,22 @@ private theorem ListSortExecutionPost.rebase
     ListSortExecutionPost execution mode replacement result := by
   subst replacement
   exact hPost
+
+-- A prefix with no memory events leaves the continuation's memory tail intact.
+private theorem ListSortExecutionPost.bind_of_events_nil {α}
+    {current : TraceResult α} {next : α → TraceResult (ListSortImplResult κ ν)}
+    {value : α} {result : ListSortImplResult κ ν} {mode : Bool}
+    {start middle : MergeMemorySnapshot}
+    (hResult : current.result = some value)
+    (hSafe : ListSortTraceSafety current)
+    (hEvents : current.trace.memoryEvents = []) (hStart : middle = start)
+    (hNext : ListSortExecutionPost (next value) mode middle result) :
+    ListSortExecutionPost (current.bind next) mode start result := by
+  exact ListSortExecutionPost.bind_segment _ _ value result mode start start hResult hSafe
+    (memoryEventsValid_of_events_nil _ _ hEvents)
+    (mergeMemoryEventsBounded_of_events_nil _ hEvents)
+    (mergeMemorySegment_of_events_nil _ _ hEvents)
+    (ListSortExecutionPost.rebase _ _ _ _ _ hStart hNext)
 
 private structure ListSortImplExecutionPost
     (lt : BoolComparator κ) (reverse hasKeyfunc : Bool)
@@ -1041,6 +995,29 @@ private theorem poweredPrefix_of_frame
   rw [hListlen, hBasekeys, hPending]
   exact hPowered
 
+-- Both choices of whether to extend the run start with the same successful count.
+private theorem listSortScanTraced_of_countRun
+    {fuel lo remaining inputSize : Nat} {state : MergeState κ ν} {reverse : Bool}
+    {counted : CountRunResult κ ν} {start : MergeMemorySnapshot}
+    (hRemaining : remaining ≠ 0)
+    (hCounted : CountRunSafetyPost state state.data (Int.ofNat lo) remaining counted)
+    (hStart : start = MergeMemorySnapshot.ofState state)
+    (hAfter : ∃ result, ListSortExecutionPost
+      (listSortAfterCountTraced?
+        (fun s l n => listSortScanTraced? fuel s l n reverse inputSize)
+        state lo remaining reverse inputSize counted)
+      state.a.hasValues start result) :
+    ∃ result, ListSortExecutionPost
+      (listSortScanTraced? (fuel + 1) state lo remaining reverse inputSize)
+      state.a.hasValues (MergeMemorySnapshot.ofState state) result := by
+  obtain ⟨result, hAfter⟩ := hAfter
+  refine ⟨result, ?_⟩
+  rw [listSortScanTraced?, ite_eq_right hRemaining]
+  exact ListSortExecutionPost.bind_of_events_nil hCounted.resultEq
+    (ListSortTraceSafety.of_noPushes _ hCounted.traceFuel hCounted.accessesInBounds
+      hCounted.tempAccessesLive hCounted.noPushes)
+    (countRunTraced_memoryEvents_eq_nil _ _ _ _) hStart hAfter
+
 private theorem listSortScanTraced_safe_core :
     ∀ (fuel : Nat) (state : MergeState κ ν) (lo scanned remaining : Nat)
       (reverse : Bool) (inputSize : Nat) (lt : BoolComparator κ)
@@ -1189,10 +1166,21 @@ private theorem listSortScanTraced_safe_core :
         have hSignedCompare := pySSize_slt_eq_nat_lt
           (BitVec.ofNat 64 counted.length : PySSize) nextMinrun.result
           hRunWordNonnegative hTargetNonnegative
+        have hStateInstalledSnapshot :
+            MergeMemorySnapshot.ofState installed =
+              MergeMemorySnapshot.ofState state :=
+          mergeMemorySnapshot_eq_of_storage_frame state installed
+            (by simp [installed, countedState, installMinrunState])
+            (by simp [installed, countedState, installMinrunState])
+            hInstalledDataSize hInv.valuesMode hInstalledMode
+        refine listSortScanTraced_of_countRun hRemaining hCounted hStateInstalledSnapshot ?_
+        simp only [listSortAfterCountTraced?, hCounted.resultFuel, Bool.false_eq_true,
+          hCountedValid, ↓reduceIte]
         by_cases hExtend :
             (BitVec.ofNat 64 counted.length : PySSize).slt nextMinrun.result =
               true
-        · have hRunLtTarget : counted.length < target := by
+        · rw [ite_eq_left hExtend]
+          have hRunLtTarget : counted.length < target := by
             rw [hSignedCompare,
               listSizeWord_toNat
                 (hCountedWithin.trans
@@ -1331,18 +1319,6 @@ private theorem listSortScanTraced_safe_core :
             mergeMemorySnapshot_eq_of_storage_frame installed extended rfl rfl
               (by simpa [extended] using hSorted.sizeEq) hInstalledMode
               hExtendedMode
-          have hAfterFromInstalled :
-              ListSortExecutionPost
-                (listSortAfterExtensionTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  lo remaining reverse inputSize
-                  counted.length target
-                  (extended, force, sorted.fuelExhausted))
-                installed.a.hasValues (MergeMemorySnapshot.ofState extended)
-                result := by
-            simpa [extended] using hAfter
           have hSortedSafe : ListSortTraceSafety
               (binarysortTraced? installed installed.data (Int.ofNat lo)
                 force counted.length) :=
@@ -1352,170 +1328,10 @@ private theorem listSortScanTraced_safe_core :
               (binarysortTraced? installed installed.data (Int.ofNat lo)
                 force counted.length).trace.memoryEvents = [] :=
             binarysortTraced_memoryEvents_eq_nil _ _ _ _ _
-          have hSortedSegment :
-              (binarysortTraced? installed installed.data (Int.ofNat lo)
-                force counted.length).trace.MergeMemorySegment
-                  (MergeMemorySnapshot.ofState installed)
-                  (MergeMemorySnapshot.ofState extended) := by
-            simpa [hInstalledExtendedSnapshot] using
-              (mergeMemorySegment_of_events_nil
-                (binarysortTraced? installed installed.data (Int.ofNat lo)
-                  force counted.length)
-                (MergeMemorySnapshot.ofState installed) hSortedEvents)
-          have hBinaryPost : ListSortExecutionPost
-              ((binarysortTraced? installed installed.data (Int.ofNat lo)
-                  force counted.length).bind fun sorted =>
-                listSortAfterExtensionTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  lo remaining reverse inputSize
-                  counted.length target
-                  ({ installed with data := sorted.slice }, force,
-                    sorted.fuelExhausted))
-              installed.a.hasValues (MergeMemorySnapshot.ofState installed)
-              result := by
-            apply ListSortExecutionPost.bind_segment _ _ sorted result
-              installed.a.hasValues (MergeMemorySnapshot.ofState installed)
-                (MergeMemorySnapshot.ofState extended)
-              hSorted.resultEq hSortedSafe
-              (memoryEventsValid_of_events_nil _ _ hSortedEvents)
-              (mergeMemoryEventsBounded_of_events_nil _ hSortedEvents)
-              hSortedSegment
-            simpa [extended] using hAfterFromInstalled
-          have hPostCountSafe : ListSortTraceSafety
-              (listSortAfterCountTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                state lo remaining reverse inputSize counted) := by
-            have hBind := ListSortTraceSafety.bind
-              (binarysortTraced? installed installed.data (Int.ofNat lo)
-                force counted.length)
-              (fun sorted =>
-                listSortAfterExtensionTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  lo remaining reverse inputSize
-                  counted.length target
-                  ({ installed with data := sorted.slice }, force,
-                    sorted.fuelExhausted))
-              sorted hSorted.resultEq hSortedSafe hAfter.traceSafety
-            simpa [listSortAfterCountTraced?, hCounted.resultFuel,
-              hCountedValid, countedState, nextMinrun, installed, target,
-              force, hExtend, extended] using hBind
-          have hStateInstalledSnapshot :
-              MergeMemorySnapshot.ofState installed =
-                MergeMemorySnapshot.ofState state :=
-            mergeMemorySnapshot_eq_of_storage_frame state installed
-              (by simp [installed, countedState, installMinrunState])
-              (by simp [installed, countedState, installMinrunState])
-              hInstalledDataSize hInv.valuesMode hInstalledMode
-          have hPostCountMemory : ListSortExecutionPost
-              (listSortAfterCountTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                state lo remaining reverse inputSize counted)
-              state.a.hasValues (MergeMemorySnapshot.ofState state) result := by
-            have hBinaryPost' : ListSortExecutionPost
-                ((binarysortTraced? installed installed.data (Int.ofNat lo)
-                    force counted.length).bind fun sorted =>
-                  listSortAfterExtensionTraced?
-                    (fun nextState nextLo nextRemaining =>
-                      listSortScanTraced? fuel nextState nextLo nextRemaining
-                        reverse inputSize)
-                    lo remaining reverse inputSize
-                    counted.length target
-                    ({ installed with data := sorted.slice }, force,
-                      sorted.fuelExhausted))
-                state.a.hasValues (MergeMemorySnapshot.ofState state) result := by
-              exact ListSortExecutionPost.rebase _ _ _ _ _
-                hStateInstalledSnapshot hBinaryPost
-            simpa [listSortAfterCountTraced?, hCounted.resultFuel,
-              hCountedValid, countedState, nextMinrun, installed, target,
-              force, hExtend, extended] using hBinaryPost'
-          have hCountSafe : ListSortTraceSafety
-              (countRunTraced? state state.data (Int.ofNat lo) remaining) :=
-            ListSortTraceSafety.of_noPushes _ hCounted.traceFuel
-              hCounted.accessesInBounds hCounted.tempAccessesLive
-              hCounted.noPushes
-          have hCountEvents :
-              (countRunTraced? state state.data (Int.ofNat lo)
-                remaining).trace.memoryEvents = [] :=
-            countRunTraced_memoryEvents_eq_nil _ _ _ _
-          have hWholePost : ListSortExecutionPost
-              ((countRunTraced? state state.data (Int.ofNat lo) remaining).bind
-                fun counted => listSortAfterCountTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  state lo remaining reverse inputSize counted)
-              state.a.hasValues (MergeMemorySnapshot.ofState state) result := by
-            exact ListSortExecutionPost.bind_segment _ _ counted result
-              state.a.hasValues (MergeMemorySnapshot.ofState state)
-              (MergeMemorySnapshot.ofState state) hCounted.resultEq hCountSafe
-              (memoryEventsValid_of_events_nil _ _ hCountEvents)
-              (mergeMemoryEventsBounded_of_events_nil _ hCountEvents)
-              (mergeMemorySegment_of_events_nil _ _ hCountEvents)
-              hPostCountMemory
-          have hWholeSafe := ListSortTraceSafety.bind
-            (countRunTraced? state state.data (Int.ofNat lo) remaining)
-            (fun counted => listSortAfterCountTraced?
-              (fun nextState nextLo nextRemaining =>
-                listSortScanTraced? fuel nextState nextLo nextRemaining
-                  reverse inputSize)
-              state lo remaining reverse inputSize counted)
-            counted hCounted.resultEq hCountSafe hPostCountSafe
-          have hPostCountEq :
-              (listSortAfterCountTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                state lo remaining reverse inputSize counted).result =
-                some result := by
-            have hBinaryResult :
-                ((binarysortTraced? installed installed.data (Int.ofNat lo)
-                    force counted.length).bind fun sorted =>
-                  listSortAfterExtensionTraced?
-                    (fun nextState nextLo nextRemaining =>
-                      listSortScanTraced? fuel nextState nextLo nextRemaining
-                        reverse inputSize)
-                    lo remaining reverse inputSize
-                    counted.length target
-                    ({ installed with data := sorted.slice }, force,
-                      sorted.fuelExhausted)).result = some result :=
-              (TraceResult.bind_result_of_eq_some _ _ sorted
-                hSorted.resultEq).trans hAfter.resultEq
-            simpa [listSortAfterCountTraced?, hCounted.resultFuel,
-              hCountedValid, countedState, nextMinrun, installed, target,
-              force, hExtend, extended] using hBinaryResult
-          refine ⟨result, ?_⟩
-          exact
-            { resultEq := by
-                rw [listSortScanTraced?, if_neg hRemaining]
-                exact (TraceResult.bind_result_of_eq_some _ _ counted
-                  hCounted.resultEq).trans hPostCountEq
-              returnCode := hAfter.returnCode
-              resultFuel := hAfter.resultFuel
-              traceSafety := by
-                simpa [listSortScanTraced?, hRemaining] using hWholeSafe
-              memoryEventsValid := by
-                simpa [listSortScanTraced?, hRemaining] using
-                  hWholePost.memoryEventsValid
-              memoryEventsBounded := by
-                simpa [listSortScanTraced?, hRemaining] using
-                  hWholePost.memoryEventsBounded
-              memoryTail := by
-                simpa [listSortScanTraced?, hRemaining] using
-                  hWholePost.memoryTail
-              finalTempInvariant := hAfter.finalTempInvariant
-              finalValuesMode := hAfter.finalValuesMode
-              finalHasValues := hAfter.finalHasValues.trans (by
-                simp [extended, installed, countedState, installMinrunState])
-              finalPhysicalBound := hAfter.finalPhysicalBound }
-        · have hRunNotLtTarget : ¬ counted.length < target := by
+          exact ⟨result, ListSortExecutionPost.bind_of_events_nil hSorted.resultEq hSortedSafe
+            hSortedEvents hInstalledExtendedSnapshot hAfter⟩
+        · rw [ite_eq_right hExtend]
+          have hRunNotLtTarget : ¬ counted.length < target := by
             intro hlt
             apply hExtend
             rw [hSignedCompare,
@@ -1586,112 +1402,7 @@ private theorem listSortScanTraced_safe_core :
                 hAdaptiveAfter hFound
               apply ih _ _ _ _ _ _ _ _ hNextInv
               omega
-          rcases hAfter with ⟨result, hAfter⟩
-          have hStateInstalledSnapshot :
-              MergeMemorySnapshot.ofState installed =
-                MergeMemorySnapshot.ofState state :=
-            mergeMemorySnapshot_eq_of_storage_frame state installed
-              (by simp [installed, countedState, installMinrunState])
-              (by simp [installed, countedState, installMinrunState])
-              hInstalledDataSize hInv.valuesMode hInstalledMode
-          have hPostCountMemory : ListSortExecutionPost
-              (listSortAfterCountTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                state lo remaining reverse inputSize counted)
-              state.a.hasValues (MergeMemorySnapshot.ofState state) result := by
-            have hAfter' : ListSortExecutionPost
-                (listSortAfterExtensionTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  lo remaining reverse inputSize
-                  counted.length target
-                  (installed, counted.length, false))
-                state.a.hasValues (MergeMemorySnapshot.ofState state) result := by
-              exact ListSortExecutionPost.rebase _ _ _ _ _
-                hStateInstalledSnapshot (by
-                  simpa [installed, countedState, installMinrunState] using
-                    hAfter)
-            simpa [listSortAfterCountTraced?, hCounted.resultFuel,
-              hCountedValid, countedState, nextMinrun, installed, target,
-              force, hExtend] using hAfter'
-          have hPostCountSafe : ListSortTraceSafety
-              (listSortAfterCountTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                state lo remaining reverse inputSize counted) := by
-            simpa [listSortAfterCountTraced?, hCounted.resultFuel,
-              hCountedValid, countedState, nextMinrun, installed, target,
-              force, hExtend] using hAfter.traceSafety
-          have hCountSafe : ListSortTraceSafety
-              (countRunTraced? state state.data (Int.ofNat lo) remaining) :=
-            ListSortTraceSafety.of_noPushes _ hCounted.traceFuel
-              hCounted.accessesInBounds hCounted.tempAccessesLive
-              hCounted.noPushes
-          have hCountEvents :
-              (countRunTraced? state state.data (Int.ofNat lo)
-                remaining).trace.memoryEvents = [] :=
-            countRunTraced_memoryEvents_eq_nil _ _ _ _
-          have hWholePost : ListSortExecutionPost
-              ((countRunTraced? state state.data (Int.ofNat lo) remaining).bind
-                fun counted => listSortAfterCountTraced?
-                  (fun nextState nextLo nextRemaining =>
-                    listSortScanTraced? fuel nextState nextLo nextRemaining
-                      reverse inputSize)
-                  state lo remaining reverse inputSize counted)
-              state.a.hasValues (MergeMemorySnapshot.ofState state) result := by
-            exact ListSortExecutionPost.bind_segment _ _ counted result
-              state.a.hasValues (MergeMemorySnapshot.ofState state)
-              (MergeMemorySnapshot.ofState state) hCounted.resultEq hCountSafe
-              (memoryEventsValid_of_events_nil _ _ hCountEvents)
-              (mergeMemoryEventsBounded_of_events_nil _ hCountEvents)
-              (mergeMemorySegment_of_events_nil _ _ hCountEvents)
-              hPostCountMemory
-          have hWholeSafe := ListSortTraceSafety.bind
-            (countRunTraced? state state.data (Int.ofNat lo) remaining)
-            (fun counted => listSortAfterCountTraced?
-              (fun nextState nextLo nextRemaining =>
-                listSortScanTraced? fuel nextState nextLo nextRemaining
-                  reverse inputSize)
-              state lo remaining reverse inputSize counted)
-            counted hCounted.resultEq hCountSafe hPostCountSafe
-          have hPostCountEq :
-              (listSortAfterCountTraced?
-                (fun nextState nextLo nextRemaining =>
-                  listSortScanTraced? fuel nextState nextLo nextRemaining
-                    reverse inputSize)
-                state lo remaining reverse inputSize counted).result =
-                some result := by
-            simpa [listSortAfterCountTraced?, hCounted.resultFuel,
-              hCountedValid, countedState, nextMinrun, installed, target,
-              force, hExtend] using hAfter.resultEq
-          refine ⟨result, ?_⟩
-          exact
-            { resultEq := by
-                rw [listSortScanTraced?, if_neg hRemaining]
-                exact (TraceResult.bind_result_of_eq_some _ _ counted
-                  hCounted.resultEq).trans hPostCountEq
-              returnCode := hAfter.returnCode
-              resultFuel := hAfter.resultFuel
-              traceSafety := by
-                simpa [listSortScanTraced?, hRemaining] using hWholeSafe
-              memoryEventsValid := by
-                simpa [listSortScanTraced?, hRemaining] using
-                  hWholePost.memoryEventsValid
-              memoryEventsBounded := by
-                simpa [listSortScanTraced?, hRemaining] using
-                  hWholePost.memoryEventsBounded
-              memoryTail := by
-                simpa [listSortScanTraced?, hRemaining] using
-                  hWholePost.memoryTail
-              finalTempInvariant := hAfter.finalTempInvariant
-              finalValuesMode := hAfter.finalValuesMode
-              finalHasValues := hAfter.finalHasValues.trans (by
-                simp [installed, countedState, installMinrunState])
-              finalPhysicalBound := hAfter.finalPhysicalBound }
+          exact hAfter
 
 private theorem initialMergeState_scanInvariant
     (lt : BoolComparator κ) (hasKeyfunc : Bool) (input : SortSlice κ ν)
@@ -1906,14 +1617,6 @@ private theorem listSortImplTraced_success
           else
             listSortScanTraced? input.entries.size nextState 0
               input.entries.size true input.entries.size
-        have hAfterReverseSafe : ListSortTraceSafety (afterReverse reversed) := by
-          simpa [afterReverse, hReversed.resultFuel, reversedState] using
-            hScan.traceSafety
-        have hCombined : ListSortTraceSafety
-            ((listSortInitialReverseTraced? state input.entries.size).bind
-              afterReverse) :=
-          ListSortTraceSafety.bind _ _ reversed hInitialReverseEq
-            hInitialReverseSafe hAfterReverseSafe
         have hReverseEvents :
             (listSortInitialReverseTraced? state input.entries.size).trace.memoryEvents =
               [] := by
@@ -1927,14 +1630,6 @@ private theorem listSortImplTraced_success
             (by simpa [reversedState] using hReversed.sizeEq)
             (by simpa [state] using hPackage.valuesMode)
             (by simpa [reversedState] using hReversed.valuesMode)
-        have hReverseSegment :
-            (listSortInitialReverseTraced? state input.entries.size).trace.MergeMemorySegment
-              (MergeMemorySnapshot.ofState state)
-              (MergeMemorySnapshot.ofState reversedState) := by
-          simpa [hReversedSnapshot] using
-            (mergeMemorySegment_of_events_nil
-              (listSortInitialReverseTraced? state input.entries.size)
-              (MergeMemorySnapshot.ofState state) hReverseEvents)
         have hScanAfterReverse : ListSortExecutionPost (afterReverse reversed)
             state.a.hasValues (MergeMemorySnapshot.ofState reversedState)
             result := by
@@ -1943,26 +1638,13 @@ private theorem listSortImplTraced_success
             ((listSortInitialReverseTraced? state input.entries.size).bind
               afterReverse)
             state.a.hasValues (MergeMemorySnapshot.ofState state) result := by
-          exact ListSortExecutionPost.bind_segment _ _ reversed result
-            state.a.hasValues (MergeMemorySnapshot.ofState state)
-              (MergeMemorySnapshot.ofState reversedState)
-            hInitialReverseEq hInitialReverseSafe
-            (memoryEventsValid_of_events_nil _ _ hReverseEvents)
-            (mergeMemoryEventsBounded_of_events_nil _ hReverseEvents)
-            hReverseSegment hScanAfterReverse
-        have hAfterReverseEq : (afterReverse reversed).result = some result := by
-          simpa [afterReverse, hReversed.resultFuel, reversedState] using
-            hScan.resultEq
-        have hCombinedEq :
-            ((listSortInitialReverseTraced? state input.entries.size).bind
-              afterReverse).result = some result :=
-          (TraceResult.bind_result_of_eq_some _ _ reversed
-            hInitialReverseEq).trans hAfterReverseEq
+          exact ListSortExecutionPost.bind_of_events_nil hInitialReverseEq hInitialReverseSafe
+            hReverseEvents hReversedSnapshot hScanAfterReverse
         refine ⟨result, ?_⟩
         exact
           { resultEq := by
               simpa [listSortImplTraced?, hSize, hStopped, hSmall, state,
-                afterReverse] using hCombinedEq
+                afterReverse] using hCombinedPost.resultEq
             returnCode := hScan.returnCode
             resultFuel := hScan.resultFuel
             traceSafety := by
@@ -1970,7 +1652,7 @@ private theorem listSortImplTraced_success
                 afterReverse] using (ListSortTraceSafety.prependMemoryEvent
                   ((listSortInitialReverseTraced? state input.entries.size).bind
                     afterReverse)
-                  (.initial (MergeMemorySnapshot.ofState state)) hCombined)
+                  (.initial (MergeMemorySnapshot.ofState state)) hCombinedPost.traceSafety)
             memoryLifecycle := by
               have hCombinedValid :
                   ((listSortInitialReverseTraced? state input.entries.size).bind

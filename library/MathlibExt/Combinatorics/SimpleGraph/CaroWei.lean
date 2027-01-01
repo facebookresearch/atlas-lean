@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.Positivity
 
 /-!
@@ -49,81 +48,34 @@ private theorem caroWei_aux (t : Finset V) :
     rcases t.eq_empty_or_nonempty with rfl | htne
     · exact ⟨∅, by simp, by simp, by simp⟩
     obtain ⟨v, hv, hmin⟩ := Finset.exists_min_image t (fun v => G.degree v) htne
-    have hvN' : v ∉ t.filter (G.Adj v) :=
-      fun h => G.irrefl (Finset.mem_filter.mp h).2
-    set N : Finset V := t.filter (G.Adj v) with hN
-    have hvN : v ∉ N := by rw [hN]; exact hvN'
-    set NV : Finset V := insert v N with hNV
-    have hmemNV : v ∈ NV := by rw [hNV]; exact Finset.mem_insert_self v N
-    have hNVsub : NV ⊆ t := by
-      rw [hNV]
-      intro x hx
-      rcases Finset.mem_insert.mp hx with rfl | hx
-      · exact hv
-      · exact (Finset.mem_filter.mp (hN ▸ hx)).1
-    set W : Finset V := t \ NV with hW
-    have hWsub : W ⊆ t := by rw [hW]; exact Finset.sdiff_subset
-    have hvW : v ∉ W := fun h => (Finset.mem_sdiff.mp (hW ▸ h)).2 hmemNV
-    have hWlt : W ⊂ t := ⟨hWsub, fun hc => hvW (hc hv)⟩
-    obtain ⟨S', hS'W, hS'ind, hS'card⟩ := ih W hWlt
-    have hS't : ∀ u ∈ S', u ∈ t := fun u hu => hWsub (hS'W hu)
-    have hvS' : v ∉ S' := fun hc => hvW (hS'W hc)
-    have hnadj : ∀ u ∈ S', ¬ G.Adj v u := by
-      intro u hu hadj
-      have hmem : u ∈ t \ NV := hW ▸ hS'W hu
-      have huN : u ∈ N := hN ▸ Finset.mem_filter.mpr ⟨hS't u hu, hadj⟩
-      have hmemNV' : u ∈ NV := hNV ▸ Finset.mem_insert_of_mem huN
-      exact (Finset.mem_sdiff.mp hmem).2 hmemNV'
-    refine ⟨insert v S', ?_, ?_, ?_⟩
-    · intro x hx
-      rcases Finset.mem_insert.mp hx with rfl | hx
-      · exact hv
-      · exact hS't x hx
-    · intro p hp q hq hpq hadj
-      rw [Finset.mem_coe, Finset.mem_insert] at hp hq
-      rcases hp with rfl | hp'
-      · rcases hq with rfl | hq'
-        · exact absurd rfl hpq
-        · exact hnadj q hq' hadj
-      · rcases hq with rfl | hq'
-        · exact absurd (G.adj_symm hadj) (hnadj p hp')
-        · exact hS'ind (Finset.mem_coe.mpr hp') (Finset.mem_coe.mpr hq') hpq hadj
-    · have hcard : ((insert v S').card : ℝ) = (S'.card : ℝ) + 1 := by
-        rw [Finset.card_insert_of_notMem hvS', Nat.cast_add, Nat.cast_one]
-      rw [hcard]
-      have hsplit : ∑ u ∈ t \ NV, (1 : ℝ) / (G.degree u + 1)
-          + ∑ u ∈ NV, (1 : ℝ) / (G.degree u + 1)
-          = ∑ u ∈ t, (1 : ℝ) / (G.degree u + 1) := Finset.sum_sdiff hNVsub
-      have hS'card' : ∑ u ∈ t \ NV, (1 : ℝ) / (G.degree u + 1) ≤ S'.card := hW ▸ hS'card
-      have hbound : ∀ u ∈ NV, (1 : ℝ) / (G.degree u + 1)
-          ≤ 1 / (G.degree v + 1) := by
-        intro u hu
-        have hle : G.degree v ≤ G.degree u := hmin u (hNVsub hu)
-        apply one_div_le_one_div_of_le (by positivity)
-        exact_mod_cast Nat.add_le_add_right hle 1
-      have hNVcard : NV.card ≤ G.degree v + 1 := by
-        have hNsub : t.filter (G.Adj v) ⊆ G.neighborFinset v := by
-          intro x hx
-          rw [Finset.mem_filter] at hx
-          exact (G.mem_neighborFinset v x).mpr hx.2
-        have hle : (t.filter (G.Adj v)).card ≤ (G.neighborFinset v).card :=
-          Finset.card_le_card hNsub
-        have hle' : (t.filter (G.Adj v)).card ≤ G.degree v := by
-          rwa [G.card_neighborFinset_eq_degree v] at hle
-        have hNVeq : NV.card = (t.filter (G.Adj v)).card + 1 := by
-          rw [hNV, hN, Finset.card_insert_of_notMem hvN']
-        omega
-      have hhead : ∑ u ∈ NV, (1 : ℝ) / (G.degree u + 1) ≤ 1 := by
-        have hle : (NV.card : ℝ) ≤ (G.degree v : ℝ) + 1 := by
-          exact_mod_cast hNVcard
-        have hpos : (0 : ℝ) < (G.degree v : ℝ) + 1 := by positivity
-        calc ∑ u ∈ NV, (1 : ℝ) / (G.degree u + 1)
-            ≤ NV.card • (1 / ((G.degree v : ℝ) + 1)) :=
-              Finset.sum_le_card_nsmul _ _ _ hbound
-          _ ≤ 1 := by
-              rw [nsmul_eq_mul, mul_one_div, div_le_one hpos]
-              exact hle
-      linarith [hsplit, hhead, hS'card']
+    -- Recurse outside the closed neighbourhood of a minimum-degree vertex.
+    let N := t ∩ insert v (G.neighborFinset v)
+    have hNt : N ⊆ t := Finset.inter_subset_left
+    have hvN : v ∈ N := Finset.mem_inter.mpr ⟨hv, Finset.mem_insert_self _ _⟩
+    obtain ⟨s, hs, hind, hsum⟩ := ih (t \ N) (Finset.sdiff_ssubset hNt ⟨v, hvN⟩)
+    simp only [N, Finset.sdiff_inter_self_left, Finset.subset_sdiff, Finset.disjoint_insert_right]
+      at hs
+    obtain ⟨hst, hvs, hdisj⟩ := hs
+    refine ⟨insert v s, Finset.insert_subset hv hst, ?_, ?_⟩
+    · rw [Finset.coe_insert]
+      refine hind.insert fun u hu _ ↦ ?_
+      have hnot : ¬ G.Adj v u := fun h ↦
+        Finset.disjoint_left.mp hdisj hu ((G.mem_neighborFinset v u).mpr h)
+      exact ⟨hnot, fun h ↦ hnot h.symm⟩
+    · rw [Finset.card_insert_of_notMem hvs, Nat.cast_add_one, ← Finset.sum_sdiff hNt]
+      refine add_le_add hsum ?_
+      -- Each removed term is at most the term for `v`, so together they contribute at most one.
+      calc
+        _ ≤ N.card • (1 / ((G.degree v : ℝ) + 1)) := by
+          refine Finset.sum_le_card_nsmul _ _ _ fun u hu ↦ ?_
+          apply one_div_le_one_div_of_le (by positivity)
+          exact_mod_cast Nat.add_le_add_right (hmin u (hNt hu)) 1
+        _ ≤ 1 := by
+          rw [nsmul_eq_mul, mul_one_div, div_le_one (by positivity)]
+          have hcard : N.card ≤ G.degree v + 1 := by
+            rw [← G.card_neighborFinset_eq_degree v]
+            exact (Finset.card_le_card Finset.inter_subset_right).trans (Finset.card_insert_le _ _)
+          exact_mod_cast hcard
 
 /-- **Caro–Wei bound.** Every finite graph has an independent set of size at
 least the sum over its vertices of the reciprocal of one more than the

@@ -130,6 +130,34 @@ theorem bigStepCost_erase (c : Cmd) (s f : State) :
         obtain ⟨n2, hr⟩ := ihr
         exact ⟨1 + n1 + n2, .whileTrue hg hb hr⟩
 
+/-- Two counted executions of a command from the same state end in the same state with the same
+number of loop body entries. -/
+private theorem bigStepCost_unique {c : Cmd} {s f f' : State} {n n' : Nat}
+    (h : BigStepCost c s f n) (h' : BigStepCost c s f' n') : f = f' ∧ n = n' := by
+  induction h generalizing f' n' with
+  | skip => cases h'; exact ⟨rfl, rfl⟩
+  | assign => cases h'; exact ⟨rfl, rfl⟩
+  | seq _ _ ih1 ih2 =>
+      cases h' with
+      | seq h1 h2 =>
+          obtain ⟨rfl, rfl⟩ := ih1 h1
+          obtain ⟨rfl, rfl⟩ := ih2 h2
+          exact ⟨rfl, rfl⟩
+  | iteTrue hg _ ih => cases h' with
+    | iteTrue _ h => exact ih h
+    | iteFalse hg' => simp_all
+  | iteFalse hg _ ih => cases h' with
+    | iteTrue hg' => simp_all
+    | iteFalse _ h => exact ih h
+  | whileFalse hg => cases h' <;> simp_all
+  | whileTrue hg _ _ ihb ihr =>
+      cases h' with
+      | whileFalse hg' => simp_all
+      | whileTrue _ h1 h2 =>
+          obtain ⟨rfl, rfl⟩ := ihb h1
+          obtain ⟨rfl, rfl⟩ := ihr h2
+          exact ⟨rfl, rfl⟩
+
 namespace Symbolic
 
 /-- Symbolic store mapping vars to terms over init state. -/
@@ -242,23 +270,27 @@ def assume (b : BExp) (p : Path) : Option Path :=
 def tick (p : Path) : Path :=
   { p with cost := p.cost + 1 }
 
+/-- Assuming `b` on `p` either gives no path, and then `b` is false in the state of `p` at every
+initial state, or gives a path with the store and cost of `p` whose guard holds at an initial state
+exactly when the guard of `p` holds there and `b` holds in the state of `p`. -/
+private theorem assume_cases (b : BExp) (p : Path) :
+    (Path.assume b p = none ∧ ∀ s, b.eval (Store.eval p.store s) = false) ∨
+      ∃ q, Path.assume b p = some q ∧ q.store = p.store ∧ q.cost = p.cost ∧
+        ∀ s, q.guard.eval s = (p.guard.eval s && b.eval (Store.eval p.store s)) := by
+  have he : ∀ s, (bfold emptyTable (BExp.subst p.store b)).eval s =
+      b.eval (Store.eval p.store s) := fun s =>
+    (bfold_eval emptyTable _ s (emptyTable_approx s)).trans (BExp.eval_subst _ _ _)
+  by_cases hb : bfold emptyTable (BExp.subst p.store b) = .truth false
+  · exact .inl ⟨by simp [Path.assume, hb], fun s => by rw [← he, hb]; rfl⟩
+  · exact .inr ⟨{ p with guard := .and p.guard (bfold emptyTable (BExp.subst p.store b)) },
+      by simp only [Path.assume, hb, ite_false], rfl, rfl, fun s => congrArg _ (he s)⟩
+
 theorem assume_eq_none {b : BExp} {p : Path}
     (h : Path.assume b p = none) (s : State) :
     BExp.eval b (Store.eval p.store s) = false := by
-  simp only [Path.assume] at h
-  by_cases hb : bfold emptyTable (BExp.subst p.store b) =
-      .truth false
-  · have hfold := bfold_eval emptyTable
-      (BExp.subst p.store b) s (emptyTable_approx s)
-    have hsubst := BExp.eval_subst p.store b s
-    have heval : (bfold emptyTable
-        (BExp.subst p.store b)).eval s = false := by
-      rw [hb]
-      rfl
-    rw [heval] at hfold
-    rw [hsubst] at hfold
-    exact hfold.symm
-  · simp [hb] at h
+  obtain ⟨-, h'⟩ | ⟨q, hq, -⟩ := assume_cases b p
+  · exact h' s
+  · cases h.symm.trans hq
 
 end Path
 
@@ -337,897 +369,294 @@ def paths (k : Nat) (c : Cmd) : List Path :=
 def cutoffs (k : Nat) (c : Cmd) : List Path :=
   (leaves k c).filterMap Leaf.cut?
 
-private theorem afold_empty_eval (a : AExp) (s : State) :
-    (afold emptyTable a).eval s = a.eval s :=
-  afold_eval emptyTable a s (emptyTable_approx s)
+private theorem assign_store (x : Nat) (a : AExp) (p : Path) (s : State) :
+    Store.eval (Path.assign x a p).store s =
+      Function.update (Store.eval p.store s) x (a.eval (Store.eval p.store s)) := by
+  rw [Path.assign, Store.eval_update, afold_eval _ _ _ (emptyTable_approx s), AExp.eval_subst]
+  rfl
 
-private theorem bfold_empty_eval (b : BExp) (s : State) :
-    (bfold emptyTable b).eval s = b.eval s :=
-  bfold_eval emptyTable b s (emptyTable_approx s)
-
-private theorem assign_store (x : Nat) (a : AExp)
-    (p : Path) (s0 : State) :
-    Store.eval (Path.assign x a p).store s0 =
-      Function.update (Store.eval p.store s0) x
-        (a.eval (Store.eval p.store s0)) := by
-  have hs : (Path.assign x a p).store =
-      Function.update p.store x
-        (afold emptyTable (AExp.subst p.store a)) := rfl
-  rw [hs, Store.eval_update]
-  have he : (afold emptyTable (AExp.subst p.store a)).eval s0 =
-      a.eval (Store.eval p.store s0) := by
-    rw [afold_empty_eval]
-    exact AExp.eval_subst _ _ _
-  rw [he]
-
-private theorem assume_some (b : BExp) (p q : Path)
-    (s0 : State) (h : Path.assume b p = some q) :
+private theorem assume_some {b : BExp} {p q : Path} (h : Path.assume b p = some q) :
     q.store = p.store ∧ q.cost = p.cost ∧
-      q.guard.eval s0 = (p.guard.eval s0 &&
-        BExp.eval b (Store.eval p.store s0)) := by
-  simp only [Path.assume] at h
-  by_cases hb : bfold emptyTable (BExp.subst p.store b) =
-      .truth false
-  · simp only [ite_eq_left hb] at h
-    cases h
-  · simp only [ite_eq_right hb] at h
-    have hq : ({ p with guard := (.and p.guard
-      (bfold emptyTable (BExp.subst p.store b))) } : Path)
-      = q := by cases h; rfl
-    subst hq
-    refine ⟨rfl, rfl, ?_⟩
-    change (BExp.and p.guard _).eval s0 = _
-    change (p.guard.eval s0 && _) = _
-    rw [bfold_empty_eval, BExp.eval_subst]
-    rfl
+      ∀ s, q.guard.eval s = (p.guard.eval s && b.eval (Store.eval p.store s)) := by
+  obtain ⟨h', -⟩ | ⟨q', h', hq⟩ := Path.assume_cases b p <;> cases h.symm.trans h'
+  exact hq
 
-private theorem assume_some_of_true (b : BExp) (p : Path)
-    (s0 : State) (hg : p.guard.eval s0 = true)
-    (hc : BExp.eval b (Store.eval p.store s0) = true) :
-    ∃ q, Path.assume b p = some q ∧
-      q.guard.eval s0 = true := by
-  have hbe : (bfold emptyTable
-      (BExp.subst p.store b)).eval s0 = true := by
-    rw [bfold_empty_eval, BExp.eval_subst]
-    exact hc
-  have hne : bfold emptyTable (BExp.subst p.store b) ≠
-      .truth false := by
-    intro hc2
-    have hf : (bfold emptyTable
-        (BExp.subst p.store b)).eval s0 = false := by
-      rw [hc2]
-      rfl
-    rw [hbe] at hf
-    cases hf
-  refine ⟨{ p with guard := (.and p.guard
-    (bfold emptyTable (BExp.subst p.store b))) }, ?_, ?_⟩
-  · simp [Path.assume, hne]
-  · change (BExp.and _ _).eval s0 = true
-    change (_ && _) = true
-    rw [hg, hbe]
-    rfl
+/-- What a run of `c` from the path `p` under the bound `k` guarantees for a leaf. The state of a
+path at an initial state `s` is its store evaluated at `s`. A terminal leaf `q` satisfies
+`p.cost ≤ q.cost ≤ k`, and at every `s` where its guard holds, the guard of `p` holds and `c` runs
+from the state of `p` to the state of `q` with `q.cost - p.cost` loop body entries. A cutoff leaf
+`q` has cost `k`, and at every `s` where its guard holds, the guard of `p` holds and
+`k < p.cost + n` for every execution of `c` from the state of `p`, where `n` is its number of loop
+body entries. -/
+private def LeafSpec (k : Nat) (c : Cmd) (p : Path) : Leaf → Prop
+  | .done q => p.cost ≤ q.cost ∧ q.cost ≤ k ∧ ∀ s, q.guard.eval s = true → p.guard.eval s = true ∧
+      BigStepCost c (Store.eval p.store s) (Store.eval q.store s) (q.cost - p.cost)
+  | .cut q => q.cost = k ∧ ∀ s, q.guard.eval s = true → p.guard.eval s = true ∧
+      ∀ f n, BigStepCost c (Store.eval p.store s) f n → k < p.cost + n
 
-/-- `Leaf.done q` is a leaf of `loop k g body fuel p` iff either assuming `.not g`
-on `p` gives `q`, or `fuel = f + 1`, assuming `g` on `p` gives some `qe`,
-`p.cost < k`, and `Leaf.done q` is a leaf of `loop k g body f r` for some leaf
-`Leaf.done r` of `body (Path.tick qe)`. -/
-private theorem mem_loop_done {k : Nat} {g : BExp} {body : Path → List Leaf}
-    {fuel : Nat} {p q : Path} :
-    Leaf.done q ∈ loop k g body fuel p ↔
-      Path.assume (.not g) p = some q ∨
-        ∃ f qe r, fuel = f + 1 ∧ Path.assume g p = some qe ∧ p.cost < k ∧
-          Leaf.done r ∈ body (Path.tick qe) ∧
-          Leaf.done q ∈ loop k g body f r := by
-  have hbind : ∀ (l : List Leaf) (f : Nat),
-      Leaf.done q ∈ l.flatMap (Leaf.bind (fun r => loop k g body f r)) ↔
-        ∃ r, Leaf.done r ∈ l ∧ Leaf.done q ∈ loop k g body f r := by
-    intro l f
-    simp only [List.mem_flatMap]
-    constructor
-    · rintro ⟨m, hml, hqm⟩
-      cases m with
-      | done r => exact ⟨r, hml, hqm⟩
-      | cut r => simp [Leaf.bind] at hqm
-    · rintro ⟨r, hrl, hqr⟩
-      exact ⟨Leaf.done r, hrl, hqr⟩
-  cases fuel <;> cases hx : Path.assume (.not g) p <;>
-    cases he : Path.assume g p <;> by_cases hc : p.cost < k <;>
-    simp [loop, hx, he, hc, hbind, eq_comm]
+/-- Changing the command and the starting path: suppose `p.cost = p'.cost + d`, and at every initial
+state where the guard of `p` holds, the guard of `p'` holds and the executions of `c'` from the
+state of `p'` are those of `c` from the state of `p` with `d` more loop body entries. Then a leaf
+with the guarantees for `c` from `p` has those for `c'` from `p'`. -/
+private theorem LeafSpec.transfer {k d : Nat} {c c' : Cmd} {p p' : Path} {l : Leaf}
+    (h : LeafSpec k c p l) (hc : p.cost = p'.cost + d)
+    (hs : ∀ s, p.guard.eval s = true → p'.guard.eval s = true ∧
+      ∀ f n, BigStepCost c' (Store.eval p'.store s) f n ↔
+        ∃ m, n = m + d ∧ BigStepCost c (Store.eval p.store s) f m) :
+    LeafSpec k c' p' l := by
+  cases l with
+  | done q =>
+      refine ⟨by have := h.1; omega, h.2.1, fun s hq => ?_⟩
+      obtain ⟨hp, hb⟩ := h.2.2 s hq
+      exact ⟨(hs s hp).1, ((hs s hp).2 _ _).2 ⟨_, by have := h.1; omega, hb⟩⟩
+  | cut q =>
+      refine ⟨h.1, fun s hq => ?_⟩
+      obtain ⟨hp, hb⟩ := h.2 s hq
+      refine ⟨(hs s hp).1, fun f n hn => ?_⟩
+      obtain ⟨m, rfl, hm⟩ := ((hs s hp).2 _ _).1 hn
+      have := hb f m hm
+      omega
 
-private theorem loop_mono (k : Nat) (g : BExp)
-    (body : Path → List Leaf) (f1 f2 : Nat)
-    (p q : Path) (hle : f1 ≤ f2)
-    (hm : Leaf.done q ∈ loop k g body f1 p) :
-    Leaf.done q ∈ loop k g body f2 p := by
-  induction f1 generalizing f2 p q with
+/-- Sequencing: if the leaf `m` has the guarantees for `c₁` from `p` and, when `m` is terminal with
+path `r`, every leaf in `h r` has those for `c₂` from `r`, then every leaf in `m.bind h` has the
+guarantees for `.seq c₁ c₂` from `p`. -/
+private theorem LeafSpec.bind {k : Nat} {c₁ c₂ : Cmd} {p : Path} {m l : Leaf} {h : Path → List Leaf}
+    (hm : LeafSpec k c₁ p m) (hh : ∀ r, m = .done r → ∀ l ∈ h r, LeafSpec k c₂ r l)
+    (hl : l ∈ m.bind h) : LeafSpec k (.seq c₁ c₂) p l := by
+  cases m with
+  | cut q =>
+      obtain rfl := List.mem_singleton.1 hl
+      refine ⟨hm.1, fun s hq => ⟨(hm.2 s hq).1, fun f n hn => ?_⟩⟩
+      cases hn with
+      | seq h1 h2 => have := (hm.2 s hq).2 _ _ h1; omega
+  | done r =>
+      have hl := hh r rfl l hl
+      have hr := hm.1
+      cases l with
+      | done q =>
+          refine ⟨hr.trans hl.1, hl.2.1, fun s hq => ?_⟩
+          obtain ⟨hrs, h2⟩ := hl.2.2 s hq
+          obtain ⟨hps, h1⟩ := hm.2.2 s hrs
+          refine ⟨hps, ?_⟩
+          rw [show q.cost - p.cost = r.cost - p.cost + (q.cost - r.cost) by have := hl.1; omega]
+          exact .seq h1 h2
+      | cut q =>
+          refine ⟨hl.1, fun s hq => ?_⟩
+          obtain ⟨hrs, h2⟩ := hl.2 s hq
+          obtain ⟨hps, h1⟩ := hm.2.2 s hrs
+          refine ⟨hps, fun f n hn => ?_⟩
+          cases hn with
+          | seq h1' h2' =>
+              obtain ⟨rfl, rfl⟩ := bigStepCost_unique h1 h1'
+              have := h2 _ _ h2'
+              omega
+
+/-- A leaf lies in the list that is empty for `none` and `h q` for `some q` exactly when the option
+is `some q` for a path `q` with the leaf in `h q`. -/
+private theorem mem_assume {o : Option Path} {h : Path → List Leaf} {l : Leaf} :
+    l ∈ (match o with
+      | none => []
+      | some q => h q) ↔ ∃ q, o = some q ∧ l ∈ h q := by
+  cases o <;> simp
+
+/-- If every leaf of `body p` has the guarantees for `b` from `p` whenever `p.cost ≤ k`, then every
+leaf of the unrolling of `.while g b` from a path `p` with `p.cost ≤ k` and `k ≤ p.cost + fuel` has
+the guarantees for `.while g b` from `p`. -/
+private theorem loop_spec {k : Nat} {g : BExp} {b : Cmd} {body : Path → List Leaf}
+    (hb : ∀ p, p.cost ≤ k → ∀ l ∈ body p, LeafSpec k b p l) (fuel : Nat) (p : Path)
+    (hle : p.cost ≤ k) (hf : k ≤ p.cost + fuel) :
+    ∀ l ∈ loop k g body fuel p, LeafSpec k (.while g b) p l := by
+  have hexit : ∀ p l, p.cost ≤ k → (∃ q, Path.assume (.not g) p = some q ∧ l ∈ [Leaf.done q]) →
+      LeafSpec k (.while g b) p l := by
+    rintro p l hle ⟨q, hq, hl⟩
+    obtain rfl := List.mem_singleton.1 hl
+    obtain ⟨hs, hc, hg⟩ := assume_some hq
+    refine ⟨hc.ge, hc ▸ hle, fun s h => ?_⟩
+    simp only [hg, BExp.eval, Bool.and_eq_true, Bool.not_eq_true'] at h
+    rw [hs, hc, Nat.sub_self]
+    exact ⟨h.1, .whileFalse h.2⟩
+  have hcut : ∀ p q l, p.cost = k → Path.assume g p = some q → l ∈ [Leaf.cut q] →
+      LeafSpec k (.while g b) p l := by
+    intro p q l hk hq hl
+    obtain rfl := List.mem_singleton.1 hl
+    obtain ⟨-, hc, hg⟩ := assume_some hq
+    refine ⟨hc.trans hk, fun s h => ?_⟩
+    rw [hg, Bool.and_eq_true] at h
+    refine ⟨h.1, fun f n hn => ?_⟩
+    cases hn with
+    | whileFalse h' => simp [h'] at h
+    | whileTrue => omega
+  induction fuel generalizing p with
   | zero =>
-      obtain hx | ⟨_, _, _, ⟨⟩, -⟩ := mem_loop_done.1 hm
-      exact mem_loop_done.2 (Or.inl hx)
-  | succ f1 ih =>
-      obtain hx | ⟨_, qe, r, ⟨⟩, he, hc, hr, hq⟩ := mem_loop_done.1 hm
-      · exact mem_loop_done.2 (Or.inl hx)
-      · obtain ⟨f2, rfl⟩ : ∃ f, f2 = f + 1 := ⟨f2 - 1, by omega⟩
-        exact mem_loop_done.2
-          (Or.inr ⟨f2, qe, r, rfl, he, hc, hr, ih f2 r q (by omega) hq⟩)
+      intro l hl
+      simp only [loop, List.mem_append, mem_assume] at hl
+      exact hl.elim (hexit p l hle) fun ⟨q, hq, hl⟩ => hcut p q l (by omega) hq hl
+  | succ fuel ih =>
+      intro l hl
+      simp only [loop, List.mem_append, mem_assume] at hl
+      refine hl.elim (hexit p l hle) fun ⟨q, hq, hl⟩ => ?_
+      split_ifs at hl with hk
+      · obtain ⟨hs, hc, hg⟩ := assume_some hq
+        obtain ⟨m, hm, hl⟩ := List.mem_flatMap.1 hl
+        have hqk : (Path.tick q).cost ≤ k := by simp only [Path.tick]; omega
+        have hspec := hb _ hqk m hm
+        refine (hspec.bind (fun r hr l hl => ih r ?_ ?_ l hl) hl).transfer (d := 1)
+          (by simp only [Path.tick, hc]) fun s h => ?_
+        · subst hr; exact hspec.2.1
+        · subst hr; have := hspec.1; simp only [Path.tick] at this; omega
+        · have e (a b : Nat) : 1 + a + b = a + b + 1 := by omega
+          simp only [Path.tick, hg, Bool.and_eq_true] at h
+          refine ⟨h.1, fun f n => ⟨fun hn => ?_, ?_⟩⟩
+          · cases hn with
+            | whileFalse h' => simp [h'] at h
+            | whileTrue _ h1 h2 =>
+                exact e _ _ ▸ ⟨_, rfl, .seq (by simpa only [Path.tick, hs] using h1) h2⟩
+          · rintro ⟨_, rfl, hn⟩
+            cases hn with
+            | seq h1 h2 =>
+                exact e _ _ ▸ .whileTrue h.2 (by simpa only [Path.tick, hs] using h1) h2
+      · exact hcut p q l (by omega) hq hl
 
-/-- If `Path.assume b p = some q` and the guard of `q` holds at `s0`, then the
-guard of `p` holds at `s0`, `b` holds in `Store.eval p.store s0`, and `q` has
-the store and cost of `p`. -/
-private theorem assume_guard_inv (b : BExp) (p q : Path) (s0 : State)
-    (h : Path.assume b p = some q) (hg : q.guard.eval s0 = true) :
-    p.guard.eval s0 = true ∧ BExp.eval b (Store.eval p.store s0) = true ∧
-      q.store = p.store ∧ q.cost = p.cost := by
-  obtain ⟨hstore, hcost, hguard⟩ := assume_some b p q s0 h
-  rw [hguard, Bool.and_eq_true] at hg
-  exact ⟨hg.1, hg.2, hstore, hcost⟩
-
-private theorem loop_exit_sound (g : BExp) (b : Cmd)
-    (p q : Path) (s0 : State)
-    (hx : Path.assume (.not g) p = some q)
-    (hg : q.guard.eval s0 = true) :
-    p.guard.eval s0 = true ∧ ∃ n,
-      q.cost = p.cost + n ∧ BigStepCost (.while g b)
-        (Store.eval p.store s0)
-        (Store.eval q.store s0) n := by
-  obtain ⟨hpg, hnot, hstore, hcost⟩ := assume_guard_inv (.not g) p q s0 hx hg
-  have hgfalse : g.eval (Store.eval p.store s0) = false := by
-    simpa [BExp.eval] using hnot
-  refine ⟨hpg, 0, by omega, ?_⟩
-  rw [hstore]
-  exact .whileFalse hgfalse
-
-private theorem loop_sound_gen (k : Nat) (g : BExp)
-    (b : Cmd) (body : Path → List Leaf)
-    (hb : ∀ (p q : Path) (s0 : State),
-      Leaf.done q ∈ body p → q.guard.eval s0 = true →
-        p.guard.eval s0 = true ∧ ∃ n,
-          q.cost = p.cost + n ∧ BigStepCost b
-            (Store.eval p.store s0)
-            (Store.eval q.store s0) n)
-    (fuel : Nat) (p q : Path) (s0 : State)
-    (hm : Leaf.done q ∈ loop k g body fuel p)
-    (hg : q.guard.eval s0 = true) :
-    p.guard.eval s0 = true ∧ ∃ n,
-      q.cost = p.cost + n ∧ BigStepCost (.while g b)
-        (Store.eval p.store s0)
-        (Store.eval q.store s0) n := by
-  induction fuel generalizing p q with
-  | zero =>
-      obtain hx | ⟨_, _, _, ⟨⟩, -⟩ := mem_loop_done.1 hm
-      exact loop_exit_sound _ _ _ _ _ hx hg
-  | succ f ih =>
-      obtain hx | ⟨_, qe, r, ⟨⟩, he, -, hml, hqm⟩ := mem_loop_done.1 hm
-      · exact loop_exit_sound _ _ _ _ _ hx hg
-      · obtain ⟨hrguard, n2, hcost2, hloop⟩ := ih _ _ hqm hg
-        obtain ⟨htickg, n1, hcost1, hbody⟩ := hb _ _ _ hml hrguard
-        obtain ⟨hpg, hgen, hqestore, hqecost⟩ :=
-          assume_guard_inv g p qe s0 he htickg
-        have htickc : (Path.tick qe).cost = qe.cost + 1 := rfl
-        have hstore_tick : Store.eval (Path.tick qe).store s0 =
-            Store.eval p.store s0 := by
-          rw [show (Path.tick qe).store = qe.store from rfl, hqestore]
-        rw [hstore_tick] at hbody
-        refine ⟨hpg, 1 + n1 + n2, by omega,
-          .whileTrue hgen hbody hloop⟩
-
-private theorem run_sound_gen (k : Nat) (c : Cmd)
-    (p q : Path) (s0 : State)
-    (hm : Leaf.done q ∈ run k c p)
-    (hg : q.guard.eval s0 = true) :
-    p.guard.eval s0 = true ∧ ∃ n,
-      q.cost = p.cost + n ∧ BigStepCost c
-        (Store.eval p.store s0)
-        (Store.eval q.store s0) n := by
-  induction c generalizing p q s0 with
+/-- Every leaf of a run of `c` from a path `p` with `p.cost ≤ k` has the guarantees for `c` from
+`p`. -/
+private theorem run_spec {k : Nat} (c : Cmd) (p : Path) (hle : p.cost ≤ k) :
+    ∀ l ∈ run k c p, LeafSpec k c p l := by
+  induction c generalizing p with
   | skip =>
-      simp only [run, List.mem_singleton, Leaf.done.injEq] at hm
-      obtain rfl := hm
-      exact ⟨hg, 0, by omega, .skip _⟩
+      intro l hl
+      obtain rfl := List.mem_singleton.1 hl
+      exact ⟨le_rfl, hle, fun s h => ⟨h, by simpa using .skip _⟩⟩
   | assign x a =>
-      simp only [run, List.mem_singleton] at hm
-      have hqq : q = Path.assign x a p := by injection hm
-      subst hqq
-      have hs := assign_store x a p s0
-      have hgg : (Path.assign x a p).guard.eval s0 =
-          p.guard.eval s0 := by
-        change (p.guard.eval s0) = _
-        rfl
-      rw [hgg] at hg
-      refine ⟨hg, 0, rfl, ?_⟩
-      have hcc : (Path.assign x a p).cost = p.cost := rfl
-      rw [hs]
+      intro l hl
+      obtain rfl := List.mem_singleton.1 hl
+      refine ⟨le_rfl, hle, fun s h => ⟨h, ?_⟩⟩
+      rw [assign_store, show (Path.assign x a p).cost = p.cost from rfl, Nat.sub_self]
       exact .assign _ _ _
   | seq c1 c2 ih1 ih2 =>
-      simp only [run, List.mem_flatMap] at hm
-      obtain ⟨m, hml, hqm⟩ := hm
-      cases m with
-      | done r =>
-          simp only [Leaf.bind] at hqm
-          obtain ⟨hgr, n2, hcq, h2⟩ := ih2 _ _ _ hqm hg
-          obtain ⟨hgp, n1, hcr, h1⟩ := ih1 _ _ _ hml hgr
-          refine ⟨hgp, n1 + n2, ?_, .seq h1 ?_⟩
-          · omega
-          · exact h2
-      | cut r =>
-          simp [Leaf.bind] at hqm
+      intro l hl
+      obtain ⟨m, hm, hl⟩ := List.mem_flatMap.1 hl
+      have h := ih1 p hle m hm
+      exact h.bind (fun r hr l hl => ih2 r (by subst hr; exact h.2.1) l hl) hl
   | ite g c1 c2 ih1 ih2 =>
-      simp only [run, List.mem_append] at hm
-      rcases hm with hm | hm
-      · cases h1 : Path.assume g p with
-        | none => simp [h1] at hm
-        | some qe =>
-            simp only [h1] at hm
-            obtain ⟨hguard1, n, hcost, hstep⟩ := ih1 _ _ _ hm hg
-            obtain ⟨hpg, hgtrue, hstore, hcoste⟩ :=
-              assume_guard_inv g p qe s0 h1 hguard1
-            rw [hstore] at hstep
-            refine ⟨hpg, n, by omega, .iteTrue hgtrue hstep⟩
-      · cases h2 : Path.assume (.not g) p with
-        | none => simp [h2] at hm
-        | some qe =>
-            simp only [h2] at hm
-            obtain ⟨hguard2, n, hcost, hstep⟩ := ih2 _ _ _ hm hg
-            obtain ⟨hpg, hnot, hstore, hcoste⟩ :=
-              assume_guard_inv (.not g) p qe s0 h2 hguard2
-            have hgfalse : g.eval (Store.eval p.store s0) = false := by
-              simpa [BExp.eval] using hnot
-            rw [hstore] at hstep
-            refine ⟨hpg, n, by omega, .iteFalse hgfalse hstep⟩
-  | «while» g b ih =>
-      simp only [run] at hm
-      exact loop_sound_gen _ _ _ _
-        (fun p q s0 hm hg => ih p q s0 hm hg) _ _ _ _ hm hg
+      intro l hl
+      simp only [run, List.mem_append, mem_assume] at hl
+      obtain ⟨q, hq, hl⟩ | ⟨q, hq, hl⟩ := hl <;> obtain ⟨hs, hc, hg⟩ := assume_some hq
+      · refine (ih1 q (hc ▸ hle) l hl).transfer (d := 0) hc fun s h => ?_
+        rw [hg, Bool.and_eq_true] at h
+        refine ⟨h.1, fun f n => ⟨fun hn => ?_, ?_⟩⟩
+        · cases hn with
+          | iteTrue _ hn => exact ⟨n, rfl, hs ▸ hn⟩
+          | iteFalse h' => simp [h'] at h
+        · rintro ⟨_, rfl, hn⟩
+          exact .iteTrue h.2 (hs ▸ hn)
+      · refine (ih2 q (hc ▸ hle) l hl).transfer (d := 0) hc fun s h => ?_
+        simp only [hg, BExp.eval, Bool.and_eq_true, Bool.not_eq_true'] at h
+        refine ⟨h.1, fun f n => ⟨fun hn => ?_, ?_⟩⟩
+        · cases hn with
+          | iteTrue h' => simp [h'] at h
+          | iteFalse _ hn => exact ⟨n, rfl, hs ▸ hn⟩
+        · rintro ⟨_, rfl, hn⟩
+          exact .iteFalse h.2 (hs ▸ hn)
+  | «while» g b ih => exact loop_spec ih _ p hle (by omega)
 
-private theorem assume_some_cost {b : BExp} {p q : Path}
-    (h : Path.assume b p = some q) : q.cost = p.cost := by
-  simp only [Path.assume] at h
-  by_cases hb : bfold emptyTable (BExp.subst p.store b) =
-      .truth false
-  · simp only [ite_eq_left hb] at h
-    cases h
-  · simp only [ite_eq_right hb] at h
-    have hq : ({ p with guard := (.and p.guard
-      (bfold emptyTable (BExp.subst p.store b))) } : Path)
-      = q := by cases h; rfl
-    subst hq
-    rfl
+/-- The list `L` covers the initial state `s`: some leaf in `L`, terminal or cutoff, has a guard
+that holds at `s`. -/
+private def Covers (s : State) (L : List Leaf) : Prop :=
+  ∃ l ∈ L, (match l with
+    | .done q => q.guard
+    | .cut q => q.guard).eval s = true
 
-private theorem loop_done_cost_le (k : Nat) (g : BExp)
-    (body : Path → List Leaf)
-    (hbody : ∀ p q, Leaf.done q ∈ body p → p.cost ≤ k →
-      q.cost ≤ k)
-    (fuel : Nat) (p q : Path)
-    (hm : Leaf.done q ∈ loop k g body fuel p)
-    (hle : p.cost ≤ k) :
-    q.cost ≤ k := by
-  induction fuel generalizing p q with
+/-- If the guard of `p` holds at `s`, then assuming `g` or assuming `.not g` on `p` gives a path
+whose guard holds at `s`. -/
+private theorem assume_or_assume_not (g : BExp) {p : Path} {s : State}
+    (hp : p.guard.eval s = true) :
+    (∃ q, Path.assume g p = some q ∧ q.guard.eval s = true) ∨
+      ∃ q, Path.assume (.not g) p = some q ∧ q.guard.eval s = true := by
+  cases he : g.eval (Store.eval p.store s) with
+  | true =>
+      obtain ⟨-, h⟩ | ⟨q, hq, -, -, hg⟩ := Path.assume_cases g p
+      · simp [h s] at he
+      · exact .inl ⟨q, hq, by simp [hg, hp, he]⟩
+  | false =>
+      obtain ⟨-, h⟩ | ⟨q, hq, -, -, hg⟩ := Path.assume_cases (.not g) p
+      · simpa [BExp.eval, he] using h s
+      · exact .inr ⟨q, hq, by simp [hg, hp, BExp.eval, he]⟩
+
+/-- If `L` covers `s`, and `h q` covers `s` for every path `q` whose guard holds at `s`, then the
+list that replaces each terminal leaf in `L`, with path `q`, by the leaves in `h q` covers `s`. -/
+private theorem Covers.flatMap {s : State} {L : List Leaf} {h : Path → List Leaf} (hL : Covers s L)
+    (hh : ∀ q, q.guard.eval s = true → Covers s (h q)) : Covers s (L.flatMap (Leaf.bind h)) := by
+  obtain ⟨q | q, hl, hq⟩ := hL
+  · obtain ⟨l, hl', hq⟩ := hh q hq
+    exact ⟨l, List.mem_flatMap.2 ⟨_, hl, hl'⟩, hq⟩
+  · exact ⟨_, List.mem_flatMap.2 ⟨_, hl, List.mem_singleton_self _⟩, hq⟩
+
+/-- If `body p` covers `s` for every path `p` whose guard holds at `s`, then the unrolling with any
+fuel from a path whose guard holds at `s` covers `s`. -/
+private theorem loop_covers {k : Nat} {g : BExp} {body : Path → List Leaf} {s : State}
+    (hb : ∀ p, p.guard.eval s = true → Covers s (body p)) (fuel : Nat) (p : Path)
+    (hp : p.guard.eval s = true) : Covers s (loop k g body fuel p) := by
+  induction fuel generalizing p with
   | zero =>
-      obtain hx | ⟨_, _, _, ⟨⟩, -⟩ := mem_loop_done.1 hm
-      have hc := assume_some_cost hx
-      omega
-  | succ f ih =>
-      obtain hx | ⟨_, qe, r, ⟨⟩, he, hc, hml, hqm⟩ := mem_loop_done.1 hm
-      · have hcc := assume_some_cost hx
-        omega
-      · have hqecost := assume_some_cost he
-        have htickc : (Path.tick qe).cost = qe.cost + 1 := rfl
-        have htickle : (Path.tick qe).cost ≤ k := by omega
-        have hrle := hbody _ _ hml htickle
-        exact ih _ _ hqm hrle
+      obtain ⟨q, hq, h⟩ | ⟨q, hq, h⟩ := assume_or_assume_not g hp
+      · exact ⟨.cut q, by simp [loop, hq], h⟩
+      · exact ⟨.done q, by simp [loop, hq], h⟩
+  | succ fuel ih =>
+      obtain ⟨q, hq, h⟩ | ⟨q, hq, h⟩ := assume_or_assume_not g hp
+      · by_cases hk : p.cost < k
+        · obtain ⟨l, hl, h⟩ := (hb (Path.tick q) h).flatMap ih
+          exact ⟨l, by simp only [loop, hq, hk, ite_true]; exact List.mem_append_right _ hl, h⟩
+        · exact ⟨.cut q, by simp [loop, hq, hk], h⟩
+      · exact ⟨.done q, by simp [loop, hq], h⟩
 
-private theorem run_done_cost_le (k : Nat) (c : Cmd)
-    (p q : Path)
-    (hm : Leaf.done q ∈ run k c p)
-    (hle : p.cost ≤ k) :
-    q.cost ≤ k := by
-  induction c generalizing p q with
-  | skip =>
-      simp only [run, List.mem_singleton, Leaf.done.injEq] at hm
-      obtain rfl := hm
-      exact hle
-  | assign x a =>
-      simp only [run, List.mem_singleton] at hm
-      have hqq : q = Path.assign x a p := by injection hm
-      subst hqq
-      have hcc : (Path.assign x a p).cost = p.cost := rfl
-      omega
-  | seq c1 c2 ih1 ih2 =>
-      simp only [run, List.mem_flatMap] at hm
-      obtain ⟨m, hml, hqm⟩ := hm
-      cases m with
-      | done r =>
-          simp only [Leaf.bind] at hqm
-          have hrle := ih1 _ _ hml hle
-          exact ih2 _ _ hqm hrle
-      | cut r =>
-          simp [Leaf.bind] at hqm
+/-- A run from a path whose guard holds at `s` has a leaf whose guard holds at `s`. -/
+private theorem run_covers {k : Nat} {s : State} (c : Cmd) (p : Path)
+    (hp : p.guard.eval s = true) : Covers s (run k c p) := by
+  induction c generalizing p with
+  | skip => exact ⟨_, List.mem_singleton_self _, hp⟩
+  | assign x a => exact ⟨_, List.mem_singleton_self _, hp⟩
+  | seq c1 c2 ih1 ih2 => exact (ih1 p hp).flatMap ih2
   | ite g c1 c2 ih1 ih2 =>
-      cases h1 : Path.assume g p
-      · cases h2 : Path.assume (.not g) p
-        · simp [run, h1, h2] at hm
-        · rename_i q2
-          simp only [run, h1, h2, List.nil_append] at hm
-          have hc2 := assume_some_cost h2
-          have hle2 : q2.cost ≤ k := by omega
-          exact ih2 _ _ hm hle2
-      · rename_i q1
-        cases h2 : Path.assume (.not g) p
-        · simp only [run, h1, h2, List.append_nil] at hm
-          have hc1 := assume_some_cost h1
-          have hle1 : q1.cost ≤ k := by omega
-          exact ih1 _ _ hm hle1
-        · rename_i q2
-          simp only [run, h1, h2, List.mem_append] at hm
-          cases hm with
-          | inl hleft =>
-              have hc1 := assume_some_cost h1
-              have hle1 : q1.cost ≤ k := by omega
-              exact ih1 _ _ hleft hle1
-          | inr hright =>
-              have hc2 := assume_some_cost h2
-              have hle2 : q2.cost ≤ k := by omega
-              exact ih2 _ _ hright hle2
-  | «while» g b ih =>
-      simp only [run] at hm
-      exact loop_done_cost_le _ _ _
-        (fun p q hm hle => ih p q hm hle) _ _ _ hm hle
+      obtain ⟨q, hq, h⟩ | ⟨q, hq, h⟩ := assume_or_assume_not g hp
+      · obtain ⟨l, hl, h⟩ := ih1 q h
+        exact ⟨l, by simp [run, hq, hl], h⟩
+      · obtain ⟨l, hl, h⟩ := ih2 q h
+        exact ⟨l, by simp [run, hq, hl], h⟩
+  | «while» g b ih => exact loop_covers ih _ p hp
 
 theorem paths_sound (k : Nat) (c : Cmd) (q : Path)
     (s : State) (hm : q ∈ paths k c)
     (hg : q.guard.eval s = true) :
     BigStepCost c s (Store.eval q.store s) q.cost ∧
       q.cost ≤ k := by
-  simp only [paths, leaves, List.mem_filterMap] at hm
-  obtain ⟨l, hml, hdone⟩ := hm
-  cases l with
-  | done p =>
-      simp only [Leaf.done?] at hdone
-      have hpq : p = q := by injection hdone
-      rw [hpq] at hml
-      obtain ⟨_, n, hcost, hstep⟩ := run_sound_gen k c Path.init q s hml hg
-      have hinit_cost : Path.init.cost = 0 := rfl
-      rw [hinit_cost, Nat.zero_add] at hcost
-      subst hcost
-      have hstore : Store.eval Path.init.store s = s :=
-        Store.eval_init s
-      rw [hstore] at hstep
-      have hle : q.cost ≤ k :=
-        run_done_cost_le k c Path.init q hml (Nat.zero_le k)
-      exact ⟨hstep, hle⟩
-  | cut p =>
-      simp [Leaf.done?] at hdone
-
-private theorem loop_exit_mem (k : Nat) (g : BExp)
-    (body : Path → List Leaf) (fuel : Nat) (p : Path)
-    (s0 : State) (hg : p.guard.eval s0 = true)
-    (hgfalse : g.eval (Store.eval p.store s0) = false) :
-    ∃ q, Leaf.done q ∈ loop k g body fuel p ∧ q.guard.eval s0 = true ∧
-      q.store = p.store ∧ q.cost = p.cost := by
-  have hc : BExp.eval (.not g) (Store.eval p.store s0) = true := by
-    simp [BExp.eval, hgfalse]
-  obtain ⟨q', hsome, hguard⟩ := assume_some_of_true _ _ _ hg hc
-  obtain ⟨hstore, hcost, -⟩ := assume_some _ _ _ s0 hsome
-  exact ⟨q', mem_loop_done.2 (Or.inl hsome), hguard, hstore, hcost⟩
-
-private theorem loop_complete_gen (k : Nat) (g : BExp)
-    (b : Cmd) (body : Path → List Leaf)
-    (hbody : ∀ (p : Path) (s0 f : State) (n : Nat),
-      BigStepCost b (Store.eval p.store s0) f n →
-      p.guard.eval s0 = true → p.cost + n ≤ k →
-      ∃ q, Leaf.done q ∈ body p ∧ q.guard.eval s0 = true ∧
-        Store.eval q.store s0 = f ∧ q.cost = p.cost + n)
-    (fuel : Nat) (p : Path) (s0 f : State) (n : Nat)
-    (h : BigStepCost (.while g b) (Store.eval p.store s0) f n)
-    (hg : p.guard.eval s0 = true)
-    (hle : p.cost + n ≤ k)
-    (hfuel : n ≤ fuel) :
-    ∃ q, Leaf.done q ∈ loop k g body fuel p ∧ q.guard.eval s0 = true ∧
-      Store.eval q.store s0 = f ∧ q.cost = p.cost + n := by
-  induction fuel generalizing p s0 f n with
-  | zero =>
-      cases h with
-      | whileFalse hgfalse =>
-          obtain ⟨q, hmem, hqguard, hstore_q, hcost_q⟩ :=
-            loop_exit_mem k g body 0 p s0 hg hgfalse
-          exact ⟨q, hmem, hqguard, by rw [hstore_q], by omega⟩
-      | whileTrue hgtrue hb hr =>
-          have hfalse : False := by omega
-          exact False.elim hfalse
-  | succ fuel0 ih =>
-      cases h with
-      | whileFalse hgfalse =>
-          obtain ⟨q, hmem, hqguard, hstore_q, hcost_q⟩ :=
-            loop_exit_mem k g body (Nat.succ fuel0) p s0 hg hgfalse
-          exact ⟨q, hmem, hqguard, by rw [hstore_q], by omega⟩
-      | whileTrue hgtrue hb hr =>
-          obtain ⟨qe, hentry, hqeguard⟩ :=
-            assume_some_of_true g p s0 hg hgtrue
-          have hqe := assume_some g p qe s0 hentry
-          obtain ⟨hqestore, hqecost, -⟩ := hqe
-          have hlt : p.cost < k := by omega
-          have hstore_tick : Store.eval (Path.tick qe).store s0 =
-              Store.eval p.store s0 := by
-            rw [show (Path.tick qe).store = qe.store from rfl, hqestore]
-          have hcost_tick : (Path.tick qe).cost = p.cost + 1 := by
-            rw [show (Path.tick qe).cost = qe.cost + 1 from rfl, hqecost]
-          have hguard_tick : (Path.tick qe).guard.eval s0 = true := hqeguard
-          have hb' := hb
-          rw [← hstore_tick] at hb'
-          obtain ⟨r, hmem_body, hrguard, hstore_r, hcost_r⟩ :=
-            hbody (Path.tick qe) s0 _ _ hb' hguard_tick
-              (by rw [hcost_tick]; omega)
-          have hr' := hr
-          rw [← hstore_r] at hr'
-          obtain ⟨q, hmem_loop, hqguard, hstore_q, hcost_q⟩ :=
-            ih r s0 _ _ hr' hrguard
-              (by rw [hcost_r, hcost_tick]; omega) (by omega)
-          have hmem : Leaf.done q ∈ loop k g body (Nat.succ fuel0) p :=
-            mem_loop_done.2 (Or.inr
-              ⟨fuel0, qe, r, rfl, hentry, hlt, hmem_body, hmem_loop⟩)
-          exact ⟨q, hmem, hqguard, hstore_q, by omega⟩
-
-private theorem run_complete_gen (k : Nat) (c : Cmd)
-    (p : Path) (s0 f : State) (n : Nat)
-    (h : BigStepCost c (Store.eval p.store s0) f n)
-    (hg : p.guard.eval s0 = true)
-    (hle : p.cost + n ≤ k) :
-    ∃ q, Leaf.done q ∈ run k c p ∧ q.guard.eval s0 = true ∧
-      Store.eval q.store s0 = f ∧ q.cost = p.cost + n := by
-  induction c generalizing p s0 f n with
-  | skip =>
-      cases h
-      exact ⟨p, by simp [run], hg, rfl, by omega⟩
-  | assign x a =>
-      cases h
-      have hs := assign_store x a p s0
-      have hgg : (Path.assign x a p).guard.eval s0 = true := hg
-      have hcc : (Path.assign x a p).cost = p.cost := rfl
-      exact ⟨Path.assign x a p, by simp [run], hgg, hs, by omega⟩
-  | seq c1 c2 ih1 ih2 =>
-      cases h with
-      | seq h1 h2 =>
-          obtain ⟨r, hmem1, hrguard, hstore_r, hcost_r⟩ :=
-            ih1 _ _ _ _ h1 hg (by omega)
-          have h2' := h2
-          rw [← hstore_r] at h2'
-          obtain ⟨q, hmem2, hqguard, hstore_q, hcost_q⟩ :=
-            ih2 _ _ _ _ h2' hrguard (by rw [hcost_r]; omega)
-          have hmem : Leaf.done q ∈ run k (.seq c1 c2) p := by
-            simp only [run, List.mem_flatMap]
-            refine ⟨Leaf.done r, hmem1, ?_⟩
-            simp only [Leaf.bind]
-            exact hmem2
-          exact ⟨q, hmem, hqguard, hstore_q, by omega⟩
-  | ite g c1 c2 ih1 ih2 =>
-      cases h with
-      | iteTrue hgtrue h1 =>
-          obtain ⟨qe, hentry, hqeguard⟩ :=
-            assume_some_of_true g p s0 hg hgtrue
-          have hqe := assume_some g p qe s0 hentry
-          obtain ⟨hqestore, hqecost, -⟩ := hqe
-          have h1' := h1
-          rw [← hqestore] at h1'
-          obtain ⟨q, hmem1, hqguard, hstore_q, hcost_q⟩ :=
-            ih1 _ _ _ _ h1' hqeguard (by rw [hqecost]; omega)
-          have hmem : Leaf.done q ∈ run k (.ite g c1 c2) p := by
-            simp only [run, hentry, List.mem_append]
-            exact Or.inl hmem1
-          exact ⟨q, hmem, hqguard, hstore_q, by omega⟩
-      | iteFalse hgfalse h2 =>
-          have hc : BExp.eval (.not g)
-              (Store.eval p.store s0) = true := by
-            simp [BExp.eval, hgfalse]
-          obtain ⟨qe, hentry, hqeguard⟩ :=
-            assume_some_of_true (.not g) p s0 hg hc
-          have hqe := assume_some (.not g) p qe s0 hentry
-          obtain ⟨hqestore, hqecost, -⟩ := hqe
-          have h2' := h2
-          rw [← hqestore] at h2'
-          obtain ⟨q, hmem2, hqguard, hstore_q, hcost_q⟩ :=
-            ih2 _ _ _ _ h2' hqeguard (by rw [hqecost]; omega)
-          have hmem : Leaf.done q ∈ run k (.ite g c1 c2) p := by
-            simp only [run, hentry, List.mem_append]
-            exact Or.inr hmem2
-          exact ⟨q, hmem, hqguard, hstore_q, by omega⟩
-  | «while» g b ih =>
-      have hfuel : n ≤ k - p.cost := by omega
-      obtain ⟨q, hmem, hqguard, hstore_q, hcost_q⟩ :=
-        loop_complete_gen k g b (fun q => run k b q)
-          (fun p s0 f n hb hguard hle => ih p s0 f n hb hguard hle)
-          (k - p.cost) p s0 f n h hg hle hfuel
-      have hmem' : Leaf.done q ∈ run k (Cmd.«while» g b) p := by
-        simpa only [run] using hmem
-      exact ⟨q, hmem', hqguard, hstore_q, hcost_q⟩
+  obtain ⟨l, hl, h⟩ := List.mem_filterMap.1 hm
+  cases l <;> cases h
+  have h := run_spec c Path.init (Nat.zero_le k) _ hl
+  exact ⟨(h.2.2 s hg).2, h.2.1⟩
 
 theorem paths_complete (k : Nat) (c : Cmd) (s f : State)
     (n : Nat) (h : BigStepCost c s f n) (hle : n ≤ k) :
     ∃ q ∈ paths k c, q.guard.eval s = true ∧
       Store.eval q.store s = f ∧ q.cost = n := by
-  have hinit : Store.eval Path.init.store s = s := Store.eval_init s
-  have hguard : Path.init.guard.eval s = true := rfl
-  have hcost0 : Path.init.cost = 0 := rfl
-  have hcost : Path.init.cost + n ≤ k := by omega
-  have h' : BigStepCost c (Store.eval Path.init.store s) f n := by
-    rw [hinit]
-    exact h
-  obtain ⟨q, hmem, hqguard, hstore_q, hcost_q⟩ :=
-    run_complete_gen k c Path.init s f n h' hguard hcost
-  refine ⟨q, ?_, hqguard, hstore_q, by omega⟩
-  simp only [paths, leaves, List.mem_filterMap]
-  exact ⟨_, hmem, rfl⟩
-
-private theorem assume_some_of_eval_true (b : BExp) (p : Path) (s0 : State)
-    (h : BExp.eval b (Store.eval p.store s0) = true) :
-    ∃ q, Path.assume b p = some q := by
-  cases ha : Path.assume b p with
-  | none =>
-      have hfalse := Path.assume_eq_none ha s0
-      rw [h] at hfalse
-      cases hfalse
-  | some q => exact ⟨q, rfl⟩
-
-private theorem assume_guard_true (b : BExp) (p q : Path) (s0 : State)
-    (ha : Path.assume b p = some q)
-    (hguard : p.guard.eval s0 = true)
-    (heval : BExp.eval b (Store.eval p.store s0) = true) :
-    q.guard.eval s0 = true := by
-  have hqeq := (assume_some b p q s0 ha).2.2
-  calc q.guard.eval s0
-      = (p.guard.eval s0 && BExp.eval b (Store.eval p.store s0)) := hqeq
-    _ = (true && true) := by rw [hguard, heval]
-    _ = true := rfl
-
-private theorem loop_cover_gen (k : Nat) (g : BExp) (body : Path → List Leaf)
-    (s0 : State)
-    (hbody : ∀ p, p.guard.eval s0 = true →
-      ∃ l ∈ body p, (match l with
-        | .done q => q.guard
-        | .cut q => q.guard).eval s0 = true)
-    (fuel : Nat) (p : Path) (hguard : p.guard.eval s0 = true) :
-    ∃ l ∈ loop k g body fuel p, (match l with
-      | .done q => q.guard
-      | .cut q => q.guard).eval s0 = true := by
-  induction fuel generalizing p with
-  | zero =>
-      cases he : BExp.eval g (Store.eval p.store s0) with
-      | true =>
-          obtain ⟨q, ha⟩ := assume_some_of_eval_true g p s0 he
-          have hqguard := assume_guard_true g p q s0 ha hguard he
-          refine ⟨.cut q, ?_, hqguard⟩
-          simp only [loop, ha, List.mem_append]
-          exact Or.inr (List.mem_singleton_self _)
-      | false =>
-          have hnot : BExp.eval (.not g) (Store.eval p.store s0) = true := by
-            have h1 : BExp.eval (.not g) (Store.eval p.store s0) =
-              !(BExp.eval g (Store.eval p.store s0)) := rfl
-            have h2 : (!(false) : Bool) = true := rfl
-            rw [h1, he]
-            exact h2
-          obtain ⟨q, ha⟩ := assume_some_of_eval_true (.not g) p s0 hnot
-          have hqguard := assume_guard_true (.not g) p q s0 ha hguard hnot
-          refine ⟨.done q, ?_, hqguard⟩
-          simp only [loop, ha, List.mem_append]
-          exact Or.inl (List.mem_singleton_self _)
-  | succ f ih =>
-      cases he : BExp.eval g (Store.eval p.store s0) with
-      | false =>
-          have hnot : BExp.eval (.not g) (Store.eval p.store s0) = true := by
-            have h1 : BExp.eval (.not g) (Store.eval p.store s0) =
-              !(BExp.eval g (Store.eval p.store s0)) := rfl
-            have h2 : (!(false) : Bool) = true := rfl
-            rw [h1, he]
-            exact h2
-          obtain ⟨q, ha⟩ := assume_some_of_eval_true (.not g) p s0 hnot
-          have hqguard := assume_guard_true (.not g) p q s0 ha hguard hnot
-          refine ⟨.done q, ?_, hqguard⟩
-          simp only [loop, ha, List.mem_append]
-          exact Or.inl (List.mem_singleton_self _)
-      | true =>
-          obtain ⟨q, ha⟩ := assume_some_of_eval_true g p s0 he
-          have hqguard := assume_guard_true g p q s0 ha hguard he
-          by_cases hc : p.cost < k
-          · have htick : (Path.tick q).guard.eval s0 = true := hqguard
-            obtain ⟨l1, hmem1, hcov1⟩ := hbody (Path.tick q) htick
-            cases l1 with
-            | done r =>
-                obtain ⟨l2, hmem2, hcov2⟩ := ih r hcov1
-                refine ⟨l2, ?_, hcov2⟩
-                simp only [loop, ha, ite_eq_left hc]
-                exact List.mem_append.mpr (Or.inr
-                  (List.mem_flatMap.mpr ⟨.done r, hmem1, hmem2⟩))
-            | cut r =>
-                refine ⟨.cut r, ?_, hcov1⟩
-                simp only [loop, ha, ite_eq_left hc]
-                exact List.mem_append.mpr (Or.inr
-                  (List.mem_flatMap.mpr ⟨.cut r, hmem1,
-                    List.mem_singleton_self _⟩))
-          · refine ⟨.cut q, ?_, hqguard⟩
-            simp only [loop, ha, ite_eq_right hc]
-            exact List.mem_append.mpr (Or.inr
-              (List.mem_singleton_self _))
-
-private theorem run_cover_gen (k : Nat) (c : Cmd) (p : Path) (s0 : State)
-    (hguard : p.guard.eval s0 = true) :
-    ∃ l ∈ run k c p, (match l with
-      | .done q => q.guard
-      | .cut q => q.guard).eval s0 = true := by
-  induction c generalizing p with
-  | skip =>
-      refine ⟨.done p, ?_, hguard⟩
-      simp only [run]
-      exact List.mem_singleton_self _
-  | assign x a =>
-      refine ⟨.done (Path.assign x a p), ?_, ?_⟩
-      · simp only [run]
-        exact List.mem_singleton_self _
-      · change (Path.assign x a p).guard.eval s0 = true
-        exact hguard
-  | seq c1 c2 ih1 ih2 =>
-      obtain ⟨l1, hmem1, hcov1⟩ := ih1 p hguard
-      cases l1 with
-      | done r =>
-          obtain ⟨l2, hmem2, hcov2⟩ := ih2 r hcov1
-          refine ⟨l2, ?_, hcov2⟩
-          simp only [run]
-          exact List.mem_flatMap.mpr ⟨.done r, hmem1, hmem2⟩
-      | cut r =>
-          refine ⟨.cut r, ?_, hcov1⟩
-          simp only [run]
-          exact List.mem_flatMap.mpr ⟨.cut r, hmem1,
-            List.mem_singleton_self _⟩
-  | ite g c1 c2 ih1 ih2 =>
-      cases he : BExp.eval g (Store.eval p.store s0) with
-      | true =>
-          obtain ⟨q, ha⟩ := assume_some_of_eval_true g p s0 he
-          have hqguard := assume_guard_true g p q s0 ha hguard he
-          obtain ⟨l, hmem, hcov⟩ := ih1 q hqguard
-          refine ⟨l, ?_, hcov⟩
-          simp only [run, ha, List.mem_append]
-          exact Or.inl hmem
-      | false =>
-          have hnot : BExp.eval (.not g) (Store.eval p.store s0) = true := by
-            have h1 : BExp.eval (.not g) (Store.eval p.store s0) =
-              !(BExp.eval g (Store.eval p.store s0)) := rfl
-            have h2 : (!(false) : Bool) = true := rfl
-            rw [h1, he]
-            exact h2
-          obtain ⟨q, ha⟩ := assume_some_of_eval_true (.not g) p s0 hnot
-          have hqguard := assume_guard_true (.not g) p q s0 ha hguard hnot
-          obtain ⟨l, hmem, hcov⟩ := ih2 q hqguard
-          refine ⟨l, ?_, hcov⟩
-          simp only [run, ha, List.mem_append]
-          exact Or.inr hmem
-  | «while» g b ih =>
-      simp only [run]
-      exact loop_cover_gen k g (fun q => run k b q) s0
-        (fun p h => ih p h) (k - p.cost) p hguard
-
-private theorem loop_ge_done (k : Nat) (g : BExp) (body : Path → List Leaf)
-    (hbody : ∀ p q, Leaf.done q ∈ body p → p.cost ≤ q.cost)
-    (fuel : Nat) (p q : Path)
-    (hm : Leaf.done q ∈ loop k g body fuel p) :
-    p.cost ≤ q.cost := by
-  induction fuel generalizing p q with
-  | zero =>
-      obtain hx | ⟨_, _, _, ⟨⟩, -⟩ := mem_loop_done.1 hm
-      have hr := assume_some_cost hx
-      omega
-  | succ f ih =>
-      obtain hx | ⟨_, r, r2, ⟨⟩, he, -, hmem1, hm2⟩ := mem_loop_done.1 hm
-      · have hr := assume_some_cost hx
-        omega
-      · have hcost : (Path.tick r).cost = r.cost + 1 := rfl
-        have hr := assume_some_cost he
-        have hr2ge := hbody _ _ hmem1
-        have hle2 := ih _ _ hm2
-        omega
-
-private theorem run_ge_done (k : Nat) (c : Cmd)
-    (p q : Path)
-    (hm : Leaf.done q ∈ run k c p) :
-    p.cost ≤ q.cost := by
-  induction c generalizing p q with
-  | skip =>
-      simp only [run, List.mem_singleton, Leaf.done.injEq] at hm
-      obtain rfl := hm
-      omega
-  | assign x a =>
-      simp only [run, List.mem_singleton, Leaf.done.injEq] at hm
-      obtain rfl := hm
-      have hcost : (Path.assign x a p).cost = p.cost := rfl
-      omega
-  | seq c1 c2 ih1 ih2 =>
-      simp only [run] at hm
-      rw [List.mem_flatMap] at hm
-      obtain ⟨l1, hmem1, hmem2⟩ := hm
-      cases l1 with
-      | done r =>
-          have hr1 := ih1 _ _ hmem1
-          have hm2 : Leaf.done q ∈ run k c2 r := hmem2
-          have hr2 := ih2 _ _ hm2
-          omega
-      | cut _r =>
-          simp only [Leaf.bind, List.mem_singleton] at hmem2
-          cases hmem2
-  | ite g c1 c2 ih1 ih2 =>
-      simp only [run] at hm
-      rw [List.mem_append] at hm
-      rcases hm with hm | hm
-      · cases hx : Path.assume g p with
-        | none =>
-            simp only [hx] at hm
-            cases hm
-        | some r =>
-            simp only [hx] at hm
-            have hr := assume_some_cost hx
-            have hle2 := ih1 _ _ hm
-            omega
-      · cases hx : Path.assume (.not g) p with
-        | none =>
-            simp only [hx] at hm
-            cases hm
-        | some r =>
-            simp only [hx] at hm
-            have hr := assume_some_cost hx
-            have hle2 := ih2 _ _ hm
-            omega
-  | «while» g b ih =>
-      simp only [run] at hm
-      exact loop_ge_done k g (fun q => run k b q)
-        (fun p q h => ih p q h) (k - p.cost) p q hm
-
-private theorem loop_cut_cost (k : Nat) (g : BExp) (body : Path → List Leaf)
-    (hbody_done_le : ∀ p q, Leaf.done q ∈ body p → p.cost ≤ k → q.cost ≤ k)
-    (hbody_done_ge : ∀ p q, Leaf.done q ∈ body p → p.cost ≤ q.cost)
-    (hbody_cut_eq : ∀ p q, Leaf.cut q ∈ body p → p.cost ≤ k → q.cost = k)
-    (fuel : Nat) (p q : Path)
-    (hm : Leaf.cut q ∈ loop k g body fuel p)
-    (hle : p.cost ≤ k) (hge : k ≤ p.cost + fuel) :
-    q.cost = k := by
-  induction fuel generalizing p q with
-  | zero =>
-      simp only [loop] at hm
-      rw [List.mem_append] at hm
-      rcases hm with hm | hm
-      · cases hx : Path.assume (.not g) p with
-        | none =>
-            simp only [hx] at hm
-            cases hm
-        | some _r =>
-            simp only [hx, List.mem_singleton] at hm
-            cases hm
-      · cases hx : Path.assume g p with
-        | none =>
-            simp only [hx] at hm
-            cases hm
-        | some r =>
-            simp only [hx, List.mem_singleton, Leaf.cut.injEq] at hm
-            obtain rfl := hm
-            have hr := assume_some_cost hx
-            omega
-  | succ f ih =>
-      simp only [loop] at hm
-      rw [List.mem_append] at hm
-      rcases hm with hm | hm
-      · cases hx : Path.assume (.not g) p with
-        | none =>
-            simp only [hx] at hm
-            cases hm
-        | some _r =>
-            simp only [hx, List.mem_singleton] at hm
-            cases hm
-      · cases hx : Path.assume g p with
-        | none =>
-            simp only [hx] at hm
-            cases hm
-        | some r =>
-            simp only [hx] at hm
-            by_cases hc : p.cost < k
-            · rw [ite_eq_left hc] at hm
-              rw [List.mem_flatMap] at hm
-              obtain ⟨l1, hmem1, hmem2⟩ := hm
-              cases l1 with
-              | done r2 =>
-                  have hcost : (Path.tick r).cost = r.cost + 1 := rfl
-                  have hr := assume_some_cost hx
-                  have hle2 : (Path.tick r).cost ≤ k := by omega
-                  have hr2le := hbody_done_le _ _ hmem1 hle2
-                  have hr2ge := hbody_done_ge _ _ hmem1
-                  have hm2 : Leaf.cut q ∈ loop k g body f r2 := hmem2
-                  have hge2 : k ≤ r2.cost + f := by omega
-                  exact ih _ _ hm2 hr2le hge2
-              | cut r2 =>
-                  simp only [Leaf.bind, List.mem_singleton,
-                    Leaf.cut.injEq] at hmem2
-                  obtain rfl := hmem2
-                  have hcost : (Path.tick r).cost = r.cost + 1 := rfl
-                  have hr := assume_some_cost hx
-                  have hle2 : (Path.tick r).cost ≤ k := by omega
-                  exact hbody_cut_eq _ _ hmem1 hle2
-            · rw [ite_eq_right hc] at hm
-              rw [List.mem_singleton, Leaf.cut.injEq] at hm
-              obtain rfl := hm
-              have hr := assume_some_cost hx
-              omega
-
-private theorem run_cut_cost (k : Nat) (c : Cmd)
-    (p q : Path)
-    (hm : Leaf.cut q ∈ run k c p)
-    (hle : p.cost ≤ k) :
-    q.cost = k := by
-  induction c generalizing p q with
-  | skip =>
-      simp only [run, List.mem_singleton] at hm
-      cases hm
-  | assign x a =>
-      simp only [run, List.mem_singleton] at hm
-      cases hm
-  | seq c1 c2 ih1 ih2 =>
-      simp only [run] at hm
-      rw [List.mem_flatMap] at hm
-      obtain ⟨l1, hmem1, hmem2⟩ := hm
-      cases l1 with
-      | done r =>
-          have hr : r.cost ≤ k := run_done_cost_le k c1 p r hmem1 hle
-          have hm2 : Leaf.cut q ∈ run k c2 r := hmem2
-          exact ih2 _ _ hm2 hr
-      | cut r =>
-          simp only [Leaf.bind, List.mem_singleton, Leaf.cut.injEq] at hmem2
-          obtain rfl := hmem2
-          exact ih1 _ _ hmem1 hle
-  | ite g c1 c2 ih1 ih2 =>
-      simp only [run] at hm
-      rw [List.mem_append] at hm
-      rcases hm with hm | hm
-      · cases hx : Path.assume g p with
-        | none =>
-            simp only [hx] at hm
-            cases hm
-        | some r =>
-            simp only [hx] at hm
-            have hr := assume_some_cost hx
-            have hle2 : r.cost ≤ k := by omega
-            exact ih1 _ _ hm hle2
-      · cases hx : Path.assume (.not g) p with
-        | none =>
-            simp only [hx] at hm
-            cases hm
-        | some r =>
-            simp only [hx] at hm
-            have hr := assume_some_cost hx
-            have hle2 : r.cost ≤ k := by omega
-            exact ih2 _ _ hm hle2
-  | «while» g b ih =>
-      simp only [run] at hm
-      have hge : k ≤ p.cost + (k - p.cost) := by omega
-      exact loop_cut_cost k g (fun q => run k b q)
-        (fun p q h hle => run_done_cost_le k b p q h hle)
-        (fun p q h => run_ge_done k b p q h)
-        (fun p q h hle => ih p q h hle) (k - p.cost) p q hm hle hge
+  obtain ⟨q | q, hl, hq⟩ := run_covers (k := k) (s := s) c Path.init rfl
+  · have hm : q ∈ paths k c := List.mem_filterMap.2 ⟨_, hl, rfl⟩
+    exact ⟨q, hm, hq, bigStepCost_unique (paths_sound k c q s hm hq).1 h⟩
+  · have := ((run_spec c Path.init (Nat.zero_le k) _ hl).2 s hq).2 f n h
+    simp only [Path.init] at this
+    omega
 
 theorem leaves_cover (k : Nat) (c : Cmd) (s : State) :
     ∃ l ∈ leaves k c,
       (match l with
         | .done p => p.guard
-        | .cut p => p.guard).eval s = true := by
-  have hinit : Path.init.guard.eval s = true := rfl
-  obtain ⟨l, hmem, hcov⟩ := run_cover_gen k c Path.init s hinit
-  exact ⟨l, hmem, hcov⟩
+        | .cut p => p.guard).eval s = true :=
+  run_covers c Path.init rfl
 
 theorem cutoffs_cost (k : Nat) (c : Cmd) (q : Path)
     (hm : q ∈ cutoffs k c) : q.cost = k := by
-  simp only [cutoffs, leaves, List.mem_filterMap] at hm
-  obtain ⟨l, hmem, hsome⟩ := hm
-  cases l with
-  | done r =>
-      simp only [Leaf.cut?] at hsome
-      cases hsome
-  | cut r =>
-      simp only [Leaf.cut?, Option.some.injEq] at hsome
-      obtain rfl := hsome
-      have h0 : Path.init.cost = 0 := rfl
-      have hle : Path.init.cost ≤ k := by omega
-      exact run_cut_cost k c _ _ hmem hle
+  obtain ⟨l, hl, h⟩ := List.mem_filterMap.1 hm
+  cases l <;> cases h
+  exact (run_spec c Path.init (Nat.zero_le k) _ hl).1
 
 theorem exhausted_of_no_path (k : Nat) (c : Cmd)
     (s : State)

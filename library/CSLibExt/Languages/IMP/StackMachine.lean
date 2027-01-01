@@ -354,6 +354,27 @@ private theorem compile_while_fetch_jump {b : BExp} {c : Cmd} {pc : Nat} :
     omega
   exact fetch_append_cons hk
 
+-- Running the operands left to right leaves the right operand on top for the binary instruction.
+private theorem binary_runs {before after left right : List Instr} {op : Instr}
+    {stack : List Nat} {s : State} {m n x y z : Nat}
+    (hlenL : left.length = m) (hlenR : right.length = n)
+    (hl : ∀ {p q : List Instr} {stk : List Nat},
+      Steps (p ++ left ++ q) (p.length, stk, s) (p.length + m, x :: stk, s))
+    (hr : ∀ {p q : List Instr} {stk : List Nat},
+      Steps (p ++ right ++ q) (p.length, stk, s) (p.length + n, y :: stk, s))
+    (hop : ∀ {prog : List Instr} {pc : Nat}, prog[pc]? = some op →
+      Step prog (pc, y :: x :: stack, s) (pc + 1, z :: stack, s)) :
+    Steps (before ++ (left ++ right ++ [op]) ++ after) (before.length, stack, s)
+      (before.length + (m + n + 1), z :: stack, s) := by
+  have hL := hl (p := before) (q := right ++ (op :: after)) (stk := stack)
+  have hR := hr (p := before ++ left) (q := op :: after) (stk := x :: stack)
+  rw [List.length_append, hlenL] at hR
+  have hfetch : (before ++ left ++ right ++ (op :: after))[before.length + m + n]? = some op :=
+    fetch_cons (by rw [List.length_append, List.length_append, hlenL, hlenR])
+  simp only [List.append_assoc] at hL hR hfetch
+  simpa only [List.append_assoc, List.cons_append, List.nil_append, Nat.add_assoc] using
+    (hL.trans hR).tail (hop hfetch)
+
 /-- **Compiled arithmetic code pushes the value of the expression.** Let $a$ be an arithmetic
 expression with compiled code $C(a)$ and instruction count $\ell(a)$, let $P$ and $Q$ be lists of
 instructions, $\sigma$ a stack and $s$ a state, and write $|P|$ for the length of $P$. The stack
@@ -383,119 +404,11 @@ theorem compileA_runs {a : AExp} {before after : List Instr} {stack : List Nat}
         Step.load hfetch
       simpa [alen] using Relation.ReflTransGen.single hstep
   | add l r ihl ihr =>
-      have hL : Steps (before ++ compileA (.add l r) ++ after)
-          (before.length, stack, s)
-          (before.length + alen l, l.eval s :: stack, s) := by
-        simpa only [compileA, List.append_assoc] using
-          ihl (before := before) (after := compileA r ++ [Instr.add] ++ after)
-            (stack := stack)
-      have hlenL : (before ++ compileA l).length = before.length + alen l := by
-        simp [List.length_append, compileA_length]
-      have hR : Steps (before ++ compileA (.add l r) ++ after)
-          (before.length + alen l, l.eval s :: stack, s)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s) := by
-        simpa only [compileA, List.append_assoc, hlenL] using
-          ihr (before := before ++ compileA l) (after := [Instr.add] ++ after)
-            (stack := l.eval s :: stack)
-      have hklen : (compileA l).length + (compileA r).length =
-          alen l + alen r := by
-        rw [compileA_length, compileA_length]
-      have hseg : (compileA (.add l r))[alen l + alen r]? = some Instr.add := by
-        simp only [compileA, List.append_assoc]
-        exact fetch_append_cons hklen
-      have hk : alen l + alen r < (compileA (.add l r)).length := by
-        rw [compileA_length]
-        simp only [alen]
-        omega
-      have hfetch := fetch_segment (before := before)
-        (seg := compileA (.add l r)) (after := after) hk
-      rw [hseg, show before.length + (alen l + alen r) =
-          before.length + alen l + alen r from by omega] at hfetch
-      have hstep : Step (before ++ compileA (.add l r) ++ after)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s)
-          (before.length + alen l + alen r + 1, (l.eval s + r.eval s) :: stack,
-            s) :=
-        Step.add hfetch
-      rw [show before.length + alen (.add l r) =
-          before.length + alen l + alen r + 1 from by simp only [alen]; omega,
-        AExp.eval_add]
-      exact (hL.trans hR).trans (Relation.ReflTransGen.single hstep)
+      exact binary_runs (compileA_length l) (compileA_length r) ihl ihr (fun h => Step.add h)
   | sub l r ihl ihr =>
-      have hL : Steps (before ++ compileA (.sub l r) ++ after)
-          (before.length, stack, s)
-          (before.length + alen l, l.eval s :: stack, s) := by
-        simpa only [compileA, List.append_assoc] using
-          ihl (before := before) (after := compileA r ++ [Instr.sub] ++ after)
-            (stack := stack)
-      have hlenL : (before ++ compileA l).length = before.length + alen l := by
-        simp [List.length_append, compileA_length]
-      have hR : Steps (before ++ compileA (.sub l r) ++ after)
-          (before.length + alen l, l.eval s :: stack, s)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s) := by
-        simpa only [compileA, List.append_assoc, hlenL] using
-          ihr (before := before ++ compileA l) (after := [Instr.sub] ++ after)
-            (stack := l.eval s :: stack)
-      have hklen : (compileA l).length + (compileA r).length =
-          alen l + alen r := by
-        rw [compileA_length, compileA_length]
-      have hseg : (compileA (.sub l r))[alen l + alen r]? = some Instr.sub := by
-        simp only [compileA, List.append_assoc]
-        exact fetch_append_cons hklen
-      have hk : alen l + alen r < (compileA (.sub l r)).length := by
-        rw [compileA_length]
-        simp only [alen]
-        omega
-      have hfetch := fetch_segment (before := before)
-        (seg := compileA (.sub l r)) (after := after) hk
-      rw [hseg, show before.length + (alen l + alen r) =
-          before.length + alen l + alen r from by omega] at hfetch
-      have hstep : Step (before ++ compileA (.sub l r) ++ after)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s)
-          (before.length + alen l + alen r + 1, (l.eval s - r.eval s) :: stack,
-            s) :=
-        Step.sub hfetch
-      rw [show before.length + alen (.sub l r) =
-          before.length + alen l + alen r + 1 from by simp only [alen]; omega,
-        AExp.eval_sub]
-      exact (hL.trans hR).trans (Relation.ReflTransGen.single hstep)
+      exact binary_runs (compileA_length l) (compileA_length r) ihl ihr (fun h => Step.sub h)
   | mul l r ihl ihr =>
-      have hL : Steps (before ++ compileA (.mul l r) ++ after)
-          (before.length, stack, s)
-          (before.length + alen l, l.eval s :: stack, s) := by
-        simpa only [compileA, List.append_assoc] using
-          ihl (before := before) (after := compileA r ++ [Instr.mul] ++ after)
-            (stack := stack)
-      have hlenL : (before ++ compileA l).length = before.length + alen l := by
-        simp [List.length_append, compileA_length]
-      have hR : Steps (before ++ compileA (.mul l r) ++ after)
-          (before.length + alen l, l.eval s :: stack, s)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s) := by
-        simpa only [compileA, List.append_assoc, hlenL] using
-          ihr (before := before ++ compileA l) (after := [Instr.mul] ++ after)
-            (stack := l.eval s :: stack)
-      have hklen : (compileA l).length + (compileA r).length =
-          alen l + alen r := by
-        rw [compileA_length, compileA_length]
-      have hseg : (compileA (.mul l r))[alen l + alen r]? = some Instr.mul := by
-        simp only [compileA, List.append_assoc]
-        exact fetch_append_cons hklen
-      have hk : alen l + alen r < (compileA (.mul l r)).length := by
-        rw [compileA_length]
-        simp only [alen]
-        omega
-      have hfetch := fetch_segment (before := before)
-        (seg := compileA (.mul l r)) (after := after) hk
-      rw [hseg, show before.length + (alen l + alen r) =
-          before.length + alen l + alen r from by omega] at hfetch
-      have hstep : Step (before ++ compileA (.mul l r) ++ after)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s)
-          (before.length + alen l + alen r + 1, (l.eval s * r.eval s) :: stack,
-            s) :=
-        Step.mul hfetch
-      rw [show before.length + alen (.mul l r) =
-          before.length + alen l + alen r + 1 from by simp only [alen]; omega,
-        AExp.eval_mul]
-      exact (hL.trans hR).trans (Relation.ReflTransGen.single hstep)
+      exact binary_runs (compileA_length l) (compileA_length r) ihl ihr (fun h => Step.mul h)
 
 private theorem cond_eval_eq {l r : AExp} {s : State} :
     cond ((BExp.eq l r).eval s) 1 0 =
@@ -539,83 +452,13 @@ theorem compileB_runs {b : BExp} {before after : List Instr} {stack : List Nat}
         Step.push hfetch
       simpa [blen] using Relation.ReflTransGen.single hstep
   | eq l r =>
-      have hL : Steps (before ++ compileB (.eq l r) ++ after)
-          (before.length, stack, s)
-          (before.length + alen l, l.eval s :: stack, s) := by
-        simpa only [compileB, List.append_assoc] using
-          compileA_runs (a := l) (before := before)
-            (after := compileA r ++ [Instr.eqI] ++ after) (stack := stack)
-            (s := s)
-      have hlenL : (before ++ compileA l).length = before.length + alen l := by
-        simp [List.length_append, compileA_length]
-      have hR : Steps (before ++ compileB (.eq l r) ++ after)
-          (before.length + alen l, l.eval s :: stack, s)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s) := by
-        simpa only [compileB, List.append_assoc, hlenL] using
-          compileA_runs (a := r) (before := before ++ compileA l)
-            (after := [Instr.eqI] ++ after) (stack := l.eval s :: stack) (s := s)
-      have hklen : (compileA l).length + (compileA r).length =
-          alen l + alen r := by
-        rw [compileA_length, compileA_length]
-      have hseg : (compileB (.eq l r))[alen l + alen r]? = some Instr.eqI := by
-        simp only [compileB, List.append_assoc]
-        exact fetch_append_cons hklen
-      have hk : alen l + alen r < (compileB (.eq l r)).length := by
-        rw [compileB_length]
-        simp only [blen]
-        omega
-      have hfetch := fetch_segment (before := before)
-        (seg := compileB (.eq l r)) (after := after) hk
-      rw [hseg, show before.length + (alen l + alen r) =
-          before.length + alen l + alen r from by omega] at hfetch
-      have hstep : Step (before ++ compileB (.eq l r) ++ after)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s)
-          (before.length + alen l + alen r + 1,
-            (if l.eval s = r.eval s then 1 else 0) :: stack, s) :=
-        Step.eqI hfetch
-      rw [show before.length + blen (.eq l r) =
-          before.length + alen l + alen r + 1 from by simp only [blen]; omega,
-        cond_eval_eq]
-      exact (hL.trans hR).trans (Relation.ReflTransGen.single hstep)
+      rw [cond_eval_eq]
+      exact binary_runs (compileA_length l) (compileA_length r)
+        (compileA_runs (a := l)) (compileA_runs (a := r)) (fun h => Step.eqI h)
   | le l r =>
-      have hL : Steps (before ++ compileB (.le l r) ++ after)
-          (before.length, stack, s)
-          (before.length + alen l, l.eval s :: stack, s) := by
-        simpa only [compileB, List.append_assoc] using
-          compileA_runs (a := l) (before := before)
-            (after := compileA r ++ [Instr.leI] ++ after) (stack := stack)
-            (s := s)
-      have hlenL : (before ++ compileA l).length = before.length + alen l := by
-        simp [List.length_append, compileA_length]
-      have hR : Steps (before ++ compileB (.le l r) ++ after)
-          (before.length + alen l, l.eval s :: stack, s)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s) := by
-        simpa only [compileB, List.append_assoc, hlenL] using
-          compileA_runs (a := r) (before := before ++ compileA l)
-            (after := [Instr.leI] ++ after) (stack := l.eval s :: stack) (s := s)
-      have hklen : (compileA l).length + (compileA r).length =
-          alen l + alen r := by
-        rw [compileA_length, compileA_length]
-      have hseg : (compileB (.le l r))[alen l + alen r]? = some Instr.leI := by
-        simp only [compileB, List.append_assoc]
-        exact fetch_append_cons hklen
-      have hk : alen l + alen r < (compileB (.le l r)).length := by
-        rw [compileB_length]
-        simp only [blen]
-        omega
-      have hfetch := fetch_segment (before := before)
-        (seg := compileB (.le l r)) (after := after) hk
-      rw [hseg, show before.length + (alen l + alen r) =
-          before.length + alen l + alen r from by omega] at hfetch
-      have hstep : Step (before ++ compileB (.le l r) ++ after)
-          (before.length + alen l + alen r, r.eval s :: l.eval s :: stack, s)
-          (before.length + alen l + alen r + 1,
-            (if l.eval s ≤ r.eval s then 1 else 0) :: stack, s) :=
-        Step.leI hfetch
-      rw [show before.length + blen (.le l r) =
-          before.length + alen l + alen r + 1 from by simp only [blen]; omega,
-        cond_eval_le]
-      exact (hL.trans hR).trans (Relation.ReflTransGen.single hstep)
+      rw [cond_eval_le]
+      exact binary_runs (compileA_length l) (compileA_length r)
+        (compileA_runs (a := l)) (compileA_runs (a := r)) (fun h => Step.leI h)
   | not b ih =>
       have hB : Steps (before ++ compileB (.not b) ++ after)
           (before.length, stack, s)
@@ -641,46 +484,8 @@ theorem compileB_runs {b : BExp} {before after : List Instr} {stack : List Nat}
           simp only [blen]; omega, cond_eval_not]
       exact hB.trans (Relation.ReflTransGen.single hstep)
   | and l r ihl ihr =>
-      have hL : Steps (before ++ compileB (.and l r) ++ after)
-          (before.length, stack, s)
-          (before.length + blen l, cond (l.eval s) 1 0 :: stack, s) := by
-        simpa only [compileB, List.append_assoc] using
-          ihl (before := before) (after := compileB r ++ [Instr.andI] ++ after)
-            (stack := stack)
-      have hlenL : (before ++ compileB l).length = before.length + blen l := by
-        simp [List.length_append, compileB_length]
-      have hR : Steps (before ++ compileB (.and l r) ++ after)
-          (before.length + blen l, cond (l.eval s) 1 0 :: stack, s)
-          (before.length + blen l + blen r,
-            cond (r.eval s) 1 0 :: cond (l.eval s) 1 0 :: stack, s) := by
-        simpa only [compileB, List.append_assoc, hlenL] using
-          ihr (before := before ++ compileB l) (after := [Instr.andI] ++ after)
-            (stack := cond (l.eval s) 1 0 :: stack)
-      have hklen : (compileB l).length + (compileB r).length =
-          blen l + blen r := by
-        rw [compileB_length, compileB_length]
-      have hseg : (compileB (.and l r))[blen l + blen r]? = some Instr.andI := by
-        simp only [compileB, List.append_assoc]
-        exact fetch_append_cons hklen
-      have hk : blen l + blen r < (compileB (.and l r)).length := by
-        rw [compileB_length]
-        simp only [blen]
-        omega
-      have hfetch := fetch_segment (before := before)
-        (seg := compileB (.and l r)) (after := after) hk
-      rw [hseg, show before.length + (blen l + blen r) =
-          before.length + blen l + blen r from by omega] at hfetch
-      have hstep : Step (before ++ compileB (.and l r) ++ after)
-          (before.length + blen l + blen r,
-            cond (r.eval s) 1 0 :: cond (l.eval s) 1 0 :: stack, s)
-          (before.length + blen l + blen r + 1,
-            (if cond (l.eval s) 1 0 ≠ 0 ∧ cond (r.eval s) 1 0 ≠ 0 then 1
-              else 0) :: stack, s) :=
-        Step.andI hfetch
-      rw [show before.length + blen (.and l r) =
-          before.length + blen l + blen r + 1 from by simp only [blen]; omega,
-        cond_eval_and]
-      exact (hL.trans hR).trans (Relation.ReflTransGen.single hstep)
+      rw [cond_eval_and]
+      exact binary_runs (compileB_length l) (compileB_length r) ihl ihr (fun h => Step.andI h)
 
 /-- **Compiled command code simulates big-step execution.** Let $c$ be a command and $s$, $s'$
 states such that $c$ run from $s$ terminates in $s'$ under the big-step semantics. Let $P$ and

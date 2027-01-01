@@ -18,12 +18,16 @@ The exponent here may depend on $g$. The computation is in $B[G]$, of characteri
 
 ## Proof depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
-- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
+- [Characteristic after reduction by a nonunit prime](../../rings-and-fields/equal-and-mixed-characteristic/characteristic-after-reduction-by-a-nonunit-prime.md): $p\cdot1_A$ is nilpotent, hence a nonunit since $A\ne0$.
+- [The additive order of one determines the characteristic](../../rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md): the coefficient of $[1_G]$ in $n\cdot1_{B[G]}$ is $n\cdot1_B$, and the remaining coefficients are zero.
+- [Iterated Frobenius on a difference](../../rings-and-fields/frobenius-endomorphism-basics/iterated-frobenius-on-a-difference.md): take $x=[g]$ and $y=1$ in the commutative ring $B[G]$.
+- [Powers of one term in a monoid algebra](powers-of-one-term-in-a-monoid-algebra.md): with coefficient $1_B$, raising $[g]$ to the power $p^r$ gives $[g^{p^r}]$.
 
 ## Expansion
 
-The missing proof input for the basis-difference identity in Epstein–Shapiro, Theorem 3.6 (p. 10), is the iterated Frobenius power identity in characteristic $p$, not a nilpotent power of the whole augmentation ideal.
+Compare the reduction step with Epstein and Shapiro, Theorem 3.6 (p. 10).
+Check the case $r=0$ separately and keep the exponent attached to the individual
+basis difference, not to the whole augmentation ideal.
 
 ## Sources
 

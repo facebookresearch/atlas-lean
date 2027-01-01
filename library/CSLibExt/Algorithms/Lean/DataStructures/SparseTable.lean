@@ -184,11 +184,6 @@ theorem level_succ {α : Type u} [Min α] (a : List α) (k : Nat) :
     level a (k + 1) = List.zipWith min (level a k) ((level a k).drop (2 ^ k)) :=
   rfl
 
-private theorem two_pow_succ (k : Nat) : (2 : Nat) ^ (k + 1) = 2 ^ k + 2 ^ k := by
-  rw [Nat.pow_add]
-  show 2 ^ k * 2 = 2 ^ k + 2 ^ k
-  omega
-
 /-- **Length of a level.** For a list $a$ of length $n$ over a type with a minimum operation
 and a natural number $k$, level $k$ of $a$ has length $\max(n + 1 - 2^k, 0)$: one element for
 each start index $i$ with $i + 2^k \le n$. -/
@@ -201,7 +196,7 @@ theorem level_length {α : Type u} [Min α] (a : List α) (k : Nat) :
       omega
   | succ k ih =>
       show (level a (k + 1)).length = a.length + 1 - 2 ^ (k + 1)
-      rw [level_succ, List.length_zipWith, List.length_drop, ih, two_pow_succ]
+      rw [level_succ, List.length_zipWith, List.length_drop, ih, Nat.two_pow_succ]
       have hpos : 0 < 2 ^ k := Nat.pow_pos (by decide)
       omega
 
@@ -229,7 +224,7 @@ private theorem getElem?_level_rangeMin {α : Type u} [LinearOrder α] (a : List
             rangeMin_cons, rangeMin_nil, omin_none_right]
   | succ k ih =>
       have h' : i + 2 ^ (k + 1) ≤ a.length := h
-      rw [two_pow_succ] at h'
+      rw [Nat.two_pow_succ] at h'
       have hpos : 0 < 2 ^ k := Nat.pow_pos (by decide)
       have h1 : i + 2 ^ k ≤ a.length := by omega
       have h2 : (i + 2 ^ k) + 2 ^ k ≤ a.length := by omega
@@ -252,7 +247,7 @@ private theorem getElem?_level_rangeMin {α : Type u} [LinearOrder α] (a : List
         show i + 2 ^ k + 2 ^ k - (i + 2 ^ k) = 2 ^ k by omega] at hsplit
       show (level a (k + 1))[i]? = rangeMin ((a.drop i).take (2 ^ (k + 1)))
       rw [level_succ, List.getElem?_zipWith, List.getElem?_drop,
-        Nat.add_comm (2 ^ k) i, ih i h1, ih (i + 2 ^ k) h2, hx, hy, two_pow_succ,
+        Nat.add_comm (2 ^ k) i, ih i h1, ih (i + 2 ^ k) h2, hx, hy, Nat.two_pow_succ,
         hsplit, rangeMin_append, hx, hy]
       rfl
 
@@ -457,7 +452,7 @@ private theorem query_rangeMin_of_valid {α : Type u} [LinearOrder α]
       exact Nat.log2_self_le (by omega)
     have hlt : r - l < 2 ^ k + 2 ^ k := by
       have h2 := Nat.lt_log2_self (n := r - l)
-      rw [hk, two_pow_succ] at h2
+      rw [hk, Nat.two_pow_succ] at h2
       exact h2
     have hklog : k ≤ Nat.log2 t.data.toList.length := by
       rw [Nat.le_log2 (by omega : t.data.toList.length ≠ 0)]

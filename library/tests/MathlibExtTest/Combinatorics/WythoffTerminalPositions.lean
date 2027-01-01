@@ -42,4 +42,19 @@ example : ∃ q, wythoffTerminalMove 1 (3, 5) q ∧ Listed q :=
 example : wythoffTerminalMove 1 (3, 5) (2, 4) ∧ fibRep 4 = fibRep 2 ++ [true] :=
   ⟨⟨by decide, Or.inr (Or.inr ⟨1, by decide⟩)⟩, by decide⟩
 
+-- The word 1010 has place values 5, 3, 2, 1 and, shifted, 8, 5, 3, 2.
+example : fibValuePair [true, false, true, false] = (7, 11) := by decide
+
+-- Appending a digit 1 to 101, whose values are 4 and 7, gives the values 8 and 13.
+example : fibValuePair ([true, false, true] ++ [true]) = (8, 13) := by
+  rw [fibValuePair_append_singleton]
+  decide
+
+example : (fibValuePair (fibRep 12)).1 = 12 := fibValuePair_fibRep_fst 12
+
+-- Twelve has the representation 10101 with values 12 and 20, so 20 - 12φ < φ - 1.
+example : (20 : ℝ) - Real.goldenRatio * 12 < Real.goldenRatio - 1 := by
+  have h := (fibValuePair_snd_sub_goldenRatio_mul_fst_mem_Ioo (fibRep 12)).2
+  simpa [show fibValuePair (fibRep 12) = (12, 20) by decide] using h
+
 end MetaMathlibExt.WythoffTerminalPositionsTest

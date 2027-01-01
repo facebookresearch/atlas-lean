@@ -333,8 +333,6 @@ private theorem pack_coords {n b t : ℕ} (ht : t < width n) :
   simp [band, slot, pack, Nat.mul_comm b, Nat.add_comm,
     Nat.add_mul_div_left _ _ (width_pos n), Nat.div_eq_of_lt ht, Nat.mod_eq_of_lt ht]
 
-private theorem slot_lt (n l : ℕ) : slot n l < width n := Nat.mod_lt _ (width_pos n)
-
 private theorem pack_band_slot (n l : ℕ) : pack n (band n l) (slot n l) = l := by
   simpa [pack, band, slot, Nat.add_comm, Nat.mul_comm] using Nat.mod_add_div l (width n)
 

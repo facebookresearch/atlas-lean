@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/dynamic-programming/knuth-yao-quadrangle-inequality-speedup/largest-optimal-root.md"}], "id": "af_345d1da7b864158e9e9edc7c", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.KnuthYao.largestOptimalRoot"}}]}

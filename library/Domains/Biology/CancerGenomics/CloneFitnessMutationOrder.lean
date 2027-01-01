@@ -401,6 +401,14 @@ theorem birth_of_ne (ε : ℝ) {i q k : ι} (hki : k ≠ i) (x : ι → ℝ) :
     simp [birth, hki]
   · simp [birth, hki, hkq, Ne.symm hkq]
 
+private theorem birth_pos_of_ne {ε : ℝ} (hε : ε < 1) {i q k : ι} (hki : k ≠ i)
+    {x : ι → ℝ} (hk : 0 < x k) : 0 < birth ε i q x k := by
+  rw [birth_of_ne ε hki]
+  refine mul_pos ?_ hk
+  split
+  · exact sub_pos.mpr hε
+  · exact zero_lt_one
+
 /-- For `ε` with `0 ≤ ε ≤ 1`, clones `i`, `q` and a state `x` with `0 ≤ x k` for every `k`,
 every entry of `birth ε i q x` is nonnegative. -/
 theorem birth_nonneg {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (i q : ι) {x : ι → ℝ}
@@ -685,6 +693,22 @@ theorem eq_fitness {ε θ : ℝ} (T : MutationTree n) (μ : Equiv.Perm (Fin (n +
   eq_of_parent_sub T (by rw [hF0, fitness_zero]) fun i hi => by
     rw [hF i hi, fitness_parent_sub ε θ T μ a hi]
 
+private theorem share_eq_iff_div_eq {u v a b : ℝ} (hu : 0 < u) (hv : 0 < v)
+    (ha : 0 < a) (hb : 0 < b) : u / (u + v) = a / (a + b) ↔ u / v = a / b := by
+  rw [div_eq_div_iff (add_pos hu hv).ne' (add_pos ha hb).ne', div_eq_div_iff hv.ne' hb.ne',
+    mul_add, mul_add, mul_comm a u, add_right_inj]
+
+/-- **Inverting a pair share.** For `0 < u`, `0 < v`, `0 < a`, `0 < b`, `0 < c`, `0 < d` and
+`D : ℝ` with `u / v = c * exp (D * d)`: `u / (u + v) = a / (a + b)` iff
+`-D = 1 / d * log (c * (b / a))`. -/
+private theorem div_add_eq_div_iff_of_div_eq {u v a b c d D : ℝ} (hu : 0 < u) (hv : 0 < v)
+    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (h : u / v = c * exp (D * d)) :
+    u / (u + v) = a / (a + b) ↔ -D = 1 / d * log (c * (b / a)) := by
+  have hcb := mul_pos hc (div_pos hb ha)
+  rw [share_eq_iff_div_eq hu hv ha hb, h, one_div, ← div_eq_inv_mul, eq_div_iff hd.ne',
+    neg_mul, neg_eq_iff_eq_neg, ← exp_eq_exp (x := D * d), exp_neg, exp_log hcb]
+  field_simp
+
 /-- **Inverting the two-clone share.** For `ε` with `0 < ε < 1`, `f, g : ℝ`, `0 < s`, `0 < a` and
 `0 < b`, `twoCloneShare ε f g s = a / (a + b)` iff
 `g - f = 1 / s * log (ε / (1 - ε) * (b / a))`. -/
@@ -692,32 +716,11 @@ theorem twoCloneShare_eq_div_iff {ε f g s a b : ℝ} (hε0 : 0 < ε) (hε1 : ε
     (ha : 0 < a) (hb : 0 < b) :
     twoCloneShare ε f g s = a / (a + b) ↔ g - f = 1 / s * log (ε / (1 - ε) * (b / a)) := by
   have h1ε : 0 < 1 - ε := sub_pos.2 hε1
-  have hEf := exp_pos (f * s)
-  have hEg := exp_pos (g * s)
-  have hD : 0 < (1 - ε) * exp (g * s) + ε * exp (f * s) :=
-    add_pos (mul_pos h1ε hEg) (mul_pos hε0 hEf)
-  have hc : 0 < ε / (1 - ε) * (b / a) := mul_pos (div_pos hε0 h1ε) (div_pos hb ha)
-  have hkey : exp (f * s) * (ε / (1 - ε) * (b / a)) = ε * b * exp (f * s) / ((1 - ε) * a) := by
-    field_simp
-  have hL : twoCloneShare ε f g s = a / (a + b) ↔
-      ε * b * exp (f * s) = (1 - ε) * a * exp (g * s) := by
-    rw [twoCloneShare, div_eq_div_iff hD.ne' (add_pos ha hb).ne']
-    constructor <;> intro h <;> linarith
-  have hR : g - f = 1 / s * log (ε / (1 - ε) * (b / a)) ↔
-      ε * b * exp (f * s) = (1 - ε) * a * exp (g * s) := by
-    rw [one_div, ← div_eq_inv_mul, eq_div_iff hs.ne', sub_mul]
-    constructor
-    · intro h
-      have hg : g * s = f * s + log (ε / (1 - ε) * (b / a)) := by linarith
-      rw [hg, exp_add, exp_log hc, hkey]
-      field_simp
-    · intro h
-      have he : exp (g * s) = exp (f * s + log (ε / (1 - ε) * (b / a))) := by
-        rw [exp_add, exp_log hc, hkey, h]
-        field_simp
-      have := exp_injective he
-      linarith
-  rw [hL, hR]
+  have hratio : ε * exp (f * s) / ((1 - ε) * exp (g * s)) = ε / (1 - ε) * exp ((f - g) * s) := by
+    rw [mul_div_mul_comm, sub_mul, exp_sub]
+  rw [twoCloneShare, add_comm ((1 - ε) * exp (g * s)),
+    div_add_eq_div_iff_of_div_eq (mul_pos hε0 (exp_pos _)) (mul_pos h1ε (exp_pos _)) ha hb
+      (div_pos hε0 h1ε) hs hratio, neg_sub]
 
 /-- **Proposition 1 (closed-form fitness).** For `ε` with `0 < ε < 1`, `0 < θ`, a mutation tree
 `T`, a permutation `μ` of the nodes, abundances `a` with `0 < a k` for every `k` and fitnesses
@@ -784,29 +787,14 @@ theorem share_eq_iff_eq_div_sum (T : MutationTree n) {a x : Fin (n + 1) → ℝ}
   have hS : 0 < ∑ l, a l := sum_pos (fun l _ => ha l) univ_nonempty
   constructor
   · intro h
-    have hcross : ∀ i, i ≠ 0 → x i * a (T.parent i) = a i * x (T.parent i) := by
-      intro i hi
-      have := h i hi
-      rw [div_eq_div_iff (add_pos (hx i) (hx _)).ne' (add_pos (ha i) (ha _)).ne'] at this
-      linarith
-    have key : ∀ k i, T.parent^[k] i = 0 → x i * a 0 = a i * x 0 := by
-      intro k
-      induction k with
-      | zero =>
-        intro i hi
-        rw [Function.iterate_zero_apply] at hi
-        rw [hi]
-        ring
-      | succ k ih =>
-        intro i hi
-        by_cases hi0 : i = 0
-        · rw [hi0]
-          ring
-        · have hp := ih (T.parent i) (by rwa [← Function.iterate_succ_apply])
-          have hc := hcross i hi0
-          apply mul_right_cancel₀ (ha (T.parent i)).ne'
-          linear_combination a 0 * hc + a i * hp
-    have hall : ∀ k, x k * a 0 = a k * x 0 := fun k => key n k (iterate_parent_eq_zero T k)
+    have hratio : (fun k => x k / a k) = fun _ => x 0 / a 0 := by
+      refine eq_of_parent_sub T rfl fun i hi => ?_
+      rw [sub_self, sub_eq_zero, eq_comm, ← div_eq_div_iff_div_eq_div' (hx (T.parent i)).ne'
+        (ha i).ne']
+      exact (share_eq_iff_div_eq (hx i) (hx _) (ha i) (ha _)).mp (h i hi)
+    have hall (k) : x k * a 0 = a k * x 0 := by
+      rw [mul_comm (a k), ← div_eq_div_iff (ha k).ne' (ha 0).ne']
+      exact congrFun hratio k
     have hsum : a 0 = (∑ l, a l) * x 0 := by
       have := sum_congr rfl fun k (_ : k ∈ univ) => hall k
       rw [← sum_mul, ← sum_mul, h1, one_mul] at this
@@ -1046,9 +1034,7 @@ theorem run_pos {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (L : List (Fin (n +
     have hke : k ≠ e := fun h => hkL (h ▸ List.mem_cons_self)
     refine ih (fun m => birth_nonneg hε0 hε1.le _ _ (flow_nonneg hx _) m) (t e)
       (fun h => hkL (List.mem_cons_of_mem _ h)) ?_
-    rw [birth_of_ne ε hke]
-    refine mul_pos ?_ (flow_pos hx hk _)
-    split_ifs <;> linarith
+    exact birth_pos_of_ne hε1 hke (flow_pos hx hk _)
 
 /-- **The mutation log-likelihood is at most `0`.** For a mutation tree `T`, fitnesses `F`, `ε`
 with `0 ≤ ε ≤ 1`, event times `t`, a list `L`, a state `x` with `0 ≤ x k` for every `k` and a
@@ -1094,18 +1080,9 @@ theorem sampledState_div {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (τ : ℝ)
     have hf0 := flow_nonneg (F := F) hx (t e - s)
     have hfk := flow_pos (F := F) hx hk (t e - s)
     have hfl := flow_pos (F := F) hx hl (t e - s)
-    have hb : ∀ m, 0 < (if T.parent e = m then 1 - ε else (1 : ℝ)) := fun m => by
-      split_ifs <;> linarith
-    have hy0 := fun m => birth_nonneg hε0 hε1.le e (T.parent e) hf0 m
-    have hyk := birth_of_ne ε hke (q := T.parent e) (flow F (t e - s) x)
-    have hyl := birth_of_ne ε hle (q := T.parent e) (flow F (t e - s) x)
-    have hyk0 : 0 < birth ε e (T.parent e) (flow F (t e - s) x) k := by
-      rw [hyk]
-      exact mul_pos (hb k) hfk
-    have hyl0 : 0 < birth ε e (T.parent e) (flow F (t e - s) x) l := by
-      rw [hyl]
-      exact mul_pos (hb l) hfl
-    have hih := ih hy0 (t e) hyk0 hyl0 hkL' hlL'
+    have hy0 := birth_nonneg hε0 hε1.le e (T.parent e) hf0
+    have hih := ih hy0 (t e) (birth_pos_of_ne hε1 hke hfk) (birth_pos_of_ne hε1 hle hfl)
+      hkL' hlL'
     have hsplit : sampledState T F ε t τ (e :: L) (x, s) =
         sampledState T F ε t τ L (birth ε e (T.parent e) (flow F (t e - s) x), t e) := rfl
     have hfd := flow_div (F := F) hx hk hl (t e - s)
@@ -1113,7 +1090,8 @@ theorem sampledState_div {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (τ : ℝ)
         exp ((F k - F l) * (t e - s)) * exp ((F k - F l) * (τ - t e)) := by
       rw [← exp_add]
       ring_nf
-    rw [hsplit, hih, hyk, hyl, List.countP_cons, List.countP_cons, hexp, pow_add, pow_add]
+    rw [hsplit, hih, birth_of_ne ε hke, birth_of_ne ε hle, List.countP_cons, List.countP_cons,
+      hexp, pow_add, pow_add]
     have hfk' := hfk.ne'
     have hfl' := hfl.ne'
     have hxl := hl.ne'
@@ -1121,35 +1099,6 @@ theorem sampledState_div {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (τ : ℝ)
     rw [mul_div_mul_comm (if T.parent e = k then 1 - ε else 1), hfd]
     simp only [decide_eq_true_eq]
     split_ifs <;> field_simp
-
-/-- **Inverting a pair share.** For `0 < u`, `0 < v`, `0 < a`, `0 < b`, `0 < c`, `0 < d` and
-`D : ℝ` with `u / v = c * exp (D * d)`: `u / (u + v) = a / (a + b)` iff
-`-D = 1 / d * log (c * (b / a))`. -/
-private theorem div_add_eq_div_iff_of_div_eq {u v a b c d D : ℝ} (hu : 0 < u) (hv : 0 < v)
-    (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) (h : u / v = c * exp (D * d)) :
-    u / (u + v) = a / (a + b) ↔ -D = 1 / d * log (c * (b / a)) := by
-  have hcb : 0 < c * (b / a) := mul_pos hc (div_pos hb ha)
-  have hL : u / (u + v) = a / (a + b) ↔ c * exp (D * d) * b = a := by
-    rw [div_eq_div_iff (add_pos hu hv).ne' (add_pos ha hb).ne', ← h, div_mul_eq_mul_div,
-      div_eq_iff hv.ne']
-    constructor <;> intro h' <;> linear_combination h'
-  have hR : -D = 1 / d * log (c * (b / a)) ↔ c * exp (D * d) * b = a := by
-    rw [one_div, ← div_eq_inv_mul, eq_div_iff hd.ne']
-    constructor
-    · intro h'
-      have hD : D * d = -log (c * (b / a)) := by
-        rw [← h']
-        ring
-      rw [hD, exp_neg, exp_log hcb]
-      field_simp
-    · intro h'
-      have he : exp (D * d) = exp (-log (c * (b / a))) := by
-        rw [exp_neg, exp_log hcb]
-        apply eq_inv_of_mul_eq_one_left
-        calc exp (D * d) * (c * (b / a)) = c * exp (D * d) * b / a := by ring
-          _ = 1 := by rw [h', div_self ha.ne']
-      rw [neg_mul, exp_injective he, neg_neg]
-  rw [hL, hR]
 
 /-- **Entries of the sampled state are positive.** For a mutation tree `T`, fitnesses `F`, `ε`
 with `0 ≤ ε < 1`, event times `t`, a sampling time `τ`, a list `L`, a state `x` with `0 ≤ x m`
@@ -1159,6 +1108,32 @@ theorem sampledState_pos {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (τ : ℝ)
     {x : Fin (n + 1) → ℝ} (hx : ∀ m, 0 ≤ x m) (s : ℝ) {k : Fin (n + 1)} (hkL : k ∉ L)
     (hk : 0 < x k) : 0 < sampledState T F ε t τ L (x, s) k :=
   flow_pos (run_nonneg T F t hε0 hε1.le L hx s) (run_pos T F t hε0 hε1 L hx s hkL hk) _
+
+private theorem sampledState_step_pos_div {ε : ℝ} (hε : ε ∈ Set.Ioo (0 : ℝ) 1) (τ : ℝ)
+    {L : List (Fin (n + 1))} {xs : (Fin (n + 1) → ℝ) × ℝ} (hw : ∀ k, 0 ≤ xs.1 k)
+    {i : Fin (n + 1)} (hi : i ≠ 0) (hiL : i ∉ L) (hqL : T.parent i ∉ L)
+    (hq : 0 < xs.1 (T.parent i)) :
+    let y := sampledState T F ε t τ L (step T F ε t xs i)
+    0 < y i ∧ 0 < y (T.parent i) ∧
+      y i / y (T.parent i) = ε / (1 - ε) * ((1 - ε) ^ L.countP (fun e => T.parent e = i) /
+        (1 - ε) ^ L.countP (fun e => T.parent e = T.parent i)) *
+          exp ((F i - F (T.parent i)) * (τ - t i)) := by
+  have hiq := (parent_ne_self T hi).symm
+  have hfq := flow_pos (F := F) hw hq (t i - xs.2)
+  let z := birth ε i (T.parent i) (flow F (t i - xs.2) xs.1)
+  have hz : ∀ k, 0 ≤ z k := birth_nonneg hε.1.le hε.2.le _ _ (flow_nonneg hw _)
+  have hzi : 0 < z i := by
+    unfold z
+    rw [birth_self]
+    exact mul_pos hε.1 hfq
+  have hzq : 0 < z (T.parent i) := birth_pos_of_ne hε.2 hiq.symm hfq
+  refine ⟨sampledState_pos T F t hε.1.le hε.2 τ L hz (t i) hiL hzi,
+    sampledState_pos T F t hε.1.le hε.2 τ L hz (t i) hqL hzq, ?_⟩
+  have hratio : z i / z (T.parent i) = ε / (1 - ε) := by
+    unfold z
+    rw [birth_self, birth_parent ε hiq, mul_div_mul_right _ _ hfq.ne']
+  exact (sampledState_div T F t hε.1.le hε.2 τ L hz (t i) hzi hzq hiL hqL).trans
+    (by rw [hratio, mul_right_comm])
 
 /-- **Exact share equation for one clone (Eqs. (9)–(12) without approximation).** For a mutation
 tree `T`, fitnesses `F`, `ε` with `0 < ε < 1`, event times `t`, a sampling time `τ`, a list `L`
@@ -1181,36 +1156,11 @@ theorem share_sampledState_step_eq_div_iff {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε
       F (T.parent i) - F i = 1 / (τ - t i) *
         log (ε / (1 - ε) * ((1 - ε) ^ L.countP (fun e => T.parent e = i) /
           (1 - ε) ^ L.countP (fun e => T.parent e = T.parent i)) * (b / a)) := by
-  have hiq : i ≠ T.parent i := (parent_ne_self T hi).symm
+  obtain ⟨hyi, hyq, hratio⟩ := sampledState_step_pos_div T F t ⟨hε0, hε1⟩ τ hw hi hiL hqL hq
   have h1ε : 0 < 1 - ε := sub_pos.2 hε1
-  have hf0 := flow_nonneg (F := F) hw (t i - xs.2)
-  have hfq := flow_pos (F := F) hw hq (t i - xs.2)
-  have hz0 := birth_nonneg hε0.le hε1.le i (T.parent i) hf0
-  have hzi := birth_self ε i (T.parent i) (flow F (t i - xs.2) xs.1)
-  have hzq := birth_parent ε hiq (flow F (t i - xs.2) xs.1)
-  have hzi0 : 0 < birth ε i (T.parent i) (flow F (t i - xs.2) xs.1) i := by
-    rw [hzi]
-    exact mul_pos hε0 hfq
-  have hzq0 : 0 < birth ε i (T.parent i) (flow F (t i - xs.2) xs.1) (T.parent i) := by
-    rw [hzq]
-    exact mul_pos h1ε hfq
-  have hstep : step T F ε t xs i = (birth ε i (T.parent i) (flow F (t i - xs.2) xs.1), t i) :=
-    rfl
-  rw [hstep]
-  have hratio := sampledState_div T F t hε0.le hε1 τ L hz0 (t i) hzi0 hzq0 hiL hqL
-  have hyi := sampledState_pos T F t hε0.le hε1 τ L hz0 (t i) hiL hzi0
-  have hyq := sampledState_pos T F t hε0.le hε1 τ L hz0 (t i) hqL hzq0
-  have hzz : birth ε i (T.parent i) (flow F (t i - xs.2) xs.1) i /
-      birth ε i (T.parent i) (flow F (t i - xs.2) xs.1) (T.parent i) = ε / (1 - ε) := by
-    rw [hzi, hzq]
-    field_simp
-  rw [hzz] at hratio
-  have hK : 0 < (1 - ε) ^ L.countP (fun e => T.parent e = i) /
-      (1 - ε) ^ L.countP (fun e => T.parent e = T.parent i) :=
-    div_pos (pow_pos h1ε _) (pow_pos h1ε _)
-  have h' := hratio.trans (mul_right_comm _ _ _)
-  rw [div_add_eq_div_iff_of_div_eq hyi hyq ha hb (mul_pos (div_pos hε0 h1ε) hK)
-    (sub_pos.2 hτ) h', neg_sub]
+  rw [div_add_eq_div_iff_of_div_eq hyi hyq ha hb
+    (mul_pos (div_pos hε0 h1ε) (div_pos (pow_pos h1ε _) (pow_pos h1ε _)))
+    (sub_pos.2 hτ) hratio, neg_sub]
 
 /-- **The two-clone formula is exact without later births from the pair (Eq. (11)).** For a
 mutation tree `T`, fitnesses `F`, `ε` with `0 < ε < 1`, event times `t`, a sampling time `τ`, a
@@ -1229,33 +1179,11 @@ theorem share_sampledState_step_eq_twoCloneShare {ε : ℝ} (hε0 : 0 < ε) (hε
         (sampledState T F ε t τ L (step T F ε t xs i) i +
           sampledState T F ε t τ L (step T F ε t xs i) (T.parent i)) =
       twoCloneShare ε (F i) (F (T.parent i)) (τ - t i) := by
-  have hiq : i ≠ T.parent i := (parent_ne_self T hi).symm
+  obtain ⟨hyi, hyq, hratio⟩ := sampledState_step_pos_div T F t ⟨hε0, hε1⟩ τ hw hi hiL hqL hq
   have h1ε : 0 < 1 - ε := sub_pos.2 hε1
-  have hf0 := flow_nonneg (F := F) hw (t i - xs.2)
-  have hfq := flow_pos (F := F) hw hq (t i - xs.2)
-  have hz0 := birth_nonneg hε0.le hε1.le i (T.parent i) hf0
-  have hzi := birth_self ε i (T.parent i) (flow F (t i - xs.2) xs.1)
-  have hzq := birth_parent ε hiq (flow F (t i - xs.2) xs.1)
-  have hzi0 : 0 < birth ε i (T.parent i) (flow F (t i - xs.2) xs.1) i := by
-    rw [hzi]
-    exact mul_pos hε0 hfq
-  have hzq0 : 0 < birth ε i (T.parent i) (flow F (t i - xs.2) xs.1) (T.parent i) := by
-    rw [hzq]
-    exact mul_pos h1ε hfq
-  have hstep : step T F ε t xs i = (birth ε i (T.parent i) (flow F (t i - xs.2) xs.1), t i) :=
-    rfl
-  rw [hstep]
-  have hratio := sampledState_div T F t hε0.le hε1 τ L hz0 (t i) hzi0 hzq0 hiL hqL
-  have hyi := sampledState_pos T F t hε0.le hε1 τ L hz0 (t i) hiL hzi0
-  have hyq := sampledState_pos T F t hε0.le hε1 τ L hz0 (t i) hqL hzq0
-  rw [hci, hcq, hzi, hzq] at hratio
-  simp only [pow_zero, div_one, mul_one] at hratio
-  rw [show (F i - F (T.parent i)) * (τ - t i) = F i * (τ - t i) - F (T.parent i) * (τ - t i) by
-    ring, exp_sub, div_eq_iff hyq.ne'] at hratio
-  rw [twoCloneShare, div_eq_div_iff (add_pos hyi hyq).ne'
-    (add_pos (mul_pos h1ε (exp_pos _)) (mul_pos hε0 (exp_pos _))).ne', hratio]
-  field_simp
-  ring
+  rw [twoCloneShare, add_comm ((1 - ε) * _), share_eq_iff_div_eq hyi hyq
+    (mul_pos hε0 (exp_pos _)) (mul_pos h1ε (exp_pos _)), hratio, hci, hcq,
+    pow_zero, div_one, mul_one, sub_mul, exp_sub, mul_div_mul_comm]
 
 /-- **Events in the order `μ`.** For a permutation `μ` of the nodes `0, …, n`, the list
 `[μ.symm 1, …, μ.symm n]` of the nodes at positions `1, …, n`.
@@ -1310,8 +1238,7 @@ theorem run_take_pos {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) {μ : Equiv.Perm
     (hμ : IsCompatibleOrder T μ) (s : ℝ) :
     ∀ k, k ≤ n → ∀ j, (μ j : ℕ) ≤ k →
       0 < (run T F ε t ((orderedEvents μ).take k) (Pi.single 0 1, s)).1 j := by
-  have hδ : ∀ m, 0 ≤ (Pi.single 0 1 : Fin (n + 1) → ℝ) m := fun m => by
-    by_cases hm : m = 0 <;> simp [hm]
+  have hδ : (0 : Fin (n + 1) → ℝ) ≤ Pi.single 0 1 := Pi.single_nonneg.mpr zero_le_one
   intro k
   induction k with
   | zero =>
@@ -1346,11 +1273,9 @@ theorem run_take_pos {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) {μ : Equiv.Perm
       have hlt := hμ.parent_lt _ he0
       rw [Fin.lt_def, hμe] at hlt
       exact mul_pos hε0 (flow_pos hp0 (ih (by omega) _ (by omega)) _)
-    · rw [birth_of_ne ε hje]
-      have hne : (μ j : ℕ) ≠ k + 1 := fun h =>
+    · have hne : (μ j : ℕ) ≠ k + 1 := fun h =>
         hje (μ.injective (Fin.ext (by rw [h, hμe])))
-      refine mul_pos ?_ (flow_pos hp0 (ih (by omega) j (by omega)) _)
-      split_ifs <;> linarith
+      exact birth_pos_of_ne hε1 hje (flow_pos hp0 (ih (by omega) j (by omega)) _)
 
 /-- **Later births from a clone.** For a mutation tree `T`, a permutation `μ` of the nodes and
 nodes `i`, `k`, the number of events after `i`'s position (in `(orderedEvents μ).drop (μ i)`)
@@ -1381,8 +1306,7 @@ theorem orderedShare_eq_div_iff {ε θ : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (h
       F (T.parent i) - F i = 1 / (samplingTime n θ - eventTime θ μ i) *
         log (ε / (1 - ε) * ((1 - ε) ^ laterBirths T μ i i /
           (1 - ε) ^ laterBirths T μ i (T.parent i)) * (a (T.parent i) / a i)) := by
-  have hδ : ∀ m, 0 ≤ (Pi.single 0 1 : Fin (n + 1) → ℝ) m := fun m => by
-    by_cases hm : m = 0 <;> simp [hm]
+  have hδ : (0 : Fin (n + 1) → ℝ) ≤ Pi.single 0 1 := Pi.single_nonneg.mpr zero_le_one
   have hlt := hμ.parent_lt i hi
   rw [Fin.lt_def] at hlt
   have hle : (μ i : ℕ) - 1 ≤ n := by
@@ -1447,8 +1371,7 @@ theorem partialLikelihood_le {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (θ ν
       timeLikelihood Θ (fun j => ⌊((1 / Θ j).toNNReal : ℝ)⌋₊) *
         rateLikelihood θ ν (fun _ : Fin n => θ) *
           multinomialReal (∑ k, a k) (fun k => (a k : ℝ) / ∑ l, (a l : ℝ)) a := by
-  have hδ : ∀ m, 0 ≤ (Pi.single 0 1 : Fin (n + 1) → ℝ) m := fun m => by
-    by_cases hm : m = 0 <;> simp [hm]
+  have hδ : (0 : Fin (n + 1) → ℝ) ≤ Pi.single 0 1 := Pi.single_nonneg.mpr zero_le_one
   have hy0 := run_nonneg T F t hε0 hε1.le L hδ 0
   have hy1 := run_pos T F t hε0 hε1 L hδ 0 h0L (by simp)
   have hs0 : ∀ k, 0 ≤ sampledState T F ε t τ L (Pi.single 0 1, 0) k :=

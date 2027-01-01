@@ -6,7 +6,7 @@ Whether a Markov decision process has a history-dependent randomized strategy un
 
 **Theorem (Bordais, Busatto-Gaston, Guha and Raskin).** The synthesis problem for flat, non-strict global window $L$-PCTL formulas is in coRE (Theorem 24 of arXiv:2204.14107v1) and coRE-hard (Theorem 37), hence undecidable.
 
-With strict inequalities allowed, the synthesis problem for flat global window $L$-PCTL formulas is even $\Sigma^1_1$-hard (Theorem 38 of arXiv:2204.14107v1), by a reduction from [recurring computations of two-counter machines](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md); $\Sigma^1_1$-hardness is explained on the page [satisfiability of PCTL is Σ¹₁-hard](satisfiability-of-pctl-is-sigma-1-1-hard.md). Restricted to deterministic strategies the problem is decidable: NP-complete for memoryless deterministic strategies and in 2EXPTIME for history-dependent deterministic ones; for memoryless randomized strategies it is in PSPACE. Synthesis for full PCTL with history-dependent deterministic strategies was known to be $\Sigma^1_1$-complete (Brázdil, Brožek, Forejt and Kučera), as the source recalls.
+With strict inequalities allowed, the synthesis problem for flat global window $L$-PCTL formulas is even $\Sigma^1_1$-hard (Theorem 38 of arXiv:2204.14107v1), by a reduction from [recurring computations of two-counter machines](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md); $\Sigma^1_1$-hardness is explained on the page [satisfiability of PCTL is Σ¹₁-hard](satisfiability-of-pctl-is-sigma-1-1-hard.md).
 
 ## Depends on
 
@@ -17,14 +17,17 @@ With strict inequalities allowed, the synthesis problem for flat global window $
 
 ## Proof depends on
 
+- [Effective negative test for randomized non-strict window synthesis](effective-negative-test-for-randomized-non-strict-window-synthesis.md): membership in coRE
+- [Strategies for global window formulas that follow a two-counter machine](two-counter-machines-as-global-window-synthesis.md): both hardness results
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Every recognizable predicate many-one reduces to the halting set](../../../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
-- [Halting is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Quantifier elimination preserves truth](../../../../model-theory/quantifier-elimination-for-real-closed-fields/holds-qe.md)
 
-## Expansion
+## Remarks
 
-The coRE-hardness reduces from non-halting of two-counter Minsky machines: counter values $(x_2, x_3)$ are stored in the probability $\frac{5}{6} \cdot 2^{-x_2} \cdot 3^{-x_3}$, chosen by the strategy, of seeing a predicate within a few steps, and gadgets for increment, decrement, zero test and halting, chained by entering and exiting probabilities, let a strategy satisfy the formula exactly when the machine runs forever; membership in coRE comes from a fixpoint characterization in Section 3 of the source: a strategy exists iff the greatest fixed point, among portfolios of window strategies that satisfy $\Phi$, of a Scott-continuous operator is nonempty at the initial state, and this fixed point is the limit of the non-increasing iterates of the operator started from the portfolio of all window strategies satisfying $\Phi$, an existential formula over the reals by Proposition 16 (Lemma 21, Proposition 22); each iterate is again expressible in the existential first-order theory of the reals (Lemma 19). For flat, non-strict $\Phi$ these formulas are non-strict, so every iterate is compact at every state, and by Cantor's intersection theorem an empty limit at the initial state means that some iterate is already empty there (the paragraph "Flat, non-strict formulae"); this is the step that needs flatness and non-strictness. The decidability of the existential theory of the reals (stated after Definition 15, citing Renegar and Canny) then lets the proof of Theorem 24 enumerate the iterates and semi-decide that one of them is empty at the initial state. For the $\Sigma^1_1$-hardness, strict inequalities let the strategy announce how many steps until the first instruction recurs, stored in an extra counter that must not reach $0$, which reduces from the existence of a computation visiting the first instruction infinitely often. A good expansion links pages for the coRE-completeness of non-halting of two-counter machines, for the decidability of the (existential) first-order theory of the reals, of which quantifier elimination is the linked part, for the fixpoint characterization (Proposition 22), and for Cantor's intersection theorem (a decreasing sequence of nonempty compact sets has nonempty intersection).
+The source's claims beyond the statement above.
+
+- Restricted to deterministic strategies the problem is decidable: NP-complete for memoryless deterministic strategies and in 2EXPTIME for history-dependent deterministic ones; for memoryless randomized strategies it is in PSPACE. Synthesis for full PCTL with history-dependent deterministic strategies was known to be $\Sigma^1_1$-complete (Brázdil, Brožek, Forejt and Kučera), as the source recalls.
 
 ## Sources
 

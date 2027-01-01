@@ -28,6 +28,6 @@ example : Int.gcd (negPellF 2 4) (negPellF 2 2) = 1 := by
 -- The statement does not require `d` to be square-free: `7² - 50 = -1`.
 example : Int.gcd (negPellF 50 4) (negPellF 50 1) = 1 :=
   negPellF_gcd_of_even_quotient 50 (by decide) ⟨7, 1, by norm_num⟩ 4 1
-    (by decide) (by decide) (by decide) ⟨2, by decide⟩
+    (by decide) (by decide) ⟨2, by decide⟩
 
 end MathlibExtTest.NumberTheory.NegativePellEvenQuotientGcd

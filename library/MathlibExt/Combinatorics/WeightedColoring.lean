@@ -102,52 +102,40 @@ private theorem sum_classSize (γ : κ) :
   rw [sum_congr rfl fun a _ => h a]
   simp
 
+/-- Let `Ω` and `α` be finite, let `E` be a decidable relation between them, and let `w`, `e`, `M`,
+`A` and `B` be natural-valued. Suppose that for all `p` and `q`, `w p * w q * M` times the number
+of `x` with both `E x p` and `E x q` is at most `w p * (A * w q + e p q)`, and that every row sum
+of `e` is at most `B`. Then `M` times the sum over `x` of the squared total weight of
+`{p | E x p}` is at most `A * W ^ 2 + B * W`, where `W` is the total weight of `α`. -/
+private theorem sum_sq_weight_mul_le {Ω α : Type*} [Fintype Ω] [Fintype α] (E : Ω → α → Prop)
+    [∀ x, DecidablePred (E x)] (w : α → ℕ) (e : α → α → ℕ) (M A B : ℕ)
+    (h : ∀ p q, w p * w q * #{x | E x p ∧ E x q} * M ≤ w p * (A * w q + e p q))
+    (he : ∀ p, ∑ q, e p q ≤ B) :
+    (∑ x, (∑ p, if E x p then w p else 0) ^ 2) * M ≤ A * (∑ p, w p) ^ 2 + B * ∑ p, w p := by
+  calc
+    _ = ∑ p, ∑ q, w p * w q * #{x | E x p ∧ E x q} * M := by
+      simp_rw [sq, sum_mul_sum, ite_zero_mul_ite_zero]
+      rw [sum_comm, sum_mul]
+      refine sum_congr rfl fun p _ => ?_
+      rw [sum_comm, sum_mul]
+      refine sum_congr rfl fun q _ => ?_
+      rw [← sum_filter, sum_const, smul_eq_mul, mul_comm #_]
+    _ ≤ ∑ p, w p * (A * (∑ q, w q) + B) := sum_le_sum fun p _ => by
+      grw [sum_le_sum fun q _ => h p q, ← mul_sum, sum_add_distrib, ← mul_sum, he p]
+    _ = _ := by rw [← sum_mul]; ring
+
 private theorem sum_classSize_sq (γ : κ) :
     (∑ χ : ι → κ, classSize γ χ ^ 2) * K ^ 2 ≤ g ^ 2 * N + g * K * N := by
-  have h0 : ∀ χ : ι → κ, classSize γ χ ^ 2 =
-      ∑ a : ι, ∑ b : ι, if χ a = γ ∧ χ b = γ then 1 else 0 := by
-    intro χ
-    unfold classSize
-    rw [sq, sum_mul_sum]
-    refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
-    split_ifs <;> simp_all
-  simp only [h0]
-  rw [sum_comm, sum_mul]
-  have h1 : ∀ a : ι,
-      (∑ χ : ι → κ, ∑ b : ι, if χ a = γ ∧ χ b = γ then 1 else 0) * K ^ 2 ≤
-        g * N + K * N := by
-    intro a
-    rw [sum_comm, sum_mul]
-    have h2 : ∀ b : ι,
-        (∑ χ : ι → κ, if χ a = γ ∧ χ b = γ then 1 else 0) * K ^ 2 ≤
-          N + if b = a then K * N else 0 := by
-      intro b
+  have h := sum_sq_weight_mul_le (fun (χ : ι → κ) a => χ a = γ) (fun _ => 1)
+    (fun a b => if b = a then K * N else 0) (K ^ 2) N (K * N) (fun a b => by
       by_cases hab : b = a
       · subst hab
-        have h := card_one (κ := κ) b γ
-        simp only [and_self, ite_true]
-        have heq : (∑ χ : ι → κ, if χ b = γ then 1 else 0) =
-            #{χ : ι → κ | χ b = γ} := by simp
-        rw [heq]
-        calc
-          #{χ : ι → κ | χ b = γ} * K ^ 2 = (#{χ : ι → κ | χ b = γ} * K) * K := by
-            ring
-          _ = K * N := by rw [h]; ring
-          _ ≤ N + K * N := Nat.le_add_left _ _
-      · have h := card_two (κ := κ) (Ne.symm hab) γ γ
-        have heq : (∑ χ : ι → κ, if χ a = γ ∧ χ b = γ then 1 else 0) =
-            #{χ : ι → κ | χ a = γ ∧ χ b = γ} := by simp
-        rw [heq, h]
-        simp [hab]
-    calc
-      ∑ b : ι, (∑ χ : ι → κ, if χ a = γ ∧ χ b = γ then 1 else 0) * K ^ 2 ≤
-          ∑ b : ι, (N + if b = a then K * N else 0) := sum_le_sum fun b _ => h2 b
-      _ = g * N + K * N := by simp [sum_add_distrib]
-  calc
-    ∑ a : ι, (∑ χ : ι → κ, ∑ b : ι,
-        if χ a = γ ∧ χ b = γ then 1 else 0) * K ^ 2 ≤
-        ∑ _a : ι, (g * N + K * N) := sum_le_sum fun a _ => h1 a
-    _ = g ^ 2 * N + g * K * N := by simp; ring
+        simp only [and_self, ite_true, one_mul, mul_one, sq, ← mul_assoc, card_one]
+        exact (mul_comm _ _).trans_le (Nat.le_add_left _ _)
+      · simp [hab, card_two (Ne.symm hab) γ γ]) (by simp)
+  simp only [sum_const, card_univ, smul_eq_mul, mul_one] at h
+  unfold classSize
+  linarith
 
 private theorem card_badClass (γ : κ) :
     #{χ : ι → κ | 2 * g ≤ K * classSize γ χ} * g ≤ K * N := by
@@ -264,71 +252,16 @@ private theorem sum_blockCapacity_sq (c : Matrix ι ι ℕ) (hd : ∀ a, c a a =
     (γ γ' : κ) :
     (∑ χ : ι → κ, blockCapacity c γ γ' χ ^ 2) * K ^ 4 ≤
       N * totalCapacity c ^ 2 + 4 * K ^ 2 * N * P * totalCapacity c := by
-  have h0 : ∀ χ : ι → κ, blockCapacity c γ γ' χ ^ 2 =
-      ∑ p : ι × ι, ∑ q : ι × ι,
-        if (χ p.1 = γ ∧ χ p.2 = γ') ∧ (χ q.1 = γ ∧ χ q.2 = γ') then
-          c p.1 p.2 * c q.1 q.2 else 0 := by
-    intro χ
-    unfold blockCapacity
-    rw [sq, sum_mul_sum]
-    refine sum_congr rfl fun p _ => sum_congr rfl fun q _ => ?_
-    split_ifs <;> simp_all
-  simp only [h0]
-  rw [sum_comm, sum_mul]
-  have h1 : ∀ p : ι × ι,
-      (∑ χ : ι → κ, ∑ q : ι × ι,
-        if (χ p.1 = γ ∧ χ p.2 = γ') ∧ (χ q.1 = γ ∧ χ q.2 = γ') then
-          c p.1 p.2 * c q.1 q.2 else 0) * K ^ 4 ≤
-        c p.1 p.2 * (N * totalCapacity c + K ^ 2 * N * (4 * P)) := by
-    intro p
-    rw [sum_comm, sum_mul]
-    have h2 : ∀ q : ι × ι,
-        (∑ χ : ι → κ,
-          if (χ p.1 = γ ∧ χ p.2 = γ') ∧ (χ q.1 = γ ∧ χ q.2 = γ') then
-            c p.1 p.2 * c q.1 q.2 else 0) * K ^ 4 ≤
-          c p.1 p.2 *
-            (N * c q.1 q.2 + K ^ 2 * N * (c q.1 q.2 * meet p q)) := by
-      intro q
-      rw [← sum_filter, sum_const, smul_eq_mul]
-      by_cases hp : p.1 = p.2
-      · rw [hp, hd]
-        simp
-      by_cases hq : q.1 = q.2
-      · rw [hq, hd]
-        simp
-      calc
-        #{χ : ι → κ | (χ p.1 = γ ∧ χ p.2 = γ') ∧
-            (χ q.1 = γ ∧ χ q.2 = γ')} * (c p.1 p.2 * c q.1 q.2) * K ^ 4 =
-            (c p.1 p.2 * c q.1 q.2) *
-              (#{χ : ι → κ | (χ p.1 = γ ∧ χ p.2 = γ') ∧
-                (χ q.1 = γ ∧ χ q.2 = γ')} * K ^ 4) := by ring
-        _ ≤ (c p.1 p.2 * c q.1 q.2) * (N + K ^ 2 * N * meet p q) :=
-          Nat.mul_le_mul_left _ (card_pairs_le γ γ' p q hp hq)
-        _ = c p.1 p.2 *
-            (N * c q.1 q.2 + K ^ 2 * N * (c q.1 q.2 * meet p q)) := by ring
-    calc
-      ∑ q : ι × ι, (∑ χ : ι → κ,
-          if (χ p.1 = γ ∧ χ p.2 = γ') ∧ (χ q.1 = γ ∧ χ q.2 = γ') then
-            c p.1 p.2 * c q.1 q.2 else 0) * K ^ 4 ≤
-          ∑ q : ι × ι, c p.1 p.2 *
-            (N * c q.1 q.2 + K ^ 2 * N * (c q.1 q.2 * meet p q)) :=
-              sum_le_sum fun q _ => h2 q
-      _ = c p.1 p.2 * (N * totalCapacity c +
-          K ^ 2 * N * ∑ q : ι × ι, c q.1 q.2 * meet p q) := by
-            simp only [← mul_sum, sum_add_distrib, totalCapacity]
-      _ ≤ c p.1 p.2 * (N * totalCapacity c + K ^ 2 * N * (4 * P)) := by
-        gcongr
-        exact sum_meet c hs P hP p
-  calc
-    ∑ p : ι × ι, (∑ χ : ι → κ, ∑ q : ι × ι,
-        if (χ p.1 = γ ∧ χ p.2 = γ') ∧ (χ q.1 = γ ∧ χ q.2 = γ') then
-          c p.1 p.2 * c q.1 q.2 else 0) * K ^ 4 ≤
-        ∑ p : ι × ι, c p.1 p.2 *
-          (N * totalCapacity c + K ^ 2 * N * (4 * P)) :=
-            sum_le_sum fun p _ => h1 p
-    _ = totalCapacity c * (N * totalCapacity c + K ^ 2 * N * (4 * P)) := by
-      rw [← sum_mul, totalCapacity]
-    _ = N * totalCapacity c ^ 2 + 4 * K ^ 2 * N * P * totalCapacity c := by ring
+  refine (sum_sq_weight_mul_le (fun (χ : ι → κ) (p : ι × ι) => χ p.1 = γ ∧ χ p.2 = γ')
+    (fun p => c p.1 p.2) (fun p q => K ^ 2 * N * (c q.1 q.2 * meet p q)) (K ^ 4) N
+    (K ^ 2 * N * (4 * P)) (fun p q => ?_) fun p => ?_).trans_eq (by unfold totalCapacity; ring)
+  · by_cases hp : p.1 = p.2
+    · simp [hp, hd]
+    by_cases hq : q.1 = q.2
+    · simp [hq, hd]
+    · linarith [Nat.mul_le_mul_left (c p.1 p.2 * c q.1 q.2) (card_pairs_le γ γ' p q hp hq)]
+  · rw [← mul_sum]
+    exact Nat.mul_le_mul_left _ (sum_meet c hs P hP p)
 
 private theorem card_badBlock (c : Matrix ι ι ℕ) (hd : ∀ a, c a a = 0)
     (hs : ∀ a b, c a b = c b a) (P : ℕ) (hP : ∀ a, ∑ b, c a b ≤ P)

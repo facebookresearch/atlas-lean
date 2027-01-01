@@ -161,54 +161,13 @@ theorem exteriorPowerBaseChangeComponent_hom_tmul_ιMulti (n : ℕ)
       s • exteriorPower.ιMulti S n
         (M := (ModuleCat.extendScalars (algebraMap R S)).obj M)
         (fun i => (1 : S) ⊗ₜ[R, algebraMap R S] a i) := by
-  let Q := (ModuleCat.exteriorPower.functor.{max u v w, u} R n).obj M
-  let P := (ModuleCat.extendScalars (algebraMap R S)).obj M
-  let q : Q ≃ₗ[R] (⋀[R]^n M) :=
-    { toFun := fun x => x
-      invFun := fun x => x
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  let eSource := (scalarExtensionToTensorEquiv R S Q).trans
-    (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S) q)
-  let ePower : (⋀[S]^n P) ≃ₗ[S]
-      (ModuleCat.exteriorPower.functor.{max u v w, w} S n).obj P :=
-    { toFun := fun x => x
-      invFun := fun x => x
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-  let eTarget := (exteriorPower.mapEquiv S (S ⊗[R] M) n
-    (scalarExtensionToTensorEquiv R S M).symm).trans ePower
-  let aQ : Q := exteriorPower.ιMulti R n a
-  let x : (ModuleCat.extendScalars (algebraMap R S)).obj Q :=
-    s ⊗ₜ[R, algebraMap R S] aQ
-  have h₀ : scalarExtensionToTensorEquiv R S Q x = s ⊗ₜ[R] aQ :=
-    scalarExtensionToTensorEquiv_tmul R S Q s aQ
-  have h₁ : TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S) q
-      (s ⊗ₜ[R] aQ) = s ⊗ₜ[R] exteriorPower.ιMulti R n a := by
-    exact (TensorProduct.AlgebraTensorModule.congr_tmul
-      (LinearEquiv.refl S S) q s aQ).trans rfl
-  have hSource : eSource x = s ⊗ₜ[R] exteriorPower.ιMulti R n a :=
-    (show eSource x = TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S) q
-        (scalarExtensionToTensorEquiv R S Q x) from rfl).trans
-      ((congrArg (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S) q) h₀).trans h₁)
-  have hTarget : eTarget
-      (s • exteriorPower.ιMulti S n (fun i => (1 : S) ⊗ₜ[R] a i)) =
-      s • exteriorPower.ιMulti S n (M := P)
-        (fun i => (1 : S) ⊗ₜ[R, algebraMap R S] a i) := by
-    change exteriorPower.mapEquiv S (S ⊗[R] M) n
-        (scalarExtensionToTensorEquiv R S M).symm
-        (s • exteriorPower.ιMulti S n (fun i => (1 : S) ⊗ₜ[R] a i)) = _
-    rw [map_smul, exteriorPower.mapEquiv_apply_ιMulti]
-    apply congrArg (fun v => s • exteriorPower.ιMulti S n v)
-    funext i
-    exact scalarExtensionToTensorEquiv_symm_tmul R S M (1 : S) (a i)
-  change eTarget (exteriorPower.baseChangeEquiv R S M n (eSource x)) = _
-  exact (congrArg eTarget (congrArg (exteriorPower.baseChangeEquiv R S M n) hSource)).trans
-    ((congrArg eTarget (exteriorPower.baseChangeEquiv_apply_tmul_ιMulti R S M n s a)).trans hTarget)
+  change exteriorPower.mapEquiv S (S ⊗[R] M) n (scalarExtensionToTensorEquiv R S M).symm
+      (exteriorPower.baseChangeEquiv R S M n (s ⊗ₜ[R] exteriorPower.ιMulti R n a)) = _
+  rw [exteriorPower.baseChangeEquiv_apply_tmul_ιMulti, map_smul,
+    exteriorPower.mapEquiv_apply_ιMulti]
+  apply congrArg (fun v => s • exteriorPower.ιMulti S n v)
+  funext i
+  exact scalarExtensionToTensorEquiv_symm_tmul R S M 1 (a i)
 
 /-- The inverse component formula for exterior base change.
 

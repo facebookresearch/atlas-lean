@@ -39,30 +39,16 @@ def liftRaw {m : Nat} (σ : Fin m → Term Nat) :
 
 private theorem shiftAt_lcAt {c k : Nat} (t : Term Nat) (h : t.LcAt k) :
     (shiftAt c t).LcAt (k + 1) := by
-  induction t generalizing c k with
-  | bvar i =>
-    simp only [Term.LcAt, decide_eq_true_eq] at h
-    simp only [shiftAt, Term.LcAt, decide_eq_true_eq]
-    split_ifs
-    · exact Nat.lt_succ_of_lt h
-    · exact Nat.succ_lt_succ h
-  | fvar => rfl
-  | app f a ihf iha =>
-    simp only [shiftAt, Term.LcAt, Bool.and_eq_true] at h ⊢
-    exact ⟨ihf h.1, iha h.2⟩
-  | abs b ih => exact ih h
+  induction t generalizing c k <;>
+    simp only [shiftAt, Term.LcAt, decide_eq_true_eq, Bool.and_eq_true] at *
+  case bvar => split <;> omega
+  case abs ih => exact ih h
+  case app ihf iha => exact ⟨ihf h.1, iha h.2⟩
 
 private theorem shiftAt_eq_self {c : Nat} (t : Term Nat) (h : t.LcAt c) :
     shiftAt c t = t := by
-  induction t generalizing c with
-  | bvar i =>
-    have hi : i < c := by simpa only [Term.LcAt, decide_eq_true_eq] using h
-    simp only [shiftAt, ite_eq_left hi]
-  | fvar => rfl
-  | app f a ihf iha =>
-    simp only [Term.LcAt, Bool.and_eq_true] at h
-    simp only [shiftAt, ihf h.1, iha h.2]
-  | abs b ih => exact congrArg Term.abs (ih h)
+  induction t generalizing c <;>
+    simp_all [shiftAt, Term.LcAt]
 
 /-- Introducing a binder does not shift an already locally closed term. -/
 theorem shiftAt_closed (c : Nat) (t : Term Nat) (h : t.LcAt 0) :
@@ -73,35 +59,14 @@ private theorem openRec_shiftAt (u : Term Nat) (hu : u.LcAt 0)
     {c k : Nat} (hck : c ≤ k) (t : Term Nat) :
     Term.openRec (k + 1) u (shiftAt c t) =
       shiftAt c (Term.openRec k u t) := by
-  induction t generalizing c k with
-  | bvar i =>
-    by_cases hi : i < c
-    · have hik : i < k := Nat.lt_of_lt_of_le hi hck
-      simp [shiftAt, Term.openRec, hi, Nat.ne_of_gt hik,
-        Nat.ne_of_gt (Nat.lt_succ_of_lt hik)]
-    · by_cases heq : i = k
-      · subst i
-        simp [shiftAt, Term.openRec, hi, shiftAt_closed c u hu]
-      · simp [shiftAt, Term.openRec, hi, Ne.symm heq]
-  | fvar => rfl
-  | app f a ihf iha => simp only [shiftAt, Term.openRec, ihf hck, iha hck]
-  | abs b ih => exact congrArg Term.abs (ih (Nat.succ_le_succ hck))
+  induction t generalizing c k <;>
+    simp (disch := omega) only [shiftAt, Term.openRec, *]
+  split_ifs <;> simp only [shiftAt, shiftAt_closed c u hu] <;> grind
 
 private theorem shiftAt_comm {c d : Nat} (hcd : c ≤ d) (t : Term Nat) :
     shiftAt c (shiftAt d t) = shiftAt (d + 1) (shiftAt c t) := by
-  induction t generalizing c d with
-  | bvar i =>
-    by_cases hi : i < c
-    · have hd : i < d := Nat.lt_of_lt_of_le hi hcd
-      simp [shiftAt, hi, hd, Nat.lt_succ_of_lt hd]
-    · by_cases hd : i < d
-      · simp [shiftAt, hi, hd]
-      · have hc : ¬i + 1 < c := Nat.not_lt_of_ge
-          (Nat.le_trans (Nat.le_of_not_gt hi) (Nat.le_succ i))
-        simp [shiftAt, hi, hd, hc]
-  | fvar => rfl
-  | app f a ihf iha => simp only [shiftAt, ihf hcd, iha hcd]
-  | abs b ih => exact congrArg Term.abs (ih (Nat.succ_le_succ hcd))
+  induction t generalizing c d <;> simp (disch := omega) only [shiftAt, *]
+  split_ifs <;> first | rfl | omega
 
 namespace Tm
 
@@ -123,18 +88,13 @@ theorem eraseWith_lcAt {n m k : Nat} (σ : Fin m → Term Nat) (t : Tm n m)
     (hσ : ∀ i, (σ i).LcAt k) : (eraseWith σ t).LcAt k := by
   induction t generalizing k with
   | var i => exact hσ i
-  | lam A b ih =>
+  | lam _ _ ih =>
     apply ih
-    intro i
-    induction i using Fin.cases with
-    | zero => simp only [liftRaw, Fin.cases_zero, Term.LcAt,
-        decide_eq_true_eq, Nat.zero_lt_succ]
-    | succ i => exact shiftAt_lcAt (σ i) (hσ i)
-  | app f a ihf iha =>
+    exact Fin.cases (by simp [liftRaw, Term.LcAt]) fun i => shiftAt_lcAt (σ i) (hσ i)
+  | app _ _ ihf iha =>
     simp only [eraseWith, Term.LcAt, Bool.and_eq_true]
     exact ⟨ihf σ hσ, iha σ hσ⟩
-  | tabs b ih => exact ih σ hσ
-  | tapp f A ih => exact ih σ hσ
+  | tabs _ ih | tapp _ _ ih => exact ih σ hσ
 
 /-- Close every scoped term variable with a locally closed model term. -/
 def close {n m : Nat} (σ : Fin m → Model) (t : Tm n m) : Model :=
@@ -149,29 +109,16 @@ theorem eraseWith_openRec {n m : Nat} (u : Term Nat) (hu : u.LcAt 0)
     (k : Nat) (σ : Fin m → Term Nat) (t : Tm n m) :
     Term.openRec k u (eraseWith σ t) =
       eraseWith (fun i => Term.openRec k u (σ i)) t := by
-  induction t generalizing k with
-  | var => rfl
-  | lam A b ih =>
-    simp only [eraseWith, Term.openRec, ih]
-    congr 2
-    funext i
-    induction i using Fin.cases with
-    | zero => simp [liftRaw, Term.openRec]
-    | succ i => exact openRec_shiftAt u hu (Nat.zero_le k) (σ i)
-  | app f a ihf iha => simp only [eraseWith, Term.openRec, ihf, iha]
-  | tabs b ih => exact ih (k := k) (σ := σ)
-  | tapp f A ih => exact ih (k := k) (σ := σ)
+  induction t generalizing k <;> simp only [eraseWith, Term.openRec, *]
+  congr 2
+  exact funext (Fin.cases (by simp [liftRaw, Term.openRec]) fun i =>
+    openRec_shiftAt u hu (Nat.zero_le k) (σ i))
 
 /-- Type substitution changes no part of the erased untyped term. -/
 theorem eraseWith_tySubst {n k m : Nat} (σ : Fin n → Ty k)
     (η : Fin m → Term Nat) (t : Tm n m) :
     eraseWith η (tySubst σ t) = eraseWith η t := by
-  induction t generalizing k with
-  | var => rfl
-  | lam A b ih => simp only [tySubst, eraseWith, ih]
-  | app f a ihf iha => simp only [tySubst, eraseWith, ihf, iha]
-  | tabs b ih => simp only [tySubst, eraseWith, ih]
-  | tapp f A ih => simp only [tySubst, eraseWith, ih]
+  induction t generalizing k <;> simp only [tySubst, eraseWith, *]
 
 /-- Closing a variable returns exactly its environment image. -/
 @[simp] theorem close_var {n m : Nat} (σ : Fin m → Model) (i : Fin m) :
@@ -225,55 +172,34 @@ theorem close_beta {n m : Nat} (σ : Fin m → Model) (A : Ty n)
 theorem eraseWith_shift {n m : Nat} (c : Nat) (σ : Fin m → Term Nat)
     (t : Tm n m) : shiftAt c (eraseWith σ t) =
       eraseWith (fun i => shiftAt c (σ i)) t := by
-  induction t generalizing c with
-  | var => rfl
-  | lam A b ih =>
-    simp only [eraseWith, shiftAt, ih]
-    congr 2
-    funext i
-    induction i using Fin.cases with
-    | zero => simp [liftRaw, shiftAt]
-    | succ i => exact (shiftAt_comm (Nat.zero_le c) (σ i)).symm
-  | app f a ihf iha => simp only [eraseWith, shiftAt, ihf, iha]
-  | tabs b ih => exact ih (c := c) (σ := σ)
-  | tapp f A ih => exact ih (c := c) (σ := σ)
+  induction t generalizing c <;> simp only [eraseWith, shiftAt, *]
+  congr 2
+  exact funext (Fin.cases (by simp [liftRaw, shiftAt]) fun i =>
+    (shiftAt_comm (Nat.zero_le c) (σ i)).symm)
 
 /-- Erasing a term-variable renaming precomposes the raw environment. -/
 theorem eraseWith_rename {n m k : Nat} (η : Fin m → Fin k)
     (σ : Fin k → Term Nat) (t : Tm n m) :
     eraseWith σ (rename η t) = eraseWith (σ ∘ η) t := by
-  induction t generalizing k with
-  | var => rfl
-  | lam A b ih =>
-    simp only [rename, eraseWith, ih]
-    congr 2
-    funext i
-    induction i using Fin.cases <;> rfl
-  | app f a ihf iha => simp only [rename, eraseWith, ihf, iha]
-  | tabs b ih => simp only [rename, eraseWith, ih]
-  | tapp f A ih => simp only [rename, eraseWith, ih]
+  induction t generalizing k <;> simp only [rename, eraseWith, Function.comp_apply, *]
+  congr 2
+  funext i
+  induction i using Fin.cases <;> rfl
 
 /-- Actual term substitution erases by composing raw environments. -/
 theorem eraseWith_subst {n m k : Nat} (σ : Fin m → Tm n k)
     (η : Fin k → Term Nat) (t : Tm n m) :
     eraseWith η (subst σ t) =
       eraseWith (fun i => eraseWith η (σ i)) t := by
-  induction t generalizing k with
-  | var => rfl
-  | lam A b ih =>
-    simp only [subst, eraseWith, ih]
-    congr 2
-    funext i
-    induction i using Fin.cases with
-    | zero => rfl
-    | succ i =>
-      change eraseWith (liftRaw η) (rename Fin.succ (σ i)) =
-        shiftAt 0 (eraseWith η (σ i))
-      rw [eraseWith_rename]
-      exact (eraseWith_shift 0 η (σ i)).symm
-  | app f a ihf iha => simp only [subst, eraseWith, ihf, iha]
-  | tabs b ih => simp only [subst, eraseWith, ih, tyRename, eraseWith_tySubst]
-  | tapp f A ih => simp only [subst, eraseWith, ih]
+  induction t generalizing k <;> simp only [subst, eraseWith, tyRename, eraseWith_tySubst, *]
+  congr 2
+  funext i
+  induction i using Fin.cases with
+  | zero => rfl
+  | succ i =>
+    change eraseWith (liftRaw η) (rename Fin.succ (σ i)) = shiftAt 0 (eraseWith η (σ i))
+    rw [eraseWith_rename]
+    exact (eraseWith_shift 0 η (σ i)).symm
 
 /-- Closing an actual substitution composes its model-valued environments. -/
 theorem close_subst {n m k : Nat} (σ : Fin m → Tm n k)

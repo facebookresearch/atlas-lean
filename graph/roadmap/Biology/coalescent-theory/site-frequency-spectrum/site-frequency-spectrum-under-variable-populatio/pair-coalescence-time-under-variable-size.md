@@ -6,17 +6,24 @@ With a positive relative size $\eta$ whose reciprocal is locally integrable on $
 
 - [Inverse instantaneous coalescence rate of a pairwise coalescence time](../../inverse-instantaneous-coalescence-rate/iicr-of-a-pairwise-coalescence-time.md)
 - [Cumulative coalescence intensity](cum-rate.md)
+- [Event density at rate $1/\eta$ with starting time zero](../../../../Probability/nonparametric-survival/reliability-and-monitoring/event-density.md)
 
 ## Proof depends on
 
 - [Survival-integral form of the first-coalescence quantity $c_m$](first-coal-mean-eq-integral.md)
+- [Variable-size coalescent clock and the probability that two lineages never coalesce](deterministic-coalescent-time-change.md)
+- [Survival function and extended mean of the first coalescence time at $m = 2$](first-coalescence-time-under-variable-size.md)
+- [Survival event of the first point under a deterministic time change](../../../../Probability/point-processes/cox-processes-and-survival-hazards/of-real-lt-cox-first-point-iff.md)
+- [Distribution function of the unit-rate exponential clock](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/measure-real-le-of-has-law-exp-measure.md)
+- [Integral of the event density over a finite time interval](../../../../Probability/nonparametric-survival/reliability-and-monitoring/integral-mul-exp-neg-integral.md)
+- [Conditional measure as a normalized restriction to an event of positive probability](../../../../Probability/high-dimensional-probability/log-concave-laws-and-the-kls-conjecture/isotropic-constant-of-log-concave-laws/cond-eq-with-density-indicator.md)
+- [Hazard rate of a measure with a density on $\mathbb{R}$](../../../../Probability/nonparametric-survival/survival-regression-and-large-sample-theory/counting-processes-and-compensators/part-02/hazard-measure-with-density.md)
 
 ## Expansion
 
-1. The survival function from the time change of an $\mathrm{Exp}(1)$ variable: $T_2 = R^{-1}(E)$ with $E \sim \mathrm{Exp}(1)$, where $R^{-1}(e) = \inf\{t : R(t) \ge e\}$ is the generalized inverse with $\inf \emptyset = \infty$, so that $T_2 = \infty$ when $E \ge R(\infty)$.
-2. Mass at infinity when $R(\infty) < \infty$.
-3. The subprobability density and the conditional law, by absolute continuity of $R$ (Lebesgue differentiation of $\int 1/\eta$).
-4. The expectation by the layer-cake formula; the [first-coalescence quantity in survival-integral form](first-coal-mean-eq-integral.md) for $m = 2$.
+1. The generalized-inverse representation $T_2 = R^{-1}(E)$ with $E \sim \mathrm{Exp}(1)$ when $R(\infty) < \infty$, including $T_2 = \infty$ for $E \ge R(\infty)$. Here $R^{-1}(e) = \inf\{t \ge 0 : R(t) \ge e\}$ with $\inf \emptyset = \infty$.
+2. The subprobability density $f$ of the finite part of the law of $T_2$ and its total mass $1 - e^{-R(\infty)}$.
+3. The density and hazard rate conditional on $T_2 < \infty$ when $R(\infty) < \infty$.
 
 ## Sources
 

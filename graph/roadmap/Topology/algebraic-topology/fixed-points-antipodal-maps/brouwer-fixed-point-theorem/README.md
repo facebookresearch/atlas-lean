@@ -19,3 +19,5 @@ Every continuous map of a simplex (equivalently, of a closed ball, or of any non
 - [Nash's theorem](../../../../GameTheory/noncooperative-games/nash-s-theorem/README.md): the main application, through the product form.
 - [PPAD and the END-OF-THE-LINE problem](../../../../TheoryOfComputation/completeness-other-classes/ppad-and-the-end-of-the-line-problem/README.md): the complexity of computing approximate fixed points.
 - [Fixed-point theory](../../../../Analysis/fixed-point-theory/README.md): fixed points of nonexpansive and affine maps (Browder–Göhde–Kirk, Markov–Kakutani), which need no topology of the simplex.
+- [Continuous self-maps of a convex polytope that preserve the faces are surjective](face-preserving-self-maps-of-a-convex-polytope.md)
+- [Self-maps of a product of simplices that preserve the faces are surjective](face-preserving-self-maps-are-surjective.md)

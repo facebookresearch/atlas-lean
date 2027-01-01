@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.PolygonalNumber
 import Mathlib.NumberTheory.SumFourSquares
 import Mathlib.Tactic
 import MathlibExt.NumberTheory.QuadraticForms.LegendreThreeSquare
+import MathlibExt.NumberTheory.SquareModEight
 
 /-!
 # Fermat's polygonal number theorem
@@ -66,20 +67,12 @@ private theorem fermatPoly_odd_sq_mod_eight {n : ℕ} (hn : Odd n) : n ^ 2 % 8 =
     rw [hsq]
     omega
 
-private theorem fermatPoly_sq_mod_eight (n : ℕ) :
-    n ^ 2 % 8 = 0 ∨ n ^ 2 % 8 = 1 ∨ n ^ 2 % 8 = 4 := by
-  rcases Nat.even_or_odd n with hn | hn
-  · rcases fermatPoly_even_sq_mod_eight hn with h | h
-    · exact Or.inl h
-    · exact Or.inr (Or.inr h)
-  · exact Or.inr (Or.inl (fermatPoly_odd_sq_mod_eight hn))
-
 private theorem fermatPoly_three_sq_mod_eight {x y z : ℕ}
     (h : (x ^ 2 % 8 + y ^ 2 % 8 + z ^ 2 % 8) % 8 = 3) :
     x ^ 2 % 8 = 1 ∧ y ^ 2 % 8 = 1 ∧ z ^ 2 % 8 = 1 := by
-  have hx := fermatPoly_sq_mod_eight x
-  have hy := fermatPoly_sq_mod_eight y
-  have hz := fermatPoly_sq_mod_eight z
+  have hx := Nat.sq_mod_eight x
+  have hy := Nat.sq_mod_eight y
+  have hz := Nat.sq_mod_eight z
   omega
 
 private theorem fermatPoly_odd_iff_sq_mod_eight_eq_one (n : ℕ) :

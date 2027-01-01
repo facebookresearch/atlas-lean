@@ -25,29 +25,26 @@ open MetaMathlibExt.Complexity.NPComplete.WeightedRadiusZeroOne
 private def path : WeightedDiameterInstance := (4, [(0, 1), (1, 2), (2, 3)], [1, 1, 0], 1)
 
 private def witness : Certificate :=
-  ([(0, 1), (1, 2), (2, 3)], [(0, 1), (2, 3), (1, 2)], 1, [(0, 5), (1, 0), (2, 1), (3, 6)])
+  ([(0, 1), (2, 3), (1, 2)], 1, [(0, 5), (1, 0), (2, 1), (3, 6)])
 
-example : verify (bitEncode path, bitEncode witness) = true := by
-  simp only [verify, bitDecode_bitEncode, raw_eq (bitDecode_bitEncode path)
-    (bitDecode_bitEncode witness)]
-  decide
+example : check path witness = true := by decide
 
 -- The same ranks do not work with the input order: the middle edge now costs one.
-example : check path (witness.1, path.2.1, 1, witness.2.2.2) = false := by decide
+example : check path (path.2.1, 1, witness.2.2) = false := by decide
 
 -- Two unit steps from the proposed centre cannot be justified by increasing ranks alone.
 example : check (3, [(0, 1), (1, 2)], [1, 1], 1)
-    ([(0, 1), (1, 2)], [(0, 1), (1, 2)], 0, [(0, 0), (1, 4), (2, 5)]) = false := by decide
+    ([(0, 1), (1, 2)], 0, [(0, 0), (1, 4), (2, 5)]) = false := by decide
 
 -- Equal ranks cannot use a zero edge to certify one another in a disconnected component.
 example : check (3, [(1, 2)], [0], 1)
-    ([(1, 2)], [(1, 2)], 0, [(0, 0), (1, 1), (2, 1)]) = false := by decide
+    ([(1, 2)], 0, [(0, 0), (1, 1), (2, 1)]) = false := by decide
 
 -- Empty and one-vertex graphs differ on the existence of a centre.
-example : check (0, [], [], 1) ([], [], 0, []) = false := by decide
-example : check (1, [], [], 1) ([], [], 0, [(0, 0)]) = true := by decide
+example : check (0, [], [], 1) ([], 0, []) = false := by decide
+example : check (1, [], [], 1) ([], 0, [(0, 0)]) = true := by decide
 
-example : verify (bitEncode path, [true]) = false := by decide
+example : (bitDecode (α := Certificate) [true]).elim false (check path) = false := by decide
 example : weightedRadiusZeroOneDec ∈ Cslib.Complexity.NP := weightedRadiusZeroOne_mem_NP
 
 end CSLibExtTest.Complexity.NPComplete.WeightedRadiusZeroOneMemNP

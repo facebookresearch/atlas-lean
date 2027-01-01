@@ -9,18 +9,9 @@ $S^*$ is the set of global minimizers of $V$, and $\pi_T$ converges to the unifo
 $\pi_T(x)/\pi_T(s^*) = \exp(-(V(x) - \min V)/T) \to 0$ for any $s^* \in S^*$. The statement concerns the chain at a fixed
 temperature and says nothing about the time-inhomogeneous annealing chain.
 
-## Depends on
-
-- [Metropolis–Hastings step](../../machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-step.md)
-
-## Proof depends on
-
-- [Detailed balance for Metropolis–Hastings](../../machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/mh-detailed-balance.md)
-- [Detailed balance gives a stationary distribution](../../machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/bind-eq-of-detailed-balance.md)
-
 ## Related topics
 
-- [Hajek's cooling-schedule theorem](hajek-s-cooling-schedule-theorem.md)
+- [Hajek's convergence theorem for simulated annealing](hajek-s-convergence-theorem-for-simulated-annealing.md)
 
 ## Sources
 

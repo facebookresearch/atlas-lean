@@ -27,27 +27,23 @@ universality and undecidability*, [arXiv:1909.03239v2](https://arxiv.org/abs/190
 @[expose] public noncomputable section
 
 /-- The ring of `M`-polynomials over `A` in unknowns indexed by `ι`: polynomials in the shifted
-unknowns `σ^u(X_i)`, written `X (u, i)`, for `u : M` and `i : ι`. -/
-def MPolynomial (M A ι : Type*) [CommRing A] : Type _ :=
+unknowns `σ^u(X_i)`, written `X (u, i)`, for `u : M` and `i : ι`. The type and the shifts make sense
+over any commutative semiring `A`; the ring structure, the `M`-action and the universal property
+below are stated over a commutative ring, the setting of Pogudin, Scanlon and Wibmer. -/
+def MPolynomial (M A ι : Type*) [CommSemiring A] : Type _ :=
   MvPolynomial (M × ι) A
 
 namespace MPolynomial
 
-variable {M A ι : Type*} [CommRing A]
+variable {M A ι : Type*}
 
-instance : CommRing (MPolynomial M A ι) :=
-  inferInstanceAs (CommRing (MvPolynomial (M × ι) A))
+section CommSemiring
 
-instance : Algebra A (MPolynomial M A ι) :=
-  inferInstanceAs (Algebra A (MvPolynomial (M × ι) A))
+variable [CommSemiring A]
 
 /-- The shifted unknown `σ^u(X_i)`, written `X (u, i)`. -/
 abbrev X (j : M × ι) : MPolynomial M A ι :=
   MvPolynomial.X j
-
-/-- The constant `M`-polynomials. -/
-abbrev C : A →+* MPolynomial M A ι :=
-  MvPolynomial.C
 
 section Shift
 
@@ -80,6 +76,35 @@ theorem shift_mul (m u : M) : shift A ι (m * u) = (shift A ι m).comp (shift A 
   · intro a; simp [mul_smul]
   · rintro ⟨v, i⟩; simp [mul_assoc]
 
+/-- For the additive monoid of times, a single shift advances the index by one. The coefficients
+may lie in any commutative semiring. -/
+theorem shift_succ {R : Type*} [CommSemiring R] [MulSemiringAction (Multiplicative ℕ) R]
+    (j : ℕ) (i : ι) :
+    shift R ι (Multiplicative.ofAdd 1) (MvPolynomial.X (Multiplicative.ofAdd j, i)) =
+      MvPolynomial.X (Multiplicative.ofAdd (j + 1), i) := by
+  rw [shift_X, Nat.add_comm j 1]
+  rfl
+
+end Shift
+
+end CommSemiring
+
+variable [CommRing A]
+
+instance : CommRing (MPolynomial M A ι) :=
+  inferInstanceAs (CommRing (MvPolynomial (M × ι) A))
+
+instance : Algebra A (MPolynomial M A ι) :=
+  inferInstanceAs (Algebra A (MvPolynomial (M × ι) A))
+
+/-- The constant `M`-polynomials. -/
+abbrev C : A →+* MPolynomial M A ι :=
+  MvPolynomial.C
+
+section Action
+
+variable [Monoid M] [MulSemiringAction M A]
+
 /-- `M` acts on `M`-polynomials by `σ^m` on coefficients and by `σ^m(σ^u(X_i)) = σ^{mu}(X_i)`
 on the shifted unknowns. -/
 instance : MulSemiringAction M (MPolynomial M A ι) where
@@ -108,15 +133,7 @@ def CHom : A →+*[M] MPolynomial M A ι :=
 @[simp] theorem CHom_apply (a : A) : CHom M A ι a = C a :=
   rfl
 
-/-- For the additive monoid of times, a single shift advances the index by one. -/
-theorem shift_succ {R : Type*} [CommRing R] [MulSemiringAction (Multiplicative ℕ) R]
-    (j : ℕ) (i : ι) :
-    shift R ι (Multiplicative.ofAdd 1) (MvPolynomial.X (Multiplicative.ofAdd j, i)) =
-      MvPolynomial.X (Multiplicative.ofAdd (j + 1), i) := by
-  rw [shift_X, Nat.add_comm j 1]
-  rfl
-
-end Shift
+end Action
 
 variable [Monoid M] [MulSemiringAction M A] {B : Type*} [CommRing B] [MulSemiringAction M B]
 

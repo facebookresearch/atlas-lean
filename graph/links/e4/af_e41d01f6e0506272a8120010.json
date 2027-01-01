@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/active-scalars-and-onsager-convex-integration/open-relaxation-of-the-unit-speed-constraint.md"}], "id": "af_e41d01f6e0506272a8120010", "object": [{"location": {"declaration": "MathlibExt.Analysis.PDE.EulerReynolds.openRelaxation"}}]}

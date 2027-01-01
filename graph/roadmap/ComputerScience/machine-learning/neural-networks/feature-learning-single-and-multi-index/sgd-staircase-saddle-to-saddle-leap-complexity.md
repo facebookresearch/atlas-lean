@@ -13,22 +13,28 @@ Abbe, Boix-Adserà, and Misiakiewicz (COLT 2023) conjecture that, for targets $f
 
 ## Depends on
 
+
 - [Leap complexity of a multi-index target function](leap-complexity-of-multi-index-function.md)
 - [Merged-staircase property characterizes linear-sample SGD learnability](merged-staircase-characterizes-linear-time-sgd.md)
 - [Online SGD sample complexity for single-index recovery](online-sgd-weak-recovery-sample-complexity.md)
+- [First-layer projection with a shrinking spherical mask](shrinking-mask-first-layer-projection.md)
+- [Nested sums of Hermite monomials](nested-hermite-monomial-sum.md)
 
 ## Proof depends on
 
+
 - [Merged-staircase property characterizes linear-sample SGD learnability](merged-staircase-characterizes-linear-time-sgd.md)
 - [Online SGD sample complexity for single-index recovery](online-sgd-weak-recovery-sample-complexity.md)
+- [Tail bound for a noisy Gaussian Hermite monomial](gaussian-hermite-monomial-label-tail.md)
+- [Comparison bounds for discrete power growth](discrete-power-growth-comparison.md)
 
 ## Expansion
 
-A complete expansion develops Theorems 8 and 10 and Corollaries 9 and 11 of Abbe, Boix-Adserà, and Misiakiewicz (2023):
+1. **Single-monomial saddle escape (Theorem 8 and Appendix C).** The projection, label-tail estimate, and scalar comparison are ingredients of the first-layer analysis. The remaining argument separates support drift from stochastic fluctuations, controls the accumulated projection and martingale errors, and proves support escape by $T_1=C_0d^{D-1}(\log d)^{C_0}$ and persistence near initialization through $T_1/(C_4(\log d)^{C_4})$. It also proves that the off-support coordinates stay near initialization and together have unit Euclidean norm at the end of the first layer.
 
-1. **Single-monomial saddle escape (Theorem 8).** Decompose the first-layer gradient dynamics into drift on support coordinates $i \le P$ versus noise on off-support coordinates $i > P$ (which retain unit $\ell_2$ norm), proving escape in $T_1 = C_0 d^{D - 1} (\log d)^{C_0}$ steps and early-stopping failure below $T_1 / (C_4 (\log d)^{C_4})$.
-2. **Sequential support alignment across leaps (Theorem 10 and Appendix D.2.1).** Induct over the nested leap blocks of Equation (11) (constant step size, phase time $\tilde{O}(d^{(D_l + D)/2 - 1})$) and increasing-leap adaptive phase step sizes (Appendix D.2.1, phase time $T_l = C_0 d^{D_l - 1} (\log d)^{C_0}$).
-3. **Second-layer fitting (Corollaries 9 and 11).** Fit second-layer weights by ridge regression for $z_1 \cdots z_D$ / $\operatorname{He}_D(z_1)$ (Corollary 9) and the multilinear compositional class of Equation (12) under Assumption 7 (Corollary 11).
+2. **Sequential support alignment (Theorem 10 and Appendices D.1 and D.2.1).** The nested target definition identifies the blocks, and the scalar comparison bounds growth once the appropriate drift inequalities hold. The remaining induction must establish those inequalities, keep previously aligned blocks stable and later blocks small, and derive the constant-step phase time $\widetilde O(d^{(D_\ell+D)/2-1})$, with $D$ the largest leap. For increasing leaps, the adaptive-step argument of Theorem 19 must control drift and martingale errors under the phase-dependent schedule and establish the phase lengths $T_\ell=C_0d^{D_\ell-1}(\log d)^{C_0}$.
+
+3. **Second-layer fitting (Corollaries 9 and 11 and Appendices E.1 and E.2).** The ridge-fitting arguments must establish the low-risk guarantees after the first layer is frozen, for $z_1\cdots z_D$ and $\operatorname{He}_D(z_1)$ in Corollary 9 and the multilinear nested sums of Equation (12) in Corollary 11. The latter uses a suitable activation satisfying Assumption 7, not every activation satisfying it. The small-width early-stopping obstruction in Corollary 9(b) is a separate part of the fitting analysis.
 
 ## Sources
 

@@ -4,11 +4,15 @@ Join the heights $0,1,1/2,1,0$ by straight lines at the successive quarter marks
 
 ## Expansion
 
-- Let $K_1,\ldots,K_4$ be the **closed** quarters in increasing order. Their slopes are $4,-2,2,-4$; an outer branch covers the whole interval and an inner branch covers $[1/2,1]$. Allow an edge when the image meets the target interior: the rows of the zero-one matrix $A$ are $1111,0011,0011,1111$. Along any allowed prefix $i_0\ldots i_n$, pulling $K_{i_n}$ back by the specified branches gives a nonempty closed interval of diameter at most $2^{-n}/4$.
-- Intersecting successive prefix intervals gives a continuous map $p$ from the compact one-sided path space with $F p=p\sigma$. It is onto: recording the quarter on the right at each internal break (and quarter 4 at 1) gives an allowed name for every orbit. Since $A^2>0$ entrywise, every finite path extends to a periodic path; their images are dense periodic points. Each $F^n$, $n\ge1$, has only finitely many fixed points since it has finitely many affine pieces, all with absolute slope greater than one.
-- Two different names of one point must first disagree at a visit to $1/4,1/2$ or $3/4$. At $1/2$ both $2333\ldots$ and $3333\ldots$ code the fixed point, and no other tail is allowed there. Each other internal break goes to $1$, then to the unique fixed name $111\ldots$ of 0. Thus the exceptional interval points and all their names form countable sets (finitely many preimages and finite prefix choices at each depth). The factor is invertible off them, not a homeomorphism.
-- At eigenvalue 3 the right and left Perron vectors are proportional to $v=(2,1,1,2)$ and $l=(1,1,2,2)$. The Parry transitions $A_{ij}v_j/(3v_i)$ give masses $l_i v_i/\sum_j l_jv_j=(2,1,2,4)/9$ on the quarters. This path law is nonatomic (allowed word masses decay geometrically); the factor preserves its entropy $\ln3$ by the preceding inverse modulo zero. To test **every** invariant interval law, use the right-assigned itinerary above: it is a Borel section of $p$ commuting with the dynamics, so it takes that law isomorphically onto its image in the path space. Attaining $\ln3$ forces its itinerary law to be the unique symbolic maximiser, hence the interval law to be the Parry projection.
-- For length-almost every target point, weighting the inverse branches instead sends a density with quarter values $(u,v,w,z)$ to $(s,s,s+t,s+t)$, where $s=(u+z)/4$ and $t=(v+w)/2$. The normalised fixed density is $(1,1,3,3)/2$, with masses $(1,1,3,3)/8$; length itself is not invariant. Under this law every cylinder has mass its initial quarter mass times the product of the inverse absolute slopes along its edges, by affine pullback between equal-length quarters. The resulting transition matrix has positive square, so its powers give mixing on cylinders and hence on Borel sets. This ergodic law is equivalent to length and is the unique absolutely continuous invariant probability: any such probability gives full mass to its typical points for interval indicators and thus has the same interval masses. The outer rows contribute $\ln4$, the inner rows $\ln2$, with total weight $1/2$ each: its entropy is $\tfrac32\ln2<\ln3$.
+- The transition graph of the four closed quarters, with edges defined by intersection with the target interior, and the nonempty closed prefix interval of diameter at most $2^{-n}/4$ for each allowed word of $n+1$ symbols.
+- The continuous surjective coding from the compact one-sided path space, its intertwining with the shift and the right-assigned Borel itinerary section with $1$ assigned to the last quarter.
+- Periodic extension of every finite path, density of periodic points and finiteness of the fixed-point set of each positive iterate.
+- The names of the three internal breaks, countability of multiply coded points and their names, and invertibility of the coding outside these exceptions.
+- The Perron vectors at eigenvalue $3$, the Parry transitions, the absence of atoms and the projected quarter masses $(2,1,2,4)/9$.
+- Entropy preservation under the coding for the Parry law and under the itinerary section for every invariant interval law, and uniqueness of the interval entropy maximizer at $\ln 3$.
+- The inverse-branch action on quarter densities, noninvariance of length and the normalized fixed density $(1,1,3,3)/2$ with quarter masses $(1,1,3,3)/8$.
+- The inverse-slope cylinder probabilities, positivity of the squared transition matrix and mixing on cylinders and Borel sets.
+- Equivalence of the fixed law to length, uniqueness among absolutely continuous invariant probabilities and entropy $\tfrac32\ln 2<\ln 3$.
 
 ## Depends on
 
@@ -27,6 +31,9 @@ Join the heights $0,1,1/2,1,0$ by straight lines at the successive quarter marks
 - [Convergence of primitive stochastic matrix powers](../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
 - [Mixing implies ergodicity](../../ergodic-theory/mixing/ergodic.md)
 - [The pointwise ergodic theorem](../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Translation invariance of Lebesgue measure](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/translation-invariance-of-lebesgue-measure/lebesgue-translation-invariance.md)
+- [Lebesgue measure of a preimage under scaling](../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-of-a-preimage-under-scaling.md)
+- [An invariant probability absolutely continuous with respect to an ergodic one equals it](../../ergodic-theory/ergodic-theorems-and-averages/orbit-averages-in-discrete-and-continuous-time/visit-frequency-tests-of-ergodicity/absolutely-continuous-invariant-probability-of-an-ergodic-one.md)
 
 ## Sources
 

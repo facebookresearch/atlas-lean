@@ -21,22 +21,14 @@ namespace MetaMathlibExt
 /-! # Domino tiling sequence factorization
 -/
 
-/-- Odd-index Fibonacci recurrence step: unfolding `Nat.fib_add_two` three times
-leaves a goal linear in `Nat.fib (2 * k)` and `Nat.fib (2 * k + 1)`. -/
+/-- For every `k : ℕ`, the Fibonacci numbers at `2 * k + 1` and `2 * k + 5` sum to
+three times the Fibonacci number at `2 * k + 3`. -/
 private theorem domino_fib_odd_step (k : ℕ) :
     Nat.fib (2 * k + 5) + Nat.fib (2 * k + 1) = 3 * Nat.fib (2 * k + 3) := by
-  have e1 : Nat.fib (2 * k + 5) = Nat.fib (2 * k + 3) + Nat.fib (2 * k + 4) := by
-    have h : 2 * k + 5 = (2 * k + 3) + 2 := by omega
-    rw [h, Nat.fib_add_two]
-  have e2 : Nat.fib (2 * k + 4) = Nat.fib (2 * k + 2) + Nat.fib (2 * k + 3) := by
-    have h : 2 * k + 4 = (2 * k + 2) + 2 := by omega
-    rw [h, Nat.fib_add_two]
-  have e3 : Nat.fib (2 * k + 3) = Nat.fib (2 * k + 1) + Nat.fib (2 * k + 2) := by
-    have h : 2 * k + 3 = (2 * k + 1) + 2 := by omega
-    rw [h, Nat.fib_add_two]
-  have e4 : Nat.fib (2 * k + 2) = Nat.fib (2 * k) + Nat.fib (2 * k + 1) := by
-    have h : 2 * k + 2 = 2 * k + 2 := by omega
-    rw [h, Nat.fib_add_two]
+  have h₁ := Nat.fib_add_two (n := 2 * k + 1)
+  have h₂ := Nat.fib_add_two (n := 2 * k + 2)
+  have h₃ := Nat.fib_add_two (n := 2 * k + 3)
+  simp only [Nat.add_assoc, Nat.reduceAdd] at h₁ h₂ h₃
   omega
 
 /-- The odd-index Fibonacci sequence `h n = Nat.fib (2 * n - 1)` satisfies
@@ -84,9 +76,9 @@ private theorem domino_product_step (a b : ℕ → ℤ) (n : ℕ)
   rw [sa2, sa3, sa4, sb2, sb3, sb4]
   ring
 
-/-- The product sequence `e m = g m * Nat.fib (2 * m - 1)` satisfies `d`'s
-fourth-order recurrence in `ℕ`. The proof moves to `ℤ` and applies
-`domino_product_step`. -/
+/-- If `g : ℕ → ℕ` satisfies `g (m + 2) + g m = 5 * g (m + 1)` for all `m ≥ 1`,
+then `e m = g m * Nat.fib (2 * m - 1)` satisfies the fourth-order recurrence of
+`domino_product_step` over `ℕ` at every `n ≥ 1`. -/
 private theorem domino_product_rec (g : ℕ → ℕ)
     (hg : ∀ n, 1 ≤ n → g (n + 2) + g n = 5 * g (n + 1))
     (n : ℕ) (hn : 1 ≤ n) :
@@ -94,45 +86,13 @@ private theorem domino_product_rec (g : ℕ → ℕ)
         + 32 * (g (n + 2) * Nat.fib (2 * (n + 2) - 1)) + g n * Nat.fib (2 * n - 1)
       = 15 * (g (n + 3) * Nat.fib (2 * (n + 3) - 1))
         + 15 * (g (n + 1) * Nat.fib (2 * (n + 1) - 1)) := by
-  have ha0 : ((g (n + 2) : ℕ) : ℤ) + ((g n : ℕ) : ℤ) = 5 * ((g (n + 1) : ℕ) : ℤ) := by
-    exact_mod_cast hg n hn
-  have ha1 : ((g (n + 3) : ℕ) : ℤ) + ((g (n + 1) : ℕ) : ℤ)
-      = 5 * ((g (n + 2) : ℕ) : ℤ) := by
-    have h := hg (n + 1) (by omega)
-    have e1 : n + 1 + 2 = n + 3 := by omega
-    have e2 : n + 1 + 1 = n + 2 := by omega
-    rw [e1, e2] at h
-    exact_mod_cast h
-  have ha2 : ((g (n + 4) : ℕ) : ℤ) + ((g (n + 2) : ℕ) : ℤ)
-      = 5 * ((g (n + 3) : ℕ) : ℤ) := by
-    have h := hg (n + 2) (by omega)
-    have e1 : n + 2 + 2 = n + 4 := by omega
-    have e2 : n + 2 + 1 = n + 3 := by omega
-    rw [e1, e2] at h
-    exact_mod_cast h
-  have hb0 : ((Nat.fib (2 * (n + 2) - 1) : ℕ) : ℤ)
-        + ((Nat.fib (2 * n - 1) : ℕ) : ℤ)
-      = 3 * ((Nat.fib (2 * (n + 1) - 1) : ℕ) : ℤ) := by
-    exact_mod_cast domino_h_step n hn
-  have hb1 : ((Nat.fib (2 * (n + 3) - 1) : ℕ) : ℤ)
-        + ((Nat.fib (2 * (n + 1) - 1) : ℕ) : ℤ)
-      = 3 * ((Nat.fib (2 * (n + 2) - 1) : ℕ) : ℤ) := by
-    have h := domino_h_step (n + 1) (by omega)
-    have e1 : (n + 1) + 2 = n + 3 := by omega
-    have e2 : (n + 1) + 1 = n + 2 := by omega
-    rw [e1, e2] at h
-    exact_mod_cast h
-  have hb2 : ((Nat.fib (2 * (n + 4) - 1) : ℕ) : ℤ)
-        + ((Nat.fib (2 * (n + 2) - 1) : ℕ) : ℤ)
-      = 3 * ((Nat.fib (2 * (n + 3) - 1) : ℕ) : ℤ) := by
-    have h := domino_h_step (n + 2) (by omega)
-    have e1 : (n + 2) + 2 = n + 4 := by omega
-    have e2 : (n + 2) + 1 = n + 3 := by omega
-    rw [e1, e2] at h
-    exact_mod_cast h
-  have key := domino_product_step (fun m => ((g m : ℕ) : ℤ))
-    (fun m => ((Nat.fib (2 * m - 1) : ℕ) : ℤ)) n ha0 ha1 ha2 hb0 hb1 hb2
-  exact_mod_cast key
+  exact_mod_cast domino_product_step (fun m => (g m : ℤ)) (fun m => (Nat.fib (2 * m - 1) : ℤ)) n
+    (by exact_mod_cast hg n hn)
+    (by exact_mod_cast hg (n + 1) (by omega))
+    (by exact_mod_cast hg (n + 2) (by omega))
+    (by exact_mod_cast domino_h_step n hn)
+    (by exact_mod_cast domino_h_step (n + 1) (by omega))
+    (by exact_mod_cast domino_h_step (n + 2) (by omega))
 
 /-- Uniqueness: two sequences satisfying the fourth-order recurrence for every
 `n ≥ 1` and agreeing at `1, 2, 3, 4` agree at every `n ≥ 1`. -/
@@ -145,28 +105,14 @@ private theorem domino_unique (d e : ℕ → ℕ)
       ∧ d (k + 3) = e (k + 3) ∧ d (k + 4) = e (k + 4) := by
     intro k
     induction k with
-    | zero =>
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · simpa using h1
-      · simpa using h2
-      · simpa using h3
-      · simpa using h4
+    | zero => exact ⟨h1, h2, h3, h4⟩
     | succ k ih =>
       obtain ⟨i1, i2, i3, i4⟩ := ih
+      refine ⟨i2, i3, i4, ?_⟩
       have hd' := hd (k + 1) (by omega)
       have he' := he (k + 1) (by omega)
-      have e5 : k + 1 + 4 = k + 5 := by omega
-      have e4 : k + 1 + 3 = k + 4 := by omega
-      have e3 : k + 1 + 2 = k + 3 := by omega
-      have e2 : k + 1 + 1 = k + 2 := by omega
-      rw [e5, e4, e3, e2] at hd' he'
-      have h5 : d (k + 5) = e (k + 5) := by omega
-      have f1 : k + 1 + 1 = k + 2 := by omega
-      have f2 : k + 1 + 2 = k + 3 := by omega
-      have f3 : k + 1 + 3 = k + 4 := by omega
-      have f4 : k + 1 + 4 = k + 5 := by omega
-      rw [f1, f2, f3, f4]
-      exact ⟨i2, i3, i4, h5⟩
+      simp only [Nat.add_assoc, Nat.reduceAdd] at hd' he' ⊢
+      omega
   intro n hn
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
   exact (step k).1

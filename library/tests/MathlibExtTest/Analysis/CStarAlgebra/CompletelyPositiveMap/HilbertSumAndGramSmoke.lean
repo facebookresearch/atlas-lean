@@ -124,7 +124,8 @@ private theorem scalarCP_one : scalarCP 1 = 1 := by
   rfl
 
 private theorem scalarCP_bound (a : ℂ) : ‖scalarCP a‖ ≤ ‖a‖ :=
-  CompletelyPositiveMap.norm_canonical_apply_le_of_unital scalarCP scalarCP_one a
+  CompletelyPositiveMap.norm_canonical_apply_le_of_unital scalarCP
+    (by rw [scalarCP_one]; simp) a
 
 private abbrev HilbertVector := lp (fun _ : ℕ => ℂ) 2
 

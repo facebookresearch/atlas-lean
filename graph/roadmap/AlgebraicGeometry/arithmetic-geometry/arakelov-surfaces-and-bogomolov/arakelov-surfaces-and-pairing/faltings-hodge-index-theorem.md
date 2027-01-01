@@ -16,19 +16,25 @@ $$
 
 This is an umbrella theorem with two classical proof paths: Faltings's original proof via arithmetic Riemann–Roch and the determinant of cohomology (Faltings 1984, Theorem 4), and Hriljac's algebraic proof via the Néron–Tate height pairing on the Jacobian $J_X$. A full expansion requires:
 
-- Zariski's lemma on the negative semi-definiteness of the intersection matrix of irreducible components of each closed fiber $\mathcal{X}_{\mathfrak{p}}$ (with radical spanned by $\mathcal{X}_{\mathfrak{p}}$);
-- orthogonal vertical adjustment $\Phi_D$ making $D + \Phi_D$ orthogonal to all vertical prime divisors;
-- the Faltings–Hriljac identification $((\overline{D}_K + \Phi_D) \cdot (\overline{D}_K + \Phi_D))_{\mathrm{Ar}} = -[K:\mathbb{Q}]\,\hat{h}_{\mathrm{NT}}([D|_{X_K}])$;
+- Zariski's lemma on the negative semi-definiteness of the intersection matrix of irreducible components of each closed fiber $\mathcal{X}_{\mathfrak{p}}$ (with radical spanned by $\mathcal{X}_{\mathfrak{p}}$), including connectedness of the graph joining components that meet;
+- extension of the orthogonal vertical adjustment $\Phi_D$ and the Faltings–Hriljac pairing formula from degree-zero divisors on $X_K$ to their real linear combinations;
 - positive definiteness of the Néron–Tate height pairing on $J_X(K) \otimes \mathbb{R}$.
 
 ## Depends on
 
+- [Regular arithmetic surface](regular-arithmetic-surface.md)
+- [Admissible Hermitian line bundles and Arakelov divisors on an arithmetic surface](admissible-hermitian-line-bundle-on-arithmetic-surface.md)
+- [Arakelov intersection pairing on an arithmetic surface](arakelov-intersection-pairing.md)
 - [Invariance of the Arakelov pairing under linear equivalence](invariance-of-arakelov-pairing-under-linear-equivalence.md)
 
 ## Proof depends on
 
 - [Invariance of the Arakelov pairing under linear equivalence](invariance-of-arakelov-pairing-under-linear-equivalence.md)
-- [Faltings–Hriljac theorem](../neron-tate-heights-and-faltings-theory/faltings-hriljac-theorem.md)
+- [Arakelov intersection pairing on an arithmetic surface](arakelov-intersection-pairing.md), for intersections of distinct vertical components and the contribution of archimedean fibers
+- [The class group of a number field is finite](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/class-group-finite.md), for orthogonality of complete finite fibers to divisors of generic degree zero
+- [The Laplacian of nonnegative weights is positive semidefinite](../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md), for the sign in Zariski's lemma
+- [Kernel of the Laplacian](../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian-mul-vec-eq-zero-iff.md), for the radical on each closed fiber
+- [Faltings–Hriljac theorem](../neron-tate-heights-and-faltings-theory/faltings-hriljac-theorem.md), for the vertical adjustment of horizontal closures and the bilinear height identity
 - [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
 
 ## Sources

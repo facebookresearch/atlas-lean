@@ -9,6 +9,7 @@ instead of reducedness and identifies the factors as localizations.
 
 ## How minimal primes behave
 
+- [The radical as an intersection of minimal primes over an ideal](intersection-of-minimal-primes-over-an-ideal.md)
 - [Reading minimal primes over an ideal in the quotient ring](quotient.md)
 - [Minimal primes lift along injective maps of commutative semirings](injective-map.md)
 - [Detecting minimal primes of an extended ideal by contraction](localization.md)
@@ -17,8 +18,11 @@ instead of reducedness and identifies the factors as localizations.
 
 ## Embeddings and the total ring of fractions
 
-- [A reduced ring embeds into the fields at its minimal primes](embedding.md)
+- [A reduced ring localized at a minimal prime is a field](field-at-a-minimal-prime.md)
+- [Injectivity of simultaneous localization at the minimal primes](simultaneous-localization-at-minimal-primes.md)
 - [The total ring of fractions as a product of minimal-prime localizations](total-decomposition.md)
+- [Finite products of commutative rings](finite-products-of-rings.md) — Define the coordinatewise ring operations and the empty product.
+- [The prime spectrum of the total ring of fractions](total-fraction-spectrum.md) — Identify the surviving primes and show that the spectrum is discrete.
 
 ## Related statements
 

@@ -10,16 +10,23 @@ Integrability is automatic since $E$ is compact. Proof sketch: for $F \in \mathc
 
 - [Martingale problems (generic definition)](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [For a bounded linear operator $A$ on a Banach space, the family $(e^{tA})_{t\in\mathbb{R}}$ is a one-parameter uniformly continuous group](../../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/exponential-of-a-bounded-operator-is-a-uniformly-continuous-group.md)
+- [Martingale problem for the Wright–Fisher diffusion](../../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
+- [Backward generator of the Wright–Fisher diffusion with selection](../wright-fisher-diffusion/generator.md)
+- [Wright–Fisher generator with two-way mutation](../../wright-fisher-diffusion-with-mutation/mutation-generator.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
 
 ## Proof depends on
 
+- [Martingales indexed by a preordered set](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+- [Moment closure for polynomial-preserving generators](../../../../../Probability/markov-chains/martingale-problems/polynomial-preserving-generators-and-moment-clos.md)
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
+- [Derivative of an interval integral at the upper endpoint](../../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 - [Duhamel's formula (variation of constants)](../../../../../Analysis/ordinary-differential-equations/duhamel-variation-of-constants.md)
+- [Forward uniqueness of the Duhamel solution](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/duhamel-s-formula/forward-duhamel-eq-on.md)
 - [Uniqueness of the conditional expectation](../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/conditional-expectation-given-a-sigma-field/ae-eq-cond-exp-of-forall-set-integral-eq.md)
-
-## Expansion
-
-A full proof page must still establish the linear equation for $m$ from the martingale property, its unique solvability, and the case of a random initial state.
+- [Moment duality with Kingman's coalescent](../wright-fisher-diffusion/generator-pow.md)
 
 ## Sources
 

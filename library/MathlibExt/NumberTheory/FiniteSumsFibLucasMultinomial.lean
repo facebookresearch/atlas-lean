@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.FiniteSumsFibLucasAddFibBetaPowEqSumGenLucasCoeff
 public import MathlibExt.NumberTheory.EulerLucasBinomialSum
+import all MathlibExt.NumberTheory.BernoulliFibonacciExpansion
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.NumberTheory.Real.GoldenRatio
@@ -32,43 +33,6 @@ namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
 
 open MetaMathlibExt PowerSeries Finset
 open scoped goldenRatio
-
-private noncomputable def fibSeries : PowerSeries ℝ :=
-  mk fun j => (Nat.fib (j + 1) : ℝ) / (j + 1 : ℕ) / j.factorial
-
-/-- The exponential generating series of `√5^k B_k`. -/
-private noncomputable abbrev bernSeries :=
-  rescale (Real.sqrt 5) (bernoulliPowerSeries ℝ)
-
-/-- The exponential series of `a t`. -/
-private noncomputable abbrev expSeries (a : ℝ) := rescale a (exp ℝ)
-
-/-- Binet's formula: `√5 t` times the series of `F_(j+1) / (j+1)` is `e^(φ t) - e^(ψ t)`. -/
-private theorem fibSeries_mul_scaled_X :
-    fibSeries * (C (Real.sqrt 5) * X) = expSeries φ - expSeries ψ := by
-  rw [← mul_assoc]
-  ext n
-  cases n with
-  | zero =>
-    simp only [coeff_zero_mul_X, map_sub, expSeries, coeff_rescale, pow_zero, one_mul, sub_self]
-  | succ n =>
-    rw [coeff_succ_mul_X, coeff_mul_C, fibSeries, coeff_mk, Real.coe_fib_eq]
-    simp [expSeries, Nat.factorial_succ, field]
-
-private theorem fibSeries_mul_bernSeries : fibSeries * bernSeries = expSeries ψ := by
-  have hB : bernSeries * (expSeries (Real.sqrt 5) - 1) = C (Real.sqrt 5) * X := by
-    simpa [bernSeries, expSeries] using
-      congrArg (rescale (Real.sqrt 5)) (bernoulliPowerSeries_mul_exp_sub_one ℝ)
-  have hφ : expSeries (Real.sqrt 5) * expSeries ψ = expSeries φ := by
-    rw [expSeries, expSeries, exp_mul_exp_eq_exp_add, ← Real.goldenRatio_sub_goldenConj,
-      sub_add_cancel]
-  have hne : C (Real.sqrt 5) * (X : PowerSeries ℝ) ≠ 0 :=
-    mul_ne_zero (by simp [Real.sqrt_ne_zero'.mpr (by norm_num : 0 < (5 : ℝ))]) X_ne_zero
-  apply mul_right_cancel₀ hne
-  calc
-    _ = (expSeries φ - expSeries ψ) * bernSeries := by rw [← fibSeries_mul_scaled_X]; ring
-    _ = expSeries ψ * (bernSeries * (expSeries (Real.sqrt 5) - 1)) := by rw [← hφ]; ring
-    _ = _ := by rw [hB]
 
 private theorem sum_pair_coeff (f b : PowerSeries ℝ) (q n : ℕ) :
     (∑ p ∈ (univ : Finset ((Fin q → Fin (n + 1)) × (Fin q → Fin (n + 1)))).filter
@@ -201,7 +165,7 @@ private theorem euler_pair_coeff (q n : ℕ) :
 
 /-- **Multinomial Bernoulli–Fibonacci expansion of $(x + q\beta)^m$.** Let
 $\beta = (1 - \sqrt{5})/2$, let $B_k$ be the Bernoulli numbers with $B_1 = -1/2$, and let $F_k$ be
-the Fibonacci numbers. For every natural number $q \ge 1$, every natural number $m$ and every real
+the Fibonacci numbers. For all natural numbers $q$ and $m$ and every real
 number $x$, the power $(x + q\beta)^m$ equals the sum, over $0 \le n \le m$ and over all pairs of
 tuples of natural numbers $(j_1, \dots, j_q)$ and $(\ell_1, \dots, \ell_q)$ with
 $j_1 + \dots + j_q + \ell_1 + \dots + \ell_q = n$, of
@@ -217,7 +181,7 @@ $x = \sqrt{5}$, $m = 2$.
 
 Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
 Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 15. -/
+Theorem 15. The source states it for $q \ge 1$; the case $q = 0$ is derived here. -/
 theorem add_mul_fibBeta_pow_eq_sum (q m : ℕ) (x : ℝ) :
     (x + q * fibBeta) ^ m =
       ∑ n ∈ Finset.range (m + 1),
@@ -252,8 +216,8 @@ theorem add_mul_fibBeta_pow_eq_sum (q m : ℕ) (x : ℝ) :
 
 /-- **Euler–Lucas multinomial expansion of $(x + q/2)^m$.** Let $E_k$ be the Euler (secant)
 numbers, with exponential generating function $2/(e^t + e^{-t})$, and let $L_k$ be the Lucas
-numbers ($L_0 = 2$, $L_1 = 1$, $L_{k+2} = L_{k+1} + L_k$). For all natural numbers $q \ge 1$ and
-$m$ and every real number $x$,
+numbers ($L_0 = 2$, $L_1 = 1$, $L_{k+2} = L_{k+1} + L_k$). For all natural numbers $q$ and $m$
+and every real number $x$,
 $$2^q \left(x + \frac{q}{2}\right)^m = \sum_{n=0}^{m} \binom{m}{n} x^{m-n}
 \sum_{j_1 + \dots + j_q + \ell_1 + \dots + \ell_q = n} \left(\frac{\sqrt{5}}{2}\right)^{\ell_1 +
 \dots + \ell_q} \frac{n!}{j_1! \cdots j_q! \, \ell_1! \cdots \ell_q!} E_{\ell_1} \cdots
@@ -266,7 +230,7 @@ factors $\ell_i!$.
 
 Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
 Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 18. -/
+Theorem 18. The source states it for $q \ge 1$; the case $q = 0$ is derived here. -/
 theorem two_pow_mul_add_half_pow (q m : ℕ) (x : ℝ) :
     (2 : ℝ) ^ q * (x + (q : ℝ) / 2) ^ m =
       ∑ n ∈ Finset.range (m + 1),
@@ -351,7 +315,7 @@ $$
 c_n = \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} G_k \frac{L_{n-k+1}}{n-k+1} +
 2 \sqrt{5}^{\,n+1} \frac{G_{n+1}}{n+1}
 $$
-be the Genocchi–Lucas coefficient. Then for every natural number $q \ge 1$, every natural number
+be the Genocchi–Lucas coefficient. Then for every natural number $q$, every natural number
 $m$ and every real number $x$,
 $$
 (2\sqrt{5})^q (x + q\beta)^m = \sum_{n=0}^{m} \binom{m}{n} x^{m-n}
@@ -366,7 +330,7 @@ multinomial coefficient and no correction terms, the identity fails already at $
 
 Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
 Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 20. -/
+Theorem 20. The source states it for $q \ge 1$; the case $q = 0$ is derived here. -/
 theorem two_sqrt5_pow_mul_add (q m : ℕ) (x : ℝ) :
     (2 * Real.sqrt 5) ^ q * (x + q * fibBeta) ^ m =
       ∑ n ∈ Finset.range (m + 1), (Nat.choose m n : ℝ) *

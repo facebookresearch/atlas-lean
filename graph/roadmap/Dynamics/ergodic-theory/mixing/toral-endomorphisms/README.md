@@ -2,8 +2,14 @@
 
 An integer matrix with nonzero determinant acts on the torus by multiplication modulo the integer lattice. Its transpose moves Fourier frequencies forwards; averaging over its inverse fibres moves observables backwards. For iterates of one expanding map, the fibre average estimates the space mean. For a sequence of maps of the two-torus, the mixing test asks whether a fixed pair of frequencies can keep meeting.
 
+- [Haar measure and fibres of a toral endomorphism](haar-measure-and-fibres-of-a-toral-endomorphism.md)
+- [Mixing criterion for toral endomorphisms](mixing-criterion-for-toral-endomorphisms.md)
 - [Haar correlations and inverse-fibre averages](haar-correlations-and-inverse-fibres.md)
 - [Mixing for a sequence of toral endomorphisms](mixing-along-matrix-sequences.md)
+- [Mixing along a sequence on the two-torus](mixing-for-toral-sequences.md)
+- [Finite Fourier collisions characterize toral sequence mixing](finite-fourier-collisions.md)
+- [Integral shear form for a fixed frequency collision](fixed-frequency-shear-form.md)
+- [Repetition and rational affine rays obstruct toral mixing](nonmixing-affine-rays.md)
 
 ## Which invariant law has the most entropy?
 

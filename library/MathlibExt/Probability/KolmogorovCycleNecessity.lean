@@ -198,43 +198,6 @@ theorem distribution_pos_of_irreducible_detailedBalance
   obtain ⟨n, _, hn⟩ := hirr j₀ i
   exact key n j₀ i hj₀ hn
 
-/-- Helper lemma: along a loop `c : Fin (n + 1) → Fin (M + 1)` with `c 0 = c (Fin.last n)`,
-the product `∏ i, f (c (i.castSucc))` equals the shifted product `∏ i, f (c (i.succ))`.
-This is a telescoping/cyclic rearrangement of products. -/
-private lemma prod_castSucc_eq_prod_succ {n : ℕ} {M : ℕ}
-    (f : Fin (M + 1) → ℝ) (c : Fin (n + 1) → Fin (M + 1))
-    (hcycle : c 0 = c (Fin.last n)) :
-    ∏ i : Fin n, f (c i.castSucc) = ∏ i : Fin n, f (c i.succ) := by
-  have h1 : ∏ i : Fin (n + 1), f (c i) =
-      (∏ i : Fin n, f (c i.castSucc)) * f (c (Fin.last n)) :=
-    Fin.prod_univ_castSucc (fun i => f (c i))
-  have h2 : ∏ i : Fin (n + 1), f (c i) =
-      f (c 0) * (∏ i : Fin n, f (c i.succ)) :=
-    Fin.prod_univ_succ (fun i => f (c i))
-  cases n with
-  | zero => simp
-  | succ k =>
-    have heq := h1.symm.trans h2
-    rw [← hcycle] at heq
-    by_cases hfc : f (c 0) = 0
-    · have hL : ∏ i : Fin (k + 1), f (c i.castSucc) = 0 := by
-        apply Finset.prod_eq_zero (Finset.mem_univ (0 : Fin (k + 1)))
-        show f (c ((0 : Fin (k + 1)).castSucc)) = 0
-        have hcast : ((0 : Fin (k + 1)).castSucc : Fin (k + 2)) = (0 : Fin (k + 2)) := by
-          ext; simp [Fin.castSucc]
-        rw [hcast]; exact hfc
-      have hR : ∏ i : Fin (k + 1), f (c i.succ) = 0 := by
-        apply Finset.prod_eq_zero (Finset.mem_univ (Fin.last k))
-        show f (c ((Fin.last k).succ)) = 0
-        have hsucc : ((Fin.last k).succ : Fin (k + 2)) = Fin.last (k + 1) := by
-          ext; simp [Fin.last]
-        rw [hsucc, ← hcycle]; exact hfc
-      rw [hL, hR]
-    · have heq' : f (c 0) * (∏ i : Fin (k + 1), f (c i.castSucc)) =
-          f (c 0) * (∏ i : Fin (k + 1), f (c i.succ)) := by
-        rw [mul_comm (f (c 0))]; exact heq
-      exact mul_left_cancel₀ hfc heq'
-
 /-- **Kolmogorov's cycle theorem, necessity half.** Let $P$ be an irreducible stochastic matrix
 on the finite state space $\{0, 1, \dots, M\}$. If $P$ is reversible, that is, some probability
 distribution $\pi$ is stationary for $P$ and satisfies the detailed balance equations
@@ -262,8 +225,13 @@ theorem kolmogorov_cycle_necessity {M : ℕ} (P : StochasticMatrix M)
       rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
       exact Finset.prod_congr rfl fun i _ => hdb (c i.castSucc) (c i.succ)
     have hprod_eq : ∏ i : Fin n, π.val (c i.castSucc) =
-        ∏ i : Fin n, π.val (c i.succ) :=
-      prod_castSucc_eq_prod_succ π.val c hcycle
+        ∏ i : Fin n, π.val (c i.succ) := by
+      cases n with
+      | zero => simp
+      | succ k =>
+        rw [Fin.prod_univ_succ, Fin.prod_univ_castSucc (fun i => π.val (c i.succ)),
+          Fin.castSucc_zero, Fin.succ_last, hcycle, mul_comm]
+        rfl
     have hpi_pos : 0 < ∏ i : Fin n, π.val (c i.castSucc) :=
       Finset.prod_pos fun i _ => hπ (c i.castSucc)
     rw [hprod_eq] at hdb_prod

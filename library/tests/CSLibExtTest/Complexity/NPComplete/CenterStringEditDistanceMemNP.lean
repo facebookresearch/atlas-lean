@@ -24,9 +24,9 @@ private def boundary : List Cell :=
 
 private def substitution : Certificate := ([0], ([0], [1], 1, [false]) :: boundary)
 
-example : verify (bitEncode (2, [[1]], 1), bitEncode substitution) = true := by decide
+example : check (2, [[1]], 1) substitution = true := by decide
 
-example : verify (bitEncode (2, [[1]], 0), bitEncode substitution) = false := by decide
+example : check (2, [[1]], 0) substitution = false := by decide
 
 -- A forged zero, an overestimate, and an incomplete table fail even with a generous radius.
 example : check (2, [[1]], 4) ([0], ([0], [1], 0, []) :: boundary) = false := by decide
@@ -36,18 +36,18 @@ example : check (2, [[1]], 4) ([0], ([0], [1], 2, [true, true]) :: boundary) = f
 example : check (2, [[1]], 4) ([0], [([0], [1], 1, [false])]) = false := by decide
 
 -- The empty centre only needs the base case, regardless of how large the radius is.
-example : verify (bitEncode (2, [[1]], 1024), bitEncode (([], [([], [1], 1, [true])]) :
-    Certificate)) = true := by decide
+example : check (2, [[1]], 1024) ([], [([], [1], 1, [true])]) = true := by decide
 
 -- Word comparison uses numerical values: [false] and [false, true] both decode to two.
-example : sameWord (delimit [false]) (delimit [false, true]) = true := by decide
+example : bitDecode (α := Word) (delimit [false]) = some [2] ∧
+    bitDecode (α := Word) (delimit [false, true]) = some [2] := by decide
 
 -- The zero-cost diagonal is available for equal symbols.
 example : check (1, [[0]], 0) ([0], [([0], [0], 0, []), ([], [0], 1, [false]),
     ([0], [], 1, [false]), ([], [], 0, [])]) = true := by decide
 
-example : verify ([true], bitEncode substitution) = false := by decide
+example : centerStringEditDistanceDec [true] = false := by rfl
 
-example : verify (bitEncode (2, [[1]], 1), [true]) = false := by decide
+example : bitDecode (α := Certificate) [true] = none := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.CenterStringEditDistance

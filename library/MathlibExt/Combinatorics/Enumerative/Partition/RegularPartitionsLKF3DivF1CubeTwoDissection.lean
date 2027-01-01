@@ -21,6 +21,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
@@ -72,258 +73,92 @@ private lemma omega_sq : omega ^ 2 + omega + 1 = 0 := by
 private lemma omega_cube : omega ^ 3 = 1 := by
   linear_combination (omega - 1) * omega_sq
 
-private lemma omega_add : omega + omega ^ 2 = -1 := by
-  linear_combination omega_sq
+/-- For `r = a * b` with `‖r‖ < 1`, the theta function `f(a, b)` is `(r; r)∞ (-a; r)∞ (-b; r)∞`. -/
+private lemma theta_eval {a b r : ℂ} (hab : a * b = r) (hr : ‖r‖ < 1) :
+    ramanujanThetaRaw a b = eulerFunction r * P (-a) r * P (-b) r := by
+  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (hab ▸ hr), hab, qPochhammerInfRaw_eq_eulerFunction hr]
 
--- T1 = f(q,q)
-private lemma T1_eval {q : ℂ} (h : ‖q‖ < 1) :
-    ramanujanThetaRaw q q = P (q ^ 2) (q ^ 2) * P (-q) (q ^ 2) * P (-q) (q ^ 2) := by
-  have h2 : ‖q * q‖ < 1 := by
-    rw [show q * q = q ^ 2 by ring]
-    exact norm_pow_lt_one h two_ne_zero
-  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw h2, show q * q = q ^ 2 by ring]
+/-- For `y = x ^ 2` with `‖x‖ < 1`, the Euler product at `x` is `(x; y)∞` times that at `y`. -/
+private lemma euler_split {x y : ℂ} (hy : x ^ 2 = y) (hx : ‖x‖ < 1) :
+    eulerFunction x = P x y * eulerFunction y := by
+  subst hy
+  rw [← qPochhammerInfRaw_eq_eulerFunction hx,
+    ← qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hx two_ne_zero)]
+  simpa [Fin.prod_univ_two, ← pow_two] using qPochhammerInfRaw_split x x hx 2
 
--- T2 = f(-ωq, -ω²q)
-private lemma T2_eval {q : ℂ} (h : ‖q‖ < 1) :
-    ramanujanThetaRaw (-omega * q) (-omega ^ 2 * q)
-      = P (q ^ 2) (q ^ 2) * P (omega * q) (q ^ 2) * P (omega ^ 2 * q) (q ^ 2) := by
-  have hab : (-omega * q) * (-omega ^ 2 * q) = q ^ 2 := by
-    linear_combination q ^ 2 * omega_cube
-  have h2 : ‖(-omega * q) * (-omega ^ 2 * q)‖ < 1 := by
-    rw [hab]
-    exact norm_pow_lt_one h two_ne_zero
-  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw h2, hab]
-  have e1 : -(-omega * q) = omega * q := by ring
-  have e2 : -(-omega ^ 2 * q) = omega ^ 2 * q := by ring
-  rw [e1, e2]
+/-- For `y = x ^ 3` and `s = r ^ 3` with `‖r‖ < 1`, the product of `(ωx; r)∞`, `(ω²x; r)∞` and
+`(x; r)∞` is `(y; s)∞`, where `ω` is the cube root of unity `omega`. -/
+private lemma cube_prod {x y r s : ℂ} (hy : x ^ 3 = y) (hs : r ^ 3 = s) (hr : ‖r‖ < 1) :
+    P (omega * x) r * P (omega ^ 2 * x) r * P x r = P y s := by
+  subst hy hs
+  refine ((((hasProd_qPochhammerInf (omega * x) r hr).mul
+    (hasProd_qPochhammerInf (omega ^ 2 * x) r hr)).mul
+    (hasProd_qPochhammerInf x r hr)).congr_fun fun n => ?_).unique
+    (hasProd_qPochhammerInf (x ^ 3) (r ^ 3) (norm_pow_lt_one hr three_ne_zero))
+  linear_combination x * r ^ n * (1 - x * r ^ n) * omega_sq
+    - (x * r ^ n) ^ 2 * (1 - x * r ^ n) * omega_cube
 
--- T3 = f(-ω²q², -ωq²)
-private lemma T3_eval {q : ℂ} (h : ‖q‖ < 1) :
-    ramanujanThetaRaw (-omega ^ 2 * q ^ 2) (-omega * q ^ 2)
-      = P (q ^ 4) (q ^ 4) * P (omega ^ 2 * q ^ 2) (q ^ 4) * P (omega * q ^ 2) (q ^ 4) := by
-  have hab : (-omega ^ 2 * q ^ 2) * (-omega * q ^ 2) = q ^ 4 := by
-    linear_combination q ^ 4 * omega_cube
-  have h4 : ‖(-omega ^ 2 * q ^ 2) * (-omega * q ^ 2)‖ < 1 := by
-    rw [hab]
-    exact norm_pow_lt_one h (by decide)
-  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw h4, hab]
-  have e1 : -(-omega ^ 2 * q ^ 2) = omega ^ 2 * q ^ 2 := by ring
-  have e2 : -(-omega * q ^ 2) = omega * q ^ 2 := by ring
-  rw [e1, e2]
-
--- A = f(-ω, -ω²q⁴)
-private lemma A_eval {q : ℂ} (h : ‖q‖ < 1) :
-    ramanujanThetaRaw (-omega) (-omega ^ 2 * q ^ 4)
-      = P (q ^ 4) (q ^ 4) * P omega (q ^ 4) * P (omega ^ 2 * q ^ 4) (q ^ 4) := by
-  have hab : (-omega) * (-omega ^ 2 * q ^ 4) = q ^ 4 := by
-    linear_combination q ^ 4 * omega_cube
-  have h4 : ‖(-omega) * (-omega ^ 2 * q ^ 4)‖ < 1 := by
-    rw [hab]
-    exact norm_pow_lt_one h (by decide)
-  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw h4, hab]
-  have e1 : -(-omega) = omega := by ring
-  have e2 : -(-omega ^ 2 * q ^ 4) = omega ^ 2 * q ^ 4 := by ring
-  rw [e1, e2]
-
--- B = f(-ω², -ωq⁴)
-private lemma B_eval {q : ℂ} (h : ‖q‖ < 1) :
-    ramanujanThetaRaw (-omega ^ 2) (-omega * q ^ 4)
-      = P (q ^ 4) (q ^ 4) * P (omega ^ 2) (q ^ 4) * P (omega * q ^ 4) (q ^ 4) := by
-  have hab : (-omega ^ 2) * (-omega * q ^ 4) = q ^ 4 := by
-    linear_combination q ^ 4 * omega_cube
-  have h4 : ‖(-omega ^ 2) * (-omega * q ^ 4)‖ < 1 := by
-    rw [hab]
-    exact norm_pow_lt_one h (by decide)
-  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw h4, hab]
-  have e1 : -(-omega ^ 2) = omega ^ 2 := by ring
-  have e2 : -(-omega * q ^ 4) = omega * q ^ 4 := by ring
-  rw [e1, e2]
-
-private lemma omega_mul (X : ℂ) : (1 - omega * X) * (1 - omega ^ 2 * X) = 1 + X + X ^ 2 := by
-  linear_combination -X * omega_add + X ^ 2 * omega_cube
-
-private lemma omega_mul_sub (X : ℂ) :
-    (1 - omega * X) * (1 - omega ^ 2 * X) * (1 - X) = 1 - X ^ 3 := by
-  rw [omega_mul]
-  ring
-
-private lemma split_e1 {q : ℂ} (h : ‖q‖ < 1) :
-    P q q = P q (q ^ 2) * P (q ^ 2) (q ^ 2) := by
-  have hsplit := qPochhammerInfRaw_split q q h 2
-  rw [Fin.prod_univ_two] at hsplit
-  rw [show (0 : Fin 2).val = 0 from rfl, show (1 : Fin 2).val = 1 from rfl] at hsplit
-  rw [pow_zero, pow_one, mul_one, show q * q = q ^ 2 by ring] at hsplit
-  exact hsplit
-
-private lemma split_e3 {q : ℂ} (h : ‖q ^ 3‖ < 1) :
-    P (q ^ 3) (q ^ 3) = P (q ^ 3) (q ^ 6) * P (q ^ 6) (q ^ 6) := by
-  have hsplit := qPochhammerInfRaw_split (q ^ 3) (q ^ 3) h 2
-  rw [Fin.prod_univ_two] at hsplit
-  rw [show (0 : Fin 2).val = 0 from rfl, show (1 : Fin 2).val = 1 from rfl] at hsplit
-  rw [pow_zero, pow_one, mul_one, show (q ^ 3) ^ 2 = q ^ 6 by ring,
-    show q ^ 3 * q ^ 3 = q ^ 6 by ring] at hsplit
-  exact hsplit
-
-private lemma split_e2 {q : ℂ} (h : ‖q ^ 2‖ < 1) :
-    P (q ^ 2) (q ^ 2) = P (q ^ 2) (q ^ 4) * P (q ^ 4) (q ^ 4) := by
-  have hsplit := qPochhammerInfRaw_split (q ^ 2) (q ^ 2) h 2
-  rw [Fin.prod_univ_two] at hsplit
-  rw [show (0 : Fin 2).val = 0 from rfl, show (1 : Fin 2).val = 1 from rfl] at hsplit
-  rw [pow_zero, pow_one, mul_one, show (q ^ 2) ^ 2 = q ^ 4 by ring,
-    show q ^ 2 * q ^ 2 = q ^ 4 by ring] at hsplit
-  exact hsplit
-
-private lemma split_e6 {q : ℂ} (h : ‖q ^ 6‖ < 1) :
-    P (q ^ 6) (q ^ 6) = P (q ^ 6) (q ^ 12) * P (q ^ 12) (q ^ 12) := by
-  have hsplit := qPochhammerInfRaw_split (q ^ 6) (q ^ 6) h 2
-  rw [Fin.prod_univ_two] at hsplit
-  rw [show (0 : Fin 2).val = 0 from rfl, show (1 : Fin 2).val = 1 from rfl] at hsplit
-  rw [pow_zero, pow_one, mul_one, show (q ^ 6) ^ 2 = q ^ 12 by ring,
-    show q ^ 6 * q ^ 6 = q ^ 12 by ring] at hsplit
-  exact hsplit
-
-private lemma key_T2 {q : ℂ} (h : ‖q‖ < 1) :
-    P (omega * q) (q ^ 2) * P (omega ^ 2 * q) (q ^ 2) * P q (q ^ 2) = P (q ^ 3) (q ^ 6) := by
-  have h2 : ‖q ^ 2‖ < 1 := norm_pow_lt_one h two_ne_zero
-  have h6 : ‖q ^ 6‖ < 1 := norm_pow_lt_one h (by decide)
-  have hp := ((hasProd_qPochhammerInf (omega * q) (q ^ 2) h2).mul
-    (hasProd_qPochhammerInf (omega ^ 2 * q) (q ^ 2) h2)).mul
-    (hasProd_qPochhammerInf q (q ^ 2) h2)
-  have hcongr := hp.congr_fun (g := fun n : ℕ => 1 - (q ^ 3) * (q ^ 6) ^ n) (fun n => ?_)
-  · exact hcongr.unique (hasProd_qPochhammerInf (q ^ 3) (q ^ 6) h6)
-  · have r1 : (omega * q) * (q ^ 2) ^ n = omega * (q * (q ^ 2) ^ n) := by ring
-    have r2 : (omega ^ 2 * q) * (q ^ 2) ^ n = omega ^ 2 * (q * (q ^ 2) ^ n) := by ring
-    have h := omega_mul_sub (q * (q ^ 2) ^ n)
-    have e : (q * (q ^ 2) ^ n) ^ 3 = (q ^ 3) * (q ^ 6) ^ n := by ring
-    rw [r1, r2, h, e]
-
-private lemma key_T3 {q : ℂ} (h : ‖q‖ < 1) :
-    P (omega * q ^ 2) (q ^ 4) * P (omega ^ 2 * q ^ 2) (q ^ 4) * P (q ^ 2) (q ^ 4)
-      = P (q ^ 6) (q ^ 12) := by
-  have h4 : ‖q ^ 4‖ < 1 := norm_pow_lt_one h (by decide)
-  have h12 : ‖q ^ 12‖ < 1 := norm_pow_lt_one h (by decide)
-  have hp := ((hasProd_qPochhammerInf (omega * q ^ 2) (q ^ 4) h4).mul
-    (hasProd_qPochhammerInf (omega ^ 2 * q ^ 2) (q ^ 4) h4)).mul
-    (hasProd_qPochhammerInf (q ^ 2) (q ^ 4) h4)
-  have hcongr := hp.congr_fun (g := fun n : ℕ => 1 - (q ^ 6) * (q ^ 12) ^ n) (fun n => ?_)
-  · exact hcongr.unique (hasProd_qPochhammerInf (q ^ 6) (q ^ 12) h12)
-  · have r1 : (omega * q ^ 2) * (q ^ 4) ^ n = omega * ((q ^ 2) * (q ^ 4) ^ n) := by ring
-    have r2 : (omega ^ 2 * q ^ 2) * (q ^ 4) ^ n = omega ^ 2 * ((q ^ 2) * (q ^ 4) ^ n) := by ring
-    have h := omega_mul_sub ((q ^ 2) * (q ^ 4) ^ n)
-    have e : ((q ^ 2) * (q ^ 4) ^ n) ^ 3 = (q ^ 6) * (q ^ 12) ^ n := by ring
-    rw [r1, r2, h, e]
+/-- For `‖r‖ < 1`, the `n = 0` factor of `(a; r)∞` is `1 - a`, and the others form `(ar; r)∞`. -/
+private lemma peel {a r : ℂ} (hr : ‖r‖ < 1) : P a r = (1 - a) * P (a * r) r := by
+  simpa [qPochhammerInf] using (hasProd_qPochhammerInf a r hr).unique
+    (HasProd.zero_mul (f := fun n : ℕ => 1 - a * r ^ n)
+      ((hasProd_qPochhammerInf (a * r) r hr).congr_fun fun n => by ring))
 
 private lemma key_T1a {q : ℂ} (h : ‖q‖ < 1) :
     P (-q) (q ^ 2) * P q (q ^ 2) = P (q ^ 2) (q ^ 4) := by
   have h2 : ‖q ^ 2‖ < 1 := norm_pow_lt_one h two_ne_zero
   have h4 : ‖q ^ 4‖ < 1 := norm_pow_lt_one h (by decide)
-  have hp := (hasProd_qPochhammerInf (-q) (q ^ 2) h2).mul
-    (hasProd_qPochhammerInf q (q ^ 2) h2)
-  have hcongr := hp.congr_fun (g := fun n : ℕ => 1 - (q ^ 2) * (q ^ 4) ^ n) (fun n => ?_)
-  · exact hcongr.unique (hasProd_qPochhammerInf (q ^ 2) (q ^ 4) h4)
-  · have r : (1 - (-q) * (q ^ 2) ^ n) = (1 + q * (q ^ 2) ^ n) := by ring
-    have e : (q * (q ^ 2) ^ n) ^ 2 = (q ^ 2) * (q ^ 4) ^ n := by ring
-    rw [r, show (1 + q * (q ^ 2) ^ n) * (1 - q * (q ^ 2) ^ n)
-      = 1 - (q * (q ^ 2) ^ n) ^ 2 by ring, e]
-
-private lemma key_VV {q : ℂ} (h : ‖q‖ < 1) :
-    P (omega * q ^ 4) (q ^ 4) * P (omega ^ 2 * q ^ 4) (q ^ 4) * P (q ^ 4) (q ^ 4)
-      = P (q ^ 12) (q ^ 12) := by
-  have h4 : ‖q ^ 4‖ < 1 := norm_pow_lt_one h (by decide)
-  have h12 : ‖q ^ 12‖ < 1 := norm_pow_lt_one h (by decide)
-  have hp := ((hasProd_qPochhammerInf (omega * q ^ 4) (q ^ 4) h4).mul
-    (hasProd_qPochhammerInf (omega ^ 2 * q ^ 4) (q ^ 4) h4)).mul
-    (hasProd_qPochhammerInf (q ^ 4) (q ^ 4) h4)
-  have hcongr := hp.congr_fun (g := fun n : ℕ => 1 - (q ^ 12) * (q ^ 12) ^ n) (fun n => ?_)
-  · exact hcongr.unique (hasProd_qPochhammerInf (q ^ 12) (q ^ 12) h12)
-  · have r1 : (omega * q ^ 4) * (q ^ 4) ^ n = omega * ((q ^ 4) * (q ^ 4) ^ n) := by ring
-    have r2 : (omega ^ 2 * q ^ 4) * (q ^ 4) ^ n = omega ^ 2 * ((q ^ 4) * (q ^ 4) ^ n) := by ring
-    have h := omega_mul_sub ((q ^ 4) * (q ^ 4) ^ n)
-    have e : ((q ^ 4) * (q ^ 4) ^ n) ^ 3 = (q ^ 12) * (q ^ 12) ^ n := by ring
-    rw [r1, r2, h, e]
-
-private lemma peel_W {q : ℂ} (h : ‖q‖ < 1) :
-    P omega (q ^ 4) * P (omega ^ 2) (q ^ 4)
-      = 3 * (P (omega * q ^ 4) (q ^ 4) * P (omega ^ 2 * q ^ 4) (q ^ 4)) := by
-  have h4 : ‖q ^ 4‖ < 1 := norm_pow_lt_one h (by decide)
-  have hW : HasProd (fun n : ℕ => 1 + (q ^ 4) ^ n + ((q ^ 4) ^ n) ^ 2)
-      (P omega (q ^ 4) * P (omega ^ 2) (q ^ 4)) := by
-    have hp := (hasProd_qPochhammerInf omega (q ^ 4) h4).mul
-      (hasProd_qPochhammerInf (omega ^ 2) (q ^ 4) h4)
-    exact hp.congr_fun (fun n => (omega_mul ((q ^ 4) ^ n)).symm)
-  have hShift : HasProd (fun n : ℕ => 1 + (q ^ 4) ^ (n + 1) + ((q ^ 4) ^ (n + 1)) ^ 2)
-      (P (omega * q ^ 4) (q ^ 4) * P (omega ^ 2 * q ^ 4) (q ^ 4)) := by
-    have hp := (hasProd_qPochhammerInf (omega * q ^ 4) (q ^ 4) h4).mul
-      (hasProd_qPochhammerInf (omega ^ 2 * q ^ 4) (q ^ 4) h4)
-    apply hp.congr_fun
-    intro n
-    have r1 : (omega * q ^ 4) * (q ^ 4) ^ n = omega * ((q ^ 4) * (q ^ 4) ^ n) := by ring
-    have r2 : (omega ^ 2 * q ^ 4) * (q ^ 4) ^ n = omega ^ 2 * ((q ^ 4) * (q ^ 4) ^ n) := by ring
-    have s : (q ^ 4) ^ (n + 1) = (q ^ 4) * (q ^ 4) ^ n := pow_succ' _ _
-    rw [r1, r2, s]
-    exact (omega_mul ((q ^ 4) * (q ^ 4) ^ n)).symm
-  have hpeel := HasProd.zero_mul
-    (f := fun k : ℕ => 1 + (q ^ 4) ^ k + ((q ^ 4) ^ k) ^ 2) hShift
-  have f0 : (1 + (q ^ 4) ^ (0 : ℕ) + (((q ^ 4) ^ (0 : ℕ)) ^ 2)) = 3 := by norm_num
-  rw [f0] at hpeel
-  exact hW.unique hpeel
-
-private lemma key_W_full {q : ℂ} (h : ‖q‖ < 1) :
-    P omega (q ^ 4) * P (omega ^ 2) (q ^ 4) * P (q ^ 4) (q ^ 4)
-      = 3 * P (q ^ 12) (q ^ 12) := by
-  have h1 := peel_W h
-  have h2 := key_VV h
-  linear_combination P (q ^ 4) (q ^ 4) * h1 + 3 * h2
+  refine (((hasProd_qPochhammerInf (-q) (q ^ 2) h2).mul
+    (hasProd_qPochhammerInf q (q ^ 2) h2)).congr_fun fun n => ?_).unique
+    (hasProd_qPochhammerInf (q ^ 2) (q ^ 4) h4)
+  ring
 
 private lemma prod_T1 {q : ℂ} (h : ‖q‖ < 1) :
     ramanujanThetaRaw q q * eulerFunction q ^ 2 * eulerFunction (q ^ 4) ^ 2
       = eulerFunction (q ^ 2) ^ 5 := by
   have h2 : ‖q ^ 2‖ < 1 := norm_pow_lt_one h two_ne_zero
-  have h4 : ‖q ^ 4‖ < 1 := norm_pow_lt_one h (by decide)
-  have hT := key_T1a h
-  rw [T1_eval h, ← qPochhammerInfRaw_eq_eulerFunction h,
-    ← qPochhammerInfRaw_eq_eulerFunction h2,
-    ← qPochhammerInfRaw_eq_eulerFunction h4, split_e1 h, split_e2 h2]
-  linear_combination (P (q ^ 2) (q ^ 4)) ^ 3 * (P (q ^ 4) (q ^ 4)) ^ 5 *
-    (P (-q) (q ^ 2) * P q (q ^ 2) + P (q ^ 2) (q ^ 4)) * hT
+  rw [theta_eval (pow_two q).symm h2, euler_split rfl h,
+    euler_split (y := q ^ 4) (by ring) h2]
+  linear_combination (P (q ^ 2) (q ^ 4)) ^ 3 * eulerFunction (q ^ 4) ^ 5 *
+    (P (-q) (q ^ 2) * P q (q ^ 2) + P (q ^ 2) (q ^ 4)) * key_T1a h
 
 private lemma prod_T2 {q : ℂ} (h : ‖q‖ < 1) :
     ramanujanThetaRaw (-omega * q) (-omega ^ 2 * q) * eulerFunction q
         * eulerFunction (q ^ 6)
       = eulerFunction (q ^ 2) ^ 2 * eulerFunction (q ^ 3) := by
   have h2 : ‖q ^ 2‖ < 1 := norm_pow_lt_one h two_ne_zero
-  have h3 : ‖q ^ 3‖ < 1 := norm_pow_lt_one h (by decide)
-  have h6 : ‖q ^ 6‖ < 1 := norm_pow_lt_one h (by decide)
-  have hT := key_T2 h
-  rw [T2_eval h, ← qPochhammerInfRaw_eq_eulerFunction h,
-    ← qPochhammerInfRaw_eq_eulerFunction h2, ← qPochhammerInfRaw_eq_eulerFunction h3,
-    ← qPochhammerInfRaw_eq_eulerFunction h6, split_e1 h, split_e3 h3]
-  linear_combination (P (q ^ 2) (q ^ 2)) ^ 2 * P (q ^ 6) (q ^ 6) * hT
+  rw [theta_eval (r := q ^ 2) (by linear_combination q ^ 2 * omega_cube) h2, euler_split rfl h,
+    euler_split (y := q ^ 6) (by ring) (norm_pow_lt_one h three_ne_zero)]
+  simp only [neg_mul, neg_neg]
+  linear_combination eulerFunction (q ^ 2) ^ 2 * eulerFunction (q ^ 6)
+    * cube_prod (x := q) (s := q ^ 6) rfl (by ring) h2
 
 private lemma prod_T3 {q : ℂ} (h : ‖q‖ < 1) :
     ramanujanThetaRaw (-omega ^ 2 * q ^ 2) (-omega * q ^ 2)
         * eulerFunction (q ^ 2) * eulerFunction (q ^ 12)
       = eulerFunction (q ^ 4) ^ 2 * eulerFunction (q ^ 6) := by
-  have h2 : ‖q ^ 2‖ < 1 := norm_pow_lt_one h two_ne_zero
   have h4 : ‖q ^ 4‖ < 1 := norm_pow_lt_one h (by decide)
-  have h6 : ‖q ^ 6‖ < 1 := norm_pow_lt_one h (by decide)
-  have h12 : ‖q ^ 12‖ < 1 := norm_pow_lt_one h (by decide)
-  have hT := key_T3 h
-  rw [T3_eval h, ← qPochhammerInfRaw_eq_eulerFunction h2,
-    ← qPochhammerInfRaw_eq_eulerFunction h4, ← qPochhammerInfRaw_eq_eulerFunction h6,
-    ← qPochhammerInfRaw_eq_eulerFunction h12, split_e2 h2, split_e6 h6]
-  linear_combination (P (q ^ 4) (q ^ 4)) ^ 2 * P (q ^ 12) (q ^ 12) * hT
+  rw [theta_eval (r := q ^ 4) (by linear_combination q ^ 4 * omega_cube) h4,
+    euler_split (y := q ^ 4) (by ring) (norm_pow_lt_one h two_ne_zero),
+    euler_split (y := q ^ 12) (by ring) (norm_pow_lt_one h (n := 6) (by decide))]
+  simp only [neg_mul, neg_neg]
+  linear_combination eulerFunction (q ^ 4) ^ 2 * eulerFunction (q ^ 12)
+    * cube_prod (x := q ^ 2) (y := q ^ 6) (s := q ^ 12) (by ring) (by ring) h4
 
 private lemma prod_AB {q : ℂ} (h : ‖q‖ < 1) :
     ramanujanThetaRaw (-omega) (-omega ^ 2 * q ^ 4)
         * ramanujanThetaRaw (-omega ^ 2) (-omega * q ^ 4)
       = 3 * eulerFunction (q ^ 12) ^ 2 := by
-  have h12 : ‖q ^ 12‖ < 1 := norm_pow_lt_one h (by decide)
-  have hW := key_W_full h
-  have hV := key_VV h
-  rw [A_eval h, B_eval h, ← qPochhammerInfRaw_eq_eulerFunction h12]
-  linear_combination (P (omega ^ 2 * q ^ 4) (q ^ 4) * P (omega * q ^ 4) (q ^ 4)
-      * P (q ^ 4) (q ^ 4)) * hW + 3 * P (q ^ 12) (q ^ 12) * hV
+  have h4 : ‖q ^ 4‖ < 1 := norm_pow_lt_one h (by decide)
+  have hV := cube_prod (x := q ^ 4) (y := q ^ 12) (s := q ^ 12) (by ring) (by ring) h4
+  rw [qPochhammerInfRaw_eq_eulerFunction h4,
+    qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one h (by decide))] at hV
+  rw [theta_eval (r := q ^ 4) (by linear_combination q ^ 4 * omega_cube) h4,
+    theta_eval (r := q ^ 4) (by linear_combination q ^ 4 * omega_cube) h4]
+  simp only [neg_mul, neg_neg]
+  rw [peel (a := omega) h4, peel (a := omega ^ 2) h4, ← hV]
+  linear_combination (eulerFunction (q ^ 4) * P (omega * q ^ 4) (q ^ 4)
+    * P (omega ^ 2 * q ^ 4) (q ^ 4)) ^ 2 * (omega_cube - omega_sq)
 
 private lemma theta_mul {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw q q * ramanujanThetaRaw (-omega * q) (-omega ^ 2 * q)
@@ -396,18 +231,18 @@ Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of In
 public theorem f3_div_f1_cube_two_dissection :
     𝔣 3 * 𝔣 2 ^ 9 * 𝔣 12 ^ 2 =
       𝔣 1 ^ 3 * 𝔣 4 ^ 6 * 𝔣 6 ^ 3 + 3 * X * 𝔣 1 ^ 3 * 𝔣 2 ^ 2 * 𝔣 4 ^ 2 * 𝔣 6 * 𝔣 12 ^ 4 := by
-  have h1 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 1 one_ne_zero
+  have h1 := QSeriesTransfer.represents_euler 1 one_ne_zero
   simp only [pow_one] at h1
-  have h2 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 2 two_ne_zero
-  have h3 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 3 (by decide)
-  have h4 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 4 (by decide)
-  have h6 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 6 (by decide)
-  have h12 := one_div_f1_pow_four_eight_twelve_two_dissection.represents_euler 12 (by decide)
-  have hc : one_div_f1_pow_four_eight_twelve_two_dissection.Represents 3 (fun _ ↦ 3) := by
-    simpa using one_div_f1_pow_four_eight_twelve_two_dissection.represents_const 3
+  have h2 := QSeriesTransfer.represents_euler 2 two_ne_zero
+  have h3 := QSeriesTransfer.represents_euler 3 (by decide)
+  have h4 := QSeriesTransfer.represents_euler 4 (by decide)
+  have h6 := QSeriesTransfer.represents_euler 6 (by decide)
+  have h12 := QSeriesTransfer.represents_euler 12 (by decide)
+  have hc : QSeriesTransfer.Represents 3 (fun _ ↦ 3) := by
+    simpa using QSeriesTransfer.represents_const 3
   have hlhs := ((h3.mul (h2.pow 9)).mul (h12.pow 2))
   have hrhs1 := (((h1.pow 3).mul (h4.pow 6)).mul (h6.pow 3))
-  have hrhs2 := ((((((hc.mul one_div_f1_pow_four_eight_twelve_two_dissection.represents_X).mul
+  have hrhs2 := ((((((hc.mul QSeriesTransfer.represents_X).mul
     (h1.pow 3)).mul (h2.pow 2)).mul (h4.pow 2)).mul h6).mul (h12.pow 4))
   exact hlhs.eq_of_eval (hrhs1.add hrhs2) fun q hq h =>
     f3_div_f1_cube_two_dissection.analytic_dissection hq h

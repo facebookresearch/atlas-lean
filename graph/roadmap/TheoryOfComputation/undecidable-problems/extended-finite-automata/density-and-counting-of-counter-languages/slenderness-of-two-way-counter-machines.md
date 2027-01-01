@@ -16,14 +16,23 @@ With one counter the first problem is decidable: it is decidable, given $k$ and 
 - [Is KSlender](../is-kslender.md)
 - [Is Letter Bounded](../is-letter-bounded.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Deterministic two-way automaton](../../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/two-way-dfa.md)
+- [Letter Block Language](../letter-block-language.md)
+- [Decidable On](../../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/decidable-on.md)
 
 ## Proof depends on
 
-None.
+- [Two DCM](../checking-stack-automata-with-counters/two-dcm.md)
+- [Emptiness Problem](../checking-stack-automata-with-counters/emptiness-problem.md)
+- [Membership in a concatenation of languages](../../../computability/decidable-and-recognizable-predicates/mem-mul-iff-exists-append.md)
+- [Le count At Length two blocks](../le-count-at-length-two-blocks.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-It is known (Ibarra) that emptiness is undecidable for $2\mathrm{DCM}(2)$ machines accepting subsets of $b_1^* \cdots b_r^*$ for given $b_1, \dots, b_r$. Given such a machine $M$ and new symbols $c, d$, a $2\mathrm{DCM}(2)$ machine $M'$ accepts $b_1^{i_1} \cdots b_r^{i_r} c^i d^j$ whenever $M$ accepts $b_1^{i_1} \cdots b_r^{i_r}$, for all $i, j$. If $L(M)$ is empty so is $L(M')$; otherwise $L(M')$ has unboundedly many words of large lengths. So $L(M')$ is $k$-slender, respectively slender, if and only if $L(M) = \emptyset$, which is undecidable.
+It is known (Ibarra) that emptiness is undecidable for $2\mathrm{DCM}(2)$ machines accepting subsets of $b_1^* \cdots b_r^*$ for given $b_1, \dots, b_r$.
+
+The one-counter comparison requires the decision theorem for $k$-slenderness of $2\mathrm{DCM}(1)$ languages.
 
 ## Sources
 

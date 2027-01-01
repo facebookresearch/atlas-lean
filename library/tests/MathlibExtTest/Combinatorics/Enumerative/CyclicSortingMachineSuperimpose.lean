@@ -15,11 +15,11 @@ open MetaMathlibExt
 -- For `n = 10` and odd `m = 5`, one pass moves `6` from the second run to the first.
 example : cyclicSortingMachine [3, 2, 1] [6, 7, 1, 8, 2, 3, 9, 4, 5, 10] =
     [7, 1, 2, 8, 3, 4, 9, 5, 6, 10] :=
-  cyclicSortingMachine_321_superimpose (n := 10) (m := 5) (by decide) (by decide) (by decide)
+  cyclicSortingMachine_321_superimpose (n := 10) (m := 5) (by decide) (by decide)
 
 -- For `n = 7` the largest allowed `m` is the even value `4`.
 example : cyclicSortingMachine [3, 2, 1] [5, 1, 2, 6, 3, 4, 7] = [1, 2, 3, 6, 4, 5, 7] :=
-  cyclicSortingMachine_321_superimpose (n := 7) (m := 4) (by decide) (by decide) (by decide)
+  cyclicSortingMachine_321_superimpose (n := 7) (m := 4) (by decide) (by decide)
 
 -- At `m = 5 = ⌊(2 · 7 + 1) / 3⌋` the conclusion fails, so the bound on `m` is sharp.
 example : cyclicSortingMachine [3, 2, 1] (superimpose (List.range' 1 5) (List.range' 6 2)) ≠

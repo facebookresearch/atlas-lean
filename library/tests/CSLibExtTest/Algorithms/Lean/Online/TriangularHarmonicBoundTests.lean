@@ -44,7 +44,7 @@ private theorem bound_two : (2 : ℝ) - 1 * ((harmonic 2 : ℝ) - harmonic 1) = 
 -- The theorem at `n = 2`, `s = 1`: greedy's average is at most `3 / 2`.
 example :
     (∑ π : Equiv.Perm (Fin 2), (matched greedyMatcher [] [] (triangular π) : ℝ)) / 2 ≤ 3 / 2 := by
-  have h := (harmonic_upper_bound_triangular (n := 2) (by decide) greedyMatcher
+  have h := (harmonic_upper_bound_triangular (n := 2) greedyMatcher
     (s := 1) (by decide)).2
   have hb := bound_two
   simp only [Nat.cast_ofNat, Nat.cast_one, Nat.factorial] at h

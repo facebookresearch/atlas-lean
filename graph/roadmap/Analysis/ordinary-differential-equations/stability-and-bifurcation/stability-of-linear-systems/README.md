@@ -33,3 +33,4 @@
 - [Partial sums of a scalar recursion with multipliers of size at most `ρ < 1`](sum-range-abs-le.md)
 - [Mean of a product of independent random multipliers](integral-prod-range-eq-pow.md)
 - [Mean of a scalar recursion with independent random multipliers](integral-eq-mul-pow.md)
+- [The stable subspace of a linear differential equation](stable-subspace-of-a-linear-differential-equation.md)

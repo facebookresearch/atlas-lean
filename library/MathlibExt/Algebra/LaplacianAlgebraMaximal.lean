@@ -173,24 +173,23 @@ private def cutoff (x : Point) : ℝ := max (1 - eval x (radiusSq n)) 0
 private lemma continuous_cutoff : Continuous (cutoff (n := n)) :=
   (continuous_const.sub (continuous_eval _)).max continuous_const
 
-private lemma cutoff_eq_zero {x : Point} (hx : x ∉ Metric.closedBall (0 : Point) 1) :
+private lemma cutoff_eq_zero {x : Point} (hx : x ∉ Metric.ball (0 : Point) 1) :
     cutoff x = 0 := by
   apply max_eq_right
   apply sub_nonpos.mpr
   by_contra! h
   apply hx
-  rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg zero_le_one]
+  rw [Metric.mem_ball, dist_zero_right, pi_norm_lt_iff zero_lt_one]
   simp only [radiusSq, map_sum, map_pow, eval_X] at h
   intro i
   have hi : x i ^ 2 ≤ ∑ j, x j ^ 2 :=
     Finset.single_le_sum (f := fun j ↦ x j ^ 2) (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
-  rw [Real.norm_eq_abs, abs_le]
+  rw [Real.norm_eq_abs, abs_lt]
   constructor <;> nlinarith
 
 private lemma integrable_weight (w : (Point) → ℝ) (hw : Continuous w)
-    (hz : ∀ x, cutoff x = 0 → w x = 0) : Integrable w :=
-  hw.integrable_of_hasCompactSupport
-    (HasCompactSupport.intro (isCompact_closedBall 0 1) fun x hx ↦ hz x (cutoff_eq_zero hx))
+    (hz : ∀ x, x ∉ Metric.closedBall (0 : Point) 1 → w x = 0) : Integrable w :=
+  hw.integrable_of_hasCompactSupport (HasCompactSupport.intro (isCompact_closedBall 0 1) hz)
 
 private lemma deriv_pos_sq (a : ℝ) :
     HasDerivAt (fun t : ℝ ↦ max t 0 ^ 2) (2 * max a 0) a := by
@@ -240,7 +239,7 @@ private lemma weight_lineDeriv (x : Point) (i : Fin n) :
 private lemma integrable_moment (k : ℕ) (p : Poly) :
     Integrable (fun x ↦ cutoff x ^ (k + 1) * eval x p) :=
   integrable_weight _ ((continuous_cutoff.pow _).mul (continuous_eval p))
-    (fun _ hx ↦ by simp [hx])
+    (fun _ hx ↦ by simp [cutoff_eq_zero fun h ↦ hx (Metric.ball_subset_closedBall h)])
 
 -- The exponent starts at one so all integrands have compact support. The square
 -- gives the pairing, and differentiating it leaves the first power of the cutoff.
@@ -260,7 +259,7 @@ private lemma moment_pderiv (i : Fin n) (p : Poly) :
     apply integrable_weight
     · exact (continuous_const.mul (continuous_cutoff.mul (continuous_apply i))).mul
         (continuous_eval p)
-    · intro x hx; simp [hx]
+    · intro x hx; simp [cutoff_eq_zero fun h ↦ hx (Metric.ball_subset_closedBall h)]
   have h := integral_bilinear_hasLineDerivAt_right_eq_neg_left_of_integrable
     (B := ContinuousLinearMap.mul ℝ ℝ) (v := Pi.single i 1)
     (f := fun x ↦ cutoff x ^ 2) (g := fun x ↦ eval x p)
@@ -281,14 +280,15 @@ private lemma moment_radius (p : Poly) :
   · rw [max_eq_right h]; ring
   · rw [max_eq_left h]; ring
 
-private lemma moment_nondegenerate (p : Poly) (hp : moment 1 (p * p) = 0) : p = 0 := by
+private lemma moment_nondegenerate (p : Poly) (hp : moment 1 (p * p) ≤ 0) : p = 0 := by
   have h : (fun x ↦ cutoff x ^ 2 * eval x (p * p)) = 0 := by
     have hn : 0 ≤ fun x ↦ cutoff x ^ 2 * eval x (p * p) := by
       intro x
       simp only [Pi.zero_apply, map_mul]
       exact mul_nonneg (sq_nonneg _) (mul_self_nonneg _)
+    have hp0 : moment 1 (p * p) = 0 := le_antisymm hp (integral_nonneg hn)
     exact Measure.eq_of_ae_eq ((integral_eq_zero_iff_of_nonneg hn
-      (integrable_moment 1 (p * p))).mp hp)
+      (integrable_moment 1 (p * p))).mp hp0)
       ((continuous_cutoff.pow 2).mul (continuous_eval _)) continuous_const
   have h0 : 0 < cutoff (0 : Point) := by simp [cutoff, radiusSq]
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (continuous_cutoff.continuousAt
@@ -369,7 +369,7 @@ private lemma exists_projection (V : Submodule ℝ Poly) [FiniteDimensional ℝ 
     apply Subtype.ext
     apply moment_nondegenerate
     rw [← hpair a.val a, ha]
-    rfl
+    exact le_rfl
   obtain ⟨a, ha⟩ := hs (pair f)
   change pair a.val = pair f at ha
   refine ⟨a, a.property, fun q hq ↦ ?_⟩
@@ -469,7 +469,7 @@ private lemma orthogonal_limit {A : Subalgebra ℝ Poly} (p f : Poly)
     · change ‖cutoff x ^ 2 * eval x (p * (a - f))‖ ≤ w x * ε
       rw [map_mul, map_sub, ← mul_assoc, norm_mul]
       exact mul_le_mul_of_nonneg_left (he x hx).le (norm_nonneg _)
-    · simp [w, cutoff_eq_zero hx]
+    · simp [w, cutoff_eq_zero fun h ↦ hx (Metric.ball_subset_closedBall h)]
   have ht : Tendsto (fun ε : ℝ ↦ (∫ x, w x) * ε) (𝓝[>] 0) (𝓝 ((∫ x, w x) * 0)) :=
     (tendsto_const_nhds.mul tendsto_id).mono_left nhdsWithin_le_nhds
   have h := ge_of_tendsto ht (eventually_mem_nhdsWithin.mono fun _ hε ↦ bound _ hε)

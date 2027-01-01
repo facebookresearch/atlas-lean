@@ -1,0 +1,18 @@
+# Local Projections
+
+- [Intercept](intercept.md)
+- [Information](information.md)
+- [Innovation](innovation.md)
+- [Lp Innovation](lp-innovation.md)
+- [Cross Covariance](cross-covariance.md)
+- [Has Summable Wold](has-summable-wold.md)
+- [Lag Polynomial](lag-polynomial.md)
+- [X Index](x-index.md)
+- [Y Index](y-index.md)
+- [Setup](setup.md)
+- [Cholesky](cholesky.md)
+- [Cholesky spec](cholesky-spec.md)
+- [Shock](shock.md)
+- [Fitted](fitted.md)
+- [Residual](residual.md)
+- [Impulse response sequences for a given `Setup`](responses.md)

@@ -8,7 +8,8 @@ Mossel and Roch couple the processes for nested seed sets through a time-layered
 
 ## Depends on
 
-- [General threshold, linear threshold and cascade models of influence](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
+- [General threshold model](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
+- [Influence in a threshold process](threshold-influence.md)
 - [Submodular set function](../../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on

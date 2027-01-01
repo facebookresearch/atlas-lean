@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/smoothness-extensions/smoothness-is-preserved-by-restricting-strategies.md"}], "id": "af_ccaafa38f670cafcb33441f5", "object": [{"location": {"declaration": "MathlibExt.GameTheory.NoRegretDynamics.IsSmooth.restrict_strategies"}}]}

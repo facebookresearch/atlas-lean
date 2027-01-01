@@ -28,13 +28,18 @@ This answers Shestakov’s Question 1.1. Local nilpotence here is a property of 
 
 ## Proof depends on
 
+
 - In §3 the derivation shifting each free generator $x_i$ to $x_{i+1}$ preserves the defining ideal, while the relations killing all sufficiently long words on each finite initial set of generators make the quotient locally nilpotent.
 - Lemmas 3.4 and 3.9 separate a surviving coefficient in arbitrarily high powers of $x_0X$ from the defining relations: it is outside the auxiliary spaces up to the chosen stage and its word length is too small for the later ones.
 - In the proof of Theorem 3.10, $x_0X$ has positive homogeneous degree and is not nilpotent, so the criterion of Smoktunowicz recalled there, that a quasi-regular homogeneous element of positive degree in this positively graded ring must be nilpotent, rules out Jacobson radicality.
+- [The defining ideal of the shift-derivation example](differential-quotient-defining-ideal.md)
+- [The shift derivation descends to the quotient](shift-derivation-descends.md)
+- [The coefficient quotient is locally nilpotent](coefficient-quotient-locally-nilpotent.md)
+- [Word length grades the differential polynomial extension](word-length-grading-of-extension.md)
 
 ## Expansion
 
-Construct the nonunital coefficient algebra with its descended derivation, then formalize the obstruction to quasi-regularity in its differential polynomial ring.
+Define the auxiliary spaces $B_n$ and record the containments $I_n\subseteq B_n$ from Lemma 3.4. Use Lemma 3.9 to find, for each $n\ge 1$, a coefficient of $(x_0X)^{100^{n^2}-1}$ in $A[X;D]$ outside $B_1+\cdots+B_n$. Show that the spaces at later stages have no component of that coefficient's word length, so the coefficient survives in $A/I$ and $(x_0+I)X$ is not nilpotent. Supply the graded quasi-regularity criterion invoked in the proof of Theorem 3.10: in a positively graded algebra, if $s$ is homogeneous of positive degree and $1-s$ is invertible in the unitization, then $s$ is nilpotent. Apply it to $(x_0+I)X$ to rule out quasi-regularity.
 
 ## Related results
 

@@ -15,3 +15,4 @@ Decompose the complex-character zero-density estimate for the smoothed prime sup
 ## Sources
 
 - [OstmannComplete.lean — `twoInfiniteSummandsImpossible`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OstmannComplete.lean#L33-L35)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

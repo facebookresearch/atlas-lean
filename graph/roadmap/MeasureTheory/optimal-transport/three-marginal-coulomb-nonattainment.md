@@ -20,3 +20,4 @@ Prove the three-marginal existence and graph-pushforward interfaces, then split 
 
 - OpenAI, [CoulombCounterexample comparator, coulomb_counterexample_and_equal_infima](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CoulombCounterexample.lean#L94-L97).
 - OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/373.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

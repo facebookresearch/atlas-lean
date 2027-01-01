@@ -9,16 +9,17 @@ The same holds for the cofiniteness problem ($\Omega^\omega\setminus L(\mathcal 
 ## Depends on
 
 - [Real-time Büchi one-counter automata](real-time-buchi-one-counter-automata.md)
-- [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [$\Pi^1_n$-completeness under injective reductions](../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-complete.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Membership: $L(\mathcal C_z)=\Omega^\omega$ iff for every $\sigma\in\Omega^\omega$ there is $r\in\{0,1\}^\omega$ coding an accepting run on $\sigma$, two function quantifiers in front of an arithmetical matrix. Hardness transfers the corresponding $\Pi^1_2$-completeness results of Castro and Cucker for nondeterministic Turing machines on infinite words. An injective computable reduction $H$ maps a Turing machine to a real-time Büchi one-counter automaton whose $\omega$-language is an effective coding of the machine's language plus the complement of the set of codes: Turing machines are first simulated by Büchi two-counter automata, then by real-time eight-counter automata on words padded with blocks $E^{S^n}$, then by real-time one-counter automata on words padded with blocks $0^{K^n}$, $K$ the product of the first eight primes. Under $H$, a Turing machine accepts every infinite word iff the image automaton does.
+- [One counter simulates several counters on padded words](several-counters-simulated-by-one-on-padded-words.md)
+- [Real-time Büchi counter automata for Σ¹₁ sets of infinite words](real-time-counter-automata-for-sigma-one-one-sets.md)
+- [The complement of the nested padded codes is a real-time one-counter ω-language](complement-of-nested-geometric-padding.md)
+- [The analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), for the class $\Pi^1_2$ of a
+  universal function quantifier in front of a $\Sigma^1_1$ condition, its closure under number quantifiers, and the place of the arithmetical
+  sets in $\Delta^1_1$
 
 ## Sources
 

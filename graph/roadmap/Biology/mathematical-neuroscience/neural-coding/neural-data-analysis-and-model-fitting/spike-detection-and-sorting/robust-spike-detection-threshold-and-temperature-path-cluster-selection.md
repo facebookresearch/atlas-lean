@@ -8,18 +8,18 @@ If the background is Gaussian noise $\mathcal N(0, \sigma^2)$, then $\mathrm{med
 
 **Features.** Each detected waveform (64 samples) is decomposed by a four-level Haar wavelet transform; coefficients whose distribution across spikes departs most from normality (Lilliefors test, after discarding values beyond three standard deviations) are kept, since multimodal coefficients separate clusters.
 
-**Cluster selection on the temperature path.** Superparamagnetic clustering gives partitions at temperatures $T_0 < T_1 < \dots$; at each $T_n$ let $C^{T_n}_1, C^{T_n}_2, \dots$ be the clusters sorted by decreasing size, with $|C^{T_{-1}}_i| = 0$.
+**Cluster selection on the temperature path.** Superparamagnetic clustering gives partitions of a nonempty set of spikes at temperatures $T_0 < T_1 < \dots$; at each $T_n$ let $C^{T_n}_1, C^{T_n}_2, \dots$ be the clusters sorted by decreasing size, with $|C^{T_n}_i| = 0$ when $T_n$ has fewer than $i$ clusters and $|C^{T_{-1}}_i| = 0$.
 
 1. *Peak selection.* Select every cluster with
 
 $$|C^{T_n}_i| - |C^{T_{n-1}}_i| \ge N_{\mathrm{inc}},$$
 
 together with all larger clusters $C^{T_n}_j$, $j < i$, of the same partition.
-2. *Regime border.* With the largest increment $LI_{T_i} = \max_{j > 1}\big(|C^{T_i}_j| - |C^{T_{i-1}}_j|\big)$, the end of the superparamagnetic regime is
+2. *Regime border.* With the largest increment $LI_{T_i} = \max_{j > 1}\big(|C^{T_i}_j| - |C^{T_{i-1}}_j|\big)$, taken over the clusters $C^{T_i}_j$, $j > 1$, of $T_i$ and set to $0$ when $T_i$ has a single cluster, the end of the superparamagnetic regime is
 
-$$T_B = \min\Big\{T_i : \frac{|C^{T_i}_1| + LI_{T_i}}{|C^{T_{i-1}}_1|} < \mathrm{Thr}_{\mathrm{border}}\Big\},$$
+$$T_B = \min\Big\{T_i : i \ge 1,\ \frac{|C^{T_i}_1| + LI_{T_i}}{|C^{T_{i-1}}_1|} < \mathrm{Thr}_{\mathrm{border}}\Big\},$$
 
-and partitions at $T_i \ge T_B$ are discarded (overclustering): the principal cluster has shattered beyond what one new cluster explains.
+and partitions at $T_i \ge T_B$ are discarded (overclustering): the principal cluster has shattered beyond what one new cluster explains. If no temperature $T_i$ with $i \ge 1$ qualifies, no partition is discarded.
 3. *Inclusion.* With the overlap coefficient
 
 $$O^{T_n, T_m}_{i,j} = \frac{|C^{T_n}_i \cap C^{T_m}_j|}{\min(|C^{T_n}_i|, |C^{T_m}_j|)} \in [0, 1],$$

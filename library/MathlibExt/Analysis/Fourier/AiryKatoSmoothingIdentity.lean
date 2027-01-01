@@ -73,9 +73,9 @@ noncomputable def AirySolution (u0 : ℝ → ℂ) (t x : ℝ) : ℂ :=
       Complex.exp (Complex.I * (t * ξ ^ (3 : ℕ) + x * ξ)) *
         ((Real.sqrt (2 * Real.pi))⁻¹ * (𝓕 u0) (ξ / (2 * Real.pi)))
 
--- Identify the classical transform of an integrable L² function with its L² transform
--- by pairing both with compactly supported smooth test functions.
-private theorem fourier_plancherel {f : ℝ → ℂ} (h₁ : Integrable f) (h₂ : MemLp f 2) :
+/-- For an integrable square-integrable complex function on the real line, the integral
+Fourier transform belongs to `L²` and has the same integral of the squared norm. -/
+public theorem fourier_plancherel {f : ℝ → ℂ} (h₁ : Integrable f) (h₂ : MemLp f 2) :
     MemLp (𝓕 f) 2 ∧ ∫ t, ‖𝓕 f t‖ ^ 2 = ∫ y, ‖f y‖ ^ 2 := by
   let F : Lp ℂ 2 (volume : Measure ℝ) := h₂.toLp f
   have heq : 𝓕 f =ᵐ[volume] (𝓕 F : Lp ℂ 2 volume) := by

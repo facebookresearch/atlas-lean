@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 open Filter MathlibExt.Analysis.Complex.UpperHalfPlaneSelfMapIterateConvergesWanted
 open scoped Topology
 
-/-- The affine map toward `I` with factor `7/8` satisfies the specified first iterate. -/
+/-- The affine map toward `I` with factor `7/8` satisfies the first-iterate bound. -/
 example : Tendsto (fun n : ℕ =>
     ((fun z : ℂ => (7 / 8 : ℂ) * z + (1 / 8 : ℂ) * Complex.I)^[n]) (2 * Complex.I))
     atTop (𝓝 Complex.I) := by
@@ -31,4 +31,9 @@ example : Tendsto (fun n : ℕ =>
   · dsimp only [f]
     ring
   · dsimp only [f]
-    ring
+    rw [show (7 / 8 : ℂ) * (2 * Complex.I) + (1 / 8 : ℂ) * Complex.I - Complex.I =
+        (7 / 8 : ℂ) * Complex.I by ring,
+      show (7 / 8 : ℂ) * (2 * Complex.I) + (1 / 8 : ℂ) * Complex.I + Complex.I =
+        (23 / 8 : ℂ) * Complex.I by ring,
+      mul_div_mul_right _ _ Complex.I_ne_zero, norm_div]
+    norm_num

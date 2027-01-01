@@ -40,7 +40,7 @@ example :
   change coeff 1 (S * K) + coeff 1 ((1 + At) * K) - coeff 1 K = 5
   have hK : K = 1 - X := by
     dsimp [K]
-    rw [trinomialNegPowSeries_neg_one _ _ one_ne_zero]
+    rw [trinomialNegPowSeries_neg_one _ _]
     simp
   rw [hK]
   norm_num [S, At, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,

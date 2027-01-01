@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Data.IteratedProd
 public import MathlibExt.InformationTheory.MutualInformation
 
 /-!
@@ -34,16 +35,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, §32.1.1, Lemma 32.3, p. 606, uses finite observation histories of
 conditionally iid samples. The recursive representation by a new observation and an earlier
 history is defined here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-@[reducible] def History (X : Type u) : ℕ → Type u
-  | 0 => PUnit
-  | n + 1 => X × History X n
-
-instance {X : Type*} [Fintype X] (n : ℕ) : Fintype (History X n) :=
-  match n with
-  | 0 => inferInstanceAs (Fintype PUnit)
-  | k + 1 =>
-    letI : Fintype (History X k) := instFintypeHistory (X := X) k
-    inferInstanceAs (Fintype (X × History X k))
+abbrev History (X : Type u) : ℕ → Type u := IteratedProd X
 
 variable {Θ X Y Z : Type*}
 

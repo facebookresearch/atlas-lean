@@ -11,7 +11,6 @@ module
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.Tauto
 
 @[expose] public section
 
@@ -103,31 +102,6 @@ private theorem memo_eq [DecidableEq S] [Inhabited V] (x : S)
     rw [scanDeps_map]
   · rfl
 
-/-- Invariant induction for `scanDeps`: suppose every step `go z` with `z ∈ l` maps a
-cache satisfying `Inv` to a cache satisfying `Inv` and related to the old one by `Step z`,
-and suppose `Out [] C C` for all `C` and that `Step y C C₁` and `Out ys C₁ C₂` give
-`Out (y :: ys) C C₂`. Then scanning `l` from a cache `C` satisfying `Inv` ends in a cache
-satisfying `Inv` and related to `C` by `Out l`. -/
-private theorem scanDeps_induction [DecidableEq S]
-    {go : (y : S) → (S → Option V) → TimeM ℕ (V × (S → Option V))}
-    (Inv : (S → Option V) → Prop) (Step : S → (S → Option V) → (S → Option V) → Prop)
-    (Out : List S → (S → Option V) → (S → Option V) → Prop)
-    (hnil : ∀ C, Out [] C C)
-    (hcons : ∀ y ys C C₁ C₂, Step y C C₁ → Out ys C₁ C₂ → Out (y :: ys) C C₂)
-    {l : List S} {C : S → Option V}
-    (hgo : ∀ z ∈ l, ∀ C₀, Inv C₀ → Inv (go z C₀).ret.2 ∧ Step z C₀ (go z C₀).ret.2)
-    (hC : Inv C) :
-    Inv (scanDeps go l C).ret ∧ Out l C (scanDeps go l C).ret := by
-  induction l generalizing C with
-  | nil =>
-      simp only [scanDeps, TimeM.ret_pure]
-      exact ⟨hC, hnil C⟩
-  | cons y ys ih =>
-      obtain ⟨hC₁, hstep⟩ := hgo y List.mem_cons_self C hC
-      obtain ⟨hC₂, hout⟩ := ih (fun z hz => hgo z (List.mem_cons_of_mem y hz)) hC₁
-      simp only [scanDeps, TimeM.ret_bind]
-      exact ⟨hC₂, hcons y ys C _ _ hstep hout⟩
-
 /-- Scan invariant: validity, filling, and preservation. -/
 private theorem scanDeps_all [DecidableEq S]
     {go : (y : S) → (S → Option V) → TimeM ℕ (V × (S → Option V))}
@@ -140,93 +114,59 @@ private theorem scanDeps_all [DecidableEq S]
     P.CacheValid ((scanDeps go l C).ret) ∧
       (∀ y ∈ l, (scanDeps go l C).ret y = some (P.solution y)) ∧
       (∀ w v, C w = some v → (scanDeps go l C).ret w = some v) := by
-  refine scanDeps_induction P.CacheValid
-    (fun z C C' => C' z = some (P.solution z) ∧ ∀ w v, C w = some v → C' w = some v)
-    (fun l C C' => (∀ y ∈ l, C' y = some (P.solution y)) ∧
-      ∀ w v, C w = some v → C' w = some v)
-    (fun C => ⟨fun y hy => by simp at hy, fun w v hw => hw⟩) ?_ hgo hC
-  intro y ys C C₁ C₂ ⟨hfill₁, hpres₁⟩ ⟨hfill₂, hpres₂⟩
-  refine ⟨?_, fun w v hw => hpres₂ w v (hpres₁ w v hw)⟩
-  intro z hz
-  rw [List.mem_cons] at hz
-  rcases hz with rfl | hz
-  · exact hpres₂ z _ hfill₁
-  · exact hfill₂ z hz
+  induction l generalizing C with
+  | nil => exact ⟨hC, by simp, fun _ _ h => h⟩
+  | cons y ys ih =>
+      obtain ⟨hgoy, hgo⟩ := List.forall_mem_cons.mp hgo
+      obtain ⟨hC₁, hfill₁, hpres₁⟩ := hgoy C hC
+      obtain ⟨hC₂, hfill₂, hpres₂⟩ := ih hgo hC₁
+      exact ⟨hC₂, List.forall_mem_cons.mpr ⟨hpres₂ y _ hfill₁, hfill₂⟩,
+        fun w v h => hpres₂ w v (hpres₁ w v h)⟩
 
-/-- Memoized evaluation keeps validity, fills, and preserves entries. -/
+/-- With decidable equality on subproblems and an inhabited value type, evaluating a
+well-founded problem from a valid cache returns and stores the solution at the query,
+keeps the cache valid and preserves every previously stored value. -/
 private theorem memo_all [DecidableEq S] [Inhabited V] (x : S)
     {C : S → Option V} (hC : P.CacheValid C) :
-    P.CacheValid (P.memo x C).ret.2 ∧
+    (P.memo x C).ret.1 = P.solution x ∧ P.CacheValid (P.memo x C).ret.2 ∧
       (P.memo x C).ret.2 x = some (P.solution x) ∧
       (∀ w v, C w = some v → (P.memo x C).ret.2 w = some v) := by
-  revert hC C
-  induction x using P.wf.induction with
+  induction x using P.wf.induction generalizing C with
   | _ x ih =>
-      intro C hC
       rw [memo_eq]
-      cases hCx : C x
-      · simp only [TimeM.ret_bind, TimeM.ret_pure]
-        have hgo : ∀ z ∈ P.deps x, ∀ C₀, P.CacheValid C₀ →
-            P.CacheValid ((P.memo z C₀).ret.2) ∧
-              (P.memo z C₀).ret.2 z = some (P.solution z) ∧
-              (∀ w v, C₀ w = some v → (P.memo z C₀).ret.2 w = some v) :=
-          fun z hz _ hC₀ => ih z hz hC₀
-        obtain ⟨hC₁, hfill, hpres⟩ := scanDeps_all P hgo hC
-        have hv : P.step x (fun y _ => ((scanDeps (fun y C => P.memo y C)
-            (P.deps x) C).ret y).getD default) = P.solution x := by
-          rw [P.solution_eq x]
-          congr 1
-          funext y hy
-          have hyC := hfill y hy
-          simp [hyC]
-        refine ⟨?_, ?_, ?_⟩
-        · intro w u hw
-          by_cases hwx : w = x
-          · subst hwx
-            rw [Function.update_self] at hw
-            have huv := Option.some.inj hw
-            subst huv
-            exact hv
-          · rw [Function.update_of_ne hwx] at hw
-            exact hC₁ w u hw
-        · simp only [Function.update_self]
-          exact congrArg some hv
-        · intro w u hw
-          by_cases hwx : w = x
-          · subst hwx
-            simp [hCx] at hw
-          · rw [Function.update_of_ne hwx]
+      cases hCx : C x with
+      | some v =>
+          obtain rfl := hC x v hCx
+          exact ⟨rfl, hC, hCx, fun _ _ h => h⟩
+      | none =>
+          obtain ⟨hC₁, hfill, hpres⟩ := scanDeps_all P (fun z hz _ hC₀ => (ih z hz hC₀).2) hC
+          have hv : P.step x (fun y _ => ((scanDeps (fun y C => P.memo y C)
+              (P.deps x) C).ret y).getD default) = P.solution x := by
+            rw [P.solution_eq x]
+            congr 1
+            funext y hy
+            simp [hfill y hy]
+          simp only [TimeM.ret_bind, TimeM.ret_pure, hv, Function.update_self]
+          refine ⟨trivial, fun w u hw => ?_, trivial, fun w u hw => ?_⟩
+          · by_cases hwx : w = x
+            · subst hwx
+              simpa [eq_comm] using hw
+            · exact hC₁ w u (by simpa [hwx] using hw)
+          · rw [Function.update_of_ne (by rintro rfl; simp [hCx] at hw)]
             exact hpres w u hw
-      · simp only [TimeM.ret_pure]
-        refine ⟨hC, ?_, fun w v hw => hw⟩
-        rw [hCx]
-        exact congrArg some (hC x _ hCx)
-
-/-- Memoized evaluation stores the value it returns. -/
-private theorem memo_saved [DecidableEq S] [Inhabited V] (x : S)
-    (C : S → Option V) :
-    (P.memo x C).ret.2 x = some (P.memo x C).ret.1 := by
-  rw [memo_eq]
-  cases hCx : C x
-  · simp only [TimeM.ret_bind, TimeM.ret_pure, Function.update_self]
-  · simp only [TimeM.ret_pure]
-    exact hCx
 
 /-- From a valid cache, memoized evaluation ends with a valid cache
 that holds the solution at `x`. -/
 theorem memo_valid [DecidableEq S] [Inhabited V] (x : S) {C : S → Option V}
     (hC : P.CacheValid C) :
     CacheValid P (P.memo x C).ret.2 ∧ (P.memo x C).ret.2 x = some (P.solution x) :=
-  ⟨(P.memo_all x hC).1, (P.memo_all x hC).2.1⟩
+  ⟨(P.memo_all x hC).2.1, (P.memo_all x hC).2.2.1⟩
 
 /-- Memoized evaluation from a valid cache returns the solution. -/
 theorem memo_ret [DecidableEq S] [Inhabited V] (x : S) {C : S → Option V}
     (hC : P.CacheValid C) :
-    (P.memo x C).ret.1 = P.solution x := by
-  have h1 := P.memo_saved x C
-  have h2 := (P.memo_valid x hC).2
-  rw [h1] at h2
-  exact Option.some.inj h2
+    (P.memo x C).ret.1 = P.solution x :=
+  (P.memo_all x hC).1
 
 open Classical in
 /-- **Reachable subproblems.** On a finite subproblem type, the subproblems reachable
@@ -246,146 +186,78 @@ private def CacheClosed (C : S → Option V) : Prop :=
 
 /-- Closed caches fill every transitive dependency of a filled entry. -/
 private theorem closed_isSome_of_reflTransGen {C : S → Option V}
-    (hCl : P.CacheClosed C) {a b : S} (ha : (C a).isSome)
-    (h : Relation.ReflTransGen (DependsOn P.deps) b a) : (C b).isSome := by
-  revert ha
-  revert h
-  revert b
-  induction a using P.wf.induction with
-  | _ a ih =>
-      intro b h ha
-      revert ha
-      cases h with
-      | refl => intro ha; exact ha
-      | tail h1 h2 =>
-          intro ha
-          cases hCa : C a with
-          | some v =>
-              have hm := hCl a v hCa _ h2
-              exact ih _ h2 h1 hm
-          | none => simp [hCa] at ha
+    (hCl : P.CacheClosed C) {a b : S} (h : Relation.ReflTransGen (DependsOn P.deps) b a) :
+    (C a).isSome → (C b).isSome := by
+  induction h with
+  | refl => exact id
+  | tail _ step ih =>
+      intro ha
+      obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp ha
+      exact ih (hCl _ v hv _ step)
 
-/-- Scan invariant: validity, closedness, and computed-set shape. -/
+/-- For a well-founded problem with decidable equality on subproblems, suppose each step
+on a list member preserves dependency closure and takes the union of a closed cache's
+domain with the subproblems reachable from that member. Scanning from a closed cache
+then preserves closure and takes the union of its domain with all such reachable sets. -/
 private theorem scanDeps_computed [DecidableEq S]
     {go : (y : S) → (S → Option V) → TimeM ℕ (V × (S → Option V))}
     {l : List S} {C : S → Option V}
-    (hgo : ∀ z ∈ l, ∀ C₀, P.CacheValid C₀ → P.CacheClosed C₀ →
-      P.CacheValid ((go z C₀).ret.2) ∧
-        P.CacheClosed ((go z C₀).ret.2) ∧
+    (hgo : ∀ z ∈ l, ∀ C₀, P.CacheClosed C₀ →
+      P.CacheClosed ((go z C₀).ret.2) ∧
         (∀ w, ((go z C₀).ret.2 w).isSome ↔
           (C₀ w).isSome ∨ Relation.ReflTransGen (DependsOn P.deps) w z))
-    (hC : P.CacheValid C) (hCl : P.CacheClosed C) :
-    P.CacheValid ((scanDeps go l C).ret) ∧
-      P.CacheClosed ((scanDeps go l C).ret) ∧
+    (hCl : P.CacheClosed C) :
+    P.CacheClosed ((scanDeps go l C).ret) ∧
       (∀ w, ((scanDeps go l C).ret w).isSome ↔
         (C w).isSome ∨ ∃ z ∈ l, Relation.ReflTransGen (DependsOn P.deps) w z) := by
-  refine and_assoc.mp (scanDeps_induction (fun C => P.CacheValid C ∧ P.CacheClosed C)
-    (fun z C C' => ∀ w, (C' w).isSome ↔
-      (C w).isSome ∨ Relation.ReflTransGen (DependsOn P.deps) w z)
-    (fun l C C' => ∀ w, (C' w).isSome ↔
-      (C w).isSome ∨ ∃ z ∈ l, Relation.ReflTransGen (DependsOn P.deps) w z)
-    (fun C w => by simp) ?_
-    (fun z hz C₀ hC₀ => and_assoc.mpr (hgo z hz C₀ hC₀.1 hC₀.2)) ⟨hC, hCl⟩)
-  intro y ys C C₁ C₂ hiff₁ hiff₂ w
-  rw [hiff₂ w, hiff₁ w, List.exists_mem_cons_iff]
-  tauto
+  induction l generalizing C with
+  | nil => exact ⟨hCl, by simp [scanDeps]⟩
+  | cons y ys ih =>
+      obtain ⟨hgoy, hgo⟩ := List.forall_mem_cons.mp hgo
+      obtain ⟨hCl₁, hiff₁⟩ := hgoy C hCl
+      obtain ⟨hCl₂, hiff₂⟩ := ih hgo hCl₁
+      refine ⟨hCl₂, fun w => (hiff₂ w).trans ?_⟩
+      rw [hiff₁ w, List.exists_mem_cons_iff, or_assoc]
 
-/-- Memoized evaluation fills exactly the reachable part outside the cache. -/
+/-- With decidable equality on subproblems and an inhabited value type, evaluating a
+well-founded problem from a dependency-closed cache preserves closure. The resulting
+domain is the union of the old domain and the subproblems reachable from the query. -/
 private theorem memo_computed_aux [DecidableEq S] [Inhabited V] (x : S)
-    {C : S → Option V} (hC : P.CacheValid C) (hCl : P.CacheClosed C) :
+    {C : S → Option V} (hCl : P.CacheClosed C) :
     P.CacheClosed ((P.memo x C).ret.2) ∧
       (∀ w, ((P.memo x C).ret.2 w).isSome ↔
         (C w).isSome ∨ Relation.ReflTransGen (DependsOn P.deps) w x) := by
-  revert hCl hC C
-  induction x using P.wf.induction with
+  induction x using P.wf.induction generalizing C with
   | _ x ih =>
-      intro C hC hCl
       rw [memo_eq]
       cases hCx : C x with
       | some v =>
-          simp only [TimeM.ret_pure]
-          refine ⟨hCl, fun w => ?_⟩
-          constructor
-          · intro h
-            exact Or.inl h
-          · intro h
-            cases h with
-            | inl h => exact h
-            | inr h =>
-                have hx : (C x).isSome := by simp [hCx]
-                exact P.closed_isSome_of_reflTransGen hCl hx h
+          exact ⟨hCl, fun w => ⟨Or.inl, fun h => h.elim id fun h =>
+            P.closed_isSome_of_reflTransGen hCl h (by simp [hCx])⟩⟩
       | none =>
+          obtain ⟨hCl₁, hiff₁⟩ := scanDeps_computed P (l := P.deps x)
+            (fun z hz _ hCl₀ => ih z hz hCl₀) hCl
           simp only [TimeM.ret_bind, TimeM.ret_pure]
-          have hgo : ∀ z ∈ P.deps x, ∀ C₀, P.CacheValid C₀ → P.CacheClosed C₀ →
-              P.CacheValid ((P.memo z C₀).ret.2) ∧
-                P.CacheClosed ((P.memo z C₀).ret.2) ∧
-                (∀ w, ((P.memo z C₀).ret.2 w).isSome ↔
-                  (C₀ w).isSome ∨ Relation.ReflTransGen (DependsOn P.deps) w z) := by
-            intro z hz C₀ hC₀ hCl₀
-            have hmem : DependsOn P.deps z x := hz
-            obtain ⟨hClz, hiffz⟩ := ih z hmem hC₀ hCl₀
-            exact ⟨(P.memo_all z hC₀).1, hClz, hiffz⟩
-          obtain ⟨_, hCl₁, hiff₁⟩ := scanDeps_computed P hgo hC hCl
-          refine ⟨?_, ?_⟩
-          · intro w u hw y hy
-            by_cases hwx : w = x
-            · rw [hwx] at hy
-              by_cases hyx : y = x
-              · rw [hyx, Function.update_self]
-                rfl
-              · rw [Function.update_of_ne hyx, hiff₁ y]
-                exact Or.inr ⟨y, hy, Relation.ReflTransGen.refl⟩
-            · rw [Function.update_of_ne hwx] at hw
-              have hw' := hCl₁ w u hw y hy
-              by_cases hyx : y = x
-              · rw [hyx, Function.update_self]
-                rfl
-              · rw [Function.update_of_ne hyx]
-                exact hw'
-          · intro w
-            by_cases hwx : w = x
-            · rw [hwx, Function.update_self]
-              constructor
-              · intro _
-                exact Or.inr Relation.ReflTransGen.refl
-              · intro _
-                rfl
-            · rw [Function.update_of_ne hwx, hiff₁ w]
-              constructor
-              · intro h
-                cases h with
-                | inl h => exact Or.inl h
-                | inr h =>
-                    obtain ⟨z, hz, hrt⟩ := h
-                    exact Or.inr (Relation.ReflTransGen.tail hrt hz)
-              · intro h
-                cases h with
-                | inl h => exact Or.inl h
-                | inr h =>
-                    cases h with
-                    | refl => exact absurd rfl hwx
-                    | tail h1 h2 => exact Or.inr ⟨_, h2, h1⟩
+          refine ⟨fun w u hw y hy => ?_, fun w => ?_⟩ <;> rw [Function.update_apply]
+          · split
+            · rfl
+            · by_cases hwx : w = x
+              · subst hwx
+                exact (hiff₁ y).mpr (Or.inr ⟨y, hy, .refl⟩)
+              · exact hCl₁ w u (by simpa [hwx] using hw) y hy
+          · split
+            · rename_i hwx
+              simp [hwx, Relation.ReflTransGen.refl]
+            · rename_i hwx
+              rw [hiff₁, Relation.ReflTransGen.cases_tail_iff _ w x]
+              simp only [Ne.symm hwx, false_or, DependsOn, and_comm]
 
 /-- On a finite subproblem type, memoized evaluation from the empty cache fills exactly the
 subproblems reachable from the query. -/
 theorem memo_computed [DecidableEq S] [Inhabited V] [Fintype S] (q y : S) :
     ((P.memo q fun _ => none).ret.2 y).isSome ↔ y ∈ P.reach q := by
-  have hvalid : P.CacheValid (fun _ => none) := fun x v hx => by simp at hx
   have hclosed : P.CacheClosed (fun _ => none) := fun x v hx => by simp at hx
-  have h := (P.memo_computed_aux q hvalid hclosed).2 y
-  rw [P.mem_reach]
-  simpa using h
-
-/-- Well-founded dependencies have no dependency cycles. -/
-private theorem not_transGen_self (a : S) :
-    ¬ Relation.TransGen (DependsOn P.deps) a a := by
-  induction a using P.wf.induction with
-  | _ x ih =>
-      intro hxx
-      cases hxx with
-      | single h => exact ih x h (Relation.TransGen.single h)
-      | tail h1 h2 =>
-          exact ih _ h2 (Relation.TransGen.trans (Relation.TransGen.single h2) h1)
+  simpa using (P.memo_computed_aux q hclosed).2 y
 
 /-- On a finite subproblem type, if `y` is a dependency of `x`, then `x` is neither `y` nor
 a transitive dependency of `y`. -/
@@ -393,133 +265,54 @@ theorem notMem_reach_of_mem_deps [Fintype S] {x y : S} (hy : y ∈ P.deps x) :
     x ∉ P.reach y := by
   intro hx
   rw [P.mem_reach] at hx
-  exact P.not_transGen_self x (Relation.TransGen.tail' hx hy)
+  have cycle := Relation.TransGen.tail' hx hy
+  exact WellFounded.asymmetric (h := P.wf.transGen) x x cycle cycle
 
-/-- Reachability unfolds one step: `x` plus the reach of its deps. -/
-private theorem reach_insert [DecidableEq S] [Fintype S] (x : S) :
-    P.reach x = insert x ((P.deps x).toFinset.biUnion P.reach) := by
-  ext y
-  simp only [P.mem_reach, Finset.mem_insert, Finset.mem_biUnion,
-    List.mem_toFinset]
-  constructor
-  · intro h
-    cases h with
-    | refl => exact Or.inl rfl
-    | tail h1 h2 => exact Or.inr ⟨_, h2, h1⟩
-  · rintro (rfl | ⟨z, hz, h⟩)
-    · exact Relation.ReflTransGen.refl
-    · exact Relation.ReflTransGen.tail h hz
+/-- For a well-founded problem on a finite subproblem type, the sum of the transition
+costs of the subproblems stored in the cache. -/
+private def storedCost [Fintype S] (C : S → Option V) : ℕ :=
+  ∑ y with (C y).isSome, P.cost y
 
-/-- Scan time over a list is the reach-sum outside the cache. -/
-private theorem scanDeps_time_aux [DecidableEq S] [Inhabited V] [Fintype S]
-    (l : List S) {C : S → Option V} (hC : P.CacheValid C)
-    (hCl : P.CacheClosed C) (A : Finset S) (hA : ∀ y, (C y).isSome ↔ y ∈ A)
-    (ih : ∀ z ∈ l, ∀ (C₀ : S → Option V), P.CacheValid C₀ →
-      P.CacheClosed C₀ → ∀ (A₀ : Finset S),
-        (∀ y, (C₀ y).isSome ↔ y ∈ A₀) →
-          (P.memo z C₀).time = ∑ y ∈ P.reach z \ A₀, P.cost y) :
-    (scanDeps (fun y C => P.memo y C) l C).time =
-      ∑ y ∈ ((l.toFinset.biUnion P.reach) \ A), P.cost y := by
-  revert hA ih hC hCl A C
-  induction l with
-  | nil =>
-      intro C hC hCl A hA ih
-      simp only [scanDeps, TimeM.time_pure]
-      simp
-  | cons y ys ihl =>
-      intro C hC hCl A hA ih
-      have hmem : y ∈ y :: ys := List.mem_cons_self
-      have hC1 : P.CacheValid ((P.memo y C).ret.2) := (P.memo_all y hC).1
-      have hCl1 : P.CacheClosed ((P.memo y C).ret.2) :=
-        (P.memo_computed_aux y hC hCl).1
-      have hiff := (P.memo_computed_aux y hC hCl).2
-      have hA1 : ∀ w, (((P.memo y C).ret.2 w).isSome ↔
-          w ∈ A ∪ P.reach y) := by
-        intro w
-        rw [hiff w, hA w, Finset.mem_union, P.mem_reach]
-      have ihy := ih y hmem C hC hCl A hA
-      have ihtail (z : S) (hz : z ∈ ys) := ih z (List.mem_cons_of_mem y hz)
-      have htail := ihl hC1 hCl1 (A ∪ P.reach y) hA1 ihtail
-      have hU : ((y :: ys).toFinset.biUnion P.reach) =
-          P.reach y ∪ (ys.toFinset.biUnion P.reach) := by
-        ext w
-        simp only [Finset.mem_biUnion, List.mem_toFinset, List.mem_cons,
-          Finset.mem_union]
-        constructor
-        · rintro ⟨b, rfl | hb, hw⟩
-          · exact Or.inl hw
-          · exact Or.inr ⟨b, hb, hw⟩
-        · rintro (hw | ⟨b, hb, hw⟩)
-          · exact ⟨y, Or.inl rfl, hw⟩
-          · exact ⟨b, Or.inr hb, hw⟩
-      have hunion : (((y :: ys).toFinset.biUnion P.reach) \ A) =
-          (P.reach y \ A) ∪ ((ys.toFinset.biUnion P.reach) \ (A ∪ P.reach y)) := by
-        rw [hU]
-        ext w
-        simp only [Finset.mem_sdiff, Finset.mem_union]
-        tauto
-      have hdisj : Disjoint (P.reach y \ A)
-          ((ys.toFinset.biUnion P.reach) \ (A ∪ P.reach y)) := by
-        rw [Finset.disjoint_left]
-        intro w hw1 hw2
-        simp only [Finset.mem_sdiff, Finset.mem_union] at hw1 hw2
-        exact hw2.2 (Or.inr hw1.1)
-      simp only [scanDeps, TimeM.time_bind]
-      rw [ihy, htail, hunion, Finset.sum_union hdisj]
-
-/-- Memoized evaluation from a closed cache costs the reach-sum outside. -/
+/-- For a well-founded problem with finite subproblem type, decidable equality on it and
+an inhabited value type, evaluation from a dependency-closed cache increases the stored
+cost by exactly the time charged. -/
 private theorem memo_time_aux [DecidableEq S] [Inhabited V] [Fintype S]
-    (x : S) {C : S → Option V} (hC : P.CacheValid C)
-    (hCl : P.CacheClosed C) (A : Finset S)
-    (hA : ∀ y, (C y).isSome ↔ y ∈ A) :
-    (P.memo x C).time = ∑ y ∈ P.reach x \ A, P.cost y := by
-  revert hA A hCl hC C
-  induction x using P.wf.induction with
+    (x : S) {C : S → Option V} (hCl : P.CacheClosed C) :
+    P.storedCost C + (P.memo x C).time = P.storedCost (P.memo x C).ret.2 := by
+  induction x using P.wf.induction generalizing C with
   | _ x ih =>
-      intro C hC hCl A hA
       rw [memo_eq]
-      cases hCx : C x
-      · simp only [TimeM.time_bind, TimeM.time_tick, TimeM.time_pure,
-          add_zero]
-        have hscan := scanDeps_time_aux P (P.deps x) hC hCl A hA
-          (fun z hz C₀ hC₀ hCl₀ A₀ hA₀ => ih z hz hC₀ hCl₀ A₀ hA₀)
-        rw [hscan]
-        have hxA : x ∉ A := by
-          rw [← hA x]
-          simp [hCx]
-        have hxU : x ∉ ((P.deps x).toFinset.biUnion P.reach) := by
-          intro h
-          rw [Finset.mem_biUnion] at h
-          obtain ⟨z, hz, hxz⟩ := h
-          rw [List.mem_toFinset] at hz
-          exact P.notMem_reach_of_mem_deps hz hxz
-        have hxins : x ∉ (((P.deps x).toFinset.biUnion P.reach) \ A) := by
-          intro h
-          simp only [Finset.mem_sdiff] at h
-          exact hxU h.1
-        have hins : P.reach x \ A =
-            insert x (((P.deps x).toFinset.biUnion P.reach) \ A) := by
-          rw [reach_insert]
-          ext w
-          simp only [Finset.mem_sdiff, Finset.mem_insert]
-          constructor
-          · rintro ⟨rfl | hwU, hwA⟩
-            · exact Or.inl rfl
-            · exact Or.inr ⟨hwU, hwA⟩
-          · rintro (rfl | ⟨hwU, hwA⟩)
-            · exact ⟨Or.inl rfl, hxA⟩
-            · exact ⟨Or.inr hwU, hwA⟩
-        rw [hins, Finset.sum_insert hxins, add_comm]
-      · simp only [TimeM.time_pure]
-        have hsub : P.reach x ⊆ A := by
-          intro y hy
-          rw [← hA y]
-          have hx : (C x).isSome := by simp [hCx]
-          rw [P.mem_reach] at hy
-          exact P.closed_isSome_of_reflTransGen hCl hx hy
-        have hempty : P.reach x \ A = ∅ :=
-          Finset.sdiff_eq_empty_iff_subset.mpr hsub
-        rw [hempty, Finset.sum_empty]
+      cases hCx : C x with
+      | some v => simp
+      | none =>
+          have scan : ∀ l : List S, (∀ y ∈ l, y ∈ P.deps x) → ∀ C, P.CacheClosed C →
+              P.storedCost C + (scanDeps (fun y C => P.memo y C) l C).time =
+                P.storedCost (scanDeps (fun y C => P.memo y C) l C).ret := by
+            intro l
+            induction l with
+            | nil => simp [scanDeps]
+            | cons y ys ihl =>
+                intro hl C hCl
+                obtain ⟨hy, hys⟩ := List.forall_mem_cons.mp hl
+                simp only [scanDeps, TimeM.time_bind, TimeM.ret_bind, ← Nat.add_assoc, ih y hy hCl]
+                exact ihl hys _ (P.memo_computed_aux y hCl).1
+          -- A dependency cannot reach the query, so the scan leaves its slot empty.
+          have hfresh : (scanDeps (fun y C => P.memo y C) (P.deps x) C).ret x = none := by
+            rw [← Option.not_isSome_iff_eq_none,
+              (scanDeps_computed P (fun z _ _ => P.memo_computed_aux z) hCl).2 x]
+            rintro (h | ⟨z, hz, h⟩)
+            · simp [hCx] at h
+            · exact P.notMem_reach_of_mem_deps hz ((P.mem_reach z x).mpr h)
+          have hupdate (C : S → Option V) (v : V) (h : C x = none) :
+              P.storedCost (Function.update C x (some v)) = P.storedCost C + P.cost x := by
+            have heq : ({y | (Function.update C x (some v) y).isSome} : Finset S) =
+                insert x ({y | (C y).isSome} : Finset S) := by
+              ext y
+              by_cases hy : y = x <;> simp [hy]
+            rw [storedCost, storedCost, heq, Finset.sum_insert (by simp [h]), Nat.add_comm]
+          simp only [TimeM.time_bind, TimeM.ret_bind, TimeM.time_tick, TimeM.time_pure,
+            TimeM.ret_pure, Nat.add_zero, ← Nat.add_assoc, scan _ (fun _ h => h) C hCl,
+            hupdate _ _ hfresh]
 
 /-- On a finite subproblem type, memoized evaluation from the empty cache costs exactly the
 sum of transition costs over the subproblems reachable from the query, each reachable
@@ -527,14 +320,11 @@ subproblem's cost occurring once in the sum. This is a total-cost equality, not 
 executions per subproblem. -/
 theorem memo_time [DecidableEq S] [Inhabited V] [Fintype S] (q : S) :
     (P.memo q fun _ => none).time = ∑ y ∈ P.reach q, P.cost y := by
-  have hvalid : P.CacheValid (fun _ => none) := fun x v hx => by simp at hx
   have hclosed : P.CacheClosed (fun _ => none) := fun x v hx => by simp at hx
-  have hA : ∀ y, (((fun _ => none : S → Option V) y).isSome ↔
-      y ∈ (∅ : Finset S)) := by
-    intro y
-    simp
-  have h := P.memo_time_aux q hvalid hclosed ∅ hA
-  simpa using h
+  have hdomain : ({y | ((P.memo q fun _ => none).ret.2 y).isSome} : Finset S) = P.reach q := by
+    ext y
+    simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using P.memo_computed q y
+  simpa [storedCost, hdomain] using P.memo_time_aux q hclosed
 
 end Problem
 

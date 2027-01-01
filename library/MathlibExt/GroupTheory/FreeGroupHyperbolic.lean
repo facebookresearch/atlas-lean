@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Geometry.Group.WordMetric
+public import Mathlib.GroupTheory.FreeGroup.Reduce
 public import MathlibExt.Topology.MetricSpace.GromovHyperbolic
 import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.GroupTheory.FreeGroup.Reduce
 
 /-!
 # Free groups are zero-hyperbolic
@@ -40,11 +40,14 @@ private theorem wordLength_eq_norm [DecidableEq ι] (x : FreeGroup ι) :
     rw [hw.eq, eval]
     exact norm_mk_le
 
-private def commonLength {α : Type*} [DecidableEq α] : List α → List α → ℕ
+/-- The length of the longest common prefix of two lists. -/
+@[expose] public def commonLength {α : Type*} [DecidableEq α] : List α → List α → ℕ
   | a :: u, b :: v => if a = b then commonLength u v + 1 else 0
   | _, _ => 0
 
-private theorem min_commonLength_le {α : Type*} [DecidableEq α] (u v w : List α) :
+/-- For lists `u`, `v` and `w`, the longest common prefix of `u` and `w` is at least as long as the
+shorter of the longest common prefixes of `u`, `v` and of `v`, `w`. -/
+public theorem min_commonLength_le {α : Type*} [DecidableEq α] (u v w : List α) :
     min (commonLength u v) (commonLength v w) ≤ commonLength u w := by
   induction u generalizing v w with
   | nil => simp [commonLength]
@@ -73,7 +76,10 @@ private theorem reduced_join {a b : ι × Bool} {u v : List (ι × Bool)}
   rintro rfl
   cases s <;> cases t <;> simp_all
 
-private theorem norm_inv_mul_add_commonLength [DecidableEq ι] (u v : List (ι × Bool))
+/-- For reduced words `u` and `v`, which represent the elements `x` and `y` of a free group, the
+word length of `x⁻¹ * y` plus twice the length of the longest common prefix of `u` and `v` is the
+sum of the lengths of `u` and `v`. -/
+public theorem norm_inv_mul_add_commonLength [DecidableEq ι] (u v : List (ι × Bool))
     (hu : IsReduced u) (hv : IsReduced v) :
     FreeGroup.norm ((mk u)⁻¹ * mk v) + 2 * commonLength u v = u.length + v.length := by
   induction u generalizing v with

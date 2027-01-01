@@ -116,23 +116,13 @@ private theorem hasDerivAt_comp_snd_snd {H : ℝ × (Fin n → ℝ) × ℝ → �
   (hH _).hasFDerivAt.comp_hasDerivAt ε
     ((hasDerivAt_const ε z).prodMk ((hasDerivAt_const ε x).prodMk (hasDerivAt_id ε)))
 
--- The mean value theorem between two distinct points in either order.
-private theorem exists_mul_eq_sub_of_ne {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≠ b)
+-- The mean value theorem between two points in either order, for a real function with a derivative
+-- at every point of the closed interval between them.
+private theorem exists_mul_eq_sub {f f' : ℝ → ℝ} {a b : ℝ}
     (hf : ∀ c ∈ uIcc a b, HasDerivAt f (f' c) c) : ∃ c ∈ uIcc a b, f' c * (b - a) = f b - f a := by
-  rcases lt_or_gt_of_ne hab with h | h
-  · obtain ⟨c, hc, hfc⟩ := exists_hasDerivAt_eq_slope f f' h
-      (fun t ht => (hf t (Icc_subset_uIcc ht)).continuousAt.continuousWithinAt)
-      (fun t ht => hf t (Icc_subset_uIcc (Ioo_subset_Icc_self ht)))
-    refine ⟨c, Icc_subset_uIcc (Ioo_subset_Icc_self hc), ?_⟩
-    rw [hfc]
-    field_simp [sub_ne_zero.2 hab.symm]
-  · obtain ⟨c, hc, hfc⟩ := exists_hasDerivAt_eq_slope f f' h
-      (fun t ht => (hf t (Icc_subset_uIcc' ht)).continuousAt.continuousWithinAt)
-      (fun t ht => hf t (Icc_subset_uIcc' (Ioo_subset_Icc_self ht)))
-    refine ⟨c, Icc_subset_uIcc' (Ioo_subset_Icc_self hc), ?_⟩
-    rw [hfc]
-    field_simp [sub_ne_zero.2 hab]
-    ring
+  obtain ⟨c, hc, h⟩ := domain_mvt (fun c hc => (hf c hc).hasFDerivAt.hasFDerivWithinAt)
+    (convex_uIcc a b) left_mem_uIcc right_mem_uIcc
+  exact ⟨c, segment_subset_uIcc a b hc, by simpa [mul_comm] using h.symm⟩
 
 namespace WorkerModel
 
@@ -310,18 +300,17 @@ theorem hasDerivAt_supply {x : Fin n → ℝ} {ε₀ : ℝ} (hx : x ∈ W.X) (h�
   -- the two mean value theorems
   have hkey : ∀ᶠ e in 𝓝[≠] ε₀, ∃ c ∈ uIcc s₀ (f e), ∃ d ∈ uIcc ε₀ e,
       (deriv (deriv W.P) c - Gz c e) * (f e - s₀) = Ge s₀ d * (e - ε₀) := by
-    have h1 : ∀ᶠ e in 𝓝[≠] ε₀, e ∈ W.E ∧ f e ∈ Metric.ball s₀ r ∧ e ≠ ε₀ :=
-      (Filter.Eventually.and (nhdsWithin_le_nhds hE) (Filter.Eventually.and
-        (nhdsWithin_le_nhds (hfc (Metric.ball_mem_nhds s₀ hr))) self_mem_nhdsWithin))
-    refine h1.mono fun e ⟨heE, hfe, hne⟩ => ?_
-    have hfne : s₀ ≠ f e := fun h => hne ((W.strictMonoOn_supply hx).injOn heE hε₀E h.symm)
+    have h1 : ∀ᶠ e in 𝓝[≠] ε₀, e ∈ W.E ∧ f e ∈ Metric.ball s₀ r :=
+      Filter.Eventually.and (nhdsWithin_le_nhds hE)
+        (nhdsWithin_le_nhds (hfc (Metric.ball_mem_nhds s₀ hr)))
+    refine h1.mono fun e ⟨heE, hfe⟩ => ?_
     have hseg : uIcc s₀ (f e) ⊆ interior W.Z :=
       ((convex_ball s₀ r).ordConnected.uIcc_subset (Metric.mem_ball_self hr) hfe).trans hball
-    obtain ⟨c, hc, hceq⟩ := exists_mul_eq_sub_of_ne (f := fun z => deriv W.P z - G (z, x, e))
-      (f' := fun z => deriv (deriv W.P) z - Gz z e) hfne
+    obtain ⟨c, hc, hceq⟩ := exists_mul_eq_sub (f := fun z => deriv W.P z - G (z, x, e))
+      (f' := fun z => deriv (deriv W.P) z - Gz z e)
       (fun c hc => (hP1d c (hseg hc)).sub (hasDerivAt_comp_fst hGd c x e))
-    obtain ⟨d, hd, hdeq⟩ := exists_mul_eq_sub_of_ne (f := fun e' => G (s₀, x, e'))
-      (f' := fun e' => Ge s₀ e') (Ne.symm hne)
+    obtain ⟨d, hd, hdeq⟩ := exists_mul_eq_sub (f := fun e' => G (s₀, x, e'))
+      (f' := fun e' => Ge s₀ e')
       (fun d _ => hasDerivAt_comp_snd_snd hGd s₀ x d)
     refine ⟨c, hc, d, hd, ?_⟩
     have h₁ := hfoc e heE

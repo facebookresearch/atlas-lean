@@ -10,12 +10,15 @@ Let $E,B,X$ be plane domains. Suppose $p:E\to B$ and $q:X\to B$ are holomorphic 
 
 ## Proof depends on
 
+- [Every local inverse sheet continues along every path in the base](unrestricted-continuation-of-inverse-branches.md)
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): holomorphy of compositions with local inverses.
+- [Heine–Borel theorem](../../../../Topology/metric-spaces/heine-borel.md): compactness of each closed parameter interval.
+- [One entourage subordinate to an open cover](../../../../Topology/uniform-spaces/the-uniform-lebesgue-number-lemma/one-entourage-subordinate-to-an-open-cover.md)
 - [Global extension of a continuable function element](../analytic-continuation-and-monodromy/global-extension-of-a-function-element.md)
-- [Every local inverse sheet continues along every path in the base](unrestricted-continuation-of-inverse-branches.md): the exercise points to unrestricted continuation of local inverses of the intermediate covering map.
-
-## Expansion
-
-Supply the lifted covering map and verify its evenly covered sheets as requested in Exercise 10.2.12, p. 230.
+- [Uniqueness of analytic continuation along a fixed curve](../analytic-continuation-and-monodromy/uniqueness-along-a-fixed-curve.md)
+- [A function with a derivative at a point is continuous there](../../../calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md): continuity of the holomorphic lifts.
+- [Connected sets](../../../../Topology/general-topology/connectedness/connected-sets/connected-sets.md)
+- [Surjectivity of a covering map from a nonempty space to a preconnected space](../../../../Topology/algebraic-topology/covering-spaces-and-quotient-coverings/surjective.md)
 
 ## Sources
 

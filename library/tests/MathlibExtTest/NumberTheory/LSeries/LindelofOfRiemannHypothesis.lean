@@ -85,3 +85,20 @@ example : ‖riemannZeta 2‖ ≤ 1 / ‖(2 : ℂ) - 1‖ + 1 + ‖(2 : ℂ)‖ 
 /-- The bound `‖Γ(s)‖ ≤ Γ(re s)` at `s = 1 + i`: `‖Γ(1 + i)‖ ≤ Γ(1) = 1`. -/
 example : ‖Complex.Gamma (1 + I)‖ ≤ 1 := by
   simpa using MetaMathlibExt.norm_Gamma_le_Gamma_re (s := 1 + I) (by simp)
+
+open MetaMathlibExt
+
+-- The reflected line and doubled line for the second gcd-sum moment share one bound.
+example (hRH : RiemannHypothesis) :
+    ∃ K a : ℝ, a < 1 ∧ ∀ t : ℝ, 4 ≤ |t| →
+      ‖riemannZeta ((5 / 8 : ℝ) + t * I)‖ ≤ Real.exp (K * Real.log |t| ^ a) ∧
+      ‖(riemannZeta ((3 / 4 : ℝ) + t * I))⁻¹‖ ≤ Real.exp (K * Real.log |t| ^ a) := by
+  obtain ⟨K, a, ha, h⟩ := norm_riemannZeta_le_exp hRH (δ := 1 / 8) (by norm_num) (by norm_num)
+  exact ⟨K, a, ha, fun t ht => ⟨(h _ t (by norm_num) (by norm_num) ht).1,
+    (h _ t (by norm_num) (by norm_num) ht).2⟩⟩
+
+example : ∃ C : ℝ, ∀ t : ℝ, 1 ≤ |t| →
+    ‖Gamma (((5 / 8 : ℝ) : ℂ) + t * I) * cos (Real.pi * (((5 / 8 : ℝ) : ℂ) + t * I) / 2)‖ ≤
+      C * |t| ^ (1 / 8 : ℝ) := by
+  convert norm_Gamma_mul_cos_le (η := 1 / 8) (by norm_num) (by norm_num) using 1
+  norm_num

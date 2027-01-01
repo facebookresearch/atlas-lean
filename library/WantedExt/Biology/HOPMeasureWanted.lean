@@ -10,7 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import Domains.Biology.Phylogenetics.HOPMeasure
-public import WantedExt.Biology.OLAMeasureBoundWanted
+public import Domains.Biology.Phylogenetics.OLAMeasureBound
 
 /-!
 # The HOP measure equals the hybrid number

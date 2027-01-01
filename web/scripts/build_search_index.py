@@ -31,11 +31,11 @@ Inputs:
 Every input is local; the script fetches nothing. The two programs it may run, git (the checkout's
 commit) and lean (--print-prefix), run by their absolute paths with an empty environment.
 
-Run from website/ (about 3 minutes; standard library only):
+Run from the repository root (about 3 minutes; standard library only):
 
-  scripts/build_search_index.py --atlas ~/atlas-lean --lean-src ~/.elan/toolchains/<toolchain>/src/lean
-  scripts/build_search_index.py --atlas ~/atlas-lean --lean ~/.elan/toolchains/<toolchain>/bin/lean
-  scripts/build_search_index.py --atlas ~/atlas-lean --lean-src DIR --public --static STATIC --graph-map DIR
+  python3 web/scripts/build_search_index.py --atlas ~/atlas-lean --lean-src ~/.elan/toolchains/<toolchain>/src/lean
+  python3 web/scripts/build_search_index.py --atlas ~/atlas-lean --lean ~/.elan/toolchains/<toolchain>/bin/lean
+  python3 web/scripts/build_search_index.py --atlas ~/atlas-lean --lean-src DIR --public --static STATIC --graph-map DIR
                                                                     # README.md, Data
 
 Output, replacing the previous copy (every file well under 5 MiB):

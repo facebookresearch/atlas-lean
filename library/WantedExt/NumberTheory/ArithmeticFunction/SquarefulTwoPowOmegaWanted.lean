@@ -16,13 +16,16 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.NumberTheory.ArithmeticFunction.SquarefulTwoPowOmega
 public import MathlibExt.NumberTheory.KFull
 public import MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis
+public import MathlibExt.NumberTheory.ArithmeticFunction.SquarefulTwoPowOmegaZetaFourthMomentLeUniform
+public import MathlibExt.NumberTheory.ArithmeticFunction.SquarefulTwoPowOmegaAsymptotic
 
 /-!
 # Venkatasubbareddy–Sankaranarayanan, `2^{ω(n)}` on squareful integers — wishlist
 
-Statement-only records for the classical zeta estimates quoted by Venkatasubbareddy and
-Sankaranarayanan, INTEGERS 24 (2024), Article A110 (Lemmas 4, 5 and 6), and their
-asymptotic for the weighted count of squareful integers. This module re-exports the
+The two statement-only records are the Vinogradov–Korobov estimates quoted in Lemmas 5 and 6 of
+Venkatasubbareddy and Sankaranarayanan, INTEGERS 24 (2024), Article A110. The uniform
+fourth-moment estimate (Lemma 4) and the squareful asymptotic (Theorem 1) are proved and
+re-exported. This module also re-exports the
 factorizations of `F(s) = ∑_{n squareful} 2^{ω(n)} n^{-s}` through zeta products
 (Lemmas 1 and 2), with squareful expressed as `Nat.IsKFull 2`, and the Lindelöf bound for `ζ`
 under the Riemann hypothesis (the bound for `ζ` in Lemma 8). The bound for `1/ζ` under the
@@ -31,6 +34,9 @@ in `MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis`. A positive int
 squareful when `p ∣ n` implies `p^2 ∣ n` for every prime `p`; `n = 1` is squareful. The
 paper's Lemma 7 (`N(T) ≪ T log T`) is implied by
 `MetaMathlibExt.bellotti_wong_zero_count_bound`.
+
+Proved targets (`zeta_fourth_moment_le_uniform`, `squareful_two_pow_omega_sum_asymptotic`) are
+re-exported via the module header above.
 -/
 
 open Complex
@@ -38,18 +44,6 @@ open Complex
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Uniform fourth-moment bound for the Riemann zeta function.** There are real constants $C$
-and $T_0$ such that for every real $\sigma$ with $1/2 \le \sigma \le 1$ and every real
-$T \ge T_0$,
-$$\int_1^T |\zeta(\sigma + it)|^4 \, dt \le C T (\log T)^4.$$
-
-Source: Kampamolla Venkatasubbareddy and Ayyadurai Sankaranarayanan, *On the
-Distribution of the Restricted Sequence of Integers 2^{ω(n)}*, INTEGERS 24
-(2024), Article A110, Lemma 4 (`integers-2024-A110-lem-4`). -/
-public theorem_wanted zeta_fourth_moment_le_uniform :
-    ∃ C T₀ : ℝ, ∀ σ : ℝ, 1 / 2 ≤ σ → σ ≤ 1 → ∀ T : ℝ, T₀ ≤ T →
-      ∫ t in (1 : ℝ)..T, ‖riemannZeta (σ + t * I)‖ ^ 4 ≤ C * T * Real.log T ^ 4
 
 /-- **Vinogradov–Korobov bound for $1/\zeta$.** Write $s = \sigma + it$ and
 $g(T) = (\log T)^{2/3} (\log \log T)^{1/3}$. There are real constants $C > 0$, $K$ and
@@ -77,37 +71,6 @@ public theorem_wanted zeta_ne_zero_vinogradov_korobov :
       1 - C / (Real.log |s.im| ^ ((2 : ℝ) / 3) *
           Real.log (Real.log |s.im|) ^ ((1 : ℝ) / 3)) ≤ s.re →
         riemannZeta s ≠ 0
-
-open Classical in
-/-- **Asymptotic for the sum of $2^{\omega(n)}$ over squareful $n$.** Let $\omega(n)$ be the
-number of distinct prime factors of $n$, and let $f(n) = 2^{\omega(n)}$ if $n$ is squareful
-($n \ne 0$ and $p^2 \mid n$ for every prime $p \mid n$; so $f(1) = 1$) and $f(n) = 0$ otherwise.
-There are real constants $C_1$, $C_2$, $C_3$, $C_4$, $c > 0$, $K$ and $x_0$ such that for every
-real $x \ge x_0$,
-$$\Bigl|\sum_{1 \le n \le x} f(n) - \bigl(C_1 x^{1/2} \log x + C_2 x^{1/2} +
-C_3 x^{1/3} \log x + C_4 x^{1/3}\bigr)\Bigr| \le
-K x^{1/4} \exp\Bigl(c \Bigl(\frac{\log x}{\log \log x}\Bigr)^{1/3}\Bigr).$$
-
-The paper writes the coefficient as $c_\varepsilon$, "for some $c > 0$", after "let
-$\varepsilon > 0$": a constant chosen after $\varepsilon$, not a product with an arbitrarily small
-factor. Its proof (equations (28)–(30)) produces, with $T$ the height parameter of its contour,
-the exponent $(4 + \varepsilon) c (\log T / \log \log T)^{1/3}$ with $\varepsilon$ small and
-$c > 0$ the fixed constant of its contour shift to $\operatorname{Re} s = 1/4 - c/g(T)$, where
-$g(T) = (\log T)^{2/3} (\log \log T)^{1/3}$, chosen in terms of the Vinogradov–Korobov
-zero-free region and the bound for $1/\zeta$ there (its Lemmas 5 and 6), so the coefficient
-stays bounded away from $0$ and the statement is one existential $c > 0$.
-
-Source: Kampamolla Venkatasubbareddy and Ayyadurai Sankaranarayanan, *On the
-Distribution of the Restricted Sequence of Integers 2^{ω(n)}*, INTEGERS 24
-(2024), Article A110, Theorem 1 (`integers-2024-A110-thm-1`). -/
-public theorem_wanted squareful_two_pow_omega_sum_asymptotic :
-    ∃ C₁ C₂ C₃ C₄ c K x₀ : ℝ, 0 < c ∧ ∀ x : ℝ, x₀ ≤ x →
-      |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (if Nat.IsKFull 2 n then
-            (2 : ℝ) ^ ArithmeticFunction.cardDistinctFactors n else 0) -
-          (C₁ * x ^ ((1 : ℝ) / 2) * Real.log x + C₂ * x ^ ((1 : ℝ) / 2) +
-            C₃ * x ^ ((1 : ℝ) / 3) * Real.log x + C₄ * x ^ ((1 : ℝ) / 3))| ≤
-        K * x ^ ((1 : ℝ) / 4) *
-          Real.exp (c * (Real.log x / Real.log (Real.log x)) ^ ((1 : ℝ) / 3))
 
 end
 

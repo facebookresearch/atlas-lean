@@ -59,7 +59,7 @@ example {S I : ℝ → ℝ} (h : P0.IsSolution 1 0 S I)
     (hS : ∀ t, 0 ≤ t → 0 ≤ S t) (hI : ∀ t, 0 ≤ t → 0 ≤ I t)
     (hS0 : 0 < S 0) (hI0 : 0 < I 0) :
     Tendsto S atTop (𝓝 1) ∧ Tendsto I atTop (𝓝 1) := by
-  have hth := tendsto_endemic_of_p_eq_zero P0 (by rw [hA0]; norm_num)
+  have hth := tendsto_endemic_of_p_eq_zero P0
     (by rw [hβ0]; norm_num) (by rw [hσ0, hg0]; norm_num)
     (by rw [hc0, hA0]; norm_num) (by norm_num : (0 : ℝ) < 1) h hS hI hS0 hI0
   rw [hI1, hc0] at hth
@@ -70,7 +70,7 @@ example {S I : ℝ → ℝ} (h : P0.IsSolution 1 0 S I)
     (hS : ∀ t, 0 ≤ t → 0 ≤ S t) (hI : ∀ t, 0 ≤ t → 0 ≤ I t)
     (hS0 : 0 < S 0) (hI0 : 0 < I 0) :
     Tendsto (fun t => (S t, I t)) atTop (𝓝 (1, 1)) := by
-  have hth := tendsto_endemic_of_p_eq_zero P0 (by rw [hA0]; norm_num)
+  have hth := tendsto_endemic_of_p_eq_zero P0
     (by rw [hβ0]; norm_num) (by rw [hσ0, hg0]; norm_num)
     (by rw [hc0, hA0]; norm_num) (by norm_num : (0 : ℝ) < 1) h hS hI hS0 hI0
   rw [hI1, hc0] at hth

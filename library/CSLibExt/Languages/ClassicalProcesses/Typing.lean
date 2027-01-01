@@ -617,21 +617,6 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         simp only [PiCalculus.liftName, Nat.zero_le, ↓reduceIte, liftRename]
   have hlr0 : ∀ g : PiCalculus.Name → PiCalculus.Name,
       liftRename g (.var 0) = .var 0 := fun _ => rfl
-  have hmemL : ∀ (Δ : Context Atom) (y : PiCalculus.Name),
-      y ∈ Δ.lift ↔ ∃ x ∈ Δ, PiCalculus.liftName 0 x = y := by
-    intro Δ y
-    simp only [Finmap.mem_def, Context.lift, Context.mapKeys,
-      Multiset.keys, Multiset.map_map, Function.comp_def,
-      Multiset.mem_map]
-    constructor
-    · rintro ⟨e, he, rfl⟩
-      exact ⟨e.1, ⟨e, he, rfl⟩, rfl⟩
-    · rintro ⟨x, ⟨e, he, rfl⟩, rfl⟩
-      exact ⟨e, he, rfl⟩
-  have hvar0 : ∀ Δ : Context Atom, (PiCalculus.Name.var 0) ∉ Δ.lift := by
-    intro Δ h
-    obtain ⟨x, hx, hxy⟩ := (hmemL Δ _).mp h
-    exact hl0ne x hxy
   have hmk : ∀ (g : PiCalculus.Name → PiCalculus.Name) (Δ : Context Atom),
       (∀ x ∈ Δ, ∀ y ∈ Δ, g x = g y → x = y) →
       ∃ Δ' : Context Atom,
@@ -658,6 +643,11 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
       exact ⟨e.1, ⟨e, he, rfl⟩, rfl⟩
     · rintro ⟨x, ⟨e, he, rfl⟩, rfl⟩
       exact ⟨e, he, rfl⟩
+  have hmemL (Δ : Context Atom) := hmemI (PiCalculus.liftName 0) Δ Δ.lift rfl
+  have hvar0 : ∀ Δ : Context Atom, (PiCalculus.Name.var 0) ∉ Δ.lift := by
+    intro Δ h
+    obtain ⟨x, _, hxy⟩ := (hmemL Δ _).mp h
+    exact hl0ne x hxy
   have himgIns : ∀ (g : PiCalculus.Name → PiCalculus.Name) (Δ Δ' : Context Atom)
       (k : PiCalculus.Name) (v : Logic.CLL.Proposition Atom),
       Δ'.entries = Δ.entries.map (fun e => ⟨g e.1, e.2⟩) → k ∉ Δ → g k ∉ Δ' →
@@ -666,11 +656,15 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
     intro g Δ Δ' k v hentries hk hgk
     rw [Finmap.entries_insert_of_notMem hgk,
       Finmap.entries_insert_of_notMem hk, hentries, Multiset.map_cons]
-  have himgLift : ∀ (g : PiCalculus.Name → PiCalculus.Name) (Δ Δ' : Context Atom),
-      Δ'.entries = Δ.entries.map (fun e => ⟨g e.1, e.2⟩) →
-      (Context.lift Δ').entries =
-        (Context.lift Δ).entries.map (fun e => ⟨liftRename g e.1, e.2⟩) := by
-    intro g Δ Δ' hentries
+  have himgSingle (g : PiCalculus.Name → PiCalculus.Name) (x : PiCalculus.Name)
+      (a : Logic.CLL.Proposition Atom) :=
+    himgIns g ∅ ∅ x a rfl Finmap.notMem_empty Finmap.notMem_empty
+  have himgBound (g : PiCalculus.Name → PiCalculus.Name) (Δ Δ' : Context Atom)
+      (a : Logic.CLL.Proposition Atom)
+      (hentries : Δ'.entries = Δ.entries.map (fun e => ⟨g e.1, e.2⟩)) :
+      (Δ'.lift.insert (.var 0) a).entries =
+        (Δ.lift.insert (.var 0) a).entries.map (fun e => ⟨liftRename g e.1, e.2⟩) := by
+    refine himgIns (liftRename g) _ _ (.var 0) a ?_ (hvar0 Δ) (hvar0 Δ')
     simp only [Context.lift, Context.mapKeys, hentries, Multiset.map_map,
       Function.comp_def, hlr]
   have himgUnion : ∀ (g : PiCalculus.Name → PiCalculus.Name)
@@ -753,45 +747,9 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         have hwO : w ∈ (((∅ : Context Atom).insert w a.dual).insert x a) :=
           Finmap.mem_insert.2 (Or.inr hwS)
         have hwx' : g w ≠ g x := fun heq => hwx (hg w hwO x hxO heq)
-        have hgE : ∀ x ∈ (∅ : Context Atom), ∀ y ∈ (∅ : Context Atom), g x = g y → x = y := by
-          intro x hx y hy hxy
-          exact (Finmap.notMem_empty hx).elim
-        obtain ⟨E', hE'⟩ := hmk g (∅ : Context Atom) hgE
-        have hwE' : g w ∉ E' := by
-          intro h
-          obtain ⟨y, hy, _⟩ := (hmemI g ∅ E' hE' _).mp h
-          exact Finmap.notMem_empty hy
-        have hS' : (E'.insert (g w) a.dual).entries =
-            ((∅ : Context Atom).insert w a.dual).entries.map
-              (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g ∅ E' w a.dual hE' Finmap.notMem_empty hwE'
-        have hxS : x ∉ (∅ : Context Atom).insert w a.dual := by
-          intro h
-          rw [Finmap.mem_insert] at h
-          obtain h | h := h
-          · exact hwx h.symm
-          · exact Finmap.notMem_empty h
-        have hxS' : g x ∉ E'.insert (g w) a.dual := by
-          intro h
-          rw [Finmap.mem_insert] at h
-          obtain h | h := h
-          · exact hwx (hg x hxO w hwO h).symm
-          · obtain ⟨y, hy, _⟩ := (hmemI g ∅ E' hE' _).mp h
-            exact Finmap.notMem_empty hy
-        have hO' : ((E'.insert (g w) a.dual).insert (g x) a).entries =
-            ((((∅ : Context Atom).insert w a.dual).insert x a)).entries.map
-              (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g _ _ x a hS' hxS hxS'
-        have hE'empty : E' = ∅ := by
-          apply Finmap.ext
-          rw [hE']
-          rfl
-        rw [hE'empty] at hO'
-        have heq : Δ' =
-            (((∅ : Context Atom).insert (g w) a.dual).insert (g x) a) := by
-          apply Finmap.ext
-          rw [hΔ', hO']
-        rw [heq]
+        have hO' := himgIns g _ _ x a (himgSingle g w a.dual)
+          (by simp [hwx.symm, Finmap.notMem_empty]) (by simp [hwx'.symm, Finmap.notMem_empty])
+        rw [Finmap.ext (hΔ'.trans hO'.symm)]
         exact HasType.ax hwx'
     | @cut Γ Δ a p q hp hq hdisj ihp ihq =>
         intro g hg Δ' hΔ'
@@ -819,39 +777,10 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         have heq : Δ' = Γ' ∪ D' := by
           apply Finmap.ext
           rw [hΔ', hun]
-        have hLiftΓ : (Context.lift Γ').entries =
-            (Context.lift Γ).entries.map
-              (fun e => ⟨liftRename g e.1, e.2⟩) :=
-          himgLift g Γ Γ' hΓ'
-        have hLiftΔ : (Context.lift D').entries =
-            (Context.lift Δ).entries.map
-              (fun e => ⟨liftRename g e.1, e.2⟩) :=
-          himgLift g Δ D' hD'
-        have hgkΓ : liftRename g (.var 0) ∉ Context.lift Γ' := by
-          rw [hlr0]
-          exact hvar0 Γ'
-        have hgkΔ : liftRename g (.var 0) ∉ Context.lift D' := by
-          rw [hlr0]
-          exact hvar0 D'
-        have hInsΓ :
-            ((Context.lift Γ').insert (liftRename g (.var 0)) a).entries =
-              (((Γ.lift).insert (.var 0) a)).entries.map
-                (fun e => ⟨liftRename g e.1, e.2⟩) :=
-          himgIns (liftRename g) _ _ (.var 0) a hLiftΓ (hvar0 Γ) hgkΓ
-        have hInsΔ :
-            ((Context.lift D').insert (liftRename g (.var 0)) a.dual).entries =
-              (((Δ.lift).insert (.var 0) a.dual)).entries.map
-                (fun e => ⟨liftRename g e.1, e.2⟩) :=
-          himgIns (liftRename g) _ _ (.var 0) a.dual hLiftΔ (hvar0 Δ) hgkΔ
-        rw [hlr0] at hInsΓ hInsΔ
-        have hp' : HasType ((Γ'.lift).insert (.var 0) a)
-            (p.rename (liftRename g)) :=
-          ihp (liftRename g) (hinjLift g Γ a hgΓ) _ hInsΓ
-        have hq' : HasType ((D'.lift).insert (.var 0) a.dual)
-            (q.rename (liftRename g)) :=
-          ihq (liftRename g) (hinjLift g Δ a.dual hgΔ) _ hInsΔ
         rw [heq]
-        exact HasType.cut hp' hq' hd'
+        exact HasType.cut
+          (ihp (liftRename g) (hinjLift g Γ a hgΓ) _ (himgBound g Γ Γ' a hΓ'))
+          (ihq (liftRename g) (hinjLift g Δ a.dual hgΔ) _ (himgBound g Δ D' a.dual hD')) hd'
     | @tensor Γ Δ x a b p q hp hq hdisj hxΓ hxΔ ihp ihq =>
         intro g hg Δ' hΔ'
         have hxU : x ∉ Γ ∪ Δ := by
@@ -910,22 +839,7 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         have heq : Δ' = (Γ' ∪ D').insert (g x) (.tensor a b) := by
           apply Finmap.ext
           rw [hΔ', hOuter]
-        have hLiftΓ : (Context.lift Γ').entries =
-            (Context.lift Γ).entries.map
-              (fun e => ⟨liftRename g e.1, e.2⟩) :=
-          himgLift g Γ Γ' hΓ'
-        have hgkΓ : liftRename g (.var 0) ∉ Context.lift Γ' := by
-          rw [hlr0]
-          exact hvar0 Γ'
-        have hInsΓ :
-            ((Context.lift Γ').insert (liftRename g (.var 0)) a).entries =
-              (((Γ.lift).insert (.var 0) a)).entries.map
-                (fun e => ⟨liftRename g e.1, e.2⟩) :=
-          himgIns (liftRename g) _ _ (.var 0) a hLiftΓ (hvar0 Γ) hgkΓ
-        rw [hlr0] at hInsΓ
-        have hp' : HasType ((Γ'.lift).insert (.var 0) a)
-            (p.rename (liftRename g)) :=
-          ihp (liftRename g) (hinjLift g Γ a hgΓ) _ hInsΓ
+        have hp' := ihp (liftRename g) (hinjLift g Γ a hgΓ) _ (himgBound g Γ Γ' a hΓ')
         have hsubP : ∀ k ∈ Δ.insert x b,
             k ∈ (Γ ∪ Δ).insert x (.tensor a b) := by
           intro k hk
@@ -950,19 +864,7 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         have hsub : ∀ k ∈ Γ, k ∈ Γ.insert x (.parr a b) := fun k hk =>
           Finmap.mem_insert.2 (Or.inr hk)
         obtain ⟨Γ', hΓ', hxG', heq⟩ := hstep g Γ x (.parr a b) Δ' hxΓ hg hΔ'
-        have hLift : (Context.lift Γ').entries =
-            (Context.lift Γ).entries.map
-              (fun e => ⟨liftRename g e.1, e.2⟩) :=
-          himgLift g Γ Γ' hΓ'
-        have hgk0 : liftRename g (.var 0) ∉ Context.lift Γ' := by
-          rw [hlr0]
-          exact hvar0 Γ'
-        have hIns0 :
-            ((Context.lift Γ').insert (liftRename g (.var 0)) a).entries =
-              (((Γ.lift).insert (.var 0) a)).entries.map
-                (fun e => ⟨liftRename g e.1, e.2⟩) :=
-          himgIns (liftRename g) _ _ (.var 0) a hLift (hvar0 Γ) hgk0
-        rw [hlr0] at hIns0
+        have hIns0 := himgBound g Γ Γ' a hΓ'
         have hfresh :
             PiCalculus.liftName 0 x ∉ (Γ.lift).insert (.var 0) a := by
           intro h
@@ -1087,34 +989,8 @@ theorem HasType.subst {Γ : Context Atom} {a : Logic.CLL.Proposition Atom}
         rw [heq]
         exact HasType.with hp' hq' hxG'
     | @one x =>
-        intro g hg Δ' hΔ'
-        have hxO : x ∈ (∅ : Context Atom).insert x .one :=
-          Finmap.mem_insert.2 (Or.inl rfl)
-        have hgE : ∀ x ∈ (∅ : Context Atom), ∀ y ∈ (∅ : Context Atom), g x = g y → x = y := by
-          intro x hx y hy hxy
-          exact (Finmap.notMem_empty hx).elim
-        obtain ⟨E', hE'⟩ := hmk g (∅ : Context Atom) hgE
-        have hxE' : g x ∉ E' := by
-          intro h
-          obtain ⟨y, hy, heq⟩ := (hmemI g ∅ E' hE' _).mp h
-          have hyO : y ∈ (∅ : Context Atom).insert x .one :=
-            (Finmap.notMem_empty hy).elim
-          have heqy : y = x := hg y hyO x hxO heq
-          subst heqy
-          exact Finmap.notMem_empty hy
-        have hO' : (E'.insert (g x) .one).entries =
-            (((∅ : Context Atom).insert x .one)).entries.map
-              (fun e => ⟨g e.1, e.2⟩) :=
-          himgIns g ∅ E' x .one hE' Finmap.notMem_empty hxE'
-        have hE'empty : E' = ∅ := by
-          apply Finmap.ext
-          rw [hE']
-          rfl
-        rw [hE'empty] at hO'
-        have heq : Δ' = (∅ : Context Atom).insert (g x) .one := by
-          apply Finmap.ext
-          rw [hΔ', hO']
-        rw [heq]
+        intro g _ Δ' hΔ'
+        rw [Finmap.ext (hΔ'.trans (himgSingle g x .one).symm)]
         exact HasType.one
     | @bot Γ x p hp hxΓ ihp =>
         intro g hg Δ' hΔ'

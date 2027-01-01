@@ -42,7 +42,8 @@ quasi-concave on $S_{>d}$: the set $S_{>d}$ is convex, and $H(ax + by) > \min(H(
 all distinct $x, y \in S_{>d}$ and all real numbers $a, b > 0$ with $a + b = 1$. Neither
 compactness of $S$, nor $d \in S$, nor a pair of $S$ above $d$ in both coordinates is needed.
 
-Source: Derived here from the repository page [The Nash product is strictly quasi-concave where both players gain](https://github.com/facebookresearch/atlas-lean/blob/0400680878d0e6a9dc821c54d24b46cc51be8085/graph/roadmap/GameTheory/cooperative-games/nash-bargaining-solution/strict-quasi-concavity-of-the-nash-product.md). -/
+Source: Derived here from the repository page `strict-quasi-concavity-of-the-nash-product.md` under
+`graph/roadmap/GameTheory/cooperative-games/nash-bargaining-solution`. -/
 public theorem strictQuasiconcaveOn_nashProduct_of_convex {S : Set (ℝ × ℝ)} (hconv : Convex ℝ S)
     (d : ℝ × ℝ) :
     MathlibExt.Economics.Consumer.StrictQuasiconcaveOn {s ∈ S | d.1 < s.1 ∧ d.2 < s.2}

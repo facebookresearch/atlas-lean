@@ -56,12 +56,8 @@ factor, and the Strehl–Franel identity finishes the calculation.
 
 ## Implementation notes
 
-`fried_alternating_binomial_identity` keeps the full name, the statement and the docstring it had
-as a wanted theorem in `WantedExt.Combinatorics.Enumerative.TenOeisConjecturesWanted`. Neither
-hypothesis is needed for the identity: the proof does not use `s ≤ 2 * r`, and when `r > n` both
-sides vanish because `2n - 2r < 0`. Both are kept so that the statement stays the one of its
-source, and the unused-variables linter is turned off for this declaration because of
-`s ≤ 2 * r`.
+`fried_alternating_binomial_identity` omits the unused hypothesis `s ≤ 2 * r` from the source
+statement (keeping `r ≤ n`, which the proof uses).
 
 ## References
 
@@ -89,18 +85,16 @@ private theorem signedChoose_eq_zero (a b : ℤ) (h : a < b ∨ b < 0) :
     simp [Nat.choose_eq_zero_of_lt hlt]
   · rfl
 
-set_option linter.unusedVariables false in
 /-- **Fried's alternating binomial identity.** For integers $a$ and $b$ let $\binom{a}{b}$ be the
 binomial coefficient when $a, b \ge 0$ (so $0$ when $b > a$), and $0$ when $a < 0$ or $b < 0$.
-For natural numbers $n$, $r$, $s$ with $r \le n$ and $s \le 2r$, with all arguments computed in
-the integers,
+For natural numbers $n$, $r$, $s$ with $r \le n$, with all arguments computed in the integers,
 $$\sum_{k=0}^{n} (-1)^k \binom{n}{k} \binom{2n-2r}{n-k} \binom{n-k}{n-2r+s}
 \binom{2r-k-s}{n-s} = (-1)^n \binom{n}{2r-n} \binom{2n-2r}{n-s}.$$
 
 Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Lemma 1 (`jis-2026-26.1.8-lem-1`). -/
-theorem fried_alternating_binomial_identity (n r s : ℕ) (hr : r ≤ n)
-    (hs : s ≤ 2 * r) :
+(2026), Article 26.1.8, Lemma 1 (`jis-2026-26.1.8-lem-1`).
+The source assumes $s \le 2r$; the case $s > 2r$ (where both sides vanish) is derived here. -/
+theorem fried_alternating_binomial_identity (n r s : ℕ) (hr : r ≤ n) :
     let C : ℤ → ℤ → ℤ := fun a b => if 0 ≤ a ∧ 0 ≤ b then (a.toNat.choose b.toNat : ℤ) else 0
     ∑ k ∈ Finset.range (n + 1),
         (-1) ^ k * C n k * C (2 * n - 2 * r) (n - k) * C (n - k) (n - 2 * r + s) *
@@ -467,9 +461,8 @@ public theorem coeff_diag_trinomial_product_eq_franel (n : ℕ) :
               signedChoose (2 * n - 2 * r) (n - s))) := by
         conv_rhs => simp only [Finset.mul_sum]
         apply Finset.sum_congr rfl
-        intro s hs
-        have hs' : s ≤ 2 * r := by simpa using Finset.mem_range.mp hs
-        have h := fried_alternating_binomial_identity n r s hr' hs'
+        intro s _
+        have h := fried_alternating_binomial_identity n r s hr'
         change (∑ k ∈ Finset.range (n + 1), (-1 : ℤ) ^ k * signedChoose n k *
             signedChoose (2 * n - 2 * r) (n - k) * signedChoose (n - k) (n - 2 * r + s) *
             signedChoose (2 * r - k - s) (n - s)) = _ at h

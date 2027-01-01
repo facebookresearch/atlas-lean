@@ -9,8 +9,8 @@ There is a function $\delta(n)\to 0$ such that, with probability tending to one 
 ## Depends on
 
 - [Resolution refutation](../../../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md) and its line-count convention (journal §2.1).
-- The perfect matching formula on a finite bipartite graph: one incident edge at each left **and** each right vertex, encoded by clauses (1.1a)–(1.1d).
-- The law of independent uniform left neighborhoods of the indicated size (journal §2.3), and the meaning of asymptotically almost surely for this sequence of finite laws.
+- [Perfect matching formula of a bipartite graph](perfect-matching-formula.md): one incident edge at each left **and** each right vertex, encoded by clauses (1.1a)–(1.1d).
+- The law of independent uniform left neighborhoods of the indicated size (journal §2.3), the uniform law on [Graph Choices](graph-choices.md), and the meaning of asymptotically almost surely for this sequence of finite laws.
 
 ## Proof depends on
 

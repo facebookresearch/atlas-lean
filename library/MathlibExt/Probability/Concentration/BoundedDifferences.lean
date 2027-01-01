@@ -33,7 +33,17 @@ Analysis of Randomized Algorithms (2009), Chapter 1.
 open Finset
 
 open scoped NNReal in
-private theorem finite_hoeffding {ι : Type*} [Fintype ι] [Nonempty ι]
+/-- **Hoeffding's lemma for a law on a finite set.** Let $I$ be a finite nonempty set, $p$ a
+probability vector on $I$ ($p_a \ge 0$ for every $a$ and $\sum_a p_a = 1$), $g$ a real function on
+$I$ and $c$ a real number with $|g(a) - g(a')| \le c$ for all $a, a' \in I$. Then, for every real
+number $s$,
+$$\sum_a p_a \exp\Bigl(s \bigl(g(a) - \sum_b p_b\, g(b)\bigr)\Bigr) \le \exp(s^2 c^2 / 8).$$
+
+Source: Hoeffding's lemma for a random variable with values in an interval of length $c$, here for
+a law on a finite set: W. Hoeffding, *Probability Inequalities for Sums of Bounded Random
+Variables*, Journal of the American Statistical Association 58 (1963), 13–30 (not read;
+unverified). -/
+theorem finite_hoeffding {ι : Type*} [Fintype ι] [Nonempty ι]
     (p : ι → ℝ) (hp_nonneg : ∀ a, 0 ≤ p a) (hp_sum : ∑ a, p a = 1)
     (g : ι → ℝ) (c : ℝ)
     (hbd : ∀ a a', |g a - g a'| ≤ c) (s : ℝ) :

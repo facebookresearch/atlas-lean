@@ -16,16 +16,11 @@ $$H^* = \{s(\sigma_A - \sigma_B) : s \ge 0,\ A, B \subseteq \Delta(Z) \text{ non
 
 **Lemma.** $H^*$ is a linear subspace of $C(\mathcal U)$, closed under pointwise maximum and minimum, containing the constants, and dense in $C(\mathcal U)$ for the sup norm.
 
-## Depends on
-
-None beyond the definitions on this page.
-
-## Proof depends on
-
-- [Support functions of menus](support-functions-of-menus.md)
-- [Stone–Weierstrass theorem for lattices of continuous functions](../../../../Topology/function-spaces/stone-weierstrass-lattice.md)
-
-
 ## Sources
 
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, `ContinuousMap.sublattice_closure_eq_top`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean#L163-L166.
+  For the lattice Stone–Weierstrass step.
+- ATLAS-Lean, `MathlibExt.Economics.MenuSupportFunctionsWanted.menuSupportFunctions_mixture_union_singleton_ball`
+  (`library/Domains/Economics/MenuSupportFunctions.lean`, lines 176–201), for the support functions
+  of mixtures, unions, singleton menus, and balls.
 - T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix A (p. 290) defines $H^*$ and states that it is a dense linear subspace and a vector lattice. It cites the Supplemental material to Dekel, Lipman, Rustichini and Sarver (2007), Lemma 10, and Dekel, Lipman and Rustichini (2001), Lemma 11. (not read; unverified)

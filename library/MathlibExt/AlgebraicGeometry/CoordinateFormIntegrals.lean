@@ -37,7 +37,8 @@ divided by the two factorials.
 `WedgeTheory` (the smoothness of that pointwise wedge) and `IntegrationTheory`
 (integrability, linearity and Stokes for that integral) are hypothesis
 classes; everything using them is conditional on them. Their instances are
-requested in `WantedExt/AlgebraicGeometry/ManifoldDifferentialFormsWanted.lean`.
+proved in `MathlibExt/AlgebraicGeometry/ManifoldDifferentialFormsWedgeTheory.lean`
+and `MathlibExt/AlgebraicGeometry/ManifoldDifferentialFormsIntegrationTheory.lean`.
 TauCetiProject/TauCeti at 62bbc0596dc3539d488232e4e924a338548ea0a9 proves the
 corresponding facts for its own form API in
 `Geometry/Manifold/DifferentialForm/Wedge/Smooth/Basic.lean`,
@@ -102,7 +103,8 @@ def wedgePower [WedgeTheory n M] (α : Forms n M 2) : (p : ℕ) → Forms n M (2
   | p + 1 => castForm n M (Nat.mul_succ 2 p).symm
       (WedgeTheory.wedge (2 * p) 2 (wedgePower α p) α)
 
-/-- Actual smooth partition data with supports inside the selected charts. -/
+/-- A finite smooth nonnegative partition of unity whose weights have compact supports inside the
+selected charts. -/
 structure IntegrationAtlas where
   count : ℕ
   centre : Fin count → M

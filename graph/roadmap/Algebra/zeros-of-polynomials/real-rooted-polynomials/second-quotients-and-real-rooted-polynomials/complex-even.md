@@ -9,7 +9,7 @@ then every zero of $P$ is simple, and distinct zeros have distinct absolute valu
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on
@@ -17,10 +17,7 @@ then every zero of $P$ is simple, and distinct zeros have distinct absolute valu
 - [Normalizing the first two coefficients](normalize.md)
 - [Dominant terms on the normalized circles](dominant-circles.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
-
-## Expansion
-
-Compare the counts in successive open disks, using the strict boundary comparison, and account for the last zero outside the largest disk. Undo the normalization without changing multiplicities or equality of moduli.
+- [A polynomial over an integral domain has at most as many roots as its degree](../../card-roots-le-degree.md), for at most one zero outside the largest disk.
 
 ## Sources
 

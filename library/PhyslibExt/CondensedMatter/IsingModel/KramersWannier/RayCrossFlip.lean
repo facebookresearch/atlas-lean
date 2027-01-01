@@ -99,7 +99,7 @@ lemma rpc_hCrossEdge_isRayEdge_right (u v : Site 2) (h0 : v 0 = u 0 + 1)
 /-- For lattice edges, the ray of the right neighbour crosses exactly the edges crossed by the ray
 of `u` and `rpc_hCrossEdge u`. -/
 lemma rpc_rayEdge_horizontalStep (u v : Site 2) (h0 : v 0 = u 0 + 1) (h1 : v 1 = u 1)
-    {p q : Site 2} (_hadj : (hypercubicLattice 2).Adj p q) :
+    {p q : Site 2} :
     jec_rayEdge v s(p, q) ↔ (jec_rayEdge u s(p, q) ∨ s(p, q) = rpc_hCrossEdge u) := by
   rw [jec_rayEdge_mk, jec_rayEdge_mk, rpc_hCrossEdge, Sym2.eq_iff]
   constructor
@@ -168,7 +168,7 @@ lemma rpc_rayCount_edges_split (u v : Site 2) (h0 : v 0 = u 0 + 1) (h1 : v 1 = u
   exact rpc_countP_split (jec_rayEdge u) (jec_rayEdge v) (rpc_hCrossEdge u)
     (rpc_hCrossEdge_isRayEdge_left u) l (fun e he => by
       obtain ⟨p, q, rfl, hadj⟩ := hl e he
-      exact rpc_rayEdge_horizontalStep u v h0 h1 hadj)
+      exact rpc_rayEdge_horizontalStep u v h0 h1)
 
 /-- The ray count of `u + (1, 0)` exceeds that of `u` by the number of traversals of
 `rpc_hCrossEdge u`. -/
@@ -208,7 +208,7 @@ lemma rpc_vCrossEdge_isWallEdge_left (u : Site 2) : ¬ jec_wallEdge u (rpc_vCros
 /-- For lattice edges, the wall of the upper neighbour contains exactly the edges in the wall of `u`
 and `rpc_vCrossEdge u`. -/
 lemma rpc_wallEdge_verticalStep (u v : Site 2) (h0 : v 0 = u 0) (h1 : v 1 = u 1 + 1)
-    {p q : Site 2} (_hadj : (hypercubicLattice 2).Adj p q) :
+    {p q : Site 2} :
     jec_wallEdge v s(p, q) ↔ (jec_wallEdge u s(p, q) ∨ s(p, q) = rpc_vCrossEdge u) := by
   rw [jec_wallEdge_mk, jec_wallEdge_mk, rpc_vCrossEdge, Sym2.eq_iff]
   constructor
@@ -260,7 +260,7 @@ lemma rpc_wallCount_edges_split (u v : Site 2) (h0 : v 0 = u 0) (h1 : v 1 = u 1 
   exact rpc_countP_split (jec_wallEdge u) (jec_wallEdge v) (rpc_vCrossEdge u)
     (rpc_vCrossEdge_isWallEdge_left u) l (fun e he => by
       obtain ⟨p, q, rfl, hadj⟩ := hl e he
-      exact rpc_wallEdge_verticalStep u v h0 h1 hadj)
+      exact rpc_wallEdge_verticalStep u v h0 h1)
 
 /-- The wall count of `u + (0, 1)` exceeds that of `u` by the number of traversals of
 `rpc_vCrossEdge u`. -/

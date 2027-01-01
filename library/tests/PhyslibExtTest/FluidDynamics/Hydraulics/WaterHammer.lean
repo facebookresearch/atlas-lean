@@ -119,20 +119,15 @@ example : ∀ (t : Time) (x : Space 1),
       (scalarWaveField (FluidDynamics.TravelingWave.hR 1 Real.sin)) t x 1 := by
   refine waveEquation_head (a := 1) (g := 1) (A := 1)
     (h := FluidDynamics.TravelingWave.hR 1 Real.sin)
-    (q := FluidDynamics.TravelingWave.qR 1 1 1 Real.sin)
     (ht := fun t x => -Real.cos (x - t)) (hx := fun t x => Real.cos (x - t))
     (qt := fun t x => -Real.cos (x - t)) (qx := fun t x => Real.cos (x - t))
     (hxx := fun t x => -Real.sin (x - t)) (qxt := fun t x => Real.sin (x - t))
     (qtx := fun t x => Real.sin (x - t))
-    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro t x
     simpa [FluidDynamics.TravelingWave.hR] using hasDerivAt_sin_sub_mul_time 1 t x
   · intro t x
-    simpa [FluidDynamics.TravelingWave.qR] using hasDerivAt_sin_sub_mul_time 1 t x
-  · intro t x
     simpa [FluidDynamics.TravelingWave.hR] using hasDerivAt_sin_sub_space t x
-  · intro t x
-    simpa [FluidDynamics.TravelingWave.qR] using hasDerivAt_sin_sub_space t x
   · intro t x
     norm_num
   · intro t x
@@ -153,19 +148,14 @@ example : ∀ (t : Time) (x : Space 1),
     ClassicalMechanics.WaveEquation
       (scalarWaveField (FluidDynamics.TravelingWave.qR 1 1 1 Real.sin)) t x 1 := by
   refine waveEquation_discharge (a := 1) (g := 1) (A := 1)
-    (h := FluidDynamics.TravelingWave.hR 1 Real.sin)
     (q := FluidDynamics.TravelingWave.qR 1 1 1 Real.sin)
     (ht := fun t x => -Real.cos (x - t)) (hx := fun t x => Real.cos (x - t))
     (qt := fun t x => -Real.cos (x - t)) (qx := fun t x => Real.cos (x - t))
     (qxx := fun t x => -Real.sin (x - t)) (hxt := fun t x => Real.sin (x - t))
     (htx := fun t x => Real.sin (x - t))
-    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · intro t x
-    simpa [FluidDynamics.TravelingWave.hR] using hasDerivAt_sin_sub_mul_time 1 t x
+    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro t x
     simpa [FluidDynamics.TravelingWave.qR] using hasDerivAt_sin_sub_mul_time 1 t x
-  · intro t x
-    simpa [FluidDynamics.TravelingWave.hR] using hasDerivAt_sin_sub_space t x
   · intro t x
     simpa [FluidDynamics.TravelingWave.qR] using hasDerivAt_sin_sub_space t x
   · intro t x
@@ -190,25 +180,15 @@ example : ∀ (t : Time) (x : Space 1),
       (scalarWaveField (FluidDynamics.TravelingWave.hL 1 Real.sin)) t x 1 := by
   refine waveEquation_head (a := 1) (g := 1) (A := 1)
     (h := FluidDynamics.TravelingWave.hL 1 Real.sin)
-    (q := FluidDynamics.TravelingWave.qL 1 1 1 Real.sin)
     (ht := fun t x => Real.cos (x + t)) (hx := fun t x => Real.cos (x + t))
     (qt := fun t x => -Real.cos (x + t)) (qx := fun t x => -Real.cos (x + t))
     (hxx := fun t x => -Real.sin (x + t)) (qxt := fun t x => Real.sin (x + t))
     (qtx := fun t x => Real.sin (x + t))
-    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro t x
     simpa [FluidDynamics.TravelingWave.hL] using hasDerivAt_sin_add_mul_time 1 t x
   · intro t x
-    convert (hasDerivAt_sin_add_mul_time 1 t x).neg using 1
-    · funext s
-      simp [FluidDynamics.TravelingWave.qL]
-    · simp
-  · intro t x
     simpa [FluidDynamics.TravelingWave.hL] using hasDerivAt_sin_add_space t x
-  · intro t x
-    convert (hasDerivAt_sin_add_space t x).neg using 1
-    · funext y
-      simp [FluidDynamics.TravelingWave.qL]
   · intro t x
     norm_num
   · intro t x

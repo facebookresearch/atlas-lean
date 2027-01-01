@@ -28,6 +28,7 @@ namespace MetaMathlibExt
 namespace weakAscent_wilf_class61
 
 open List
+open weakAscent_wilf_class93 (contains_triple pair_append triple_append)
 
 private def forbidden (s : Bool) (a b c : ℕ) : Prop :=
   (a = c ∧ a < b) ∨ (a < b ∧ b = c) ∨
@@ -38,23 +39,9 @@ private def avoids (s : Bool) (w : List ℕ) : Prop :=
   ∀ a b c, [a, b, c] <+ w → ¬ forbidden s a b c
 private theorem pattern_iff (s : Bool) (w : List ℕ) :
     (∀ p ∈ patterns s, ¬ ContainsPattern w p) ↔ avoids s w := by
-  have match_three (p : List ℕ) (hp : p.length = 3) :
-      ContainsPattern w p ↔ ∃ a b c, [a, b, c] <+ w ∧
-        ∀ i < 3, ∀ j < 3,
-          ([a, b, c].getD i 0 < [a, b, c].getD j 0 ↔ p.getD i 0 < p.getD j 0) := by
-    constructor
-    · rintro ⟨l, hl, he, ho⟩
-      obtain ⟨a, b, c, rfl⟩ := length_eq_three.mp (he.trans hp)
-      exact ⟨a, b, c, hl, hp ▸ ho⟩
-    · rintro ⟨a, b, c, hl, ho⟩
-      exact ⟨[a, b, c], hl, hp.symm, hp.symm ▸ ho⟩
   cases s <;> simp only [patterns, Bool.false_eq_true, ite_false, ite_true,
-    Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq]
-    <;> rw [match_three _ rfl, match_three _ rfl, match_three _ rfl, match_three _ rfl]
-    <;> simp only [Nat.forall_lt_succ_left, Nat.not_lt_zero, forall_false,
-      List.getD_cons_zero, List.getD_cons_succ, List.getD_nil]
-    <;> simp only [avoids, forbidden, Bool.false_eq_true, ite_false, ite_true]
-    <;> grind
+    Finset.mem_insert, Finset.mem_singleton, forall_eq_or_imp, forall_eq, contains_triple,
+    avoids, forbidden] <;> grind
 
 private def bounded : ℕ → ℕ → List ℕ → Prop
   | _, _, [] => True
@@ -194,101 +181,23 @@ private theorem shape_node (s : Bool) (a : ℕ) (r v : List ℕ)
     (hv : v.Pairwise (· > ·)) (hl : ∀ x ∈ v, x < a)
     (hh : ∀ x ∈ r, a < x) (hr : shape s r) : shape s (node s a r v) := by
   have hd : v.Nodup := hv.imp (fun h => ne_of_gt h)
-  have har : a ∉ r := fun hx => (hh a hx).ne rfl
-  have hav : a ∉ v := fun hx => (hl a hx).ne rfl
-  have sep : ∀ x ∈ r, ∀ y ∈ v, x ≠ y := by
-    intro x hx y hy
-    have := hh x hx
-    have := hl y hy
-    omega
-  have hp : (node s a r v).Nodup := by
-    cases s with
-    | false => exact nodup_cons.mpr ⟨by simp [har, hav], nodup_append.mpr ⟨hr.1, hd, sep⟩⟩
-    | true => exact nodup_cons.mpr ⟨by simp [har, hav],
-        nodup_append.mpr ⟨hd, hr.1, fun x hx y hy => (sep y hy x hx).symm⟩⟩
-  refine ⟨hp, ?_⟩
+  have hrr {x y} (h : [x, y] <+ r) : a < x ∧ a < y := by
+    simpa using fun u hu => hh u (h.subset hu)
+  have hvv {x y} (h : [x, y] <+ v) : y < x ∧ x < a :=
+    ⟨by simpa using hv.sublist h, hl x (h.subset (by simp))⟩
+  constructor
+  · have := hr.1
+    cases s <;> simp only [node] <;> grind
   intro x y z hs
-  have hvshape : ∀ x y z, [x, y, z] <+ v → ¬ badDistinct s x y z := by
-    intro x y z hs
-    have he := hv.sublist hs
-    simp at he
-    cases s <;> simp only [badDistinct, Bool.false_eq_true, ite_false, ite_true] <;> omega
-  change [x, y, z] <+ a :: (if s then v ++ r else r ++ v) at hs
-  rcases cons_sublist_cons'.mp hs with hskip | ⟨hxa, hpair⟩
-  · have hs := hskip
-    cases s <;> simp only [Bool.false_eq_true, ite_false, ite_true] at hs
-    · have hsplit : [x, y, z] <+ r ∨ ([x, y] <+ r ∧ z ∈ v) ∨
-        (x ∈ r ∧ [y, z] <+ v) ∨ [x, y, z] <+ v := by
-        rw [sublist_append_iff] at hs
-        simpa [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm,
-          or_left_comm, or_assoc] using hs
-      rcases hsplit with hs | ⟨hxy, hz⟩ | ⟨hx, hyz⟩ | hs
-      · exact hr.2 x y z hs
-      · have hx := hh x (hxy.subset (by simp))
-        have hy := hh y (hxy.subset (by simp))
-        have hz := hl z hz
-        simp only [badDistinct, Bool.false_eq_true, ite_false]
-        omega
-      · have hx := hh x hx
-        have hz := hl z (hyz.subset (by simp))
-        have hy := hv.sublist hyz
-        simp at hy
-        simp only [badDistinct, Bool.false_eq_true, ite_false]
-        omega
-      · exact hvshape x y z hs
-    · have hsplit : [x, y, z] <+ v ∨ ([x, y] <+ v ∧ z ∈ r) ∨
-        (x ∈ v ∧ [y, z] <+ r) ∨ [x, y, z] <+ r := by
-        rw [sublist_append_iff] at hs
-        simpa [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm,
-          or_left_comm, or_assoc] using hs
-      rcases hsplit with hs | ⟨hxy, hz⟩ | ⟨hx, hyz⟩ | hs
-      · exact hvshape x y z hs
-      · have hx := hl x (hxy.subset (by simp))
-        have hy := hl y (hxy.subset (by simp))
-        have hz := hh z hz
-        simp only [badDistinct, ite_true]
-        omega
-      · have hx := hl x hx
-        have hy := hh y (hyz.subset (by simp))
-        have hz := hh z (hyz.subset (by simp))
-        simp only [badDistinct, ite_true]
-        omega
-      · exact hr.2 x y z hs
-  · subst a
-    have hs := hpair
-    cases s <;> simp only [Bool.false_eq_true, ite_false, ite_true] at hs
-    · have hsplit : [y, z] <+ r ∨ (y ∈ r ∧ z ∈ v) ∨ [y, z] <+ v := by
-        rw [sublist_append_iff] at hs
-        simpa [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm,
-          or_left_comm, or_assoc] using hs
-      rcases hsplit with hs | ⟨hy, hz⟩ | hs
-      · have := hh y (hs.subset (by simp))
-        have := hh z (hs.subset (by simp))
-        simp only [badDistinct, Bool.false_eq_true, ite_false]; omega
-      · have := hh y hy
-        have := hl z hz
-        simp only [badDistinct, Bool.false_eq_true, ite_false]; omega
-      · have hd := hv.sublist hs
-        have := hl z (hs.subset (by simp))
-        have := hl y (hs.subset (by simp))
-        simp at hd
-        simp only [badDistinct, Bool.false_eq_true, ite_false]; omega
-    · have hsplit : [y, z] <+ v ∨ (y ∈ v ∧ z ∈ r) ∨ [y, z] <+ r := by
-        rw [sublist_append_iff] at hs
-        simpa [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm,
-          or_left_comm, or_assoc] using hs
-      rcases hsplit with hs | ⟨hy, hz⟩ | hs
-      · have hd := hv.sublist hs
-        have := hl z (hs.subset (by simp))
-        have := hl y (hs.subset (by simp))
-        simp at hd
-        simp only [badDistinct, ite_true]; omega
-      · have := hl y hy
-        have := hh z hz
-        simp only [badDistinct, ite_true]; omega
-      · have := hh y (hs.subset (by simp))
-        have := hh z (hs.subset (by simp))
-        simp only [badDistinct, ite_true]; omega
+  rcases cons_sublist_cons'.mp hs with hs | ⟨rfl, ht⟩
+  · have hvvv (h : [x, y, z] <+ v) : z < y ∧ y < x := by
+      have := hv.sublist h
+      simp at this
+      omega
+    have := hr.2 x y z
+    cases s <;> rcases (triple_append ..).mp hs with h | ⟨h, hz⟩ | ⟨hx, h⟩ | h <;>
+      grind [badDistinct]
+  · cases s <;> rcases (pair_append ..).mp ht with h | ⟨hy, hz⟩ | h <;> grind [badDistinct]
 
 private def turn (s : Bool) (w : List ℕ) : List ℕ :=
   match w with
@@ -411,13 +320,7 @@ private theorem avoids_zeros_iff (s : Bool) (k : ℕ) (t : List ℕ)
       have he := h a b c (sublist_append_of_sublist_right hs)
       exact he (Or.inr (Or.inr hb))
   · intro h a b c hs
-    have split : [a, b, c] <+ replicate (k + 1) 0 ∨
-        ([a, b] <+ replicate (k + 1) 0 ∧ c ∈ t) ∨
-        (a ∈ replicate (k + 1) 0 ∧ [b, c] <+ t) ∨ [a, b, c] <+ t := by
-      rw [sublist_append_iff] at hs
-      simpa [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm,
-        or_assoc] using hs
-    rcases split with hs | ⟨hs, hc⟩ | ⟨ha, hs⟩ | hs
+    rcases (triple_append ..).mp hs with hs | ⟨hs, hc⟩ | ⟨ha, hs⟩ | hs
     · have ha := eq_of_mem_replicate (hs.subset (by simp : a ∈ [a, b, c]))
       have hb := eq_of_mem_replicate (hs.subset (by simp : b ∈ [a, b, c]))
       have hc := eq_of_mem_replicate (hs.subset (by simp : c ∈ [a, b, c]))

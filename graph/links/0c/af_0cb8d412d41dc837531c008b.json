@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/correlation-inequalities/noise-sensitivity/noise-covariance.md"}], "id": "af_0cb8d412d41dc837531c008b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Probability.NoiseSensitivityAndStability.noiseCovariance"}}]}

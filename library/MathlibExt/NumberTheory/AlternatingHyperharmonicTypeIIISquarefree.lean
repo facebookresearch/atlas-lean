@@ -117,13 +117,7 @@ private theorem sum_Icc_isEquivalent {u v : ℕ → ℝ} (huv : u ~[atTop] v)
 /-- A sequence equivalent to an eventually positive one is eventually positive. -/
 private theorem eventually_pos_of_isEquivalent {u v : ℕ → ℝ} (huv : u ~[atTop] v)
     (hu : ∀ᶠ i in atTop, 0 < u i) : ∀ᶠ i in atTop, 0 < v i := by
-  filter_upwards [huv.isLittleO.bound (show (0 : ℝ) < 1 / 2 by norm_num), hu] with i hi hui
-  rw [Pi.sub_apply, Real.norm_eq_abs, Real.norm_eq_abs] at hi
-  by_contra hneg
-  push Not at hneg
-  rw [abs_of_nonpos hneg] at hi
-  have := (abs_le.1 hi).2
-  linarith
+  exact huv.symm.eventually_pos hu
 
 /-- Equivalence along the even and the odd indices gives equivalence. -/
 private theorem isEquivalent_of_even_odd {u v : ℕ → ℝ}
@@ -594,17 +588,21 @@ public theorem _root_.MetaMathlibExt.alternatingHyperharmonic_typeIII_two_even (
     simp [pow_succ, pow_mul]
     ring
 
+/-- For `1 ≤ n`, the order-two alternating sum of `b` at `2n - 1` equals its value at `2n`
+plus `b (2n)`. -/
+private theorem alt_two_pred (b : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) :
+    signedIteratedPartialSum true b 2 (2 * n - 1) =
+      signedIteratedPartialSum true b 2 (2 * n) + b (2 * n) := by
+  obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 := ⟨n - 1, by omega⟩
+  rw [show 2 * (j + 1) - 1 = 2 * j + 1 by omega,
+    show 2 * (j + 1) = 2 * j + 1 + 1 by omega, alt_succ _ 0 (2 * j + 1)]
+  simp [signedIteratedPartialSum_one, pow_succ, pow_mul]
+
 private theorem alt_two_odd (s : ℝ) {i : ℕ} (hi : 1 ≤ i) :
     signedIteratedPartialSum true (alternatingGeneralizedHarmonic s) 2 (2 * i - 1) =
       signedIteratedPartialSum true (alternatingGeneralizedHarmonic s) 2 (2 * i) +
         alternatingGeneralizedHarmonic s (2 * i) := by
-  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-  have h : signedIteratedPartialSum true (alternatingGeneralizedHarmonic s) 2 (2 * (j + 1)) =
-      signedIteratedPartialSum true (alternatingGeneralizedHarmonic s) 2 (2 * j + 1) +
-        (-1) ^ (2 * j + 1) * alternatingGeneralizedHarmonic s (2 * (j + 1)) :=
-    alt_succ _ 0 (2 * j + 1)
-  rw [show 2 * (j + 1) - 1 = 2 * j + 1 by omega, h]
-  simp [pow_succ, pow_mul]
+  exact alt_two_pred _ hi
 
 private theorem zeta_partial_tendsto {q : ℕ} (hq : 2 ≤ q) :
     Tendsto (fun i : ℕ => ∑ m ∈ Icc 1 i, 1 / (m : ℝ) ^ q) atTop
@@ -713,55 +711,62 @@ private theorem log_two_mul_isEquivalent :
   rw [Real.log_mul (by norm_num) this.ne']
   ring
 
+private theorem log_block_isEquivalent {t : ℕ → ℕ}
+    (ht : (fun n => (t n : ℝ)) ~[atTop] fun n : ℕ => 2 * (n : ℝ)) :
+    (fun n => Real.log (t n)) ~[atTop] fun n : ℕ => Real.log n :=
+  (ht.log (tendsto_natCast_atTop_atTop.const_mul_atTop two_pos)).trans log_two_mul_isEquivalent
+
+-- Translating a model at index `2n` or `2n-1` back to the subsequence parameter `n`.
+private theorem block_model_isEquivalent {t : ℕ → ℕ}
+    (ht : (fun n => (t n : ℝ)) ~[atTop] fun n : ℕ => 2 * (n : ℝ)) (L : ℝ) (d b : ℕ) :
+    (fun n => L * (t n : ℝ) ^ d * Real.log (t n) ^ b /
+      ((2 ^ d * d.factorial : ℕ) : ℝ)) ~[atTop]
+      fun n : ℕ => L * (n : ℝ) ^ d * Real.log n ^ b / d.factorial := by
+  have h := (IsEquivalent.refl (u := fun _ : ℕ => L / ((2 ^ d * d.factorial : ℕ) : ℝ))).mul
+    ((ht.pow d).mul ((log_block_isEquivalent ht).pow b))
+  refine (h.congr_left (.of_forall fun n => ?_)).congr_right (.of_forall fun n => ?_)
+  · simp only [Pi.mul_apply, Pi.pow_apply]
+    ring
+  · simp only [Pi.mul_apply, Pi.pow_apply, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, mul_pow]
+    field_simp
+
+private theorem cast_two_mul_isEquivalent :
+    (fun n : ℕ => ((2 * n : ℕ) : ℝ)) ~[atTop] fun n : ℕ => 2 * (n : ℝ) := by
+  simpa only [Nat.cast_mul, Nat.cast_ofNat] using
+    (IsEquivalent.refl (u := fun n : ℕ => 2 * (n : ℝ)))
+
+/-- If the order-`r + 1` alternating sums of `c` at `2n` and `2n - 1` are both equivalent to
+`L (log n)^b` with `L > 0`, then the order-`r + 1 + 2d` sums at `n` are equivalent to
+`L n^d (log n)^b / (2^d d!)`. -/
+private theorem alt_of_parity_models {c : ℕ → ℝ} {L : ℝ} {b : ℕ} (r d : ℕ) (hL : 0 < L)
+    (he : (fun n => signedIteratedPartialSum true c (r + 1) (2 * n)) ~[atTop]
+      fun n : ℕ => L * Real.log n ^ b)
+    (ho : (fun n => signedIteratedPartialSum true c (r + 1) (2 * n - 1)) ~[atTop]
+      fun n : ℕ => L * Real.log n ^ b) :
+    signedIteratedPartialSum true c (r + 1 + 2 * d) ~[atTop]
+      fun n : ℕ => L * (n : ℝ) ^ d * Real.log n ^ b / ((2 ^ d * d.factorial : ℕ) : ℝ) := by
+  apply isEquivalent_of_even_odd
+  · rw [alt_even]
+    exact (iter_isEquivalent hL he d).trans
+      (block_model_isEquivalent cast_two_mul_isEquivalent L d b).symm
+  · rw [alt_odd]
+    exact (iter_isEquivalent hL ho d).trans
+      (block_model_isEquivalent two_mul_sub_one_isEquivalent L d b).symm
+
 /-- Type III numbers of odd order: `H_n^{(p,2y+1,3)} ~ n ^ y ζ̄(p) / (2 ^ y y!)`. -/
 private theorem typeIII_odd_order {y p : ℕ} (hp : 1 ≤ p) :
     (fun n : ℕ => signedIteratedPartialSum true (alternatingGeneralizedHarmonic p) (2 * y + 1) n)
       ~[atTop] fun n : ℕ => (n : ℝ) ^ y * alternatingZeta p / ((2 ^ y * y.factorial : ℕ) : ℝ) := by
-  set b := alternatingGeneralizedHarmonic (p : ℝ) with hb
   have hz := alternatingZeta_pos hp
-  have hlim := altHarmonic_tendsto hp
-  have hconst : ∀ {c : ℕ → ℝ}, Tendsto c atTop (𝓝 (alternatingZeta p)) →
-      c ~[atTop] fun i : ℕ => alternatingZeta p * Real.log i ^ 0 := by
-    intro c hc
-    refine ((isEquivalent_const_iff_tendsto hz.ne').2 hc).congr_right ?_
-    filter_upwards with i
-    simp
-  have he := iter_isEquivalent hz (hconst (hlim.comp tendsto_two_mul)) y
-  have ho := iter_isEquivalent hz (hconst (hlim.comp tendsto_two_mul_sub_one)) y
-  have heven : (fun n => signedIteratedPartialSum true b (2 * y + 1) (2 * n)) =
-      signedIteratedPartialSum false (fun i => b (2 * i)) (y + 1) := by
-    rw [show 2 * y + 1 = 0 + 1 + 2 * y by ring]
-    exact alt_even b 0 y
-  have hodd : (fun n => signedIteratedPartialSum true b (2 * y + 1) (2 * n - 1)) =
-      signedIteratedPartialSum false (fun i => b (2 * i - 1)) (y + 1) := by
-    rw [show 2 * y + 1 = 0 + 1 + 2 * y by ring]
-    exact alt_odd b 0 y
-  have hfac : (0 : ℝ) < y.factorial := by positivity
-  have hE : (fun n => signedIteratedPartialSum true b (2 * y + 1) (2 * n)) ~[atTop]
-      fun n => ((2 * n : ℕ) : ℝ) ^ y * alternatingZeta p / ((2 ^ y * y.factorial : ℕ) : ℝ) := by
-    rw [heven]
-    refine he.congr_right ?_
-    filter_upwards with n
-    push_cast
-    field_simp
-    ring
-  have hO : (fun n => signedIteratedPartialSum true b (2 * y + 1) (2 * n - 1)) ~[atTop]
-      fun n => ((2 * n - 1 : ℕ) : ℝ) ^ y * alternatingZeta p /
-        ((2 ^ y * y.factorial : ℕ) : ℝ) := by
-    rw [hodd]
-    refine ho.trans ?_
-    have h2 := (two_mul_sub_one_isEquivalent.symm.pow y).mul
-      (IsEquivalent.refl (u := fun _ : ℕ => alternatingZeta p / ((2 ^ y * y.factorial : ℕ) : ℝ)))
-    refine (h2.congr_left ?_).congr_right ?_
-    · filter_upwards with n
-      simp only [Pi.mul_apply, Pi.pow_apply]
-      push_cast
-      field_simp
-      ring
-    · filter_upwards with n
-      simp only [Pi.mul_apply, Pi.pow_apply]
-      ring
-  exact isEquivalent_of_even_odd hE hO
+  have h : alternatingGeneralizedHarmonic p ~[atTop] fun _ => alternatingZeta p :=
+    (isEquivalent_const_iff_tendsto hz.ne').2 (altHarmonic_tendsto hp)
+  rw [show 2 * y + 1 = 0 + 1 + 2 * y by omega]
+  simpa only [pow_zero, mul_one, mul_comm (alternatingZeta p)] using
+    alt_of_parity_models (c := alternatingGeneralizedHarmonic p) (b := 0) 0 y hz
+      (by simpa [signedIteratedPartialSum_one, Function.comp_def] using
+        h.comp_tendsto tendsto_two_mul)
+      (by simpa [signedIteratedPartialSum_one, Function.comp_def] using
+        h.comp_tendsto tendsto_two_mul_sub_one)
 
 /-- Type III numbers of even order at `p = 1`: `H_n^{(1,2y,3)} ~ n ^ (y-1) log n / (2^y (y-1)!)`. -/
 private theorem typeIII_even_order_one {y : ℕ} (hy : 1 ≤ y) :
@@ -770,58 +775,25 @@ private theorem typeIII_even_order_one {y : ℕ} (hy : 1 ≤ y) :
         ((2 ^ y * (y - 1).factorial : ℕ) : ℝ) := by
   obtain ⟨y, rfl⟩ : ∃ y', y = y' + 1 := ⟨y - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
-  set b := alternatingGeneralizedHarmonic 1 with hb
-  have hL : (0 : ℝ) < 1 / 2 := by norm_num
-  have he := iter_isEquivalent hL alt_two_even_one_isEquivalent y
-  have ho := iter_isEquivalent hL alt_two_odd_one_isEquivalent y
-  have heven : (fun n => signedIteratedPartialSum true b (2 * (y + 1)) (2 * n)) =
-      signedIteratedPartialSum false (fun i => signedIteratedPartialSum true b 2 (2 * i))
-        (y + 1) := by
-    rw [show 2 * (y + 1) = 1 + 1 + 2 * y by ring]
-    exact alt_even b 1 y
-  have hodd : (fun n => signedIteratedPartialSum true b (2 * (y + 1)) (2 * n - 1)) =
-      signedIteratedPartialSum false (fun i => signedIteratedPartialSum true b 2 (2 * i - 1))
-        (y + 1) := by
-    rw [show 2 * (y + 1) = 1 + 1 + 2 * y by ring]
-    exact alt_odd b 1 y
-  have hfac : (0 : ℝ) < y.factorial := by positivity
-  have hE : (fun n => signedIteratedPartialSum true b (2 * (y + 1)) (2 * n)) ~[atTop]
-      fun n => ((2 * n : ℕ) : ℝ) ^ y * Real.log ((2 * n : ℕ) : ℝ) /
-        ((2 ^ (y + 1) * y.factorial : ℕ) : ℝ) := by
-    rw [heven]
-    refine he.trans ?_
-    have h2 := log_two_mul_isEquivalent.symm.mul
-      (IsEquivalent.refl (u := fun n : ℕ => (n : ℝ) ^ y / (2 * y.factorial)))
-    refine (h2.congr_left ?_).congr_right ?_
-    · filter_upwards with n
-      simp only [Pi.mul_apply]
-      field_simp
-    · filter_upwards with n
-      simp only [Pi.mul_apply]
-      push_cast
-      field_simp
-      ring
-  have hO : (fun n => signedIteratedPartialSum true b (2 * (y + 1)) (2 * n - 1)) ~[atTop]
-      fun n => ((2 * n - 1 : ℕ) : ℝ) ^ y * Real.log ((2 * n - 1 : ℕ) : ℝ) /
-        ((2 ^ (y + 1) * y.factorial : ℕ) : ℝ) := by
-    rw [hodd]
-    refine ho.trans ?_
-    have hlog1 : (fun n : ℕ => Real.log ((2 * n - 1 : ℕ) : ℝ)) ~[atTop]
-        fun n : ℕ => Real.log n :=
-      (two_mul_sub_one_isEquivalent.log
-        (tendsto_natCast_atTop_atTop.const_mul_atTop two_pos)).trans log_two_mul_isEquivalent
-    have h2 := ((two_mul_sub_one_isEquivalent.pow y).mul hlog1).mul
-      (IsEquivalent.refl (u := fun _ : ℕ => (1 : ℝ) / ((2 ^ (y + 1) * y.factorial : ℕ) : ℝ)))
-    refine (h2.symm.congr_left ?_).congr_right ?_
-    · filter_upwards with n
-      simp only [Pi.mul_apply, Pi.pow_apply]
-      push_cast
-      field_simp
-      ring
-    · filter_upwards with n
-      simp only [Pi.mul_apply, Pi.pow_apply]
-      ring
-  exact isEquivalent_of_even_odd hE hO
+  rw [show 2 * (y + 1) = 1 + 1 + 2 * y by omega]
+  refine (alt_of_parity_models 1 y (by norm_num) alt_two_even_one_isEquivalent
+    alt_two_odd_one_isEquivalent).congr_right (.of_forall fun n => ?_)
+  simp only [pow_one, pow_succ (2 : ℕ)]
+  push_cast
+  ring
+
+/-- When a parity subsequence `c` tends to a positive `L` and `C = 2L`, its `d` plain
+partial summations are equivalent to `n^d C / (2 d!)`. -/
+private theorem iter_parity_limit {c : ℕ → ℝ} {L C : ℝ} (d : ℕ) (hL : 0 < L)
+    (hc : Tendsto c atTop (𝓝 L)) (hC : C = 2 * L) :
+    signedIteratedPartialSum false c (d + 1) ~[atTop]
+      fun n : ℕ => (n : ℝ) ^ d * C / ((2 * d.factorial : ℕ) : ℝ) := by
+  have h : c ~[atTop] fun n : ℕ => L * Real.log n ^ 0 := by
+    simpa [Function.const_def] using (isEquivalent_const_iff_tendsto hL.ne').2 hc
+  refine (iter_isEquivalent hL h d).congr_right (.of_forall fun n => ?_)
+  simp only [hC, pow_zero, mul_one]
+  push_cast
+  field_simp
 
 /-- Type III numbers of even order at odd indices:
 `H_{2n-1}^{(q,2y,3)} ~ n ^ (y-1) (ζ(q) + ζ̄(q)) / (2 (y-1)!)` for `q ≥ 2`. -/
@@ -832,33 +804,13 @@ private theorem typeIII_even_order_odd_index {y q : ℕ} (hy : 1 ≤ y) (hq : 2 
           ((2 * (y - 1).factorial : ℕ) : ℝ) := by
   obtain ⟨y, rfl⟩ : ∃ y', y = y' + 1 := ⟨y - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
-  set b := alternatingGeneralizedHarmonic (q : ℝ) with hb
   have hz := zeta_pos hq
   have hz' := alternatingZeta_pos (show 1 ≤ q by omega)
   have hLo : 0 < ((2 : ℝ) ^ q)⁻¹ * (∑' i : ℕ, 1 / (i : ℝ) ^ q) + alternatingZeta q := by
     positivity
-  have hco : (fun i => signedIteratedPartialSum true b 2 (2 * i - 1)) ~[atTop]
-      fun i : ℕ => (((2 : ℝ) ^ q)⁻¹ * (∑' i : ℕ, 1 / (i : ℝ) ^ q) + alternatingZeta q) *
-        Real.log i ^ 0 := by
-    refine ((isEquivalent_const_iff_tendsto hLo.ne').2 (alt_two_odd_tendsto hq)).congr_right ?_
-    filter_upwards with i
-    simp
-  have hodd : (fun n => signedIteratedPartialSum true b (2 * (y + 1)) (2 * n - 1)) =
-      signedIteratedPartialSum false (fun i => signedIteratedPartialSum true b 2 (2 * i - 1))
-        (y + 1) := by
-    rw [show 2 * (y + 1) = 1 + 1 + 2 * y by ring]
-    exact alt_odd b 1 y
-  have hfac : (0 : ℝ) < y.factorial := by positivity
-  have hrel := zeta_sub_alternatingZeta hq
-  have h2 : (∑' i : ℕ, 1 / (i : ℝ) ^ q) + alternatingZeta q =
-      2 * (((2 : ℝ) ^ q)⁻¹ * (∑' i : ℕ, 1 / (i : ℝ) ^ q) + alternatingZeta q) := by
-    linear_combination hrel
-  rw [hodd]
-  refine (iter_isEquivalent hLo hco y).congr_right ?_
-  filter_upwards with n
-  rw [h2]
-  push_cast
-  field_simp
+  rw [show 2 * (y + 1) = 1 + 1 + 2 * y by omega, alt_odd]
+  refine iter_parity_limit y hLo (alt_two_odd_tendsto hq) ?_
+  linear_combination zeta_sub_alternatingZeta hq
 
 /-- Type III numbers of even order at even indices:
 `H_{2n}^{(q,2y,3)} ~ n ^ (y-1) (ζ(q) - ζ̄(q)) / (2 (y-1)!)` for `q ≥ 2`. -/
@@ -869,27 +821,10 @@ private theorem typeIII_even_order_even_index {y q : ℕ} (hy : 1 ≤ y) (hq : 2
           ((2 * (y - 1).factorial : ℕ) : ℝ) := by
   obtain ⟨y, rfl⟩ : ∃ y', y = y' + 1 := ⟨y - 1, by omega⟩
   simp only [Nat.add_sub_cancel]
-  set b := alternatingGeneralizedHarmonic (q : ℝ) with hb
   have hz := zeta_pos hq
   have hLe : 0 < ((2 : ℝ) ^ q)⁻¹ * (∑' i : ℕ, 1 / (i : ℝ) ^ q) := by positivity
-  have hce : (fun i => signedIteratedPartialSum true b 2 (2 * i)) ~[atTop]
-      fun i : ℕ => (((2 : ℝ) ^ q)⁻¹ * (∑' i : ℕ, 1 / (i : ℝ) ^ q)) * Real.log i ^ 0 := by
-    refine ((isEquivalent_const_iff_tendsto hLe.ne').2 (alt_two_even_tendsto hq)).congr_right ?_
-    filter_upwards with i
-    simp
-  have heven : (fun n => signedIteratedPartialSum true b (2 * (y + 1)) (2 * n)) =
-      signedIteratedPartialSum false (fun i => signedIteratedPartialSum true b 2 (2 * i))
-        (y + 1) := by
-    rw [show 2 * (y + 1) = 1 + 1 + 2 * y by ring]
-    exact alt_even b 1 y
-  have hfac : (0 : ℝ) < y.factorial := by positivity
-  have hrel := zeta_sub_alternatingZeta hq
-  rw [heven]
-  refine (iter_isEquivalent hLe hce y).congr_right ?_
-  filter_upwards with n
-  push_cast
-  rw [hrel]
-  field_simp
+  rw [show 2 * (y + 1) = 1 + 1 + 2 * y by omega, alt_even]
+  exact iter_parity_limit y hLe (alt_two_even_tendsto hq) (zeta_sub_alternatingZeta hq)
 
 /-! ### Squarefree numbers with `k` prime factors -/
 
@@ -1319,13 +1254,7 @@ private theorem typeI_two_even (s : ℝ) (n : ℕ) :
 private theorem typeI_two_odd (s : ℝ) {n : ℕ} (hn : 1 ≤ n) :
     signedIteratedPartialSum true (generalizedHarmonic s) 2 (2 * n - 1) =
       generalizedHarmonic s (2 * n) - ((2 : ℝ) ^ s)⁻¹ * generalizedHarmonic s n := by
-  have h := alt_succ (generalizedHarmonic s) 0 (2 * n - 1)
-  have hsign : (-1 : ℝ) ^ (2 * n - 1) = -1 := by
-    rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega]
-    simp [pow_succ, pow_mul]
-  rw [show 2 * n - 1 + 1 = 2 * n by omega, typeI_two_even,
-    signedIteratedPartialSum_one, hsign] at h
-  linarith
+  rw [alt_two_pred _ hn, typeI_two_even, neg_mul, add_comm, sub_eq_add_neg]
 
 private theorem iter_neg (c : ℕ → ℝ) (d : ℕ) :
     signedIteratedPartialSum false (fun n => -c n) (d + 1) =
@@ -1351,30 +1280,6 @@ private theorem iter_isEquivalent_signed {c : ℕ → ℝ} {L : ℝ} (hL : L ≠
     rw [iter_neg] at h
     simpa only [neg_mul, neg_div, neg_neg] using h.neg
 
-private theorem log_block_isEquivalent {t : ℕ → ℕ}
-    (ht : (fun n => (t n : ℝ)) ~[atTop] fun n : ℕ => 2 * (n : ℝ)) :
-    (fun n => Real.log (t n)) ~[atTop] fun n : ℕ => Real.log n :=
-  (ht.log (tendsto_natCast_atTop_atTop.const_mul_atTop two_pos)).trans log_two_mul_isEquivalent
-
--- Translating a model at index `2n` or `2n-1` back to the subsequence parameter `n`.
-private theorem block_model_isEquivalent {t : ℕ → ℕ}
-    (ht : (fun n => (t n : ℝ)) ~[atTop] fun n : ℕ => 2 * (n : ℝ)) (L : ℝ) (d b : ℕ) :
-    (fun n => L * (t n : ℝ) ^ d * Real.log (t n) ^ b /
-      ((2 ^ d * d.factorial : ℕ) : ℝ)) ~[atTop]
-      fun n : ℕ => L * (n : ℝ) ^ d * Real.log n ^ b / d.factorial := by
-  have h := (IsEquivalent.refl (u := fun _ : ℕ => L / ((2 ^ d * d.factorial : ℕ) : ℝ))).mul
-    ((ht.pow d).mul ((log_block_isEquivalent ht).pow b))
-  refine (h.congr_left (.of_forall fun n => ?_)).congr_right (.of_forall fun n => ?_)
-  · simp only [Pi.mul_apply, Pi.pow_apply]
-    ring
-  · simp only [Pi.mul_apply, Pi.pow_apply, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, mul_pow]
-    field_simp
-
-private theorem cast_two_mul_isEquivalent :
-    (fun n : ℕ => ((2 * n : ℕ) : ℝ)) ~[atTop] fun n : ℕ => 2 * (n : ℝ) := by
-  simpa only [Nat.cast_mul, Nat.cast_ofNat] using
-    (IsEquivalent.refl (u := fun n : ℕ => 2 * (n : ℝ)))
-
 private theorem typeI_odd_order {s L : ℝ} {b : ℕ} (hL : 0 < L)
     (h : generalizedHarmonic s ~[atTop] fun n : ℕ => L * Real.log n ^ b) (y : ℕ) :
     (fun n => signedIteratedPartialSum true (generalizedHarmonic s) (2 * y + 1) n) ~[atTop]
@@ -1385,13 +1290,9 @@ private theorem typeI_odd_order {s L : ℝ} {b : ℕ} (hL : 0 < L)
     (h.comp_tendsto ht).trans
       ((IsEquivalent.refl (u := fun _ : ℕ => L)).mul ((log_block_isEquivalent hscale).pow b))
   rw [show 2 * y + 1 = 0 + 1 + 2 * y by omega]
-  apply isEquivalent_of_even_odd
-  · rw [alt_even, funext (signedIteratedPartialSum_one true (generalizedHarmonic s))]
-    exact (iter_isEquivalent hL (seed tendsto_two_mul cast_two_mul_isEquivalent) y).trans
-      (block_model_isEquivalent cast_two_mul_isEquivalent L y b).symm
-  · rw [alt_odd, funext (signedIteratedPartialSum_one true (generalizedHarmonic s))]
-    exact (iter_isEquivalent hL (seed tendsto_two_mul_sub_one two_mul_sub_one_isEquivalent) y).trans
-      (block_model_isEquivalent two_mul_sub_one_isEquivalent L y b).symm
+  exact alt_of_parity_models (c := generalizedHarmonic s) 0 y hL
+    (seed tendsto_two_mul cast_two_mul_isEquivalent)
+    (seed tendsto_two_mul_sub_one two_mul_sub_one_isEquivalent)
 
 private theorem typeI_even_order {s Le Lo : ℝ} {b : ℕ} (hLe : Le ≠ 0) (hLo : Lo ≠ 0) (d : ℕ)
     (he : (fun n => signedIteratedPartialSum true (generalizedHarmonic s) 2 (2 * n)) ~[atTop]

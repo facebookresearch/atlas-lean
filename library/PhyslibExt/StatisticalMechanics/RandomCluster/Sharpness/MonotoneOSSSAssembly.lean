@@ -66,7 +66,7 @@ lemma osss_onestep_cov_bound {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ
   have hf0' : ∀ ω, (0 : ℝ) ≤ f ω := fun ω => hf0 ω
   have hfC : ∀ ω, |f ω| ≤ 1 := fun ω => by
     rw [abs_le]; exact ⟨by linarith [hf0' ω], hf1 ω⟩
-  have hTCL : acp_TailCondLaw μ σ f := cmn_tailCondLaw hpos hμ1 hmono σ hf hfC
+  have hTCL : acp_TailCondLaw μ σ f := cmn_tailCondLaw hpos hμ1 σ hfC
   have hBBB : AdaptCondBBB μ σ f := otc_adaptCondBBB_of_tailCondLaw σ hfC hTCL
   exact adsD_adaptStepCovBound_of_condBBB hpos hmono σ hf hfC hBBB
 

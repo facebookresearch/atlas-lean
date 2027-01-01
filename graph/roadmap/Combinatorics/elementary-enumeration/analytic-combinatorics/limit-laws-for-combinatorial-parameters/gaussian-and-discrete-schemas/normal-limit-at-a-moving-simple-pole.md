@@ -13,7 +13,7 @@ For all sufficiently large $n$, assume that $f_n(u)=\sum_{k\ge0} f_{n,k} u^k$ co
 ## Proof depends on
 
 - [Quasi-power approximation at a moving simple pole](quasi-power-approximation-at-a-moving-simple-pole.md)
-- [Uniform extraction at a moving simple pole](moving-pole-coefficients.md)
+- [Uniform coefficient extraction at a moving simple pole](uniform-coefficient-extraction-at-a-moving-simple-pole.md)
 - [Mean and variance under a quasi-power approximation](quasi-power-moments.md)
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
 

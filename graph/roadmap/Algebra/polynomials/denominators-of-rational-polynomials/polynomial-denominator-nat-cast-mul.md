@@ -1,5 +1,4 @@
 # Denominator after natural scaling
 
-Multiplying a rational polynomial by a positive
-natural number cancels the greatest common divisor of that number and the polynomial's
-least common denominator.
+For every rational polynomial $P$ and every natural number $a$,
+$\operatorname{denom}(aP) = \operatorname{denom}(P) / \gcd(\operatorname{denom}(P), a)$.

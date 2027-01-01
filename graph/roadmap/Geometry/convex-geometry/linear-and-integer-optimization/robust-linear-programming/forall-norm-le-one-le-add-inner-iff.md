@@ -1,12 +1,12 @@
 # Minimum of a linear form over the unit ball
 
-For $c \in \mathbb{R}$ and $v$ in a real inner product space,
+For $c \in \mathbb{R}$ and $v$ in a real inner product space (the inner product may even be degenerate, i.e. only positive semidefinite),
 
 $$
 c + \langle u, v\rangle \ge 0 \ \text{ for every } \|u\| \le 1 \iff \|v\| \le c ,
 $$
 
-because the minimum of $\langle u, v\rangle$ over the unit ball is $-\|v\|$, attained at $u = -v/\|v\|$ (Cauchy–Schwarz gives the other direction). This is the one computation behind the conic quadratic form of robust linear constraints under ellipsoidal uncertainty.
+because the minimum of $\langle u, v\rangle$ over the unit ball is $-\|v\|$, attained at $u = -v/\|v\|$ when $\|v\| > 0$ and at $u = 0$ otherwise (Cauchy–Schwarz gives the other direction). The cited computation is the special case of $\mathbb{R}^k$ with the Euclidean inner product. This is the one computation behind the conic quadratic form of robust linear constraints under ellipsoidal uncertainty.
 
 ## Sources
 

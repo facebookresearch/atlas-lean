@@ -28,8 +28,10 @@ H_{n,r} ≫ d_{r+1}^Q. FacesOnGenerators(d) records the same equations after pre
 Faces(d), together with FacesOnGenerators(d+1), gives Faces(d+1). Degenerate restrictions
 reduce to degree d+1 using the simplex face-degeneracy identities. The analogous argument
 extends an augmentation equation from degree d+1 and its restrictions on N_{d+2} to all of
-P_{d+2}. The constructor `toHomotopy` combines these face equations with the descended
-degeneracy laws and two degree-zero endpoints into the native simplicial homotopy from f to g.
+P_{d+2}. The constructor `toHomotopy` needs only FacesOnGenerators(d) for every d and the two
+degree-zero endpoints: these give Faces(0), and then every Faces(d) by the descent above. It
+combines the resulting face equations with the descended degeneracy laws into the native
+simplicial homotopy from f to g.
 Object and morphism universes are independent.
 -/
 
@@ -103,9 +105,9 @@ private abbrev operator (n r : ℕ) (hr : r ≤ n) :
   s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin (n + 1))
 
 @[reassoc]
-private theorem degeneracy_operator_of_lt (n a : ℕ) (ha : a ≤ n)
+private theorem degeneracy_operator_of_lt (n a : ℕ)
     (r : ℕ) (hr : r ≤ n + 1) (har : a < r) :
-    degeneracy P n a ha ≫ operator s p (n + 1) r hr =
+    degeneracy P n a (by omega) ≫ operator s p (n + 1) r hr =
       operator s p n (r - 1) (by omega) ≫ degeneracy Q (n + 1) a (by omega) := by
   have hv : (⟨r - 1, by omega⟩ : Fin (n + 1)).succ =
       (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin (n + 2)) := by
@@ -117,20 +119,20 @@ private theorem degeneracy_operator_of_lt (n a : ℕ) (ha : a ≤ n)
       change a ≤ r - 1
       omega)
   rw [hv] at h
-  change degeneracy P n a ha ≫ operator s p (n + 1) r hr =
+  change degeneracy P n a (by omega) ≫ operator s p (n + 1) r hr =
     operator s p n (r - 1) (by omega) ≫ degeneracy Q (n + 1) a (by omega) at h
   exact h
 
 @[reassoc]
 private theorem degeneracy_operator_of_le (n a : ℕ) (ha : a ≤ n)
-    (r : ℕ) (hr : r ≤ n + 1) (hra : r ≤ a) :
-    degeneracy P n a ha ≫ operator s p (n + 1) r hr =
+    (r : ℕ) (hra : r ≤ a) :
+    degeneracy P n a ha ≫ operator s p (n + 1) r (by omega) =
       operator s p n r (by omega) ≫ degeneracy Q (n + 1) (a + 1) (by omega) := by
   have h := s.prismDegree_degeneracy_succ p
     (⟨a, by omega⟩ : Fin (n + 1)) (⟨r, by omega⟩ : Fin (n + 1)) (by
       change r ≤ a
       exact hra)
-  change degeneracy P n a ha ≫ operator s p (n + 1) r hr =
+  change degeneracy P n a ha ≫ operator s p (n + 1) r (by omega) =
     operator s p n r (by omega) ≫ degeneracy Q (n + 1) (a + 1) (by omega) at h
   exact h
 
@@ -156,8 +158,8 @@ private theorem degeneracy_face_lt (X : SimplicialObject C) (n a j : ℕ)
 
 @[reassoc]
 private theorem degeneracy_face_gt (X : SimplicialObject C) (n a j : ℕ)
-    (ha : a ≤ n + 1) (hj : a + 1 < j) (hj' : j ≤ n + 2) :
-    degeneracy X (n + 1) a ha ≫ face X (n + 1) j hj' =
+    (hj : a + 1 < j) (hj' : j ≤ n + 2) :
+    degeneracy X (n + 1) a (by omega) ≫ face X (n + 1) j hj' =
       face X n (j - 1) (by omega) ≫ degeneracy X n a (by omega) := by
   have h := X.δ_comp_σ_of_gt
     (i := (⟨j - 1, by omega⟩ : Fin (n + 2)))
@@ -218,10 +220,10 @@ side first takes the source face and then the preceding-degree prism operator. -
         Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 1))
 /-- Late face equation on the full simplicial term.
 
-For n = d+1, r ≤ n and r+1 < j ≤ n+1, require H_{n,r} ≫ d_j^Q = d_{j−1}^P ≫ H_{n−1,r}. The
-source face index decreases by one. -/
-  late : ∀ (r : ℕ) (hr : r ≤ d + 1) (j : ℕ) (hj : r + 1 < j) (hj' : j ≤ d + 2),
-    s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 1) + 1)) ≫ Q.δ (⟨j,
+For n = d+1 and r+1 < j ≤ n+1 (so r < n), require H_{n,r} ≫ d_j^Q = d_{j−1}^P ≫ H_{n−1,r}.
+The source face index decreases by one. -/
+  late : ∀ (r : ℕ) (j : ℕ) (hj : r + 1 < j) (hj' : j ≤ d + 2),
+    s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1)) ≫ Q.δ (⟨j,
       Nat.lt_succ_iff.mpr hj'⟩ : Fin ((d + 1) + 2)) =
       P.δ (⟨(j - 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 2)) ≫ s.prismDegree p (⟨r,
         Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 1))
@@ -264,10 +266,10 @@ For n = d+1, r ≤ n and j < r, require ι_n ≫ H_{n,r} ≫ d_j^Q = ι_n ≫ d_
         ≫ s.prismDegree p (⟨(r - 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 1)))
 /-- Late face equation on nondegenerate generators.
 
-For n = d+1, r ≤ n and r+1 < j ≤ n+1, require ι_n ≫ H_{n,r} ≫ d_j^Q = ι_n ≫ d_{j−1}^P ≫
-H_{n−1,r}. -/
-  late : ∀ (r : ℕ) (hr : r ≤ d + 1) (j : ℕ) (hj : r + 1 < j) (hj' : j ≤ d + 2),
-    s.ι (d + 1) ≫ (s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 1) + 1)) ≫
+For n = d+1 and r+1 < j ≤ n+1 (so r < n), require ι_n ≫ H_{n,r} ≫ d_j^Q = ι_n ≫ d_{j−1}^P
+≫ H_{n−1,r}. -/
+  late : ∀ (r : ℕ) (j : ℕ) (hj : r + 1 < j) (hj' : j ≤ d + 2),
+    s.ι (d + 1) ≫ (s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin ((d + 1) + 1)) ≫
       Q.δ (⟨j, Nat.lt_succ_iff.mpr hj'⟩ : Fin ((d + 1) + 2))) =
       s.ι (d + 1) ≫ (P.δ (⟨(j - 1), Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 2))
         ≫ s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr (by omega)⟩ : Fin (d + 1)))
@@ -288,7 +290,7 @@ private theorem zero_descend (old : Faces s p f g d) (new : FacesOnGenerators s 
   intro a
   change degeneracy P (d + 1) a.val (by omega) ≫
     (operator s p (d + 2) 0 (by omega) ≫ face Q (d + 2) 0 (by omega)) = _
-  rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) 0 (by omega) (by omega),
+  rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) 0 (by omega),
     degeneracy_face_lt Q (d + 1) (a.val + 1) 0 (by omega) (by omega),
     ← Category.assoc, old.zero]
   simp only [Nat.add_sub_cancel]
@@ -301,8 +303,8 @@ private theorem last_descend (old : Faces s p f g d) (new : FacesOnGenerators s 
   intro a
   change degeneracy P (d + 1) a.val (by omega) ≫
     (operator s p (d + 2) (d + 2) (by omega) ≫ face Q (d + 2) (d + 3) (by omega)) = _
-  rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val (by omega) (d + 2) (by omega) (by omega),
-    degeneracy_face_gt Q (d + 1) a.val (d + 3) (by omega) (by omega) (by omega),
+  rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val (d + 2) (by omega) (by omega),
+    degeneracy_face_gt Q (d + 1) a.val (d + 3) (by omega) (by omega),
     ← Category.assoc]
   have hold : operator s p (d + 1) (d + 2 - 1) (by omega) ≫
       face Q (d + 1) (d + 3 - 1) (by omega) = f.app (op ⦋d + 1⦌) := by
@@ -337,12 +339,12 @@ private theorem early_descend (old : Faces s p f g d) (new : FacesOnGenerators s
       degeneracy P (d + 1) a.val (by omega) ≫
         (face P (d + 1) j (by omega) ≫ operator s p (d + 1) (r - 1) (by omega))
   by_cases har : a.val < r
-  · rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val (by omega) r hr har]
+  · rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val r hr har]
     by_cases hja : j < a.val
     · rw [degeneracy_face_lt Q (d + 1) a.val j (by omega) hja,
         ← Category.assoc, old.early (r - 1) (by omega) j (by omega),
         degeneracy_face_lt_assoc P d a.val j (by omega) hja,
-        degeneracy_operator_of_lt s p d (a.val - 1) (by omega) (r - 1) (by omega) (by omega)]
+        degeneracy_operator_of_lt s p d (a.val - 1) (r - 1) (by omega) (by omega)]
       simp only [Category.assoc]
     · by_cases heq : j = a.val
       · subst j
@@ -355,36 +357,36 @@ private theorem early_descend (old : Faces s p f g d) (new : FacesOnGenerators s
             degeneracy_face_succ_assoc P (d + 1) a.val (by omega)]
           simp only [Category.comp_id]
         · have hgt : a.val + 1 < j := by omega
-          rw [degeneracy_face_gt Q (d + 1) a.val j (by omega) hgt (by omega),
+          rw [degeneracy_face_gt Q (d + 1) a.val j hgt (by omega),
             ← Category.assoc, old.early (r - 1) (by omega) (j - 1) (by omega),
-            degeneracy_face_gt_assoc P d a.val j (by omega) hgt (by omega),
-            degeneracy_operator_of_lt s p d a.val (by omega) (r - 1) (by omega) (by omega)]
+            degeneracy_face_gt_assoc P d a.val j hgt (by omega),
+            degeneracy_operator_of_lt s p d a.val (r - 1) (by omega) (by omega)]
           simp only [Category.assoc]
   · have hra : r ≤ a.val := by omega
-    rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r hr hra,
+    rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r hra,
       degeneracy_face_lt Q (d + 1) (a.val + 1) j (by omega) (by omega),
       ← Category.assoc, old.early r (by omega) j hj,
       degeneracy_face_lt_assoc P d a.val j (by omega) (by omega),
-      degeneracy_operator_of_le s p d (a.val - 1) (by omega) (r - 1) (by omega) (by omega)]
+      degeneracy_operator_of_le s p d (a.val - 1) (by omega) (r - 1) (by omega)]
     simp only [Nat.add_sub_cancel, Nat.sub_add_cancel (by omega : 1 ≤ a.val), Category.assoc]
 
 private theorem late_descend (old : Faces s p f g d) (new : FacesOnGenerators s p f g (d + 1))
-    (r : ℕ) (hr : r ≤ d + 2) (j : ℕ) (hj : r + 1 < j) (hj' : j ≤ d + 3) :
-    operator s p (d + 2) r hr ≫ face Q (d + 2) j hj' =
+    (r : ℕ) (j : ℕ) (hj : r + 1 < j) (hj' : j ≤ d + 3) :
+    operator s p (d + 2) r (by omega) ≫ face Q (d + 2) j hj' =
       face P (d + 1) (j - 1) (by omega) ≫ operator s p (d + 1) r (by omega) := by
-  apply s.hom_ext_new_degenerate (new.late r hr j hj hj')
+  apply s.hom_ext_new_degenerate (new.late r j hj hj')
   intro a
   change degeneracy P (d + 1) a.val (by omega) ≫
-    (operator s p (d + 2) r hr ≫ face Q (d + 2) j hj') =
+    (operator s p (d + 2) r (by omega) ≫ face Q (d + 2) j hj') =
       degeneracy P (d + 1) a.val (by omega) ≫
         (face P (d + 1) (j - 1) (by omega) ≫ operator s p (d + 1) r (by omega))
   by_cases hra : r ≤ a.val
-  · rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r hr hra]
+  · rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r hra]
     by_cases hja : j < a.val + 1
     · rw [degeneracy_face_lt Q (d + 1) (a.val + 1) j (by omega) hja,
-        ← Category.assoc, old.late r (by omega) j hj (by omega),
+        ← Category.assoc, old.late r j hj (by omega),
         degeneracy_face_lt_assoc P d a.val (j - 1) (by omega) (by omega),
-        degeneracy_operator_of_le s p d (a.val - 1) (by omega) r (by omega) (by omega)]
+        degeneracy_operator_of_le s p d (a.val - 1) (by omega) r (by omega)]
       simp only [Nat.add_sub_cancel, Nat.sub_add_cancel (by omega : 1 ≤ a.val), Category.assoc]
     · by_cases heq : j = a.val + 1
       · subst j
@@ -403,17 +405,17 @@ private theorem late_descend (old : Faces s p f g d) (new : FacesOnGenerators s 
             degeneracy_face_succ_assoc P (d + 1) a.val (by omega)]
           simp only [Category.comp_id]
         · have hgt : a.val + 2 < j := by omega
-          rw [degeneracy_face_gt Q (d + 1) (a.val + 1) j (by omega) (by omega) hj',
-            ← Category.assoc, old.late r (by omega) (j - 1) (by omega) (by omega),
-            degeneracy_face_gt_assoc P d a.val (j - 1) (by omega) (by omega) (by omega),
-            degeneracy_operator_of_le s p d a.val (by omega) r (by omega) hra]
+          rw [degeneracy_face_gt Q (d + 1) (a.val + 1) j (by omega) hj',
+            ← Category.assoc, old.late r (j - 1) (by omega) (by omega),
+            degeneracy_face_gt_assoc P d a.val (j - 1) (by omega) (by omega),
+            degeneracy_operator_of_le s p d a.val (by omega) r hra]
           simp only [Category.assoc]
   · have har : a.val < r := by omega
-    rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val (by omega) r hr har,
-      degeneracy_face_gt Q (d + 1) a.val j (by omega) (by omega) hj',
-      ← Category.assoc, old.late (r - 1) (by omega) (j - 1) (by omega) (by omega),
-      degeneracy_face_gt_assoc P d a.val (j - 1) (by omega) (by omega) (by omega),
-      degeneracy_operator_of_lt s p d a.val (by omega) r (by omega) har]
+    rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val r (by omega) har,
+      degeneracy_face_gt Q (d + 1) a.val j (by omega) hj',
+      ← Category.assoc, old.late (r - 1) (j - 1) (by omega) (by omega),
+      degeneracy_face_gt_assoc P d a.val (j - 1) (by omega) (by omega),
+      degeneracy_operator_of_lt s p d a.val r (by omega) har]
     simp only [Category.assoc]
 
 private theorem middle_descend (old : Faces s p f g d) (new : FacesOnGenerators s p f g (d + 1))
@@ -427,9 +429,9 @@ private theorem middle_descend (old : Faces s p f g d) (new : FacesOnGenerators 
       degeneracy P (d + 1) a.val (by omega) ≫
         (operator s p (d + 2) r (by omega) ≫ face Q (d + 2) (r + 1) (by omega))
   by_cases har : a.val < r
-  · rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val (by omega) (r + 1) (by omega) (by omega),
-      degeneracy_operator_of_lt_assoc s p (d + 1) a.val (by omega) r (by omega) har]
-    simp only [degeneracy_face_gt Q (d + 1) a.val (r + 1) (by omega) (by omega) (by omega),
+  · rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val (r + 1) (by omega) (by omega),
+      degeneracy_operator_of_lt_assoc s p (d + 1) a.val r (by omega) har]
+    simp only [degeneracy_face_gt Q (d + 1) a.val (r + 1) (by omega) (by omega),
       Nat.add_sub_cancel]
     have hm := old.middle (r - 1) (by omega)
     simpa only [Nat.sub_add_cancel (by omega : 1 ≤ r), Category.assoc] using
@@ -441,15 +443,15 @@ private theorem middle_descend (old : Faces s p f g d) (new : FacesOnGenerators 
         (operator s p (d + 2) (r + 1) (by omega) ≫ face Q (d + 2) (r + 1) (by omega)) =
           degeneracy P (d + 1) r (by omega) ≫
             (operator s p (d + 2) r (by omega) ≫ face Q (d + 2) (r + 1) (by omega))
-      rw [degeneracy_operator_of_lt_assoc s p (d + 1) r (by omega) (r + 1) (by omega) (by omega),
-        degeneracy_operator_of_le_assoc s p (d + 1) r (by omega) r (by omega) le_rfl]
+      rw [degeneracy_operator_of_lt_assoc s p (d + 1) r (r + 1) (by omega) (by omega),
+        degeneracy_operator_of_le_assoc s p (d + 1) r (by omega) r le_rfl]
       simp only [Nat.add_sub_cancel]
       rw [degeneracy_face_succ Q (d + 2) r (by omega),
         degeneracy_face_self Q (d + 2) (r + 1) (by omega)]
     · have hra : r < a.val := by omega
-      rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) (r + 1) (by omega) (by
+      rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) (r + 1) (by
         omega),
-        degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r (by omega) (by omega)]
+        degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r (by omega)]
       simp only [degeneracy_face_lt Q (d + 1) (a.val + 1) (r + 1) (by omega) (by omega),
         Nat.add_sub_cancel]
       simpa only [Category.assoc] using congrArg
@@ -468,32 +470,114 @@ theorem descend (old : Faces s p f g d) (new : FacesOnGenerators s p f g (d + 1)
   late := late_descend s p f g old new
   middle := middle_descend s p f g old new
 
+/-- The degree-one face laws from the degree-zero endpoints and the degree-one generator laws.
+
+Restriction to N₁ is the given generator equation; restriction along σ₀ : P₀ → P₁ reduces to
+the two degree-zero endpoint equations or to a simplicial identity. -/
+private theorem faces_zero
+    (hzero : s.prismDegree p (0 : Fin 1) ≫ Q.δ (0 : Fin 2) = g.app (op ⦋0⦌))
+    (hlast : s.prismDegree p (0 : Fin 1) ≫ Q.δ (Fin.last 1) = f.app (op ⦋0⦌))
+    (new : FacesOnGenerators s p f g 0) : Faces s p f g 0 where
+  zero := by
+    apply s.hom_ext_new_degenerate new.zero
+    intro a
+    obtain ⟨a, ha⟩ := a
+    obtain rfl : a = 0 := by omega
+    change degeneracy P 0 0 (by omega) ≫
+      (operator s p 1 0 (by omega) ≫ face Q 1 0 (by omega)) = _
+    rw [degeneracy_operator_of_le_assoc s p 0 0 (by omega) 0 le_rfl,
+      degeneracy_face_lt Q 0 (0 + 1) 0 (by omega) (by omega), ← Category.assoc]
+    have h0 : operator s p 0 0 (by omega) ≫ face Q 0 0 (by omega) = g.app (op ⦋0⦌) := hzero
+    rw [h0]
+    exact (degeneracy_naturality g 0 0 (by omega)).symm
+  last := by
+    apply s.hom_ext_new_degenerate new.last
+    intro a
+    obtain ⟨a, ha⟩ := a
+    obtain rfl : a = 0 := by omega
+    change degeneracy P 0 0 (by omega) ≫
+      (operator s p 1 1 (by omega) ≫ face Q 1 2 (by omega)) = _
+    rw [degeneracy_operator_of_lt_assoc s p 0 0 1 (by omega) (by omega),
+      degeneracy_face_gt Q 0 0 2 (by omega) (by omega), ← Category.assoc]
+    have h1 : operator s p 0 (1 - 1) (by omega) ≫ face Q 0 (2 - 1) (by omega) =
+        f.app (op ⦋0⦌) := hlast
+    rw [h1]
+    exact (degeneracy_naturality f 0 0 (by omega)).symm
+  early r hr j hj := by
+    apply s.hom_ext_new_degenerate (new.early r hr j hj)
+    intro a
+    obtain ⟨a, ha⟩ := a
+    obtain rfl : a = 0 := by omega
+    obtain rfl : r = 1 := by omega
+    obtain rfl : j = 0 := by omega
+    change degeneracy P 0 0 (by omega) ≫ (operator s p 1 1 (by omega) ≫ face Q 1 0 (by omega)) =
+      degeneracy P 0 0 (by omega) ≫ (face P 0 0 (by omega) ≫ operator s p 0 (1 - 1) (by omega))
+    rw [degeneracy_operator_of_lt_assoc s p 0 0 1 (by omega) (by omega),
+      degeneracy_face_self Q 1 0 (by omega), degeneracy_face_self_assoc P 0 0 (by omega),
+      Category.comp_id]
+  late r j hj hj' := by
+    apply s.hom_ext_new_degenerate (new.late r j hj hj')
+    intro a
+    obtain ⟨a, ha⟩ := a
+    obtain rfl : a = 0 := by omega
+    obtain rfl : r = 0 := by omega
+    obtain rfl : j = 2 := by omega
+    change degeneracy P 0 0 (by omega) ≫ (operator s p 1 0 (by omega) ≫ face Q 1 2 (by omega)) =
+      degeneracy P 0 0 (by omega) ≫ (face P 0 (0 + 1) (by omega) ≫ operator s p 0 0 (by omega))
+    rw [degeneracy_operator_of_le_assoc s p 0 0 (by omega) 0 le_rfl,
+      degeneracy_face_succ Q 1 1 (by omega), degeneracy_face_succ_assoc P 0 0 (by omega),
+      Category.comp_id]
+  middle r hr := by
+    apply s.hom_ext_new_degenerate (new.middle r hr)
+    intro a
+    obtain ⟨a, ha⟩ := a
+    obtain rfl : a = 0 := by omega
+    obtain rfl : r = 0 := by omega
+    change degeneracy P 0 0 (by omega) ≫ (operator s p 1 1 (by omega) ≫ face Q 1 1 (by omega)) =
+      degeneracy P 0 0 (by omega) ≫ (operator s p 1 0 (by omega) ≫ face Q 1 (0 + 1) (by omega))
+    rw [degeneracy_operator_of_lt_assoc s p 0 0 1 (by omega) (by omega),
+      degeneracy_operator_of_le_assoc s p 0 0 (by omega) 0 le_rfl,
+      degeneracy_face_succ Q 1 0 (by omega), degeneracy_face_self Q 1 1 (by omega),
+      Category.comp_id]
+
+/-- Every face law from the degree-zero endpoints and the generator laws, by `descend`. -/
+private theorem faces_of_generators
+    (hzero : s.prismDegree p (0 : Fin 1) ≫ Q.δ (0 : Fin 2) = g.app (op ⦋0⦌))
+    (hlast : s.prismDegree p (0 : Fin 1) ≫ Q.δ (Fin.last 1) = f.app (op ⦋0⦌))
+    (hgen : ∀ d : ℕ, FacesOnGenerators s p f g d) : ∀ d : ℕ, Faces s p f g d
+  | 0 => faces_zero s p f g hzero hlast (hgen 0)
+  | d + 1 => descend s p f g (faces_of_generators hzero hlast hgen d) (hgen (d + 1))
+
 /-- Assemble splitting-descended prism operators into the native simplicial homotopy.
 
-The two degree-zero endpoint equations and the successor-degree face laws complete the
-degeneracy compatibility already provided by `prismDegree`. -/
+The two degree-zero endpoint equations and the successor-degree face laws on the nondegenerate
+generators, FacesOnGenerators(d) for every d, complete the degeneracy compatibility already
+provided by `prismDegree`. The face laws on all of P_n follow from these by `descend`. Assuming
+the full face laws Faces(d) for every d is the special case obtained by precomposing with ι_n. -/
 @[simps h]
 def toHomotopy
     (hzero : s.prismDegree p (0 : Fin 1) ≫ Q.δ (0 : Fin 2) = g.app (op ⦋0⦌))
     (hlast : s.prismDegree p (0 : Fin 1) ≫ Q.δ (Fin.last 1) = f.app (op ⦋0⦌))
-    (hfaces : ∀ d : ℕ, Faces s p f g d) : SimplicialObject.Homotopy f g where
+    (hfaces : ∀ d : ℕ, FacesOnGenerators s p f g d) : SimplicialObject.Homotopy f g where
   h i := s.prismDegree p i
   h_zero_comp_δ_zero n := by
     cases n with
     | zero => exact hzero
-    | succ n => exact (hfaces n).zero
+    | succ n => exact (faces_of_generators s p f g hzero hlast hfaces n).zero
   h_last_comp_δ_last n := by
     cases n with
     | zero => exact hlast
-    | succ n => exact (hfaces n).last
+    | succ n => exact (faces_of_generators s p f g hzero hlast hfaces n).last
   h_succ_comp_δ_castSucc_of_lt i j hij := by
     have hi : i.val ≤ j.val := hij
-    exact (hfaces _).early (j.val + 1) (by omega) i.val (by omega)
+    exact (faces_of_generators s p f g hzero hlast hfaces _).early (j.val + 1) (by omega) i.val
+      (by omega)
   h_succ_comp_δ_castSucc_succ j := by
-    exact (hfaces _).middle j.val j.isLt
+    exact (faces_of_generators s p f g hzero hlast hfaces _).middle j.val j.isLt
   h_castSucc_comp_δ_succ_of_lt i j hji := by
     have hij : j.val < i.val := hji
-    exact (hfaces _).late j.val (by omega) (i.val + 1) (by omega) (by omega)
+    exact (faces_of_generators s p f g hzero hlast hfaces _).late j.val (i.val + 1) (by omega)
+      (by omega)
   h_comp_σ_castSucc_of_le i j hij :=
     (s.prismDegree_degeneracy_castSucc p i j hij).symm
   h_comp_σ_succ_of_lt i j hji :=
@@ -501,17 +585,19 @@ def toHomotopy
 
 /-- Descent of a prism augmentation equation at a selected operator.
 
-Let ε_P and ε_Q be augmentations and fix r ≤ d+2. Assume every preceding-degree operator
-satisfies the augmentation equation. If the selected new operator satisfies it after
+Let ε_P and ε_Q be augmentations and fix r ≤ d+2. Assume the preceding-degree operators
+H_{d+1,r'} with r' ∈ {r−1, r} and r' ≤ d+1 satisfy the augmentation equation; these are the
+only ones that degeneracy compatibility reaches. If the selected new operator satisfies it after
 precomposition by ι_{d+2}, splitting extensionality and degeneracy compatibility give the
-equation on the whole new term. -/
+equation on the whole new term. Assuming the equation for every preceding-degree operator is a
+special case. -/
 theorem augmentation_descend {A : C}
     (εP : P ⟶ (SimplicialObject.const C).obj A)
     (εQ : Q ⟶ (SimplicialObject.const C).obj A)
-    (old : ∀ (r : ℕ) (hr : r ≤ d + 1), s.prismDegree p (⟨r,
-      Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 1) + 1)) ≫ εQ.app (op ⦋d + 2⦌) =
-      εP.app (op ⦋d + 1⦌))
     (r : ℕ) (hr : r ≤ d + 2)
+    (old : ∀ (r' : ℕ) (hr' : r' ≤ d + 1), r ≤ r' + 1 → r' ≤ r → s.prismDegree p (⟨r',
+      Nat.lt_succ_iff.mpr hr'⟩ : Fin ((d + 1) + 1)) ≫ εQ.app (op ⦋d + 2⦌) =
+      εP.app (op ⦋d + 1⦌))
     (new :
       s.ι (d + 2) ≫ (s.prismDegree p (⟨r, Nat.lt_succ_iff.mpr hr⟩ : Fin ((d + 2) + 1))
         ≫ εQ.app (op ⦋d + 3⦌)) =
@@ -533,10 +619,10 @@ theorem augmentation_descend {A : C}
     (εP.naturality (SimplexCategory.σ (⟨a.val, by omega⟩ : Fin (d + 2))).op).trans
       (Category.comp_id _)
   by_cases har : a.val < r
-  · rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val (by omega) r hr har,
-      hεQ, old (r - 1) (by omega), hεP]
-  · rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r hr (by omega),
-      hεQ, old r (by omega), hεP]
+  · rw [degeneracy_operator_of_lt_assoc s p (d + 1) a.val r hr har,
+      hεQ, old (r - 1) (by omega) (by omega) (by omega), hεP]
+  · rw [degeneracy_operator_of_le_assoc s p (d + 1) a.val (by omega) r (by omega),
+      hεQ, old r (by omega) (by omega) le_rfl, hεP]
 
 end CategoryTheory.SimplicialObject.SplittingPrismFaceDescent
 

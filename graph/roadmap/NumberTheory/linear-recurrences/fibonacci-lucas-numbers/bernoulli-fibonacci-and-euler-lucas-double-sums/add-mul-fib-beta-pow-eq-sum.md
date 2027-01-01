@@ -20,3 +20,5 @@ $x = \sqrt{5}$, $m = 2$.
 ## Sources
 
 - Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers", Journal of Integer Sequences 27 (2024), Article 24.7.2, Theorem 15.
+
+The source states this for $q \ge 1$; the case $q = 0$ is derived here.

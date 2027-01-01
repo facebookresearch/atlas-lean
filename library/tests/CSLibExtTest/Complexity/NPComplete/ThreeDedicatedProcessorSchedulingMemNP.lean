@@ -15,7 +15,7 @@ import all CSLibExt.Complexity.NPComplete.ThreeDedicatedProcessorSchedulingMemNP
 
 Three tasks share processors in a chain: the first runs on processors `0` and `1`, the second on
 `1` and `2`, the third on `2`. They fit in makespan `5` but not in makespan `4`. The tests decide
-both instances, and evaluate the certificate check of the membership proof on a schedule, on three
+both instances, and evaluate the certificate check of the membership proof on a schedule, on four
 faulty certificates and on a malformed instance.
 -/
 
@@ -52,26 +52,26 @@ example : threeDedicatedProcessorSchedulingDec (bitEncode (chain 5)) = true ∧
   constructor <;> simp [threeDedicatedProcessorSchedulingDec, bitDecode_bitEncode, WellFormed, h₅,
     chain_four_infeasible]
 
--- The check accepts the runs `(0, 2)`, `(2, 5)` and `(0, 1)` with the index list `[2, 0, 1]`.
-example : check (chain 5) ([(0, 2), (2, 5), (0, 1)], 3, [2, 0, 1]) = true := by
+-- The check accepts the starts `0`, `2` and `0`, whose runs are `(0, 2)`, `(2, 5)` and `(0, 1)`.
+example : check (chain 5) [0, 2, 0] = true := by
   decide
 
--- It rejects runs in which the first two tasks overlap on processor `1`, an index list that
--- repeats a task, and a finish that is not the start plus the length.
-example : check (chain 5) ([(0, 2), (1, 4), (0, 1)], 3, [0, 1, 2]) = false ∧
-    check (chain 5) ([(0, 2), (2, 5), (0, 1)], 3, [0, 0, 1]) = false ∧
-    check (chain 5) ([(0, 2), (2, 4), (0, 1)], 3, [0, 1, 2]) = false := by
+-- It rejects starts for which the first two tasks overlap on processor `1`, a list that leaves out
+-- the start of the last task, a list with one start too many, and starts for which the second task
+-- finishes at `6`, after the bound.
+example : check (chain 5) [0, 1, 0] = false ∧ check (chain 5) [0, 2] = false ∧
+    check (chain 5) [0, 2, 0, 0] = false ∧ check (chain 5) [0, 3, 0] = false := by
   decide
 
 -- By soundness, no certificate passes for makespan `4`.
-example (c : List (ℕ × ℕ) × ℕ × List ℕ) : check (chain 4) c = false := by
-  cases h : check (chain 4) c
+example (s : List ℕ) : check (chain 4) s = false := by
+  cases h : check (chain 4) s
   · rfl
   · exact absurd (check_sound h).2 chain_four_infeasible
 
 -- No certificate passes for a task that lists processor `2` twice.
-example (c : List (ℕ × ℕ) × ℕ × List ℕ) :
-    check (([(2, [2, 0, 2])], 3) : ThreeDedicatedProcessorSchedulingInstance) c = false :=
+example (s : List ℕ) :
+    check (([(2, [2, 0, 2])], 3) : ThreeDedicatedProcessorSchedulingInstance) s = false :=
   rfl
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeDedicatedProcessorScheduling

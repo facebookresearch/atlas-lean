@@ -7,8 +7,8 @@ import pytest
 
 from autoform_cli.graph import Graph, Node, _countable
 from autoform_cli.status import derive
-from autoform_cli.ui.graph_pages import _selected_statuses, write_graph_pages
-from autoform_cli.ui.graph_views import ViewNode, chapter_view, full_view, project_view, scope_view
+from autoform_cli.ui.graph_pages import write_graph_data
+from autoform_cli.ui.graph_views import ViewNode, full_view
 
 
 def _graph(tmp_path: Path) -> Graph:
@@ -61,66 +61,6 @@ def _graph(tmp_path: Path) -> Graph:
     return Graph(blueprint_dir=blueprint, nodes=nodes)
 
 
-def test_project_view_collapses_chapters_without_flattening_statuses(tmp_path: Path) -> None:
-    graph = _graph(tmp_path)
-    view = project_view(graph, derive(graph))
-
-    assert view.kind == "project"
-    assert [(node.id, node.title, node.members) for node in view.nodes] == [
-        ("scope:a", "Foundations", ("a/base",)),
-        ("scope:b", "Main chapter", ("b/bridge", "b/top")),
-        ("scope:c", "Applications", ("c/use",)),
-    ]
-    main = view.nodes[1]
-    assert main.status_counts == (("can_state", 1), ("planned", 1))
-    assert main.internal_dependency_count == 1
-    assert [(edge.source, edge.target, edge.statement_count, edge.proof_count) for edge in view.edges] == [
-        ("scope:a", "scope:b", 1, 1),
-        ("scope:b", "scope:c", 1, 0),
-    ]
-
-
-def test_root_articles_beside_a_chapter_count_only_their_own_links(tmp_path: Path) -> None:
-    """The root scope holds the articles directly under roadmap/, not every relation below it.
-
-    It took the root container's count, so a project whose one relation sits
-    inside a chapter reported two internal links, and the root chapter's lead
-    counted only the root's own articles although its map draws the chapter too.
-    """
-    roadmap = tmp_path / "blueprint/roadmap"
-
-    def node(node_id: str, parent: str, *dependencies: str) -> Node:
-        return Node(
-            node_id,
-            node_id.title(),
-            roadmap / f"{node_id}.md",
-            dependencies,
-            statement_dependencies=dependencies,
-            parent=parent,
-            declaration="theorem",
-        )
-
-    graph = Graph(
-        tmp_path / "blueprint",
-        {
-            "roadmap": Node("roadmap", "Roadmap", roadmap / "README.md", ()),
-            "intro": node("intro", "roadmap"),
-            "chapter": Node("chapter", "Chapter", roadmap / "chapter/README.md", (), parent="roadmap"),
-            "chapter/a": node("chapter/a", "chapter"),
-            "chapter/b": node("chapter/b", "chapter", "chapter/a"),
-        },
-    )
-    statuses = derive(graph)
-    project = project_view(graph, statuses)
-
-    internal = {view_node.id: view_node.internal_dependency_count for view_node in project.nodes}
-    assert internal == {"scope:roadmap": 0, "scope:chapter": 1}
-    assert sum(internal.values()) + sum(edge.dependency_count for edge in project.edges) == graph.edge_count
-    write_graph_pages(graph, statuses, tmp_path / "site", node_links=lambda page, ids: dict.fromkeys(ids, "book.html"))
-    lead = (tmp_path / "site/dependencies/chapters/roadmap.md").read_text(encoding="utf-8")
-    assert "This map covers 3 items in this chapter." in lead
-
-
 def test_checked_catalog_has_a_neutral_inventory_presentation_status(tmp_path: Path) -> None:
     roadmap = tmp_path / "blueprint/roadmap"
     graph = Graph(
@@ -147,12 +87,6 @@ def test_checked_catalog_has_a_neutral_inventory_presentation_status(tmp_path: P
     statuses = derive(graph)
 
     assert statuses["catalog"].key == "fully_proved"
-    project = project_view(graph, statuses)
-    assert project.nodes[0].status_counts == (
-        ("can_state", 1),
-        ("inventory_checked", 1),
-    )
-    assert project.nodes[0].status_key == "can_state"
 
     complete = full_view(graph, statuses)
     inventory = next(node for node in complete.nodes if node.id == "catalog")
@@ -162,9 +96,7 @@ def test_checked_catalog_has_a_neutral_inventory_presentation_status(tmp_path: P
 
 
 def test_status_rings_count_only_leaves_that_declare_something(tmp_path: Path) -> None:
-    """Rings agree with the legend beside them.
-
-    A prose leaf is not a formalization target, so it colours no ring. An
+    """A prose leaf is not a formalization target, so it colours no ring. An
     unverified catalog is inventory, not work in its target state, so it fills
     a pending-inventory segment and leaves the scope's status alone.
     """
@@ -189,17 +121,9 @@ def test_status_rings_count_only_leaves_that_declare_something(tmp_path: Path) -
     assert statuses["mixed/note"].key == "can_state"
     assert statuses["mixed/catalog"].key == "can_prove"
 
-    project = project_view(graph, statuses)
-    scopes = {view_node.id: view_node for view_node in project.nodes}
-    assert scopes["scope:mixed"].status_counts == (("can_state", 1), ("inventory_pending", 1))
-    assert scopes["scope:mixed"].status_key == "can_state"
-    assert scopes["scope:prose"].status_counts == ()
-    assert scopes["scope:prose"].status_key == "planned"
-    legend = _selected_statuses(graph, statuses, project, {"roadmap", "mixed", "prose"})
-    assert {node_id: status.key for node_id, status in legend.items()} == {"mixed/result": "can_state"}
-
     complete = {view_node.id: view_node for view_node in full_view(graph, statuses).nodes}
     assert complete["mixed"].status_counts == (("can_state", 1), ("inventory_pending", 1))
+    assert complete["mixed"].status_key == "can_state"
     assert complete["mixed/catalog"].status_counts == (("inventory_pending", 1),)
     assert complete["mixed/catalog"].status_key == "planned"
     assert complete["prose"].status_counts == ()
@@ -230,9 +154,9 @@ def test_a_scope_counts_the_items_its_status_rows_list(tmp_path: Path) -> None:
             ),
         },
     )
-    scope = project_view(graph, derive(graph)).nodes[0]
+    scope = next(view_node for view_node in full_view(graph, derive(graph)).nodes if view_node.id == "mixed")
 
-    assert scope.id == "scope:mixed"
+    assert scope.kind == "scope"
     assert scope.status_counts == (("can_state", 1), ("inventory_checked", 1))
     assert scope.item_count == sum(count for _, count in scope.status_counts) == 2
 
@@ -282,27 +206,14 @@ def test_a_scope_counts_its_statements_as_the_home_page_figure_does(tmp_path: Pa
     assert counts(complete["chapter"]) == (1, 3)
     assert complete["chapter"].status_key == "not_ready"
     assert counts(complete["chapter/proved"]) == (None, None)
-    project = {view_node.id: view_node for view_node in project_view(graph, statuses).nodes}
-    assert counts(project["scope:chapter"]) == (1, 3)
-    assert counts(project["scope:roadmap"]) == (1, 1)
-    inside = {view_node.id: view_node for view_node in scope_view(graph, statuses, "chapter").nodes}
-    # A boundary stands for the outside articles the view relates to, not for a scope.
-    assert counts(inside["boundary:roadmap"]) == (None, None)
-    top = {view_node.id: view_node for view_node in scope_view(graph, statuses, "roadmap").nodes}
-    assert counts(top["scope:chapter"]) == (1, 3)
 
     site = tmp_path / "site"
-    write_graph_pages(graph, statuses, site, node_links=lambda page, ids: dict.fromkeys(ids, "book.html"))
+    write_graph_data(graph, statuses, site, node_links=lambda page, ids: dict.fromkeys(ids, "book.html"))
     index = {entry["id"]: entry for entry in json.loads((site / "dependencies/index.json").read_text())["nodes"]}
     assert (index["roadmap"]["fully_proved"], index["roadmap"]["statements"]) == figure
     assert (index["chapter"]["fully_proved"], index["chapter"]["statements"]) == (1, 3)
     others = [entry for entry in index.values() if entry["kind"] != "scope"]
     assert not any("statements" in entry or "fully_proved" in entry for entry in others)
-    payload = {entry["id"]: entry for entry in json.loads((site / "dependencies.json").read_text())["nodes"]}
-    assert (payload["scope:chapter"]["fully_proved"], payload["scope:chapter"]["statements"]) == (1, 3)
-    # A chapter's payload lists its statements and a boundary, none of them a scope.
-    chapter = json.loads((site / "dependencies/chapters/chapter.json").read_text())["nodes"]
-    assert not any("statements" in entry for entry in chapter)
     # The map counts each part's results fully proved the same way, the restatement among those that are not.
     whole = json.loads((site / "dependencies/map/data/index.json").read_text())
     assert (whole["fully_proved"], whole["results"]) == figure
@@ -311,25 +222,11 @@ def test_a_scope_counts_its_statements_as_the_home_page_figure_does(tmp_path: Pa
     assert parts["chapter"]["status"] == {"can_state": 1, "fully_proved": 1, "mathlib": 1}
 
 
-def test_chapter_view_keeps_external_relations_as_boundaries(tmp_path: Path) -> None:
-    graph = _graph(tmp_path)
-    view = chapter_view(graph, derive(graph), "b")
-
-    assert view.kind == "chapter"
-    assert view.scope == "b"
-    assert {node.id for node in view.nodes} == {
-        "b/bridge",
-        "b/top",
-        "boundary:a",
-        "boundary:c",
-    }
-
-
 @pytest.mark.parametrize(
     ("source", "target"),
     (("roadmap", "chapter/result"), ("chapter/result", "roadmap")),
 )
-def test_roadmap_root_dependencies_have_nodes_in_every_view(
+def test_roadmap_root_dependencies_have_nodes_in_the_full_view(
     tmp_path: Path,
     source: str,
     target: str,
@@ -377,26 +274,6 @@ def test_roadmap_root_dependencies_have_nodes_in_every_view(
     graph = Graph(tmp_path / "blueprint", nodes)
     statuses = derive(graph)
 
-    project = project_view(graph, statuses)
-    assert {node.id for node in project.nodes} == {"scope:roadmap", "scope:chapter"}
-    assert next(node for node in project.nodes if node.id == "scope:roadmap").members == ()
-    assert {(edge.source, edge.target) for edge in project.edges} == {
-        (
-            "scope:roadmap" if source == "roadmap" else "scope:chapter",
-            "scope:roadmap" if target == "roadmap" else "scope:chapter",
-        )
-    }
-    assert {endpoint for edge in project.edges for endpoint in (edge.source, edge.target)} <= {
-        node.id for node in project.nodes
-    }
-
-    chapter = chapter_view(graph, statuses, "chapter")
-    boundary = next(node for node in chapter.nodes if node.id == "boundary:roadmap")
-    assert boundary.members == ("roadmap",)
-    assert {endpoint for edge in chapter.edges for endpoint in (edge.source, edge.target)} <= {
-        node.id for node in chapter.nodes
-    }
-
     complete = full_view(graph, statuses)
     assert set(complete.member_ids) == set(graph.nodes)
     assert {(edge.source, edge.target) for edge in complete.edges} == {(source, target)}
@@ -404,43 +281,6 @@ def test_roadmap_root_dependencies_have_nodes_in_every_view(
     assert chapter_node.kind == "scope"
     assert chapter_node.members == ("chapter",)
     assert chapter_node.status_key == statuses["chapter/result"].key
-
-
-def test_scope_view_collapses_nested_articles_and_rolls_up_dependencies(tmp_path: Path) -> None:
-    roadmap = tmp_path / "blueprint" / "roadmap"
-    nodes = {
-        "roadmap": Node("roadmap", "Book", roadmap / "README.md", (), parent=None),
-        "chapter": Node("chapter", "Chapter", roadmap / "chapter/README.md", (), parent="roadmap", depth=1),
-        "section": Node("section", "Section", roadmap / "chapter/section/README.md", (), parent="chapter", depth=2),
-        "section/base": Node(
-            "section/base",
-            "Base",
-            roadmap / "chapter/section/base.md",
-            (),
-            parent="section",
-            depth=3,
-            declaration="def",
-            statement_formalized=True,
-        ),
-        "result": Node(
-            "result",
-            "Result",
-            roadmap / "chapter/result.md",
-            ("section/base",),
-            statement_dependencies=("section/base",),
-            parent="chapter",
-            depth=2,
-            declaration="theorem",
-        ),
-    }
-    graph = Graph(tmp_path / "blueprint", nodes)
-    view = scope_view(graph, derive(graph), "chapter")
-
-    assert [(node.id, node.kind, node.members) for node in view.nodes] == [
-        ("scope:section", "scope", ("section/base",)),
-        ("result", "node", ("result",)),
-    ]
-    assert [(edge.source, edge.target) for edge in view.edges] == [("scope:section", "result")]
 
 
 def test_full_view_preserves_every_fine_node_and_edge(tmp_path: Path) -> None:

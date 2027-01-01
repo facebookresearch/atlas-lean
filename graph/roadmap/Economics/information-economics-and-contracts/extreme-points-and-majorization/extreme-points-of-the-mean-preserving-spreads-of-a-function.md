@@ -1,6 +1,6 @@
 # Extreme points of the mean-preserving spreads of a function
 
-In [majorization](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and right-continuous. Then:
+In [majorization](majorizes.md), let $f : [0, 1] \to \mathbb{R}$ be non-decreasing and right-continuous, with its set of [mean-preserving spreads](mean-preserving-spreads.md) $\mathrm{MPS}(f)$. Then:
 
 1. $g$ is an extreme point of $\mathrm{MPS}(f)$ if and only if there is a collection of disjoint intervals $[\underline x_i, \bar x_i)$, $i \in I$, such that for almost every $x \in [0, 1]$, $g(x) = f(x)$ if $x \notin \bigcup_{i \in I} [\underline x_i, \bar x_i)$ and
 
@@ -14,7 +14,8 @@ In [majorization](majorization-and-sets-of-mean-preserving-spreads-and-contracti
 
 ## Depends on
 
-- [Majorization and sets of mean-preserving spreads and contractions](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md)
+- [Majorization of non-decreasing functions on the unit interval](majorizes.md)
+- [The mean-preserving spreads of a non-decreasing function](mean-preserving-spreads.md)
 
 ## Proof depends on
 

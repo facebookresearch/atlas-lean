@@ -93,461 +93,199 @@ local macro "chain_certificate " ha:ident rows:term : tactic => `(tactic| (
       neg_one_mul, one_mul]
     repeat' constructor <;> omega))
 
-private theorem certificate_1 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hs0 : 0 < 2 * a 0 + a 1 - a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1],
-     ![-1, -1, 0, 1, 1], ![1, -1, 1, 1, 0], ![1, -1, 1, 0, 1],
-     ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 1, 1, 1, 0], ![1, 1, 1, 0, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]]
+private theorem bound_of_small_last_three_gaps (a : Fin 5 → ℤ) (ha : StrictMono a)
+    (hg1 : a 2 - a 1 < 2 * a 0) (hg2 : a 3 - a 2 < 2 * a 0) (hg3 : a 4 - a 3 < 2 * a 0) :
+    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
+  by_cases hspan : a 4 - a 1 < 2 * a 0
+  · chain_certificate ha
+      [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1],
+       ![-1, -1, 0, 1, 1], ![1, -1, 1, 1, 0], ![1, -1, 1, 0, 1],
+       ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
+       ![1, 1, 1, 1, 0], ![1, 1, 1, 0, 1], ![1, 1, 0, 1, 1],
+       ![1, 0, 1, 1, 1]]
+  by_cases hwide : a 4 - a 0 < 2 * (a 3 - a 2)
+  · chain_certificate ha
+      [![0, -1, 1, -1, 1], ![1, -1, -1, 1, 0], ![1, -1, -1, 0, 1],
+       ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
+       ![0, -1, -1, 1, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1],
+       ![1, -1, 1, 0, 1], ![1, 0, -1, 1, 1], ![1, -1, 0, 1, 1],
+       ![0, -1, 1, 1, 1]]
+  by_cases hmid : a 4 - a 1 < 2 * (a 3 - a 2)
+  · chain_certificate ha
+      [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![-1, 1, -1, 1, 0],
+       ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
+       ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
+       ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1],
+       ![-1, 0, 1, 1, 1]]
+  by_cases hleft : a 2 - a 0 < a 3 - a 2
+  · chain_certificate ha
+      [![1, -1, -1, 1, 0], ![0, -1, 1, -1, 1], ![-1, 0, 1, -1, 1],
+       ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1], ![0, -1, -1, 1, 1],
+       ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
+       ![-1, 1, 1, 0, 1], ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1],
+       ![-1, 0, 1, 1, 1]]
+  by_cases hhalf : a 0 < a 3 - a 2
+  · chain_certificate ha
+      [![1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
+       ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1],
+       ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1], ![1, -1, 0, 1, 1],
+       ![0, -1, 1, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
+       ![1, 0, 1, 1, 1]]
+  by_cases hinner : a 2 - a 1 < a 3 - a 2
+  · chain_certificate ha
+      [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![-1, 1, -1, 0, 1],
+       ![-1, -1, 1, 0, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1],
+       ![1, -1, 1, 0, 1], ![1, 0, -1, 1, 1], ![-1, 1, 1, 0, 1],
+       ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 1, 0, 1],
+       ![1, 1, 0, 1, 1]]
+  by_cases hright : a 2 - a 0 < a 4 - a 3
+  · chain_certificate ha
+      [![1, 0, -1, -1, 1], ![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1],
+       ![0, -1, 1, -1, 1], ![0, -1, -1, 1, 1], ![-1, -1, 1, 0, 1],
+       ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1],
+       ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
+       ![1, 1, 0, 1, 1]]
+  by_cases houter : a 1 - a 0 < a 4 - a 3
+  · chain_certificate ha
+      [![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1], ![0, -1, 1, -1, 1],
+       ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
+       ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
+       ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
+       ![1, 0, 1, 1, 1]]
+  · chain_certificate ha
+      [![-1, 0, 1, 1, -1], ![1, 1, 0, 1, -1], ![-1, -1, 1, 1, 0],
+       ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
+       ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
+       ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1], ![1, 0, 1, 1, 1],
+       ![0, 1, 1, 1, 1]]
 
-private theorem certificate_2 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hs0 : ¬ (0 < 2 * a 0 + a 1 - a 4))
-    (hs1 : 0 < -a 1 + 2 * a 2 + a 3 - 2 * a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![-1, 0, 1, 1, -1],
-     ![1, 1, 0, 1, -1], ![1, 1, -1, 1, 0], ![1, 1, -1, 0, 1],
-     ![1, 0, 1, 1, -1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
-     ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 1, 0],
-     ![-1, 1, 1, 0, 1]]
+private theorem bound_of_small_second_gap (a : Fin 5 → ℤ) (ha : StrictMono a)
+    (hg1 : a 2 - a 1 < 2 * a 0) :
+    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
+  by_cases hg0 : a 1 - a 0 < 2 * a 0
+  · rcases lt_trichotomy (a 3 - a 2) (2 * a 0) with hg2 | hg2 | hg2
+    · rcases lt_trichotomy (a 4 - a 3) (2 * a 0) with hg3 | hg3 | hg3
+      · exact bound_of_small_last_three_gaps a ha hg1 hg2 hg3
+      · chain_certificate ha
+          [![1, 1, 0, 1, -1], ![-1, 1, -1, 1, 0], ![-1, 1, 0, -1, 1],
+           ![-1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
+           ![1, -1, 1, 0, 1], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
+           ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1], ![1, 0, 1, 1, 1],
+           ![0, 1, 1, 1, 1]]
+      · by_cases hs : a 1 - a 0 < a 3 - a 2
+        · chain_certificate ha
+            [![1, -1, -1, 1, 0], ![-1, -1, -1, 0, 1], ![1, -1, 0, -1, 1],
+             ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1],
+             ![1, 0, 1, -1, 1], ![0, 1, 1, -1, 1], ![1, -1, 1, 0, 1],
+             ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
+             ![1, 1, 0, 1, 1]]
+        · chain_certificate ha
+            [![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1], ![0, -1, 1, -1, 1],
+             ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
+             ![0, 1, 1, -1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
+             ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
+             ![1, 0, 1, 1, 1]]
+    · chain_certificate ha
+        [![1, 1, 1, -1, 0], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
+         ![-1, 1, -1, 0, 1], ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1],
+         ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1],
+         ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
+         ![1, 1, 0, 1, 1]]
+    · chain_certificate ha
+        [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1],
+         ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1], ![-1, 0, -1, 1, 1],
+         ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1],
+         ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
+         ![1, 0, 1, 1, 1]]
+  · chain_certificate ha
+      [![0, -1, 1, -1, 1], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
+       ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1],
+       ![1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![0, -1, 1, 1, 1],
+       ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
+       ![1, 0, 1, 1, 1]]
 
-private theorem certificate_3 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    (hs2 : 0 < -2 * a 1 - 2 * a 2 + 2 * a 3)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, 1, 1, -1, 0], ![1, -1, -1, 1, 0], ![-1, 1, -1, 1, 0],
-     ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
-     ![0, 1, 1, -1, 1], ![0, -1, -1, 1, 1], ![-1, 0, -1, 1, 1],
-     ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1], ![-1, 1, 1, 0, 1],
-     ![1, -1, 0, 1, 1]]
-
-private theorem certificate_4 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    (hs0 : ¬ (0 < 2 * a 0 + a 1 - a 4))
-    (hs3 : 0 < a 0 - 2 * a 2 + 2 * a 3 - a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![0, -1, 1, -1, 1], ![1, -1, -1, 1, 0], ![1, -1, -1, 0, 1],
-     ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
-     ![0, -1, -1, 1, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1],
-     ![1, -1, 1, 0, 1], ![1, 0, -1, 1, 1], ![1, -1, 0, 1, 1],
-     ![0, -1, 1, 1, 1]]
-
-private theorem certificate_5 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    (hs0 : ¬ (0 < 2 * a 0 + a 1 - a 4))
-    (hs3 : ¬ (0 < a 0 - 2 * a 2 + 2 * a 3 - a 4))
-    (hs4 : 0 < a 1 - 2 * a 2 + 2 * a 3 - a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![-1, 1, -1, 1, 0],
-     ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
-     ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
-     ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1],
-     ![-1, 0, 1, 1, 1]]
-
-private theorem certificate_6 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    (hs4 : ¬ (0 < a 1 - 2 * a 2 + 2 * a 3 - a 4))
-    (hs5 : 0 < a 0 - 2 * a 2 + a 3)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, -1, -1, 1, 0], ![0, -1, 1, -1, 1], ![-1, 0, 1, -1, 1],
-     ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1], ![0, -1, -1, 1, 1],
-     ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
-     ![-1, 1, 1, 0, 1], ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1],
-     ![-1, 0, 1, 1, 1]]
-
-private theorem certificate_7 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg3 : a 4 - a 3 < 2 * a 0)
-    (hs5 : ¬ (0 < a 0 - 2 * a 2 + a 3))
-    (hs6 : 0 < a 0 - a 1 - 2 * a 2 - 2 * a 3 + 2 * a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, 1, 0, 1, -1], ![1, 0, 1, 1, -1], ![0, 1, 1, 1, -1],
-     ![1, 0, -1, -1, 1], ![0, 1, -1, -1, 1], ![-1, 1, 0, -1, 1],
-     ![-1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![1, -1, 1, 1, 0],
-     ![-1, 1, 1, 1, 0], ![1, 0, 1, -1, 1], ![0, 1, 1, -1, 1],
-     ![0, 1, -1, 1, 1]]
-
-private theorem certificate_8 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg3 : a 4 - a 3 < 2 * a 0)
-    (hs0 : ¬ (0 < 2 * a 0 + a 1 - a 4))
-    (hs4 : ¬ (0 < a 1 - 2 * a 2 + 2 * a 3 - a 4))
-    (hs6 : ¬ (0 < a 0 - a 1 - 2 * a 2 - 2 * a 3 + 2 * a 4))
-    (hs7 : 0 < 2 * a 0 + a 1 - 2 * a 2 - 2 * a 3 + a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, 1, 1, 0, -1], ![1, 1, 0, 1, -1], ![-1, -1, 1, 1, 0],
-     ![1, 0, -1, -1, 1], ![1, -1, 0, -1, 1], ![0, -1, 1, -1, 1],
-     ![-1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
-     ![-1, 1, 1, 1, 0], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
-     ![0, 1, 1, -1, 1]]
-
-private theorem certificate_9 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    (hs4 : ¬ (0 < a 1 - 2 * a 2 + 2 * a 3 - a 4))
-    (hs5 : ¬ (0 < a 0 - 2 * a 2 + a 3))
-    (hs7 : ¬ (0 < 2 * a 0 + a 1 - 2 * a 2 - 2 * a 3 + a 4))
-    (hs8 : 0 < -2 * a 0 - 2 * a 2 + 2 * a 3)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
-     ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1],
-     ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1], ![1, -1, 0, 1, 1],
-     ![0, -1, 1, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]]
-
-private theorem certificate_10 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    (hs5 : ¬ (0 < a 0 - 2 * a 2 + a 3))
-    (hs8 : ¬ (0 < -2 * a 0 - 2 * a 2 + 2 * a 3))
-    (hs9 : 0 < a 1 - 2 * a 2 + a 3)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![-1, 1, -1, 0, 1],
-     ![-1, -1, 1, 0, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1],
-     ![1, -1, 1, 0, 1], ![1, 0, -1, 1, 1], ![-1, 1, 1, 0, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 1, 0, 1],
-     ![1, 1, 0, 1, 1]]
-
-private theorem certificate_11 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hs9 : ¬ (0 < a 1 - 2 * a 2 + a 3))
-    (hs10 : 0 < a 0 - a 2 - a 3 + a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, 0, -1, -1, 1], ![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1],
-     ![0, -1, 1, -1, 1], ![0, -1, -1, 1, 1], ![-1, -1, 1, 0, 1],
-     ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1],
-     ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 1, 0, 1, 1]]
-
-private theorem certificate_12 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hs9 : ¬ (0 < a 1 - 2 * a 2 + a 3))
-    (hs10 : ¬ (0 < a 0 - a 2 - a 3 + a 4))
-    (hs11 : 0 < a 0 - a 1 - a 3 + a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1], ![0, -1, 1, -1, 1],
-     ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
-     ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]]
-
-private theorem certificate_13 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hg3 : a 4 - a 3 < 2 * a 0)
-    (hs0 : ¬ (0 < 2 * a 0 + a 1 - a 4))
-    (hs8 : ¬ (0 < -2 * a 0 - 2 * a 2 + 2 * a 3))
-    (hs10 : ¬ (0 < a 0 - a 2 - a 3 + a 4))
-    (hs11 : ¬ (0 < a 0 - a 1 - a 3 + a 4))
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 0, 1, 1, -1], ![1, 1, 0, 1, -1], ![-1, -1, 1, 1, 0],
-     ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
-     ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
-     ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]]
-
-private theorem certificate_14 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    (he3 : a 4 - a 3 = 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, 1, 0, 1, -1], ![-1, 1, -1, 1, 0], ![-1, 1, 0, -1, 1],
-     ![-1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
-     ![1, -1, 1, 0, 1], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
-     ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]]
-
-private theorem certificate_15 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    (hg3 : a 4 - a 3 > 2 * a 0)
-    (hs0 : 0 < a 0 - a 1 - a 2 + a 3)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, -1, -1, 1, 0], ![-1, -1, -1, 0, 1], ![1, -1, 0, -1, 1],
-     ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1],
-     ![1, 0, 1, -1, 1], ![0, 1, 1, -1, 1], ![1, -1, 1, 0, 1],
-     ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 1, 0, 1, 1]]
-
-private theorem certificate_16 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hg0 : a 1 - a 0 < 2 * a 0)
-    (hg3 : a 4 - a 3 > 2 * a 0)
-    (hs0 : ¬ (0 < a 0 - a 1 - a 2 + a 3))
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1], ![0, -1, 1, -1, 1],
-     ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
-     ![0, 1, 1, -1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]]
-
-private theorem certificate_17 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (he2 : a 3 - a 2 = 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, 1, 1, -1, 0], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
-     ![-1, 1, -1, 0, 1], ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1],
-     ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1],
-     ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 1, 0, 1, 1]]
-
-private theorem certificate_18 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hg2 : a 3 - a 2 > 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1],
-     ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1], ![-1, 0, -1, 1, 1],
-     ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]]
-
-private theorem certificate_19 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (he0 : a 1 - a 0 = 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![0, -1, 1, -1, 1], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
-     ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1],
-     ![1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![0, -1, 1, 1, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]]
-
-private theorem certificate_20 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 < 2 * a 0)
-    (hg0 : a 1 - a 0 > 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![0, -1, 1, -1, 1], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
-     ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1],
-     ![1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![0, -1, 1, 1, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]]
-
-private theorem certificate_21 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (he1 : a 2 - a 1 = 2 * a 0)
-    (hg0 : a 1 - a 0 < 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, 0, -1, 1], ![0, -1, 1, -1, 1], ![-1, 0, 1, -1, 1],
-     ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
-     ![0, 1, -1, 1, 1], ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1],
-     ![0, -1, 1, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]]
-
-private theorem certificate_22 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (he1 : a 2 - a 1 = 2 * a 0)
-    (he0 : a 1 - a 0 = 2 * a 0)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
-     ![-1, 0, 1, -1, 1], ![1, 1, -1, 0, 1], ![-1, 0, -1, 1, 1],
-     ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
-     ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
-     ![1, 1, 1, 0, 1]]
-
-private theorem certificate_23 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (he1 : a 2 - a 1 = 2 * a 0)
-    (he0 : a 1 - a 0 = 2 * a 0)
-    (he2 : a 3 - a 2 = 2 * a 0)
-    (hg3 : a 4 - a 3 < 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, 0, 1, -1], ![1, 1, 1, -1, 0], ![-1, 0, 1, 1, -1],
-     ![-1, 1, -1, 1, 0], ![-1, 0, 1, -1, 1], ![1, 1, -1, 1, 0],
-     ![0, -1, -1, 1, 1], ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1],
-     ![1, -1, 1, 1, 0], ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1],
-     ![-1, 1, 1, 1, 0]]
-
-private theorem certificate_24 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (he1 : a 2 - a 1 = 2 * a 0)
-    (he0 : a 1 - a 0 = 2 * a 0)
-    (he2 : a 3 - a 2 = 2 * a 0)
-    (hg3 : a 4 - a 3 > 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1], ![-1, 1, 0, -1, 1],
-     ![-1, 0, 1, -1, 1], ![0, -1, -1, 1, 1], ![-1, -1, 1, 0, 1],
-     ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]]
-
-private theorem certificate_25 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (he1 : a 2 - a 1 = 2 * a 0)
-    (he0 : a 1 - a 0 = 2 * a 0)
-    (hg2 : a 3 - a 2 > 2 * a 0)
-    (hg3 : a 4 - a 3 < 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, 0, 1, -1], ![-1, 0, 1, 1, -1], ![-1, 0, 1, -1, 1],
-     ![-1, 1, -1, 0, 1], ![1, 1, -1, 1, 0], ![1, 1, -1, 0, 1],
-     ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1], ![1, -1, 1, 1, 0],
-     ![1, -1, 1, 0, 1], ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1],
-     ![1, 1, 1, 1, 0]]
-
-private theorem certificate_26 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (he1 : a 2 - a 1 = 2 * a 0)
-    (he0 : a 1 - a 0 = 2 * a 0)
-    (hg2 : a 3 - a 2 > 2 * a 0)
-    (he3 : a 4 - a 3 = 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1], ![-1, 1, -1, 1, 0],
-     ![-1, 1, -1, 0, 1], ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1],
-     ![1, -1, 1, 0, 1], ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1],
-     ![1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 0, 1, 1, 1]]
-
-private theorem certificate_27 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (he1 : a 2 - a 1 = 2 * a 0)
-    (he0 : a 1 - a 0 = 2 * a 0)
-    (hg2 : a 3 - a 2 > 2 * a 0)
-    (hg3 : a 4 - a 3 > 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![0, 1, -1, -1, 1], ![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1],
-     ![-1, 1, -1, 0, 1], ![1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1],
-     ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]]
-
-private theorem certificate_28 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (he1 : a 2 - a 1 = 2 * a 0)
-    (hg0 : a 1 - a 0 > 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![0, -1, 1, -1, 1], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
-     ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
-     ![1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![0, -1, 1, 1, 1],
-     ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]]
-
-private theorem certificate_29 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hg1 : a 2 - a 1 > 2 * a 0)
-    (hg2 : a 3 - a 2 < 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1],
-     ![-1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 1, 0, 1],
-     ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1], ![-1, 1, 1, 0, 1],
-     ![-1, 1, 0, 1, 1], ![1, 1, 1, 0, 1], ![1, 1, 0, 1, 1],
-     ![-1, 0, 1, 1, 1]]
-
-private theorem certificate_30 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hpos : 0 < a 0)
-    (hg1 : a 2 - a 1 > 2 * a 0)
-    (he2 : a 3 - a 2 = 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
-     ![-1, 0, 1, -1, 1], ![1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1],
-     ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![-1, 1, 1, 0, 1],
-     ![-1, 1, 0, 1, 1], ![1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 0, 1, 1, 1]]
-
-private theorem certificate_31 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hpos : 0 < a 0)
-    (hg1 : a 2 - a 1 > 2 * a 0)
-    (hg2 : a 3 - a 2 > 2 * a 0)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  chain_certificate ha
-    [![-1, 1, 0, -1, 1], ![1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
-     ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![1, -1, 1, 0, 1],
-     ![-1, -1, 0, 1, 1], ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1],
-     ![1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]]
+private theorem bound_of_regular_second_gap (a : Fin 5 → ℤ) (ha : StrictMono a)
+    (hg1 : a 2 - a 1 = 2 * a 0) (hn : ¬ ∀ i : Fin 4, a i.succ - a i.castSucc = 2 * a 0) :
+    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
+  rcases lt_trichotomy (a 1 - a 0) (2 * a 0) with hg0 | hg0 | hg0
+  · chain_certificate ha
+      [![-1, 1, 0, -1, 1], ![0, -1, 1, -1, 1], ![-1, 0, 1, -1, 1],
+       ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
+       ![0, 1, -1, 1, 1], ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1],
+       ![0, -1, 1, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
+       ![0, 1, 1, 1, 1]]
+  · rcases lt_trichotomy (a 3 - a 2) (2 * a 0) with hg2 | hg2 | hg2
+    · chain_certificate ha
+        [![-1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
+         ![-1, 0, 1, -1, 1], ![1, 1, -1, 0, 1], ![-1, 0, -1, 1, 1],
+         ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
+         ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
+         ![1, 1, 1, 0, 1]]
+    · rcases lt_trichotomy (a 4 - a 3) (2 * a 0) with hg3 | hg3 | hg3
+      · chain_certificate ha
+          [![-1, 1, 0, 1, -1], ![1, 1, 1, -1, 0], ![-1, 0, 1, 1, -1],
+           ![-1, 1, -1, 1, 0], ![-1, 0, 1, -1, 1], ![1, 1, -1, 1, 0],
+           ![0, -1, -1, 1, 1], ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1],
+           ![1, -1, 1, 1, 0], ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1],
+           ![-1, 1, 1, 1, 0]]
+      · exact (hn (by intro i; fin_cases i <;> assumption)).elim
+      · chain_certificate ha
+          [![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1], ![-1, 1, 0, -1, 1],
+           ![-1, 0, 1, -1, 1], ![0, -1, -1, 1, 1], ![-1, -1, 1, 0, 1],
+           ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
+           ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
+           ![0, 1, 1, 1, 1]]
+    · rcases lt_trichotomy (a 4 - a 3) (2 * a 0) with hg3 | hg3 | hg3
+      · chain_certificate ha
+          [![-1, 1, 0, 1, -1], ![-1, 0, 1, 1, -1], ![-1, 0, 1, -1, 1],
+           ![-1, 1, -1, 0, 1], ![1, 1, -1, 1, 0], ![1, 1, -1, 0, 1],
+           ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1], ![1, -1, 1, 1, 0],
+           ![1, -1, 1, 0, 1], ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1],
+           ![1, 1, 1, 1, 0]]
+      · chain_certificate ha
+          [![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1], ![-1, 1, -1, 1, 0],
+           ![-1, 1, -1, 0, 1], ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1],
+           ![1, -1, 1, 0, 1], ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1],
+           ![1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
+           ![1, 0, 1, 1, 1]]
+      · chain_certificate ha
+          [![0, 1, -1, -1, 1], ![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1],
+           ![-1, 1, -1, 0, 1], ![1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1],
+           ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1],
+           ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
+           ![0, 1, 1, 1, 1]]
+  · chain_certificate ha
+      [![0, -1, 1, -1, 1], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
+       ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
+       ![1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![0, -1, 1, 1, 1],
+       ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
+       ![0, 1, 1, 1, 1]]
 
 private theorem nonextremal_bound (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hpos : 0 < a 0) (hn : ¬ ∀ i : Fin 4, a i.succ - a i.castSucc = 2 * a 0) :
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  by_cases hg1 : a 2 - a 1 < 2 * a 0
-  · by_cases hg0 : a 1 - a 0 < 2 * a 0
-    · by_cases hg2 : a 3 - a 2 < 2 * a 0
-      · by_cases hg3 : a 4 - a 3 < 2 * a 0
-        · by_cases hs0 : 0 < 2 * a 0 + a 1 - a 4
-          · exact certificate_1 a ha hs0
-          · by_cases hs1 : 0 < -a 1 + 2 * a 2 + a 3 - 2 * a 4
-            · exact certificate_2 a ha hg1 hs0 hs1
-            · by_cases hs2 : 0 < -2 * a 1 - 2 * a 2 + 2 * a 3
-              · exact certificate_3 a ha hg2 hs2
-              · by_cases hs3 : 0 < a 0 - 2 * a 2 + 2 * a 3 - a 4
-                · exact certificate_4 a ha hg2 hs0 hs3
-                · by_cases hs4 : 0 < a 1 - 2 * a 2 + 2 * a 3 - a 4
-                  · exact certificate_5 a ha hg2 hs0 hs3 hs4
-                  · by_cases hs5 : 0 < a 0 - 2 * a 2 + a 3
-                    · exact certificate_6 a ha hg2 hs4 hs5
-                    · by_cases hs6 : 0 < a 0 - a 1 - 2 * a 2 - 2 * a 3 + 2 * a 4
-                      · exact certificate_7 a ha hg3 hs5 hs6
-                      · by_cases hs7 : 0 < 2 * a 0 + a 1 - 2 * a 2 - 2 * a 3 + a 4
-                        · exact certificate_8 a ha hg3 hs0 hs4 hs6 hs7
-                        · by_cases hs8 : 0 < -2 * a 0 - 2 * a 2 + 2 * a 3
-                          · exact certificate_9 a ha hg1 hg2 hs4 hs5 hs7 hs8
-                          · by_cases hs9 : 0 < a 1 - 2 * a 2 + a 3
-                            · exact certificate_10 a ha hg2 hs5 hs8 hs9
-                            · by_cases hs10 : 0 < a 0 - a 2 - a 3 + a 4
-                              · exact certificate_11 a ha hg1 hs9 hs10
-                              · by_cases hs11 : 0 < a 0 - a 1 - a 3 + a 4
-                                · exact certificate_12 a ha hg1 hs9 hs10 hs11
-                                · exact certificate_13 a ha hg1 hg3 hs0 hs8 hs10 hs11
-        · by_cases he3 : a 4 - a 3 = 2 * a 0
-          · exact certificate_14 a ha hg1 hg2 he3
-          · have hg3 : a 4 - a 3 > 2 * a 0 := by omega
-            by_cases hs0 : 0 < a 0 - a 1 - a 2 + a 3
-            · exact certificate_15 a ha hg1 hg2 hg3 hs0
-            · exact certificate_16 a ha hg1 hg0 hg3 hs0
-      · by_cases he2 : a 3 - a 2 = 2 * a 0
-        · exact certificate_17 a ha hg1 he2
-        · have hg2 : a 3 - a 2 > 2 * a 0 := by omega
-          exact certificate_18 a ha hg1 hg2
-    · by_cases he0 : a 1 - a 0 = 2 * a 0
-      · exact certificate_19 a ha hg1 he0
-      · have hg0 : a 1 - a 0 > 2 * a 0 := by omega
-        exact certificate_20 a ha hg1 hg0
-  · by_cases he1 : a 2 - a 1 = 2 * a 0
-    · by_cases hg0 : a 1 - a 0 < 2 * a 0
-      · exact certificate_21 a ha he1 hg0
-      · by_cases he0 : a 1 - a 0 = 2 * a 0
-        · by_cases hg2 : a 3 - a 2 < 2 * a 0
-          · exact certificate_22 a ha he1 he0 hg2
-          · by_cases he2 : a 3 - a 2 = 2 * a 0
-            · by_cases hg3 : a 4 - a 3 < 2 * a 0
-              · exact certificate_23 a ha he1 he0 he2 hg3
-              · by_cases he3 : a 4 - a 3 = 2 * a 0
-                · exact (hn (by intro i; fin_cases i <;> assumption)).elim
-                · have hg3 : a 4 - a 3 > 2 * a 0 := by omega
-                  exact certificate_24 a ha he1 he0 he2 hg3
-            · have hg2 : a 3 - a 2 > 2 * a 0 := by omega
-              by_cases hg3 : a 4 - a 3 < 2 * a 0
-              · exact certificate_25 a ha he1 he0 hg2 hg3
-              · by_cases he3 : a 4 - a 3 = 2 * a 0
-                · exact certificate_26 a ha he1 he0 hg2 he3
-                · have hg3 : a 4 - a 3 > 2 * a 0 := by omega
-                  exact certificate_27 a ha he1 he0 hg2 hg3
-        · have hg0 : a 1 - a 0 > 2 * a 0 := by omega
-          exact certificate_28 a ha he1 hg0
-    · have hg1 : a 2 - a 1 > 2 * a 0 := by omega
-      by_cases hg2 : a 3 - a 2 < 2 * a 0
-      · exact certificate_29 a ha hg1 hg2
-      · by_cases he2 : a 3 - a 2 = 2 * a 0
-        · exact certificate_30 a ha hpos hg1 he2
-        · have hg2 : a 3 - a 2 > 2 * a 0 := by omega
-          exact certificate_31 a ha hpos hg1 hg2
+  rcases lt_trichotomy (a 2 - a 1) (2 * a 0) with hg1 | hg1 | hg1
+  · exact bound_of_small_second_gap a ha hg1
+  · exact bound_of_regular_second_gap a ha hg1 hn
+  · rcases lt_trichotomy (a 3 - a 2) (2 * a 0) with hg2 | hg2 | hg2
+    · chain_certificate ha
+        [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1],
+         ![-1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 1, 0, 1],
+         ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1], ![-1, 1, 1, 0, 1],
+         ![-1, 1, 0, 1, 1], ![1, 1, 1, 0, 1], ![1, 1, 0, 1, 1],
+         ![-1, 0, 1, 1, 1]]
+    · chain_certificate ha
+        [![1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
+         ![-1, 0, 1, -1, 1], ![1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1],
+         ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![-1, 1, 1, 0, 1],
+         ![-1, 1, 0, 1, 1], ![1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
+         ![1, 0, 1, 1, 1]]
+    · chain_certificate ha
+        [![-1, 1, 0, -1, 1], ![1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
+         ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![1, -1, 1, 0, 1],
+         ![-1, -1, 0, 1, 1], ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1],
+         ![1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
+         ![0, 1, 1, 1, 1]]
 
 private theorem odd_image (m : ℤ) :
     orderedFinset (fun i : Fin 5 => m * (2 * (i : ℤ) + 1)) =

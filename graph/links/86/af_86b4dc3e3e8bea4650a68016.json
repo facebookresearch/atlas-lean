@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/nash-welfare-fairness-guarantees/mnw-efx-two-positive-values.md"}], "id": "af_86b4dc3e3e8bea4650a68016", "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.isEFX_of_isMaxNashWelfare_of_twoValued"}}]}

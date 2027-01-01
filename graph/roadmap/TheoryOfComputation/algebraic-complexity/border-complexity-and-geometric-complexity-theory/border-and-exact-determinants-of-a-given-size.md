@@ -13,3 +13,4 @@ None.
 ## Sources
 
 - OpenAI, [affine pencils, border and exact determinants and affine substitution](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SmoothInitialForm.lean#L12-L33), the definitions of the challenge statement, repeated in [the solution's model](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Algebra/Determinantal/Model.lean#L126-L141) and [its affine substitution](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Algebra/Determinantal/Model.lean#L264-L266).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

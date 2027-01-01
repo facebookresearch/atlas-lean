@@ -43,6 +43,7 @@ import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import Mathlib.Logic.Equiv.Nat
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 import MathlibExt.Combinatorics.Enumerative.Partition.SlaterOrderEighteenThetaRamanujanThetaEtaQuotients
 
 /-!
@@ -56,7 +57,8 @@ for natural numbers `n ≥ 1`.
 
 The square recurrence for partitions with distinct even parts follows by multiplying their
 Euler quotient by the signed square theta series at `X²`. Gauss’s triangular series gives
-the resulting coefficients.
+the resulting coefficients. The triangular recurrence follows by multiplying the same Euler
+quotient by Gauss’s triangular series at `-X`, giving the triangular series at `X²`.
 
 ## References
 
@@ -64,7 +66,7 @@ the resulting coefficients.
   Journal of Integer Sequences **27** (2024), Article 24.1.6, Theorem 9, equation (21)
   (the overpartition product, written here as a quotient of Euler products).
 * Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd Parts*,
-  INTEGERS **26** (2026), Article A60, Theorem 2 (Merca’s square recurrence).
+  INTEGERS **26** (2026), Article A60, Theorems 1 and 2 (Merca’s triangular and square recurrences).
 * Liuquan Wang, *Another Proof of a Conjecture by Hirschhorn and Sellers on Overpartitions*,
   Journal of Integer Sequences **17** (2014), Article 14.9.8 (the congruence modulo `5`).
 -/
@@ -558,58 +560,42 @@ private theorem opc_support_thetaOn (P : ℤ → Prop) (r : ZMod 5)
 
 private theorem opc_intCast_residue (x r : ℤ) (h : x % 5 = r) :
     ((x : ℤ) : ZMod 5) = ((r : ℤ) : ZMod 5) := by
-  have h5 : (5 : ZMod 5) = 0 := by decide
-  have hxx : x = 5 * (x / 5) + r := by omega
-  rw [hxx]
-  push_cast
-  rw [h5, zero_mul, zero_add]
+  subst r
+  exact (ZMod.intCast_mod x 5).symm
 
-private theorem opc_supportA : opcSupportedMod ℤ 5 0 opcA := by
-  apply opc_support_thetaOn
-  intro x h0
-  have h0' : x % 5 = 0 := h0
-  have hx0 : ((x : ℤ) : ZMod 5) = 0 := by
-    have h := opc_intCast_residue x 0 h0'
-    rwa [Int.cast_zero] at h
-  have hsq : (((x ^ 2 : ℤ)) : ZMod 5) = (((x : ℤ)) : ZMod 5) ^ 2 := by
-    push_cast
-    ring
-  rw [hsq, hx0]
-  simp
+/-- In `ZMod 5`, squares equal to `1` come from `±1`. -/
+private theorem opc_sq_eq_one_iff :
+    ∀ a : ZMod 5, a ^ 2 = 1 ↔ a = 1 ∨ a = 4 := by
+  decide
 
-private theorem opc_supportB : opcSupportedMod ℤ 5 1 opcB := by
-  apply opc_support_thetaOn
-  intro x hx
-  have hx' : x % 5 = 1 ∨ x % 5 = 4 := hx
-  have hsq : (((x ^ 2 : ℤ)) : ZMod 5) = (((x : ℤ)) : ZMod 5) ^ 2 := by
-    push_cast
-    ring
-  rcases hx' with h1 | h4
-  · have hx1 : ((x : ℤ) : ZMod 5) = 1 := by
-      have h := opc_intCast_residue x 1 h1
-      rwa [Int.cast_one] at h
-    rw [hsq, hx1, one_pow]
-  · have hx4 : ((x : ℤ) : ZMod 5) = ((4 : ℤ) : ZMod 5) :=
-      opc_intCast_residue x 4 h4
-    rw [hsq, hx4]
-    decide
+/-- In `ZMod 5`, squares equal to `4` come from `±2`. -/
+private theorem opc_sq_eq_four_iff :
+    ∀ a : ZMod 5, a ^ 2 = 4 ↔ a = 2 ∨ a = 3 := by
+  decide
 
-private theorem opc_supportC : opcSupportedMod ℤ 5 4 opcC := by
-  apply opc_support_thetaOn
-  intro x hx
-  have hx' : x % 5 = 2 ∨ x % 5 = 3 := hx
-  have hsq : (((x ^ 2 : ℤ)) : ZMod 5) = (((x : ℤ)) : ZMod 5) ^ 2 := by
-    push_cast
-    ring
-  rcases hx' with h2 | h3
-  · have hx2 : ((x : ℤ) : ZMod 5) = ((2 : ℤ) : ZMod 5) :=
-      opc_intCast_residue x 2 h2
-    rw [hsq, hx2]
-    decide
-  · have hx3 : ((x : ℤ) : ZMod 5) = ((3 : ℤ) : ZMod 5) :=
-      opc_intCast_residue x 3 h3
-    rw [hsq, hx3]
-    decide
+private theorem opc_sq_zero (x : ℤ) (h : x % 5 = 0) :
+    ((((x ^ 2 : ℤ))) : ZMod 5) = 0 := by
+  rw [Int.cast_pow, opc_intCast_residue x 0 h]
+  decide
+
+private theorem opc_sq_one (x : ℤ) (h : x % 5 = 1 ∨ x % 5 = 4) :
+    ((((x ^ 2 : ℤ))) : ZMod 5) = 1 := by
+  rw [Int.cast_pow, opc_sq_eq_one_iff]
+  exact h.imp (opc_intCast_residue x 1) (opc_intCast_residue x 4)
+
+private theorem opc_sq_four (x : ℤ) (h : x % 5 = 2 ∨ x % 5 = 3) :
+    ((((x ^ 2 : ℤ))) : ZMod 5) = 4 := by
+  rw [Int.cast_pow, opc_sq_eq_four_iff]
+  exact h.imp (opc_intCast_residue x 2) (opc_intCast_residue x 3)
+
+private theorem opc_supportA : opcSupportedMod ℤ 5 0 opcA :=
+  opc_support_thetaOn _ 0 opc_sq_zero
+
+private theorem opc_supportB : opcSupportedMod ℤ 5 1 opcB :=
+  opc_support_thetaOn _ 1 opc_sq_one
+
+private theorem opc_supportC : opcSupportedMod ℤ 5 4 opcC :=
+  opc_support_thetaOn _ 4 opc_sq_four
 
 private def opcSplitFwd
     (p : ((({x : ℤ // x % 5 = 0} ⊕ {x : ℤ // x % 5 = 1 ∨ x % 5 = 4})
@@ -734,47 +720,6 @@ private theorem opc_coeff_mul_thetaOn (P Q : ℤ → Prop) (N : ℕ) :
   rw [e]
   simp only [opc_coeff_weight]
   rw [Nat.card_congr (opcFiberSqEquiv P Q N)]
-
-private theorem opc_sq_zero (x : ℤ) (h : x % 5 = 0) :
-    ((((x ^ 2 : ℤ))) : ZMod 5) = 0 := by
-  have hx0 : ((x : ℤ) : ZMod 5) = 0 := by
-    have hh := opc_intCast_residue x 0 h
-    rwa [Int.cast_zero] at hh
-  have hsq : ((((x ^ 2 : ℤ))) : ZMod 5) = (((x : ℤ)) : ZMod 5) ^ 2 := by
-    push_cast
-    ring
-  rw [hsq, hx0]
-  simp
-
-private theorem opc_sq_one (x : ℤ) (h : x % 5 = 1 ∨ x % 5 = 4) :
-    ((((x ^ 2 : ℤ))) : ZMod 5) = 1 := by
-  have hsq : ((((x ^ 2 : ℤ))) : ZMod 5) = (((x : ℤ)) : ZMod 5) ^ 2 := by
-    push_cast
-    ring
-  rcases h with h1 | h4
-  · have hx1 : ((x : ℤ) : ZMod 5) = 1 := by
-      have hh := opc_intCast_residue x 1 h1
-      rwa [Int.cast_one] at hh
-    rw [hsq, hx1, one_pow]
-  · have hx4 : ((x : ℤ) : ZMod 5) = ((4 : ℤ) : ZMod 5) :=
-      opc_intCast_residue x 4 h4
-    rw [hsq, hx4]
-    decide
-
-private theorem opc_sq_four (x : ℤ) (h : x % 5 = 2 ∨ x % 5 = 3) :
-    ((((x ^ 2 : ℤ))) : ZMod 5) = 4 := by
-  have hsq : ((((x ^ 2 : ℤ))) : ZMod 5) = (((x : ℤ)) : ZMod 5) ^ 2 := by
-    push_cast
-    ring
-  rcases h with h2 | h3
-  · have hx2 : ((x : ℤ) : ZMod 5) = ((2 : ℤ) : ZMod 5) :=
-      opc_intCast_residue x 2 h2
-    rw [hsq, hx2]
-    decide
-  · have hx3 : ((x : ℤ) : ZMod 5) = ((3 : ℤ) : ZMod 5) :=
-      opc_intCast_residue x 3 h3
-    rw [hsq, hx3]
-    decide
 
 private theorem opc_dvd_of_sq (x y : ℤ) (N : ℕ)
     (h0 : ((((x ^ 2 + y ^ 2 : ℤ))) : ZMod 5) = 0)
@@ -913,78 +858,28 @@ private def opcPhi (M : ℕ) :
 
 -- Continued: the two-square dissection identity.
 
-/-- In `ZMod 5`, squares equal to `1` come from `±1`. -/
-private theorem opc_sq_eq_one_iff :
-    ∀ a : ZMod 5, a ^ 2 = 1 ↔ a = 1 ∨ a = 4 := by
-  decide
-
-/-- In `ZMod 5`, squares equal to `4` come from `±2`. -/
-private theorem opc_sq_eq_four_iff :
-    ∀ a : ZMod 5, a ^ 2 = 4 ↔ a = 2 ∨ a = 3 := by
-  decide
-
 /-- Integer residues with square `1` mod 5 are `±1`. -/
 private theorem opc_mem_pm1 (x : ℤ) (h : ((x : ZMod 5)) ^ 2 = 1) :
-    x % 5 = 1 ∨ x % 5 = 4 := by
-  have hx : ((x : ZMod 5)) = ((((x % 5 : ℤ))) : ZMod 5) :=
-    opc_intCast_residue x _ rfl
-  have h' : ((((x % 5 : ℤ))) : ZMod 5) ^ 2 = 1 := by rw [← hx]; exact h
-  have hmem := (opc_sq_eq_one_iff _).mp h'
-  rcases hmem with h1 | h4
-  · have hd : (5 : ℤ) ∣ x % 5 - 1 := by
-      have e : ((((x % 5 - 1 : ℤ))) : ZMod 5) = 0 := by
-        have e1 : ((((x % 5 - 1 : ℤ))) : ZMod 5)
-            = ((((x % 5 : ℤ))) : ZMod 5) - 1 := by push_cast; ring
-        rw [e1, h1, sub_self]
-      exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp e
-    exact Or.inl (by omega)
-  · have hd : (5 : ℤ) ∣ x % 5 - 4 := by
-      have e : ((((x % 5 - 4 : ℤ))) : ZMod 5) = 0 := by
-        have e1 : ((((x % 5 - 4 : ℤ))) : ZMod 5)
-            = ((((x % 5 : ℤ))) : ZMod 5) - 4 := by push_cast; ring
-        rw [e1, h4, sub_self]
-      exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp e
-    exact Or.inr (by omega)
+    x % 5 = 1 ∨ x % 5 = 4 :=
+  ((opc_sq_eq_one_iff _).mp h).imp
+    (ZMod.intCast_eq_intCast_iff' x 1 5).mp (ZMod.intCast_eq_intCast_iff' x 4 5).mp
 
 /-- Integer residues with square `4` mod 5 are `±2`. -/
 private theorem opc_mem_pm2 (y : ℤ) (h : ((y : ZMod 5)) ^ 2 = 4) :
-    y % 5 = 2 ∨ y % 5 = 3 := by
-  have hy : ((y : ZMod 5)) = ((((y % 5 : ℤ))) : ZMod 5) :=
-    opc_intCast_residue y _ rfl
-  have h' : ((((y % 5 : ℤ))) : ZMod 5) ^ 2 = 4 := by rw [← hy]; exact h
-  have hmem := (opc_sq_eq_four_iff _).mp h'
-  rcases hmem with h2 | h3
-  · have hd : (5 : ℤ) ∣ y % 5 - 2 := by
-      have e : ((((y % 5 - 2 : ℤ))) : ZMod 5) = 0 := by
-        have e1 : ((((y % 5 - 2 : ℤ))) : ZMod 5)
-            = ((((y % 5 : ℤ))) : ZMod 5) - 2 := by push_cast; ring
-        rw [e1, h2, sub_self]
-      exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp e
-    exact Or.inl (by omega)
-  · have hd : (5 : ℤ) ∣ y % 5 - 3 := by
-      have e : ((((y % 5 - 3 : ℤ))) : ZMod 5) = 0 := by
-        have e1 : ((((y % 5 - 3 : ℤ))) : ZMod 5)
-            = ((((y % 5 : ℤ))) : ZMod 5) - 3 := by push_cast; ring
-        rw [e1, h3, sub_self]
-      exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp e
-    exact Or.inr (by omega)
+    y % 5 = 2 ∨ y % 5 = 3 :=
+  ((opc_sq_eq_four_iff _).mp h).imp
+    (ZMod.intCast_eq_intCast_iff' y 2 5).mp (ZMod.intCast_eq_intCast_iff' y 3 5).mp
 
 /-- A sum of two squares both divisible by 5 is zero mod 5. -/
 private theorem opc_sq_add_zero_of_zero (x y : ℤ) (hx : x % 5 = 0)
     (hy : y % 5 = 0) : ((((x ^ 2 + y ^ 2 : ℤ))) : ZMod 5) = 0 := by
-  have hpush : ((((x ^ 2 + y ^ 2 : ℤ))) : ZMod 5)
-      = ((((x ^ 2 : ℤ))) : ZMod 5) + ((((y ^ 2 : ℤ))) : ZMod 5) := by
-    push_cast; ring
-  rw [hpush, opc_sq_zero x hx, opc_sq_zero y hy, add_zero]
+  rw [Int.cast_add, opc_sq_zero x hx, opc_sq_zero y hy, add_zero]
 
 /-- A `1 + 4` sum of squares is zero mod 5. -/
 private theorem opc_sq_add_zero_of_mem (x y : ℤ)
     (hx : x % 5 = 1 ∨ x % 5 = 4) (hy : y % 5 = 2 ∨ y % 5 = 3) :
     ((((x ^ 2 + y ^ 2 : ℤ))) : ZMod 5) = 0 := by
-  have hpush : ((((x ^ 2 + y ^ 2 : ℤ))) : ZMod 5)
-      = ((((x ^ 2 : ℤ))) : ZMod 5) + ((((y ^ 2 : ℤ))) : ZMod 5) := by
-    push_cast; ring
-  rw [hpush, opc_sq_one x hx, opc_sq_four y hy]
+  rw [Int.cast_add, opc_sq_one x hx, opc_sq_four y hy]
   decide
 
 /-- The two residue-class conditions cannot hold simultaneously off multiples
@@ -1048,16 +943,9 @@ private theorem opc_fwd_mem_left (M : ℕ) (x y : ℤ)
     (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ))
     (hcase : y % 5 = 2 ∨ y % 5 = 3) : x % 5 = 1 ∨ x % 5 = 4 := by
   have hneg := opc_fwd_hneg x y (opc_fwd_hXY M x y heq)
-  have hy2 : ((y : ZMod 5)) ^ 2 = 4 := by
-    have hsq := opc_sq_four y hcase
-    have hpush : ((((y ^ 2 : ℤ))) : ZMod 5) = ((y : ZMod 5)) ^ 2 := by
-      push_cast; ring
-    rw [← hpush]
-    exact hsq
-  have hx2 : ((x : ZMod 5)) ^ 2 = 1 := by
-    rw [hneg, hy2]
-    decide
-  exact opc_mem_pm1 x hx2
+  apply opc_mem_pm1
+  rw [hneg, ← Int.cast_pow, opc_sq_four y hcase]
+  decide
 
 /-- Off multiples of 5 and outside `±2`, the residue is `±1`. -/
 private theorem opc_fwd_mem_y (y : ℤ) (hny : ¬ (5 : ℤ) ∣ y)
@@ -1069,16 +957,9 @@ private theorem opc_fwd_mem_right (M : ℕ) (x y : ℤ)
     (heq : x ^ 2 + y ^ 2 = (((5 * M : ℕ)) : ℤ))
     (hym : y % 5 = 1 ∨ y % 5 = 4) : x % 5 = 2 ∨ x % 5 = 3 := by
   have hneg := opc_fwd_hneg x y (opc_fwd_hXY M x y heq)
-  have hy2 : ((y : ZMod 5)) ^ 2 = 1 := by
-    have hsq := opc_sq_one y hym
-    have hpush : ((((y ^ 2 : ℤ))) : ZMod 5) = ((y : ZMod 5)) ^ 2 := by
-      push_cast; ring
-    rw [← hpush]
-    exact hsq
-  have hx2 : ((x : ZMod 5)) ^ 2 = 4 := by
-    rw [hneg, hy2]
-    decide
-  exact opc_mem_pm2 x hx2
+  apply opc_mem_pm2
+  rw [hneg, ← Int.cast_pow, opc_sq_one y hym]
+  decide
 
 /-- The swapped equation. -/
 private theorem opc_fwd_eq_swap (M : ℕ) (x y : ℤ)
@@ -1120,27 +1001,10 @@ private theorem opc_bwd_hba (a b : ℤ)
     (ha : a % 5 = 1 ∨ a % 5 = 4) (hb : b % 5 = 2 ∨ b % 5 = 3)
     (h : ¬ ((a : ZMod 5)) = 3 * ((b : ZMod 5))) :
     ((b : ZMod 5)) = 3 * ((a : ZMod 5)) := by
-  rcases ha with ha1 | ha4 <;> rcases hb with hb2 | hb3
-  · exfalso
-    apply h
-    have ea := opc_intCast_residue a 1 ha1
-    have eb := opc_intCast_residue b 2 hb2
-    rw [ea, eb]
-    decide
-  · have ea := opc_intCast_residue a 1 ha1
-    have eb := opc_intCast_residue b 3 hb3
-    rw [eb, ea]
-    decide
-  · have ea := opc_intCast_residue a 4 ha4
-    have eb := opc_intCast_residue b 2 hb2
-    rw [eb, ea]
-    decide
-  · exfalso
-    apply h
-    have ea := opc_intCast_residue a 4 ha4
-    have eb := opc_intCast_residue b 3 hb3
-    rw [ea, eb]
-    decide
+  have hmod : ∀ u v : ZMod 5, u ^ 2 = 1 → v ^ 2 = 4 → u ≠ 3 * v → v = 3 * u := by decide
+  refine hmod _ _ ?_ ?_ h
+  · rw [← Int.cast_pow, opc_sq_one a ha]
+  · rw [← Int.cast_pow, opc_sq_four b hb]
 
 /-- Backward map for the off-diagonal part: undo the swap exactly when the
 equation reads `b ≡ 3a` instead of `a ≡ 3b`. -/
@@ -2103,12 +1967,12 @@ public theorem overpartition_mul_five_mod_five
       }) := by
   obtain ⟨W, R₁, R₂, R₃, R₄, hR1, hR2, hR3, hR4, hdecomp⟩ :=
     opc_theta_pow_four_decomp
-  have hfact : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hmap8 : opcPhi5 * opcQ5 = 1 := by
     have h := congrArg (PowerSeries.map (Int.castRingHom (ZMod 5)))
       opc_theta_mul_rescale_genFun
     rwa [map_mul, map_one] at h
   have hFrob : PowerSeries.expand 5 opc_five_ne_zero opcQ5 = opcQ5 ^ 5 := by
+    have hfact : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     have h0 : ((PowerSeries.expand 5 opc_five_ne_zero opcQ5).map
         (frobenius (ZMod 5) 5)) = opcQ5 ^ 5 :=
       PowerSeries.map_frobenius_expand 5 opc_five_ne_zero
@@ -2139,44 +2003,17 @@ public theorem overpartition_mul_five_mod_five
       exact h5c _
     rw [h5W, add_zero] at h
     exact h
-  have hz : ∀ (S : PowerSeries (ZMod 5)) (k : ZMod 5),
-      opcSupportedMod (ZMod 5) 5 k S → k ≠ 0 →
-        PowerSeries.coeff (5 * n)
-          (S * PowerSeries.expand 5 opc_five_ne_zero opcQ5) = 0 := by
-    intro S k hS hk
-    have hE : opcSupportedMod (ZMod 5) 5 0
-        (PowerSeries.expand 5 opc_five_ne_zero opcQ5) :=
-      opc_supportedMod_expand 5 opc_five_ne_zero opcQ5
-    have hP := opc_supportedMod_mul 5 k 0 _ _ hS hE
-    have hk0 : k + 0 ≠ 0 := by simpa using hk
-    have hNe : NeZero 5 := ⟨opc_five_ne_zero⟩
-    exact opc_supportedMod_coeff_eq_zero 5 (k + 0) _ hP hk0 n
-  have hk1 : (1 : ZMod 5) ≠ 0 := by
-    intro h
-    have h1 : (((1 : ℕ)) : ZMod 5) = 0 := by
-      rw [Nat.cast_one]
-      exact h
-    exact absurd ((ZMod.natCast_eq_zero_iff 1 5).mp h1) (by omega)
-  have hk2 : (2 : ZMod 5) ≠ 0 := by
-    intro h
-    have h2 : (((2 : ℕ)) : ZMod 5) = 0 := by simpa using h
-    exact absurd ((ZMod.natCast_eq_zero_iff 2 5).mp h2) (by omega)
-  have hk3 : (3 : ZMod 5) ≠ 0 := by
-    intro h
-    have h3 : (((3 : ℕ)) : ZMod 5) = 0 := by simpa using h
-    exact absurd ((ZMod.natCast_eq_zero_iff 3 5).mp h3) (by omega)
-  have hk4 : (4 : ZMod 5) ≠ 0 := by
-    intro h
-    have h4 : (((4 : ℕ)) : ZMod 5) = 0 := by simpa using h
-    exact absurd ((ZMod.natCast_eq_zero_iff 4 5).mp h4) (by omega)
-  have hz1 := hz _ (1 : ZMod 5)
-    (opc_supportedMod_map (Int.castRingHom (ZMod 5)) 5 1 _ hR1) hk1
-  have hz2 := hz _ (2 : ZMod 5)
-    (opc_supportedMod_map (Int.castRingHom (ZMod 5)) 5 2 _ hR2) hk2
-  have hz3 := hz _ (3 : ZMod 5)
-    (opc_supportedMod_map (Int.castRingHom (ZMod 5)) 5 3 _ hR3) hk3
-  have hz4 := hz _ (4 : ZMod 5)
-    (opc_supportedMod_map (Int.castRingHom (ZMod 5)) 5 4 _ hR4) hk4
+  have hz (S : PowerSeries ℤ) (k : ZMod 5) (hS : opcSupportedMod ℤ 5 k S) (hk : k ≠ 0) :
+      PowerSeries.coeff (5 * n) (PowerSeries.map (Int.castRingHom (ZMod 5)) S
+        * PowerSeries.expand 5 opc_five_ne_zero opcQ5) = 0 := by
+    have hmap := opc_supportedMod_map (Int.castRingHom (ZMod 5)) 5 k S hS
+    have hE := opc_supportedMod_expand 5 opc_five_ne_zero opcQ5
+    have hP := opc_supportedMod_mul 5 k 0 _ _ hmap hE
+    exact opc_supportedMod_coeff_eq_zero 5 (k + 0) _ hP (by simpa using hk) n
+  have hz1 := hz R₁ 1 hR1 (by decide)
+  have hz2 := hz R₂ 2 hR2 (by decide)
+  have hz3 := hz R₃ 3 hR3 (by decide)
+  have hz4 := hz R₄ 4 hR4 (by decide)
   have h43 : opcPhi5 ^ 4 * opcQ5 = opcPhi5 ^ 3 := by
     have e : opcPhi5 ^ 4 * opcQ5 = opcPhi5 ^ 3 * (opcPhi5 * opcQ5) := by
       ring
@@ -2718,7 +2555,127 @@ private theorem coeff_shifted_mul (F : ℤ⟦X⟧) (n : ℕ) :
         intro h
         exact hj (by simpa only [h] using Nat.le_of_lt_succ (Finset.mem_range.mp hi))
 
+private noncomputable abbrev eulerFour : ℤ⟦X⟧ := expand 4 (by decide) euler
+
+private theorem signed_euler_product :
+    (rescale (-1 : ℤ) euler * euler) * eulerFour = eulerTwo ^ 3 := by
+  simpa only [qEulerProduct_one, qEulerProduct_eq_expand 2 two_ne_zero,
+    qEulerProduct_eq_expand 4 (by decide)] using rescale_neg_one_qEulerProduct_identity
+
+private noncomputable abbrev signedTriangular : ℤ⟦X⟧ := rescale (-1 : ℤ) triangularSeries
+
+private theorem eulerTwo_ne : eulerTwo ≠ 0 := by
+  intro he
+  have h := constantCoeff_qEulerProduct (k := 2) (by decide)
+  rw [qEulerProduct_eq_expand 2 two_ne_zero] at h
+  change constantCoeff eulerTwo = 1 at h
+  rw [he, map_zero] at h
+  exact zero_ne_one h
+
+private theorem signedTriangular_mul_eulerTwo :
+    signedTriangular * eulerTwo = euler * eulerFour := by
+  have h := congrArg (rescale (-1 : ℤ)) triangular_mul_euler
+  rw [map_mul, map_pow, opc_rescale_expand_two] at h
+  change signedTriangular * rescale (-1 : ℤ) euler = eulerTwo ^ 2 at h
+  apply mul_right_cancel₀ (pow_ne_zero 2 eulerTwo_ne)
+  calc
+    (signedTriangular * eulerTwo) * eulerTwo ^ 2 =
+        signedTriangular * (eulerTwo ^ 3) := by ring
+    _ = (signedTriangular * rescale (-1 : ℤ) euler) * (euler * eulerFour) := by
+      rw [← signed_euler_product]
+      ac_rfl
+    _ = (euler * eulerFour) * eulerTwo ^ 2 := by rw [h, mul_comm]
+
+private theorem signedTriangular_mul_ped :
+    signedTriangular * pedSeries = expand 2 two_ne_zero triangularSeries := by
+  have h := congrArg (expand 2 two_ne_zero (R := ℤ)) triangular_mul_euler
+  have h' : (expand 2 two_ne_zero triangularSeries) * eulerTwo = eulerFour ^ 2 := by
+    simpa only [map_mul, map_pow, ← expand_mul] using h
+  apply mul_right_cancel₀ eulerTwo_ne
+  calc
+    (signedTriangular * pedSeries) * eulerTwo =
+        (signedTriangular * eulerTwo) * pedSeries := by ac_rfl
+    _ = (pedSeries * euler) * eulerFour := by rw [signedTriangular_mul_eulerTwo]; ac_rfl
+    _ = eulerFour ^ 2 := by rw [ped_mul_euler, pow_two]
+    _ = _ := h'.symm
+
+private theorem twice_triangular_nat (k : ℕ) : 2 * triangular k = k * (k + 1) :=
+  Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self k)
+
+private theorem triangular_sign (j : ℕ) :
+    (-1 : ℤ) ^ triangular j = (-1 : ℤ) ^ ((j + 1) / 2) := by
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' j
+  · have h : triangular (2 * k) = k * (2 * k + 1) := by
+      nlinarith [twice_triangular_nat (2 * k)]
+    have ho : Odd (2 * k + 1) := ⟨k, rfl⟩
+    rw [h, mul_comm k (2 * k + 1), pow_mul, ho.neg_one_pow,
+      show (2 * k + 1) / 2 = k by omega]
+  · have h : triangular (2 * k + 1) = (2 * k + 1) * (k + 1) := by
+      nlinarith [twice_triangular_nat (2 * k + 1)]
+    have ho : Odd (2 * k + 1) := ⟨k, rfl⟩
+    rw [h, pow_mul, ho.neg_one_pow, show (2 * k + 1 + 1) / 2 = k + 1 by omega]
+
+private theorem coeff_signedTriangular_mul (F : ℤ⟦X⟧) (n : ℕ) :
+    (signedTriangular * F).coeff n =
+      ∑ j ∈ (Finset.range (n + 1)).filter (fun j => triangular j ≤ n),
+        (-1 : ℤ) ^ ((j + 1) / 2) * F.coeff (n - triangular j) := by
+  classical
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  symm
+  refine Finset.sum_of_injOn triangular triangular_strictMono.injective.injOn
+    (fun j hj => Finset.mem_range_succ_iff.mpr (Finset.mem_filter.mp hj).2)
+    (fun i hi hm => ?_) (fun j _ => ?_)
+  · have hin := Finset.mem_range_succ_iff.mp hi
+    have h : i ∉ (Finset.range (i + 1)).image triangular := by
+      intro h
+      obtain ⟨j, hj, hji⟩ := Finset.mem_image.mp h
+      exact hm ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_range_succ_iff.mpr
+        ((Finset.mem_range_succ_iff.mp hj).trans hin), hji ▸ hin⟩, hji⟩
+    simp only [signedTriangular, coeff_rescale, coeff_triangularSeries, ite_eq_right h, mul_zero,
+      zero_mul]
+  · rw [coeff_rescale, coeff_triangularSeries_at, mul_one, triangular_sign]
+
+private theorem coeff_expanded_triangular (n : ℕ) :
+    (expand 2 two_ne_zero triangularSeries).coeff n =
+      if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0 := by
+  rw [coeff_expand]
+  by_cases hn : 2 ∣ n
+  · have hd : 2 * (n / 2) = n := Nat.mul_div_cancel' hn
+    rw [ite_eq_left hn, coeff_triangularSeries]
+    have h : n / 2 ∈ (Finset.range (n / 2 + 1)).image triangular ↔
+        n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) := by
+      constructor
+      · intro h
+        obtain ⟨k, hk, hk'⟩ := Finset.mem_image.mp h
+        have hk'' := Finset.mem_range_succ_iff.mp hk
+        exact Finset.mem_image.mpr ⟨k, Finset.mem_range_succ_iff.mpr (by omega), by
+          rw [← twice_triangular_nat, hk', hd]⟩
+      · intro h
+        obtain ⟨k, _, hk'⟩ := Finset.mem_image.mp h
+        have ht := twice_triangular_nat k
+        have hk : triangular k = n / 2 := by omega
+        exact Finset.mem_image.mpr ⟨k, Finset.mem_range_succ_iff.mpr
+          (hk ▸ triangular_le k), hk⟩
+    simp only [h]
+  · have h : n ∉ (Finset.range (n + 1)).image (fun k => k * (k + 1)) := by
+      intro h
+      obtain ⟨k, _, hk'⟩ := Finset.mem_image.mp h
+      exact hn ⟨triangular k, hk'.symm.trans (twice_triangular_nat k).symm⟩
+    rw [ite_eq_right hn, ite_eq_right h]
+
 end distinctEvenPartsSquareAux
+
+open distinctEvenPartsSquareAux in
+/-- **Euler product for partitions with distinct even parts.** Let $E(q)$ be Euler's
+pentagonal series and $P(q)$ the series whose coefficient of $q^n$ counts partitions of
+$n\ge 0$ with each even part occurring at most once. Then $P(q)E(q)=E(q^4)$ in $\mathbb{Z}[[q]]$. -/
+public theorem distinctEvenPartsCount_mul_pentagonalSeries :
+    (mk fun n => (distinctEvenPartsCount n : ℤ)) * pentagonalSeries ℤ =
+      expand 4 (by decide) (pentagonalSeries ℤ) := by
+  have h : (mk fun n => (distinctEvenPartsCount n : ℤ)) = pedSeries := by
+    ext n
+    rw [coeff_mk, coeff_pedSeries]
+  rw [h, ped_mul_euler]
 
 open distinctEvenPartsSquareAux in
 /-- **Merca's square recurrence for partitions with distinct even parts.** Let
@@ -2743,5 +2700,25 @@ public theorem distinctEvenParts_square_recurrence (n : ℕ) :
     rw [← degree_cast, Int.toNat_natCast]
   have htri : triangular = (fun k : ℕ => k * (k + 1) / 2) := rfl
   simpa only [htri, hbound, hdegree] using h
+
+open distinctEvenPartsSquareAux in
+/-- **Merca's triangular recurrence for partitions with distinct even parts.** Let
+$\operatorname{ped}(m)$ be the number of partitions of $m$ in which no even part is repeated. For
+every $n \ge 0$, the sum $\sum_{j \ge 0} (-1)^{\lceil j/2 \rceil} \operatorname{ped}(n - j(j+1)/2)$
+over the $j$ with $j(j+1)/2 \le n$ equals $1$ if $n = k(k+1)$ for some integer $k \ge 0$, and $0$
+otherwise.
+
+Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
+Parts*, INTEGERS 26 (2026), Article A60, Theorem 1, citing M. Merca, *New relations for the number
+of partitions with distinct even parts*, Journal of Number Theory 176 (2017), 1–12
+(`integers-2026-A60-thm-1`). -/
+public theorem distinctEvenParts_triangular_recurrence (n : ℕ) :
+    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ ((j + 1) / 2) * (distinctEvenPartsCount (n - j * (j + 1) / 2) : ℤ)
+      = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0 := by
+  have h := congrArg (coeff n) signedTriangular_mul_ped
+  rw [coeff_signedTriangular_mul, coeff_expanded_triangular] at h
+  simp_rw [coeff_pedSeries] at h
+  simpa only [triangular] using! h
 
 end MetaMathlibExt

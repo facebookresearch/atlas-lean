@@ -334,11 +334,6 @@ private def entry2G (a : ℝ) (j : ℤ) (x : ℝ) : ℂ :=
     ((entry2A a + entry2B a * ↑x) / ((↑(entry2w a j)) * Complex.I)
       + entry2B a / (((↑(entry2w a j))) ^ 2))
 
-private lemma hasDerivAt_ofReal_id (x : ℝ) :
-    HasDerivAt (fun y : ℝ => (↑y : ℂ)) 1 x := by
-  have hId : HasDerivAt (fun y : ℝ => y) 1 x := hasDerivAt_id' x
-  simpa using hId.ofReal_comp
-
 private lemma hasDerivAt_G_aux (a : ℝ) (j : ℤ)
     (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)) (x : ℝ) :
     HasDerivAt (fun y : ℝ => entry2G a j y)

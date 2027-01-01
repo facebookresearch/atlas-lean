@@ -91,13 +91,6 @@ noncomputable def godementPresheaf
     ext a x
     rfl
 
-private theorem godementPresheaf_map_apply
-    (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
-    {U V : (TopologicalSpace.Opens X)ᵒᵖ} (f : U ⟶ V)
-    (a : ∀ x : ↥U.unop, stalkType F (x : X)) (x : ↥V.unop) :
-    (godementPresheaf F).map f a x = a ⟨(x : X), f.unop.le x.2⟩ :=
-  rfl
-
 /-- The presheaf-level morphism sending a section to its family of germs. -/
 noncomputable def godementUnitPresheafHom
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :

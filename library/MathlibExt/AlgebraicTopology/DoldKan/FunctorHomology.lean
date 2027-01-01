@@ -22,7 +22,8 @@ homotopy equivalence, while additivity gives F(A(Y)) ≅ A(Y ⋙ F).
 Combining these comparisons yields F(N(Y)) ≃ N(Y ⋙ F) by chain homotopy equivalence. Its
 induced isomorphisms H_i(F(N(Y))) ≅ H_i(N(Y ⋙ F)) are natural in simplicial maps, for every i
 : ℕ. When F preserves homology, a quasi-isomorphism of normalized simplicial maps remains a
-quasi-isomorphism after whiskering by F.
+quasi-isomorphism after whiskering by F. For that last statement F need only preserve zero
+morphisms, since additivity then follows.
 -/
 
 @[expose] public section
@@ -38,12 +39,15 @@ namespace AlgebraicTopology.DoldKan
 variable {C : Type uC} {D : Type uD} [Category.{vC} C] [Category.{vD} D]
   [Abelian C] [Abelian D] (F : C ⥤ D) [F.Additive]
 
-/-- Normalize a simplicial object and then apply an additive functor.
+omit [Abelian D] [F.Additive] in
+/-- Normalize a simplicial object and then apply a zero-preserving functor.
 
-For additive F : C ⥤ D between abelian categories, mappedNormalizedFunctor sends Y to the
-chain complex F(N(Y)) and a simplicial map to its normalized chain map followed by degreewise
-F. -/
-abbrev mappedNormalizedFunctor : SimplicialObject C ⥤ ChainComplex D ℕ :=
+For F : C ⥤ D preserving zero morphisms, from an abelian category to a category with zero
+morphisms, mappedNormalizedFunctor sends Y to the chain complex F(N(Y)) and a simplicial map
+to its normalized chain map followed by degreewise F. Additive F between abelian categories
+is the special case. -/
+abbrev mappedNormalizedFunctor [Limits.HasZeroMorphisms D] [F.PreservesZeroMorphisms] :
+    SimplicialObject C ⥤ ChainComplex D ℕ :=
   normalizedMooreComplex C ⋙ F.mapHomologicalComplex (ComplexShape.down ℕ)
 
 omit [Abelian C] [F.Additive] in
@@ -70,11 +74,14 @@ def mappedNormalizedHomotopyEquiv (Y : SimplicialObject C) :
       ((alternatingFaceMapComplexCompMapHomologicalComplexIso F).app Y)).trans
       (homotopyEquivNormalizedMooreComplexAlternatingFaceMapComplex (Y := Y ⋙ F)).symm)
 
-/-- Moore inclusion after degreewise additive transport.
+omit [Abelian D] [F.Additive] in
+/-- Moore inclusion after degreewise zero-preserving transport.
 
-For additive F : C ⥤ D between abelian categories, the chosen natural Moore inclusion
-N(Y) → A(Y) in C induces a natural chain map F(N(Y)) → F(A(Y)) by applying F degreewise. -/
-def mappedNormalizationInclusion :
+For F : C ⥤ D preserving zero morphisms, from an abelian category to a category with zero
+morphisms, the chosen natural Moore inclusion N(Y) → A(Y) in C induces a natural chain map
+F(N(Y)) → F(A(Y)) by applying F degreewise. Additive F between abelian categories is the
+special case. -/
+def mappedNormalizationInclusion [Limits.HasZeroMorphisms D] [F.PreservesZeroMorphisms] :
     mappedNormalizedFunctor F ⟶
       alternatingFaceMapComplex C ⋙ F.mapHomologicalComplex (ComplexShape.down ℕ) :=
   whiskerRight (inclusionOfMooreComplex C) (F.mapHomologicalComplex (ComplexShape.down ℕ))
@@ -89,12 +96,16 @@ def whiskeredNormalizationInclusion :
       (SimplicialObject.whiskering C D).obj F ⋙ alternatingFaceMapComplex D :=
   whiskerLeft ((SimplicialObject.whiskering C D).obj F) (inclusionOfMooreComplex D)
 
+-- The section's `[Abelian D]` is omitted here, but the overlapping-instance linter still sees it.
+set_option linter.overlappingInstances false in
+omit [Abelian D] [F.Additive] in
 /-- Homology isomorphism of the transported Moore inclusion.
 
-For additive F between abelian categories and i : ℕ, the chain map F(N(Y)) → F(A(Y)) induced
-by Moore inclusion gives a natural isomorphism H_i(F(N(Y))) ≅ H_i(F(A(Y))). It comes from the
-transported chain homotopy equivalence. -/
-def mappedInclusionHomologyIso (i : ℕ) :
+For additive F from an abelian category to a preadditive category with homology, and i : ℕ,
+the chain map F(N(Y)) → F(A(Y)) induced by Moore inclusion gives a natural isomorphism
+H_i(F(N(Y))) ≅ H_i(F(A(Y))). It comes from the transported chain homotopy equivalence. An
+abelian target category is the special case. -/
+def mappedInclusionHomologyIso [Preadditive D] [CategoryWithHomology D] [F.Additive] (i : ℕ) :
     mappedNormalizedFunctor F ⋙ HomologicalComplex.homologyFunctor D (ComplexShape.down ℕ) i ≅
       (alternatingFaceMapComplex C ⋙ F.mapHomologicalComplex (ComplexShape.down ℕ)) ⋙
         HomologicalComplex.homologyFunctor D (ComplexShape.down ℕ) i :=
@@ -193,15 +204,40 @@ theorem mappedNormalizedHomology_naturality {Y Z : SimplicialObject C} (φ : Y �
         (HomologicalComplex.homologyMap_comp (mappedNormalizedHomotopyEquiv F Y).hom
           ((whiskeredNormalizedFunctor F).map φ) i))
 
+omit [F.Additive] in
 /-- Quasi-isomorphism of normalized maps preserved by a homology-preserving functor.
 
-Let F : C ⥤ D be additive between abelian categories and preserve homology. If N(φ) is a
-quasi-isomorphism for a simplicial map φ : Y → Z in C, then N(φ ⋙ F) is a quasi-isomorphism in
-D. -/
-theorem quasiIso_normalizedMap_of_quasiIso_of_preservesHomology [F.PreservesHomology]
-    {Y Z : SimplicialObject C} (φ : Y ⟶ Z)
+Let F : C ⥤ D be a functor between abelian categories that preserves zero morphisms and
+homology. If N(φ) is a quasi-isomorphism for a simplicial map φ : Y → Z in C, then N(φ ⋙ F) is
+a quasi-isomorphism in D. Such an F is automatically additive, since it preserves kernels and
+hence binary biproducts; additive F is the special case. -/
+theorem quasiIso_normalizedMap_of_quasiIso_of_preservesHomology [F.PreservesZeroMorphisms]
+    [F.PreservesHomology] {Y Z : SimplicialObject C} (φ : Y ⟶ Z)
     (hφ : QuasiIso ((normalizedMooreComplex C).map φ)) :
     QuasiIso ((normalizedMooreComplex D).map (whiskerRight φ F)) := by
+  open CategoryTheory.Limits in
+  have : F.Additive := by
+    have : PreservesBinaryBiproducts F := by
+      refine ⟨fun {X Y} => ?_⟩
+      have hmono : Mono (F.biprodComparison X Y) := by
+        refine Preadditive.mono_of_cancel_zero _ fun {W} f hf => ?_
+        have h1 : f ≫ F.map biprod.fst = 0 := by
+          simpa using congrArg (· ≫ biprod.fst) hf
+        have h2 : f ≫ F.map biprod.snd = 0 := by
+          simpa using congrArg (· ≫ biprod.snd) hf
+        have : PreservesLimit (parallelPair (biprod.snd : X ⊞ Y ⟶ Y) 0) F :=
+          Functor.PreservesHomology.preservesKernel F _
+        have hc : IsLimit ((KernelFork.ofι (biprod.inl : X ⟶ X ⊞ Y) biprod.inl_snd).map F) :=
+          KernelFork.mapIsLimit _ (biprod.isKernelSndKernelFork X Y) F
+        obtain ⟨g, hg⟩ := KernelFork.IsLimit.lift' hc f h2
+        have hg' : g ≫ F.map biprod.inl = f := hg
+        have : g = 0 := by
+          have := congrArg (· ≫ F.map biprod.fst) hg'
+          simp only [Category.assoc, ← F.map_comp, biprod.inl_fst, F.map_id] at this
+          exact (Category.comp_id g).symm.trans (this.trans h1)
+        rw [← hg', this, zero_comp]
+      exact preservesBinaryBiproduct_of_mono_biprodComparison F
+    exact Functor.additive_of_preservesBinaryBiproducts F
   haveI : QuasiIso ((normalizedMooreComplex C).map φ) := hφ
   haveI : QuasiIso ((mappedNormalizedFunctor F).map φ) := by
     change QuasiIso ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map

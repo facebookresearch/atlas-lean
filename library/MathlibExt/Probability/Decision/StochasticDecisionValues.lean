@@ -16,10 +16,10 @@ import MathlibExt.Probability.Decision.ValueOfInformation
 /-!
 # Wait-and-see, here-and-now and fixed decisions
 
-For a finite scenario distribution on real vectors with nonnegative weights summing to one,
-compare the wait-and-see, here-and-now and fixed-decision values of a real objective on a common
-finite nonempty feasible set. The comparison gives the nonnegativity of the value of perfect
-information and of the value of the stochastic solution, for both minimization and maximization.
+Compare the wait-and-see, here-and-now and fixed-decision values of a real objective on a common
+finite nonempty feasible set, for finitely many scenarios with arbitrary nonnegative weights.
+When the weights sum to one, the resulting gaps are the expected value of perfect information
+and the value of the stochastic solution, for both minimization and maximization.
 
 ## References
 
@@ -57,27 +57,27 @@ private theorem sup_expected_le_expected_sup {α Ω : Type*} [Fintype Ω]
   simpa only [evii, sub_nonneg, hCommit, hInformed] using
     (evii_nonneg (actions := X) (hne := hX) (w := w) (U := U))
 
-/-- **Wait-and-see, here-and-now and fixed decisions.** Let `X` be a finite nonempty feasible
-set common to all scenarios, and let `s` be real vectors of dimension `d` indexed by a finite
-type, with probabilities `p` nonnegative and summing to one. Write `mean` for the weighted mean
-scenario and `expected x` for the expected real objective of a fixed decision `x`.
+/-- **Wait-and-see, here-and-now and fixed decisions.** Let $X$ be a finite nonempty set of
+feasible decisions common to all scenarios. For a finite index set $\Omega$, take scenarios
+$s_\omega\in\mathbb R^d$ and weights $p_\omega\ge 0$, allowing an empty index set or all weights
+zero. For a real objective $C$, put $m=\sum_\omega p_\omega s_\omega$ and
+$J(x)=\sum_\omega p_\omega C(x,s_\omega)$, with no normalization.
 
-For minimization, the expected scenario-wise minimum `wsMin` is at most the minimum expected
-cost `hnMin`, which is at most `expected x` for every `x ∈ X`. The expected value of perfect
-information `hnMin - wsMin` is nonnegative. For every `x ∈ X` minimizing `C · mean` on `X`,
-the value of the stochastic solution `expected x - hnMin` is nonnegative.
+For minimization, let $W$ be the weighted sum of the scenario-wise minima over $X$ and
+$H=\min_{x\in X}J(x)$. Then $W\le H\le J(x)$ for every $x\in X$, with $H-W\ge 0$ and
+$J(x)-H\ge 0$ for every minimizer $x$ of $C(\cdot,m)$ on $X$.
 
-For maximization, the inequalities reverse using scenario-wise and expected maxima. The gaps
-are `wsMax - hnMax` and, for every `x ∈ X` maximizing `C · mean` on `X`, `hnMax - expected x`,
-both nonnegative. Zero-weight scenarios and ties among mean-scenario optima are allowed.
+For maximization, define $W,H$ using maxima instead. Then $J(x)\le H\le W$ for every
+$x\in X$, with $W-H\ge 0$ and $H-J(x)\ge 0$ for every maximizer $x$ of $C(\cdot,m)$ on $X$.
+When the weights sum to one, the two gaps in each case are the expected value of perfect
+information and the value of the stochastic solution, respectively.
 
-The wait-and-see and here-and-now formulas follow Birge and Louveaux, *Introduction to
-Stochastic Programming* (1997), §4.1, equations (1.2)–(1.3); §4.2 evaluates an optimizer at the
-mean scenario under the original distribution. Here the comparisons use a fixed finite set
-and real objectives, without scenario-dependent feasibility or a recourse model. -/
+Source: Birge and Louveaux, *Introduction to Stochastic Programming* (1997), §4.1,
+equations (1.2)–(1.3), and §4.2. The source uses a probability distribution (not read; unverified).
+The comparisons for arbitrary nonnegative weights on a fixed finite feasible set are proved here. -/
 theorem wait_and_see_here_and_now {α Ω : Type*} [Fintype Ω] {d : ℕ}
     (X : Finset α) (hX : X.Nonempty) (s : Ω → Fin d → ℝ) (p : Ω → ℝ)
-    (hp : ∀ ω, 0 ≤ p ω) (_hp_sum : ∑ ω, p ω = 1) (C : α → (Fin d → ℝ) → ℝ) :
+    (hp : ∀ ω, 0 ≤ p ω) (C : α → (Fin d → ℝ) → ℝ) :
     let mean := ∑ ω, p ω • s ω
     let expected := fun x ↦ expectation p (fun ω ↦ C x (s ω))
     let wsMin := expectation p (fun ω ↦ X.inf' hX (fun x ↦ C x (s ω)))

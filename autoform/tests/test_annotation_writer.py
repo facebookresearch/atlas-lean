@@ -23,7 +23,7 @@ def _bytes(root: Path) -> dict[str, bytes]:
 
 
 def test_the_writer_writes_these_bytes(tmp_path: Path) -> None:
-    """The bytes `links set` shares: keys in the spec's order, flags as booleans, each end only its declaration under
+    """The writer's bytes: keys in the spec's order, flags as booleans, each end only its declaration under
     folder defaults that name the project and Mathlib, and one status, formalized, for a proved theorem, a
     definition and an axiom."""
 
@@ -137,7 +137,7 @@ def test_the_writer_refuses_what_no_annotation_holds(tmp_path: Path) -> None:
 
 
 def test_the_writer_replaces_only_the_bytes_it_expected(tmp_path: Path) -> None:
-    """What `links set` relies on past the plan's own check: a file that appeared since stays as it is."""
+    """A file created after planning is not overwritten."""
 
     path = tmp_path / "links/roadmap/result.jsonl"
     path.parent.mkdir(parents=True)
@@ -175,7 +175,7 @@ def test_a_stop_just_after_a_file_changes_is_undone(
 @pytest.mark.parametrize("change", ["create", "replace", "remove"])
 def test_a_stop_before_a_file_changes_leaves_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str) -> None:
     """Ctrl-C after a step is recorded and before its file changes leaves a step whose file holds what it held, as
-    for the records `links set` will replace and remove: undoing it is no error and removes only its folders."""
+    for the records a caller will replace and remove: undoing it is no error and removes only its folders."""
 
     path = tmp_path / "links/roadmap/a.jsonl"
     old = None if change == "create" else b"old\n"

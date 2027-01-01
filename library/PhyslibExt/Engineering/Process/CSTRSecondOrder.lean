@@ -80,7 +80,7 @@ Source: Rawlings and Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*
 7th printing, Equation 4.37 (p. 128) for the balance; the quadratic remainder and profile are
 derived for reaction term $-kc^2$. -/
 public theorem second_order_linearization (D k cin cstar d : ℝ) (hD : 0 < D) (hk : 0 < k)
-    (hcstar : 0 < cstar) (_hcin : 0 ≤ cin) (heq : D * (cin - cstar) = k * cstar ^ 2) :
+    (hcstar : 0 < cstar) (heq : D * (cin - cstar) = k * cstar ^ 2) :
     let rate := D + 2 * k * cstar
     let e (t : ℝ) := Real.exp (-rate * t)
     let B (t : ℝ) := 1 + (k * d / rate) * (1 - e t)

@@ -24,3 +24,4 @@ This step follows the argument of a 2026 unrefereed preprint.
 - [Ordered bilinear estimate and its root-residue multiplier](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/SelectedPair.lean#L60-L91), in the accompanying public formalization.
 - [Interval-normalized form used for the selected pair](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/IntervalPair.lean#L20-L36), in the accompanying public formalization.
 - [Uniform transform error](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/UniformRates.lean#L546-L558), in the accompanying public formalization.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

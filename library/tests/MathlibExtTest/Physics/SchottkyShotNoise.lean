@@ -63,10 +63,10 @@ theorem unit_gain :
       -∫ s, (Icc (0 : ℝ) 1).indicator (fun _ => (1 : ℝ)) (2 - s) ∂η
     Integrable X P ∧ MemLp X 2 P ∧ (∫ η, X η ∂P) = -2 ∧
       variance X P = 2 ∧ variance X P = 2 * (-1) * (-2) * (1 / 2) := by
-  obtain ⟨hm, hn, hs, hi, hi2, hG, hG₂⟩ := box_properties 1 (by norm_num)
+  obtain ⟨hm, hn, _, hi, hi2, hG, hG₂⟩ := box_properties 1 (by norm_num)
   have h := MathlibExt.Physics.schottky_shotNoise
-    (q := -1) (r := 2) (t := 2) (T := 1) (by norm_num) (by norm_num) (by norm_num)
-    (box 1) hm hn hs hi hi2 (by rw [hG]; norm_num)
+    (q := -1) (r := 2) (t := 2) (T := 1) (by norm_num)
+    (box 1) hm hn hi hi2 (by rw [hG]; norm_num)
   dsimp only at h
   have hunit := h.2.2.2.2 hG
   norm_num [hG, hG₂] at h hunit
@@ -87,10 +87,10 @@ theorem nonunit_gain :
     (∫ u in Icc 0 1, (Icc (0 : ℝ) 1).indicator (fun _ => (2 : ℝ)) u) ≠ 1 ∧
       Integrable X P ∧ MemLp X 2 P ∧
       (∫ η, X η ∂P) = -4 ∧ variance X P = 8 := by
-  obtain ⟨hm, hn, hs, hi, hi2, hG, hG₂⟩ := box_properties 2 (by norm_num)
+  obtain ⟨hm, hn, _, hi, hi2, hG, hG₂⟩ := box_properties 2 (by norm_num)
   have h := MathlibExt.Physics.schottky_shotNoise
-    (q := -1) (r := 2) (t := 2) (T := 1) (by norm_num) (by norm_num) (by norm_num)
-    (box 2) hm hn hs hi hi2 (by rw [hG]; norm_num)
+    (q := -1) (r := 2) (t := 2) (T := 1) (by norm_num)
+    (box 2) hm hn hi hi2 (by rw [hG]; norm_num)
   dsimp only at h
   norm_num [hG, hG₂] at h
   refine ⟨?_, ?_, ?_, ?_, ?_⟩

@@ -23,6 +23,10 @@ The last generator is unscaled, including when its valuation weight overshoots t
 - [Divisibility of the coefficients from successive linear divisions](successive-linear-division.md)
 - [Contracting a prime-power condition to a single residue class](one-residue-class.md), for the evaluation test.
 
+## Related results
+
+- [Translated weighted generators when the exponent exceeds p](translated-weighted-generators.md)
+
 ## Sources
 
 - G. Peruginelli, [*Primary decomposition of the ideal of polynomials whose fixed divisor is divisible by a prime power*](https://arxiv.org/pdf/1304.7450v3), *Journal of Algebra* 398 (2014), 227–242; arXiv:1304.7450v3, §3, Remark 2, (4), p. 10, and Definition 3.1, p. 13, for the notation; Remark 4, p. 15, Remark 5, (10)–(11), Proposition 3.3 and the translation to $Q_{n,j}$ immediately after it, p. 17.

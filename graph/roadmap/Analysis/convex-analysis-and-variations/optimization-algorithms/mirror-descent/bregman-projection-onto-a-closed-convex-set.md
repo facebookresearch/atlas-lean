@@ -13,17 +13,19 @@ $$
 
 - [Legendre function](legendre-function.md)
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
+- [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+- [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 
 ## Proof depends on
 
 - [Legendre function](legendre-function.md)
+- [First-order supporting inequality for a convex function](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [Heine–Borel theorem](../../../../Topology/metric-spaces/heine-borel.md)
+- [Attainment of the minimum of a continuous function on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md)
+- [Neighbourhood criterion for membership in the closure](../../../../Topology/topological-spaces/closure-neighbourhood-characterization.md)
 - [Three-point identity for Bregman divergences](bregman-three-point.md)
 - [Optimality criterion for convex problems](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
-
-## Expansion
-
-Link two steps of the proof: the existence of the projection when $K$ is unbounded, and the fact that the projection lies in $D$. For the proof of Lemma 5.2 (pp. 70–71), the monograph cites N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (2006), Lemma 11.3 (not read; unverified).
 
 ## Sources
 

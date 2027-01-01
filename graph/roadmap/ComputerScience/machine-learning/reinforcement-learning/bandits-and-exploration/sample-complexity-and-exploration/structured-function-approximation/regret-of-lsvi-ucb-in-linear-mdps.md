@@ -26,19 +26,22 @@ The theorem is printed (Jin et al., Theorem 3.1) under the total-mass normalizat
 
 - [Linear MDP](linear-mdp.md)
 - [LSVI-UCB](lsvi-ucb.md)
+- [Running time and memory of LSVI-UCB](../run-t-spec.md)
 
 ## Proof depends on
 
+- [Ridge estimates and optimistic values in the sweep of LSVI-UCB](../sweep-spec.md)
 - [Action values are linear in a linear MDP](action-values-are-linear-in-a-linear-mdp.md)
 - [Uniform self-normalized bound over a value-function class](uniform-self-normalized-bound-over-a-value-class.md)
 - [Elliptical potential lemma](../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 - [Azuma's inequality](../../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
+- [Covering number of the LSVI-UCB value class](covering-number-of-the-lsvi-ucb-value-class.md)
 
 ## Expansion
 
 On a good event, built from the uniform self-normalized bound with the covering number of the LSVI-UCB value class, the regression error satisfies $\langle \phi, w^k_h \rangle - Q^\pi_h = \mathbb{P}_h(V^k_{h+1} - V^\pi_{h+1}) + \Delta^k_h$ with $|\Delta^k_h| \le \beta \lVert \phi \rVert_{(\Lambda^k_h)^{-1}}$ for every policy $\pi$; this uses the linearity and the weight bound $2H\sqrt d$ of true action values. Induction backwards in $h$ gives optimism $Q^k_h \ge Q^\star_h$, and then the recursion $\delta^k_h \le \delta^k_{h+1} + \zeta^k_{h+1} + 2\beta \lVert \phi^k_h \rVert_{(\Lambda^k_h)^{-1}}$ for $\delta^k_h = V^k_h(x^k_h) - V^{\pi_k}_h(x^k_h)$. Summing, the martingale differences $\zeta^k_h$, bounded by $2H$, contribute $O(H\sqrt{T\iota})$ by Azuma–Hoeffding, and the bonuses contribute $\beta \sum_h \sqrt{K \sum_k \lVert \phi^k_h \rVert^2_{(\Lambda^k_h)^{-1}}} \le \beta H \sqrt{2dK\iota}$ by Cauchy–Schwarz and the elliptical potential lemma (applicable because $\lVert\phi\rVert \le 1$ and $\lambda = 1$ make each term at most $1$). With $\beta = c\,dH\sqrt\iota$ this is $O(\sqrt{d^3H^3T\iota^2})$.
 
-A complete expansion adds pages for the ridge-regression decomposition of the value-targeted least-squares error (Lemma B.4), the covering number of the LSVI-UCB value class (Lemmas D.5–D.6, via an $\varepsilon$-cover of a Euclidean ball of radius $R$ of size at most $(1+2R/\varepsilon)^d$), and the optimism induction (Lemma B.5).
+The covering number of the LSVI-UCB value class (Lemmas D.5–D.6) has a page: [Covering number of the LSVI-UCB value class](covering-number-of-the-lsvi-ucb-value-class.md). A complete expansion adds pages for the ridge-regression decomposition of the value-targeted least-squares error (Lemma B.4) and the optimism induction (Lemma B.5).
 
 ## Sources
 

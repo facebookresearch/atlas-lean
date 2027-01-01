@@ -20,12 +20,14 @@ $$
 
 In particular, every concentration doubling $C = 2C_0$ in the optically thick regime produces the same constant forcing $\Delta F_{2\times} = 2\nu_w \Delta F_B \ln 2$, independent of the baseline concentration $C_0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Optical depth of an absorbing layer](../optical-depth-and-transmission/optical-depth.md)
 - [Explicit solution of the nonscattering transfer equation](../radiative-transfer-without-scattering/explicit-form.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Optical depth of an absorbing layer](../optical-depth-and-transmission/optical-depth.md)
 - [Explicit solution of the nonscattering transfer equation](../radiative-transfer-without-scattering/explicit-form.md)

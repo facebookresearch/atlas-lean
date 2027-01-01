@@ -99,35 +99,33 @@ private lemma kernel_le {k ε v : ℝ} (hk : 0 < k) (a b z : Fin d → ℝ) :
       · congr 1; ring
       · congr 2; ring
 
-private lemma log_bound {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) :
-    (1 / 5 : ℝ) ≤ Real.log ((5 / 4) / δ) := by
+private lemma calibration_sq_gt {δ c : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1)
+    (hc : 2 * Real.log ((5 / 4) / δ) < c ^ 2) : 2 / 5 < c ^ 2 := by
   have h54 : (5 / 4 : ℝ) ≤ (5 / 4) / δ := by
     rw [le_div_iff₀ hδ]
     linarith
   have hlog54 : (1 / 5 : ℝ) ≤ Real.log (5 / 4) := by
     have h := Real.one_sub_inv_le_log_of_pos (show (0 : ℝ) < 5 / 4 by norm_num)
     rwa [show (1 - (5 / 4 : ℝ)⁻¹) = 1 / 5 by norm_num] at h
-  exact le_trans hlog54 (Real.log_le_log (by norm_num) h54)
+  have hlog5 := le_trans hlog54 (Real.log_le_log (by norm_num) h54)
+  linarith only [hlog5, hc]
 
--- With k = c² / ε and δ < 1, the calibration gives k > 2/5. This absorbs the
--- factor exp(ε/2) in the coefficient left over from completing the square.
-private lemma calibration {c ε δ k : ℝ} (hε₁ : ε < 1)
-    (hδ : 0 < δ) (hδ₁ : δ < 1) (hc : 2 * Real.log ((5 / 4) / δ) < c ^ 2)
-    (hk : 0 < k) (hke : k * ε = c ^ 2) :
-    Real.exp ((ε - c ^ 2) / 2) / (1 + k) ≤ δ := by
-  have hlog5 := log_bound hδ hδ₁
-  have hc5 : 2 / 5 < c ^ 2 := by linarith
-  have hk' : 2 / 5 < k := by nlinarith [mul_lt_mul_of_pos_left hε₁ hk]
-  have he : Real.exp (ε / 2) ≤ (5 / 4) * (1 + k) := by
+-- The kernel coefficient and the tail bound have denominators 1 + k and 2 respectively.
+private lemma calibrated_exp_le {c ε δ x D : ℝ} (hε₁ : ε < 1) (hδ : 0 < δ)
+    (hc : 2 * Real.log ((5 / 4) / δ) < c ^ 2) (hD : 7 / 5 ≤ D)
+    (hx : x ≤ (ε - c ^ 2) / 2) : Real.exp x / D ≤ δ := by
+  have hD₀ : 0 < D := by linarith only [hD]
+  refine le_trans (div_le_div_of_nonneg_right (Real.exp_le_exp.mpr hx) hD₀.le) ?_
+  have he : Real.exp (ε / 2) ≤ (5 / 4) * D := by
     have hsq : Real.exp (ε / 2) ^ 2 < 3 := calc
       _ = Real.exp ε := by rw [sq, ← Real.exp_add]; congr 1; ring
       _ < 3 := (Real.exp_lt_exp.mpr hε₁).trans Real.exp_one_lt_three
-    nlinarith [sq_nonneg (Real.exp (ε / 2) - 7 / 4)]
-  have hcal : (5 / 4) / δ ≤ Real.exp (c ^ 2 / 2) := Real.le_exp_of_log_le (by linarith)
-  rw [sub_div, Real.exp_sub, div_le_iff₀ (by positivity), div_le_iff₀ (Real.exp_pos _)]
+    linarith only [hsq, hD, sq_nonneg (Real.exp (ε / 2) - 7 / 4)]
+  have hcal : (5 / 4) / δ ≤ Real.exp (c ^ 2 / 2) := Real.le_exp_of_log_le (by linarith only [hc])
+  rw [sub_div, Real.exp_sub, div_le_iff₀ hD₀, div_le_iff₀ (Real.exp_pos _)]
   have := (div_le_iff₀ hδ).mp hcal
-  calc Real.exp (ε / 2) ≤ 5 / 4 * (1 + k) := he
-    _ ≤ (Real.exp (c ^ 2 / 2) * δ) * (1 + k) := by gcongr
+  calc Real.exp (ε / 2) ≤ 5 / 4 * D := he
+    _ ≤ (Real.exp (c ^ 2 / 2) * δ) * D := by gcongr
     _ = _ := by ring
 
 private lemma gaussian_event_le {ε δ k : ℝ} {v : ℝ≥0} (hv : v ≠ 0)
@@ -218,20 +216,19 @@ theorem gaussianMechanism_differentiallyPrivate {d : ℕ} {f : X → Fin d → �
     dsimp only [k]
     rw [div_mul_eq_mul_div, div_le_iff₀ hε₀]
     linarith only [hpow]
-  refine le_trans (div_le_div_of_nonneg_right (Real.exp_le_exp.mpr ?_) (by positivity))
-    (calibration hε₁ hδ (lt_of_not_ge hδ₁) hc hk hke)
+  -- With k = c² / ε and δ < 1, the calibration gives k > 2/5. This absorbs the
+  -- factor exp(ε/2) in the coefficient left over from completing the square.
+  have hc5 := calibration_sq_gt hδ (lt_of_not_ge hδ₁) hc
+  have hD : 7 / 5 ≤ 1 + k := by linarith only [hc5, hke, mul_lt_mul_of_pos_left hε₁ hk]
+  refine calibrated_exp_le hε₁ hδ hc hD ?_
   rw [sub_le_iff_le_add, div_le_iff₀ (by positivity : 0 < 2 * σ ^ 2), ← hke]
-  nlinarith [mul_le_mul_of_nonneg_left hscaled (by positivity : 0 ≤ k + 1)]
+  linarith only [mul_le_mul_of_nonneg_left hscaled (by positivity : 0 ≤ k + 1)]
 
 private lemma prob_Ioi_zero_le :
     gaussianReal 0 1 (Set.Ioi 0) ≤ ENNReal.ofReal (1 / 2 : ℝ) := by
   have h := gaussianReal_Ioi_le_half_exp (u := (0 : ℝ)) le_rfl
   rw [show (-(0 : ℝ) ^ 2 / 2) = 0 by norm_num, Real.exp_zero] at h
   exact h
-
-private lemma exp_half_le : Real.exp (1 / 2 : ℝ) ≤ 2 := by
-  have h := Real.exp_bound_div_one_sub_of_interval (x := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
-  rwa [show (1 / (1 - 1 / 2 : ℝ)) = 2 by norm_num] at h
 
 private lemma exp_quarter_le : Real.exp (1 / 4 : ℝ) ≤ 4 / 3 := by
   have h := Real.exp_bound_div_one_sub_of_interval (x := (1 / 4 : ℝ)) (by norm_num) (by norm_num)
@@ -254,39 +251,12 @@ private lemma thresh_ge {ε c r : ℝ} (hc₀ : 0 < c) (hr₀ : 0 < r)
 private lemma exp_tail_le {ε δ c : ℝ} (hε₁ : ε < 1) (hδ : 0 < δ)
     (hc₀ : 0 < c) (hc : 2 * Real.log ((5 / 4) / δ) < c ^ 2) :
     Real.exp (-(c - ε / (2 * c)) ^ 2 / 2) / 2 ≤ δ := by
-  have hc_ne : c ≠ 0 := ne_of_gt hc₀
-  have hc2 : c ^ 2 ≠ 0 := ne_of_gt (by positivity : (0 : ℝ) < c ^ 2)
+  refine calibrated_exp_le hε₁ hδ hc (by norm_num) ?_
   have hsq : (c - ε / (2 * c)) ^ 2 = c ^ 2 - ε + ε ^ 2 / (4 * c ^ 2) := by
     field_simp
     ring
-  have hsplit : -(c - ε / (2 * c)) ^ 2 / 2
-      = -c ^ 2 / 2 + (ε / 2 - ε ^ 2 / (8 * c ^ 2)) := by
-    rw [hsq]
-    field_simp
-    ring
-  have hexp_eq : Real.exp (-(c - ε / (2 * c)) ^ 2 / 2)
-      = Real.exp (-c ^ 2 / 2) * Real.exp (ε / 2 - ε ^ 2 / (8 * c ^ 2)) := by
-    rw [hsplit, Real.exp_add]
-  have he1 : Real.exp (-c ^ 2 / 2) ≤ 4 * δ / 5 := by
-    have hcal : (5 / 4) / δ ≤ Real.exp (c ^ 2 / 2) := Real.le_exp_of_log_le (by linarith)
-    rw [neg_div, Real.exp_neg]
-    calc (Real.exp (c ^ 2 / 2))⁻¹ ≤ ((5 / 4) / δ)⁻¹ := inv_anti₀ (by positivity) hcal
-      _ = 4 * δ / 5 := by rw [inv_div]; ring
-  have he2 : Real.exp (ε / 2 - ε ^ 2 / (8 * c ^ 2)) ≤ 2 := by
-    have hnn : (0 : ℝ) ≤ ε ^ 2 / (8 * c ^ 2) :=
-      div_nonneg (sq_nonneg ε) (by positivity)
-    calc Real.exp (ε / 2 - ε ^ 2 / (8 * c ^ 2)) ≤ Real.exp (ε / 2) :=
-            Real.exp_le_exp.mpr (by linarith [hnn])
-      _ ≤ Real.exp (1 / 2 : ℝ) := Real.exp_le_exp.mpr (by linarith [hε₁])
-      _ ≤ 2 := exp_half_le
-  rw [hexp_eq]
-  have h4δ : (0 : ℝ) ≤ 4 * δ / 5 := by linarith [hδ]
-  calc Real.exp (-c ^ 2 / 2) * Real.exp (ε / 2 - ε ^ 2 / (8 * c ^ 2)) / 2
-      ≤ (4 * δ / 5) * 2 / 2 := by
-        rw [div_le_div_iff_of_pos_right (by norm_num : (0 : ℝ) < 2)]
-        exact mul_le_mul he1 he2 (Real.exp_nonneg _) h4δ
-    _ = 4 * δ / 5 := by ring
-    _ ≤ δ := by linarith [hδ]
+  have hnn : 0 ≤ ε ^ 2 / (4 * c ^ 2) := by positivity
+  linarith only [hsq, hnn]
 
 private lemma phi0_lt : gaussianPDFReal 0 1 0 < 1 / 2 := by
   have hpi : (3 : ℝ) < Real.pi := Real.pi_gt_three
@@ -410,20 +380,13 @@ theorem gaussian_calibration_tail_le {ε δ c r : ℝ} (hε₁ : ε < 1)
   · calc gaussianReal 0 1 (Set.Ioi (ε / r - r / 2)) ≤ 1 := prob_le_one
       _ ≤ ENNReal.ofReal δ := ENNReal.one_le_ofReal.mpr hδ1
   · push Not at hδ1
-    have hlog5 : (1 / 5 : ℝ) ≤ Real.log ((5 / 4) / δ) := log_bound hδ hδ1
-    have hc_sq : (2 : ℝ) / 5 < c ^ 2 := by linarith [hc, hlog5]
+    have tail_le {t b : ℝ} (ht : t ≤ ε / r - r / 2)
+        (h : gaussianReal 0 1 (Set.Ioi t) ≤ ENNReal.ofReal b) (hb : b ≤ δ) :
+        gaussianReal 0 1 (Set.Ioi (ε / r - r / 2)) ≤ ENNReal.ofReal δ :=
+      le_trans (measure_mono (Set.Ioi_subset_Ioi ht)) (h.trans (ENNReal.ofReal_le_ofReal hb))
     have hts : c - ε / (2 * c) ≤ ε / r - r / 2 := thresh_ge hc₀ hr₀ hr
     by_cases hs : (0 : ℝ) ≤ c - ε / (2 * c)
-    · have h1 : gaussianReal 0 1 (Set.Ioi (ε / r - r / 2))
-          ≤ gaussianReal 0 1 (Set.Ioi (c - ε / (2 * c))) :=
-        measure_mono (Set.Ioi_subset_Ioi hts)
-      have h2 : gaussianReal 0 1 (Set.Ioi (c - ε / (2 * c)))
-          ≤ ENNReal.ofReal (Real.exp (-(c - ε / (2 * c)) ^ 2 / 2) / 2) :=
-        gaussianReal_Ioi_le_half_exp hs
-      have h3 : ENNReal.ofReal (Real.exp (-(c - ε / (2 * c)) ^ 2 / 2) / 2)
-          ≤ ENNReal.ofReal δ :=
-        ENNReal.ofReal_le_ofReal (exp_tail_le hε₁ hδ hc₀ hc)
-      exact le_trans h1 (le_trans h2 h3)
+    · exact tail_le hts (gaussianReal_Ioi_le_half_exp hs) (exp_tail_le hε₁ hδ hc₀ hc)
     · push Not at hs
       have hc2 : c ^ 2 < ε / 2 := by
         have hlt : c < ε / (2 * c) := by linarith [hs]
@@ -432,15 +395,9 @@ theorem gaussian_calibration_tail_le {ε δ c r : ℝ} (hε₁ : ε < 1)
       have hc2half : c ^ 2 < 1 / 2 := by linarith [hc2, hε₁]
       have hlog4 : Real.log ((5 / 4) / δ) < 1 / 4 := by linarith [hc, hc2half]
       have hδ16 : (15 / 16 : ℝ) < δ := delta_gt hδ hlog4
+      have hc_sq := calibration_sq_gt hδ hδ1 hc
       have hslo : (-1 / 2 : ℝ) < c - ε / (2 * c) := thresh_lo hε₁ hc₀ hc_sq
       have htlo : (-1 / 2 : ℝ) ≤ ε / r - r / 2 := by linarith [hts, hslo]
-      have h1 : gaussianReal 0 1 (Set.Ioi (ε / r - r / 2))
-          ≤ gaussianReal 0 1 (Set.Ioi (-1 / 2 : ℝ)) :=
-        measure_mono (Set.Ioi_subset_Ioi htlo)
-      have h2 : gaussianReal 0 1 (Set.Ioi (-1 / 2 : ℝ)) ≤ ENNReal.ofReal (3 / 4 : ℝ) :=
-        ioi_neg_half_le
-      have h3 : ENNReal.ofReal (3 / 4 : ℝ) ≤ ENNReal.ofReal δ :=
-        ENNReal.ofReal_le_ofReal (by linarith [hδ16])
-      exact le_trans h1 (le_trans h2 h3)
+      exact tail_le htlo ioi_neg_half_le (by linarith [hδ16])
 
 end Cslib.Crypto.Privacy

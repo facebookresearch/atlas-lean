@@ -11,7 +11,8 @@ Since non-triviality can be enforced by adding the atom $\mathfrak{m} \ne \mathf
 ## Depends on
 
 - [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Answer multiplicity counts homomorphisms on databases without repeated facts](homomorphism-count-on-zero-one-inputs.md), stated for queries without constants. Here homomorphisms also fix the constants and respect the inequality when present.
+- [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md), for the pointwise comparison of output multiplicities.
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

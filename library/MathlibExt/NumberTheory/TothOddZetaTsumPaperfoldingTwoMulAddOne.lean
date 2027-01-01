@@ -12,10 +12,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import MathlibExt.Analysis.Ramanujan.Part1Ch5Entry10bEuleriansymmetry
 public import MathlibExt.Combinatorics.ReducedComplexities
 import Mathlib.Analysis.PSeries
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.NumberTheory.Bernoulli
-import Mathlib.NumberTheory.BernoulliPolynomials
-import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import MathlibExt.NumberTheory.TothOddZeta
 
@@ -28,11 +24,6 @@ greater than one in terms of an even-index Euler number and a power of π.
 Source: László Tóth, *Evaluating ζ(s) at Odd Positive Integers Using Automatic Dirichlet
 Series*, Journal of Integer Sequences 28 (2025), Article 25.4.4, Lemma 5 (`jis-2025-25.4.4-lem-5`);
 `bₙ` read from arXiv:2508.04151v1.
-
-The private helpers `term`, `progression`, `summable_progression`, `sine_sum` and
-`odd_difference` below are copies of the private helpers of the same names in
-`MathlibExt/NumberTheory/TothOddZeta.lean` (Tóth, Corollary 7 there); they are private in that
-module and so cannot be imported.
 -/
 
 namespace MetaMathlibExt
@@ -41,75 +32,9 @@ open MathlibExt.Analysis.Ramanujan.Part1Ch5.Entry10bEuleriansymmetry
 open MathlibExt.Combinatorics.ReducedComplexitiesWanted
   (paperfoldingSeq paperfoldingSeq_even paperfoldingSeq_odd)
 
+open hurwitzZeta_three_quarters_two_mul_add_one (term progression odd_difference)
+
 namespace tsum_paperfolding_two_mul_add_one
-
-private noncomputable def term (s n : ℕ) : ℝ := 1 / (n : ℝ) ^ s
-
-private noncomputable def progression (s r : ℕ) : ℝ := ∑' n, term s (4 * n + r)
-
-private lemma summable_progression {s : ℕ} (hs : 1 < s) (r : ℕ) :
-    Summable (fun n => term s (4 * n + r)) :=
-  (Real.summable_one_div_nat_pow.mpr hs).comp_injective
-    (i := fun n : ℕ => 4 * n + r) (by intro a b h; dsimp at h; omega)
-
-private lemma sine_sum {s : ℕ} (hs : 1 < s) :
-    HasSum (fun n : ℕ => term s n * Real.sin (2 * Real.pi * n * (1 / 4)))
-      (progression s 1 - progression s 3) := by
-  let f (n : ℕ) := term s n * Real.sin (2 * Real.pi * n * (1 / 4))
-  have h₀ (n : ℕ) : f (2 * n) = 0 := by
-    simp only [f, Nat.cast_mul, Nat.cast_ofNat]
-    rw [show 2 * Real.pi * (2 * n) * (1 / 4) = n * Real.pi by ring, Real.sin_nat_mul_pi,
-      mul_zero]
-  have h₁ (n : ℕ) : f (2 * (2 * n) + 1) = term s (4 * n + 1) := by
-    rw [show 2 * (2 * n) + 1 = 4 * n + 1 by omega]
-    simp only [f, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
-    rw [show 2 * Real.pi * (4 * n + 1) * (1 / 4) = Real.pi / 2 + n * (2 * Real.pi) by ring,
-      Real.sin_add_nat_mul_two_pi, Real.sin_pi_div_two, mul_one]
-  have h₃ (n : ℕ) : f (2 * (2 * n + 1) + 1) = -term s (4 * n + 3) := by
-    rw [show 2 * (2 * n + 1) + 1 = 4 * n + 3 by omega]
-    simp only [f, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-    rw [show 2 * Real.pi * (4 * n + 3) * (1 / 4) =
-        (Real.pi / 2 + Real.pi) + n * (2 * Real.pi) by ring,
-      Real.sin_add_nat_mul_two_pi, Real.sin_add_pi, Real.sin_pi_div_two, mul_neg_one]
-  have ho : HasSum (fun n => f (2 * n + 1)) (progression s 1 + -progression s 3) :=
-    HasSum.even_add_odd ((summable_progression hs 1).hasSum.congr_fun h₁)
-      ((summable_progression hs 3).hasSum.neg.congr_fun h₃)
-  simpa only [zero_add, sub_eq_add_neg] using
-    (HasSum.even_add_odd (f := f) (hasSum_zero.congr_fun h₀) ho)
-
-private lemma odd_difference (k : ℕ) (hk : 1 ≤ k) :
-    progression (2 * k + 1) 1 - progression (2 * k + 1) 3 =
-      Real.pi ^ (2 * k + 1) * (|chapter5EulerEven k| : ℤ) /
-        (2 * 2 ^ (2 * k + 1) * (2 * k).factorial) := by
-  let s := 2 * k + 1
-  have hs : 1 < s := by dsimp [s]; omega
-  have hle : progression s 3 ≤ progression s 1 := by
-    apply Summable.tsum_le_tsum _ (summable_progression hs 3) (summable_progression hs 1)
-    intro n
-    apply one_div_le_one_div_of_le (by positivity)
-    exact pow_le_pow_left₀ (by positivity) (by exact_mod_cast (by omega : 4 * n + 1 ≤ 4 * n + 3)) s
-  have hB : bernoulliFun s (1 / 4) =
-      -(s : ℝ) * (chapter5EulerEven k : ℝ) / (4 : ℝ) ^ s := by
-    change (Polynomial.map (algebraMap ℚ ℝ) _).eval _ = _
-    rw [show (1 / 4 : ℝ) = (algebraMap ℚ ℝ) (1 / 4 : ℚ) by norm_num,
-      Polynomial.eval_map_apply, bernoulli_eval_quarter_eq_chapter5EulerEven]
-    simp [s]
-  have h := (sine_sum hs).unique
-    (hasSum_one_div_nat_pow_mul_sin (k := k) (by omega)
-      (show (1 / 4 : ℝ) ∈ Set.Icc 0 1 by constructor <;> norm_num))
-  change progression s 1 - progression s 3 =
-    (-1 : ℝ) ^ (k + 1) * (2 * Real.pi) ^ s / 2 / (s.factorial : ℝ) * bernoulliFun s _ at h
-  have habs := congrArg abs h
-  rw [abs_of_nonneg (sub_nonneg.mpr hle), hB] at habs
-  have hval : progression s 1 - progression s 3 =
-      (2 * Real.pi) ^ s / 2 / s.factorial *
-        (s * |(chapter5EulerEven k : ℝ)| / 4 ^ s) := by
-    simpa [abs_mul, abs_div, abs_pow, abs_of_pos Real.pi_pos] using habs
-  rw [hval, Int.cast_abs, mul_pow, show (4 : ℝ) ^ s = (2 ^ s) ^ 2 by
-    rw [sq, ← mul_pow]; norm_num]
-  dsimp only [s]
-  rw [Nat.factorial_succ, Nat.cast_mul]
-  field_simp
 
 private noncomputable def pfterm (s n : ℕ) : ℝ :=
   (2 * ((paperfoldingSeq n).toNat : ℝ) - 1) / ((n + 1 : ℕ) : ℝ) ^ s

@@ -115,23 +115,12 @@ private theorem mgsyz_freeProj_apply (K : Type u) [Field K] {n : ℕ} {ι : Type
       ∑ a ∈ (f j).support with natDegreeToInt a + δ j = β,
         MvPolynomial.monomial a ((f j).coeff a) := by
   classical
-  rw [mgsyz_freeProj, Finsupp.finsetSum_apply]
-  by_cases hj : j ∈ f.support
-  · rw [Finset.sum_eq_single j]
-    · simp
-    · intro b hb hbj
-      simp [hbj]
-    · intro h
-      exact (h hj).elim
-  · rw [Finset.sum_eq_zero]
-    · have hfj : f j = 0 := by
-        simpa [Finsupp.mem_support_iff] using hj
-      rw [hfj]
-      simp
-    · intro b hb
-      simp [show b ≠ j by
-        intro h
-        exact hj (h ▸ hb)]
+  rw [mgsyz_freeProj, Finsupp.finsetSum_apply, Finset.sum_eq_single j]
+  · exact Finsupp.single_eq_same
+  · intro b _ hbj
+    simp [hbj]
+  · intro hj
+    simp [Finsupp.notMem_support_iff.mp hj]
 
 private theorem mgsyz_freeProj_mem (K : Type u) [Field K] {n : ℕ} {ι : Type u}
     (δ : ι → Fin n →₀ ℤ) (β : Fin n →₀ ℤ)
@@ -194,6 +183,21 @@ private def mgsyz_freeComplement (K : Type u) [Field K] {n : ℕ} {ι : Type u}
         rw [MvPolynomial.C_mul'] at ha
         exact hf j a (MvPolynomial.support_smul ha) }
 
+/-- Let the additive commutative monoid $M$ be a module over a semiring $R$, with a direct
+sum decomposition into submodules $A_i$ indexed by a type with decidable equality. Given a
+finite index set $s$ and an index $\beta$, suppose $f_i \in A_i$ for all $i$ and $f_\beta = 0$
+if $\beta \notin s$. Then the $\beta$-component of $\sum_{i \in s} f_i$ is $f_\beta$. -/
+private theorem mgsyz_decompose_sum {R M I : Type*} [semiringR : Semiring R]
+    [addM : AddCommMonoid M] [moduleM : Module R M] [decI : DecidableEq I]
+    (A : I → Submodule R M) [decomp : DirectSum.Decomposition A]
+    (s : Finset I) (f : I → M) (hf : ∀ i, f i ∈ A i) (β : I) (hoff : β ∉ s → f β = 0) :
+    (DirectSum.decompose A (∑ i ∈ s, f i) β : M) = f β := by
+  rw [DirectSum.decompose_sum, DirectSum.sum_apply, Submodule.coe_sum, Finset.sum_eq_single β]
+  · exact DirectSum.decompose_of_mem_same A (hf β)
+  · exact fun i _ hi => DirectSum.decompose_of_mem_ne A (hf i) hi
+  · intro hβ
+    rw [DirectSum.decompose_of_mem_same A (hf β), hoff hβ]
+
 section mgsyz_FreeDecomposition
 
 variable (K : Type u) [Field K] {n : ℕ} {ι : Type u}
@@ -255,37 +259,15 @@ private theorem mgsyz_decompose_free_apply (β : Fin n →₀ ℤ)
       mgsyz_freeComponent K δ β) : ι →₀ MvPolynomial (Fin n) K) =
       mgsyz_freeProj K δ β f := by
   conv_lhs => rw [mgsyz_sum_freeProj K δ f]
-  rw [DirectSum.decompose_sum, DFinsupp.finsetSum_apply]
-  by_cases hβ : β ∈ mgsyz_freeDegrees K δ f
-  · rw [Finset.sum_eq_single β]
-    · exact DirectSum.decompose_of_mem_same _ (mgsyz_freeProj_mem K δ β f)
-    · intro γ hγ hγβ
-      apply Subtype.ext
-      exact DirectSum.decompose_of_mem_ne _ (mgsyz_freeProj_mem K δ γ f) hγβ
-    · intro h
-      exact (h hβ).elim
-  · rw [Finset.sum_eq_zero]
-    · ext j a
-      by_cases ha : (f j).coeff a = 0
-      · simp [mgsyz_freeProj_apply, MvPolynomial.coeff_monomial, ha]
-      · have haj : a ∈ (f j).support := MvPolynomial.mem_support_iff.mpr ha
-        have hj : j ∈ f.support := by
-          rw [Finsupp.mem_support_iff]
-          intro hfj
-          rw [hfj] at ha
-          simp at ha
-        have hdeg : natDegreeToInt a + δ j ≠ β := by
-          intro h
-          apply hβ
-          rw [mgsyz_freeDegrees, Finset.mem_biUnion]
-          exact ⟨j, hj, Finset.mem_image.mpr ⟨a, haj, h⟩⟩
-        simp [mgsyz_freeProj_apply, MvPolynomial.coeff_monomial, hdeg]
-    · intro γ hγ
-      apply Subtype.ext
-      apply DirectSum.decompose_of_mem_ne _ (mgsyz_freeProj_mem K δ γ f)
-      intro hγβ
-      subst γ
-      exact hβ hγ
+  refine mgsyz_decompose_sum _ _ _ (fun γ => mgsyz_freeProj_mem K δ γ f) β ?_
+  intro hβ
+  unfold mgsyz_freeProj
+  apply Finset.sum_eq_zero
+  intro j hj
+  rw [Finset.sum_eq_zero, Finsupp.single_zero]
+  intro a ha
+  obtain ⟨ha, heq⟩ := Finset.mem_filter.mp ha
+  exact (hβ (Finset.mem_biUnion.mpr ⟨j, hj, Finset.mem_image.mpr ⟨a, ha, heq⟩⟩)).elim
 
 private noncomputable def mgsyz_freeGraded :
     MultigradedPolynomialModule K n (ι →₀ MvPolynomial (Fin n) K) where
@@ -386,40 +368,13 @@ private theorem mgsyz_ker_graded
       LinearMap.ker φ := by
   classical
   rw [LinearMap.mem_ker]
-  let qβ : F := ((DirectSum.decompose gF.component q) β : gF.component β)
-  have hqβmem : qβ ∈ gF.component β :=
-    ((DirectSum.decompose gF.component q) β).property
-  have hφβmem : φ qβ ∈ gW.component β := hφ β qβ hqβmem
-  let s := (DirectSum.decompose gF.component q).support
-  have hsumF : (∑ γ ∈ s,
-      (((DirectSum.decompose gF.component q) γ : gF.component γ) : F)) = q :=
-    DirectSum.sum_support_decompose gF.component q
-  have hsumW : (∑ γ ∈ s, φ
-      (((DirectSum.decompose gF.component q) γ : gF.component γ) : F)) = 0 := by
-    rw [← map_sum, hsumF]
-    exact LinearMap.mem_ker.mp hq
-  have hdec := congrArg (DirectSum.decompose gW.component) hsumW
-  rw [DirectSum.decompose_sum, DirectSum.decompose_zero] at hdec
-  have hβeq := congrArg (fun z => ((z β : gW.component β) : W)) hdec
-  rw [DFinsupp.finsetSum_apply] at hβeq
-  by_cases hβs : β ∈ s
-  · have hoff : ∀ γ ∈ s, γ ≠ β →
-        (DirectSum.decompose gW.component (φ
-          (((DirectSum.decompose gF.component q) γ : gF.component γ) : F))) β = 0 := by
-      intro γ hγ hγβ
-      apply Subtype.ext
-      apply DirectSum.decompose_of_mem_ne gW.component
-      · exact hφ γ _ ((DirectSum.decompose gF.component q) γ).property
-      · exact hγβ
-    have hsingle := Finset.sum_eq_single β hoff (fun h => (h hβs).elim)
-    rw [hsingle] at hβeq
-    exact (DirectSum.decompose_of_mem_same gW.component hφβmem).symm.trans hβeq
-  · have hzero : (DirectSum.decompose gF.component q) β = 0 := by
-      by_contra h
-      apply hβs
-      simpa [s] using DFinsupp.mem_support_iff.mpr h
-    change φ qβ = 0
-    simp [qβ, hzero]
+  have h := mgsyz_decompose_sum gW.component (DirectSum.decompose gF.component q).support
+    (fun γ => φ (DirectSum.decompose gF.component q γ))
+    (fun γ => hφ γ _ (DirectSum.decompose gF.component q γ).property) β
+    (fun hβ => by simp [DFinsupp.notMem_support_iff.mp hβ])
+  rw [← map_sum, DirectSum.sum_support_decompose, LinearMap.mem_ker.mp hq,
+    DirectSum.decompose_zero] at h
+  exact h.symm
 
 end mgsyz_KernelGrading
 
@@ -629,32 +584,15 @@ private theorem mgsyz_ker_constantCoeff (K : Type u) [Field K] (n : ℕ)
   have hcoeff : (q' j).coeff 0 = (q j).coeff 0 := by
     rw [hq'proj, mgsyz_freeProj_apply]
     simp [β, mgsyz_natDegreeToInt_zero, MvPolynomial.coeff_monomial, eq_comm]
-  have hcoeff_ne : (q' j).coeff 0 ≠ 0 := by
-    rw [hcoeff]
-    simpa [MvPolynomial.constantCoeff_eq] using hconstant
   let c := (q' j).coeff 0
-  have hc : c ≠ 0 := hcoeff_ne
-  have hsupport : (q' j).support = {0} := by
-    ext a
-    constructor
-    · intro ha
-      have hdeg := hq'component j a ha
-      have hnat : natDegreeToInt a = 0 := by
-        apply add_right_cancel (b := mgsyz_delta (K := K) n S j)
-        simpa [β] using hdeg
-      have ha0 := (mgsyz_natDegreeToInt_eq_zero_iff a).mp hnat
-      simp [ha0]
-    · intro ha
-      have ha0 : a = 0 := by simpa using ha
-      subst a
-      exact MvPolynomial.mem_support_iff.mpr hc
+  have hc : c ≠ 0 := by
+    simpa [c, hcoeff, MvPolynomial.constantCoeff_eq] using hconstant
   have hpolynomial : q' j = MvPolynomial.C c := by
-    calc
-      q' j = ∑ a ∈ (q' j).support,
-          MvPolynomial.monomial a ((q' j).coeff a) := MvPolynomial.as_sum (q' j)
-      _ = MvPolynomial.C c := by
-        rw [hsupport]
-        simp [c, MvPolynomial.monomial_zero']
+    rw [← MvPolynomial.monomial_zero']
+    apply MvPolynomial.eq_monomial_of_support_subset_singleton
+    intro a ha
+    apply (mgsyz_natDegreeToInt_eq_zero_iff a).mp
+    simpa [β] using hq'component j a ha
   have hjSupport : j ∈ q'.support := by
     rw [Finsupp.mem_support_iff, hpolynomial]
     simp [hc]
@@ -683,12 +621,8 @@ private theorem mgsyz_ker_constantCoeff (K : Type u) [Field K] (n : ℕ)
     rw [hsolve]
     exact Submodule.neg_mem _ hsumSpan
   have hjSpan : j.1 ∈ Submodule.span (MvPolynomial (Fin n) K) (t : Set S.W) := by
-    have hscaled := (Submodule.span (MvPolynomial (Fin n) K) (t : Set S.W)).smul_mem
-      (MvPolynomial.C c⁻¹ : MvPolynomial (Fin n) K) hCcj
-    have hC : (MvPolynomial.C c⁻¹ : MvPolynomial (Fin n) K) * MvPolynomial.C c = 1 := by
-      rw [← MvPolynomial.C_mul]
-      simp [hc]
-    simpa only [smul_smul, hC, one_smul] using hscaled
+    exact (Submodule.smul_mem_iff_of_isUnit _ ((isUnit_iff_ne_zero.mpr hc).map
+      (MvPolynomial.C : K →+* MvPolynomial (Fin n) K))).mp hCcj
   have htSpan :
       Submodule.span (MvPolynomial (Fin n) K) (t : Set S.W) = S.N := by
     calc
@@ -748,15 +682,9 @@ private theorem mgsyz_ker_eq_bot_of_projective (K : Type u) [Field K] (n : ℕ)
   let p : (mgsyz_ι (K := K) n S →₀ MvPolynomial (Fin n) K) →ₗ[
       MvPolynomial (Fin n) K] (mgsyz_ι (K := K) n S →₀ MvPolynomial (Fin n) K) :=
     LinearMap.id - σ.comp φ'
-  have hσ_apply (y : ↥S.N) : φ' (σ y) = y := by
-    have h := congrArg (fun f => f y) hσ
-    simpa using h
-  have hpker (x : mgsyz_ι (K := K) n S →₀ MvPolynomial (Fin n) K) :
-      p x ∈ LinearMap.ker (mgsyz_phi (K := K) n S) := by
-    rw [← mgsyz_phiToN_ker K n S, LinearMap.mem_ker]
-    change φ' (x - σ (φ' x)) = 0
-    rw [map_sub, hσ_apply]
-    exact sub_self _
+  have hpker : LinearMap.ker (mgsyz_phi (K := K) n S) = LinearMap.range p := by
+    rw [← mgsyz_phiToN_ker K n S]
+    exact LinearMap.ker_eq_range_of_comp_eq_id hσ
   have hpfix (x : mgsyz_ι (K := K) n S →₀ MvPolynomial (Fin n) K)
       (hx : x ∈ LinearMap.ker (mgsyz_phi (K := K) n S)) : p x = x := by
     have hx' : x ∈ LinearMap.ker φ' := by
@@ -773,13 +701,8 @@ private theorem mgsyz_ker_eq_bot_of_projective (K : Type u) [Field K] (n : ℕ)
     intro x hx
     have hrepr : (∑ j ∈ x.support,
         x j • Finsupp.single j (1 : MvPolynomial (Fin n) K)) = x := by
-      calc
-        (∑ j ∈ x.support, x j • Finsupp.single j (1 : MvPolynomial (Fin n) K)) =
-            ∑ j ∈ x.support, Finsupp.single j (x j) := by
-          apply Finset.sum_congr rfl
-          intro j _
-          exact Finsupp.smul_single_one j (x j)
-        _ = x := Finsupp.sum_single x
+      simp_rw [Finsupp.smul_single_one]
+      exact Finsupp.sum_single x
     rw [← hpfix x hx, ← hrepr, map_sum]
     simp only [map_smul]
     apply Submodule.sum_mem
@@ -787,7 +710,8 @@ private theorem mgsyz_ker_eq_bot_of_projective (K : Type u) [Field K] (n : ℕ)
     apply Submodule.smul_mem_smul
     · rw [RingHom.mem_ker]
       exact mgsyz_ker_constantCoeff K n S x hx j
-    · exact hpker (Finsupp.single j 1)
+    · rw [hpker]
+      exact p.mem_range_self _
   have hfg : (LinearMap.ker (mgsyz_phi (K := K) n S)).FG :=
     IsNoetherian.noetherian _
   obtain ⟨r, hrI, hrann⟩ :=
@@ -801,14 +725,7 @@ private theorem mgsyz_ker_eq_bot_of_projective (K : Type u) [Field K] (n : ℕ)
     intro hr
     rw [hr] at hrcc
     simp at hrcc
-  apply le_antisymm ?_ bot_le
-  intro x hx
-  change x = 0
-  apply Finsupp.ext
-  intro j
-  have hcoord := congrArg (fun y => y j) (hrann x hx)
-  change r * x j = 0 at hcoord
-  exact (mul_eq_zero.mp hcoord).resolve_left hrne
+  exact (Submodule.eq_bot_iff _).mpr fun x hx => (smul_eq_zero_iff_right hrne).mp (hrann x hx)
 
 end mgsyz_ProjectiveKernel
 
@@ -1024,13 +941,8 @@ private theorem mgsyz_phik_comp_succ (K : Type u) [Field K] (n : ℕ)
     [Module.Finite (MvPolynomial (Fin n) K) M] (k : ℕ) :
     (mgsyz_phik K n M targetGraded (k + 1)).comp
       (mgsyz_phik K n M targetGraded (k + 2)) = 0 := by
-  apply LinearMap.ext
-  intro x
-  have hx : mgsyz_phik K n M targetGraded (k + 2) x ∈
-      LinearMap.range (mgsyz_phik K n M targetGraded (k + 2)) :=
-    (mgsyz_phik K n M targetGraded (k + 2)).mem_range_self x
-  rw [mgsyz_phik_range] at hx
-  exact LinearMap.mem_ker.mp hx
+  apply LinearMap.range_le_ker_iff.mp
+  exact (mgsyz_phik_range K n M targetGraded (k + 2)).le
 
 private theorem mgsyz_phik_range_eq_ker (K : Type u) [Field K] (n : ℕ)
     (M : Type u) [AddCommGroup M] [Module (MvPolynomial (Fin n) K) M]
@@ -1109,13 +1021,8 @@ private theorem mgsyz_aug_comp_d (K : Type u) [Field K] (n : ℕ)
     [Module K M] (targetGraded : MultigradedPolynomialModule K n M)
     [Module.Finite (MvPolynomial (Fin n) K) M] :
     (mgsyz_aug K n M targetGraded).comp (mgsyz_d K n M targetGraded 0) = 0 := by
-  apply LinearMap.ext
-  intro x
-  have hx : mgsyz_phik K n M targetGraded 1 x ∈
-      LinearMap.range (mgsyz_phik K n M targetGraded 1) :=
-    (mgsyz_phik K n M targetGraded 1).mem_range_self x
-  rw [mgsyz_phik_range] at hx
-  exact LinearMap.mem_ker.mp hx
+  apply LinearMap.range_le_ker_iff.mp
+  exact (mgsyz_phik_range_eq_ker K n M targetGraded 0).le
 
 private noncomputable def mgsyz_complex (K : Type u) [Field K] (n : ℕ)
     (M : Type u) [AddCommGroup M] [Module (MvPolynomial (Fin n) K) M]

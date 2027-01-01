@@ -18,8 +18,10 @@ $G(\theta_0) = \sum_i \alpha_i \int_{I_i}
 (D_n(\theta - \theta_0) - D_n(\theta + \theta_0))\,d\theta$ is, up to the factor $K\sqrt n$,
 the sine polynomial $\hat s_\alpha$ of Balister, Bollobás, Morris, Sahasrabudhe and Tiba
 (*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020), Section 5). This file proves
-a weaker form of their Lemma 5.6, with explicit constants: $|G| \le 80$ on $[0, \pi/2]$, and
-$|G| \ge 1/20$ on the family, when the family has at most $n/1000$ intervals.
+a weaker form of their Lemma 5.6, with explicit constants: $|G| \le 80$ for every real
+$\theta_0$, and $|G| \ge 1/20$ on the family, when the family has at most $n/1000$ intervals. The
+upper bound on $[0, \pi/2]$ is the special case; it extends to all
+$\theta_0$ by the symmetries $G(-x) = -G(x)$, $G(\pi - x) = G(x)$ and $G(x + 2\pi) = G(x)$.
 -/
 
 @[expose] public section
@@ -143,28 +145,26 @@ private theorem abs_sincInt_le_of_far (F : BadFamily n) (i : Fin F.N) {θ₀ : �
     (ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => pow_ne_zero 2 (hmem x hx))
     (fun x _ => by rw [neg_div]; exact neg_nonpos.mpr (by positivity))
 
-private theorem abs_poleInt_le (F : BadFamily n) (i : Fin F.N) {θ₀ : ℝ} (h0 : 0 ≤ θ₀) :
+private theorem abs_poleInt_le (F : BadFamily n) (i : Fin F.N) {θ₀ : ℝ}
+    (h0 : ∀ x, lo F i ≤ x → x ≤ hi F i → x + θ₀ ≠ 0) :
     |poleInt F θ₀ i| ≤ ((lo F i + θ₀)⁻¹ - (hi F i + θ₀)⁻¹) / n := by
-  obtain ⟨hn, hη, -, hlo, -, -, -⟩ := facts F i
+  obtain ⟨hn, -, -, -, -, -, -⟩ := facts F i
   rw [poleInt, hi_eq_add]
   have hmem : ∀ x ∈ Set.uIcc (lo F i) (lo F i + ((F.b i - F.a i : ℕ) : ℝ) * π / n),
-      x + θ₀ ≠ 0 := fun x hx => by
-    have := (mem_of_uIcc hx).1
-    exact (by linarith : 0 < x + θ₀).ne'
+      x + θ₀ ≠ 0 := fun x hx => h0 x (mem_of_uIcc hx).1 (mem_of_uIcc hx).2
   exact abs_integral_mul_sin_le (h := fun x => (x + θ₀)⁻¹)
     (h' := fun x => -1 / (x + θ₀) ^ 2) hn
     (fun x hx => ((hasDerivAt_id' x).add_const θ₀).inv (hmem x hx))
     (ContinuousOn.div continuousOn_const (by fun_prop) fun x hx => pow_ne_zero 2 (hmem x hx))
     (fun x _ => by rw [neg_div]; exact neg_nonpos.mpr (by positivity))
 
-private theorem abs_reflInt_le (F : BadFamily n) (i : Fin F.N) {θ₀ : ℝ} (h1 : θ₀ ≤ π / 2) :
+private theorem abs_reflInt_le (F : BadFamily n) (i : Fin F.N) {θ₀ : ℝ}
+    (h1 : ∀ x, lo F i ≤ x → x ≤ hi F i → π - x - θ₀ ≠ 0) :
     |reflInt F θ₀ i| ≤ ((π - hi F i - θ₀)⁻¹ - (π - lo F i - θ₀)⁻¹) / n := by
-  obtain ⟨hn, hη, -, -, hhi, -, -⟩ := facts F i
+  obtain ⟨hn, -, -, -, -, -, -⟩ := facts F i
   rw [reflInt, hi_eq_add]
   have hmem : ∀ x ∈ Set.uIcc (lo F i) (lo F i + ((F.b i - F.a i : ℕ) : ℝ) * π / n),
-      π - x - θ₀ ≠ 0 := fun x hx => by
-    have := (mem_of_uIcc hx).2
-    exact (by linarith : 0 < π - x - θ₀).ne'
+      π - x - θ₀ ≠ 0 := fun x hx => h1 x (mem_of_uIcc hx).1 (mem_of_uIcc hx).2
   exact abs_integral_mul_sin_le' (h := fun x => (π - x - θ₀)⁻¹)
     (h' := fun x => -(-1) / (π - x - θ₀) ^ 2) hn
     (fun x hx => (((hasDerivAt_id' x).const_sub π).sub_const θ₀).inv (hmem x hx))
@@ -292,7 +292,8 @@ private theorem sum_abs_poleInt_le (F : BadFamily n) {θ₀ : ℝ} (h0 : 0 ≤ �
       (lo_le_hi F) (fun i j h => hi_le_lo F h) univ (fun i _ => (facts F i).2.2.2.1)
       (fun i _ => by linarith [(facts F i).2.2.2.2.1, (facts F i).2.1]) (by linarith)
   calc ∑ i, |poleInt F θ₀ i| ≤ ∑ i, ((lo F i + θ₀)⁻¹ - (hi F i + θ₀)⁻¹) / n :=
-        sum_le_sum fun i _ => abs_poleInt_le F i h0
+        sum_le_sum fun i _ => abs_poleInt_le F i fun x hx _ =>
+          (by linarith [(facts F i).2.2.2.1, (facts F i).2.1] : 0 < x + θ₀).ne'
     _ = (∑ i, ((lo F i + θ₀)⁻¹ - (hi F i + θ₀)⁻¹)) / n := (sum_div _ _ _).symm
     _ ≤ ((100 * (π / n) + θ₀)⁻¹ - (π / 2 + θ₀)⁻¹) / n :=
         div_le_div_of_nonneg_right htele hn'.le
@@ -325,7 +326,8 @@ private theorem sum_abs_reflInt_le (F : BadFamily n) {θ₀ : ℝ} (h1 : θ₀ �
       ∑ i, (-(π - lo F i - θ₀)⁻¹ - -(π - hi F i - θ₀)⁻¹) :=
     sum_congr rfl fun i _ => by ring
   calc ∑ i, |reflInt F θ₀ i| ≤ ∑ i, ((π - hi F i - θ₀)⁻¹ - (π - lo F i - θ₀)⁻¹) / n :=
-        sum_le_sum fun i _ => abs_reflInt_le F i h1
+        sum_le_sum fun i _ => abs_reflInt_le F i fun x _ hx =>
+          (by linarith [(facts F i).2.2.2.2.1, (facts F i).2.1] : 0 < π - x - θ₀).ne'
     _ = (∑ i, ((π - hi F i - θ₀)⁻¹ - (π - lo F i - θ₀)⁻¹)) / n := (sum_div _ _ _).symm
     _ ≤ ((π - (π / 2 - 100 * (π / n)) - θ₀)⁻¹ - (π - 0 - θ₀)⁻¹) / n := by
         apply div_le_div_of_nonneg_right _ hn'.le
@@ -339,7 +341,7 @@ private theorem sum_abs_reflInt_le (F : BadFamily n) {θ₀ : ℝ} (h1 : θ₀ �
         linarith
     _ = 1 / (100 * π) := by rw [inv_div_eq hnη, one_div]
 
-private theorem sum_far_right_le (F : BadFamily n) {θ₀ : ℝ} (h0 : 0 ≤ θ₀) :
+private theorem sum_far_right_le (F : BadFamily n) {θ₀ : ℝ} :
     ∑ i ∈ univ.filter (fun i => θ₀ + π / n ≤ lo F i), |sincInt F θ₀ i| ≤ 1 / π := by
   rcases isEmpty_or_nonempty (Fin F.N) with hE | ⟨⟨i₀⟩⟩
   · rw [univ_eq_empty, filter_empty, sum_empty]; positivity
@@ -347,16 +349,16 @@ private theorem sum_far_right_le (F : BadFamily n) {θ₀ : ℝ} (h0 : 0 ≤ θ�
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have htele : ∑ i ∈ univ.filter (fun i => θ₀ + π / n ≤ lo F i),
       ((lo F i - θ₀)⁻¹ - (hi F i - θ₀)⁻¹) ≤
-      (θ₀ + π / n - θ₀)⁻¹ - (θ₀ + π / n + π - θ₀)⁻¹ :=
+      (θ₀ + π / n - θ₀)⁻¹ - (θ₀ + π / n + π + |θ₀| - θ₀)⁻¹ :=
     sum_sub_le_of_antitoneOn (g := fun x => (x - θ₀)⁻¹) (L := θ₀ + π / n)
-      (U := θ₀ + π / n + π) (p := lo F) (q := hi F)
+      (U := θ₀ + π / n + π + |θ₀|) (p := lo F) (q := hi F)
       (by
         intro a ha b hb hab
         change (b - θ₀)⁻¹ ≤ (a - θ₀)⁻¹
         exact inv_anti₀ (by linarith [ha.1]) (by linarith))
       (lo_le_hi F) (fun i j h => hi_le_lo F h) _ (fun i hi' => (mem_filter.mp hi').2)
-      (fun i _ => by linarith [(facts F i).2.2.2.2.1, (facts F i).2.1, pi_pos])
-      (by linarith [pi_pos])
+      (fun i _ => by linarith [(facts F i).2.2.2.2.1, (facts F i).2.1, pi_pos, neg_abs_le θ₀])
+      (by linarith [pi_pos, abs_nonneg θ₀])
   calc ∑ i ∈ univ.filter (fun i => θ₀ + π / n ≤ lo F i), |sincInt F θ₀ i| ≤
         ∑ i ∈ univ.filter (fun i => θ₀ + π / n ≤ lo F i),
           ((lo F i - θ₀)⁻¹ - (hi F i - θ₀)⁻¹) / n :=
@@ -364,16 +366,17 @@ private theorem sum_far_right_le (F : BadFamily n) {θ₀ : ℝ} (h0 : 0 ≤ θ�
           (by linarith [(mem_filter.mp hi').2] : θ₀ < x).ne'
     _ = (∑ i ∈ univ.filter (fun i => θ₀ + π / n ≤ lo F i),
           ((lo F i - θ₀)⁻¹ - (hi F i - θ₀)⁻¹)) / n := (sum_div _ _ _).symm
-    _ ≤ ((θ₀ + π / n - θ₀)⁻¹ - (θ₀ + π / n + π - θ₀)⁻¹) / n :=
+    _ ≤ ((θ₀ + π / n - θ₀)⁻¹ - (θ₀ + π / n + π + |θ₀| - θ₀)⁻¹) / n :=
         div_le_div_of_nonneg_right htele hn'.le
     _ ≤ (1 * (π / n))⁻¹ / n := by
         apply div_le_div_of_nonneg_right _ hn'.le
         rw [add_sub_cancel_left, one_mul]
-        have : 0 ≤ (θ₀ + π / n + π - θ₀)⁻¹ := inv_nonneg.mpr (by linarith [pi_pos])
+        have : 0 ≤ (θ₀ + π / n + π + |θ₀| - θ₀)⁻¹ :=
+          inv_nonneg.mpr (by linarith [pi_pos, abs_nonneg θ₀])
         linarith
     _ = 1 / π := by rw [inv_div_eq hnη, one_mul, one_div]
 
-private theorem sum_far_left_le (F : BadFamily n) {θ₀ : ℝ} (h1 : θ₀ ≤ π / 2) :
+private theorem sum_far_left_le (F : BadFamily n) {θ₀ : ℝ} :
     ∑ i ∈ univ.filter (fun i => hi F i ≤ θ₀ - π / n), |sincInt F θ₀ i| ≤ 1 / π := by
   rcases isEmpty_or_nonempty (Fin F.N) with hE | ⟨⟨i₀⟩⟩
   · rw [univ_eq_empty, filter_empty, sum_empty]; positivity
@@ -381,16 +384,16 @@ private theorem sum_far_left_le (F : BadFamily n) {θ₀ : ℝ} (h1 : θ₀ ≤ 
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have htele : ∑ i ∈ univ.filter (fun i => hi F i ≤ θ₀ - π / n),
       ((lo F i - θ₀)⁻¹ - (hi F i - θ₀)⁻¹) ≤
-      (θ₀ - π / n - π - θ₀)⁻¹ - (θ₀ - π / n - θ₀)⁻¹ :=
-    sum_sub_le_of_antitoneOn (g := fun x => (x - θ₀)⁻¹) (L := θ₀ - π / n - π)
+      (θ₀ - π / n - π - |θ₀| - θ₀)⁻¹ - (θ₀ - π / n - θ₀)⁻¹ :=
+    sum_sub_le_of_antitoneOn (g := fun x => (x - θ₀)⁻¹) (L := θ₀ - π / n - π - |θ₀|)
       (U := θ₀ - π / n) (p := lo F) (q := hi F)
       (by
         intro a ha b hb hab
         change (b - θ₀)⁻¹ ≤ (a - θ₀)⁻¹
         exact (inv_le_inv_of_neg (by linarith [hb.2]) (by linarith [hb.2])).mpr (by linarith))
       (lo_le_hi F) (fun i j h => hi_le_lo F h) _
-      (fun i _ => by linarith [(facts F i).2.2.2.1, (facts F i).2.1, pi_pos])
-      (fun i hi' => (mem_filter.mp hi').2) (by linarith [pi_pos])
+      (fun i _ => by linarith [(facts F i).2.2.2.1, (facts F i).2.1, pi_pos, le_abs_self θ₀])
+      (fun i hi' => (mem_filter.mp hi').2) (by linarith [pi_pos, abs_nonneg θ₀])
   calc ∑ i ∈ univ.filter (fun i => hi F i ≤ θ₀ - π / n), |sincInt F θ₀ i| ≤
         ∑ i ∈ univ.filter (fun i => hi F i ≤ θ₀ - π / n),
           ((lo F i - θ₀)⁻¹ - (hi F i - θ₀)⁻¹) / n :=
@@ -398,13 +401,13 @@ private theorem sum_far_left_le (F : BadFamily n) {θ₀ : ℝ} (h1 : θ₀ ≤ 
           (by linarith [(mem_filter.mp hi').2] : x < θ₀).ne
     _ = (∑ i ∈ univ.filter (fun i => hi F i ≤ θ₀ - π / n),
           ((lo F i - θ₀)⁻¹ - (hi F i - θ₀)⁻¹)) / n := (sum_div _ _ _).symm
-    _ ≤ ((θ₀ - π / n - π - θ₀)⁻¹ - (θ₀ - π / n - θ₀)⁻¹) / n :=
+    _ ≤ ((θ₀ - π / n - π - |θ₀| - θ₀)⁻¹ - (θ₀ - π / n - θ₀)⁻¹) / n :=
         div_le_div_of_nonneg_right htele hn'.le
     _ ≤ (1 * (π / n))⁻¹ / n := by
         apply div_le_div_of_nonneg_right _ hn'.le
-        rw [show θ₀ - π / n - π - θ₀ = -(π / n + π) by ring,
+        rw [show θ₀ - π / n - π - |θ₀| - θ₀ = -(π / n + π + |θ₀|) by ring,
           show θ₀ - π / n - θ₀ = -(1 * (π / n)) by ring, inv_neg, inv_neg]
-        have : 0 ≤ (π / n + π)⁻¹ := inv_nonneg.mpr (by positivity)
+        have : 0 ≤ (π / n + π + |θ₀|)⁻¹ := inv_nonneg.mpr (by positivity)
         linarith
     _ = 1 / π := by rw [inv_div_eq hnη, one_mul, one_div]
 
@@ -440,7 +443,7 @@ private theorem ite_abs_nonneg (c : Prop) [Decidable c] (x : ℝ) :
     0 ≤ (if c then |x| else 0) := by
   split_ifs <;> positivity
 
-private theorem sum_abs_sincInt_le (F : BadFamily n) {θ₀ : ℝ} (h0 : 0 ≤ θ₀) (h1 : θ₀ ≤ π / 2) :
+private theorem sum_abs_sincInt_le (F : BadFamily n) {θ₀ : ℝ} :
     ∑ i, |sincInt F θ₀ i| ≤ 2 / π + 24 * π := by
   have hcov : ∀ i, |sincInt F θ₀ i| ≤
       ((if θ₀ + π / n ≤ lo F i then |sincInt F θ₀ i| else 0) +
@@ -474,7 +477,7 @@ private theorem sum_abs_sincInt_le (F : BadFamily n) {θ₀ : ℝ} (h0 : 0 ≤ �
         rw [sum_add_distrib, sum_add_distrib, sum_add_distrib, sum_filter, sum_filter,
           sum_filter, sum_filter]
     _ ≤ (1 / π + 1 / π) + (12 * π + 12 * π) :=
-        add_le_add (add_le_add (sum_far_right_le F h0) (sum_far_left_le F h1))
+        add_le_add (add_le_add (sum_far_right_le F (θ₀ := θ₀)) (sum_far_left_le F (θ₀ := θ₀)))
           (add_le_add (sum_near_le F θ₀ _ (card_near_left_le F θ₀))
             (sum_near_le F θ₀ _ (card_near_right_le F θ₀)))
     _ = 2 / π + 24 * π := by ring
@@ -494,35 +497,112 @@ private theorem sum_abs_kernelInt_sub_sincInt_le (F : BadFamily n) (hN : (F.N : 
         linarith
     _ = 12 * π / 1000 + 2 / (100 * π) := by ring
 
+private theorem oddKernel_add_pi (x : ℝ) : oddKernel n (x + π) = -oddKernel n x := by
+  rw [oddKernel, oddKernel, ← sum_neg_distrib]
+  refine sum_congr rfl fun k hk => ?_
+  obtain ⟨r, hr⟩ := (mem_filter.mp hk).2
+  have : (k : ℝ) * (x + π) = (k * x + π) + ((r : ℤ) : ℝ) * (2 * π) := by
+    rw [hr]; push_cast; ring
+  rw [this, cos_add_int_mul_two_pi, cos_add_pi]
+  ring
+
+private theorem oddKernel_sub_pi (x : ℝ) : oddKernel n (x - π) = -oddKernel n x := by
+  have := oddKernel_add_pi (n := n) (x - π)
+  rw [sub_add_cancel] at this
+  linarith
+
+private theorem oddKernel_add_int_mul_two_pi (x : ℝ) (z : ℤ) :
+    oddKernel n (x + z * (2 * π)) = oddKernel n x := by
+  rw [oddKernel, oddKernel]
+  refine sum_congr rfl fun k _ => ?_
+  rw [show (k : ℝ) * (x + z * (2 * π)) = k * x + ((k * z : ℤ) : ℝ) * (2 * π) by push_cast; ring,
+    cos_add_int_mul_two_pi]
+
+private theorem kernelSum_neg (F : BadFamily n) (α : Fin F.N → ℝ) (x : ℝ) :
+    kernelSum F α (-x) = -kernelSum F α x := by
+  simp only [kernelSum]
+  rw [← sum_neg_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  rw [← mul_neg, ← intervalIntegral.integral_neg]
+  congr 1
+  refine intervalIntegral.integral_congr fun θ _ => ?_
+  change oddKernel n (θ - -x) - oddKernel n (θ + -x) =
+    -(oddKernel n (θ - x) - oddKernel n (θ + x))
+  rw [sub_neg_eq_add, ← sub_eq_add_neg]
+  ring
+
+private theorem kernelSum_pi_sub (F : BadFamily n) (α : Fin F.N → ℝ) (x : ℝ) :
+    kernelSum F α (π - x) = kernelSum F α x := by
+  simp only [kernelSum]
+  refine sum_congr rfl fun i _ => ?_
+  congr 1
+  refine intervalIntegral.integral_congr fun θ _ => ?_
+  show oddKernel n (θ - (π - x)) - oddKernel n (θ + (π - x)) =
+    oddKernel n (θ - x) - oddKernel n (θ + x)
+  rw [show θ - (π - x) = θ + x - π by ring, show θ + (π - x) = θ - x + π by ring,
+    oddKernel_sub_pi, oddKernel_add_pi]
+  ring
+
+private theorem kernelSum_periodic (F : BadFamily n) (α : Fin F.N → ℝ) (x : ℝ) (z : ℤ) :
+    kernelSum F α (x + z * (2 * π)) = kernelSum F α x := by
+  simp only [kernelSum]
+  refine sum_congr rfl fun i _ => ?_
+  congr 1
+  refine intervalIntegral.integral_congr fun θ _ => ?_
+  show oddKernel n (θ - (x + z * (2 * π))) - oddKernel n (θ + (x + z * (2 * π))) =
+    oddKernel n (θ - x) - oddKernel n (θ + x)
+  rw [show θ - (x + z * (2 * π)) = θ - x + ((-z : ℤ) : ℝ) * (2 * π) by push_cast; ring,
+    show θ + (x + z * (2 * π)) = θ + x + z * (2 * π) by ring,
+    oddKernel_add_int_mul_two_pi, oddKernel_add_int_mul_two_pi]
+
 /-- **Upper bound for the kernel sum (a weaker form of Balister et al., Lemma 5.6, second part; the
 constant $80$ is derived here).** If a bad family (intervals $[a_i\pi/n, b_i\pi/n]$, $i < N$, with
 natural numbers $100 \le a_i < b_i \le a_i + 6$, $2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for
 $i < j$) has $N \le n/1000$ intervals and the real weights satisfy $|\alpha_i| \le 1$, then
-$|G(\theta_0)| \le 80$ for $\theta_0 \in [0, \pi/2]$, where
+$|G(\theta_0)| \le 80$ for every real $\theta_0$, where
 
 $$G(\theta_0) = \sum_i \alpha_i \int_{a_i\pi/n}^{b_i\pi/n}
 (D_n(\theta - \theta_0) - D_n(\theta + \theta_0))\,d\theta,$$
 
-and $D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$. -/
+and $D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$. The bound for
+$\theta_0 \in [0, \pi/2]$ is the special case; the bound on that range
+extends to every $\theta_0$ because $G$ is odd, satisfies $G(\pi - \theta_0) = G(\theta_0)$ and
+has period $2\pi$. -/
 theorem abs_kernelSum_le (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1000) (α : Fin F.N → ℝ)
-    (hα : ∀ i, |α i| ≤ 1) {θ₀ : ℝ} (h0 : 0 ≤ θ₀) (h1 : θ₀ ≤ π / 2) :
+    (hα : ∀ i, |α i| ≤ 1) {θ₀ : ℝ} :
     |kernelSum F α θ₀| ≤ 80 := by
-  change |∑ i, α i * kernelInt F θ₀ i| ≤ 80
-  have hM := sum_abs_sincInt_le F h0 h1
-  have hR := sum_abs_kernelInt_sub_sincInt_le F hN h0 h1
-  have hp1 := pi_gt_d2
-  have hp2 := pi_lt_d2
-  have ha : 2 / π ≤ 1 := by rw [div_le_one pi_pos]; linarith
-  have hb : 2 / (100 * π) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
-  calc |∑ i, α i * kernelInt F θ₀ i| ≤ ∑ i, |α i * kernelInt F θ₀ i| := abs_sum_le_sum_abs _ _
-    _ ≤ ∑ i, (|sincInt F θ₀ i| + |kernelInt F θ₀ i - sincInt F θ₀ i|) := sum_le_sum fun i _ => by
-        rw [abs_mul]
-        have h := abs_sub_abs_le_abs_sub (kernelInt F θ₀ i) (sincInt F θ₀ i)
-        calc |α i| * |kernelInt F θ₀ i| ≤ 1 * |kernelInt F θ₀ i| :=
-              mul_le_mul_of_nonneg_right (hα i) (abs_nonneg _)
-          _ ≤ |sincInt F θ₀ i| + |kernelInt F θ₀ i - sincInt F θ₀ i| := by linarith
-    _ = ∑ i, |sincInt F θ₀ i| + ∑ i, |kernelInt F θ₀ i - sincInt F θ₀ i| := sum_add_distrib
-    _ ≤ 80 := by linarith
+  have hIcc : ∀ φ : ℝ, 0 ≤ φ → φ ≤ π / 2 → |kernelSum F α φ| ≤ 80 := by
+    intro θ₀ h0 h1
+    change |∑ i, α i * kernelInt F θ₀ i| ≤ 80
+    have hM := sum_abs_sincInt_le F (θ₀ := θ₀)
+    have hR := sum_abs_kernelInt_sub_sincInt_le F hN h0 h1
+    have hp1 := pi_gt_d2
+    have hp2 := pi_lt_d2
+    have ha : 2 / π ≤ 1 := by rw [div_le_one pi_pos]; linarith
+    have hb : 2 / (100 * π) ≤ 1 := by rw [div_le_one (by positivity)]; linarith
+    calc |∑ i, α i * kernelInt F θ₀ i| ≤ ∑ i, |α i * kernelInt F θ₀ i| := abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i, (|sincInt F θ₀ i| + |kernelInt F θ₀ i - sincInt F θ₀ i|) := sum_le_sum fun i _ => by
+          rw [abs_mul]
+          have h := abs_sub_abs_le_abs_sub (kernelInt F θ₀ i) (sincInt F θ₀ i)
+          calc |α i| * |kernelInt F θ₀ i| ≤ 1 * |kernelInt F θ₀ i| :=
+                mul_le_mul_of_nonneg_right (hα i) (abs_nonneg _)
+            _ ≤ |sincInt F θ₀ i| + |kernelInt F θ₀ i - sincInt F θ₀ i| := by linarith
+      _ = ∑ i, |sincInt F θ₀ i| + ∑ i, |kernelInt F θ₀ i - sincInt F θ₀ i| := sum_add_distrib
+      _ ≤ 80 := by linarith
+  have h0pi : ∀ φ, 0 ≤ φ → φ ≤ π → |kernelSum F α φ| ≤ 80 := fun φ h0 h1 => by
+    rcases le_or_gt φ (π / 2) with h2 | h2
+    · exact hIcc φ h0 h2
+    · rw [← kernelSum_pi_sub F α φ]; exact hIcc (π - φ) (by linarith) (by linarith)
+  have hmem := toIcoMod_mem_Ico two_pi_pos (-π) θ₀
+  have hθ : kernelSum F α θ₀ = kernelSum F α (toIcoMod two_pi_pos (-π) θ₀) := by
+    conv_lhs => rw [← toIcoMod_add_toIcoDiv_zsmul two_pi_pos (-π) θ₀, zsmul_eq_mul]
+    exact kernelSum_periodic F α _ _
+  rw [hθ]
+  rcases le_or_gt 0 (toIcoMod two_pi_pos (-π) θ₀) with h1 | h1
+  · exact h0pi _ h1 (by linarith [hmem.2])
+  · rw [show toIcoMod two_pi_pos (-π) θ₀ = -(-toIcoMod two_pi_pos (-π) θ₀) by ring, kernelSum_neg,
+      abs_neg]
+    exact h0pi _ (by linarith) (by linarith [hmem.1])
 
 /-- **Lower bound for the kernel sum on the family (a weaker form of Balister et al., Lemma 5.6,
 first part; the constant $1/20$ is derived here).** If a bad family (intervals
@@ -586,7 +666,7 @@ theorem le_abs_kernelSum (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1000) (α :
       _ = ∑ i ∈ univ.filter (fun i => θ₀ + π / n ≤ lo F i), |sincInt F θ₀ i| +
             ∑ i ∈ univ.filter (fun i => hi F i ≤ θ₀ - π / n), |sincInt F θ₀ i| := by
           rw [sum_add_distrib, sum_filter, sum_filter]
-      _ ≤ 1 / π + 1 / π := add_le_add (sum_far_right_le F h0) (sum_far_left_le F h1)
+      _ ≤ 1 / π + 1 / π := add_le_add (sum_far_right_le F (θ₀ := θ₀)) (sum_far_left_le F (θ₀ := θ₀))
       _ = 2 / π := by ring
   have hMge := sincInt_ge F i₀ hlo hhi
   have hp1 := pi_gt_d2

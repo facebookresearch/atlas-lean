@@ -8,7 +8,10 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 - [Border relations with tails in the order ideal](prebasis.md)
 - [When a border prebasis is a basis for an ideal](border-basis.md)
 - [A vector space complement test for a border basis](complement-test.md)
-- [The quotient monomial basis determines the border relations](unique-and-generating.md)
+- [Border relations make the order ideal span the quotient](border-relations-span-quotient.md) — prebasis containment gives spanning before any independence test.
+- [The kernel of the quotient map on the monomial span](monomial-span-quotient-kernel.md) — identifies the obstruction to independence without assuming a prebasis.
+- [A fixed quotient basis determines a unique border basis](unique-border-basis.md)
+- [A border basis generates its ideal](border-basis-generates.md)
 
 ## Equations on the coefficients
 
@@ -18,6 +21,8 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 - [The coordinate ring of the border basis scheme](border-basis-coordinate-ring.md)
 - [A free basis over the ring of border coefficients](universal-family.md)
 - [Commuting coefficient tables classify the border bases over the field](specializing.md)
+- [Generic multiplication matrices for a four-monomial order ideal](four-monomial-multiplication-matrices.md) — Computes the two matrices for the ordered monomials $1,x,y,xy$.
+- [The first column gives monomial coordinates](first-column-monomial-coordinates.md) — Reads the coordinates of a monomial from the matrix of multiplication by that monomial.
 
 ## Comparison with standard monomials
 
@@ -30,6 +35,12 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 - [Gröbner basis](../is-groebner-basis.md)
 - [Generator minus its representation in a monomial basis](../../ideals-of-points-and-standard-monomials/interpolation-defect.md)
 - [Monomial ideals in a polynomial ring](https://github.com/facebookresearch/atlas-lean/blob/6b544d3b5b647b611090c77289a52e689dd5dd06/graph/roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md)
+- [Adjoining the border preserves a monomial order ideal](adjoining-the-border.md)
+- [A criterion for deleting marked monomials from an order ideal](deleting-marked-monomials.md)
+- [Total arrow degree on the border coefficients](total-arrow-degree.md)
+- [Generic border relations are homogeneous in total arrow degree](generic-relations-arrow-homogeneity.md)
+- [The degree-filtered generic border prebasis](degree-filtered-generic-prebasis.md)
+- [The homogeneous generic border prebasis](homogeneous-generic-prebasis.md)
 
 ## Sources
 

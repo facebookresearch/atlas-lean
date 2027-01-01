@@ -23,6 +23,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsPlanarDegreeThreeDefs
+public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsPlanarDegreeThreeChinesePostmanMixedGraphsPlanarDegreeThreeMemNP
 
 @[expose] public section
 
@@ -70,12 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from 3SAT (`Cslib.Complexity.Karp.sat3Dec`).
 -/
-
-/-- **CHINESE POSTMAN FOR MIXED GRAPHS belongs to NP for planar graphs of maximum degree 3 with
-equal edge lengths.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted chinesePostmanMixedGraphsPlanarDegreeThree_mem_NP :
-    chinesePostmanMixedGraphsPlanarDegreeThreeDec ∈ Cslib.Complexity.NP
 
 /-- **3SAT reduces to CHINESE POSTMAN FOR MIXED GRAPHS for planar graphs of maximum degree 3 with
 equal edge lengths.** The reduction is polynomial-time and preserves the decision on every bit

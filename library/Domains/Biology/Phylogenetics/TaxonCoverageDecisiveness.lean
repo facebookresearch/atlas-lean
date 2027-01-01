@@ -40,8 +40,9 @@ from the leaf of a taxon $a \in Y$: their nonempty restrictions to $Y$ form a bi
 the clusters, seen from the leaf of $a$, of a tree on $Y$. Its splits are the restrictions to $Y$
 of the splits of $T$ with both sides nonempty. The source defines $T|_Y$ as the tree obtained from
 the minimal subtree of $T$ connecting $Y$ by suppressing its vertices of degree two, which has these
-splits; this is not proved here. A set of fewer than two taxa carries no binary phylogenetic tree,
-and the condition $T|_Y = T'|_Y$ is then taken to hold.
+splits. The identification with the suppressed hull is proved in the `InducedPartitionTree` module.
+A set of fewer than two taxa carries no binary phylogenetic tree, and the condition
+$T|_Y = T'|_Y$ is then taken to hold.
 
 Decisiveness compares binary trees only. In the source, a pattern is decisive for a tree $T$ when
 $T|_{Y_1}, \dots, T|_{Y_k}$ define $T$: $X$ is the union of $Y_1, \dots, Y_k$, and $T$ is the only
@@ -257,66 +258,6 @@ private theorem isBinaryHierarchy_swap {S : Finset α} {H : Finset (Finset α)}
     exact ⟨D₁, hne_of_mem D₁ hD₁ (key hD₁ hD₂ hd hDC), D₂,
       hne_of_mem D₂ hD₂ (key hD₂ hD₁ hd.symm (by rw [union_comm]; exact hDC)), hd, hDC⟩
 
--- The nonempty restrictions to a nonempty subset `Y` of `S` of the members of a binary hierarchy
--- on `S` form a binary hierarchy on `Y`.
-private theorem isBinaryHierarchy_restrict {S Y : Finset α} {H : Finset (Finset α)}
-    (hH : IsBinaryHierarchy S H) (hYS : Y ⊆ S) (hY : Y.Nonempty) :
-    IsBinaryHierarchy Y ((H.image (· ∩ Y)).filter (·.Nonempty)) := by
-  obtain ⟨hS, hsub, hsing, hnest, hbin⟩ := hH
-  have hmem : ∀ {C}, C ∈ (H.image (· ∩ Y)).filter (·.Nonempty) ↔
-      C.Nonempty ∧ ∃ D ∈ H, D ∩ Y = C := by
-    intro C
-    rw [mem_filter, mem_image]
-    tauto
-  refine ⟨hmem.2 ⟨hY, S, hS, inter_eq_right.2 hYS⟩, fun C hC => ?_, fun x hx => ?_,
-    fun C hC D hD => ?_, fun C hC hcard => ?_⟩
-  · obtain ⟨hne, D, -, rfl⟩ := hmem.1 hC
-    exact ⟨hne, inter_subset_right⟩
-  · refine hmem.2 ⟨singleton_nonempty x, {x}, hsing x (hYS hx), ?_⟩
-    ext y
-    simp only [mem_inter, mem_singleton]
-    constructor
-    · exact fun h => h.1
-    · rintro rfl
-      exact ⟨rfl, hx⟩
-  · obtain ⟨-, C₀, hC₀, rfl⟩ := hmem.1 hC
-    obtain ⟨-, D₀, hD₀, rfl⟩ := hmem.1 hD
-    rcases hnest C₀ hC₀ D₀ hD₀ with h | h | h
-    · exact Or.inl (inter_subset_inter_right h)
-    · exact Or.inr (Or.inl (inter_subset_inter_right h))
-    · exact Or.inr (Or.inr (disjoint_of_subset_left inter_subset_left
-        (disjoint_of_subset_right inter_subset_left h)))
-  · obtain ⟨hCne, -⟩ := hmem.1 hC
-    -- A member of `H` of least size whose restriction is `C`.
-    have hex : (H.filter fun D => D ∩ Y = C).Nonempty := by
-      obtain ⟨-, D, hD, hDC⟩ := hmem.1 hC
-      exact ⟨D, mem_filter.2 ⟨hD, hDC⟩⟩
-    obtain ⟨C₀, hC₀, hmin⟩ := exists_min_image _ card hex
-    rw [mem_filter] at hC₀
-    obtain ⟨hC₀H, hC₀C⟩ := hC₀
-    have hcard₀ : 1 < C₀.card := hcard.trans_le (hC₀C ▸ card_le_card inter_subset_left)
-    obtain ⟨D₁, hD₁, D₂, hD₂, hd, hDC⟩ := hbin C₀ hC₀H hcard₀
-    have hD₁ne := (hsub D₁ hD₁).1
-    have hD₂ne := (hsub D₂ hD₂).1
-    have hcardD : C₀.card = D₁.card + D₂.card := by rw [← hDC, card_union_of_disjoint hd]
-    have hrestr : D₁ ∩ Y ∪ D₂ ∩ Y = C := by rw [← union_inter_distrib_right, hDC, hC₀C]
-    -- Both restrictions are nonempty, by the minimality of `C₀`.
-    have hne₁ : (D₁ ∩ Y).Nonempty := by
-      by_contra h
-      rw [not_nonempty_iff_eq_empty] at h
-      have := hmin D₂ (mem_filter.2 ⟨hD₂, by rw [← hrestr, h, empty_union]⟩)
-      have := hD₁ne.card_pos
-      omega
-    have hne₂ : (D₂ ∩ Y).Nonempty := by
-      by_contra h
-      rw [not_nonempty_iff_eq_empty] at h
-      have := hmin D₁ (mem_filter.2 ⟨hD₁, by rw [← hrestr, h, union_empty]⟩)
-      have := hD₂ne.card_pos
-      omega
-    exact ⟨_, hmem.2 ⟨hne₁, D₁, hD₁, rfl⟩, _, hmem.2 ⟨hne₂, D₂, hD₂, rfl⟩,
-      disjoint_of_subset_left inter_subset_left (disjoint_of_subset_right inter_subset_left hd),
-      hrestr⟩
-
 -- A binary hierarchy pulls back along an embedding.
 private theorem isBinaryHierarchy_of_map {β : Type*} [DecidableEq β] (e : β ↪ α) {S : Finset β}
     {H : Finset (Finset β)} (h : IsBinaryHierarchy (S.map e) (H.image (·.map e))) :
@@ -357,18 +298,21 @@ private noncomputable def restrictedSplits (T : UnrootedBinaryTree X) (Y : Finse
     Finset (Finset X) :=
   ((edgeSplits T).image (· ∩ Y)).filter fun A => A.Nonempty ∧ A ≠ Y
 
--- The clusters of a tree seen from the leaf of `b` are its splits not containing `b`.
-private theorem clusterSet_eq_filter {Z : Type} [Fintype Z] [DecidableEq Z]
-    (U : UnrootedBinaryTree Z) (b : Z) : clusterSet U b = (edgeSplits U).filter (b ∉ ·) := by
-  rw [← splitSet_eq_edgeSplits U b, splitSet, filter_union]
-  ext C
-  simp only [mem_union, mem_filter, mem_image]
-  constructor
-  · intro hC
-    exact Or.inl ⟨hC, notMem_of_mem_clusterSet U b hC⟩
-  · rintro (⟨hC, -⟩ | ⟨⟨D, hD, rfl⟩, hb⟩)
-    · exact hC
-    · exact absurd (mem_compl.2 (notMem_of_mem_clusterSet U b hD)) hb
+/-- For two unrooted binary trees on the same nonempty finite set of decidably distinguishable
+taxa, containment of all edge split sides implies a leaf-label-preserving tree isomorphism.
+
+Sources: Semple and Steel, *Phylogenetics* (2003), Theorem 3.1.4; the binary case of the
+containment criterion follows by counting the rooted clusters. -/
+theorem iso_of_edgeSplits_subset {Z : Type} [Fintype Z] [DecidableEq Z] (a : Z)
+    {U U' : UnrootedBinaryTree Z} (h : edgeSplits U ⊆ edgeSplits U') : U.Iso U' := by
+  apply iso_of_clusterSet_eq a
+  have hs : clusterSet U a ⊆ clusterSet U' a := by
+    rw [clusterSet_eq_filter, clusterSet_eq_filter]
+    exact filter_subset_filter _ h
+  apply eq_of_subset_of_card_le hs
+  have h₁ := IsBinaryHierarchy.card_add_one (isBinaryHierarchy_clusterSet U a)
+  have h₂ := IsBinaryHierarchy.card_add_one (isBinaryHierarchy_clusterSet U' a)
+  omega
 
 -- Two trees with the same splits are isomorphic.
 private theorem iso_of_edgeSplits_eq {Z : Type} [Fintype Z] [DecidableEq Z] [Nonempty Z]
@@ -503,6 +447,25 @@ private theorem map_edgeSplits_induced (T : UnrootedBinaryTree X) (Y : Finset X)
       intro h
       apply hY'
       rw [hcomp C, h, sdiff_empty]
+
+/-- If `T` is an unrooted binary tree on a finite set `X` of decidably distinguishable taxa,
+`Y` contains at least two taxa, and `A` is a side of an edge split of `T` meeting `Y` on both
+sides, the restriction of `A` to the subtype `Y` is a side of an edge of the induced tree.
+
+Sources: Chernomor, von Haeseler and Minh (2016), Background, equation (2),
+https://doi.org/10.1093/sysbio/syw037. -/
+theorem subtype_mem_edgeSplits_induced (T : UnrootedBinaryTree X) (Y : Finset X)
+    (hY : 2 ≤ Y.card) {A : Finset X} (hA : A ∈ edgeSplits T)
+    (hmeet : (A ∩ Y).Nonempty) (hproper : A ∩ Y ≠ Y) :
+    A.subtype (· ∈ Y) ∈ edgeSplits (induced T Y hY) := by
+  classical
+  let e := Function.Embedding.subtype (· ∈ Y)
+  have he : (A.subtype (· ∈ Y)).map e = A ∩ Y := by ext x; simp [e]
+  have hm : A ∩ Y ∈ restrictedSplits T Y :=
+    mem_filter.mpr ⟨mem_image_of_mem _ hA, hmeet, hproper⟩
+  rw [← map_edgeSplits_induced T Y hY] at hm
+  obtain ⟨B, hB, eq⟩ := mem_image.mp hm
+  exact map_injective e (eq.trans he.symm) ▸ hB
 
 -- Agreement of induced subtrees is equality of restricted splits.
 private theorem iso_induced_iff (T T' : UnrootedBinaryTree X) (Y : Finset X) (hY : 2 ≤ Y.card) :

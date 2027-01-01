@@ -12,9 +12,22 @@ All logarithms here are natural.
 
 The source is an unrefereed preprint; a Lean formalization states these definitions (cited at 11b6c7e3).
 
+## Depends on
+
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [A logarithm weighted by its argument](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-entropy-summand/a-logarithm-weighted-by-its-argument.md)
+- [Entropy of two complementary probabilities](../../../../../InformationTheory/entropy-and-mutual-information/binary-entropy/entropy-of-two-complementary-probabilities.md)
+
+## Proof depends on
+
+- [Binary entropy as a sum of weighted logarithms](../../../../../InformationTheory/entropy-and-mutual-information/binary-entropy/binary-entropy-as-a-sum-of-weighted-logarithms.md): the identification of $H$ at $\theta$ and $1/c$.
+
 ## Expansion
 
-Separate the decay, entropy and parameter-choice estimates from proving the algorithm; retain strict inequalities in selecting parameters.
+- Decay estimates.
+- Entropy estimates.
+- Parameter choices satisfying the strict inequalities.
+- A separate proof of the algorithm's correctness.
 
 ## Sources
 

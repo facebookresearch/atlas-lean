@@ -19,3 +19,6 @@ Networks of interlinked balance sheets: the clearing payments of the Eisenbergâ€
 - [Long-horizon limit of the interbank lending equilibrium](long-horizon-limit-of-the-interbank-lending-equilibrium.md)
 - [Mean-field limit of uncontrolled interbank reserves](mean-field-limit-of-uncontrolled-interbank-reserves.md)
 - [Mean-field game of interbank lending with common noise](mean-field-game-of-interbank-lending-with-common-noise.md)
+- [The common-noise interbank adjoint system](common-noise-interbank-adjoint-system.md)
+- [An affine interbank adjoint solves the common-noise system at a consistent mean](affine-interbank-adjoint-solution.md)
+- [Pointwise limit of the finite-bank closed-loop lending feedback](interbank-closed-loop-feedback-limit.md)

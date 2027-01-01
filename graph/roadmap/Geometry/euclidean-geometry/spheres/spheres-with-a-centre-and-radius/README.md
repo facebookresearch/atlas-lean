@@ -9,3 +9,4 @@ A sphere remembers more than its set of points. For example, changing a negative
 ## Statements
 
 - [Centre and signed radius](centre-and-signed-radius.md) — `EuclideanGeometry.Sphere`.
+- [Three distinct points of a cospherical set are affinely independent](three-distinct-points-of-a-cospherical-set.md) (`EuclideanGeometry.Cospherical.affineIndependent_of_mem_of_ne`)

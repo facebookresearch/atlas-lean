@@ -1,4 +1,3 @@
-# Site Score le cap
+# Minimum of two elements is at most the right element
 
-For every `p`-coordinate regression `m`, type `t` and encoded vector `x`,
-`m.siteScore t x ≤ t.cap`.
+For any two elements $a$ and $b$ of a linearly ordered type, $\min(a, b) \le b$.

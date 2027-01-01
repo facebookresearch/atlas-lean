@@ -114,110 +114,41 @@ theorem globalMarkov_of_gibbsFactorization {V α : Type*} [Fintype V] [Decidable
   set P : Set V :=
     S ∪ {v | ∃ a ∈ A \ S, ∃ w : G.Walk a v, ∀ u ∈ w.support, u ∈ S → u = v} with hP
   set Q : Set V := (P \ S)ᶜ with hQ
-  have hSP : S ⊆ P := by
-    intro v hv
-    simp only [hP, Set.mem_union]
-    exact Or.inl hv
-  have hAP : ∀ v ∈ A \ S, v ∈ P := by
-    intro v hv
-    simp only [hP, Set.mem_union]
-    refine Or.inr ⟨v, hv, (SimpleGraph.Walk.nil : G.Walk v v), ?_⟩
-    intro u hu _
-    simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hu
-    exact hu
-  have hPQ : ∀ v, v ∈ P ∨ v ∈ Q := by
-    intro v
-    by_cases hv : v ∈ P
-    · exact Or.inl hv
-    · simp only [hQ, Set.mem_compl_iff, Set.mem_sdiff]
-      exact Or.inr (fun hh => hv hh.1)
-  have hPQcap : P ∩ Q = S := by
-    ext v
-    simp only [Set.mem_inter_iff, hQ, Set.mem_compl_iff, Set.mem_sdiff]
-    constructor
-    · intro hh
-      by_cases hs : v ∈ S
-      · exact hs
-      · exact absurd ⟨hh.1, hs⟩ hh.2
-    · intro hs
-      exact ⟨hSP hs, fun hh => hh.2 hs⟩
-  have hAQ : ∀ v ∈ A \ S, v ∉ Q := by
-    intro v hv
-    have hvS : v ∉ S := hv.2
-    rw [hQ]
-    simp only [Set.mem_compl_iff, not_not]
-    exact ⟨hAP v hv, hvS⟩
+  have hSP : S ⊆ P := Set.subset_union_left
+  have hAP : ∀ v ∈ A \ S, v ∈ P := fun v hv => Or.inr ⟨v, hv, .nil, by simp⟩
+  have hPQ : ∀ v, v ∈ P ∨ v ∈ Q := fun v => by
+    by_cases hv : v ∈ P <;> simp [hQ, hv]
+  have hPQcap : P ∩ Q = S := Set.sdiff_sdiff_cancel_left hSP
+  have hAQ : ∀ v ∈ A \ S, v ∉ Q := fun v hv h => h ⟨hAP v hv, hv.2⟩
   have hBP : ∀ v ∈ B \ S, v ∉ P := by
-    intro v hv
-    have hvB : v ∈ B := hv.1
-    have hvS : v ∉ S := hv.2
-    intro hvP
-    simp only [hP, Set.mem_union] at hvP
-    cases hvP with
-    | inl hs => exact hvS hs
-    | inr hex =>
-      obtain ⟨a, haA, w, hw⟩ := hex
-      have haA' : a ∈ A := haA.1
-      obtain ⟨u, huS, humem⟩ := hsep haA' hvB w
-      have hueq := hw u humem huS
-      subst hueq
-      exact hvS huS
+    rintro v hv (hs | ⟨a, ha, w, hw⟩)
+    · exact hv.2 hs
+    · obtain ⟨u, huS, hu⟩ := hsep ha.1 hv.1 w
+      exact hv.2 (hw u hu huS ▸ huS)
   have hclique : ∀ C ∈ 𝒞, C ⊆ P ∨ C ⊆ Q := by
     intro C hC
     by_cases hsub : C ⊆ P
     · exact Or.inl hsub
-    · refine Or.inr ?_
-      intro t ht
-      by_contra htQ
-      have htPS : t ∈ P \ S := by
-        simp only [hQ, Set.mem_compl_iff, not_not] at htQ
-        exact htQ
-      obtain ⟨htP, htS⟩ := htPS
-      obtain ⟨u, huC, huP⟩ := Set.not_subset.mp hsub
-      by_cases heq : u = t
-      · subst heq
-        exact huP htP
-      · have hadj : G.Adj u t := hcl C hC huC ht heq
-        simp only [hP, Set.mem_union] at htP
-        cases htP with
-        | inl hs => exact htS hs
-        | inr hex =>
-          obtain ⟨a, haA, w, hw⟩ := hex
-          have hreach : u ∈ P := by
-            simp only [hP, Set.mem_union]
-            refine Or.inr ⟨a, haA,
-              w.append (SimpleGraph.Walk.cons (G.adj_symm hadj) SimpleGraph.Walk.nil), ?_⟩
-            intro m hmem hmS
-            simp only [SimpleGraph.Walk.support_append, List.mem_append] at hmem
-            cases hmem with
-            | inl hmemw =>
-              have hmt := hw m hmemw hmS
-              subst hmt
-              exact absurd hmS htS
-            | inr hmemt =>
-              rw [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil] at hmemt
-              have hmu : m ∈ ([u] : List V) := hmemt
-              exact List.mem_singleton.mp hmu
-          exact huP hreach
+    obtain ⟨u, huC, huP⟩ := Set.not_subset.mp hsub
+    -- A vertex of C in P outside S would extend the walk to u without meeting S.
+    refine Or.inr fun t ht htPS => ?_
+    have hadj : G.Adj t u := hcl C hC ht huC fun h => huP (h ▸ htPS.1)
+    obtain ⟨a, ha, w, hw⟩ := htPS.1.resolve_left htPS.2
+    refine huP (Or.inr ⟨a, ha, w.concat hadj, fun m hm hmS => ?_⟩)
+    rw [SimpleGraph.Walk.support_concat, List.mem_append, List.mem_singleton] at hm
+    exact hm.resolve_left fun hm => htPS.2 (hw m hm hmS ▸ hmS)
   have hprod : ∀ (S : Finset (Set V)) (P : Set V),
       (∀ C ∈ S, DependsOn (ψ C) P) → DependsOn (fun x => ∏ C ∈ S, ψ C x) P := by
     intro S P hS x y hxy
     exact Finset.prod_congr rfl fun C hC => hS C hC hxy
   set f : (V → α) → ℝ := fun x => ∏ C ∈ 𝒞.filter (· ⊆ P), ψ C x with hf_def
   set g : (V → α) → ℝ := fun x => ∏ C ∈ 𝒞.filter (fun C => ¬ C ⊆ P), ψ C x with hg_def
-  have hf : DependsOn f P := by
-    simp only [hf_def]
-    apply hprod
-    intro C hC
-    simp only [Finset.mem_filter] at hC
-    exact DependsOn.mono hC.2 (hdep C hC.1)
-  have hg : DependsOn g Q := by
-    simp only [hg_def]
-    apply hprod
-    intro C hC
-    simp only [Finset.mem_filter] at hC
-    have hsubQ : C ⊆ Q := (hclique C hC.1).resolve_left hC.2
-    exact DependsOn.mono hsubQ (hdep C hC.1)
+  have hf : DependsOn f P := hprod _ _ fun C hC => by
+    obtain ⟨hC, hCP⟩ := Finset.mem_filter.mp hC
+    exact (hdep C hC).mono hCP
+  have hg : DependsOn g Q := hprod _ _ fun C hC => by
+    obtain ⟨hC, hCP⟩ := Finset.mem_filter.mp hC
+    exact (hdep C hC).mono ((hclique C hC).resolve_left hCP)
   have hfg : f * g = fun x => ∏ C ∈ 𝒞, ψ C x := by
     funext x
     simp only [hf_def, hg_def, Pi.mul_apply]
@@ -234,22 +165,10 @@ theorem localMarkov_of_globalMarkov {V α : Type*} [Fintype V] [DecidableEq V]
     (h : GlobalMarkov G p) : LocalMarkov G p := by
   intro v
   apply h
-  have hstart : ∀ {u b : V} (w' : G.Walk u b), u ∈ w'.support := by
-    intro u b w'
-    cases w' with
-    | nil => simp [SimpleGraph.Walk.support_nil]
-    | cons h tail => simp [SimpleGraph.Walk.support_cons]
-  intro a b ha hb w
-  simp only [Set.mem_singleton_iff] at ha
-  subst ha
+  rintro a b rfl hb w
   cases w with
-  | nil =>
-    simp at hb
-  | cons hadj w' =>
-    have hmem := hstart w'
-    exact ⟨_, (SimpleGraph.mem_neighborSet G a _).mpr hadj, by
-      simp only [SimpleGraph.Walk.support_cons, List.mem_cons]
-      exact Or.inr hmem⟩
+  | nil => simp at hb
+  | cons hadj w' => exact ⟨_, hadj, List.mem_cons_of_mem _ w'.start_mem_support⟩
 
 /-- **The local Markov property implies the pairwise one.** For a finite graph $G$, a finite value
 set and a nonnegative weight $p$ on configurations, if $p$ has the local Markov property with
@@ -260,75 +179,19 @@ theorem pairwiseMarkov_of_localMarkov {V α : Type*} [Fintype V] [DecidableEq V]
   intro a b hab hnab
   have ha := h a
   set R : Set V := ({a} ∪ G.neighborSet a)ᶜ with hR
-  have hbR : b ∈ R := by
-    simp only [hR, Set.mem_compl_iff, Set.mem_union, Set.mem_singleton_iff, not_or]
-    exact ⟨fun heq => hab heq.symm,
-      fun hadj => hnab ((SimpleGraph.mem_neighborSet G a b).mp hadj)⟩
-  have hRsplit : R = {b} ∪ (R \ {b}) := by
-    ext v
-    simp only [Set.mem_union, Set.mem_sdiff, Set.mem_singleton_iff]
-    constructor
-    · intro hv
-      by_cases heq : v = b
-      · exact Or.inl heq
-      · exact Or.inr ⟨hv, heq⟩
-    · rintro (heq | ⟨hv, -⟩)
-      · rw [heq]
-        exact hbR
-      · exact hv
-  have hdisjR : Disjoint R {a} := by
-    refine Set.disjoint_left.mpr ?_
-    intro v hvR hva
-    simp only [Set.mem_singleton_iff] at hva
-    subst hva
-    simp [hR] at hvR
-  have hsplit : CondIndep p ({b} ∪ (R \ {b})) {a} (G.neighborSet a) := by
-    rw [← hRsplit]
-    exact ha.symm
-  have hdisj : Disjoint ({b} ∪ (R \ {b})) {a} := by
-    rw [← hRsplit]
-    exact hdisjR
-  have hwu := condIndep_weak_union hp hsplit hdisj
+  have hbR : b ∈ R := by simp [hR, hab.symm, hnab]
+  have hRsplit : {b} ∪ (R \ {b}) = R := Set.union_sdiff_cancel (Set.singleton_subset_iff.2 hbR)
+  have hwu := condIndep_weak_union (A := {b}) (W := R \ {b}) hp (by rw [hRsplit]; exact ha.symm)
+    (by rw [hRsplit]; simp [hR])
   have hcond : G.neighborSet a ∪ (R \ {b}) = ({a, b} : Set V)ᶜ := by
     ext v
-    constructor
-    · intro hv
-      rw [Set.mem_union] at hv
-      cases hv with
-      | inl hvadj =>
-        rw [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
-        intro hcon
-        cases hcon with
-        | inl heq =>
-          exact (G.ne_of_adj ((SimpleGraph.mem_neighborSet G a v).mp hvadj)) heq.symm
-        | inr heq =>
-          rw [heq] at hvadj
-          exact hnab ((SimpleGraph.mem_neighborSet G a b).mp hvadj)
-      | inr hmem =>
-        rw [Set.mem_sdiff, Set.mem_singleton_iff] at hmem
-        obtain ⟨hvR, hvn⟩ := hmem
-        rw [hR, Set.mem_compl_iff, Set.mem_union, Set.mem_singleton_iff] at hvR
-        rw [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
-        intro hcon
-        cases hcon with
-        | inl heq => exact hvR (Or.inl heq)
-        | inr heq => exact hvn heq
-    · intro hv
-      rw [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff] at hv
-      by_cases hvadj : v ∈ G.neighborSet a
-      · exact Or.inl hvadj
-      · refine Or.inr ⟨?_, ?_⟩
-        · rw [hR, Set.mem_compl_iff, Set.mem_union, Set.mem_singleton_iff]
-          intro hcon
-          cases hcon with
-          | inl heq => exact hv (Or.inl heq)
-          | inr heq' => exact hvadj heq'
-        · rw [Set.mem_singleton_iff]
-          intro heq
-          exact hv (Or.inr heq)
-  have hfin := hwu.symm
-  rw [hcond] at hfin
-  exact hfin
+    by_cases hva : v = a
+    · simp [hva, hR]
+    by_cases hvb : v = b
+    · simp [hvb, hnab]
+    · simp [hva, hvb, hR, em]
+  rw [hcond] at hwu
+  exact hwu.symm
 
 /-- A Gibbs weight is nonnegative: it is a product of nonnegative potentials. -/
 theorem GibbsFactorization.nonneg {V α : Type*} [Fintype V] [DecidableEq V]
@@ -357,93 +220,41 @@ theorem GibbsFactorization.const_mul {V α : Type*} [Fintype V] [DecidableEq V]
     (h : GibbsFactorization G p) : GibbsFactorization G (fun x => c * p x) := by
   classical
   obtain ⟨𝒞, ψ, hcl, hnn, hdep, hp⟩ := h
-  by_cases hmem : ∅ ∈ 𝒞
-  · refine ⟨𝒞, Function.update ψ ∅ (fun x => c * ψ ∅ x), ?_, ?_, ?_, ?_⟩
-    · intro C hC
-      exact hcl C hC
-    · intro C hC x
-      by_cases hC0 : C = ∅
-      · subst hC0
-        simp only [Function.update_self]
-        exact mul_nonneg hc (hnn ∅ hmem x)
-      · have heq : Function.update ψ ∅ (fun x => c * ψ ∅ x) C x = ψ C x := by simp [hC0]
-        rw [heq]
-        exact hnn C hC x
-    · intro C hC
-      by_cases hC0 : C = ∅
-      · subst hC0
-        intro x y _
-        have hψ : ψ ∅ x = ψ ∅ y :=
-          hdep ∅ hmem (fun v hv => absurd hv (by simp))
-        simp [hψ]
-      · have heq : Function.update ψ ∅ (fun x => c * ψ ∅ x) C = ψ C := by simp [hC0]
-        rw [heq]
-        exact hdep C hC
-    · funext x
-      have h1 : Function.update ψ ∅ (fun x => c * ψ ∅ x) ∅ x = c * ψ ∅ x := by simp
-      have h2 : ∀ C ∈ 𝒞.erase ∅, Function.update ψ ∅ (fun x => c * ψ ∅ x) C x = ψ C x := by
-        intro C hC
-        simp only [Finset.mem_erase] at hC
-        simp [hC.1]
-      have e1 : ψ ∅ x * ∏ C ∈ 𝒞.erase ∅, ψ C x = ∏ C ∈ 𝒞, ψ C x :=
-        Finset.mul_prod_erase 𝒞 (fun C => ψ C x) hmem
-      have e2 : Function.update ψ ∅ (fun x => c * ψ ∅ x) ∅ x *
-            ∏ C ∈ 𝒞.erase ∅, Function.update ψ ∅ (fun x => c * ψ ∅ x) C x =
-          ∏ C ∈ 𝒞, Function.update ψ ∅ (fun x => c * ψ ∅ x) C x :=
-        Finset.mul_prod_erase 𝒞
-          (fun C => Function.update ψ ∅ (fun x => c * ψ ∅ x) C x) hmem
-      simp only [hp]
-      rw [← e1, ← e2, h1]
-      have hE : ∏ C ∈ 𝒞.erase ∅, ψ C x =
-          ∏ C ∈ 𝒞.erase ∅, Function.update ψ ∅ (fun x => c * ψ ∅ x) C x :=
-        Finset.prod_congr rfl (fun C hC => (h2 C hC).symm)
-      rw [hE]
-      ring
-  · refine ⟨insert ∅ 𝒞, Function.update ψ ∅ (fun _ => c), ?_, ?_, ?_, ?_⟩
-    · intro C hC
-      simp only [Finset.mem_insert] at hC
-      cases hC with
-      | inl hC0 =>
-        subst hC0
-        exact SimpleGraph.isClique_empty
-      | inr hC' => exact hcl C hC'
-    · intro C hC x
-      simp only [Finset.mem_insert] at hC
-      by_cases hC0 : C = ∅
-      · subst hC0
-        simp only [Function.update_self]
-        exact hc
-      · have hC' : C ∈ 𝒞 := hC.resolve_left hC0
-        have heq : Function.update ψ ∅ (fun _ => c) C x = ψ C x := by simp [hC0]
-        rw [heq]
-        exact hnn C hC' x
-    · intro C hC
-      simp only [Finset.mem_insert] at hC
-      by_cases hC0 : C = ∅
-      · subst hC0
-        intro x y _
-        simp
-      · have hC' : C ∈ 𝒞 := hC.resolve_left hC0
-        have heq : Function.update ψ ∅ (fun _ => c) C = ψ C := by simp [hC0]
-        rw [heq]
-        exact hdep C hC'
-    · funext x
-      have h1 : Function.update ψ ∅ (fun _ => c) ∅ x = c := by simp
-      have h2 : ∀ C ∈ 𝒞, Function.update ψ ∅ (fun _ => c) C x = ψ C x := by
-        intro C hC
-        by_cases hC0 : C = ∅
-        · subst hC0
-          exact absurd hC hmem
-        · simp [hC0]
-      have e1 : ∏ C ∈ insert ∅ 𝒞, Function.update ψ ∅ (fun _ => c) C x =
-          Function.update ψ ∅ (fun _ => c) ∅ x *
-            ∏ C ∈ 𝒞, Function.update ψ ∅ (fun _ => c) C x :=
-        Finset.prod_insert hmem
-      simp only [hp]
-      rw [e1, h1]
-      have hE : ∏ C ∈ 𝒞, Function.update ψ ∅ (fun _ => c) C x = ∏ C ∈ 𝒞, ψ C x :=
-        Finset.prod_congr rfl (fun C hC => h2 C hC)
-      rw [hE]
+  -- Scale the empty clique's potential, taking it to be 1 if the clique was absent.
+  let ψ' := Function.update ψ ∅ fun x => c * if ∅ ∈ 𝒞 then ψ ∅ x else 1
+  refine ⟨insert ∅ 𝒞, ψ', ?_, ?_, ?_, ?_⟩
+  · intro C hC
+    rcases Finset.mem_insert.mp hC with rfl | hC
+    · exact SimpleGraph.isClique_empty
+    · exact hcl C hC
+  · intro C hC x
+    rcases eq_or_ne C ∅ with rfl | hC0
+    · simp only [ψ', Function.update_self]
+      apply mul_nonneg hc
+      split_ifs with hmem
+      · exact hnn ∅ hmem x
+      · exact zero_le_one
+    · simp only [ψ', Function.update_of_ne hC0]
+      exact hnn C (Finset.mem_of_mem_insert_of_ne hC hC0) x
+  · intro C hC
+    rcases eq_or_ne C ∅ with rfl | hC0
+    · intro x y hxy
+      simp only [ψ', Function.update_self]
+      split_ifs with hmem
+      · rw [hdep ∅ hmem hxy]
+      · rfl
+    · simp only [ψ', Function.update_of_ne hC0]
+      exact hdep C (Finset.mem_of_mem_insert_of_ne hC hC0)
+  · funext x
+    have hE : ∏ C ∈ 𝒞.erase ∅, ψ' C x = ∏ C ∈ 𝒞.erase ∅, ψ C x := by
+      refine Finset.prod_congr rfl fun C hC => ?_
+      simp only [ψ', Function.update_of_ne (Finset.ne_of_mem_erase hC)]
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_insert_self ∅ 𝒞), Finset.erase_insert_eq_erase, hE,
+      hp]
+    simp only [ψ', Function.update_self]
+    split_ifs with hmem
+    · rw [mul_assoc, Finset.mul_prod_erase _ (fun C => ψ C x) hmem]
+    · rw [mul_one, Finset.erase_eq_of_notMem hmem]
 
 /-- **Global Markov property gives conditional independence of separated sets.** Let $V$ be a finite
 set of vertices with decidable equality and $\alpha$ a finite set of values. If a weight $p$

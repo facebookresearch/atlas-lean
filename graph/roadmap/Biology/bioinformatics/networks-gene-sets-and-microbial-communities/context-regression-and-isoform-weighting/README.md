@@ -11,7 +11,7 @@
 - [Raw Score add smul](raw-score-add-smul.md)
 - [Log Score](log-score.md)
 - [Site Score](site-score.md)
-- [Site Score le cap](site-score-le-cap.md)
+- [Minimum of two elements is at most the right element](site-score-le-cap.md)
 - [Site Score of nonneg](site-score-of-nonneg.md)
 - [Site Score of le cap](site-score-of-le-cap.md)
 - [Feature Scale](feature-scale.md)

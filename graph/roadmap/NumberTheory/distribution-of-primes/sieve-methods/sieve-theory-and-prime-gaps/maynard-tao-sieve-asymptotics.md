@@ -31,14 +31,22 @@ where $I_k(F)$ and $J_k^{(m)}(F)$ are Maynard's integral functionals. Combining 
 
 ## Proof depends on
 
+
 - [Maynard–Tao multidimensional Selberg sieve weights](maynard-tao-multidimensional-sieve-weights.md)
 - [Bombieri–Vinogradov theorem](../../primes-in-progressions/bombieri-vinogradov-theorem/bombieri-vinogradov.md)
 - [Siegel–Walfisz theorem for Chebyshev's function in residue classes](../../primes-in-progressions/siegel-walfisz-theorem/siegel-walfisz.md)
 - [Maynard's Proposition 4.2, reduction to the asymptotics of Proposition 4.1](../gpy-maynard-sieve/infinite-lt-prime-shift-count-of-lt-mayn.md)
+- [Congruence counts in Maynard's sieve](maynard-sieve-congruence-count.md)
+- [The diagonal estimate for Maynard's unweighted sieve sum](maynard-unweighted-sieve-diagonal.md)
+- [Prime progression decomposition for one Maynard shift](maynard-prime-progression-decomposition.md)
+- [Averaging the Selberg transform over one Maynard coordinate](maynard-prime-transform-comparison.md)
 
 ## Expansion
 
-Break the proof into: (1) expanding $S_1 = \sum_{d, e} \lambda_d \lambda_e \sum_{n \equiv v_0 \pmod W,\, [d_i, e_i] \mid (n + h_i)} 1$ via the Chinese remainder theorem (using $\gcd(d_i, e_j) = 1$ for $i \ne j$ ensured by the $W$-trick), diagonalizing the resulting quadratic form via the Selberg change of variables $y_{r_1, \dots, r_k} = \mu(\prod r_i) \prod \varphi(r_i) \sum_{r_i \mid d_i} \lambda_d / \prod d_i$ (Maynard Lemma 5.1); (2) evaluating the diagonal sum $\sum_{r_1, \dots, r_k} \frac{\mu(\prod r_i)^2}{\prod \varphi(r_i)} F\bigl(\frac{\log r_1}{\log R}, \dots, \frac{\log r_k}{\log R}\bigr)^2$ by partial summation and Mertens' estimates to obtain $I_k(F)(\log R)^k$ (Maynard Lemma 5.2); (3) expanding $S_2^{(m)}$ for each fixed $1 \le m \le k$ by fixing $n + h_m$ prime (which forces $d_m = e_m = 1$) and applying the level-of-distribution hypothesis (any $\theta < \tfrac{1}{2}$ via Bombieri–Vinogradov) to bound the congruence error sum over $q = W \prod_{i \ne m} [d_i, e_i] \ll R^2 W \le N^{\theta - \delta}$; and (4) diagonalizing the $(k - 1)$-variable main term via $y^{(m)}_{r_1, \dots, \hat{r}_m, \dots, r_k}$ to recover $J_k^{(m)}(F) (\log R)^{k+1}$ (Maynard Lemmas 5.3 and 6.1–6.3).
+1. The congruence-count and unweighted diagonal pages give the two reductions of Lemma 5.1. A cross-coordinate common prime makes the congruences inconsistent: it would divide a fixed shift difference and hence lie in $W$, contrary to the coefficient support.
+2. For the smooth choice of $y$, evaluate the unweighted diagonal sum over squarefree coordinate products coprime to $W$. The remaining steps are removing the pairwise coprimality restrictions with the error in (6.5) and iterating the one-variable summation estimate of Lemma 6.1, using Mertens estimates, to recover $(\varphi(W)/W)^k(\log R)^k I_k(F)$ as in Lemma 6.2.
+3. The prime progression decomposition accounts for $d_m=e_m=1$ and gives the discrepancy sum over $q=W\prod_{i\ne m}\operatorname{lcm}(d_i,e_i)<WR^2\le N^{\theta-\delta}$ for large $N$. The remaining bound on that weighted sum uses the coefficient estimate (5.9), the multiplicity of pairs at a fixed modulus, Cauchy–Schwarz, and the level-of-distribution hypothesis in (5.19)–(5.20). Bombieri–Vinogradov supplies the hypothesis for $\theta<1/2$.
+4. The prime-transform comparison gives the arithmetic average in Lemma 5.3. The remaining steps are diagonalizing the progression main term with the $g$-kernel, bounding its off-diagonal terms, and replacing $X_N$ by $N/\log N$ in Lemma 5.2. For the smooth profile, evaluate the average as a coordinate integral, remove the remaining pairwise coprimality restrictions, and apply Lemma 6.1 in the other $k-1$ coordinates to recover the $J_k^{(m)}(F)$ main term with its $(\log R)^{k+1}$ factor in Lemma 6.3.
 
 ## Sources
 

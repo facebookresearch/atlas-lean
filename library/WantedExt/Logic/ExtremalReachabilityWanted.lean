@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Logic.MarkovDecisionProcessWanted
+public import CSLibExt.Logics.Probabilistic.MarkovDecisionProcess
 
 /-!
 # Extremal reachability probabilities for Markov decision processes

@@ -45,9 +45,9 @@ namespace BoundedContinuousFunction
 universe uX uB uA uC
 
 variable {X : Type uX} [TopologicalSpace X]
-variable {B : Type uB} [NonUnitalCStarAlgebra B]
 
-private theorem bounded_mul_tendsto_zero (a : X →ᵇ B) (f : X → B)
+private theorem bounded_mul_tendsto_zero {B : Type uB} [NonUnitalSeminormedRing B]
+    (a : X →ᵇ B) (f : X → B)
     (hf : Tendsto f (cocompact X) (nhds 0)) :
     Tendsto (fun x => a x * f x) (cocompact X) (nhds 0) := by
   refine squeeze_zero_norm (a := fun x => ‖a‖ * ‖f x‖) ?_ ?_
@@ -57,7 +57,8 @@ private theorem bounded_mul_tendsto_zero (a : X →ᵇ B) (f : X → B)
   · simpa only [Function.comp_def, mul_zero] using
       (tendsto_norm_zero.comp hf).const_mul ‖a‖
 
-private theorem tendsto_zero_mul_bounded (f : X → B)
+private theorem tendsto_zero_mul_bounded {B : Type uB} [NonUnitalSeminormedRing B]
+    (f : X → B)
     (hf : Tendsto f (cocompact X) (nhds 0)) (a : X →ᵇ B) :
     Tendsto (fun x => f x * a x) (cocompact X) (nhds 0) := by
   refine squeeze_zero_norm (a := fun x => ‖f x‖ * ‖a‖) ?_ ?_
@@ -68,7 +69,8 @@ private theorem tendsto_zero_mul_bounded (f : X → B)
       (tendsto_norm_zero.comp hf).mul_const ‖a‖
 
 private def vanishingSubalgebra (X : Type uX) [TopologicalSpace X]
-    (B : Type uB) [NonUnitalCStarAlgebra B] :
+    (B : Type uB) [NonUnitalSeminormedRing B] [StarRing B] [NormedStarGroup B]
+    [NormedSpace ℂ B] :
     NonUnitalStarSubalgebra ℂ (X →ᵇ B) where
   toNonUnitalSubalgebra :=
     { carrier := Set.range (ZeroAtInftyContinuousMap.toBCF : C₀(X, B) → X →ᵇ B)
@@ -85,6 +87,8 @@ private def vanishingSubalgebra (X : Type uX) [TopologicalSpace X]
   star_mem' := by
     rintro f ⟨f, rfl⟩
     exact ⟨star f, rfl⟩
+
+variable {B : Type uB} [NonUnitalCStarAlgebra B]
 
 /-- Let `X` be a topological space. Let `B` be a possibly nonunital complex C*-algebra.
 

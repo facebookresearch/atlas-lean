@@ -15,9 +15,8 @@ public import CSLibExt.Complexity.NPComplete.BkVPGRecognitionDefs
 /-!
 # EVOLOMINO: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.EvolominoWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+The proof of NP-completeness in `CSLibExt.Complexity.NPComplete.Evolomino` uses these
+board, solution and encoding definitions.
 
 Nikolaev (Section 2) states the problem. INSTANCE: "a rectangular board of size `p × q`, where
 each cell is either white or shaded. Some of the white cells contain pre-drawn squares. The

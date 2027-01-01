@@ -142,7 +142,8 @@ def IsCategoricallyFibrant {J : Type v} [Category.{w} J] (D : J ⥤ SSet.{max u 
     ∀ f : A ⟶ D, ∃ g : B ⟶ D, i ≫ g = f
 
 /-- An actual categorical diagram replacement; arc-descent is no field. -/
-structure CategoricalDiagramReplacement {J : Type v} [Category.{w} J] (D : J ⥤ SSet.{max u v w}) where
+structure CategoricalDiagramReplacement {J : Type v} [Category.{w} J]
+    (D : J ⥤ SSet.{max u v w}) where
   diagram : J ⥤ SSet.{max u v w}
   augmentation : D ⟶ diagram
   weak : ∀ j, CategoricalWeakEquivalence (augmentation.app j)

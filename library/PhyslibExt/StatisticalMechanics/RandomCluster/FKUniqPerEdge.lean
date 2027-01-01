@@ -404,23 +404,17 @@ def fpe2_GenuineFreeCollapse (d N : ℕ) : Prop :=
     Tendsto (fun n => fpd_avgDensity (boxGraph d n) t) atTop
       (𝓝 (freeEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t)))
 
-/-- The average wired edge density of `Λ_n` converges to the wired infinite-volume density of every
-edge of `Λ_N`.
--/
+/-- The per-edge name for wired density collapse at `q = 2`: at every real tilt, the average
+wired edge density on growing boxes converges to the wired infinite-volume density of each
+nearest-neighbour edge of `Λ_N`. -/
 def fpe2_GenuineWiredCollapse (d N : ℕ) : Prop :=
-  ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
-    Tendsto (fun n => wpd_avgWiredDensity (boxGraph d n) (boxBoundary d n) 2 t) atTop
-      (𝓝 (wiredEdgeDensity d 2 (edgeIncl d N e') (fsc_logistic t)))
+  wpd_AvgWiredDensityCollapse (d := d) N
 
-lemma fpe2_genuineFreeCollapse_of_all (N : ℕ)
-    (hcol : ubd_FreeGrowingBoxCollapse (d := d) N) :
-    fpe2_GenuineFreeCollapse d N :=
-  fun e' _ t => hcol e' t
-
+-- Keep the conversion for callers of the per-edge API. Both predicates already range over edges.
 lemma fpe2_genuineWiredCollapse_of_all (N : ℕ)
     (hcol : wpd_AvgWiredDensityCollapse (d := d) N) :
     fpe2_GenuineWiredCollapse d N :=
-  fun e' _ t => hcol e' t
+  hcol
 
 lemma fpe2_genuineFree_target_const (hd : 0 < d) (N : ℕ)
     {e₁ e₂ : Sym2 (boxVerts d N)} (h1 : e₁ ∈ (boxGraph d N).edgeFinset)

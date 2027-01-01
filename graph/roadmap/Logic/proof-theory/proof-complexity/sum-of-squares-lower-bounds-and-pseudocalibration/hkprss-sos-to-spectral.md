@@ -26,8 +26,24 @@ Argue by contradiction: assume no degree-$2D$ matrix polynomial distinguishes $\
 
 ## Depends on
 
-- [The Lasserre / sum-of-squares hierarchy for Boolean polynomial optimization](lasserre-hierarchy.md)
 - [Low-degree likelihood ratio and low-degree advantage](../../../../Probability/statistical-estimation/minimax-lower-bounds/low-degree-likelihood-ratio-method/low-degree-likelihood-ratio.md)
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+- Define the degree-$d$ sum-of-squares refutation in hypothesis 2 for the
+  equations $g_j(x,I)=0$ on the stated program domain $\mathcal{X}$, without
+  assuming a Boolean cube. Specify how the domain enters the certificate,
+  how degree is measured and which coefficients the bound $n^B$ controls.
+  Distinguish the integer exponent $B$ from the program alphabet. Link this
+  definition under `Depends on`.
+- Define the approximate degree-$d$ pseudo-distribution on the same domain
+  used in the proof sketch. State the error tolerances for feasibility and
+  positivity and the quantitative argument that rules out such a refutation
+  at those tolerances. Link these prerequisites under `Proof depends on`.
 
 ## Sources
 

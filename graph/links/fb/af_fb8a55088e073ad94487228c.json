@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/cooperative-games/fair-division-of-indivisible-goods/divisor-methods-as-optimization/rounding-rule-values.md"}], "id": "af_fb8a55088e073ad94487228c", "object": [{"location": {"declaration": "MathlibExt.GameTheory.SocialChoice.DivisorApportionment.IsSignpostSeq.roundingRule_eq"}}]}

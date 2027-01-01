@@ -40,59 +40,6 @@ namespace MetaMathlibExt
 
 section Helpers
 
-private theorem period_mem {w : ℕ → ℤ} {m : ℕ}
-    (h : 0 < recurrencePeriodMod w m) :
-    0 < recurrencePeriodMod w m ∧
-      ∀ n : ℕ, w (n + recurrencePeriodMod w m) ≡ w n [ZMOD m] := by
-  exact Nat.sInf_mem (by
-    by_contra hn
-    have he : {ℓ | 0 < ℓ ∧ ∀ n : ℕ, w (n + ℓ) ≡ w n [ZMOD m]} = ∅ :=
-      Set.not_nonempty_iff_eq_empty.mp hn
-    simp [recurrencePeriodMod, he] at h)
-
-private theorem period_dvd {w : ℕ → ℤ} {m q : ℕ}
-    (hl : 0 < recurrencePeriodMod w m) (hq : ∀ n, w (n + q) ≡ w n [ZMOD m]) :
-    recurrencePeriodMod w m ∣ q := by
-  let l := recurrencePeriodMod w m
-  have hf : Function.Periodic (fun n => (w n : ZMod m)) l :=
-    fun n => (ZMod.intCast_eq_intCast_iff _ _ _).mpr ((period_mem hl).2 n)
-  have hr : ∀ n, w (n + q % l) ≡ w n [ZMOD m] := by
-    intro n
-    apply (ZMod.intCast_eq_intCast_iff _ _ _).mp
-    calc
-      (w (n + q % l) : ZMod m) = w ((n + q % l) % l) := (hf.map_mod_nat _).symm
-      _ = w ((n + q) % l) := by rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-      _ = w (n + q) := hf.map_mod_nat _
-      _ = w n := (ZMod.intCast_eq_intCast_iff _ _ _).mpr (hq n)
-  apply Nat.dvd_of_mod_eq_zero
-  by_contra hn
-  have hm : q % l ∈ {ℓ | 0 < ℓ ∧ ∀ n : ℕ, w (n + ℓ) ≡ w n [ZMOD m]} :=
-    ⟨Nat.pos_of_ne_zero hn, hr⟩
-  exact Nat.not_le_of_gt (Nat.mod_lt q hl) (Nat.sInf_le hm)
-
-private theorem periodic_count_mul (p : ℕ → Prop) [DecidablePred p] {L : ℕ}
-    (hp : Function.Periodic p L) (k : ℕ) : Nat.count p (L * k) = k * Nat.count p L := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.mul_succ, Nat.count_add, ih, Nat.succ_mul]
-    congr 1
-    congr 1
-    funext n
-    simpa [mul_comm, add_comm] using (hp.const_add n).nat_mul_eq k
-
-private theorem residueCount_mul {w : ℕ → ℤ} {m L : ℕ}
-    (hp : Function.Periodic (fun n => w n % (m : ℤ)) L) (k : ℕ) (x : ℤ) :
-    residueCount w m (L * k) x = k * residueCount w m L x := by
-  classical
-  simp only [residueCount_eq_card_filter, ← Nat.count_eq_card_filter_range]
-  apply periodic_count_mul
-  intro n
-  change (w (n + L) % (m : ℤ) = x % (m : ℤ)) = (w n % (m : ℤ) = x % (m : ℤ))
-  have h := hp n
-  dsimp at h
-  rw [h]
-
 -- Group the residues modulo M by their images modulo m.
 private theorem projected_count {w : ℕ → ℤ} {m M L : ℕ}
     (hm : 0 < m) (hM : 0 < M) (hd : m ∣ M) (hcount : ∀ x : ℤ, M * residueCount w M L x = L)

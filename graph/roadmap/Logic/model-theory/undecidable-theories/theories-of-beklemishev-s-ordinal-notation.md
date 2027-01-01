@@ -19,15 +19,22 @@ The source defines $\sim$, $\prec$ combinatorially and proves the agreement with
 
 ## Proof depends on
 
-
+- [Worms have order type `ε₀`](../../modal-logic/reflection-calculus-and-worms/exists-worm-ordinal.md)
+- [The ordinal function ψ in Pakhomov's weak monadic reduction](monadic-second-order-theories/cantor-ordinal-function-psi.md)
+- [The covering relation from standard fundamental sequences](monadic-second-order-theories/ordinal-covering-relation.md)
 - [Finite multisets are interpretable using finite sets over a ψ-closed ordinal](monadic-second-order-theories/finite-multisets-in-weak-monadic-logic.md)
 - [The covering relation yields a weak monadic interpretation of ψ](monadic-second-order-theories/ordinal-covering-interprets-psi.md)
+- [Elementary equivalence and agreement on sentences](../../first-order-logic/elementary-equivalence-and-agreement-on-sentences.md)
 
 ## Expansion
 
-For part 2, the proof uses Lavrov’s hereditary undecidability theorem for the elementary theory of finite sets with two strict linear orders. It then uses a one-parameter relative interpretation in the fragment with letters at most $3$: the domain consists of the nonempty slices of the parameter word, the first order is the word order, and the second compares the images under $a_3$. The slice definability and the realization of every finite pair of orders are the steps in Section 3, Lemmas 6–8; the transfer of undecidability uses Fact 2. Lemma 5 defines the four-letter fragment inside each larger fragment, including the full word domain.
-
-For part 3 at finite $\alpha\ge 2$, Lemma 12 first interprets the word structure with $\Lambda,a_0,a_1,a_2$ in the ordinal structure with order, $\psi$, and a sort of finite multisets. The linked Lemmas 13 and 14 give the next two interpretations: from multisets to finite sets, then from order and $\psi$ to the covering relation $R$. The decision procedure also needs Braud’s decidability theorem for the weak monadic theory of $(\omega_\alpha,R)$, cited as Theory 3 in Section 4. The case $\alpha=\omega$ uses elementary equivalence with the $\alpha=3$ word structure in the same signature (Section 5, Corollary 3), rather than applying Braud’s theorem at $\varepsilon_0$. Lemma 12, Braud’s theorem, and this elementary-equivalence argument remain separate prerequisites.
+- **Part 1.** Undecidability in the full signature at $\alpha=\omega$ (Theorem 2).
+- **Part 2.** Lavrov’s hereditary undecidability theorem for the elementary theory of finite sets with two strict linear orders, and transfer of hereditary undecidability under relative interpretation (Fact 2).
+- **Part 2.** Definability of the four-letter fragment inside each larger fragment, including the full word domain (Lemma 5).
+- **Part 2.** A parametric relative right-total interpretation of the theory of finite sets with two strict linear orders in the four-letter fragment with the order, $a_1$ and $a_3$ (Section 3, Lemmas 6–8).
+- **Part 3, finite $\alpha\ge 2$.** Interpretation of the word structure with $\prec,\Lambda,a_0,a_1,a_2$ in the ordinal structure with order, $\psi$ and a sort of finite multisets (Lemma 12).
+- **Part 3, finite $\alpha\ge 2$.** Braud’s decidability theorem for the weak monadic theory of $(\omega_\alpha,R)$, cited as Theory 3 in Section 4.
+- **Part 3, $\alpha=\omega$.** Elementary equivalence of the word structures at $\omega$ and $3$ in the common signature $\prec,\Lambda,a_0,a_1,a_2$ (Section 5, Corollary 3).
 
 ## Sources
 

@@ -109,7 +109,8 @@ If $a,b$ are distinct complex numbers and every $r_k^3$ equals either $a$ or $b$
 $\sum_{k:r_k^3=a}r_k=0$. Neither fiber is required to be nonempty.
 
 Source: OpenAI, [Hadamard cube-fiber comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HadamardCubeFiber.lean#L9-L34).
--/
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 public theorem sum_rowRatio_eq_zero_of_two_cube_values
     {H : Matrix (Fin 6) (Fin 6) ℂ}
     (hH : (∀ i k, ‖H i k‖ = 1) ∧ H.conjTranspose * H = (6 : ℂ) • 1)

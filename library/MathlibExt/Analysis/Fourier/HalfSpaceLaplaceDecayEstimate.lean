@@ -13,7 +13,8 @@ Portions of this file are adapted from:
 Copyright (c) 2026 OpenBMB. Licensed under the MIT License.
 Authors: L. Pu et al. (MA-ProofBench).
 The coordinate definitions and the theorem statement are adapted from this source.
-The statement includes the additional hypothesis that the extension is bounded.
+The statement includes the additional hypothesis that the extension is bounded and omits the
+source's uniform-decay hypothesis, which is not needed.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -87,10 +88,9 @@ private theorem depth_le_norm_sub (r : ℝ) (p : R3) : r - p 2 ≤ ‖p - pole r
   have h := PiLp.norm_apply_le (p - pole r) (2 : Fin 3)
   exact (le_abs_self (r - p 2)).trans (by simpa [pole, Real.norm_eq_abs, abs_sub_comm] using h)
 
-private theorem kernel_harmonic {r : ℝ} (hr : 0 < r) {p : R3} (hp : p ∈ LowerHalfSpace) :
+private theorem kernel_harmonic {r : ℝ} {p : R3} (hp : p ≠ pole r) :
     HarmonicAt (kernel r) p := by
-  have hpos : 0 < ‖p - pole r‖ := lt_of_lt_of_le (sub_pos.mpr (lt_of_le_of_lt hp hr))
-    (depth_le_norm_sub r p)
+  have hpos : 0 < ‖p - pole r‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hp)
   have hdiff : ContDiffAt ℝ 2 (fun q : R3 => q - pole r) p := by fun_prop
   refine ⟨(hdiff.norm ℝ (norm_pos_iff.mp hpos)).inv hpos.ne', ?_⟩
   have hne : ∀ᶠ q in 𝓝 p, q - pole r ≠ 0 :=
@@ -105,9 +105,11 @@ private theorem kernel_harmonic {r : ℝ} (hr : 0 < r) {p : R3} (hp : p ∈ Lowe
 -- correction 2M (1 - R / ‖p - pole R‖) dominates M on the sphere and tends to zero at p.
 private theorem nonpos_of_boundary_nonpos {w : R3 → ℝ}
     (hw : HarmonicOnNhd w OpenLowerHalfSpace) (hc : ContinuousOn w LowerHalfSpace)
-    {M : ℝ} (hM : 0 ≤ M) (hb : ∀ p ∈ LowerHalfSpace, w p ≤ M)
+    {M : ℝ} (hb : ∀ p ∈ LowerHalfSpace, w p ≤ M)
     (hplane : ∀ p : R3, p 2 = 0 → w p ≤ 0) (p : R3) (hp : p ∈ LowerHalfSpace) :
     w p ≤ 0 := by
+  rcases lt_or_ge M 0 with hMneg | hM
+  · exact (hb p hp).trans hMneg.le
   by_cases hp0 : p 2 = 0
   · exact hplane p hp0
   have hpneg : p 2 < 0 := lt_of_le_of_ne hp hp0
@@ -126,7 +128,9 @@ private theorem nonpos_of_boundary_nonpos {w : R3 → ℝ}
     closure_minimal (fun y (hy : y ∈ U) => (show y 2 < 0 from hy.2).le)
       (isClosed_le hzcont continuous_const)
   let v : R3 → ℝ := w + (2 * M * R) • kernel R
-  have hk (y : R3) (hy : y ∈ LowerHalfSpace) := kernel_harmonic hRpos hy
+  have hk (y : R3) (hy : y ∈ LowerHalfSpace) := kernel_harmonic (sub_ne_zero.mp
+    (norm_pos_iff.mp (lt_of_lt_of_le (sub_pos.mpr (lt_of_le_of_lt hy hRpos))
+      (depth_le_norm_sub R y))))
   have hvc : ContinuousOn v (closure U) := (hc.mono hcl).add
     (continuousOn_const.smul fun y hy => (hk y (hcl hy)).1.continuousAt.continuousWithinAt)
   have hvh : HarmonicOnNhd v U := fun y hy =>
@@ -190,27 +194,25 @@ private theorem exists_boundary_majorant (φ : SchwartzMap R2 ℝ) :
   dsimp [C]
   nlinarith [mul_le_mul_of_nonneg_left (boundary_distance_le x) (abs_nonneg (φ x))]
 
--- Boundedness already suffices for comparison, so the stated decay hypothesis is redundant.
-set_option linter.unusedVariables false in
 /-- **Decay of bounded harmonic extensions of Schwartz data in a half-space.** Write a point of
 $\mathbb{R}^3$ as $(x, z)$ with $x = (x_1, x_2) \in \mathbb{R}^2$ and $z \in \mathbb{R}$. Let
 $\phi : \mathbb{R}^2 \to \mathbb{R}$ be a Schwartz function and let
 $u : \mathbb{R}^3 \to \mathbb{R}$ be harmonic at every point of the open lower half-space
 $\{(x, z) : z < 0\}$, continuous on the closed lower half-space $\{(x, z) : z \le 0\}$ and bounded
-there, with $u(x, 0) = \phi(x)$ for every $x \in \mathbb{R}^2$. Suppose that $u(x, z) \to 0$ as
-$z \to -\infty$ uniformly in $x$: for every $\varepsilon > 0$ there is $z_0$ such that
-$|u(x, z)| < \varepsilon$ for all $z \le z_0$ and all $x \in \mathbb{R}^2$. Then there is a
+there, with $u(x, 0) = \phi(x)$ for every $x \in \mathbb{R}^2$. Then there is a
 constant $C > 0$ such that $|u(x, z)| \le C (1 + |z|)^{-1}$ for all $z \le 0$ and all
 $x \in \mathbb{R}^2$.
 
-Boundedness of $u$ is not among the hypotheses of the source problem, but the bound fails without
-it: adding to the Poisson extension of $\phi$ the harmonic function $\operatorname{Im} G(x_1 + iz)$
-built from Newman's entire function $G$, which vanishes on $z = 0$ and as $z \to -\infty$ but is
-unbounded near the boundary, gives a counterexample.
+The source problem assumes instead that $u(x, z) \to 0$ as $z \to -\infty$ uniformly in $x$, and
+does not assume that $u$ is bounded. No decay assumption is needed here: the source statement with
+boundedness added is the special case in which $u$ also decays uniformly. Boundedness cannot be
+dropped, even when $u$ decays: adding to the Poisson extension of $\phi$ the harmonic function
+$\operatorname{Im} G(x_1 + iz)$ built from Newman's entire function $G$, which vanishes on $z = 0$
+and as $z \to -\infty$ but is unbounded near the boundary, gives a counterexample.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Operator theory; Integral,
 integro-differential, and pseudodifferential operators),
-`benchmark/level2/ma_proofbench_l2_72.lean` at openbmb/ma-proofbench@31bab4c, with the change
+`benchmark/level2/ma_proofbench_l2_72.lean` at openbmb/ma-proofbench@31bab4c, with the changes
 above.
 -/
 public theorem exists_abs_le_inv_one_add_abs_of_harmonic_lowerHalfSpace
@@ -219,19 +221,16 @@ public theorem exists_abs_le_inv_one_add_abs_of_harmonic_lowerHalfSpace
   (hu_harmonic : InnerProductSpace.HarmonicOnNhd u OpenLowerHalfSpace)
   (hu_cont : ContinuousOn u LowerHalfSpace)
   (hu_bdd : ∃ M : ℝ, ∀ p ∈ LowerHalfSpace, |u p| ≤ M)
-  (hu_boundary : ∀ x : R2, u (point3 x 0) = φ x)
-  (hu_decay :
-    ∀ ε : ℝ, 0 < ε →
-      ∀ᶠ z : ℝ in Filter.atBot, ∀ x : R2, |u (point3 x z)| < ε) :
+  (hu_boundary : ∀ x : R2, u (point3 x 0) = φ x) :
   ∃ C : ℝ, 0 < C ∧
     ∀ z : ℝ, z ≤ 0 →
       ∀ x : R2, |u (point3 x z)| ≤ C * (1 + |z|)⁻¹ := by
   obtain ⟨C, hC, htrace⟩ := exists_boundary_majorant φ
   obtain ⟨M, hM⟩ := hu_bdd
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0 (by simp [LowerHalfSpace]))
   let B : R3 → ℝ := C • kernel 1
   have hB (p : R3) (hp : p ∈ LowerHalfSpace) : HarmonicAt B p :=
-    (kernel_harmonic zero_lt_one hp).const_smul
+    (kernel_harmonic (sub_ne_zero.mp (norm_pos_iff.mp (lt_of_lt_of_le
+      (sub_pos.mpr (lt_of_le_of_lt hp zero_lt_one)) (depth_le_norm_sub 1 p))))).const_smul
   have hB0 (p : R3) : 0 ≤ B p := mul_nonneg hC.le (inv_nonneg.mpr (norm_nonneg _))
   have hplane (p : R3) (hp : p 2 = 0) : |u p| ≤ B p := by
     obtain ⟨x, rfl⟩ := exists_point3_of_height_zero hp
@@ -241,7 +240,7 @@ public theorem exists_abs_le_inv_one_add_abs_of_harmonic_lowerHalfSpace
       (hc : ContinuousOn f LowerHalfSpace) (hle : ∀ p, f p ≤ |u p|) (p : R3)
       (hp : p ∈ LowerHalfSpace) : f p ≤ B p := by
     apply sub_nonpos.mp
-    apply nonpos_of_boundary_nonpos (w := f - B) _ _ hM0 _ _ p hp
+    apply nonpos_of_boundary_nonpos (w := f - B) (M := M) _ _ _ _ p hp
     · exact fun y hy => (hf y hy).sub (hB y (show y 2 < 0 from hy).le)
     · exact hc.sub fun y hy => (hB y hy).1.continuousAt.continuousWithinAt
     · exact fun y hy => (sub_le_self _ (hB0 y)).trans ((hle y).trans (hM y hy))

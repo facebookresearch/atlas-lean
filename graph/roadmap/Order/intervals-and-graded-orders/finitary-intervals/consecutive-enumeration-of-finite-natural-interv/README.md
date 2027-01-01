@@ -9,3 +9,5 @@ For equal endpoints the length is one, not zero; the extra one accounts for the 
 ## Statements
 
 - [Consecutive enumeration of finite natural intervals (`Nat.Icc_eq_range'`)](consecutive-enumeration-of-finite-natural-interv.md).
+- [Cardinality of a right-open interval of natural numbers](cardinality-of-a-right-open-natural-interval.md), for $[a,b)$ (`Nat.card_Ico`).
+- [Cardinality of a left-open interval of natural numbers](cardinality-of-a-left-open-natural-interval.md), for $(a,b]$ (`Nat.card_Ioc`).

@@ -1,8 +1,10 @@
 # Rings of sequences indexed by a monoid
 
-For a commutative ring $R$ and a monoid $M$, the ring of $M$-sequences is the ring of all maps from $M$ to $R$ under pointwise operations, on which $M$ acts by shifting the index.
+For a semiring $R$ and a monoid $M$, the semiring of $M$-sequences is the semiring of all maps from $M$ to $R$ under pointwise operations, on which $M$ acts by shifting the index.
 
-Let $M$ be a monoid and $R$ a [commutative ring with identity](../../rings-and-fields/commutative-ring-with-identity.md). The ring $R^M$ of *$M$-sequences* is the ring of all maps $x \colon M \to R$, written $x = (x_\ell)_{\ell \in M}$, with pointwise addition and multiplication. The shifts form an action of $M$ on $R^M$ by [ring endomorphisms](monoid-actions-on-rings.md): for $m \in M$, the shift $\sigma^m\bigl((x_\ell)_{\ell \in M}\bigr) = (x_{\ell m})_{\ell \in M}$ is a ring endomorphism of $R^M$, and $m \mapsto \sigma^m$ is a monoid homomorphism from $M$ to the ring endomorphisms of $R^M$ under composition, so $\sigma^1$ is the identity and $\sigma^{m_1} \sigma^{m_2} = \sigma^{m_1 m_2}$ for all $m_1, m_2 \in M$.
+Let $M$ be a monoid and $R$ a semiring. The semiring $R^M$ of *$M$-sequences* is the semiring of all maps $x \colon M \to R$, written $x = (x_\ell)_{\ell \in M}$, with pointwise addition and multiplication. The shifts form an action of $M$ on $R^M$ by [semiring endomorphisms](monoid-actions-on-rings.md): for $m \in M$, the shift $\sigma^m\bigl((x_\ell)_{\ell \in M}\bigr) = (x_{\ell m})_{\ell \in M}$ is a semiring endomorphism of $R^M$, and $m \mapsto \sigma^m$ is a monoid homomorphism from $M$ to the semiring endomorphisms of $R^M$ under composition, so $\sigma^1$ is the identity and $\sigma^{m_1} \sigma^{m_2} = \sigma^{m_1 m_2}$ for all $m_1, m_2 \in M$.
+
+When $R$ is a [commutative ring with identity](../../rings-and-fields/commutative-ring-with-identity.md), $R^M$ is the ring of $M$-sequences of the source's Example 2.8, a special case of the statement above.
 
 ## Remarks
 

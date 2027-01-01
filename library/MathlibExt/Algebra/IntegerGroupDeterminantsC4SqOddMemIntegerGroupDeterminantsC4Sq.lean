@@ -31,7 +31,7 @@ namespace MetaMathlibExt
 
 open Matrix
 
-private theorem determinant_factorization (a : Fin 4 × Fin 4 → ℤ) :
+public theorem c4Sq_groupDet_factorization (a : Fin 4 × Fin 4 → ℤ) :
     (circulant a).det = circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a) *
       Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a) := by
   let f (k r : Fin 4) : ℂ := ∑ s : Fin 4, Complex.I ^ (k.val * s.val) * (a (r, s) : ℂ)
@@ -109,6 +109,17 @@ public def c4SqExceptionalSet : Set ℤ :=
     8 * n - 3 ∈ primesFiveModEight ∧ ¬ k + l ≡ m + n [ZMOD 2] ∧
     z = (8 * k - 3) * (8 * l - 3) * (8 * m - 3) * (8 * n - 3)}
 
+/-- **The exceptional set $A$ contains $1625$.** Let $P$ be the set of positive primes
+$p \equiv -3 \pmod 8$ and $A$ the set of products $(8k-3)(8l-3)(8m-3)(8n-3)$ with
+$k, l, m, n \in \mathbb{Z}$, $8l-3, 8m-3, 8n-3 \in P$ and $k + l \not\equiv m + n \pmod 2$.
+Then $1625 \in A$: take $k = l = m = 1$ and $n = 2$, so that $1625 = 5 \cdot 5 \cdot 5 \cdot 13$.
+
+Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
+C_4^2*, INTEGERS 24 (2024), Article A30, Theorem 1 (definition of `A`). -/
+public theorem mem_c4SqExceptionalSet_1625 : (1625 : ℤ) ∈ c4SqExceptionalSet :=
+  ⟨1, 1, 1, 2, five_thirteen_mem_primesFiveModEight.1, five_thirteen_mem_primesFiveModEight.1,
+    five_thirteen_mem_primesFiveModEight.2, by decide, by norm_num⟩
+
 /-- **Odd integer group determinants of $C_4 \times C_4$.** Let $C_4$ be the cyclic group of
 order $4$, $S(C_4^2)$ the set of integer group determinants of $C_4 \times C_4$ and $P$ the set
 of positive primes $p \equiv -3 \pmod 8$, and let $A$ be the set of products
@@ -123,7 +134,7 @@ public theorem odd_mem_integerGroupDeterminants_c4Sq {z : ℤ}
     (∃ m : ℤ, z = 16 * m + 1) ∨ z ∈ c4SqExceptionalSet := by
   obtain ⟨a, rfl⟩ := hz
   change Odd (circulant a).det at hodd
-  have hfactor := determinant_factorization a
+  have hfactor := c4Sq_groupDet_factorization a
   have hparts : Odd (circulantDetFour (c4SqB a)) ∧ Odd (circulantDetFour (c4SqC a)) ∧
       Odd (Zsqrtd.norm (c4SqBeta a)) ∧ Odd (Zsqrtd.norm (c4SqGamma a)) := by
     rw [hfactor] at hodd

@@ -46,20 +46,30 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C]
   {S : ShortComplex C} (s : S.Splitting) {H K : C ⥤ D} [H.Additive] [K.Additive]
   (a : H ⟶ K) (P : D)
 
-include s in
 /-- Last-endpoint monicity earns injectivity on the fixed-source Hom quotient.
 
 \(a_{S_3}\text{ monic}\Longrightarrow\overline a_{S,P}\text{ injective}\).
+
+This holds for every short complex S: no splitting is needed. The split setting of this file is
+the special case.
 
 Source: derived here. -/
 theorem homQuotientNatTrans_injective_of_mono_last
     [Mono (a.app S.X₃)] :
       Function.Injective (homQuotientNatTrans (S := S) a P) := by
-  intro x y h
-  apply (homQuotientEquiv (s.map H) P).injective
+  intro x y
+  refine QuotientAddGroup.induction_on x (fun x => ?_)
+  refine QuotientAddGroup.induction_on y (fun y => ?_)
+  intro hxy
+  rw [homQuotientNatTrans_mk, homQuotientNatTrans_mk] at hxy
+  apply (homQuotient_mk_eq_iff (S := S.map H) x y).mpr
+  have he := (homQuotient_mk_eq_iff (S := S.map K) _ _).mp hxy
+  change (x ≫ a.app S.X₂) ≫ K.map S.g = (y ≫ a.app S.X₂) ≫ K.map S.g at he
+  change x ≫ H.map S.g = y ≫ H.map S.g
   apply (cancel_mono (a.app S.X₃)).mp
-  have hw := congrArg (homQuotientEquiv (s.map K) P) h
-  simpa only [homQuotientNatTrans_reader] using hw
+  simp only [Category.assoc] at he ⊢
+  rw [← a.naturality] at he
+  exact he
 
 include s in
 /-- Point-map lifting at the last endpoint earns surjectivity on Hom quotients.
@@ -102,7 +112,7 @@ Source: derived here. -/
 theorem homQuotientNatTrans_bijective_of_isIso_last
     [IsIso (a.app S.X₃)] :
       Function.Bijective (homQuotientNatTrans (S := S) a P) := by
-  refine ⟨homQuotientNatTrans_injective_of_mono_last s a P, ?_⟩
+  refine ⟨homQuotientNatTrans_injective_of_mono_last a P, ?_⟩
   exact homQuotientNatTrans_surjective_of_last_retraction s a P
     (inv (a.app S.X₃)) (IsIso.inv_hom_id _)
 

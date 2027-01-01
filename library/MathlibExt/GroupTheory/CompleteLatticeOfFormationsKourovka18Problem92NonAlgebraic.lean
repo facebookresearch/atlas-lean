@@ -274,8 +274,7 @@ Urban, Results on problems from the Kourovka Notebook, preprint, version 4, 19 S
 Section 3.29 (Problem 18.92): with F_S the finite groups whose order has all prime divisors in S,
 {F_S : S finite} ∪ {F_P} is not algebraic and the formations with prime sets ∅, {2}, {2, 3}, {5}, P
 form a pentagon N_5; an AI solution confirmed by A. N. Skiba, accepted in the Kourovka Notebook
-(21st issue),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+(21st issue).
 -/
 public theorem nonAlgebraicCompleteLatticeOfFormations_holds :
     nonAlgebraicCompleteLatticeOfFormations := by

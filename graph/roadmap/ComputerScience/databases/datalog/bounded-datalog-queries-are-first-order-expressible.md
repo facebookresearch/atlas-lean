@@ -37,7 +37,7 @@ $S(x, y) \vee T(x, y)$.
 
 - [Datalog queries are equivalent to infinitary unions of conjunctive queries](homomorphism-preservation-and-containment/datalog-queries-are-equivalent-to-infinitary-ucqs.md)
 - [Datalog queries are preserved under homomorphisms](homomorphism-preservation-and-containment/datalog-queries-are-preserved-under-homomorphisms.md)
-- [Positive relational algebra = unions of conjunctive queries = positive existential calculus](../relational-calculus/positive-relational-algebra-unions-of-conjunctive-queries-po.md)
+- [Positive existential calculus equals unions of conjunctive queries and SPJRU](../relational-calculus/positive-existential-calculus-equals-unions-of-conjunctive-queries.md)
 - [Homomorphism preservation theorem on finite structures](../../../Logic/model-theory/locality-and-preservation-in-the-finite/homomorphism-preservation-theorem-on-finite-structures.md)
 - [Least model equals least fixpoint for Datalog](least-model-equals-least-fixpoint-for-datalog.md)
 - [The immediate consequence operator is monotone](fixpoint-semantics/the-immediate-consequence-operator-is-monotone.md)

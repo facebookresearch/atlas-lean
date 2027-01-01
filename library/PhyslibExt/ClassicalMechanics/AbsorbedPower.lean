@@ -79,18 +79,9 @@ open MeasureTheory intervalIntegral
 
 private theorem hasDerivAt_harmonic (A B ω t : ℝ) :
     HasDerivAt (fun u => A * Real.cos (ω * u) + B * Real.sin (ω * u))
-      (-A * ω * Real.sin (ω * t) + B * ω * Real.cos (ω * t)) t := by
-  have hlin : HasDerivAt (fun u : ℝ => ω * u) ω t := by
-    have h := (hasDerivAt_id' t).const_mul ω
-    simpa using h
-  have hcos : HasDerivAt (fun u => Real.cos (ω * u)) (-Real.sin (ω * t) * ω) t :=
-    hlin.cos
-  have hsin : HasDerivAt (fun u => Real.sin (ω * u)) (Real.cos (ω * t) * ω) t :=
-    hlin.sin
-  have h := (hcos.const_mul A).add (hsin.const_mul B)
-  have hval : A * (-Real.sin (ω * t) * ω) + B * (Real.cos (ω * t) * ω)
-      = -A * ω * Real.sin (ω * t) + B * ω * Real.cos (ω * t) := by ring
-  rwa [hval] at h
+      (-A * ω * Real.sin (ω * t) + B * ω * Real.cos (ω * t)) t :=
+  (((hasDerivAt_const_mul ω).cos.const_mul A).add
+    ((hasDerivAt_const_mul ω).sin.const_mul B)).congr_deriv (by ring)
 
 private theorem deriv_deriv_harmonic (A B ω t : ℝ) :
     deriv (deriv (fun u => A * Real.cos (ω * u) + B * Real.sin (ω * u))) t
@@ -105,20 +96,6 @@ private theorem deriv_deriv_harmonic (A B ω t : ℝ) :
   ring
 
 /-! ## B. Period integrals -/
-
-private theorem continuous_cos_linear (c : ℝ) :
-    Continuous (fun t : ℝ => Real.cos (c * t)) :=
-  Real.continuous_cos.comp (continuous_const.mul continuous_id)
-
-private theorem continuous_sin_linear (c : ℝ) :
-    Continuous (fun t : ℝ => Real.sin (c * t)) :=
-  Real.continuous_sin.comp (continuous_const.mul continuous_id)
-
-private theorem integral_cos_linear_eq_zero {c a T : ℝ} (hc : c ≠ 0)
-    (hend : Real.sin (c * (a + T)) = Real.sin (c * a)) :
-    ∫ t in a..(a + T), Real.cos (c * t) = 0 := by
-  rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ => Real.cos x) hc,
-    integral_cos, hend, sub_self, smul_zero]
 
 private theorem integral_sin_linear_eq_zero {c a T : ℝ} (hc : c ≠ 0)
     (hend : Real.cos (c * (a + T)) = Real.cos (c * a)) :
@@ -142,29 +119,9 @@ private theorem cos_endpoint {ω a T : ℝ} (hT : ω * T = 2 * Real.pi) :
     Real.cos (ω * (a + T)) = Real.cos (ω * a) := by
   rw [endpoint_key hT, Real.cos_add_two_pi]
 
-private theorem sin_endpoint2 {ω a T : ℝ} (hT : ω * T = 2 * Real.pi) :
-    Real.sin (2 * ω * (a + T)) = Real.sin (2 * ω * a) := by
-  rw [endpoint_key2 hT, Real.sin_add_two_pi, Real.sin_add_two_pi]
-
 private theorem cos_endpoint2 {ω a T : ℝ} (hT : ω * T = 2 * Real.pi) :
     Real.cos (2 * ω * (a + T)) = Real.cos (2 * ω * a) := by
   rw [endpoint_key2 hT, Real.cos_add_two_pi, Real.cos_add_two_pi]
-
-private theorem integral_cos_omega {ω a T : ℝ} (hω : ω ≠ 0)
-    (hT : ω * T = 2 * Real.pi) :
-    ∫ t in a..(a + T), Real.cos (ω * t) = 0 :=
-  integral_cos_linear_eq_zero (c := ω) hω (sin_endpoint hT)
-
-private theorem integral_sin_omega {ω a T : ℝ} (hω : ω ≠ 0)
-    (hT : ω * T = 2 * Real.pi) :
-    ∫ t in a..(a + T), Real.sin (ω * t) = 0 :=
-  integral_sin_linear_eq_zero (c := ω) hω (cos_endpoint hT)
-
-private theorem integral_cos_2omega {ω a T : ℝ} (hω : ω ≠ 0)
-    (hT : ω * T = 2 * Real.pi) :
-    ∫ t in a..(a + T), Real.cos (2 * ω * t) = 0 := by
-  have hc : 2 * ω ≠ 0 := mul_ne_zero two_ne_zero hω
-  exact integral_cos_linear_eq_zero (c := 2 * ω) hc (sin_endpoint2 hT)
 
 private theorem integral_sin_2omega {ω a T : ℝ} (hω : ω ≠ 0)
     (hT : ω * T = 2 * Real.pi) :
@@ -215,82 +172,30 @@ private theorem integral_sin_mul_cos_period {ω a T : ℝ} (hω : ω ≠ 0)
 
 /-! ## C. Complex response and oscillator equation -/
 
-private theorem resp_z_eq {ω₀ γ ω : ℝ} :
-    ((ω₀ : ℂ) ^ 2 - (ω : ℂ) ^ 2 + Complex.I * (γ : ℂ) * (ω : ℂ))
-      = ((ω₀ ^ 2 - ω ^ 2 : ℝ) : ℂ) + ((γ * ω : ℝ) : ℂ) * Complex.I := by
-  push_cast
-  ring
-
-private theorem resp_w_re {m ω₀ γ ω : ℝ} :
-    ((m : ℂ) * ((ω₀ : ℂ) ^ 2 - (ω : ℂ) ^ 2 + Complex.I * (γ : ℂ) * (ω : ℂ))).re
-      = m * (ω₀ ^ 2 - ω ^ 2) := by
-  rw [resp_z_eq]
-  simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-    mul_zero, zero_mul, mul_one, sub_zero, add_zero, zero_add, sub_self]
-
-private theorem resp_w_im {m ω₀ γ ω : ℝ} :
-    ((m : ℂ) * ((ω₀ : ℂ) ^ 2 - (ω : ℂ) ^ 2 + Complex.I * (γ : ℂ) * (ω : ℂ))).im
-      = m * (γ * ω) := by
-  rw [resp_z_eq]
-  simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im,
-    mul_zero, zero_mul, mul_one, add_zero, zero_add, sub_self]
-
-private theorem xhat_re {F₀ m ω₀ γ ω : ℝ} (hm : m ≠ 0)
+/-- For real `F₀`, `m`, `ω₀`, `γ`, `ω` with `m ≠ 0` and `D = (ω₀² - ω²)² + (2(γ/2)ω)² ≠ 0`, the
+complex response `F₀ / (m * (ω₀² - ω² + iγω))` equals `A - B * i` with
+`A = (F₀/m) * (ω₀² - ω²) / D` and `B = (F₀/m) * (2(γ/2)ω) / D`. -/
+private lemma xhat_eq {F₀ m ω₀ γ ω : ℝ} (hm : m ≠ 0)
     (hD : (ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2 ≠ 0) :
-    ((F₀ : ℂ) / ((m : ℂ) * ((ω₀ : ℂ) ^ 2 - (ω : ℂ) ^ 2 +
-      Complex.I * (γ : ℂ) * (ω : ℂ)))).re
-      = (F₀ / m) * (ω₀ ^ 2 - ω ^ 2) / ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2) := by
-  have hb : (2 : ℝ) * (γ / 2) * ω = γ * ω := by ring
-  have hD' : (ω₀ ^ 2 - ω ^ 2) ^ 2 + (γ * ω) ^ 2 ≠ 0 := by
-    rw [← hb]
-    exact hD
-  rw [Complex.div_re, Complex.ofReal_re, Complex.ofReal_im, Complex.normSq_apply,
-    resp_w_re, resp_w_im]
-  have hnorm : (m * (ω₀ ^ 2 - ω ^ 2)) * (m * (ω₀ ^ 2 - ω ^ 2)) +
-      (m * (γ * ω)) * (m * (γ * ω))
-      = m ^ 2 * ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (γ * ω) ^ 2) := by ring
-  rw [hnorm, hb]
-  have hY : m ^ 2 * ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (γ * ω) ^ 2) ≠ 0 :=
-    mul_ne_zero (pow_ne_zero 2 hm) hD'
-  field_simp
-  ring
-
-private theorem xhat_im {F₀ m ω₀ γ ω : ℝ} (hm : m ≠ 0)
-    (hD : (ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2 ≠ 0) :
-    ((F₀ : ℂ) / ((m : ℂ) * ((ω₀ : ℂ) ^ 2 - (ω : ℂ) ^ 2 +
-      Complex.I * (γ : ℂ) * (ω : ℂ)))).im
-      = -((F₀ / m) * (2 * (γ / 2) * ω) / ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2)) := by
-  have hb : (2 : ℝ) * (γ / 2) * ω = γ * ω := by ring
-  have hD' : (ω₀ ^ 2 - ω ^ 2) ^ 2 + (γ * ω) ^ 2 ≠ 0 := by
-    rw [← hb]
-    exact hD
-  rw [Complex.div_im, Complex.ofReal_re, Complex.ofReal_im, Complex.normSq_apply,
-    resp_w_re, resp_w_im]
-  have hnorm : (m * (ω₀ ^ 2 - ω ^ 2)) * (m * (ω₀ ^ 2 - ω ^ 2)) +
-      (m * (γ * ω)) * (m * (γ * ω))
-      = m ^ 2 * ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (γ * ω) ^ 2) := by ring
-  rw [hnorm, hb]
-  have hY : m ^ 2 * ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (γ * ω) ^ 2) ≠ 0 :=
-    mul_ne_zero (pow_ne_zero 2 hm) hD'
-  field_simp
-  ring
-
-private theorem exp_arg_eq {ω t : ℝ} :
-    Complex.I * (ω : ℂ) * (t : ℂ) = ((ω * t : ℝ) : ℂ) * Complex.I := by
+    (F₀ : ℂ) / ((m : ℂ) * ((ω₀ : ℂ) ^ 2 - (ω : ℂ) ^ 2 + Complex.I * (γ : ℂ) * (ω : ℂ)))
+      = (((F₀ / m) * (ω₀ ^ 2 - ω ^ 2) /
+          ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2) : ℝ) : ℂ) -
+        (((F₀ / m) * (2 * (γ / 2) * ω) /
+          ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2) : ℝ) : ℂ) * Complex.I := by
+  have hsplit {F m a g z : ℂ} (hm : m ≠ 0) (hz : z ≠ 0) (hz' : a - g * Complex.I ≠ 0) :
+      F / (m * z) = F / m * a / (z * (a - g * Complex.I)) -
+        F / m * g / (z * (a - g * Complex.I)) * Complex.I := by
+    field_simp
+  have hprod : ((ω₀ : ℂ) ^ 2 - (ω : ℂ) ^ 2 + Complex.I * (γ : ℂ) * (ω : ℂ)) *
+      (((ω₀ ^ 2 - ω ^ 2 : ℝ) : ℂ) - ((2 * (γ / 2) * ω : ℝ) : ℂ) * Complex.I) =
+      (((ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2 : ℝ) : ℂ) := by
+    push_cast
+    linear_combination (-(γ : ℂ) ^ 2 * (ω : ℂ) ^ 2) * Complex.I_sq
+  have hD' := hprod.trans_ne (Complex.ofReal_ne_zero.mpr hD)
+  rw [hsplit (Complex.ofReal_ne_zero.mpr hm) (left_ne_zero_of_mul hD')
+    (right_ne_zero_of_mul hD'), hprod]
   push_cast
-  ring
-
-private theorem exp_factor_re {ω t : ℝ} :
-    (Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ))).re = Real.cos (ω * t) := by
-  rw [exp_arg_eq]
-  exact Complex.exp_ofReal_mul_I_re _
-
-private theorem exp_factor_im {ω t : ℝ} :
-    (Complex.exp (Complex.I * (ω : ℂ) * (t : ℂ))).im = Real.sin (ω * t) := by
-  rw [exp_arg_eq]
-  exact Complex.exp_ofReal_mul_I_im _
+  rfl
 
 private theorem x_eq_harmonic {F₀ m ω₀ γ ω t : ℝ} (hm : m ≠ 0)
     (hD : (ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2 ≠ 0) :
@@ -301,7 +206,10 @@ private theorem x_eq_harmonic {F₀ m ω₀ γ ω t : ℝ} (hm : m ≠ 0)
         Real.cos (ω * t) +
       (F₀ / m) * (2 * (γ / 2) * ω) / ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (2 * (γ / 2) * ω) ^ 2) *
         Real.sin (ω * t) := by
-  rw [Complex.mul_re, exp_factor_re, exp_factor_im, xhat_re hm hD, xhat_im hm hD]
+  rw [xhat_eq hm hD, show Complex.I * (ω : ℂ) * (t : ℂ) = ((ω * t : ℝ) : ℂ) * Complex.I by
+    push_cast; ring, Complex.mul_re, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
+  simp only [Complex.sub_re, Complex.sub_im, Complex.re_ofReal_mul,
+    Complex.im_ofReal_mul, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
   ring
 
 private theorem denom_ne_zero {ω₀ γ ω : ℝ} (hγ : 0 < γ) (hω : 0 < ω) :
@@ -368,13 +276,10 @@ private theorem power_input_integral {F₀ ω a T : ℝ} (x : ℝ → ℝ) {A B 
   have hint1 : IntervalIntegrable
       (fun t => (-F₀ * A * ω) * (Real.sin (ω * t) * Real.cos (ω * t)))
       volume a (a + T) :=
-    (continuous_const.mul
-      ((continuous_sin_linear ω).mul (continuous_cos_linear ω))).intervalIntegrable
-      a (a + T)
+    Continuous.intervalIntegrable (by fun_prop) _ _
   have hint2 : IntervalIntegrable
       (fun t => (F₀ * B * ω) * (Real.cos (ω * t) ^ 2)) volume a (a + T) :=
-    (continuous_const.mul
-      ((continuous_cos_linear ω).pow 2)).intervalIntegrable a (a + T)
+    Continuous.intervalIntegrable (by fun_prop) _ _
   rw [heq, intervalIntegral.integral_add hint1 hint2,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
     integral_sin_mul_cos_period hω hT, integral_cos_sq_period hω hT]
@@ -400,23 +305,17 @@ private theorem power_diss_integral {ω a T : ℝ} (x : ℝ → ℝ) {A B : ℝ}
   have hintS : IntervalIntegrable
       (fun t => (A ^ 2 * ω ^ 2) * (Real.sin (ω * t) ^ 2) +
         (B ^ 2 * ω ^ 2) * (Real.cos (ω * t) ^ 2)) volume a (a + T) :=
-    ((continuous_const.mul ((continuous_sin_linear ω).pow 2)).add
-      (continuous_const.mul ((continuous_cos_linear ω).pow 2))).intervalIntegrable
-      a (a + T)
+    Continuous.intervalIntegrable (by fun_prop) _ _
   have hint1 : IntervalIntegrable
       (fun t => (A ^ 2 * ω ^ 2) * (Real.sin (ω * t) ^ 2)) volume a (a + T) :=
-    (continuous_const.mul
-      ((continuous_sin_linear ω).pow 2)).intervalIntegrable a (a + T)
+    Continuous.intervalIntegrable (by fun_prop) _ _
   have hint2 : IntervalIntegrable
       (fun t => (B ^ 2 * ω ^ 2) * (Real.cos (ω * t) ^ 2)) volume a (a + T) :=
-    (continuous_const.mul
-      ((continuous_cos_linear ω).pow 2)).intervalIntegrable a (a + T)
+    Continuous.intervalIntegrable (by fun_prop) _ _
   have hint3 : IntervalIntegrable
       (fun t => (-2 * A * B * ω ^ 2) * (Real.sin (ω * t) * Real.cos (ω * t)))
       volume a (a + T) :=
-    (continuous_const.mul
-      ((continuous_sin_linear ω).mul (continuous_cos_linear ω))).intervalIntegrable
-      a (a + T)
+    Continuous.intervalIntegrable (by fun_prop) _ _
   rw [heq, intervalIntegral.integral_add hintS hint3,
     intervalIntegral.integral_add hint1 hint2, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
@@ -503,14 +402,7 @@ private theorem partA {m ω₀ γ F₀ ω : ℝ} (x : ℝ → ℝ)
 private theorem partB {F₀ m ω₀ γ : ℝ} (hm : 0 < m) (hω₀ : 0 < ω₀) (hγ : 0 < γ) :
     F₀ ^ 2 / (2 * m) * (γ * ω₀ ^ 2) / ((ω₀ ^ 2 - ω₀ ^ 2) ^ 2 + γ ^ 2 * ω₀ ^ 2) =
       F₀ ^ 2 / (2 * m * γ) := by
-  have hmne : m ≠ 0 := ne_of_gt hm
-  have hγne : γ ≠ 0 := ne_of_gt hγ
-  have hω₀ne : ω₀ ≠ 0 := ne_of_gt hω₀
-  have h1 : (ω₀ ^ 2 - ω₀ ^ 2) ^ 2 + γ ^ 2 * ω₀ ^ 2 = γ ^ 2 * ω₀ ^ 2 := by ring
-  rw [h1]
-  have h2 : γ ^ 2 * ω₀ ^ 2 ≠ 0 :=
-    mul_ne_zero (pow_ne_zero 2 hγne) (pow_ne_zero 2 hω₀ne)
-  have h3 : 2 * m * γ ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero hmne) hγne
+  rw [sub_self, zero_pow two_ne_zero, zero_add]
   field_simp
 
 private theorem partC {F₀ m ω₀ γ ω : ℝ} (hm : 0 < m) (hω₀ : 0 < ω₀) (hγ : 0 < γ)
@@ -556,16 +448,7 @@ private theorem partC {F₀ m ω₀ γ ω : ℝ} (hm : 0 < m) (hω₀ : 0 < ω�
       · intro h
         rw [h, zero_add]
     rw [hsq0]
-    constructor
-    · intro h
-      have h2a : ω₀ ^ 2 - ω ^ 2 = 0 := (pow_eq_zero_iff two_ne_zero).mp h
-      have h3 : ω₀ ^ 2 = ω ^ 2 := sub_eq_zero.mp h2a
-      have h5 := congrArg Real.sqrt h3.symm
-      rwa [Real.sqrt_sq_eq_abs, Real.sqrt_sq_eq_abs, abs_of_pos hω,
-        abs_of_pos hω₀] at h5
-    · intro h
-      rw [h, sub_self]
-      exact zero_pow two_ne_zero
+    rw [pow_eq_zero_iff two_ne_zero, sub_eq_zero, sq_eq_sq₀ hω₀.le hω.le, eq_comm]
 
 private theorem partD1 {ω₀ γ : ℝ} (hω₀ : 0 < ω₀) (hγ : 0 < γ) :
     0 < (Real.sqrt (γ ^ 2 + 4 * ω₀ ^ 2) - γ) / 2 := by
@@ -657,25 +540,8 @@ private theorem partE {F₀ m ω₀ γ ω : ℝ} (hm : 0 < m) (hω₀ : 0 < ω�
       = (ω ^ 2 - ((Real.sqrt (γ ^ 2 + 4 * ω₀ ^ 2) - γ) / 2) ^ 2) *
         (ω ^ 2 - ((Real.sqrt (γ ^ 2 + 4 * ω₀ ^ 2) + γ) / 2) ^ 2) := by
     linear_combination (ω ^ 2) * hrsum - hrprod
-  rw [hfact, mul_eq_zero, sub_eq_zero, sub_eq_zero]
-  have hM := partD1 hω₀ hγ
-  have hP : 0 < (Real.sqrt (γ ^ 2 + 4 * ω₀ ^ 2) + γ) / 2 :=
-    div_pos (add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _) hγ) two_pos
-  constructor
-  · rintro (h | h)
-    · left
-      have h5 := congrArg Real.sqrt h
-      rwa [Real.sqrt_sq_eq_abs, Real.sqrt_sq_eq_abs, abs_of_pos hω,
-        abs_of_pos hM] at h5
-    · right
-      have h5 := congrArg Real.sqrt h
-      rwa [Real.sqrt_sq_eq_abs, Real.sqrt_sq_eq_abs, abs_of_pos hω,
-        abs_of_pos hP] at h5
-  · rintro (h | h)
-    · left
-      rw [h]
-    · right
-      rw [h]
+  rw [hfact, mul_eq_zero, sub_eq_zero, sub_eq_zero, sq_eq_sq₀ hω.le (partD1 hω₀ hγ).le,
+    sq_eq_sq₀ hω.le (by positivity)]
 
 /-- For positive mass `m`, natural frequency `ω₀`, and damping rate `γ`, and nonzero real
 forcing amplitude `F₀`, the complex response

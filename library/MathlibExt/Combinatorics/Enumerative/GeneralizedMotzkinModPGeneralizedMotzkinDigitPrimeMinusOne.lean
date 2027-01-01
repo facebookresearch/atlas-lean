@@ -66,7 +66,6 @@ public theorem generalizedMotzkin_digit_prime_minus_one
   intro ℓ
   have hℓ : ℓ = p - 2 - m := rfl
   obtain ⟨t, ht⟩ := hp.odd_of_ne_two (ne_of_gt hp2)
-  have hp' : p = 2 * t + 1 := by omega
   have hthalf : (p - 1) / 2 = t := by omega
   let : Fact p.Prime := ⟨hp⟩
   let A : ZMod p := a
@@ -89,154 +88,48 @@ public theorem generalizedMotzkin_digit_prime_minus_one
       apply hDne
       simp [hcon, hA]
     have hfermat : B ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one hB
-    have hT : ∀ r : ℕ, T r = B ^ r := by
-      intro r
-      have hA' : (a : ZMod p) = 0 := hA
-      let reduce := AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
-      have hmap : reduce (trinomialLaurent a b) =
-          LaurentPolynomial.C (b : ZMod p) := by
-        unfold trinomialLaurent
-        rw [← LaurentPolynomial.single_eq_C_mul_T a (-1),
-          ← LaurentPolynomial.single_eq_C_mul_T a 1, ← LaurentPolynomial.single_eq_C b]
-        simp only [reduce, map_add, AddMonoidAlgebra.mapRingHom_single]
-        simp only [LaurentPolynomial.single_eq_C_mul_T, LaurentPolynomial.T_zero, mul_one]
-        change LaurentPolynomial.C (a : ZMod p) * LaurentPolynomial.T (-1) +
-            LaurentPolynomial.C (b : ZMod p) +
-            LaurentPolynomial.C (a : ZMod p) * LaurentPolynomial.T 1 = _
-        simp [hA']
-      have hcast : (centralTrinomial a b r : ZMod p) = (b : ZMod p) ^ r := by
-        change (Int.castRingHom (ZMod p)) ((trinomialLaurent a b ^ r).coeff 0) = _
-        rw [← AddMonoidAlgebra.coeff_mapRingHom]
-        change (reduce (trinomialLaurent a b ^ r)).coeff 0 = _
-        rw [map_pow, hmap, ← (LaurentPolynomial.C (R := ZMod p)).map_pow,
-          LaurentPolynomial.C_apply]
-        exact ite_eq_left rfl
-      exact hcast
+    have hT (r : ℕ) : T r = B ^ r := by
+      have ha : (a : ZMod p) = 0 := hA
+      simp only [T, B, centralTrinomial_cast_eq_coeff, ha, map_zero, zero_mul, zero_add,
+        add_zero, mul_pow, ← Polynomial.C_pow, Polynomial.coeff_C_mul_X_pow, ite_true]
     have hTp : T (p - 1) ^ (k + 1) = 1 := by rw [hT, hfermat, one_pow]
     have hinner : B * T ℓ - T (p - 1) ^ (k + 1) * T (ℓ + 1) = 0 := by
       rw [hT ℓ, hT (ℓ + 1), hTp, one_mul, ← pow_succ', sub_self]
     have hLHS : 2 * A ^ 2 * M = 0 := by rw [hA]; simp
     rw [hLHS, mul_zero, hinner, mul_zero]
-  · have hAcast : (a : ZMod p) ≠ 0 := hA
-    have ha0 : a ≠ 0 := by
-      intro h
-      rw [h] at hAcast
-      exact hAcast Int.cast_zero
-    let c (i : ℕ) : ℤ :=
+  · let c (i : ℕ) : ℤ :=
       if i = 0 then 4 * a ^ 2 - b ^ 2 else if i = 1 then 2 * b else -1
-    have hc0 : c 0 = 4 * a ^ 2 - b ^ 2 := by simp [c]
-    have hc1 : c 1 = 2 * b := by simp [c]
-    have hc2 : c 2 = -1 := by simp [c]
-    have hp1 : p - (p - 1) = 1 := by omega
-    have hp10 : p - (p - 1) - 1 = 0 := by omega
-    have hT0 : centralTrinomial a b 0 = 1 := by
-      simp [centralTrinomial, AddMonoidAlgebra.one_def, -LaurentPolynomial.single_eq_C_mul_T]
-    have hT1 : centralTrinomial a b 1 = b := by
-      simp only [centralTrinomial, trinomialLaurent, pow_one,
-        ← LaurentPolynomial.single_eq_C_mul_T, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-        AddMonoidAlgebra.coeff_single, Finsupp.single_apply, LaurentPolynomial.C_apply]
-      norm_num
-    have h := constantTermLinearCombination_digit_decomposition a b a (.inl ha0) c
-      2 p q m k (p - 1) n hp hp2 (by omega) (by omega) (by omega) hn
-    change (∑ i ∈ Finset.range 3, c i * centralTrinomial a b (n + i)) ≡
-      centralTrinomial a b q *
-        (centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
-          (∑ i ∈ Finset.range (min 2 (p - (p - 1) - 1) + 1),
-            c i * centralTrinomial a b (p - 1 + i)) +
-          centralTrinomial a b (m + 1) *
-            (∑ i ∈ Finset.Icc (p - (p - 1)) 2, c i * centralTrinomial a b (i - (p - (p - 1)))))
-      [ZMOD p] at h
-    have hsumL : (∑ i ∈ Finset.range 3, c i * centralTrinomial a b (n + i)) =
-        (4 * a ^ 2 - b ^ 2) * centralTrinomial a b n +
-          2 * b * centralTrinomial a b (n + 1) - centralTrinomial a b (n + 2) := by
-      simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, hc0, hc1, hc2, add_zero]
-      ring
-    have hsum1 : (∑ i ∈ Finset.range (min 2 (p - (p - 1) - 1) + 1),
-        c i * centralTrinomial a b (p - 1 + i)) =
-        (4 * a ^ 2 - b ^ 2) * centralTrinomial a b (p - 1) := by
-      have hC0 : min 2 (p - (p - 1) - 1) + 1 = 1 := by omega
-      rw [hC0, Finset.sum_range_one, hc0, add_zero]
-    have hsum2 : (∑ i ∈ Finset.Icc (p - (p - 1)) 2,
-        c i * centralTrinomial a b (i - (p - (p - 1)))) = b := by
-      have hIcc12 : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
-      have hIcc : Finset.Icc (p - (p - 1)) 2 = ({1, 2} : Finset ℕ) := by rw [hp1, hIcc12]
-      have h12 : (1 : ℕ) ∉ ({2} : Finset ℕ) := by decide
-      have e1 : (1 : ℕ) - 1 = 0 := by omega
-      have e2 : (2 : ℕ) - 1 = 1 := by omega
-      rw [hIcc, hp1, Finset.sum_insert h12, Finset.sum_singleton, hc1, hc2, e1, e2, hT0, hT1]
-      ring
-    have hterm1 : centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
-        (∑ i ∈ Finset.range (min 2 (p - (p - 1) - 1) + 1),
-          c i * centralTrinomial a b (p - 1 + i)) =
-        centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
-          ((4 * a ^ 2 - b ^ 2) * centralTrinomial a b (p - 1)) := by
-      rw [hsum1]
-    have hterm2 : centralTrinomial a b (m + 1) *
-        (∑ i ∈ Finset.Icc (p - (p - 1)) 2, c i * centralTrinomial a b (i - (p - (p - 1)))) =
-        centralTrinomial a b (m + 1) * b := by
-      rw [hsum2]
-    have hcarry : (4 * a ^ 2 - b ^ 2) * centralTrinomial a b n +
-          2 * b * centralTrinomial a b (n + 1) - centralTrinomial a b (n + 2) ≡
+    have hcarry : 2 * a ^ 2 * generalizedMotzkin a b n ≡
         centralTrinomial a b q *
           (centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
             ((4 * a ^ 2 - b ^ 2) * centralTrinomial a b (p - 1)) +
             centralTrinomial a b (m + 1) * b) [ZMOD p] := by
-      rw [← hsumL, ← hterm1, ← hterm2]
-      exact h
-    rw [← generalizedMotzkin_centralTrinomial_relation] at hcarry
+      have hp1 : p - (p - 1) = 1 := by omega
+      rw [generalizedMotzkin_centralTrinomial_relation]
+      simpa [c, hp1, Finset.sum_range_succ, ← sub_eq_add_neg, two_mul b] using
+        centralTrinomial_two_shift_digit_decomposition a b c p q m k (p - 1) n hp hp2 hm
+          (by omega) hn
     rw [← ZMod.intCast_eq_intCast_iff] at hcarry
     push_cast at hcarry
     have hcarry' : 2 * A ^ 2 * M =
-        T q * (T m * T (p - 1) ^ k * ((4 * A ^ 2 - B ^ 2) * T (p - 1)) +
-          T (m + 1) * B) := hcarry
-    have hfactor : T m * T (p - 1) ^ k * ((4 * A ^ 2 - B ^ 2) * T (p - 1)) =
-        -D * T m * T (p - 1) ^ (k + 1) := by
-      have hD : D = B ^ 2 - 4 * A ^ 2 := rfl
-      rw [pow_succ, hD]
+        T q * (-D * T m * T (p - 1) ^ (k + 1) + T (m + 1) * B) := by
+      dsimp only [A, B, M, T, D]
+      rw [hcarry, pow_succ _ k]
       ring
-    rw [hfactor] at hcarry'
-    have hsym1 : D ^ t * T (m + 1) = D ^ (m + 1) * T ℓ := by
-      by_cases hle : ℓ ≤ t
-      · have hle2 : ℓ ≤ (p - 1) / 2 := by omega
-        have hidx : p - 1 - ℓ = m + 1 := by omega
-        have hexp : t + (t - ℓ) = m + 1 := by omega
-        have h1 := centralTrinomial_mod_prime_symmetry a b p ℓ hp hp2 hle2
-        rw [hidx, hthalf] at h1
-        rw [← ZMod.intCast_eq_intCast_iff] at h1
-        push_cast at h1
-        have h1' : T (m + 1) = D ^ (t - ℓ) * T ℓ := h1
-        rw [h1', ← mul_assoc, ← pow_add, hexp]
-      · have hle' : m + 1 ≤ t := by omega
-        have hle2 : m + 1 ≤ (p - 1) / 2 := by omega
-        have hidx : p - 1 - (m + 1) = ℓ := by omega
-        have hexp : m + 1 + (t - (m + 1)) = t := by omega
-        have h1 := centralTrinomial_mod_prime_symmetry a b p (m + 1) hp hp2 hle2
-        rw [hidx, hthalf] at h1
-        rw [← ZMod.intCast_eq_intCast_iff] at h1
-        push_cast at h1
-        have h1' : T ℓ = D ^ (t - (m + 1)) * T (m + 1) := h1
-        rw [h1', ← mul_assoc, ← pow_add, hexp]
-    have hsym2 : D ^ t * T m = D ^ m * T (ℓ + 1) := by
-      by_cases hle : ℓ + 1 ≤ t
-      · have hle2 : ℓ + 1 ≤ (p - 1) / 2 := by omega
-        have hidx : p - 1 - (ℓ + 1) = m := by omega
-        have hexp : t + (t - (ℓ + 1)) = m := by omega
-        have h1 := centralTrinomial_mod_prime_symmetry a b p (ℓ + 1) hp hp2 hle2
-        rw [hidx, hthalf] at h1
-        rw [← ZMod.intCast_eq_intCast_iff] at h1
-        push_cast at h1
-        have h1' : T m = D ^ (t - (ℓ + 1)) * T (ℓ + 1) := h1
-        rw [h1', ← mul_assoc, ← pow_add, hexp]
-      · have hle' : m ≤ t := by omega
-        have hle2 : m ≤ (p - 1) / 2 := by omega
-        have hidx : p - 1 - m = ℓ + 1 := by omega
-        have hexp : m + (t - m) = t := by omega
-        have h1 := centralTrinomial_mod_prime_symmetry a b p m hp hp2 hle2
-        rw [hidx, hthalf] at h1
-        rw [← ZMod.intCast_eq_intCast_iff] at h1
-        push_cast at h1
-        have h1' : T (ℓ + 1) = D ^ (t - m) * T m := h1
-        rw [h1', ← mul_assoc, ← pow_add, hexp]
+    -- Use the smaller of two complementary indices in the reflection formula.
+    have hsym (i j : ℕ) (hij : i + j = p - 1) : D ^ t * T i = D ^ i * T j := by
+      have mirror (r s : ℕ) (hrs : r + s = p - 1) (hr : r ≤ t) :
+          T s = D ^ (t - r) * T r := by
+        have h := centralTrinomial_mod_prime_symmetry a b p r hp hp2 (by omega)
+        rw [show p - 1 - r = s by omega, hthalf, ← ZMod.intCast_eq_intCast_iff] at h
+        push_cast at h
+        exact h
+      by_cases hi : i ≤ t
+      · rw [mirror i j hij hi, ← mul_assoc, ← pow_add, Nat.add_sub_of_le hi]
+      · rw [mirror j i (by omega) (by omega), ← mul_assoc, ← pow_add,
+          show t + (t - j) = i by omega]
+    have hsym1 := hsym (m + 1) ℓ (by omega)
+    have hsym2 := hsym m (ℓ + 1) (by omega)
     have hsym2' : D ^ t * D * T m = D ^ (m + 1) * T (ℓ + 1) := by
       rw [pow_succ]
       linear_combination D * hsym2

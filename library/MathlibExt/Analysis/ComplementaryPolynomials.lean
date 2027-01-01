@@ -82,8 +82,35 @@ private lemma eval_reflectedConj_circle {F : ℂ[X]} {n : ℕ} (hF : F.natDegree
     (reflectedConj n F).eval (z : ℂ) = (z : ℂ) ^ n * conj (F.eval (z : ℂ)) := by
   rw [eval_reflectedConj hF z.coe_ne_zero, inv_eq_conj z.norm_coe, conj_conj]
 
-private lemma reflectedConj_eq {F : ℂ[X]} {n : ℕ} (hF : F.natDegree ≤ 2 * n)
-    (h : ∀ z, 0 ≤ circleQuot F n z) : reflectedConj (2 * n) F = F := by
+-- A polynomial that is real after division by `z ^ n` on the circle has degree at most `2 * n`.
+private lemma natDegree_le_of_im_eq_zero {F : ℂ[X]} {n : ℕ}
+    (h : ∀ z, (circleQuot F n z).im = 0) : F.natDegree ≤ 2 * n := by
+  by_contra hlt
+  rw [not_le] at hlt
+  have hF0 : F ≠ 0 := by rintro rfl; simp at hlt
+  have : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
+  have : Infinite Circle := Infinite.of_injective _ AddCircle.homeomorphCircle'.injective
+  obtain ⟨k, hk⟩ : ∃ k, F.natDegree = k + 2 * n := ⟨F.natDegree - 2 * n, by omega⟩
+  have heq : reflectedConj F.natDegree F = X ^ k * F := by
+    apply eq_of_infinite_eval_eq
+    refine (Set.infinite_range_of_injective (α := Circle) Circle.coe_injective).mono ?_
+    rintro _ ⟨z, rfl⟩
+    change (reflectedConj F.natDegree F).eval (z : ℂ) = (X ^ k * F).eval (z : ℂ)
+    have hz : (z : ℂ) ≠ 0 := z.coe_ne_zero
+    have hconj : conj (circleQuot F n z) = circleQuot F n z := conj_eq_iff_im.mpr (h z)
+    rw [circleQuot, map_div₀, map_pow, ← inv_eq_conj z.norm_coe,
+      div_eq_iff (pow_ne_zero n (inv_ne_zero hz))] at hconj
+    rw [eval_reflectedConj_circle le_rfl, eval_mul, eval_pow, eval_X, hconj, hk, pow_add,
+      inv_pow, mul_comm 2 n, pow_mul]
+    field_simp
+  have h1 : (reflectedConj F.natDegree F).natDegree ≤ F.natDegree :=
+    (natDegree_reflect_le).trans (max_le le_rfl natDegree_map_le)
+  rw [heq, natDegree_X_pow_mul _ hF0] at h1
+  omega
+
+private lemma reflectedConj_eq {F : ℂ[X]} {n : ℕ}
+    (h : ∀ z, (circleQuot F n z).im = 0) : reflectedConj (2 * n) F = F := by
+  have hF := natDegree_le_of_im_eq_zero h
   have : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
   have : Infinite Circle := Infinite.of_injective _ AddCircle.homeomorphCircle'.injective
   apply eq_of_infinite_eval_eq
@@ -92,7 +119,7 @@ private lemma reflectedConj_eq {F : ℂ[X]} {n : ℕ} (hF : F.natDegree ≤ 2 * 
   change (reflectedConj (2 * n) F).eval (z : ℂ) = F.eval (z : ℂ)
   have hz : (z : ℂ) ^ n ≠ 0 := pow_ne_zero _ z.coe_ne_zero
   have hconj : conj (circleQuot F n z) = circleQuot F n z :=
-    conj_eq_iff_im.mpr (RCLike.nonneg_iff.mp (h z)).2
+    conj_eq_iff_im.mpr (h z)
   have heval : F.eval (z : ℂ) = (z : ℂ) ^ n * circleQuot F n z := by
     rw [circleQuot, mul_comm, div_mul_cancel₀ _ hz]
   calc
@@ -139,14 +166,20 @@ private lemma derivative_eval_eq_zero {F : ℂ[X]} {n : ℕ}
   exact (mul_eq_zero.mp ((div_eq_zero_iff.mp hd).resolve_right
     (pow_ne_zero _ a.coe_ne_zero))).resolve_right (mul_ne_zero a.coe_ne_zero I_ne_zero)
 
-private lemma pair_factor {F : ℂ[X]} {n : ℕ} (hF : F.natDegree ≤ 2 * n)
-    (h : ∀ z, 0 ≤ circleQuot F n z) {a : ℂ} (ha : F.IsRoot a) (ha₀ : a ≠ 0) :
+private lemma pair_factor {F : ℂ[X]} {n : ℕ}
+    (h : ∀ z, 0 ≤ circleQuot F n z) {a : ℂ} (ha : F.IsRoot a) :
     ∃ G : ℂ[X], F = (X - C a) * (1 - C (conj a) * X) * G := by
+  have hre (z : Circle) : (circleQuot F n z).im = 0 := (RCLike.nonneg_iff.mp (h z)).2
+  have hF := natDegree_le_of_im_eq_zero hre
+  by_cases ha₀ : a = 0
+  · subst ha₀
+    obtain ⟨G, hG⟩ := dvd_iff_isRoot.mpr ha
+    exact ⟨G, by simpa using hG⟩
   let b := (conj a)⁻¹
   have hca : conj a ≠ 0 := by simpa
   have hb₀ : b ≠ 0 := inv_ne_zero hca
   have hb : F.IsRoot b := by
-    rw [IsRoot.def, ← reflectedConj_eq hF h, eval_reflectedConj hF hb₀]
+    rw [IsRoot.def, ← reflectedConj_eq hre, eval_reflectedConj hF hb₀]
     simp [b, ha.eq_zero]
   obtain ⟨G, hG⟩ := dvd_iff_isRoot.mpr ha
   have hGb : G.IsRoot b := by
@@ -198,12 +231,13 @@ private lemma circleQuot_factor (n : ℕ) (a : ℂ) (G : ℂ[X]) (z : Circle) :
   field_simp [z.coe_ne_zero]
   ring
 
-private lemma exists_circle_factor (n : ℕ) (F : ℂ[X]) (hF : F.natDegree ≤ 2 * n)
+private lemma exists_circle_factor (n : ℕ) (F : ℂ[X])
     (h : ∀ z, 0 ≤ circleQuot F n z) :
     ∃ Q : ℂ[X], Q.natDegree ≤ n ∧
       ∀ z : Circle, circleQuot F n z = (‖Q.eval (z : ℂ)‖ ^ 2 : ℝ) := by
   induction n generalizing F with
   | zero =>
+    have hF := natDegree_le_of_im_eq_zero fun z ↦ (RCLike.nonneg_iff.mp (h z)).2
     have hF₀ : F = C (F.coeff 0) := eq_C_of_natDegree_le_zero (by simpa using hF)
     obtain ⟨r, hr, hrF⟩ := RCLike.nonneg_iff_exists_ofReal.mp (h (1 : Circle))
     rw [hF₀, circleQuot, eval_C, pow_zero, div_one] at hrF
@@ -211,9 +245,11 @@ private lemma exists_circle_factor (n : ℕ) (F : ℂ[X]) (hF : F.natDegree ≤ 
     rw [hF₀, circleQuot, eval_C, eval_C, pow_zero, div_one, ← hrF]
     simp [Real.norm_of_nonneg (Real.sqrt_nonneg r), Real.sq_sqrt hr]
   | succ n ih =>
+    have hre (z : Circle) : (circleQuot F (n + 1) z).im = 0 := (RCLike.nonneg_iff.mp (h z)).2
+    have hF := natDegree_le_of_im_eq_zero hre
     by_cases hzero : F = 0
     · exact ⟨0, by simp, by simp [hzero, circleQuot]⟩
-    have hsym := congrArg (fun p : ℂ[X] => p.coeff 0) (reflectedConj_eq hF h)
+    have hsym := congrArg (fun p : ℂ[X] => p.coeff 0) (reflectedConj_eq hre)
     simp only [reflectedConj, coeff_reflect, revAt_zero, coeff_map] at hsym
     by_cases hc : F.coeff 0 = 0
     · have htop : F.coeff (2 * (n + 1)) = 0 := by
@@ -228,7 +264,7 @@ private lemma exists_circle_factor (n : ℕ) (F : ℂ[X]) (hF : F.natDegree ≤ 
       have heval (z : Circle) : circleQuot F (n + 1) z = circleQuot G n z := by
         rw [circleQuot, hG, eval_mul, eval_X, pow_succ, circleQuot]
         field_simp [z.coe_ne_zero]
-      obtain ⟨Q, hQ, he⟩ := ih G (by omega) (fun z => heval z ▸ h z)
+      obtain ⟨Q, hQ, he⟩ := ih G (fun z => heval z ▸ h z)
       exact ⟨Q, hQ.trans n.le_succ, fun z => (heval z).trans (he z)⟩
     · have hdeg : 2 * (n + 1) ≤ F.natDegree := by
         apply le_natDegree_of_ne_zero
@@ -238,7 +274,7 @@ private lemma exists_circle_factor (n : ℕ) (F : ℂ[X]) (hF : F.natDegree ≤ 
       obtain ⟨a, ha⟩ := Complex.exists_root (f := F)
         (natDegree_pos_iff_degree_pos.mp (by omega))
       have ha₀ : a ≠ 0 := by rintro rfl; exact hc ((coeff_zero_eq_eval_zero F).trans ha.eq_zero)
-      obtain ⟨G, hG⟩ := pair_factor hF h ha ha₀
+      obtain ⟨G, hG⟩ := pair_factor h ha
       have hca : conj a ≠ 0 := by simpa
       have hlin : (1 - C (conj a) * X : ℂ[X]).natDegree = 1 := by
         rw [natDegree_sub_eq_right_of_natDegree_lt, natDegree_C_mul_X _ hca]
@@ -274,7 +310,7 @@ private lemma exists_circle_factor (n : ℕ) (F : ℂ[X]) (hF : F.natDegree ≤ 
             isClosed_le continuous_const (continuous_circleQuot G n)
           exact hc.closure_subset_iff.mpr hs ((dense_compl_singleton z) z)
         · exact key z hz
-      obtain ⟨Q, hQ, hQeval⟩ := ih G (by omega) hG_nonneg
+      obtain ⟨Q, hQ, hQeval⟩ := ih G hG_nonneg
       refine ⟨(X - C a) * Q, ?_, fun z => ?_⟩
       · exact natDegree_mul_le.trans (by rw [natDegree_X_sub_C]; omega)
       · rw [heval, hQeval, eval_mul, eval_sub, eval_X, eval_C, norm_mul, mul_pow, ofReal_mul]
@@ -294,11 +330,6 @@ public theorem exists_complementary_polynomial_on_unit_circle
         ∀ z : Circle, ‖P.eval (z : ℂ)‖ ^ 2 + ‖Q.eval (z : ℂ)‖ ^ 2 = 1 := by
   let n := P.natDegree
   let F : ℂ[X] := X ^ n - P * reflectedConj n P
-  have hR : (reflectedConj n P).natDegree ≤ n := by
-    exact (natDegree_reflect_le (N := n)).trans (max_le le_rfl natDegree_map_le)
-  have hF : F.natDegree ≤ 2 * n := by
-    apply (natDegree_sub_le _ _).trans
-    exact max_le (by rw [natDegree_X_pow]; omega) (natDegree_mul_le.trans (by omega))
   have heval (z : Circle) :
       circleQuot F n z = (↑(1 - ‖P.eval (z : ℂ)‖ ^ 2 : ℝ) : ℂ) := by
     change circleQuot (X ^ n - P * reflectedConj n P) n z = _
@@ -311,7 +342,7 @@ public theorem exists_complementary_polynomial_on_unit_circle
     apply RCLike.ofReal_nonneg.mpr
     apply sub_nonneg.mpr
     simpa only [one_pow] using (pow_le_pow_left₀ (norm_nonneg _) (hP z) 2)
-  obtain ⟨Q, hQ, hQeval⟩ := exists_circle_factor n F hF h
+  obtain ⟨Q, hQ, hQeval⟩ := exists_circle_factor n F h
   refine ⟨Q, hQ, fun z => ?_⟩
   have he := ofReal_injective ((heval z).symm.trans (hQeval z))
   linarith only [he]

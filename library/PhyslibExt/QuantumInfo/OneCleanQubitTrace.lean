@@ -11,10 +11,10 @@ module
 public import QuantumInfo.Operators.Unitary
 public import QuantumInfo.States.Pure.Qubit
 public import Mathlib.Probability.Distributions.Bernoulli
-import Mathlib.Probability.Moments.SubGaussian
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.RealSqrt
+import MathlibExt.Probability.HoeffdingBounded
 
 /-!
 # Estimating a normalized unitary trace with one polarized qubit
@@ -270,17 +270,9 @@ private lemma probabilities {d : Type*} [Fintype d] [Nonempty d] [DecidableEq d]
 
 private lemma normτ {d : Type*} [Fintype d] [Nonempty d] [DecidableEq d] (U : Uni d) :
     ‖τ U‖ ≤ 1 := by
-  have hd (i : d) : ‖U.val i i‖ ≤ 1 := by
-    have h :=
-      Finset.single_le_sum (s := univ) (f := fun j ↦ ‖U.val j i‖ ^ 2)
-        (fun j _ ↦ sq_nonneg _) (mem_univ i)
-    rw [Matrix.unitaryGroup_row_norm] at h; nlinarith [norm_nonneg (U.val i i)]
-  have e : ‖U.val.trace‖ ≤ (Fintype.card d : ℝ) :=
-    calc
-      _ ≤ ∑ i, ‖U.val i i‖ := norm_sum_le _ _
-      _ ≤ ∑ _i : d, (1 : ℝ) := (sum_le_sum (fun i _ ↦ hd i))
-      _ = _ := by simp
-  simpa [τ, norm_div, div_le_one (by positivity : 0 < (Fintype.card d : ℝ))] using e
+  have h : ‖U.val.trace‖ ≤ ∑ _i : d, (1 : ℝ) :=
+    norm_sum_le_of_le univ (fun i _ ↦ entry_norm_bound_of_unitary U.2 i i)
+  simpa [τ, norm_div, div_le_one (by positivity : 0 < (Fintype.card d : ℝ))] using h
 
 /-- Positive sign probability with the unit-interval bounds. -/
 private def pp {d : Type*} [Fintype d] [Nonempty d] [DecidableEq d] (a : ℝ)
@@ -391,70 +383,32 @@ private def avg {n : ℕ} (w : Fin n → Bool) : ℝ :=
   (∑ i, sign (w i)) / n
 
 private lemma tail {n : ℕ} (hn : 0 < n) (p : Set.Icc (0 : ℝ) 1) {ε : ℝ} (hε : 0 < ε) :
-    (sample n p).real {w | ε ≤ |avg w - (2 * p.val - 1)|} ≤
+    (sample n p).real {w | ε ≤ |avg w - ∫ b, sign b ∂(law p)|} ≤
       2 * Real.exp (-(n : ℝ) * ε ^ 2 / 2) := by
-  let μ := sample n p; let m := 2 * p.val - 1
-  let X := fun (i : Fin n) (w : Fin n → Bool) ↦ sign (w i) - m
   have : IsProbabilityMeasure (law p) := by unfold law; infer_instance
-  have : IsProbabilityMeasure μ := by dsimp [μ, sample]; infer_instance
-  have indep : iIndepFun X μ :=
-    iIndepFun_pi (X := fun _ b ↦ sign b - m)
-      (fun _ ↦ (measurable_of_finite _).aemeasurable)
-  have mg (i : Fin n) : HasSubgaussianMGF (X i) 1 μ := by
-    have e : ∫ w, sign (w i) ∂μ = m := by
-      have mp := measurePreserving_eval (fun _ : Fin n ↦ law p) i
-      rw [show (∫ w, sign (w i) ∂μ) = ∫ z, sign z ∂(law p) from
-          by
-          conv_rhs =>
-            rw [← mp.map_eq]
-            rw [integral_map mp.measurable.aemeasurable
-                (measurable_of_finite sign).aestronglyMeasurable]
-          rfl]
-      rw [law, integral_bernoulliMeasure]; simp [m, sign]; ring
-    have h :=
-      hasSubgaussianMGF_of_mem_Icc (μ := μ) (X := fun w : Fin n → Bool ↦ sign (w i))
-        (a := (-1 : ℝ)) (b := 1) (by exact (measurable_of_finite _).aemeasurable)
-        (ae_of_all _ (fun w ↦ by cases w i <;> simp [sign]))
-    rw [e] at h; norm_num at h; exact h
-  have sumMG := HasSubgaussianMGF.sum_of_iIndepFun (s := univ) indep (fun i _ ↦ mg i)
-  let S := fun w ↦ ∑ i : Fin n, X i w
-  have hh : HasSubgaussianMGF S (n : NNReal) μ := by simpa [S] using sumMG
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-  have pos := hh.measure_ge_le (mul_nonneg hn'.le hε.le)
-  have neg := hh.neg.measure_ge_le (mul_nonneg hn'.le hε.le)
-  have sub : {w | ε ≤ |avg w - m|} ⊆ {w | n * ε ≤ S w} ∪ {w | n * ε ≤ (-S) w} := by
-    intro w hw; change ε ≤ |avg w - m| at hw; change n * ε ≤ S w ∨ n * ε ≤ -S w
-    have eq : S w = n * (avg w - m) := by
-      simp [S, X, avg, Finset.sum_sub_distrib]
-      field_simp
-    rw [eq]; rcases le_abs.mp hw with h | h
-    · left; exact mul_le_mul_of_nonneg_left h hn'.le
-    · right; nlinarith [mul_nonneg hn'.le (sub_nonneg.mpr h)]
-  have expo : -(↑n * ε) ^ 2 / (2 * ((n : NNReal) : ℝ)) = -(n : ℝ) * ε ^ 2 / 2 := by
-    push_cast; field_simp
-  rw [expo] at pos neg
-  exact (measureReal_mono sub).trans ((measureReal_union_le _ _).trans (by linarith))
-
-private lemma pmean {d : Type*} [Fintype d] [Nonempty d] [DecidableEq d] (a : ℝ)
-    (ha : a ∈ Set.Icc 0 1) (U : Uni d) (im : Bool) :
-    2 * (pp a ha U im : ℝ) - 1 = a * coord im (τ U) := by
-  change 2 * pr _ _ _ _ _ - 1 = _; rw [probabilities, readout]; simp; ring
+  have hs := measurable_of_finite sign
+  have indep : iIndepFun (fun (i : Fin n) (w : Fin n → Bool) ↦ sign (w i)) (sample n p) :=
+    iIndepFun_pi (X := fun _ ↦ sign) (fun _ ↦ hs.aemeasurable)
+  have bound := MathlibExt.Probability.HoeffdingBounded.measureReal_abs_avg_sub_ge_le
+    (a := -1) (b := 1) indep (fun i ↦ (hs.comp (measurable_pi_apply i)).aemeasurable)
+    (fun i ↦ ae_of_all _ fun w ↦ by cases w i <;> simp [sign]) hε.le
+  have mean (i : Fin n) : ∫ w, sign (w i) ∂(sample n p) = ∫ b, sign b ∂(law p) :=
+    integral_comp_eval (μ := fun _ : Fin n ↦ law p) (i := i) hs.aestronglyMeasurable
+  have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  have expo : -2 * (n : ℝ) * ε ^ 2 / (1 - (-1)) ^ 2 = -(n : ℝ) * ε ^ 2 / 2 := by ring
+  simpa only [mean, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, avg, one_div,
+    ← div_eq_inv_mul, mul_div_cancel_left₀ _ hn', expo] using bound
 
 private lemma scaled {d : Type*} [Fintype d] [Nonempty d] [DecidableEq d] (a : ℝ)
     (ha : a ∈ Set.Icc 0 1) (hpos : 0 < a) (U : Uni d) (im : Bool) {n : ℕ} (hn : 0 < n)
     {ε : ℝ} (he : 0 < ε) :
     (sample n (pp a ha U im)).real {w | ε ≤ |avg w / a - coord im (τ U)|} ≤
       2 * Real.exp (-(n : ℝ) * (a * ε) ^ 2 / 2) := by
-  have : IsProbabilityMeasure (sample n (pp a ha U im)) := by
-    unfold sample law
-    infer_instance
-  have h := tail hn (pp a ha U im) (mul_pos hpos he); rw [pmean] at h
-  apply
-    le_trans (measureReal_mono (s₂ := {w | a * ε ≤ |avg w - a * coord im (τ U)|}) ?_) h
-  intro w hw; change ε ≤ |avg w / a - coord im (τ U)| at hw
-  change a * ε ≤ |avg w - a * coord im (τ U)|
-  rw [show avg w - a * coord im (τ U) = a * (avg w / a - coord im (τ U)) by field_simp]
-  rw [abs_mul, abs_of_pos hpos]; exact mul_le_mul_of_nonneg_left hw hpos.le
+  obtain ⟨_, _, _, _, _, hmean⟩ := born_signs a ha U im
+  have mean : ∫ b, sign b ∂(law (pp a ha U im)) = a * coord im (τ U) :=
+    hmean.trans (readout a ha U im)
+  simpa only [mean, div_sub' hpos.ne', abs_div, abs_of_pos hpos, le_div_iff₀' hpos]
+    using tail hn (pp a ha U im) (mul_pos hpos he)
 
 private lemma joint {d : Type*} [Fintype d] [Nonempty d] [DecidableEq d] (a : ℝ)
     (ha : a ∈ Set.Icc 0 1) (hpos : 0 < a) (U : Uni d) {n : ℕ} (hn : 0 < n) {ε : ℝ}
@@ -462,22 +416,13 @@ private lemma joint {d : Type*} [Fintype d] [Nonempty d] [DecidableEq d] (a : �
     ((sample n (pp a ha U false)).prod (sample n (pp a ha U true))).real
         {w | ε ≤ |avg w.1 / a - (τ U).re| ∨ ε ≤ |avg w.2 / a - (τ U).im|} ≤
       4 * Real.exp (-(n : ℝ) * (a * ε) ^ 2 / 2) := by
-  let μ := sample n (pp a ha U false); let ν := sample n (pp a ha U true)
-  have inst (p : Set.Icc (0 : ℝ) 1) : IsProbabilityMeasure (sample n p) := by
-    unfold sample law; infer_instance
-  have : IsProbabilityMeasure μ := inst _; have : IsProbabilityMeasure ν := inst _
   let A : Set (Fin n → Bool) := {w | ε ≤ |avg w / a - (τ U).re|}
   let B : Set (Fin n → Bool) := {w | ε ≤ |avg w / a - (τ U).im|}
-  have hset :
-    {w : (Fin n → Bool) × (Fin n → Bool) |
-        ε ≤ |avg w.1 / a - (τ U).re| ∨ ε ≤ |avg w.2 / a - (τ U).im|} =
-      (A ×ˢ Set.univ) ∪ (Set.univ ×ˢ B) :=
-    by ext w; simp [A, B]
-  rw [hset]; change (μ.prod ν).real _ ≤ _; apply (measureReal_union_le _ _).trans
-  simp only [Measure.real, Measure.prod_prod, measure_univ, mul_one, one_mul]
-  have hx := scaled a ha hpos U false hn he; have hy := scaled a ha hpos U true hn he
-  change μ.real A ≤ _ at hx; change ν.real B ≤ _ at hy; change μ.real A + ν.real B ≤ _
-  linarith
+  refine (measureReal_union_le (Prod.fst ⁻¹' A) (Prod.snd ⁻¹' B)).trans ?_
+  rw [← Set.prod_univ, ← Set.univ_prod]
+  simp only [sample, law, measureReal_prod_prod, probReal_univ, mul_one, one_mul]
+  exact (add_le_add (scaled a ha hpos U false hn he) (scaled a ha hpos U true hn he)).trans_eq
+    (by ring)
 
 /-- **Independent readout batch.** Use a fresh circuit output for each of $n$ shots on the
 same Pauli axis. The outcomes are independent copies of the binary Born law, with `true`

@@ -10,6 +10,8 @@ module
 
 import CSLibExt.Complexity.NPComplete.MultiPurposeUnitJobShopChainsCompletionTimeSatDecPolyManyOneRedMultiPurposeUnitJobShopChainsCompletionTime
 import CSLibExt.Computability.Complexity.DenseToBinary
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import Mathlib.Data.Fintype.Sigma
 
 /-! # Decision preservation for concrete CNF inputs -/
 
@@ -45,5 +47,27 @@ example : ∃ f : List Bool → List Bool, MetaMathlibExt.ComplexityTheory.IsPol
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj (List.mem_singleton.mp h)
       exact hx
     exact Bool.noConfusion ((forced true).symm.trans (forced false))
+
+/-- The clock and rows can be emitted as a single canonically encoded pair. -/
+example : Cslib.Complexity.PolynomialEncoding.PolyRaw (fun x => (satClock x, satRows x)) :=
+  .pair (.of_bits satClock_poly) (.of_bits satRows_poly)
+
+/-- Even for a truncated input the rows fill exactly the clock's number of positions, but
+there is no placement. -/
+example :
+    Fintype.card ((j : Fin (satRows [true]).length) × Fin ((satRows [true]).get j).length) =
+      (satClock [true]).length ∧ ¬ Placement (satRows [true]) (satClock [true]) := by
+  rw [row_card, (satWords_size [true]).2.2, ← satDec_iff_placement,
+    Cslib.Complexity.DenseSAT.ToBinary.satDec_of_decodeCNF_eq_none (x := [true]) rfl]
+  simp
+
+/-- An empty conjunction admits a placement with a balanced clock and balanced rows. -/
+example :
+    let x := encodeCNF []
+    Placement (satRows x) (satClock x) ∧ (satClock x).count true = (satClock x).count false ∧
+      ∀ r ∈ satRows x, r.count true = r.count false := by
+  refine ⟨(satDec_iff_placement _).mp ?_, satWords_balanced _⟩
+  rw [Cslib.Complexity.DenseSAT.ToBinary.satDec_encodeCNF]
+  exact ⟨fun _ => false, by simp⟩
 
 end CSLibExtTest.Complexity.NPComplete.MultiPurposeUnitJobShopChainsCompletionTime

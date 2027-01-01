@@ -8,7 +8,12 @@ The source obtains such contributions from its compensation procedure (Section 3
 
 ## Depends on
 
-- [Fair division with money and envy-free pricing](fair-division-with-money.md)
+- [Assignment of objects to players](assignment-of-objects.md)
+- [Fair-division problem with money](division-problem-with-money.md)
+- [Contributions to the cost](contributions-to-the-cost.md)
+- [Utilitarian assignment](utilitarian-assignment.md)
+- [Envy-free contributions](envy-free-contributions.md)
+- [Qualification condition](qualification-condition.md)
 
 ## Proof depends on
 

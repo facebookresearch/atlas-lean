@@ -20,6 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import MathlibExt.GraphTheory.CliqueTransversalBoundErdosProblem610WeakBoundHolds
 
 @[expose] public section
 
@@ -35,40 +36,11 @@ questions are separate targets (the second implies the first); the open-ended 'e
 not formalized.
 -/
 
-/-- `T` is a clique transversal of `G`: it meets every maximal clique of `G` with at least two
-vertices (the maximal cliques of size one, the isolated vertices, are not counted). -/
-def IsCliqueTransversal {V : Type*} (G : SimpleGraph V) (T : Set V) : Prop :=
-  ∀ s : Set V, Maximal G.IsClique s → s.Nontrivial → (s ∩ T).Nonempty
-
-/-- The clique transversal number `τ(G)`: the least size of a clique transversal (the whole vertex
-set is one). -/
-noncomputable def cliqueTransversalNumber {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=
-  sInf {k | ∃ T : Finset (Fin n), T.card = k ∧ IsCliqueTransversal G T}
-
-/-- Erdős Problem 610, first question: there is `ω(n) → ∞` with `τ(G) ≤ n - ω(n) √n` for every
-graph `G` on `n` vertices. -/
-def cliqueTransversalWeakBound : Prop :=
-  ∃ ω : ℕ → ℝ, Filter.Tendsto ω Filter.atTop Filter.atTop ∧
-    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), (cliqueTransversalNumber G : ℝ) ≤ n - ω n * Real.sqrt n
-
 /-- Erdős Problem 610, second question: there is an absolute constant `c > 0` with
 `τ(G) ≤ n - c √(n log n)` for every graph `G` on `n` vertices. -/
 def cliqueTransversalStrongBound : Prop :=
   ∃ c > (0 : ℝ), ∀ (n : ℕ) (G : SimpleGraph (Fin n)),
     (cliqueTransversalNumber G : ℝ) ≤ n - c * Real.sqrt (n * Real.log n)
-
-/--
-Resolved true: the bound `τ(G) ≤ n - c √(n log n)` of the second question, which follows from the
-clique colouring theorem of Joret, Micek, Reed and Smid, gives this with `ω(n) = c √(log n)`;
-erdosproblems.com/610 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
-#610, https://www.erdosproblems.com/610 (status PROVED (LEAN)); resolution: G. Joret, P. Micek, B.
-Reed and M. Smid, Tight bounds on the clique chromatic number, Electron. J. Combin. (2021), Paper
-No. 3.51, erdosproblems.com/610: every n-vertex graph has a vertex colouring with k ≪ (n / log
-n)^{1/2} colours in which every maximal clique other than an isolated vertex has two colours; the
-union of all colour classes but the largest gives τ(G) ≤ n - c √(n log n),
-https://www.erdosproblems.com/610.
--/
-public theorem_wanted cliqueTransversalWeakBound_holds : cliqueTransversalWeakBound
 
 /--
 Resolved true: Joret, Micek, Reed and Smid proved that every graph on `n` vertices has a vertex

@@ -35,7 +35,7 @@ $\{0, 1, \infty\}$ turns that morphism into a Belyi map of the same degree. So t
   values of the polynomials $q_1$ of that construction and the zeros of $q_1'$ in $\bar K$
 - [Branch locus of a composite](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/morphism-restrict-comp.md), for $p \circ t'$,
   the composites that make up $q$, and $q \circ p \circ t'$
-- [A finite morphism of curves has constant degree](degree-of-a-finite-morphism-of-curves.md),
+- [A finite morphism of curves has constant degree](finite-morphism-of-curves-constant-degree.md),
   for the degree $d$ of $t$
 
 ## Proof sketch

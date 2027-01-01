@@ -12,6 +12,7 @@ public import MathlibExt.Probability.Statistics.LinearModel.Sampling
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Topology.Defs.Filter
 import MathlibExt.Probability.FiniteProbability
+import MathlibExt.Probability.Statistics.SampleMeanSquaredDeviation
 import Mathlib.Dynamics.FixedPoints.Topology
 import Mathlib.Topology.Order.MonotoneConvergence
 
@@ -471,16 +472,9 @@ theorem adjust_update_affine [DecidableEq Gene] {batch : Sample → Batch}
 private theorem sum_sq_sub_eq {ι : Type*} (t : Finset ι) (z : ι → ℝ) (p : ℝ) :
     ∑ j ∈ t, (z j - p) ^ 2 = ∑ j ∈ t, (z j - (∑ j ∈ t, z j) / t.card) ^ 2 +
       t.card * ((∑ j ∈ t, z j) / t.card - p) ^ 2 := by
-  rcases t.eq_empty_or_nonempty with rfl | ht
-  · simp
-  have hn : (t.card : ℝ) ≠ 0 := by exact_mod_cast ht.card_pos.ne'
-  set m := (∑ j ∈ t, z j) / t.card with hm
-  have hsum : ∑ j ∈ t, z j = t.card * m := by rw [hm]; field_simp
-  have h : ∀ j, (z j - p) ^ 2 =
-      (z j - m) ^ 2 + 2 * (m - p) * z j - 2 * (m - p) * m + (m - p) ^ 2 := fun j => by ring
-  simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    Finset.sum_const, nsmul_eq_mul, hsum]
-  ring
+  open MathlibExt.Probability.FiniteProbability in
+    simpa only [sampleMean_eq_sum_div, Fintype.card_coe, ← Finset.sum_coe_sort t] using
+      sum_sq_sub_eq_sum_sq_sub_sampleMean_add (fun j : t => z j) p
 
 /-- The empirical Bayes iteration for one gene in one batch, with data `z j` (`j ∈ t`), prior
 mean `γBar` and variance `τ2 ≥ 0` of the location, and `θ > 0`, `c > 0`, converges from any
@@ -542,40 +536,26 @@ private theorem exists_tendsto_iterate {ι : Type*} (t : Finset ι) (z : ι → 
       pow_le_pow_left₀ (hfrac d hd).1 h1 2
     gcongr
   -- the orbit from the second step on
-  set e : ℕ → ℝ := fun k => next^[k + 2] d₀ with he
-  have he_succ : ∀ k, e (k + 1) = next (e k) := fun k => by
-    simp only [he]
-    rw [show k + 1 + 2 = (k + 2) + 1 by ring, Function.iterate_succ_apply']
-  have he_eq : ∀ k, e k = next (next^[k + 1] d₀) := fun k => by
-    simp only [he]
-    rw [Function.iterate_succ_apply']
-  have he_pos : ∀ k, 0 < e k := fun k => by rw [he_eq]; exact hpos _
-  have he_low : ∀ k, θ / c ≤ e k := fun k => by rw [he_eq]; exact hlow _
-  have he_up : ∀ k, e k ≤ (θ + (A + n * (γBar - m) ^ 2) / 2) / c := fun k => by
-    rw [he_eq]
-    refine hup _ ?_
-    rw [Function.iterate_succ_apply']
-    exact hpos _
+  let e : ℕ → ℝ := fun k => next^[k + 2] d₀
+  have he_low (k : ℕ) : θ / c ≤ e k := by
+    simp only [e, Function.iterate_succ_apply']
+    exact hlow _
+  have he_up (k : ℕ) : e k ≤ (θ + (A + n * (γBar - m) ^ 2) / 2) / c := by
+    simp only [e, Function.iterate_succ_apply']
+    exact hup _ (hpos _)
+  have shift_le {i j : ℕ} (h : e i ≤ e j) (k : ℕ) : e (k + i) ≤ e (k + j) := by
+    have step (l : ℕ) : e (l + 1) = next (e l) := Function.iterate_succ_apply' next (l + 2) d₀
+    induction k with
+    | zero => simpa using h
+    | succ k ih =>
+      rw [Nat.succ_add, Nat.succ_add, step, step]
+      exact hmono _ _ ((div_pos hθ hc).trans_le (he_low _)) ih
   obtain ⟨L, hL⟩ : ∃ L, Tendsto e atTop (𝓝 L) := by
     rcases le_total (e 0) (e 1) with h01 | h10
-    · have hmon : Monotone e := by
-        refine monotone_nat_of_le_succ fun k => ?_
-        induction k with
-        | zero => exact h01
-        | succ k ih =>
-          calc e (k + 1) ≤ next (e (k + 1)) := by
-                rw [he_succ k]; exact hmono _ _ (he_pos k) (by rw [← he_succ k]; exact ih)
-            _ = e (k + 1 + 1) := (he_succ (k + 1)).symm
-      exact ⟨_, tendsto_atTop_ciSup hmon ⟨_, by rintro _ ⟨k, rfl⟩; exact he_up k⟩⟩
-    · have hanti : Antitone e := by
-        refine antitone_nat_of_succ_le fun k => ?_
-        induction k with
-        | zero => exact h10
-        | succ k ih =>
-          calc e (k + 1 + 1) = next (e (k + 1)) := he_succ (k + 1)
-            _ ≤ next (e k) := hmono _ _ (he_pos (k + 1)) ih
-            _ = e (k + 1) := (he_succ k).symm
-      exact ⟨_, tendsto_atTop_ciInf hanti ⟨0, by rintro _ ⟨k, rfl⟩; exact (he_pos k).le⟩⟩
+    · exact ⟨_, tendsto_atTop_ciSup (monotone_nat_of_le_succ (shift_le h01))
+        ⟨_, Set.forall_mem_range.mpr he_up⟩⟩
+    · exact ⟨_, tendsto_atTop_ciInf (antitone_nat_of_succ_le (shift_le h10))
+        ⟨_, Set.forall_mem_range.mpr he_low⟩⟩
   have hL0 : 0 < L := (div_pos hθ hc).trans_le (ge_of_tendsto' hL he_low)
   have hT : Tendsto (fun k => next^[k] d₀) atTop (𝓝 L) := (tendsto_add_atTop_iff_nat 2).mp hL
   have hpostL : ContinuousAt post L := by
@@ -587,6 +567,13 @@ private theorem exists_tendsto_iterate {ι : Type*} (t : Finset ι) (z : ι → 
     rw [this]
     fun_prop
   exact ⟨L, hL0, hT, isFixedPt_of_tendsto_iterate hT hnextL, hpostL⟩
+
+private theorem sum_sq_div_card_sub_one_nonneg {ι : Type*} (t : Finset ι) (f : ι → ℝ) :
+    0 ≤ (∑ j ∈ t, f j ^ 2) / (t.card - 1 : ℝ) := by
+  rcases t.eq_empty_or_nonempty with rfl | ht
+  · simp
+  exact div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+    (sub_nonneg.mpr (by exact_mod_cast ht.card_pos))
 
 omit [Fintype Batch] [DecidableEq Sample] in
 /-- **ComBat's empirical Bayes estimates are a joint fixed point of the conditional posterior
@@ -630,22 +617,10 @@ theorem empiricalBayes_fixedPoint (batch : Sample → Batch) (Z : Gene → Sampl
       δStar2 = (θBar + (∑ s with batch s = i, (Z g s - γStar) ^ 2) / 2) / (n / 2 + lamBar - 1) ∧
       ∃ w, 0 ≤ w ∧ w < 1 ∧ γStar = w * γHat g + (1 - w) * γBar := by
   intro n G γHat δHat2 γBar τBar2 V S2 lamBar θBar post next δStar2 γStar hS2
-  have hG : 1 ≤ Fintype.card Gene := by
-    by_contra h
-    have : IsEmpty Gene := Fintype.card_eq_zero_iff.mp (by omega)
-    simp [S2] at hS2
-  have hG1 : 0 ≤ G - 1 := by
-    have : (1 : ℝ) ≤ Fintype.card Gene := by exact_mod_cast hG
-    simp only [G]
-    linarith
-  have hGpos : 0 < G := by simp only [G]; exact_mod_cast hG
+  have hGpos : 0 < G := Nat.cast_pos.mpr (Fintype.card_pos_iff.mpr ⟨g⟩)
   have hn : 0 ≤ n := Nat.cast_nonneg _
-  have hδ : ∀ h, 0 ≤ δHat2 h := by
-    intro h
-    rcases Nat.eq_zero_or_pos #{s | batch s = i} with h0 | h0
-    · simp [δHat2, Finset.card_eq_zero.mp h0]
-    · have : (1 : ℝ) ≤ #{s | batch s = i} := by exact_mod_cast h0
-      exact div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by linarith)
+  have hδ (h : Gene) : 0 ≤ δHat2 h :=
+    sum_sq_div_card_sub_one_nonneg {s | batch s = i} (fun s => Z h s - γHat h)
   have hV : 0 < V := by
     have hV0 : 0 ≤ V := div_nonneg (Finset.sum_nonneg fun h _ => hδ h) hGpos.le
     refine lt_of_le_of_ne hV0 fun hV => hS2.ne' ?_
@@ -654,47 +629,35 @@ theorem empiricalBayes_fixedPoint (batch : Sample → Batch) (Z : Gene → Sampl
       rwa [div_eq_zero_iff, or_iff_left hGpos.ne'] at h'
     rw [Finset.sum_eq_zero_iff_of_nonneg fun h _ => hδ h] at hsum
     simp [S2, ← hV, hsum]
-  have hτ : 0 ≤ τBar2 := div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) hG1
-  have hlam : 2 < lamBar := by
-    simp only [lamBar]
-    rw [lt_div_iff₀ hS2]
-    nlinarith
-  have hθ : 0 < θBar := div_pos (by positivity) hS2
+  have hτ : 0 ≤ τBar2 := by
+    simpa only [Finset.card_univ] using
+      sum_sq_div_card_sub_one_nonneg Finset.univ (fun h => γHat h - γBar)
+  have hlam2 : lamBar - 2 = V ^ 2 / S2 := by
+    dsimp only [lamBar]
+    field_simp
+    ring
+  have hlam : 2 < lamBar := sub_pos.mp (hlam2.symm ▸ div_pos (sq_pos_of_pos hV) hS2)
+  have hlam1 : 0 < lamBar - 1 := by linarith
+  have hθeq : θBar = V * (lamBar - 1) := by
+    dsimp only [θBar, lamBar]
+    field_simp
+    ring
+  have hθ : 0 < θBar := hθeq.symm ▸ mul_pos hV hlam1
   have hc : 0 < n / 2 + lamBar - 1 := by linarith
   obtain ⟨L, hL0, hT, hfix, hcont⟩ := exists_tendsto_iterate {s | batch s = i} (Z g) hτ hθ hc
     (post := post) (next := next) (fun d => rfl) (fun d => rfl) (δHat2 g)
   have hδL : δStar2 = L := hT.limUnder_eq
-  have hlam1 : lamBar - 1 = (V ^ 2 + S2) / S2 := by
-    simp only [lamBar]
+  subst L
+  refine ⟨hlam, hθ, (div_eq_iff hlam1.ne').mpr hθeq, ?_, hT, hcont.tendsto.comp hT,
+    hL0, rfl, hfix.symm, ?_⟩
+  · rw [hθeq, hlam2]
+    field_simp
+  · have hd : 0 < n * τBar2 + δStar2 := by positivity
+    refine ⟨n * τBar2 / (n * τBar2 + δStar2), by positivity,
+      (div_lt_one hd).mpr (lt_add_of_pos_right _ hL0), ?_⟩
+    dsimp only [γStar, post]
     field_simp
     ring
-  have hlam2 : lamBar - 2 = V ^ 2 / S2 := by
-    simp only [lamBar]
-    field_simp
-    ring
-  have hθeq : θBar = V * ((V ^ 2 + S2) / S2) := by
-    simp only [θBar]
-    field_simp
-  have hVS : V ^ 2 + S2 ≠ 0 := by positivity
-  refine ⟨hlam, hθ, ?_, ?_, hδL ▸ hT, ?_, hδL ▸ hL0, rfl, ?_, ?_⟩
-  · rw [hθeq, hlam1, mul_div_assoc, div_self (div_ne_zero hVS hS2.ne'), mul_one]
-  · rw [hθeq, hlam1, hlam2]
-    field_simp
-  · change Tendsto _ _ (𝓝 (post δStar2))
-    rw [hδL]
-    exact hcont.tendsto.comp hT
-  · change δStar2 = next δStar2
-    rw [hδL]
-    exact hfix.symm
-  · have hd : 0 < n * τBar2 + δStar2 := by rw [hδL]; positivity
-    refine ⟨n * τBar2 / (n * τBar2 + δStar2), by positivity, ?_, ?_⟩
-    · rw [div_lt_one hd]
-      rw [hδL] at hd ⊢
-      linarith
-    · change post δStar2 = _
-      simp only [post]
-      field_simp
-      ring
 
 /-! ### `adjust` through its standardized data -/
 

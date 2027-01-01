@@ -19,11 +19,13 @@ Research level. Axpe et al. (2019) proposed the model and compared it with posit
 
 ## Proof depends on
 
-None.
+- [Lustig–Peppas free-volume model for solute diffusion](lustig-peppas-free-volume-model.md)
+- [Amsden obstruction model for solute diffusion](amsden-obstruction-model.md)
+- [Axpe’s weighting hypothesis for solute diffusion in hydrogels](axpe-weighting-hypothesis.md)
 
 ## Expansion
 
-A definition page for a semi-mechanistic interpolation. Before any theorem: pages for the Lustig–Peppas free-volume model and the Amsden obstruction model with their own assumptions; a precise statement of Axpe's weighting hypothesis (their Eqs. (5)–(6), with the distribution width), noting that a Gaussian exceedance probability would normally involve $(r_s - \bar r)/\sigma$ rather than a bare ratio; and the conditional limits above as lemmas. Agreement with data is empirical and belongs on a separate evidence page.
+State the conditional limits above as lemmas. Agreement with data is empirical and belongs on a separate evidence page.
 
 ## Sources
 

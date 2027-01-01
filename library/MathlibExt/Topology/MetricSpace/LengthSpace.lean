@@ -64,94 +64,25 @@ theorem Path.eVariationOn_trans_le {X : Type*} [PseudoEMetricSpace X] {x y z : X
     (γ : Path x y) (δ : Path y z) :
     eVariationOn (⇑(γ.trans δ)) Set.univ ≤
       eVariationOn (⇑γ) Set.univ + eVariationOn (⇑δ) Set.univ := by
-  let b : ↥I := ⟨1 / 2, Set.mem_Icc.mpr ⟨by norm_num, by norm_num⟩⟩
-  have h0b : (0 : ↥I) ≤ b := Subtype.coe_le_coe.mp (by change (0 : ℝ) ≤ 1 / 2; norm_num)
-  have hb1 : b ≤ (1 : ↥I) := Subtype.coe_le_coe.mp (by change (1 : ℝ) / 2 ≤ 1; norm_num)
-  let φ : ↥I → ↥I := fun t => Set.projIcc (0 : ℝ) 1 zero_le_one (2 * (t : ℝ))
-  let ψ : ↥I → ↥I := fun t => Set.projIcc (0 : ℝ) 1 zero_le_one (2 * (t : ℝ) - 1)
-  have hφ : Monotone φ := by
-    intro a c hac
-    exact Set.monotone_projIcc zero_le_one (by
-      have hle : (a : ℝ) ≤ (c : ℝ) := Subtype.coe_le_coe.mp hac
-      linarith)
-  have hψ : Monotone ψ := by
-    intro a c hac
-    exact Set.monotone_projIcc zero_le_one (by
-      have hle : (a : ℝ) ≤ (c : ℝ) := Subtype.coe_le_coe.mp hac
-      linarith)
-  have hφOn : MonotoneOn φ (Set.univ ∩ Set.Icc (0 : ↥I) b) := hφ.monotoneOn _
-  have hψOn : MonotoneOn ψ (Set.univ ∩ Set.Icc b (1 : ↥I)) := hψ.monotoneOn _
-  have hφmaps : Set.MapsTo φ (Set.univ ∩ Set.Icc (0 : ↥I) b) Set.univ :=
-    fun _ _ => Set.mem_univ _
-  have hψmaps : Set.MapsTo ψ (Set.univ ∩ Set.Icc b (1 : ↥I)) Set.univ :=
-    fun _ _ => Set.mem_univ _
-  have heq1 : Set.EqOn (⇑(γ.trans δ)) (⇑γ ∘ φ) (Set.univ ∩ Set.Icc (0 : ↥I) b) := by
-    intro t ht
-    obtain ⟨-, htIcc⟩ := ht
-    rw [Set.mem_Icc] at htIcc
-    obtain ⟨-, htb⟩ := htIcc
-    have hle : (t : ℝ) ≤ 1 / 2 := Subtype.coe_le_coe.mp htb
-    have hnn : (0 : ℝ) ≤ (t : ℝ) := unitInterval.nonneg t
-    have hmem : (2 * (t : ℝ)) ∈ Set.Icc (0 : ℝ) (1 : ℝ) :=
-      Set.mem_Icc.mpr ⟨by linarith, by linarith⟩
-    have hproj : φ t = ⟨2 * (t : ℝ), hmem⟩ := Set.projIcc_of_mem _ hmem
-    simp only [Function.comp_apply]
-    rw [Path.trans_apply γ δ t, dite_eq_left hle, hproj]
-  have heq2 : Set.EqOn (⇑(γ.trans δ)) (⇑δ ∘ ψ) (Set.univ ∩ Set.Icc b (1 : ↥I)) := by
-    intro t ht
-    obtain ⟨-, htIcc⟩ := ht
-    rw [Set.mem_Icc] at htIcc
-    obtain ⟨hbt, -⟩ := htIcc
-    have hge : (1 : ℝ) / 2 ≤ (t : ℝ) := Subtype.coe_le_coe.mp hbt
-    have hle1 : (t : ℝ) ≤ 1 := unitInterval.le_one t
-    by_cases hle : (t : ℝ) ≤ 1 / 2
-    · have heq : (t : ℝ) = 1 / 2 := le_antisymm hle hge
-      have hL : (γ.trans δ) t = y := by
-        simp only [Path.trans_apply γ δ t, dite_eq_left hle]
-        have hval : (2 : ℝ) * (t : ℝ) = 1 := by rw [heq]; norm_num
-        convert Path.target γ using 2
-        apply Subtype.ext
-        change (2 : ℝ) * (t : ℝ) = 1
-        exact hval
-      have hR : (⇑δ ∘ ψ) t = y := by
-        simp only [Function.comp_apply]
-        have h0 : (2 : ℝ) * (t : ℝ) - 1 = 0 := by rw [heq]; norm_num
-        have hmem0 : (2 * (t : ℝ) - 1) ∈ Set.Icc (0 : ℝ) (1 : ℝ) := by
-          rw [h0]
-          exact Set.mem_Icc.mpr ⟨le_rfl, zero_le_one⟩
-        have hproj0 : ψ t = ⟨2 * (t : ℝ) - 1, hmem0⟩ := Set.projIcc_of_mem _ hmem0
-        rw [hproj0]
-        convert Path.source δ using 2
-        apply Subtype.ext
-        change (2 : ℝ) * (t : ℝ) - 1 = 0
-        exact h0
-      exact hL.trans hR.symm
-    · have hmem : (2 * (t : ℝ) - 1) ∈ Set.Icc (0 : ℝ) (1 : ℝ) :=
-        Set.mem_Icc.mpr ⟨by
-          have hlt : (1 : ℝ) / 2 < (t : ℝ) := not_le.mp hle
-          linarith, by linarith⟩
-      have hproj : ψ t = ⟨2 * (t : ℝ) - 1, hmem⟩ := Set.projIcc_of_mem _ hmem
-      simp only [Function.comp_apply]
-      rw [Path.trans_apply γ δ t, dite_eq_right hle, hproj]
-  have h1 : eVariationOn (⇑(γ.trans δ)) (Set.univ ∩ Set.Icc (0 : ↥I) b) ≤
-      eVariationOn (⇑γ) Set.univ := by
-    rw [eVariationOn.eq_of_eqOn heq1]
-    exact eVariationOn.comp_le_of_monotoneOn (⇑γ) φ hφOn hφmaps
-  have h2 : eVariationOn (⇑(γ.trans δ)) (Set.univ ∩ Set.Icc b (1 : ↥I)) ≤
-      eVariationOn (⇑δ) Set.univ := by
-    rw [eVariationOn.eq_of_eqOn heq2]
-    exact eVariationOn.comp_le_of_monotoneOn (⇑δ) ψ hψOn hψmaps
-  have hIcc : Set.univ ∩ Set.Icc (0 : ↥I) (1 : ↥I) = (Set.univ : Set ↥I) := by
-    ext t
-    simp only [Set.mem_inter_iff, Set.mem_Icc, Set.mem_univ, true_and, iff_true]
-    constructor
-    · exact Subtype.coe_le_coe.mp (by change (0 : ℝ) ≤ (t : ℝ); exact unitInterval.nonneg t)
-    · exact Subtype.coe_le_coe.mp (by change (t : ℝ) ≤ (1 : ℝ); exact unitInterval.le_one t)
-  have hsplit :=
-    eVariationOn.Icc_add_Icc (⇑(γ.trans δ)) (s := Set.univ) h0b hb1 (Set.mem_univ b)
-  rw [hIcc] at hsplit
-  rw [←hsplit]
-  exact add_le_add h1 h2
+  let b : ↥I := ⟨1 / 2, by norm_num⟩
+  have hsplit := eVariationOn.union (⇑(γ.trans δ)) (x := b) isGreatest_Iic isLeast_Ici
+  rw [Set.Iic_union_Ici] at hsplit
+  rw [hsplit]
+  have bound {u v : X} (p : Path u v) {s : Set ↥I} {f : ↥I → ℝ} (hf : Monotone f)
+      (h : ∀ t ∈ s, (γ.trans δ).extend t = p.extend (f t)) :
+      eVariationOn (⇑(γ.trans δ)) s ≤ eVariationOn (⇑p) Set.univ := by
+    have heq : Set.EqOn (⇑(γ.trans δ)) (⇑p.extend ∘ f) s :=
+      fun t ht ↦ ((γ.trans δ).extend_extends' t).symm.trans (h t ht)
+    rw [eVariationOn.eq_of_eqOn heq]
+    exact eVariationOn.comp_le_of_monotoneOn p (Set.projIcc 0 1 zero_le_one ∘ f)
+      (((Set.monotone_projIcc zero_le_one).comp hf).monotoneOn _) (Set.mapsTo_univ _ _)
+  have hdouble : Monotone (fun t : ↥I ↦ 2 * (t : ℝ)) :=
+    (Subtype.mono_coe _).const_mul zero_le_two
+  have hshift : Monotone (fun t : ↥I ↦ 2 * (t : ℝ) - 1) :=
+    fun _ _ h ↦ sub_le_sub (hdouble h) le_rfl
+  exact add_le_add
+    (bound γ hdouble fun t ht ↦ Path.extend_trans_of_le_half γ δ ht)
+    (bound δ hshift fun t ht ↦ Path.extend_trans_of_half_le γ δ ht)
 
 namespace Metric
 

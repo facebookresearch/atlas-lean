@@ -19,7 +19,7 @@ namespace PhyslibExtTest.Electromagnetism.ShortDipoleMetrics
 
 /-- Total radiated power at unit drive is `8π/3`. -/
 example : radiatedPower (shortDipoleIntensity 1) = 8 * Real.pi * 1 / 3 :=
-  radiatedPower_shortDipoleIntensity 1 (by norm_num)
+  radiatedPower_shortDipoleIntensity 1
 
 /-- Broadside directivity attains the maximum `3/2`. -/
 example : directivity (shortDipoleIntensity 1) (Real.pi / 2) = 3 / 2 := by

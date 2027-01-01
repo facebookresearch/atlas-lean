@@ -23,10 +23,7 @@ is a prime ideal of $R$ containing $I$.
 - [The chain of prime colons when the radical is prime](colons-over-one-prime.md)
 - [The chain of prime colons when there are two minimal primes](colons-over-two-primes.md)
 - [A two-sided ideal is contained in each of its colons](../../colon-ideals-and-ideal-quotients/two-sided-ideal-lower-bound.md)
-
-## Expansion
-
-Separate the directed union step from the prime test. The nonempty chain gives a directed family of ideals. Identify the union with its supremum using `Submodule.mem_iSup_of_directed`, then test properness and the product condition in individual members.
+- [Underlying set of a directed supremum of submodules](../ratliff-rush-closure-and-ideal-powers/directed-union-of-submodules.md)
 
 ## Sources
 

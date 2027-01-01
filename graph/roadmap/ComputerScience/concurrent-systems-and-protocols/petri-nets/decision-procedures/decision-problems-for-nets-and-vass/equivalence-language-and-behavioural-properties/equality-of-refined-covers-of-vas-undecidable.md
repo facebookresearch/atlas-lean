@@ -19,7 +19,7 @@ The refined cover is a natural tool for VAS with one zero test on the first comp
 
 ## Proof depends on
 
-- [Equality of reachability sets of Petri nets is undecidable](marking-equivalence-is-undecidable.md)
+- [Equality of reachability sets of Petri nets is undecidable](marking-equivalence-is-undecidable.md) (the vector addition system case).
 
 ## Expansion
 

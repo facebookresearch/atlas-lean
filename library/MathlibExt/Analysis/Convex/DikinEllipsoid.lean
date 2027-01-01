@@ -30,12 +30,13 @@ open Set Filter
 open scoped ContDiff Topology
 namespace MathlibExt.Analysis.Convex.SelfConcordant
 
-/-- Mean-value bound on an initial segment of `[0, 1]`: if `0 ≤ K`, `b ≤ 1`, and `g` has
-derivative `g' u` with `|g' u| ≤ K` at every `u ∈ [0, b)`, then `|g t - g 0| ≤ K` for every
-`t ∈ [0, b)`. -/
-private theorem abs_sub_apply_zero_le_of_abs_deriv_le {g g' : ℝ → ℝ} {b K : ℝ} (hK : 0 ≤ K)
+/-- Mean-value bound on an initial segment of `[0, 1]`: if `b ≤ 1` and `g` has derivative `g' u`
+with `|g' u| ≤ K` at every `u ∈ [0, b)`, then `|g t - g 0| ≤ K` for every `t ∈ [0, b)`. (No sign
+condition on `K` is needed: `0 ≤ |g' t| ≤ K` at the point `t` itself.) -/
+private theorem abs_sub_apply_zero_le_of_abs_deriv_le {g g' : ℝ → ℝ} {b K : ℝ}
     (hb₁ : b ≤ 1) (hg : ∀ u ∈ Ico 0 b, HasDerivAt g (g' u) u)
     (hg' : ∀ u ∈ Ico 0 b, |g' u| ≤ K) {t : ℝ} (ht : t ∈ Ico 0 b) : |g t - g 0| ≤ K := by
+  have hK : 0 ≤ K := (abs_nonneg _).trans (hg' t ht)
   have hsub : Icc 0 t ⊆ Ico 0 b := fun _ hu => ⟨hu.1, hu.2.trans_lt ht.2⟩
   have hh := norm_image_sub_le_of_norm_deriv_le_segment'
     (fun u hu => (hg u (hsub hu)).hasDerivWithinAt)
@@ -45,11 +46,13 @@ private theorem abs_sub_apply_zero_le_of_abs_deriv_le {g g' : ℝ → ℝ} {b K 
   exact hh.trans (mul_le_of_le_one_right hK (ht.2.trans_le hb₁).le)
 
 private theorem exists_uniform_bound_of_self_concordant_second_deriv {w : ℝ → ℝ} {b : ℝ}
-    (hb : 0 < b) (hb₁ : b ≤ 1) (h0 : w 0 < 1)
+    (hb₁ : b ≤ 1) (h0 : w 0 < 1)
     (hw : ∀ t ∈ Ico 0 b, DifferentiableAt ℝ w t)
     (hw₀ : ∀ t ∈ Ico 0 b, 0 ≤ w t)
     (hderiv : ∀ t ∈ Ico 0 b, |deriv w t| ≤ 2 * w t ^ (3 / 2 : ℝ)) :
     ∃ C ≥ 0, ∀ t ∈ Ico 0 b, w t ≤ C := by
+  rcases le_or_gt b 0 with hb | hb
+  · exact ⟨0, le_rfl, fun t ht => absurd (ht.1.trans_lt ht.2) (not_lt.2 hb)⟩
   let ε := (1 - w 0) / 2
   have hε : 0 < ε := by dsimp [ε]; linarith
   have hpos (t : ℝ) (ht : t ∈ Ico 0 b) : 0 < w t + ε := add_pos_of_nonneg_of_pos (hw₀ t ht) hε
@@ -91,7 +94,7 @@ private theorem exists_uniform_bound_of_self_concordant_second_deriv {w : ℝ �
   have hδ : 0 < δ := sub_pos.mpr hr₀
   refine ⟨(δ ^ 2)⁻¹, by positivity, fun t ht => ?_⟩
   have hrt : δ ≤ r t := by
-    have hlow := (abs_le.mp (abs_sub_apply_zero_le_of_abs_deriv_le zero_le_one hb₁ hn hnr ht)).1
+    have hlow := (abs_le.mp (abs_sub_apply_zero_le_of_abs_deriv_le hb₁ hn hnr ht)).1
     dsimp [δ]
     linarith
   have hp := hpos t ht
@@ -105,50 +108,29 @@ private theorem exists_uniform_bound_of_self_concordant_second_deriv {w : ℝ �
   linarith
 
 private theorem exists_first_exit_on_unit_interval {U : Set ℝ} (hU : IsOpen U)
-    (hc : Convex ℝ U) (h₀ : (0 : ℝ) ∈ U) (h₁ : (1 : ℝ) ∉ U) :
+    (h₀ : (0 : ℝ) ∈ U) (h₁ : (1 : ℝ) ∉ U) :
     ∃ b : ℝ, 0 < b ∧ b ≤ 1 ∧ Ico 0 b ⊆ U ∧ b ∉ U := by
-  let S := U ∩ Icc (0 : ℝ) 1
-  have hs : S.Nonempty := ⟨0, h₀, le_rfl, zero_le_one⟩
-  have hbound : BddAbove S := ⟨1, fun _ ht => ht.2.2⟩
-  let b := sSup S
-  have hb₁ : b ≤ 1 := csSup_le hs fun _ ht => ht.2.2
-  have hb₀ : 0 < b := by
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU 0 h₀
-    let r := min (ε / 2) (1 / 2)
-    have hr : 0 < r := lt_min (by positivity) (by norm_num)
-    have hrε : r < ε := (min_le_left _ _).trans_lt (by linarith)
-    have hrU : r ∈ U := hball (by
-      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hr]
-      exact hrε)
-    exact hr.trans_le (le_csSup hbound ⟨hrU, hr.le, (min_le_right _ _).trans (by norm_num)⟩)
-  refine ⟨b, hb₀, hb₁, ?_, ?_⟩
-  · intro t ht
-    obtain ⟨r, hr, htr⟩ := exists_lt_of_lt_csSup hs ht.2
-    exact hc.ordConnected.out h₀ hr.1 ⟨ht.1, htr.le⟩
-  · intro hbU
-    have hb_lt : b < 1 := lt_of_le_of_ne hb₁ fun he => h₁ (he ▸ hbU)
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU b hbU
-    let r := b + min (ε / 2) ((1 - b) / 2)
-    have hbr : b < r := lt_add_of_pos_right _ (lt_min (by positivity) (by linarith))
-    have hr₁ : r ≤ 1 := by
-      dsimp [r]
-      linarith [min_le_right (ε / 2) ((1 - b) / 2)]
-    have hrU : r ∈ U := hball (by
-      rw [Metric.mem_ball, Real.dist_eq, abs_of_pos (sub_pos.mpr hbr)]
-      dsimp [r]
-      linarith [min_le_left (ε / 2) ((1 - b) / 2)])
-    exact (not_le_of_gt hbr) (le_csSup hbound ⟨hrU, hb₀.le.trans hbr.le, hr₁⟩)
+  let T := Icc (0 : ℝ) 1 ∩ Uᶜ
+  have hT : IsClosed T := isClosed_Icc.inter hU.isClosed_compl
+  have hne : T.Nonempty := ⟨1, ⟨zero_le_one, le_rfl⟩, h₁⟩
+  have hbdd : BddBelow T := ⟨0, fun _ ht => ht.1.1⟩
+  have hbT : sInf T ∈ T := hT.csInf_mem hne hbdd
+  refine ⟨sInf T, lt_of_le_of_ne hbT.1.1 fun h => hbT.2 (h ▸ h₀), hbT.1.2, ?_, hbT.2⟩
+  intro t ht
+  by_contra htU
+  exact (not_le_of_gt ht.2) (csInf_le hbdd ⟨⟨ht.1, ht.2.le.trans hbT.1.2⟩, htU⟩)
 
 /-- **The open unit Dikin ellipsoid lies in the domain.** If `F` is self-concordant on `Q` and
 `x ∈ Q`, then every `y` with `|y - x|_x < 1`, i.e. `D²F(x)[y - x, y - x] < 1`, lies in `Q`.
-This is item I of Section 2.2 of A. Nemirovski, *Interior Point Polynomial Time Methods in Convex
-Programming*, Spring Semester 1996 lecture notes, pp. 20–22 ("the open unit Dikin ellipsoid
-`W₁(x)` is contained in `Q`"). -/
+Here `E` is any real normed space; finite dimension is not needed. Item I of Section 2.2 of
+A. Nemirovski, *Interior Point Polynomial Time Methods in Convex Programming*, Spring Semester 1996
+lecture notes, pp. 20–22 ("the open unit Dikin ellipsoid `W₁(x)` is contained in `Q`"), stated
+for `E = ℝⁿ`, is the special case of a finite-dimensional `E`. -/
 public theorem mem_of_dikin_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] {F : E → ℝ} {Q : Set E} (hF : IsSelfConcordant F Q) {x y : E}
+    {F : E → ℝ} {Q : Set E} (hF : IsSelfConcordant F Q) {x y : E}
     (hx : x ∈ Q) (hy : iteratedDeriv 2 (fun t : ℝ => F (x + t • (y - x))) 0 < 1) : y ∈ Q := by
   by_contra hyQ
-  obtain ⟨_, hQ, hcQ, hFcd, hFcv, hbar, hsc⟩ := hF
+  obtain ⟨_, hQ, -, hFcd, hFcv, hbar, hsc⟩ := hF
   let line : ℝ →ᵃ[ℝ] E := AffineMap.lineMap x y
   have hline (t : ℝ) : line t = x + t • (y - x) := by
     rw [AffineMap.lineMap_apply]
@@ -162,7 +144,7 @@ public theorem mem_of_dikin_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpa
   have hU₀ : (0 : ℝ) ∈ U := by simpa [U, line] using hx
   have hU₁ : (1 : ℝ) ∉ U := by simpa [U, line] using hyQ
   obtain ⟨b, hb, hb₁, hseg, hbU⟩ :=
-    exists_first_exit_on_unit_interval hU (hcQ.affine_preimage line) hU₀ hU₁
+    exists_first_exit_on_unit_interval hU hU₀ hU₁
   let φ := F ∘ line
   have hφcd : ContDiffOn ℝ 3 φ U := hFcd.comp hlinecd.contDiffOn (fun _ ht => ht)
   have hφcv : ConvexOn ℝ U φ := hFcv.comp_affineMap line
@@ -191,10 +173,10 @@ public theorem mem_of_dikin_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpa
     have hh := hsc (line t) ht (y - x)
     rw [htranslate, iteratedDeriv_comp_const_add, iteratedDeriv_comp_const_add] at hh
     simpa only [add_zero, hd₂, hd₃] using hh
-  obtain ⟨C, hC, hbound⟩ := exists_uniform_bound_of_self_concordant_second_deriv hb hb₁ hwinit
+  obtain ⟨C, -, hbound⟩ := exists_uniform_bound_of_self_concordant_second_deriv hb₁ hwinit
     (fun t ht => hdw t (hseg ht)) (fun t ht => hw₀ t (hseg ht)) (fun t ht => hwd t (hseg ht))
   have hfirst (t : ℝ) (ht : t ∈ Ico 0 b) : |deriv φ t| ≤ C + |deriv φ 0| := by
-    have hh := abs_sub_apply_zero_le_of_abs_deriv_le (g' := w) hC hb₁
+    have hh := abs_sub_apply_zero_le_of_abs_deriv_le (g' := w) hb₁
       (fun u hu => (hdφ₁ u (hseg hu)).hasDerivAt)
       (fun u hu => (abs_of_nonneg (hw₀ u (hseg hu))).trans_le (hbound u hu)) ht
     calc
@@ -202,9 +184,8 @@ public theorem mem_of_dikin_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpa
       _ ≤ |deriv φ t - deriv φ 0| + |deriv φ 0| := abs_add_le _ _
       _ ≤ C + |deriv φ 0| := add_le_add hh le_rfl
   let M := C + |deriv φ 0|
-  have hM : 0 ≤ M := add_nonneg hC (abs_nonneg _)
   have hφbound (t : ℝ) (ht : t ∈ Ico 0 b) : φ t ≤ φ 0 + M := by
-    have hh := abs_sub_apply_zero_le_of_abs_deriv_le (g' := deriv φ) hM hb₁
+    have hh := abs_sub_apply_zero_le_of_abs_deriv_le (g' := deriv φ) hb₁
       (fun u hu => (hdφ u (hseg hu)).hasDerivAt) hfirst ht
     linarith [le_abs_self (φ t - φ 0)]
   have hnear : ∀ᶠ t in 𝓝[<] b, t ∈ Ico 0 b := Ico_mem_nhdsLT hb

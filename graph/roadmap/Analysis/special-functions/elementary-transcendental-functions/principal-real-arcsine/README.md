@@ -9,6 +9,7 @@ Restricting the angle makes the inverse single-valued. Extending by constants ke
 ## Statements
 
 - [Inverting sine on its increasing half-period](inverting-sine-on-its-increasing-half-period.md) (`Real.arcsin`)
+- [Sine is strictly increasing on its principal half-period](sine-is-strictly-increasing-on-its-principal-half-period.md) (`Real.strictMonoOn_sin`)
 
 ## In Mathlib
 

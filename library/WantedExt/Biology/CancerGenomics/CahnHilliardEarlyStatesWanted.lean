@@ -40,30 +40,6 @@ open MeasureTheory Set
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open Domains.Biology.CancerGenomics.CahnHilliardEarlyStates
 
-/-- **Backward uniqueness for strong solutions of the tumour model.** Assume the standing
-hypotheses A1–A6 (`StandingAssumptions d`), `F ∈ C⁴(ℝ)`, `P, h ∈ C¹(ℝ)`, the growth bound
-`GrowthA5 P q` for some `q ∈ [1, 2]`, and `χ² < 2`. Let `φ₀¹, φ₀²` lie in the Neumann space `W`
-(with gradients `Dφ₀¹, Dφ₀²` and Laplacians `Lφ₀¹, Lφ₀²`), let `σ₀¹, σ₀² ∈ H¹(Ω)` (with
-gradients `Dσ₀¹, Dσ₀²`), and let `(φᵢ, μᵢ, σᵢ)` be a strong solution with initial data
-`(φ₀ⁱ, σ₀ⁱ)` for `i = 1, 2`. If `φ₁ T = φ₂ T` and `σ₁ T = σ₂ T` a.e. in `Ω`, then
-`φ₁ t = φ₂ t` and `σ₁ t = σ₂ t` a.e. in `Ω` for every `t ∈ [0, T]`, and in particular
-`φ₀¹ = φ₀²` and `σ₀¹ = σ₀²` a.e. in `Ω`.
-
-Source: Agosti, Beretta, Cavaterra, Fornoni and Rocca, arXiv:2409.15925, Theorem 4.4 (with the
-strong solutions of Theorem 4.1). -/
-public theorem_wanted backward_uniqueness {n : ℕ} (d : Data n) (hA : StandingAssumptions d)
-    (hF : ContDiff ℝ 4 d.F) (hP : ContDiff ℝ 1 d.P) (hh : ContDiff ℝ 1 d.h)
-    (hq : ∃ q ∈ Icc (1 : ℝ) 2, GrowthA5 d.P q) (hχ : d.χ ^ 2 < 2)
-    {φ₀₁ σ₀₁ φ₀₂ σ₀₂ Lφ₀₁ Lφ₀₂ : E n → ℝ} {Dφ₀₁ Dφ₀₂ Dσ₀₁ Dσ₀₂ : Fin n → E n → ℝ}
-    (hφ₀₁ : MemNeumannH2 d.Ω φ₀₁ Dφ₀₁ Lφ₀₁) (hσ₀₁ : IsWeakGradient d.Ω σ₀₁ Dσ₀₁)
-    (hφ₀₂ : MemNeumannH2 d.Ω φ₀₂ Dφ₀₂ Lφ₀₂) (hσ₀₂ : IsWeakGradient d.Ω σ₀₂ Dσ₀₂)
-    {φ₁ μ₁ σ₁ φ₂ μ₂ σ₂ : ℝ → E n → ℝ}
-    (h₁ : IsStrongSolution d φ₀₁ σ₀₁ φ₁ μ₁ σ₁) (h₂ : IsStrongSolution d φ₀₂ σ₀₂ φ₂ μ₂ σ₂)
-    (hTφ : φ₁ d.T =ᵐ[volume.restrict d.Ω] φ₂ d.T)
-    (hTσ : σ₁ d.T =ᵐ[volume.restrict d.Ω] σ₂ d.T) :
-    (∀ t ∈ Icc 0 d.T, φ₁ t =ᵐ[volume.restrict d.Ω] φ₂ t ∧ σ₁ t =ᵐ[volume.restrict d.Ω] σ₂ t) ∧
-      φ₀₁ =ᵐ[volume.restrict d.Ω] φ₀₂ ∧ σ₀₁ =ᵐ[volume.restrict d.Ω] σ₀₂
-
 /-- **Existence of a Tikhonov reconstruction of early tumour states.** Assume the standing
 hypotheses A1–A6 (`StandingAssumptions d`), weights `l₁, l₂, a₂ ≥ 0` and `a₁ > 0`, and
 measurements `φm, σm ∈ L²(Ω)`. Then there are admissible initial data `(φ₀, σ₀)` (with gradient

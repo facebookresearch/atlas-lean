@@ -10,11 +10,11 @@ So a term may refer to its own code: for a term $\Phi$ with a free variable $x$,
 ## Depends on
 
 - [Beta equivalence in the untyped term model](../../system-f/the-existing-untyped-beta-conversion-term-model/beta-eq.md)
-- [λ-definable functions are exactly the partial recursive functions](../../../../TheoryOfComputation/equivalence-of-models/counter-and-combinator-models/lambda-definable-functions-are-exactly-the.md)
+- [Partial recursive functions](../../../../TheoryOfComputation/equivalence-of-models/partial-recursive-functions.md)
 
 ## Proof depends on
 
-- [λ-definable functions are exactly the partial recursive functions](../../../../TheoryOfComputation/equivalence-of-models/counter-and-combinator-models/lambda-definable-functions-are-exactly-the.md)
+- [Total recursive functions are λ-definable](../../../../TheoryOfComputation/equivalence-of-models/counter-and-combinator-models/total-recursive-functions-are-lambda-definable.md)
 
 ## Sources
 

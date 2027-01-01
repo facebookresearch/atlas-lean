@@ -11,10 +11,11 @@ No algorithm decides whether a given [bordered domino system](bordered-domino-sy
 
 - [The Post correspondence problem is undecidable](../../post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Generalized Wang tiles](generalized-wang-tile.md)
 
 ## Expansion
 
-Lutz, Walther and Wolter state the undecidability for the four-border formulation. For the version with [Wang tiles](../wang-tiles-and-valid-tilings.md) and a single prescribed color on every outer edge, Di Stefano et al. cite Yang's rectangular tileability proof. Yang's Lemma 3.2 encodes a Post correspondence instance by generalized Wang tiles for a white-bordered rectangle, and the generalized-to-unit-square direction of Lemma A.1 forces the pieces to assemble with fresh interior colors. A further expansion should link pages for these two steps and for the mapping from the prescribed-color problem to the four-border formulation.
+Lutz, Walther and Wolter state undecidability for four-border domino systems. Di Stefano et al. cite Yang for the variant with a single prescribed color on every outer edge. Yang’s Lemma 3.2 [encodes the Post correspondence problem](pcp-reduces-to-white-bordered-generalized-wang-tilings.md) by [generalized Wang tiles](generalized-wang-tile.md) for a white-bordered rectangle. The tiles given there do not force a word to be encoded: the four corner pieces alone form a white-bordered $2\times2$ rectangle, also for the single pair $(a,b)$ of distinct letters, which has no nonempty match. Such frames can be placed side by side, so a lower bound on the size does not help either. The first step is therefore a construction in which every white-bordered rectangle contains the encoding of a nonempty match, with a proof of the equivalence. For a PCP predicate that permits empty component words, also justify the restriction to nonempty words or account for empty words in the construction. Two further steps are needed: the generalized-to-unit-square direction of Yang’s [Lemma A.1](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md), including why fresh interior colors force the pieces to reassemble and preserve the white-border condition; and a computable mapping from prescribed-color Wang-square instances to four-border domino systems, with equivalence of solutions on nonempty finite rectangles.
 
 ## Sources
 

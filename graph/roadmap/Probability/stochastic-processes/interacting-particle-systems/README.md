@@ -12,5 +12,9 @@ Liggett's Hille–Yosida construction of infinite-volume Feller semigroups, Harr
 - [Hydrodynamic limit of ASEP and TASEP to the inviscid Burgers equation](tasep-hydrodynamic-limit-burgers-equation.md)
 - [Johansson's theorem: Tracy–Widom fluctuations of exponential last-passage percolation](johansson-exponential-last-passage-tracy-widom.md)
 - [Step-initial TASEP particle counts as exponential last-passage times](tasep-particle-counts-as-last-passage-times.md)
+- [The Meixner law for geometric last-passage percolation](geometric-last-passage-meixner-law.md) — use matrix RSK to obtain the finite geometric last-passage distribution.
+- [The Laguerre law for exponential last-passage percolation](exponential-last-passage-laguerre-law.md) — identify the exact finite-rectangle last-passage distribution.
+- [Fredholm expansion for the largest square Laguerre point](square-laguerre-fredholm-gap-formula.md) — express the finite gap probability using the Laguerre projection kernel.
+- [Airy limit of the square Laguerre gap determinant](square-laguerre-airy-gap-limit.md) — pass from the rescaled finite Fredholm expansion to the Airy distribution.
 
 Contact-process self-duality and the upper invariant measure are under [contact process](../../markov-chains/markov-processes-from-transition-semigroups/contact-process/README.md).

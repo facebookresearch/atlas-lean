@@ -24,10 +24,6 @@ $$\frac{n}{2^{n-1}} \le s^f < 2 - \frac{1}{2^{n-2}} .$$
 
 In particular every NCF has average sensitivity below $2$, independently of $n$. (This does not place NCFs in the ordered regime of the annealed approximation, whose threshold is average sensitivity $1$: for $n=3$ with layers of sizes $(1,2)$, $s^f=5/4$.)
 
-## Expansion
-
-Flipping a variable in layer $l$ changes $f$ only if all literals of layers $1,\ldots,l-1$ equal $1$ (otherwise an earlier layer canalizes) and the remaining literals of layer $l$ equal $1$; the probability of the latter event is $2^{-(k_1+\cdots+k_l-1)}$, and conditioned on it the flip changes the output exactly when the inner function $M_{l+1}(\cdots)\oplus1$ takes the value making the product sensitive, whose probability is computed from the Hamming-weight formula by inclusion–exclusion over deeper layers. The alternating sums decrease in $l$, giving the strict ordering. The lower bound $n/2^{n-1}$ is attained by a single layer ($r=1$, an extended monomial), while alternating layers of size one give $s^f\to4/3$ (Lemma 5.3(1) of the source), so they do not approach the upper bound.
-
 ## Sources
 
 - Yuan Li, John O. Adeyeye, David Murrugarra, Boris Aguilar and Reinhard Laubenbacher, "Boolean nested canalizing functions: A comprehensive analysis", Theoretical Computer Science 481 (2013), 24–36, <https://doi.org/10.1016/j.tcs.2013.02.020>; numbering as in arXiv:1204.5203: Theorem 4.2 (layer form), Theorems 5.1 and 5.2 and Corollary 5.1.

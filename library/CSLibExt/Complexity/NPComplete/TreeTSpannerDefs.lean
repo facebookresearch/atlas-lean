@@ -18,15 +18,16 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 /-!
 # TREE t-SPANNER (fixed t ≥ 4): definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.TreeTSpannerWanted` use,
-moved here unchanged so that their proofs can import them.
+Definitions for TREE `t`-SPANNER used by `CSLibExt.Complexity.NPComplete.TreeTSpannerMemNP` and
+`CSLibExt.Complexity.NPComplete.TreeTSpannerHardness`.
 
-Source:
-L. Cai and D. G. Corneil, "Tree spanners", SIAM Journal on Discrete Mathematics 8 (1995),
-359-387, doi:10.1137/S0895480192237403;
-I. Papoutsakis, "Tree spanners of bounded degree graphs", arXiv:1503.06822 (Section 1: the
-attribution of NP-completeness for each `t ≥ 4` to Cai and Corneil, and Definition 1 of a tree
-`t`-spanner used below).
+## References
+
+* [L. Cai and D. G. Corneil, *Tree spanners*, SIAM Journal on Discrete Mathematics 8 (1995),
+  359-387 (NP-completeness for fixed `t ≥ 4`)][cai1995treespanners] (not read; unverified).
+* [I. Papoutsakis, *Tree spanners of bounded degree graphs*, arXiv:1503.06822v5 (Section 1,
+  attribution of NP-completeness for each `t ≥ 4`; Section 2, Definition 1, definition of a tree
+  `t`-spanner)][papoutsakis2016bounded] (not read; unverified).
 -/
 
 @[expose] public section
@@ -59,5 +60,23 @@ noncomputable def treeTSpannerDec (t : ℕ) :
       (α := TreeTSpannerInstance) x with
   | some i => decide (WellFormed i ∧ TreeTSpannerFeasible t i)
   | none => false
+
+-- Edge-wise stretch at most `t > 0` implies all-pairs stretch at most `t`.
+theorem edist_le_mul_of_adj_le {V : Type*} {G T : SimpleGraph V} {t : ℕ} (ht : 0 < t)
+    (h : ∀ u v, G.Adj u v → T.edist u v ≤ t) (u v : V) :
+    T.edist u v ≤ (t : ℕ∞) * G.edist u v := by
+  by_cases ht' : G.edist u v = ⊤
+  · rw [ht', ENat.mul_top (by exact_mod_cast ht.ne')]
+    exact le_top
+  obtain ⟨p, hp⟩ := SimpleGraph.exists_walk_of_edist_ne_top ht'
+  rw [← hp]
+  clear ht' hp
+  induction p with
+  | nil => simp
+  | @cons a b c ha p ih =>
+    refine (SimpleGraph.edist_triangle (v := b)).trans ?_
+    rw [SimpleGraph.Walk.length_cons, Nat.cast_add, Nat.cast_one, mul_add, mul_one,
+      add_comm (_ * _)]
+    exact add_le_add (h a b ha) ih
 
 end MetaMathlibExt.Complexity.NPComplete.TreeTSpanner

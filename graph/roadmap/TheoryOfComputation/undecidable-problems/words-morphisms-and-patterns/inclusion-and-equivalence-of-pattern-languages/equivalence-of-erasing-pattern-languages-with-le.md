@@ -3,7 +3,7 @@
 No algorithm decides whether two patterns whose variables are subject to linear constraints on their substitution lengths generate the same
 erasing pattern language, even for patterns without letters and constraints without disjunctions.
 
-Use [pattern languages](pattern-languages-with-regular-constraints.md) over a finite alphabet $\Sigma$. A *length constraint* is a disjunction of systems of linear Diophantine inequalities over variables; a *pattern with length
+Use [pattern languages](erasing-language.md) over a finite alphabet $\Sigma$. A *length constraint* is a disjunction of systems of linear Diophantine inequalities over variables; a *pattern with length
 constraints* is a pair $(\alpha, \ell_\alpha)$ of a pattern and a length constraint on variables of $\alpha$. A substitution $h$ is *$\ell_\alpha$-valid* if the lengths $|h(x)|$ satisfy $\ell_\alpha$, and the erasing and non-erasing languages
 $L_E(\alpha, \ell_\alpha)$ and $L_{NE}(\alpha, \ell_\alpha)$ collect the words $h(\alpha)$ over $\ell_\alpha$-valid substitutions $h$, non-erasing ones for $L_{NE}$. Patterns may carry regular and length constraints together.
 
@@ -20,20 +20,33 @@ case undecidable. Membership stays NP-complete with length constraints.
 
 ## Depends on
 
-- [Pattern languages with regular constraints](pattern-languages-with-regular-constraints.md)
+- [Pattern](pattern.md)
+- [Subst Word](subst-word.md)
+- [Erasing Language](erasing-language.md)
+- [Non Erasing Language](non-erasing-language.md)
+- [Constrained Pattern](constrained-pattern.md)
+- [Non Erasing Constrained Language](non-erasing-constrained-language.md)
+- [Pattern languages with length constraints](pattern-languages-with-length-constraints.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Emptiness for nondeterministic two-counter automata without input](two-counter-automaton-emptiness.md) (items 1 and 3)
+- [Saarela's theorem on terminal-free non-erasing inclusion over two letters](binary-terminal-free-non-erasing-inclusion.md) (item 2, binary case)
+- [Eliminating terminals with regular and length constraints](eliminating-terminals-with-joint-constraints.md) (item 3)
+
+## Informally uses
+
+- [Undecidability of pattern-language inclusion](pattern-language-inclusion-undecidable.md), specifically the non-erasing case without constraints, where terminals are allowed. For item 2 over alphabets of at least three letters, Nowotka and Wiedenhöft adapt the universal Turing machine construction from Bremer and Freydenberger's proof.
 
 ## Expansion
 
-Items 1 and 3 reduce emptiness of nondeterministic two-counter automata without input, adapting the inclusion constructions of Jiang et al. and of Freydenberger and Reidenbach: the two constrained patterns are built so that one language always
-contains the other and they differ exactly on encodings of accepting computations of the automaton. Item 2 adapts the construction of Bremer and Freydenberger, which uses a specific universal Turing machine, to
-terminal-free patterns for alphabets with at least three letters; the binary case follows from Saarela's theorem that inclusion of terminal-free non-erasing pattern languages is undecidable. A complete expansion links Saarela's theorem and the
-Bremer–Freydenberger inclusion theorem.
+The proofs still need pages for their reductions:
+
+- Items 1 and 3: the construction of the two constrained patterns from a nondeterministic two-counter automaton without input, adapting the inclusion constructions of Jiang et al. and of Freydenberger and Reidenbach, so that one language contains the other and the two differ exactly on encodings of accepting computations (Appendix A of Nowotka and Wiedenhöft).
+- Item 2 for alphabets of at least three letters: the universal Turing machine that the construction starts from, to be listed under Proof depends on, and the adaptation of the Bremer–Freydenberger construction to terminal-free patterns with length constraints (Appendix C of Nowotka and Wiedenhöft).
 
 ## Sources
 
-- D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern languages with length constraints is undecidable", in *36th Annual Symposium on Combinatorial Pattern Matching (CPM 2025)*, LIPIcs 331, paper 4, 2025, doi:10.4230/LIPIcs.CPM.2025.4; read in arXiv:2411.06904v2: the main theorem on erasing equivalence, the theorem on terminal-free non-erasing inclusion and the theorem on non-erasing equivalence with regular and length constraints, stated in Sections 3 and 4 and proved in the appendices, with the membership corollary of Section 3. Theorems 8, 12 and 19 are numbered as in the published CPM version.
+- D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern languages with length constraints is undecidable", CPM 2025, LIPIcs 331, paper 4, doi:10.4230/LIPIcs.CPM.2025.4, arXiv:2411.06904v2, §2.1; §3, Theorems 6, 8 and 10, Corollary 11 and the discussion of Theorem 12; §4, Corollary 16 and the discussion of Theorem 19; Appendix A and the binary construction and its extension in Appendix C.

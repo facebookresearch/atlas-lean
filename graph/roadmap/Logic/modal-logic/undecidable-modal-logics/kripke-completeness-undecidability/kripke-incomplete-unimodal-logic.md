@@ -13,11 +13,10 @@ The source's claims beyond the statement above. Holliday and Litak recall that t
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion links a page for one such formula $\gamma$ and the proof of its Kripke incompleteness. Thomason cites the logics of K. Fine and of S. K. Thomason in *Theoria* 40 (1974), which were not read. Holliday and Litak prove that [van Benthem's logic](../completeness-undecidability/van-benthem-logic.md) is Kripke incomplete (Theorem 2.4, p. 10), from Lemma 2.1 (p. 8: $\Box\Diamond\top \to \Box\bot$ is valid on each Kripke frame on which vB is valid) and Lemma 2.3 (p. 10: on the [van Benthem general frame](../completeness-undecidability/van-benthem-frame-logic.md) the vB-axiom is valid and $\Box\Diamond\top \to \Box\bot$ is not); they define Kripke completeness as $L = \mathrm{Log}(\mathcal F)$ for some class $\mathcal F$ of Kripke frames (p. 7).
+- [Van Benthem’s logic](../completeness-undecidability/van-benthem-logic.md)
+- [The van Benthem axiom on the van Benthem frame](../completeness-undecidability/van-benthem-interval-v-incomplete-proof/van-benthem-axiom-on-the-van-benthem-frame.md)
+- [Logics between vB and ID are incomplete for completely additive algebras](../completeness-undecidability/van-benthem-interval-v-incomplete.md)
+- [A formula is valid in an n-frame exactly when it is valid in the algebra of all subsets of the frame](../products-of-modal-logics/logics-between-the-commutator-of-s5-and-s5n/validity-in-a-frame-and-its-complex-algebra.md)
 
 ## Sources
 

@@ -19,3 +19,7 @@ Continuum elasticity of bodies with incompatible reference target metrics $\bar 
 - [First variations of the Airy–deflection coupling](airy-deflection-coupling-variations.md)
 - [Variational formulation and existence of clamped incompatible Föppl–von Kármán equilibria](foppl-von-karman-variational-formulation-and-existence.md)
 - [Thickness buckling threshold of an incompatible non-Euclidean disk](buckling-threshold-of-an-incompatible-circular-disk.md)
+- [Reduction of metric rigidity to Euclidean rigidity on a transformed domain](frozen-metric-rigidity-reduction.md)
+- [Sobolev matrix-field approximation of thin-plate gradients](thin-plate-gradient-approximation.md)
+- [Affine thickness dependence of the tangential strain columns](affine-tangential-plate-strain.md)
+- [Linear last-column minimizer for the reduced bending form](one-column-bending-relaxation.md)

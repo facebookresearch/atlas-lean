@@ -20,8 +20,13 @@ For singular $\rho$ or $\sigma$ use the spectral formula for $R_t$: the pair $(j
 
 ## Depends on
 
-- [Resolvent kernel of quantum relative entropy](relative-entropy-resolvent-kernel.md)
+- [Resolvent Kernel](resolvent-kernel.md)
 - [Support inclusion and Umegaki relative entropy](umegaki-relative-entropy.md)
+
+## Proof depends on
+
+- [Resolvent Operator](resolvent-operator.md)
+- [Resolvent Kernel variational](relative-entropy-resolvent-kernel.md)
 
 ## Sources
 

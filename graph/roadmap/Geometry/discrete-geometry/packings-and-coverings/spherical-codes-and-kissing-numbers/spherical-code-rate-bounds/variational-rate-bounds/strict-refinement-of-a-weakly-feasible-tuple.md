@@ -18,3 +18,4 @@ Separate the next-level construction for positive final coordinate from the same
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): the remark after Theorem 1.2, p. 31 (not read; unverified).
 - [Claimed statement: `exists_strict_hierarchy_refinement_of_closed`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L42925-L42931) (not read; unverified)
+- The only source given for this statement is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read; we have not checked the statement against a source.

@@ -1,3 +1,4 @@
 # Economic order quantity
 
-- [The economic order quantity](eoq-optimum.md)
+- [Average ordering and holding cost of a fixed-cycle ordering policy](average-cost-of-a-fixed-cycle-ordering-policy.md)
+- [The optimal order interval and the economic order quantity](optimal-order-interval-and-economic-order-quantity.md)

@@ -65,28 +65,32 @@ lemma coboundary_on_edge (v : total y₀ n → G) (i : ZMod n) :
     difference G n (fun j => v (edge y₀ n j 0)) i = v (edge y₀ n i 1) - v (edge y₀ n i 0) := by
   rw [difference_apply]; simp
 
-/-- **Invariant cohomology for the full deck group of the sphere-decorated cover.** For
-the $n$-sheet cover of a circle wedged with a sphere of dimension $s\ge2$, use its marked
-vertices, oriented edges and sphere cells. A class in the associated cellular complex is
-fixed by every geometric deck transformation precisely when it is the pullback of a base
-class in degrees zero and $s$. Every degree-one class is fixed, but only classes of total
-edge value in $nG$ are pulled back, for any abelian coefficient group $G$.
+/-- **Invariant cohomology for the full deck group of the decorated cover.** For the $n$-sheet
+cover of a circle with a path-connected pointed space $Y$ attached over each $n$-torsion point,
+label each deck transformation by its rotation and let it act on the cellular complex of the
+sphere-decorated cover, with sphere dimension $s=k+2\ge2$, using its marked vertices, oriented
+edges and sphere cells. A class in that complex is fixed by every geometric deck transformation
+precisely when it is the pullback of a base class in degrees zero and $s$. Every degree-one class
+is fixed, but only classes of total edge value in $nG$ are pulled back, for any abelian
+coefficient group $G$. Only the deck group of the cover enters, and it is cyclic of order $n$ for
+every such $Y$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, Example 3G.2, printed p. 322. The marked cochain description uses one
-high-dimensional cell on each attached sphere. -/
-theorem full_deck_image (s₀ : TopCat.sphere.{0} (k + 2)) :
+author's online edition, §3.G, Example 3G.2, printed p. 322, is the special case where $Y$ is the
+sphere of dimension $s$, so that the complex is the cellular model of the cover itself. The marked
+cochain description uses one high-dimensional cell on each attached sphere. -/
+theorem full_deck_image :
     (∀ x : (cover G n k).homology 0, x ∈ Set.range (homologyMap (pull G n k) 0) ↔
-      ∀ g, homologyMap (deckPull s₀ n G k g) 0 x = x) ∧
-    (∀ (x : (cover G n k).homology 1) g, homologyMap (deckPull s₀ n G k g) 1 x = x) ∧
+      ∀ g, homologyMap (deckPull y₀ n G k g) 0 x = x) ∧
+    (∀ (x : (cover G n k).homology 1) g, homologyMap (deckPull y₀ n G k g) 1 x = x) ∧
     (∀ x, x ∈ Set.range (homologyMap (pull G n k) 1) ↔ ∃ v : G, n • v = coverOne G n k x) ∧
     (∀ x : (cover G n k).homology (k + 2),
       x ∈ Set.range (homologyMap (pull G n k) (k + 2)) ↔
-        ∀ g, homologyMap (deckPull s₀ n G k g) _ x = x) := by
+        ∀ g, homologyMap (deckPull y₀ n G k g) _ x = x) := by
   have eqv (i : ℕ) (x : (cover G n k).homology i) :
-      x ∈ fixedClasses G n k i ↔ ∀ g, homologyMap (deckPull s₀ n G k g) i x = x := by
-    refine ⟨fun h g => h (indexOf s₀ n g), fun h a => ?_⟩
-    have e := h (deckEquiv s₀ n (Multiplicative.ofAdd a))
+      x ∈ fixedClasses G n k i ↔ ∀ g, homologyMap (deckPull y₀ n G k g) i x = x := by
+    refine ⟨fun h g => h (indexOf y₀ n g), fun h a => ?_⟩
+    have e := h (deckEquiv y₀ n (Multiplicative.ofAdd a))
     simpa only [deckPull, indexOf, MulEquiv.symm_apply_apply, toAdd_ofAdd] using e
   obtain ⟨zero, _, one, top⟩ := image_and_invariants G n k
   exact ⟨fun x => by rw [zero]; exact eqv 0 x, fun x g => (rotation_classes G n k _).2.1 x, one,

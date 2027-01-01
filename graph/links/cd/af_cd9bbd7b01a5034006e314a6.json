@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/space-and-time-complexity/branching-bound-ne-top.md"}], "id": "af_cd9bbd7b01a5034006e314a6", "object": [{"location": {"declaration": "Cslib.Complexity.ConfigurationGraph.branchingBound_ne_top"}}]}

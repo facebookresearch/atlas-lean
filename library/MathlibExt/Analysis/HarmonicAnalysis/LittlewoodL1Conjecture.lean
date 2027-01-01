@@ -302,12 +302,15 @@ private lemma harmonic_block (N : ℕ) : harmonic N ≤ harmonic (N / 64) + 6 :=
   linarith
 
 private lemma normalized_block {ι : Type*} (s : Finset ι) (m : ι → ℤ)
-    (hm : Set.InjOn m s) (hs : 0 < s.card) :
+    (hm : Set.InjOn m s) :
     let B := (s.card : ℝ)
     let f : A := ((B⁻¹ : ℝ) : ℂ) • poly s m
     (∀ x, ‖f x‖ ≤ 1) ∧ ∃ G ∈ multiplier, (∀ x, ‖G x‖ ≤ 1 - ‖f x‖ / 2) ∧
       (∫ x, ‖1 - G x‖ ^ 2 ∂μ) ≤ 4 / B := by
   dsimp only
+  rcases Nat.eq_zero_or_pos s.card with h0 | hs
+  · obtain rfl : s = ∅ := Finset.card_eq_zero.mp h0
+    exact ⟨fun x => by simp [poly], 1, multiplier.one_mem, fun x => by simp [poly], by simp⟩
   let B : ℝ := s.card
   let f : A := ((B⁻¹ : ℝ) : ℂ) • poly s m
   let d := B⁻¹ / 16
@@ -343,28 +346,33 @@ private lemma normalized_block {ι : Type*} (s : Finset ι) (m : ι → ℤ)
   rw [div_eq_mul_inv]; linarith only [hg2, hh, hhr, inv_pos.mpr hB]
 
 private lemma pairing_loss {ι : Type*} (s : Finset ι) (m : ι → ℤ) (hinj : Set.InjOn m s)
-    (F G : A) (hF : ∀ x, ‖F x‖ ≤ 1) {B : ℝ} (hB : 0 < B)
-    (hsize : 63 * (s.card : ℝ) ≤ B) (hG : (∫ x, ‖1 - G x‖ ^ 2 ∂μ) ≤ 4 / B) :
+    (F G : A) (hF : ∀ x, ‖F x‖ ≤ 1) {B : ℝ}
+    (hsize : 45 * (s.card : ℝ) ≤ B) (hG : (∫ x, ‖1 - G x‖ ^ 2 ∂μ) ≤ 4 / B) :
     test s m F ≤ test s m (F * G) + 3 / 10 := by
+  rcases le_or_gt B 0 with hB0 | hB
+  · have h0 : (s.card : ℝ) = 0 := le_antisymm (by linarith) (Nat.cast_nonneg _)
+    obtain rfl : s = ∅ := Finset.card_eq_zero.mp (by exact_mod_cast h0)
+    norm_num [test]
   let P := poly s m
   have hpw (x : X) : (conj (P x) * F x).re ≤ (conj (P x) * (F * G) x).re +
-      ((8 / B) * ‖P x‖ ^ 2 + (B / 32) * ‖1 - G x‖ ^ 2) := by
+      ((27 / (4 * B)) * ‖P x‖ ^ 2 + (B / 27) * ‖1 - G x‖ ^ 2) := by
     have hh : (conj (P x) * F x - conj (P x) * (F * G) x) = conj (P x) * F x * (1 - G x) := by
       rw [ContinuousMap.mul_apply]; ring
     have h := Complex.re_le_norm (conj (P x) * F x - conj (P x) * (F * G) x)
     rw [Complex.sub_re, hh, norm_mul, norm_mul, Complex.norm_conj] at h
     have hh' := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hF x) (norm_nonneg (P x)))
       (norm_nonneg (1 - G x))
-    have hy : ‖P x‖ * ‖1 - G x‖ ≤ 8 / B * ‖P x‖ ^ 2 + B / 32 * ‖1 - G x‖ ^ 2 := by
-      field_simp; nlinarith [sq_nonneg (16 * ‖P x‖ - B * ‖1 - G x‖)]
+    have hy : ‖P x‖ * ‖1 - G x‖ ≤ 27 / (4 * B) * ‖P x‖ ^ 2 + B / 27 * ‖1 - G x‖ ^ 2 := by
+      field_simp; nlinarith [sq_nonneg (27 * ‖P x‖ - 2 * B * ‖1 - G x‖)]
     linarith
   have hint := integral_mono (μ := μ) (cint (by fun_prop)) (cint (by fun_prop)) hpw
   rw [integral_add (cint (by fun_prop)) (cint (by fun_prop)),
     integral_add (cint (by fun_prop)) (cint (by fun_prop)), integral_const_mul, integral_const_mul,
     show (∫ x, ‖P x‖ ^ 2 ∂μ) = s.card from energy_poly s m hinj] at hint
-  have ha : 8 / B * (s.card : ℝ) ≤ 1 / 6 := by field_simp; linarith
-  have hb := mul_le_mul_of_nonneg_left hG (show 0 ≤ B / 32 by positivity)
-  have hbb : B / 32 * (4 / B) = 1 / 8 := by field_simp; ring
+  have ha : 27 / (4 * B) * (s.card : ℝ) ≤ 3 / 20 := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; linarith
+  have hb := mul_le_mul_of_nonneg_left hG (show 0 ≤ B / 27 by positivity)
+  have hbb : B / 27 * (4 / B) = 4 / 27 := by field_simp
   rw [hbb] at hb
   rw [pairing, pairing]
   dsimp only [P] at hint
@@ -391,54 +399,89 @@ private lemma test_block {ι : Type*} (s t : Finset ι) (m : ι → ℤ) (hst : 
 
 -- Retain the lowest floor(N/64) frequencies. The new block gains 1/2 in the pairing,
 -- loses at most 3/10 on the old block, and adds at most 6 to the harmonic sum.
-private lemma dual_exists (N : ℕ) (m : ℕ → ℤ) (hm : StrictMonoOn m (Set.Iio N)) :
+private lemma dual_exists (N : ℕ) (m : ℕ → ℤ) (hm : Set.InjOn m (Set.Iio N)) :
     ∃ F : A, (∀ x, ‖F x‖ ≤ 1) ∧ (harmonic N : ℝ) / 30 ≤ test (range N) m F ∧
       ∀ b, (∀ j < N, m j ≤ b) → F ∈ cut b := by
-  induction N using Nat.strong_induction_on with
-  | ind N ih =>
-    by_cases hzero : N = 0
-    · subst N; exact ⟨0, by simp, by simp [test], fun b _ => (cut b).zero_mem⟩
-    let a := N / 64
-    have ha : a < N := by dsimp [a]; omega
-    let s := Ico a N
-    have hsub : s ⊆ range N := fun i hi => mem_range.mpr (mem_Ico.mp hi).2
-    have hinj : Set.InjOn m (range N) := by simpa only [coe_range] using hm.injOn
-    have hcard : s.card = N - a := Nat.card_Ico _ _
-    have hc : 0 < s.card := by omega
-    let B : ℝ := s.card
-    have hB : 0 < B := by dsimp [B]; exact_mod_cast hc
-    have hsize : 63 * ((range a).card : ℝ) ≤ B := by
-      change 63 * ((range a).card : ℝ) ≤ (s.card : ℝ)
-      exact_mod_cast (show 63 * (range a).card ≤ s.card by rw [card_range, hcard]; dsimp [a]; omega)
-    let f : A := ((B⁻¹ : ℝ) : ℂ) • poly s m
-    obtain ⟨F, hF, hFt, hcut⟩ := ih a ha (hm.mono (Set.Iio_subset_Iio ha.le))
-    obtain ⟨_, G, hmG, hG, hGE⟩ := normalized_block s m (hinj.mono hsub) hc
-    let L : A := F * G + ((1 / 2 : ℝ) : ℂ) • f
-    have hFG (b : ℤ) (hb : ∀ j < a, m j ≤ b) := (hmG b F (hcut b hb)).1
-    refine ⟨L, fun x => ?_, ?_, fun b hb => ?_⟩
-    · calc ‖L x‖ ≤ ‖F x * G x‖ + ‖((1 / 2 : ℝ) : ℂ) • f x‖ := norm_add_le _ _
-           _ ≤ 1 * ‖G x‖ + 1 / 2 * ‖f x‖ := by
-             rw [norm_mul, norm_smul]; gcongr <;> first | exact hF x | norm_num
-           _ ≤ 1 := by have hx : ‖G x‖ ≤ 1 - ‖f x‖ / 2 := hG x; linarith
-    · have hout : test (range N) m (F * G) = test (range a) m (F * G) := by
-        apply test_eq_subset _ _ _ _ (range_mono ha.le)
-        intro i hi hin
-        rw [mem_range] at hi hin
-        apply mem_cut.mp (hFG (m a - 1) (fun j hj => by have := hm (lt_trans hj ha) ha hj; omega))
-        have hi' : a ≤ i := by omega
-        have := hm.monotoneOn (show a ∈ Set.Iio N from ha) (show i ∈ Set.Iio N from hi) hi'; omega
-      have hunit : test (range N) m f = 1 := by
-        change test (range N) m (((B⁻¹ : ℝ) : ℂ) • poly s m) = 1
-        rw [test_smul, test_block s (range N) m hsub hinj]; change B⁻¹ * B = 1; field_simp
-      have hloss := pairing_loss (range a) m (hinj.mono (range_mono ha.le)) F G hF hB hsize hGE
-      have hblock : (harmonic N : ℝ) ≤ (harmonic a : ℝ) + 6 := by
-        dsimp [a]; exact_mod_cast harmonic_block N
-      change (harmonic N : ℝ) / 30 ≤ test (range N) m (F * G + ((1 / 2 : ℝ) : ℂ) • f)
-      rw [test_add, test_smul, hunit, hout]; linarith
-    · apply (cut b).add_mem (hFG b fun j hj => hb j (lt_trans hj ha))
-      change ((1 / 2 : ℝ) : ℂ) • (((B⁻¹ : ℝ) : ℂ) • poly s m) ∈ cut b
-      apply (cut b).smul_mem; apply (cut b).smul_mem
-      exact poly_cut s m b fun j hj => hb j (mem_Ico.mp hj).2
+  -- The original induction, for strictly increasing enumerations.
+  have dual_exists_mono (N : ℕ) (m : ℕ → ℤ) (hm : StrictMonoOn m (Set.Iio N)) :
+      ∃ F : A, (∀ x, ‖F x‖ ≤ 1) ∧ (harmonic N : ℝ) / 30 ≤ test (range N) m F ∧
+        ∀ b, (∀ j < N, m j ≤ b) → F ∈ cut b := by
+    induction N using Nat.strong_induction_on with
+    | ind N ih =>
+      by_cases hzero : N = 0
+      · subst N; exact ⟨0, by simp, by simp [test], fun b _ => (cut b).zero_mem⟩
+      let a := N / 64
+      have ha : a < N := by dsimp [a]; omega
+      let s := Ico a N
+      have hsub : s ⊆ range N := fun i hi => mem_range.mpr (mem_Ico.mp hi).2
+      have hinj : Set.InjOn m (range N) := by simpa only [coe_range] using hm.injOn
+      have hcard : s.card = N - a := Nat.card_Ico _ _
+      have hc : 0 < s.card := by omega
+      let B : ℝ := s.card
+      have hB : 0 < B := by dsimp [B]; exact_mod_cast hc
+      have hsize : 45 * ((range a).card : ℝ) ≤ B := by
+        change 45 * ((range a).card : ℝ) ≤ (s.card : ℝ)
+        exact_mod_cast (show 45 * (range a).card ≤ s.card by
+          rw [card_range, hcard]; dsimp [a]; omega)
+      let f : A := ((B⁻¹ : ℝ) : ℂ) • poly s m
+      obtain ⟨F, hF, hFt, hcut⟩ := ih a ha (hm.mono (Set.Iio_subset_Iio ha.le))
+      obtain ⟨_, G, hmG, hG, hGE⟩ := normalized_block s m (hinj.mono hsub)
+      let L : A := F * G + ((1 / 2 : ℝ) : ℂ) • f
+      have hFG (b : ℤ) (hb : ∀ j < a, m j ≤ b) := (hmG b F (hcut b hb)).1
+      refine ⟨L, fun x => ?_, ?_, fun b hb => ?_⟩
+      · calc ‖L x‖ ≤ ‖F x * G x‖ + ‖((1 / 2 : ℝ) : ℂ) • f x‖ := norm_add_le _ _
+             _ ≤ 1 * ‖G x‖ + 1 / 2 * ‖f x‖ := by
+               rw [norm_mul, norm_smul]; gcongr <;> first | exact hF x | norm_num
+             _ ≤ 1 := by have hx : ‖G x‖ ≤ 1 - ‖f x‖ / 2 := hG x; linarith
+      · have hout : test (range N) m (F * G) = test (range a) m (F * G) := by
+          apply test_eq_subset _ _ _ _ (range_mono ha.le)
+          intro i hi hin
+          rw [mem_range] at hi hin
+          apply mem_cut.mp (hFG (m a - 1) (fun j hj => by have := hm (lt_trans hj ha) ha hj; omega))
+          have hi' : a ≤ i := by omega
+          have := hm.monotoneOn (show a ∈ Set.Iio N from ha) (show i ∈ Set.Iio N from hi) hi'; omega
+        have hunit : test (range N) m f = 1 := by
+          change test (range N) m (((B⁻¹ : ℝ) : ℂ) • poly s m) = 1
+          rw [test_smul, test_block s (range N) m hsub hinj]; change B⁻¹ * B = 1; field_simp
+        have hloss := pairing_loss (range a) m (hinj.mono (range_mono ha.le)) F G hF hsize hGE
+        have hblock : (harmonic N : ℝ) ≤ (harmonic a : ℝ) + 6 := by
+          dsimp [a]; exact_mod_cast harmonic_block N
+        change (harmonic N : ℝ) / 30 ≤ test (range N) m (F * G + ((1 / 2 : ℝ) : ℂ) • f)
+        rw [test_add, test_smul, hunit, hout]; linarith
+      · apply (cut b).add_mem (hFG b fun j hj => hb j (lt_trans hj ha))
+        change ((1 / 2 : ℝ) : ℂ) • (((B⁻¹ : ℝ) : ℂ) • poly s m) ∈ cut b
+        apply (cut b).smul_mem; apply (cut b).smul_mem
+        exact poly_cut s m b fun j hj => hb j (mem_Ico.mp hj).2
+  classical
+  -- Enumerate the frequency set increasingly; the test and the cutoffs only see the set.
+  let s := (range N).image m
+  have hinj : Set.InjOn m (range N) := by simpa only [coe_range] using hm
+  have hcard : s.card = N := by rw [card_image_of_injOn hinj, card_range]
+  let e := s.orderIsoOfFin hcard
+  let m' (j : ℕ) : ℤ := if hj : j < N then (e ⟨j, hj⟩ : ℤ) else 0
+  have hm' : StrictMonoOn m' (Set.Iio N) := by
+    intro i hi j hj hij
+    change i < N at hi
+    change j < N at hj
+    simpa [m', hi, hj] using (show (e ⟨i, hi⟩ : ℤ) < (e ⟨j, hj⟩ : ℤ) from e.strictMono hij)
+  have hmem (j : ℕ) (hj : j < N) : m' j ∈ s := by
+    simp only [m', hj, ↓reduceDIte]; exact (e _).property
+  obtain ⟨F, hF, ht, hc⟩ := dual_exists_mono N m' hm'
+  refine ⟨F, hF, ?_, fun b hb => hc b fun j hj => ?_⟩
+  · have h1 : ∑ j ∈ range N, coeff (m j) F = ∑ z ∈ s, coeff z F :=
+      (sum_image (f := fun z => coeff z F) hinj).symm
+    have h2 : ∑ j ∈ range N, coeff (m' j) F = ∑ z ∈ s, coeff z F := by
+      apply sum_bij (fun j _ => m' j)
+      · intro j hj; exact hmem j (mem_range.mp hj)
+      · intro i hi j hj h; exact hm'.injOn (mem_range.mp hi) (mem_range.mp hj) h
+      · intro z hz; let i := e.symm ⟨z, hz⟩
+        exact ⟨i.val, mem_range.mpr i.isLt, by simp [m', i.isLt, i]⟩
+      · intros; rfl
+    have : test (range N) m F = test (range N) m' F := by
+      unfold test; rw [h1, h2]
+    rw [this]; exact ht
+  · obtain ⟨i, hi, hieq⟩ := mem_image.mp (hmem j hj)
+    rw [← hieq]; exact hb i (mem_range.mp hi)
 
 private lemma lower_finset (s : Finset ℤ) :
     (harmonic s.card : ℝ) / 30 ≤ ∫ x, ‖poly s id x‖ ∂μ := by
@@ -449,7 +492,7 @@ private lemma lower_finset (s : Finset ℤ) :
     change i < s.card at hi
     change j < s.card at hj
     simpa [m, hi, hj] using (show (e ⟨i,hi⟩ : ℤ) < (e ⟨j,hj⟩ : ℤ) from e.strictMono hij)
-  obtain ⟨F, hF, htest, _⟩ := dual_exists s.card m hm
+  obtain ⟨F, hF, htest, _⟩ := dual_exists s.card m hm.injOn
   have hpoly : poly (range s.card) m = poly s id := by
     unfold poly; apply sum_bij (fun j hj => m j)
     · intro j hj; simp only [m, dite_eq_left (mem_range.mp hj)]; exact (e _).property

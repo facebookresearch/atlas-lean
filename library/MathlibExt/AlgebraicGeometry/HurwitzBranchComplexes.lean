@@ -57,9 +57,11 @@ def relativeDifferential {C T : Over (Spec (.of k))} {p : C ⟶ T}
     (D : RelativeFormsData C T p) (U : C.left.Opens) (a : Γ(C.left,U)) :
     Γ(relativeForms D,U) := (cokernel.π D.differential.map).app U (differential C U a)
 
-/-- The relative derivative is fixed by the actual absolute Kähler map and both cokernels. -/
+/-- The relative derivative is fixed by the actual absolute Kähler map and both cokernels. It does
+not require `f` to commute with the maps to `T`; a map over `T`, the setting of
+Fantechi–Pandharipande, is a special case. -/
 structure RelativeFormsMap {C Y T : Over (Spec (.of k))} {p : C ⟶ T} {q : Y ⟶ T}
-    (f : C ⟶ Y) (over : f ≫ q = p) (D : RelativeFormsData C T p) (E : RelativeFormsData Y T q) where
+    (f : C ⟶ Y) (D : RelativeFormsData C T p) (E : RelativeFormsData Y T q) where
   differential : PullbackDifferential Y f
   map : (Scheme.Modules.pullback f.left).obj (relativeForms E) ⟶ relativeForms D
   normalized : (Scheme.Modules.pullback f.left).map (cokernel.π E.differential.map) ≫ map =
@@ -130,16 +132,18 @@ structure NodalFundamentalClass {C T : Over (Spec (.of k))} {p : C ⟶ T}
 
 variable [HasDerivedPushforwards.{0}]
 
-/-- The source branch module arrow is the actual relative derivative followed by the nodal class. -/
+/-- The source branch module arrow is the actual relative derivative followed by the nodal class.
+No compatibility of `f` with the maps to `T` is assumed; a map over `T` is a special case. -/
 def branchModuleMap {C Y T : Over (Spec (.of k))} {p : C ⟶ T} {q : Y ⟶ T}
-    {f : C ⟶ Y} {over : f ≫ q = p} {D : RelativeFormsData C T p} {E : RelativeFormsData Y T q}
-    (F : RelativeFormsMap f over D E) {ω : C.left.Modules} (G : NodalFundamentalClass D ω) :
+    {f : C ⟶ Y} {D : RelativeFormsData C T p} {E : RelativeFormsData Y T q}
+    (F : RelativeFormsMap f D E) {ω : C.left.Modules} (G : NodalFundamentalClass D ω) :
     (Scheme.Modules.pullback f.left).obj (relativeForms E) ⟶ ω := F.map ≫ G.map
 
-/-- The actual branch complex, with its two module terms in degrees [-1,0] and actual Rf_*. -/
+/-- The actual branch complex, with its two module terms in degrees [-1,0] and actual Rf_*.
+No compatibility of `f` with the maps to `T` is assumed; a map over `T` is a special case. -/
 def branchComplex {C Y T : Over (Spec (.of k))} {p : C ⟶ T} {q : Y ⟶ T}
-    {f : C ⟶ Y} {over : f ≫ q = p} {D : RelativeFormsData C T p} {E : RelativeFormsData Y T q}
-    (F : RelativeFormsMap f over D E) (P : ProperReference p.left)
+    {f : C ⟶ Y} {D : RelativeFormsData C T p} {E : RelativeFormsData Y T q}
+    (F : RelativeFormsMap f D E) (P : ProperReference p.left)
     (G : NodalFundamentalClass D (properCanonicalModule P 1)) : FourierMukai.D Y.left :=
   (derivedPushforward f.left).obj (DerivedCategory.Q.obj (CochainComplex.mappingCone
     ((CochainComplex.singleFunctor C.left.Modules 0).map (branchModuleMap F G))))

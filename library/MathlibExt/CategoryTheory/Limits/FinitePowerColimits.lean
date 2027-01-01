@@ -56,40 +56,15 @@ public abbrev functionPowerDiagram (D : J ⥤ Type u) (n : ℕ) : J ⥤ Type u w
 private def functionPowerCone (D : J ⥤ Type u) (n : ℕ) :
     Cone ((Functor.const (Discrete (Fin n))).obj D) where
   pt := functionPowerDiagram D n
-  π := Discrete.natTrans (fun ⟨i⟩ =>
-    (show functionPowerDiagram D n ⟶ D from
-      { app := fun j => TypeCat.ofHom (fun (x : Fin n → D.obj j) => x i)
-        naturality := by
-          intro j k f
-          apply ConcreteCategory.hom_ext (C := Type u)
-          intro x
-          simp only [types_comp_apply, TypeCat.ofHom_apply] }))
+  π := Discrete.natTrans fun ⟨i⟩ =>
+    { app := fun j => TypeCat.ofHom (fun (x : Fin n → D.obj j) => x i)
+      naturality := fun _ _ _ => rfl }
 
 private def functionPowerConeIsLimit (D : J ⥤ Type u) (n : ℕ) :
-    IsLimit (functionPowerCone D n) := by
-  refine evaluationJointlyReflectsLimits _ (fun j => ?_)
-  refine
-    { lift := fun s => TypeCat.ofHom
-        (fun (x : s.pt) (i : Fin n) => s.π.app ⟨i⟩ x)
-      fac := ?_
-      uniq := ?_ }
-  · intro s i
-    rcases i with ⟨i⟩
-    rfl
-  · intro s m w
-    apply ConcreteCategory.hom_ext (C := Type u) (FC := TypeCat.Fun)
-      (CC := fun T : Type u => T)
-    intro x
-    funext i
-    let π : (Fin n → D.obj j) ⟶ D.obj j :=
-      TypeCat.ofHom (fun (z : Fin n → D.obj j) => z i)
-    have wi : m ≫ π = s.π.app ⟨i⟩ := w ⟨i⟩
-    change m x i = s.π.app ⟨i⟩ x
-    calc
-      m x i = π (m x) :=
-        (TypeCat.ofHom_apply (fun (z : Fin n → D.obj j) => z i) (m x)).symm
-      _ = (m ≫ π) x := (types_comp_apply m π x).symm
-      _ = s.π.app ⟨i⟩ x := types_congr_hom wi x
+    IsLimit (functionPowerCone D n) :=
+  evaluationJointlyReflectsLimits _ fun j =>
+    IsLimit.postcomposeHomEquiv Discrete.natIsoFunctor _
+      (Limits.Types.productLimitCone.{0, u} (fun _ : Fin n => D.obj j)).isLimit
 
 /-- The actual componentwise finite-function cofan of an original cofan. -/
 public abbrev functionPowerCocone {D : J ⥤ Type u} (c : Cocone D) (n : ℕ) :
@@ -136,17 +111,11 @@ public abbrev functionPowerCocone {D : J ⥤ Type u} (c : Cocone D) (n : ℕ) :
           _ = (legJ ≫ 𝟙 (Fin n → c.pt)) x i :=
             (congrFun (types_comp_apply legJ (𝟙 (Fin n → c.pt)) x) i).symm })
 
-private theorem functionPowerCocone_ι_computed
-    {D : J ⥤ Type u} (c : Cocone D) (n : ℕ) (j : J)
-    (x : Fin n → D.obj j) (i : Fin n) :
-    (functionPowerCocone c n).ι.app j x i = c.ι.app j (x i) := rfl
-
 /-- Every original injection is applied to the original tuple coordinate. -/
 public theorem functionPowerCocone_ι
     {D : J ⥤ Type u} (c : Cocone D) (n : ℕ) (j : J)
     (x : Fin n → D.obj j) (i : Fin n) :
-    (functionPowerCocone c n).ι.app j x i = c.ι.app j (x i) :=
-  functionPowerCocone_ι_computed c n j x i
+    (functionPowerCocone c n).ι.app j x i = c.ι.app j (x i) := rfl
 
 variable [IsFiltered J] [Small.{u} J]
 

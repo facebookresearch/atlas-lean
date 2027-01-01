@@ -18,13 +18,13 @@ import Mathlib.Tactic.LinearCombination
 We prove `MetaMathlibExt.polyContFract_of_farey_path`. Let `u v : ℕ → F[X]` and
 `c : ℕ → F` with `v 0 = 1` and, for `1 ≤ i ≤ n`, `c i ≠ 0`, `degree (v (i - 1)) < degree (v i)`
 and `u i * v (i - 1) - u (i - 1) * v i = C (c i)`, so adjacent determinants are nonzero
-constants. Let `a : ℕ → F[X]` satisfy the prescribed formulas for `a 0`, `a 1`, `a 2` and for
-`a i` with `3 ≤ i ≤ n`. Then `a i` is nonconstant for `1 ≤ i ≤ n` (`a 0 = u 0` may be
-constant), and for every `i ≤ n` the `i`th numerator and denominator of `polyContFract a n`
-are the images in `RatFunc F` of `C (t i) * u i` and `C (t i) * v i`, where `t i` is the sign
-(`1` if `i % 4` is `0` or `1`, else `-1`) times `∏ j ∈ Icc 1 i, c j ^ (-1) ^ (i - j + 1)`;
-hence the `i`th convergent is `u i / v i`. The proof uses a private auxiliary alternating
-product of the `c j`.
+constants. Let `a : ℕ → F[X]` satisfy the prescribed formulas for `a 0`, for `a 1` (if `1 ≤ n`),
+for `a 2` (if `2 ≤ n`) and for `a i` with `3 ≤ i ≤ n`. Then `a i` is nonconstant for
+`1 ≤ i ≤ n` (`a 0 = u 0` may be constant), and for every `i ≤ n` the `i`th numerator and
+denominator of `polyContFract a n` are the images in `RatFunc F` of `C (t i) * u i` and
+`C (t i) * v i`, where `t i` is the sign (`1` if `i % 4` is `0` or `1`, else `-1`) times
+`∏ j ∈ Icc 1 i, c j ^ (-1) ^ (i - j + 1)`; hence the `i`th convergent is `u i / v i`. The proof
+uses a private auxiliary alternating product of the `c j`.
 
 Source: Tuangrat Chaichana, Arlisa Janjing and Teeraphong Phongpattanacharoen,
 *An Interpretation of Continued Fractions and Farey Graphs in the Field of
@@ -37,10 +37,10 @@ namespace MetaMathlibExt
 
 open Polynomial
 
-variable {F : Type*} [Field F]
+variable {F : Type*}
 
 /-- The alternating product `∏ j ∈ Icc 1 i, c j ^ (-1) ^ (i - j + 1)`. -/
-private def fareyProd (c : ℕ → F) (i : ℕ) : F :=
+private def fareyProd [CommGroupWithZero F] (c : ℕ → F) (i : ℕ) : F :=
   ∏ j ∈ Finset.Icc 1 i, c j ^ ((-1 : ℤ) ^ (i - j + 1))
 
 /-- `(-1 : ℤ) ^ (k + 1) = -(-1) ^ k`. -/
@@ -54,11 +54,11 @@ private theorem neg_one_zpow_add_two (k : ℕ) : (-1 : ℤ) ^ (k + 2) = (-1 : �
   norm_num
 
 /-- `fareyProd c 0 = 1`. -/
-private theorem fareyProd_zero (c : ℕ → F) : fareyProd c 0 = 1 := by
+private theorem fareyProd_zero [CommGroupWithZero F] (c : ℕ → F) : fareyProd c 0 = 1 := by
   simp [fareyProd]
 
 /-- `fareyProd c (i + 1) = (c (i + 1))⁻¹ * (fareyProd c i)⁻¹`. -/
-private theorem fareyProd_succ (c : ℕ → F) (i : ℕ) :
+private theorem fareyProd_succ [CommGroupWithZero F] (c : ℕ → F) (i : ℕ) :
     fareyProd c (i + 1) = (c (i + 1))⁻¹ * (fareyProd c i)⁻¹ := by
   unfold fareyProd
   rw [Finset.prod_Icc_succ_top (by omega : 1 ≤ i + 1)]
@@ -78,13 +78,13 @@ private theorem fareyProd_succ (c : ℕ → F) (i : ℕ) :
   simp [zpow_neg, mul_comm]
 
 /-- `fareyProd c (i + 2) = (c (i + 2))⁻¹ * c (i + 1) * fareyProd c i`. -/
-private theorem fareyProd_two_step (c : ℕ → F) (i : ℕ) :
+private theorem fareyProd_two_step [CommGroupWithZero F] (c : ℕ → F) (i : ℕ) :
     fareyProd c (i + 2) = (c (i + 2))⁻¹ * c (i + 1) * fareyProd c i := by
   rw [fareyProd_succ, fareyProd_succ, mul_inv_rev, inv_inv, inv_inv,
     mul_comm (fareyProd c i), ← mul_assoc]
 
 /-- `fareyProd c i ≠ 0` for `i ≤ n` when `c j ≠ 0` for `1 ≤ j ≤ n`. -/
-private theorem fareyProd_ne_zero (c : ℕ → F) (n : ℕ)
+private theorem fareyProd_ne_zero [CommGroupWithZero F] (c : ℕ → F) (n : ℕ)
     (hc : ∀ i, 1 ≤ i → i ≤ n → c i ≠ 0) (i : ℕ) (hi : i ≤ n) :
     fareyProd c i ≠ 0 := by
   unfold fareyProd
@@ -93,10 +93,8 @@ private theorem fareyProd_ne_zero (c : ℕ → F) (n : ℕ)
   simp only [Finset.mem_Icc] at hj
   exact zpow_ne_zero _ (hc j hj.1 (by omega))
 
-/-- For `k ≤ n` and `c j ≠ 0` for `1 ≤ j ≤ n`,
-`∏ j ∈ Icc 1 k, c j ^ (2 * (-1) ^ (k + 2 - j + 1)) = fareyProd c k ^ 2`. -/
-private theorem fareyProd_sq (c : ℕ → F) (n : ℕ)
-    (hc : ∀ i, 1 ≤ i → i ≤ n → c i ≠ 0) (k : ℕ) (hk : k ≤ n) :
+/-- `∏ j ∈ Icc 1 k, c j ^ (2 * (-1) ^ (k + 2 - j + 1)) = fareyProd c k ^ 2`. -/
+private theorem fareyProd_sq [CommGroupWithZero F] (c : ℕ → F) (k : ℕ) :
     (∏ j ∈ Finset.Icc 1 k, c j ^ (2 * (-1 : ℤ) ^ (k + 2 - j + 1))) =
       (fareyProd c k) ^ 2 := by
   unfold fareyProd
@@ -105,19 +103,14 @@ private theorem fareyProd_sq (c : ℕ → F) (n : ℕ)
   intro j hj
   simp only [Finset.mem_Icc] at hj
   have hsub : k + 2 - j + 1 = (k - j + 1) + 2 := by omega
-  rw [hsub, neg_one_zpow_add_two]
-  have hcj : c j ≠ 0 := hc j hj.1 (by omega)
-  have hexp : 2 * (-1 : ℤ) ^ (k - j + 1) =
-      (-1 : ℤ) ^ (k - j + 1) + (-1 : ℤ) ^ (k - j + 1) := by
-    ring
-  rw [hexp, zpow_add₀ hcj, pow_two]
+  rw [hsub, neg_one_zpow_add_two, mul_comm, zpow_mul, zpow_two, pow_two]
 
 /-- **Continued fraction along a Farey path of polynomials.** Let $F$ be a field, let
 $n \in \mathbb N$, let $u_i, v_i \in F[X]$ for $i \ge 0$, and let $c_i \in F$ for $i \ge 1$.
 Suppose that $v_0 = 1$ and that for $1 \le i \le n$ we have $c_i \ne 0$,
 $\deg v_{i-1} < \deg v_i$ and $u_i v_{i-1} - u_{i-1} v_i = c_i$. Let $a_0, a_1, \ldots \in F[X]$
-satisfy $a_0 = u_0$, $a_1 = c_1^{-1} v_1$, $a_2 = -c_2^{-1} c_1 (u_2 v_0 - u_0 v_2)$ and, for
-$3 \le i \le n$,
+satisfy $a_0 = u_0$, $a_1 = c_1^{-1} v_1$ if $n \ge 1$, $a_2 = -c_2^{-1} c_1 (u_2 v_0 - u_0 v_2)$
+if $n \ge 2$ and, for $3 \le i \le n$,
 $$a_i = (-1)^{i+1}c_i^{-1}c_{i-1}(u_i v_{i-2} - u_{i-2} v_i)\prod_{j=1}^{i-2} c_j^{2(-1)^{i-j+1}}.$$
 Then $a_i$ is nonconstant for $1 \le i \le n$. Moreover, for every $i \le n$ let
 $t_i = \varepsilon_i \prod_{j=1}^{i} c_j^{(-1)^{i-j+1}}$, where $\varepsilon_i = 1$ if
@@ -127,17 +120,18 @@ $[a_0; a_1, \ldots, a_n]$ over $F(X)$ are $A_i = t_i u_i$ and $B_i = t_i v_i$, a
 convergent equals $u_i / v_i$.
 
 The paper's coprimality hypothesis $(u_i, v_i) = 1$ is omitted: it follows from the determinant
-condition.
+condition. The formulas for $a_1$ and $a_2$ are needed only when $n \ge 1$ and $n \ge 2$
+respectively.
 
 Source: Tuangrat Chaichana, Arlisa Janjing and Teeraphong Phongpattanacharoen,
 *An Interpretation of Continued Fractions and Farey Graphs in the Field of
 Rational Functions*, INTEGERS 26 (2026), Article A3, Theorem 6. -/
-public theorem polyContFract_of_farey_path (u v : ℕ → F[X]) (c : ℕ → F) (n : ℕ)
+public theorem polyContFract_of_farey_path [Field F] (u v : ℕ → F[X]) (c : ℕ → F) (n : ℕ)
     (hv0 : v 0 = 1) (hc : ∀ i, 1 ≤ i → i ≤ n → c i ≠ 0)
     (hdeg : ∀ i, 1 ≤ i → i ≤ n → (v (i - 1)).degree < (v i).degree)
     (hdet : ∀ i, 1 ≤ i → i ≤ n → u i * v (i - 1) - u (i - 1) * v i = C (c i))
-    (a : ℕ → F[X]) (ha0 : a 0 = u 0) (ha1 : a 1 = C (c 1)⁻¹ * v 1)
-    (ha2 : a 2 = -C ((c 2)⁻¹ * c 1) * (u 2 * v 0 - u 0 * v 2))
+    (a : ℕ → F[X]) (ha0 : a 0 = u 0) (ha1 : 1 ≤ n → a 1 = C (c 1)⁻¹ * v 1)
+    (ha2 : 2 ≤ n → a 2 = -C ((c 2)⁻¹ * c 1) * (u 2 * v 0 - u 0 * v 2))
     (ha : ∀ i, 3 ≤ i → i ≤ n →
       a i = C ((-1) ^ (i + 1) * (c i)⁻¹ * c (i - 1) *
         ∏ j ∈ Finset.Icc 1 (i - 2), c j ^ (2 * (-1 : ℤ) ^ (i - j + 1))) *
@@ -157,7 +151,7 @@ public theorem polyContFract_of_farey_path (u v : ℕ → F[X]) (c : ℕ → F) 
         cross i := by
     by_cases hi0 : i = 0
     · subst hi0
-      rw [ha2]
+      rw [ha2 (by omega)]
       have hpow : (-1 : F) ^ (0 + 3) = -1 := by norm_num
       have hP : fareyProd c 0 = 1 := fareyProd_zero c
       have harg : (-1 : F) ^ (0 + 3) * (c (0 + 2))⁻¹ * c (0 + 1) * (fareyProd c 0) ^ 2
@@ -170,7 +164,7 @@ public theorem polyContFract_of_farey_path (u v : ℕ → F[X]) (c : ℕ → F) 
       have hsub1 : i + 2 - 1 = i + 1 := by omega
       have hsub2 : i + 2 - 2 = i := by omega
       rw [hsub1, hsub2] at h
-      have hQ := fareyProd_sq c n hc i (by omega)
+      have hQ := fareyProd_sq c i
       rw [hQ] at h
       have hexp : i + 2 + 1 = i + 3 := by omega
       rw [hexp] at h
@@ -278,7 +272,7 @@ public theorem polyContFract_of_farey_path (u v : ℕ → F[X]) (c : ℕ → F) 
     · omega
     · have hc1 : c 1 ≠ 0 := hc 1 hi hin
       have hcinv : (c 1)⁻¹ ≠ 0 := inv_ne_zero hc1
-      simpa [natDegree_pos_iff_degree_pos, hv0, ha1, natDegree_C_mul hcinv] using hdeg 1 hi hin
+      simpa [natDegree_pos_iff_degree_pos, hv0, ha1 hin, natDegree_C_mul hcinv] using hdeg 1 hi hin
     · have hc1 : c (i + 1) ≠ 0 := hc (i + 1) (by omega) (by omega)
       have hc2 : c (i + 2) ≠ 0 := hc (i + 2) (by omega) hin
       have hPi : fareyProd c i ≠ 0 := fareyProd_ne_zero c n hc i (by omega)
@@ -334,11 +328,11 @@ public theorem polyContFract_of_farey_path (u v : ℕ → F[X]) (c : ℕ → F) 
           _ = C ((c 1)⁻¹) * u 1 := by rw [hu1]
       have hn0 : 0 < n := by omega
       refine ⟨sign 1 * fareyProd c 1, by simp [sign, fareyProd], ?_, ?_, ?_⟩
-      · rw [polyContFract_nums_one a hn0, ha0, ha1, ht1, hpoly]
-      · rw [polyContFract_dens_one a hn0, ha1, ht1]
+      · rw [polyContFract_nums_one a hn0, ha0, ha1 hi1, ht1, hpoly]
+      · rw [polyContFract_dens_one a hn0, ha1 hi1, ht1]
       · apply hconvs 1 (sign 1 * fareyProd c 1) (ht_ne 1 hi1)
-        · rw [polyContFract_nums_one a hn0, ha0, ha1, ht1, hpoly]
-        · rw [polyContFract_dens_one a hn0, ha1, ht1]
+        · rw [polyContFract_nums_one a hn0, ha0, ha1 hi1, ht1, hpoly]
+        · rw [polyContFract_dens_one a hn0, ha1 hi1, ht1]
     | more k ih0 ih1 =>
       intro hi2
       obtain ⟨t0, ht0_eq, hu0, hv0', _⟩ := ih0 (by omega)

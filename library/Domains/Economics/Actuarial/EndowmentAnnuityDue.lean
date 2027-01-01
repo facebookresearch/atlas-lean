@@ -40,7 +40,7 @@ open scoped NNReal
 
 /-- **Endowment insurance and the annuity-due identity.** Let `T` be a measurable nonnegative
 lifetime under the probability measure `P`, with `S k = P(T > k)` and `S 0 = 1`. For a natural
-term `n` and one-year discount factor `v > 0`, the expected present value `A` of unit death
+term `n` and real one-year discount factor `v`, the expected present value `A` of unit death
 benefits paid at `k + 1` on `k < T ≤ k + 1`, for `k < n`, is `∑ k < n, v^(k+1) * (S k - S (k+1))`.
 The unit survivor benefit at `n` is paid only on `T > n` and has expected present value
 `B = v^n * S n`. The annuity-due pays one unit at each `k < n` on `T > k` and has expected

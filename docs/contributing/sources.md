@@ -42,14 +42,21 @@ if any of these checks fails.
 
 ## Citing papers and books
 
+First look for the edition in `graph/references/` and reuse its key if it's already there.
+Adding an entry changes the wiki, so the PR must meet the
+[graph PR requirements](working.md#graph-prs).
+
 Give each cited edition one BibTeX entry, as its own file
 `graph/references/<key>.bib` (`python3 scripts/graph/fragments.py new bib FILE`
 writes it from the entry in FILE): stable key (ASCII letter, then ASCII
 letters, digits, hyphens or underscores) and a public `url` on its own line
 (versioned when numbering/pagination varies); reuse the key across
-locations. Declaration docstrings cite in a separate `Source:` paragraph with
-the exact locator in parentheses (the wiki generator moves it to **Sources**
-and links keys):
+locations.
+
+The entry carries the publication details, venue and year included. A declaration
+docstring gives the author, title and exact locator, and links the entry by its key, in a
+separate `Source:` paragraph with the locator in parentheses (the wiki generator moves it
+to **Sources** and links keys):
 
 ```markdown
 Source: [L. Tóth, *Proofs, generalizations and analogs of Menon's identity: a survey*
@@ -113,17 +120,15 @@ A planned page may also state a result its author derives here, which no
 source settles and no Lean proves yet:
 
 - The page stays planned and marked `not_ready`
-  ([Nodes still to expand](../graph/rules.md#nodes-still-to-expand)).
+  ([Nodes still to expand](../graph/pages.md#nodes-still-to-expand)).
 - Its citation credits each source only for the definitions or conventions it
   supplies, and says the main result is derived here.
 - The proof goes in the PR description, not on the page, and review checks it
   as part of its verdict, so the statement rests on a reviewed proof. A proof
   that review cannot verify leaves the PR held or closed, never merged.
 - The famous-problem screen still applies: a page whose result would settle, or
-  claims progress on, a well-known open problem gets full review before it
-  merges
-  ([Merge checks](../infra/merge-checks.md#before-a-pull-request-joins-a-batch)),
-  and its proof must convince that review. So does the judgement of
+  claims progress on, a well-known open problem gets a full [review](reviewing.md)
+  before it merges, and its proof must convince that review. So does the judgement of
   significance: the reviewer decides whether the result deserves a page of its
   own, as a statement of interest in itself rather than a step used only inside
   its proof, a routine special case, or a restatement of an existing page.

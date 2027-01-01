@@ -31,4 +31,4 @@ Start from a finitely presented group $Q$ with a finite $2$-dimensional classify
 
 ## Sources
 
-- Gilbert Baumslag, Martin R. Bridson, Charles F. Miller III and Hamish Short, *Fibre products, non-positive curvature, and decision problems*, Comment. Math. Helv. 75 (2000), no. 3, 457–477, https://doi.org/10.1007/s000140050136, read in the open-access publisher copy at https://ems.press/content/serial-article-files/42872: the statement is Theorem A of its introduction, with the remark on the solvable conjugacy problem of $\Gamma \times \Gamma$ after Theorem B, and the normalizer result is Corollary 5.2.
+- Gilbert Baumslag, Martin R. Bridson, Charles F. Miller III and Hamish Short, *Fibre products, non-positive curvature, and decision problems*, Comment. Math. Helv. 75 (2000), no. 3, 457–477, https://doi.org/10.1007/s000140050136, read in the open-access publisher copy: the statement is Theorem A of its introduction, with the remark on the solvable conjugacy problem of $\Gamma \times \Gamma$ after Theorem B, and the normalizer result is Corollary 5.2.

@@ -9,7 +9,9 @@ It is the product of **two** copies of the field with two elements that occurs o
 ## Depends on
 
 - [Content of an element and the content-algebra conditions](content-algebra.md)
-- [Distances in the nonempty zero-divisor graph](diameter-range.md)
+- [Nonzero zero divisors](../vertex.md)
+- [The zero-divisor graph](../zero-divisor-graph.md)
+- [The extended diameter of a simple graph](extended-diameter.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
@@ -20,10 +22,7 @@ It is the product of **two** copies of the field with two elements that occurs o
 - [Diameter one for the zero-divisor graph](diameter-one-criterion.md)
 - [Minimal primes of a content algebra](minimal-primes-extend.md)
 - [The nilradical of a content algebra](nilradical-extends.md)
-
-## Expansion
-
-Use the complete-graph classification recalled in the proof of Theorem 25 to separate the square-zero case from the reduced exceptional ring. In the latter case the transfer inputs are Corollary 6 (p. 4), on extension of minimal primes, and Lemma 23(1) (pp. 8–9), on the nilradical. The argument on p. 10 uses nonisomorphism to exclude an upstairs graph with only the two original vertices; the single-ring diameter-two criterion can then be applied.
+- [Product decompositions and idempotents](../../products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
 
 ## Sources
 

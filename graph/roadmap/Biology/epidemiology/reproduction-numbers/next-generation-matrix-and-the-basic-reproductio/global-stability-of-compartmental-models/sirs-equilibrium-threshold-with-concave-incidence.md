@@ -1,6 +1,6 @@
 # Equilibrium threshold for SIRS with concave incidence
 
-Consider the [SIRS model with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md). Let $N$ be the constant population, let $f(S,I,N)$ be the incidence, and let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates. Assume the general-incidence hypotheses of that model, and use the basic reproduction number
+Consider the [SIRS model with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md). Let $N$ be the constant population, let $f(S,I,N)$ be the incidence, and let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates. Assume the general-incidence hypotheses of that model, $N>0$ and nonnegative rates with $\alpha+\mu>0$ and $\delta+\mu>0$, and use the basic reproduction number
 
 $$
 R_0=\frac{f_I(N,0,N)}{\delta+\mu},
@@ -23,11 +23,14 @@ Then:
 
 - Section 3.1, p. 116, Eqs. (3.2)–(3.3): the SIRS equilibrium equalities.
 - The proof of Lemma 3.3, Section 3.1, p. 117: its intermediate steps require identification.
+- [SIRS equilibrium balance equations](sirs-equilibrium-balance-equations.md)
+- [Local monotonicity of the SIRS infection-balance curve](sirs-infection-balance-curve-monotonicity.md)
+- [Monotonicity of the SIRS boundary incidence derivative](sirs-boundary-incidence-derivative-monotonicity.md)
 
 ## Expansion
 
-- Resolve the parameter conventions named in the model definition.
-- Account for the proof of Lemma 3.3 and place every step on a dependency page. The lemma statement alone does not supply those steps.
+
+The dependencies give the equilibrium balance line, the local monotonicity of the positive infection-balance curve, and the ordering of the boundary incidence derivative. Under the rate conditions of the statement, justify the domain and boundary behavior of the positive curve, and prove that it intersects the balance line at exactly one positive infectious population when $R_0>1$ and at none when $R_0\le 1$, including equality.
 
 ## Sources
 

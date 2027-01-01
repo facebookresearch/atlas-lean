@@ -48,8 +48,7 @@ private lemma marginal_eq_prob (p : PMF Outcome) (e : Fin 3) :
 private lemma entropy_at {x : Fin 3 → ℝ} (hx : x ∈ labelledPerfectMatchingPolytope left right) :
     maxMatchingEntropy left right x = ∑ i, Real.negMulLog (x i) := by
   classical
-  obtain ⟨p, hmean, hmax⟩ := exists_matchingLaw_entropy_eq_max left right
-    (fun _ => Bool.false_ne_true) hx
+  obtain ⟨p, hmean, hmax⟩ := exists_matchingLaw_entropy_eq_max left right hx
   rw [← hmax, shannonEntropyNats, ← labels.sum_comp]
   apply Finset.sum_congr rfl
   intro i _

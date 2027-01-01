@@ -15,11 +15,8 @@ The left side ranges over unrestricted structures; the right side is consequence
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The cited theorem states the result from Thomason without spelling out the translation. Isolate the frame coding of structures, individuals and monadic predicates, and the truth preservation of the resulting unimodal translation.
+- [Frames of several roles that carry the monadic second-order theory of a binary relation](frames-carrying-a-monadic-second-order-theory.md)
+- [Realizing a finite role signature inside one relation](realizing-a-finite-role-signature-inside-one-relation.md)
 
 ## Sources
 

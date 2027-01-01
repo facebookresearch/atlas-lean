@@ -9,3 +9,4 @@ Here zero means success on the first trial, not a waiting time of zero trials. T
 ## Statements
 
 - [A geometric measure on the number of failures](a-geometric-measure-on-the-number-of-failures.md) (`ProbabilityTheory.geometricMeasure`)
+- [Geometric mixture formula](geometric-mixture-formula.md)

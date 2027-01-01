@@ -18,4 +18,4 @@ example : ∃ a b : MvPolynomial Bool ℚ, ∀ x : Bool → ℚ,
   obtain ⟨a, b, h⟩ := exists_fraction_after_substitution (K := ℚ)
     (fun i : Bool => X i) (fun i => X (!i)) (X true + X false)
   refine ⟨a, b, fun x hx => ?_⟩
-  simpa using h x (fun i => by simpa using hx (!i))
+  simpa using h x (fun i _ => by simpa using hx (!i))

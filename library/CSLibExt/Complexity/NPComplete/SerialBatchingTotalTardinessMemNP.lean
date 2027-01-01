@@ -12,8 +12,8 @@ public import CSLibExt.Complexity.NPComplete.SerialBatchingTotalTardinessDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.Karp.PartitionMembership
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import Mathlib.Algebra.BigOperators.Fin
 
@@ -57,12 +57,15 @@ private def Valid (i : SerialBatchingTotalTardinessInstance) (w : Certificate) :
   WellFormed i ∧ List.Forall₂ (fun a r => a = r.1) i.2.1 w.1 ∧
     List.Forall₂ (fits i.1 w.1) w.1 w.2 ∧ w.2.sum ≤ i.2.2
 
-private theorem asTable {α : Type} {n : ℕ} {xs : List α} (h : xs.length = n) :
+/-- A list of length `n` lists the values of a function on `Fin n` in order. -/
+theorem asTable {α : Type} {n : ℕ} {xs : List α} (h : xs.length = n) :
     ∃ f : Fin n → α, xs = List.ofFn f := by
   subst n
   exact ⟨xs.get, (List.ofFn_get xs).symm⟩
 
-private theorem table_iff {α β : Type} {n : ℕ} {f : Fin n → α} {g : Fin n → β}
+/-- Two lists tabulated over `Fin n` are related by `List.Forall₂ P` exactly when their
+entries satisfy `P` at each index. -/
+theorem table_iff {α β : Type} {n : ℕ} {f : Fin n → α} {g : Fin n → β}
     {P : α → β → Prop} : List.Forall₂ P (List.ofFn f) (List.ofFn g) ↔ ∀ j, P (f j) (g j) := by
   rw [List.forall₂_iff_get]
   simp only [List.get_eq_getElem, List.getElem_ofFn, List.length_ofFn, true_and]
@@ -141,12 +144,13 @@ private theorem complete {i : SerialBatchingTotalTardinessInstance} {b : Fin (nu
 
 /-! ### Bit-string verifier -/
 
-private abbrev Bits := List Bool
+/-- The bit strings used by the raw frame checks. -/
+abbrev Bits := List Bool
 
 -- The target in the PARTITION reduction is exactly the sum of the input list.
-private def total (x : Bits) := firstFrame (Partition.reduceToSubsetSum x)
+def total (x : Bits) := firstFrame (Partition.reduceToSubsetSum x)
 
-private theorem total_eq {x : Bits} {ns : List ℕ} (hx : bitDecode x = some ns) :
+theorem total_eq {x : Bits} {ns : List ℕ} (hx : bitDecode x = some ns) :
     decodeNat (total x) = ns.sum := by
   simp [total, Partition.reduceToSubsetSum, hx, Cslib.Complexity.Karp.encodeSS, decode_encodeNat]
 
@@ -188,7 +192,9 @@ private def verify (q : Bits × Bits) : Bool :=
   (bitDecode (α := SerialBatchingTotalTardinessInstance) q.1).isSome &&
   (bitDecode (α := Certificate) q.2).isSome && check q.1 q.2
 
-private theorem all2_iff {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+/-- If both lists decode and `P c` on any two decodable payloads tests `Q` on their values,
+the lockstep frame check accepts exactly when `List.Forall₂ Q` holds of the decoded lists. -/
+theorem all2_iff {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {P : Bits → Bits → Bits → Bool} {Q : α → β → Prop} {c x y : Bits} {as : List α} {bs : List β}
     (hx : bitDecode x = some as) (hy : bitDecode y = some bs)
     (h : ∀ a b u v, bitDecode a = some u → bitDecode b = some v → (P c a b = true ↔ Q u v)) :
@@ -251,7 +257,7 @@ private theorem check_iff {x w : Bits} {i : SerialBatchingTotalTardinessInstance
 
 /-! ### Polynomial running time -/
 
-private theorem polyTotal : IsPolyTime total :=
+theorem polyTotal : IsPolyTime total :=
   Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame
 
 private theorem polyCompareRow : IsPolyTime fun x => compareRow (firstFrame x)
@@ -315,7 +321,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### Bound on the witness length -/
 
-private theorem table_length {α : Type} [BitstringEncoding α] {n m : ℕ} (f : Fin n → α)
+theorem table_length {α : Type} [BitstringEncoding α] {n m : ℕ} (f : Fin n → α)
     (h : ∀ j, (bitEncode (f j)).length ≤ m) :
     (bitEncode (List.ofFn f)).length ≤ n * (2 * m + 1) := by
   change (((List.ofFn f).map bitEncode).map delimit).flatten.length ≤ _
@@ -326,7 +332,7 @@ private theorem table_length {α : Type} [BitstringEncoding α] {n m : ℕ} (f :
   rw [length_delimit]
   exact Nat.add_le_add_right (Nat.mul_le_mul_left _ (h j)) _
 
-private theorem binary_bound {x : Bits} {n : ℕ} (h : bitDecode x = some n) :
+theorem binary_bound {x : Bits} {n : ℕ} (h : bitDecode x = some n) :
     n.size ≤ x.length + 1 := by
   have he : decodeNat x = n := Option.some.inj h
   rw [← he, ← BinaryNatEncoding.length_encodeNat,

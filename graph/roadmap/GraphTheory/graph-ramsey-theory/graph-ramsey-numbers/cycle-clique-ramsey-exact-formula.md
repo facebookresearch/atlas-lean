@@ -21,3 +21,4 @@ Erdős, Faudree, Rousseau and Schelp conjectured, as stated in Conjecture 1 of D
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/189.md)
 - D. West, *Cycle-complete Ramsey numbers*, REGS problem page (presented by D. Cranston, REGS 2011), Conjecture 1, attributed there to P. Erdős, R. J. Faudree, C. C. Rousseau and R. H. Schelp, "On cycle-complete graph Ramsey numbers", *J. Graph Theory* 2 (1978), no. 1, 53–64, [page](https://dwest.web.illinois.edu/regs/cyccliq.html).
 - OpenAI (2026), unrefereed preprint, [paper](https://github.com/openai/math/blob/main/preprints/Cycle-clique-Ramsey-numbers-September-25-2026/Cycle-clique-Ramsey-numbers-September-25-2026.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

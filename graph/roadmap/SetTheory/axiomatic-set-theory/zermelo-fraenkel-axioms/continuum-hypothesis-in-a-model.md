@@ -4,6 +4,8 @@ Let $M=(D,E)$ be a set-sized model of ZFC in the language of membership. Then $M
 
 For a transitive set model with actual membership, the target of this internal bijection is $\mathcal P(\omega)\cap M$ and the source is $\omega_1^M$. Neither the power set nor the least uncountable ordinal may be replaced by its ambient counterpart without an additional argument.
 
+Proof. Satisfaction of a sentence in an arbitrary structure $(D, E)$ for the language of membership is defined by recursion on the formula: equality is equality in $D$, membership is read as $E$, the connectives are read classically, and an existential quantifier ranges over $D$ (Koepke, Definition 16; in Mathlib, `FirstOrder.Language.Sentence.Realize`, whose existential, relation and equality clauses are `FirstOrder.Language.BoundedFormula.realize_ex`, `FirstOrder.Language.BoundedFormula.realize_rel` and `FirstOrder.Language.BoundedFormula.realize_bdEqual`). CH is the sentence that some set is a bijection from the least uncountable ordinal onto the power set of the natural numbers, with these defined notions expanded into the language of membership. By the existential clause, $M \models \mathrm{CH}$ exactly when some $b \in D$ satisfies in $M$ the formula expressing that $b$ is such a bijection, with membership read as $E$; this is the first paragraph. For a transitive set model $M$ with actual membership, $\omega^M = \omega$ and the power set of $\omega$ in the sense of $M$ is $\mathcal P(\omega) \cap M$ (Miquel, Corollary 1.36 and Proposition 1.38, proved there through the absoluteness of $\Delta_0$ formulas), which gives the second paragraph.
+
 ## Depends on
 
 - [CH as a first-order sentence](ch-and-gch-sentences.md)
@@ -12,10 +14,7 @@ For a transitive set model with actual membership, the target of this internal b
 ## Proof depends on
 
 - [CH as a first-order sentence](ch-and-gch-sentences.md): expand the defined symbols and apply the existential and atomic satisfaction clauses to this sentence.
-
-## Expansion
-
-The required semantic input is satisfaction of a closed membership-language formula in an arbitrary structure $(D,E)$ (Koepke, Definition 16). The [internal truth predicate for a set with actual membership](../transitive-models-and-absoluteness/codes-of-formulas-and-satisfaction.md) is a special case, not a substitute for this prerequisite. Use the general first-order semantics, for example [sentence realization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Semantics.lean#L627 "FirstOrder.Language.Sentence.Realize"), rather than adding transitivity or well-foundedness as a hypothesis.
+- [Δ₀ formulas are absolute for transitive classes](../transitive-models-and-absoluteness/delta-zero-absoluteness.md): for the transitive case in the second paragraph.
 
 ## Sources
 

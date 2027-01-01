@@ -210,19 +210,6 @@ private theorem zarGlue_pow_sup_eq {B : Type*} [CommRing B] {ι : Type*} [Fintyp
     b ^ (Finset.univ.sup n) = b ^ (Finset.univ.sup n - n i) * b ^ (n i) := by
   rw [← pow_add, Nat.sub_add_cancel (Finset.le_sup (Finset.mem_univ i))]
 
-private theorem zarGlue_eq_of_pow_smul_eq {B : Type*} [CommRing B] {M : Type*} [AddCommGroup M]
-    [Module B M] (b : B)
-    (h : IsLocalizedModule (Submonoid.powers b) (LinearMap.id : M →ₗ[B] M)) (n : ℕ) (x y : M)
-    (hxy : b ^ n • x = b ^ n • y) : x = y := by
-  have hu := h.map_units ⟨b ^ n, n, rfl⟩
-  obtain ⟨u, hu⟩ := hu
-  have this : (u : Module.End B M) x = (u : Module.End B M) y := by
-    rw [hu]; exact hxy
-  have key : ∀ z : M,
-      ((u⁻¹ : (Module.End B M)ˣ) : Module.End B M) ((u : Module.End B M) z) = z := fun z => by
-    rw [← Module.End.mul_apply, Units.inv_mul, Module.End.one_apply]
-  rw [← key x, ← key y, this]
-
 /-- Zariski gluing of modules along a finite cover `D(f i)` given cocycle data. -/
 theorem IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top
     {B : Type u} [CommRing B] {k : ℕ} (f : Fin k → B)
@@ -294,9 +281,8 @@ theorem IsLocalizedModule.exists_forall_isLocalizedModule_comp_eq_of_span_eq_top
       congr 1
       have : ρr i i (z' i) = ρr i i (f i ^ N₁ • y) := by rw [← hz' i, map_smul, hdiag]
       obtain ⟨c, hc⟩ := (hρr i i).exists_of_eq this
-      obtain ⟨b, hb⟩ := (Submonoid.mem_powers_iff _ _).1 c.2
-      rw [Submonoid.smul_def, Submonoid.smul_def, ← hb] at hc
-      exact zarGlue_eq_of_pow_smul_eq (f i) (hM i) b _ _ hc
+      have := hM i
+      exact IsLocalizedModule.smul_injective (LinearMap.id : M i →ₗ[B] M i) c hc
     refine ⟨(⟨w, hw⟩, ⟨f i ^ (A + N₁), _, rfl⟩), ?_⟩
     change f i ^ (A + N₁) • y = w i
     rw [hwi]
@@ -529,15 +515,6 @@ private theorem glueStalk_mk_mk_eq_of_forall_prime {B : Type*} [CommRing B] {T :
   simp only [Submonoid.smul_def, one_smul, smul_smul]
   exact hkill'
 
-private theorem glueStalk_exists_rep {B : Type*} [CommRing B] {T : Type*} [AddCommGroup T]
-    [Module B T] (f : B) (q : LocalizedModule (Submonoid.powers f) T) :
-    ∃ (t : T) (n : ℕ),
-      q = LocalizedModule.mk t (⟨f ^ n, n, rfl⟩ : Submonoid.powers f) := by
-  induction q using LocalizedModule.induction_on with
-  | h t s =>
-    obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff _ _).1 s.2
-    exact ⟨t, n, by congr 1; exact Subtype.ext hn.symm⟩
-
 /-- Stalkwise maps that are locally induced by charts glue to a global linear map. -/
 theorem LinearMap.exists_forall_localizedModule_mk_eq_of_forall_exists_chart
     {B : Type u} [CommRing B] {T T' : Type u} [AddCommGroup T] [Module B T] [AddCommGroup T']
@@ -598,16 +575,20 @@ theorem LinearMap.exists_forall_localizedModule_mk_eq_of_forall_exists_chart
   let g : ∀ i, T' →ₗ[B] M i := fun i => Φ (e i)
   have hg : ∀ i j, ρl i j ∘ₗ g i = ρr i j ∘ₗ g j := by
     intro i j; ext a
-    obtain ⟨t, n, ht⟩ := glueStalk_exists_rep (fe i) (Φ (e i) a)
-    obtain ⟨t', m, ht'⟩ := glueStalk_exists_rep (fe j) (Φ (e j) a)
+    obtain ⟨⟨t, ⟨_, n, rfl⟩⟩, ht⟩ :=
+      IsLocalizedModule.mk'_surjective (.powers (fe i)) (π i) (Φ (e i) a)
+    obtain ⟨⟨t', ⟨_, m, rfl⟩⟩, ht'⟩ :=
+      IsLocalizedModule.mk'_surjective (.powers (fe j)) (π j) (Φ (e j) a)
+    dsimp only [Function.uncurry, π] at ht ht'
+    rw [← IsLocalizedModule.mk_eq_mk'] at ht ht'
     change ρl i j (Φ (e i) a) = LocalizedModule.mk (Φ (e j) a) 1
-    rw [ht, ht', hρl]
+    rw [← ht, ← ht', hρl]
     apply glueStalk_mk_mk_eq_of_forall_prime
     intro y hyi hyj
     have hsi : fe i ^ n ∈ y.asIdeal.primeCompl := fun hh => hyi (y.isPrime.mem_of_pow_mem n hh)
     have hsj : fe j ^ m ∈ y.asIdeal.primeCompl := fun hh => hyj (y.isPrime.mem_of_pow_mem m hh)
-    have e1 := hΦ (e i) y hyi a t n ht ⟨fe i ^ n, hsi⟩ rfl
-    have e2 := hΦ (e j) y hyj a t' m ht' ⟨fe j ^ m, hsj⟩ rfl
+    have e1 := hΦ (e i) y hyi a t n ht.symm ⟨fe i ^ n, hsi⟩ rfl
+    have e2 := hΦ (e j) y hyj a t' m ht'.symm ⟨fe j ^ m, hsj⟩ rfl
     rw [e1, LocalizedModule.mk_eq] at e2
     obtain ⟨u, hu⟩ := e2
     refine ⟨u, u.2, ?_⟩

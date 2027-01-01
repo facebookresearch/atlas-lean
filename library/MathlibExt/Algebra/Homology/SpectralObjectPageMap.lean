@@ -239,7 +239,7 @@ variable {X' Y' Z' : SpectralObject C ι'}
 
 namespace Hom
 
-private theorem EMap_heq_of_eq (phi : X' ⟶ Y')
+theorem EMap_heq_of_eq (phi : X' ⟶ Y')
     {a₀ a₁ a₂ a₃ b₀ b₁ b₂ b₃ : ι'}
     (ha₀ : a₀ = b₀) (ha₁ : a₁ = b₁)
     (ha₂ : a₂ = b₂) (ha₃ : a₃ = b₃)

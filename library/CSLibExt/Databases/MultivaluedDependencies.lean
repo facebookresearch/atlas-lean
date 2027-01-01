@@ -118,10 +118,6 @@ instance (U : Finset A) (m : MVD A) (r : Finset (Tuple A D)) :
   unfold MVD.HoldsIn JD.HoldsIn
   infer_instance
 
-private theorem mem_project {T : Finset A} {r : Finset (Tuple A D)} {t : Tuple A D} :
-    t ∈ project T r ↔ ∃ u ∈ r, u.restrict T = t := by
-  simp [project]
-
 private theorem joinProjections_pair (S₁ S₂ : Finset A) (r : Finset (Tuple A D)) :
     joinProjections [S₁, S₂] r = join (project S₁ r) (project S₂ r) := by
   have hnil : joinProjections ([] : List (Finset A)) r = joinUnit D := rfl
@@ -182,8 +178,8 @@ theorem MVD.holdsIn_iff_exchange {U X Y : Finset A} {r : Finset (Tuple A D)} (hr
     have hwmem : Tuple.merge (t.restrict (X ∪ Y)) (u.restrict (X ∪ (U \ Y))) ∈ r := by
       have hmem : Tuple.merge (t.restrict (X ∪ Y)) (u.restrict (X ∪ (U \ Y))) ∈
           join (project (X ∪ Y) r) (project (X ∪ (U \ Y)) r) :=
-        mem_join.mpr ⟨t.restrict (X ∪ Y), mem_project.mpr ⟨t, ht, rfl⟩,
-          u.restrict (X ∪ (U \ Y)), mem_project.mpr ⟨u, hu, rfl⟩, hcompat, rfl⟩
+        mem_join.mpr ⟨t.restrict (X ∪ Y), Finset.mem_image.mpr ⟨t, ht, rfl⟩,
+          u.restrict (X ∪ (U \ Y)), Finset.mem_image.mpr ⟨u, hu, rfl⟩, hcompat, rfl⟩
       rwa [hjoin] at hmem
     have hwag1 : ∀ a ∈ X ∪ Y,
         Tuple.merge (t.restrict (X ∪ Y)) (u.restrict (X ∪ (U \ Y))) a = t a := by
@@ -203,8 +199,8 @@ theorem MVD.holdsIn_iff_exchange {U X Y : Finset A} {r : Finset (Tuple A D)} (hr
     · intro hs
       rw [mem_join_iff (isOver_project hr hS₁U) (isOver_project hr hS₂U)] at hs
       obtain ⟨hsU12, htmem, humem⟩ := hs
-      obtain ⟨t, ht, htS⟩ := mem_project.mp htmem
-      obtain ⟨u, hu, huS⟩ := mem_project.mp humem
+      obtain ⟨t, ht, htS⟩ := Finset.mem_image.mp htmem
+      obtain ⟨u, hu, huS⟩ := Finset.mem_image.mp humem
       have hts : ∀ a ∈ X ∪ Y, t a = s a := fun a ha => by
         simpa [ha] using congrFun htS a
       have hus : ∀ a ∈ X ∪ (U \ Y), u a = s a := fun a ha => by
@@ -227,8 +223,8 @@ theorem MVD.holdsIn_iff_exchange {U X Y : Finset A} {r : Finset (Tuple A D)} (hr
       exact hws ▸ hw
     · intro hs
       rw [mem_join_iff (isOver_project hr hS₁U) (isOver_project hr hS₂U)]
-      refine ⟨by simpa [hU12] using hr s hs, mem_project.mpr ⟨s, hs, rfl⟩,
-        mem_project.mpr ⟨s, hs, rfl⟩⟩
+      refine ⟨by simpa [hU12] using hr s hs, Finset.mem_image.mpr ⟨s, hs, rfl⟩,
+        Finset.mem_image.mpr ⟨s, hs, rfl⟩⟩
 
 /-- **Binary decompositions and multivalued dependencies.** For every finite set $r$ of tuples
 and all sets of attributes $R_1$, $R_2$, the relation $r$ is the natural join of its

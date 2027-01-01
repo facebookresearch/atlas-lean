@@ -24,14 +24,6 @@ $$
 
 Choose the axial wavenumber $k$ with $\operatorname{Re}k\geq 0$ and $\operatorname{Im}k\geq 0$. For $\omega>\omega_{mn}$ the mode propagates towards increasing $x$ with $k$ real and positive. For $0<\omega<\omega_{mn}$ it is evanescent: the axial factor is $e^{-\kappa x}$ with $\kappa=\sqrt{\omega_{mn}^2-\omega^2}/c$. At equality $k=0$ for this mode. The plane mode $m=n=0$ propagates at every positive frequency.
 
-## Depends on
-
-- [The acoustic Helmholtz equation](../acoustic-helmholtz-and-radiation/linearized-acoustic-helmholtz-equation.md)
-
-## Proof depends on
-
-None.
-
 ## Related topics
 
 - [Cut-off for the electromagnetic TE10 mode](te10-mode-of-a-rectangular-waveguide-in-a-homogeneous-medium.md)

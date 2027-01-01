@@ -77,6 +77,23 @@ noncomputable def segregation : Fin 5 → Fin 3 → ℝ :=
   ![![1, 0, 0], ![1 / 2, 1 / 2, 0], ![1 / 6, 2 / 3, 1 / 6],
     ![0, 1 / 2, 1 / 2], ![0, 0, 1]]
 
+/-- Allele frequencies are conserved: if each generation moves the amount `d n` from `b` to `a`,
+then `a n + b n` keeps its initial value. -/
+private lemma add_eq_initial_of_transfer {a b d : ℕ → ℝ}
+    (ha : ∀ n, a (n + 1) = a n + d n) (hb : ∀ n, b (n + 1) = b n - d n) (n : ℕ) :
+    a n + b n = a 0 + b 0 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => linear_combination ha n + hb n + ih
+
+/-- A gamete frequency whose deviation from `c` is `(1 / 3) ^ n * d` converges to `c`. -/
+private lemma tendsto_of_eq_add_third_pow {a : ℕ → ℝ} {c d : ℝ}
+    (h : ∀ n, a n = c + (1 / 3 : ℝ) ^ n * d) : Tendsto a atTop (nhds c) := by
+  have hpow : Tendsto (fun n : ℕ => (1 / 3 : ℝ) ^ n) atTop (nhds 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  rw [funext h]
+  simpa using (hpow.mul_const d).const_add c
+
 /-- Approach to random-mating equilibrium in a large autotetraploid population
 with two alleles at one locus. Gamete frequencies are `x n, 2 * y n, z n`;
 random union and frequency-proportional pooling use Haldane's segregation table.
@@ -163,20 +180,9 @@ public theorem autotetraploid_equilibrium (x y z : ℕ → ℝ)
     | succ n ih =>
       rw [ht_upd n, ih, pow_succ]
       ring
-  have hxy : ∀ n : ℕ, x n + y n = x 0 + y 0 := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [hx_upd n, hy_upd n]
-      linear_combination ih
-  have hyz : ∀ n : ℕ, y n + z n = y 0 + z 0 := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [hy_upd n, hz_upd n]
-      linear_combination ih
+  have hxy : ∀ n : ℕ, x n + y n = x 0 + y 0 := add_eq_initial_of_transfer hx_upd hy_upd
+  have hyz : ∀ n : ℕ, y n + z n = y 0 + z 0 := fun n => by
+    linear_combination add_eq_initial_of_transfer hz_upd hy_upd n
   have hq0 : y 0 + z 0 = 1 - p := by
     rw [hp_eq]
     linear_combination h_normalized 0
@@ -197,90 +203,39 @@ public theorem autotetraploid_equilibrium (x y z : ℕ → ℝ)
     intro n
     have hqz : z n = (y 0 + z 0) - y n := by linear_combination hyz n
     linear_combination hqz + hq0 - hy_closed n
-  have hpow : Filter.Tendsto (fun n : ℕ => (1 / 3 : ℝ) ^ n) atTop (nhds 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  have hmul : Filter.Tendsto (fun n : ℕ => (1 / 3 : ℝ) ^ n * t 0) atTop (nhds 0) := by
-    simpa using hpow.mul_const (t 0)
-  have hx_lim : Filter.Tendsto x atTop (nhds (p ^ 2)) := by
-    have hsub : Filter.Tendsto (fun n : ℕ => p ^ 2 - (1 / 3 : ℝ) ^ n * t 0)
-        atTop (nhds (p ^ 2 - 0)) := tendsto_const_nhds.sub hmul
-    have heq : x = (fun n : ℕ => p ^ 2 - (1 / 3 : ℝ) ^ n * t 0) := funext hx_closed
-    rw [heq]
-    simpa using hsub
-  have hy_lim : Filter.Tendsto y atTop (nhds (p * (1 - p))) := by
-    have hadd : Filter.Tendsto (fun n : ℕ => p * (1 - p) + (1 / 3 : ℝ) ^ n * t 0)
-        atTop (nhds (p * (1 - p) + 0)) := tendsto_const_nhds.add hmul
-    have heq : y = (fun n : ℕ => p * (1 - p) + (1 / 3 : ℝ) ^ n * t 0) := funext hy_closed
-    rw [heq]
-    simpa using hadd
-  have hz_lim : Filter.Tendsto z atTop (nhds ((1 - p) ^ 2)) := by
-    have hsub : Filter.Tendsto (fun n : ℕ => (1 - p) ^ 2 - (1 / 3 : ℝ) ^ n * t 0)
-        atTop (nhds ((1 - p) ^ 2 - 0)) := tendsto_const_nhds.sub hmul
-    have heq : z = (fun n : ℕ => (1 - p) ^ 2 - (1 / 3 : ℝ) ^ n * t 0) := funext hz_closed
-    rw [heq]
-    simpa using hsub
-  have hall : ∀ n : ℕ,
-      zygoteFrequencies (x n) (y n) (z n) =
-        ![(x n) ^ 2, 4 * x n * y n, 4 * (y n) ^ 2 + 2 * x n * z n,
-          4 * y n * z n, (z n) ^ 2] ∧
-      x (n + 1) = x n + (2 / 3 : ℝ) * t n ∧
-      y (n + 1) = y n - (2 / 3 : ℝ) * t n ∧
-      z (n + 1) = z n + (2 / 3 : ℝ) * t n ∧
-      t (n + 1) = (1 / 3 : ℝ) * t n ∧
-      t n = (1 / 3 : ℝ) ^ n * t 0 ∧
-      x n + y n = x 0 + y 0 ∧
-      y n + z n = y 0 + z 0 ∧
-      t n = y n - p * (1 - p) ∧
-      x n = p ^ 2 - (1 / 3 : ℝ) ^ n * t 0 ∧
-      y n = p * (1 - p) + (1 / 3 : ℝ) ^ n * t 0 ∧
-      z n = (1 - p) ^ 2 - (1 / 3 : ℝ) ^ n * t 0 := by
-    intro n
-    exact ⟨hZ n, hx_upd n, hy_upd n, hz_upd n, ht_upd n, ht_closed n, hxy n, hyz n,
-      ht_eq2 n, hx_closed n, hy_closed n, hz_closed n⟩
-  have hu_all : ∀ u : ℝ, 0 < y 0 + z 0 → u = (x 0 + y 0) / (y 0 + z 0) →
-      ∀ n : ℕ,
-        x n + y n = u / (u + 1) ∧
-        y n + z n = 1 / (u + 1) ∧
-        t n = y n - u / (u + 1) ^ 2 ∧
-        x n = u ^ 2 / (u + 1) ^ 2 - (1 / 3 : ℝ) ^ n * t 0 ∧
-        y n = u / (u + 1) ^ 2 + (1 / 3 : ℝ) ^ n * t 0 ∧
-        z n = 1 / (u + 1) ^ 2 - (1 / 3 : ℝ) ^ n * t 0 := by
-    intro u hu_pos hu_def n
-    have hq0_ne : y 0 + z 0 ≠ 0 := ne_of_gt hu_pos
-    have hpq : x 0 + y 0 + (y 0 + z 0) = 1 := by linear_combination h_normalized 0
-    have hu1_eq : u + 1 = 1 / (y 0 + z 0) := by
-      rw [hu_def]
-      field_simp
-      linear_combination hpq
-    have hu1_ne : u + 1 ≠ 0 := by
-      rw [hu1_eq]
-      exact one_div_ne_zero hq0_ne
-    have hpu : x 0 + y 0 = u / (u + 1) := by
-      rw [hu1_eq, hu_def]
-      field_simp
-    have hqu : y 0 + z 0 = 1 / (u + 1) := by
-      rw [hu1_eq]
-      field_simp
-    have h1p : 1 - (x 0 + y 0) = y 0 + z 0 := by linear_combination -hpq
-    have hp2 : p ^ 2 = u ^ 2 / (u + 1) ^ 2 := by
-      rw [hp_eq, hpu]
-      field_simp
-    have hpq2 : p * (1 - p) = u / (u + 1) ^ 2 := by
-      rw [hp_eq, h1p, hpu, hqu]
-      field_simp
-    have hq2 : (1 - p) ^ 2 = 1 / (u + 1) ^ 2 := by
-      rw [hp_eq, h1p, hqu]
-      field_simp
-    have e1 : x n + y n = u / (u + 1) := by linear_combination hxy n + hpu
-    have e2 : y n + z n = 1 / (u + 1) := by linear_combination hyz n + hqu
-    have e3 : t n = y n - u / (u + 1) ^ 2 := by linear_combination ht_eq2 n - hpq2
-    have e4 : x n = u ^ 2 / (u + 1) ^ 2 - (1 / 3 : ℝ) ^ n * t 0 := by
-      linear_combination hx_closed n + hp2
-    have e5 : y n = u / (u + 1) ^ 2 + (1 / 3 : ℝ) ^ n * t 0 := by
-      linear_combination hy_closed n + hpq2
-    have e6 : z n = 1 / (u + 1) ^ 2 - (1 / 3 : ℝ) ^ n * t 0 := by
-      linear_combination hz_closed n + hq2
-    exact ⟨e1, e2, e3, e4, e5, e6⟩
-  exact ⟨hall, hx_lim, hy_lim, hz_lim, hu_all⟩
+  have hx_lim : Tendsto x atTop (nhds (p ^ 2)) :=
+    tendsto_of_eq_add_third_pow (d := -t 0) fun n => by linear_combination hx_closed n
+  have hz_lim : Tendsto z atTop (nhds ((1 - p) ^ 2)) :=
+    tendsto_of_eq_add_third_pow (d := -t 0) fun n => by linear_combination hz_closed n
+  refine ⟨fun n => ⟨hZ n, hx_upd n, hy_upd n, hz_upd n, ht_upd n, ht_closed n, hxy n, hyz n,
+    ht_eq2 n, hx_closed n, hy_closed n, hz_closed n⟩,
+    hx_lim, tendsto_of_eq_add_third_pow hy_closed, hz_lim, fun u hu_pos hu_def n => ?_⟩
+  have hq0_ne : y 0 + z 0 ≠ 0 := ne_of_gt hu_pos
+  have hpq : x 0 + y 0 + (y 0 + z 0) = 1 := by linear_combination h_normalized 0
+  have hu1_eq : u + 1 = 1 / (y 0 + z 0) := by
+    rw [hu_def]
+    field_simp
+    linear_combination hpq
+  have hu1_ne : u + 1 ≠ 0 := by
+    rw [hu1_eq]
+    exact one_div_ne_zero hq0_ne
+  have hpu : x 0 + y 0 = u / (u + 1) := by
+    rw [hu1_eq, hu_def]
+    field_simp
+  have hqu : y 0 + z 0 = 1 / (u + 1) := by
+    rw [hu1_eq]
+    field_simp
+  have h1p : 1 - (x 0 + y 0) = y 0 + z 0 := by linear_combination -hpq
+  have hp2 : p ^ 2 = u ^ 2 / (u + 1) ^ 2 := by
+    rw [hp_eq, hpu]
+    field_simp
+  have hpq2 : p * (1 - p) = u / (u + 1) ^ 2 := by
+    rw [hp_eq, h1p, hpu, hqu]
+    field_simp
+  have hq2 : (1 - p) ^ 2 = 1 / (u + 1) ^ 2 := by
+    rw [hp_eq, h1p, hqu]
+    field_simp
+  rw [← hpu, ← hqu, ← hp2, ← hpq2, ← hq2]
+  exact ⟨hxy n, hyz n, ht_eq2 n, hx_closed n, hy_closed n, hz_closed n⟩
 
 end WantedExt.Biology.AutotetraploidEquilibriumWanted

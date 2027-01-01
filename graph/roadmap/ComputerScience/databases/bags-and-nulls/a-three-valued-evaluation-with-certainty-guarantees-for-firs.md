@@ -13,13 +13,15 @@ otherwise. Then $\mathrm{Eval}_{3v}$ has certainty guarantees for every first-or
 every tuple $\bar a$ of constants, if $\mathrm{Eval}_{3v}$ evaluates $\varphi(\bar a)$ to $1$ then
 $\bar a \in \mathrm{cert}(\varphi, D)$.
 
-## Expansion
+## Depends on
 
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
+- [Incomplete databases, possible worlds and certain answers](incomplete-databases-possible-worlds-and-certain-answers.md)
+- [SQL nulls and three-valued logic](sql-nulls-and-three-valued-logic.md)
+- [Unification of tuples with marked nulls](marked-null-tuple-unification.md)
 
-- Statement prerequisite: Incomplete databases, possible worlds and certain answers.
-- Statement prerequisite: SQL nulls and three-valued logic.
+## Proof depends on
+
+- [Restricting certain answers with nulls to constants](restrict-certain-answers-to-constants.md)
 
 ## Sources
 

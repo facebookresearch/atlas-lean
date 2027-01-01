@@ -283,12 +283,6 @@ lemma canonical_short_worklist {x : List ℕ} {xs : List (List ℕ)} {d : ℕ}
   rw [hlen]
   exact Nat.mul_le_mul_left _ (short_search_bound d)
 
-/- With radius zero, one outer node and at most one inner node per row suffice. -/
-lemma short_worklist_zero (first : Perm (Fin n)) (rest : List (Perm (Fin n))) :
-    ∃ log v, Visits (outerClassify (first :: rest) 0) [(0, first)] (solve first rest 0) log ∧
-      NestedScans 0 (first :: rest) log v ∧ log.length + v ≤ (first :: rest).length + 1 := by
-  simpa only [Nat.mul_zero, pow_zero, Nat.mul_one] using short_worklist_combined first rest 0
-
 /- The invalid empty input needs no root and has an empty, rejecting worklist trace. -/
 lemma empty_short_worklist (d : ℕ) :
     Visits (outerClassify ([] : List (Perm (Fin n))) d) []

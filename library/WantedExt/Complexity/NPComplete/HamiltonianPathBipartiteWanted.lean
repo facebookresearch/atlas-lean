@@ -22,19 +22,12 @@ Journal on Computing 11 (1982), 676-686, doi:10.1137/0211056.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathBipartiteDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianPathBipartite
-
-open HamiltonianPathUndirected (HamiltonianPathUndirectedInstance Graph
-  HamiltonianPathUndirectedFeasible)
 
 /-!
 # HAMILTONIAN PATH for bipartite graphs is NP-complete
@@ -50,7 +43,7 @@ bipartite, so the bipartite problem is NP-hard; a Hamiltonian path is a polynomi
 certificate.
 
 The instance, the graph and the question are those of HAMILTONIAN PATH
-(`HamiltonianPathUndirectedWanted`), reused unchanged: a vertex count `n` and an edge list on
+(`HamiltonianPathUndirectedDefs`), reused unchanged: a vertex count `n` and an edge list on
 `Fin n`, the parent's well-formedness (`0 < n` and a simple edge list), and the parent's
 question (an ordering of all vertices in which consecutive vertices are adjacent). The
 restriction adds that the graph is bipartite: Mathlib's `SimpleGraph.IsBipartite`
@@ -61,41 +54,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianPathBipartiteDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianPathBipartiteDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
-NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
-reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+The module states the remaining half of NP-completeness: membership of
+`hamiltonianPathBipartiteDec` in `Cslib.Complexity.NP`. The reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.HamiltonianPathBipartiteHardness`.
 -/
-
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN PATH instance (`0 < n`, simple
-edge list) whose graph is bipartite (`SimpleGraph.IsBipartite`). -/
-def WellFormed (i : HamiltonianPathUndirectedInstance) : Prop :=
-  HamiltonianPathUndirected.WellFormed i ∧ (Graph i).IsBipartite
-
-open Classical in
-/-- HAMILTONIAN PATH for bipartite graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianPathBipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianPathUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianPathUndirectedFeasible i)
-  | none => false
 
 /-- **HAMILTONIAN PATH for bipartite graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted hamiltonianPathBipartite_mem_NP :
     hamiltonianPathBipartiteDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HAMILTONIAN PATH for bipartite graphs.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT39], comment; Krishnamoorthy
-(1975); Itai, Papadimitriou and Szwarcfiter (1982). -/
-public theorem_wanted satDec_polyManyOneRed_hamiltonianPathBipartite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hamiltonianPathBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianPathBipartite

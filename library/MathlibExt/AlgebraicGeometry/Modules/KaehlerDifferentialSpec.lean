@@ -34,8 +34,8 @@ file proves:
 * `kaehlerSpecIsoFree`, `kaehlerSpecIsoUnit`: a basis of `Ω[A⁄R]` (resp. an isomorphism
   `Ω[A⁄R] ≅ A`) gives an isomorphism of the sheaf with a free `𝒪_{Spec A}`-module (resp. with
   `𝒪_{Spec A}`), and `exists_iso_free_kaehler_of_isStandardSmoothOfRelativeDimension`: if
-  `A` is a nontrivial standard smooth `R`-algebra of relative dimension `n`, the sheaf is free on
-  a set of cardinality `n`.
+  `A` is a standard smooth `R`-algebra of relative dimension `n`, the sheaf is free on a set of
+  cardinality `n`.
 * `KaehlerDifferential.linearEquivOfIsLocalizedModuleAway`: for a localization `S = A_g` and a
   localization `t : Ω[A⁄R] → N` of `A`-modules away from `g`, where `N` is an `S`-module whose
   action restricts along `A → S` to the given `A`-action, the `S`-linear equivalence
@@ -112,15 +112,23 @@ lemma dOfLocalization_algebraMap (a : A) :
   linearEquivOfIsLocalizedModuleAway_D_algebraMap g t a
 
 /-- Compatibility of `dOfLocalization` with a ring map `ρ : S → S'` under `A` and a compatible
-additive map `ρN : N → N'` sending `t` to `t'`, provided `g` is a non-zero-divisor on `N'`. -/
+additive map `ρN : N → N'` sending `t` to `t'`. No regularity assumption on `g` is needed; the case
+where `g` is assumed to be a non-zero-divisor on `N'` is a special case. -/
 lemma dOfLocalization_naturality {g' : A} {S' N' : Type u} [CommRing S'] [Algebra R S']
     [Algebra A S'] [IsScalarTower R A S'] [IsLocalization.Away g' S'] [AddCommGroup N']
     [Module A N'] [Module S' N'] [IsScalarTower A S' N'] (t' : Ω[A⁄R] →ₗ[A] N')
     [ht' : IsLocalizedModule.Away g' t'] (ρ : S →+* S')
     (hρ : ∀ a, ρ (algebraMap A S a) = algebraMap A S' a)
     (ρN : N →+ N') (hρN : ∀ (s : S) (n : N), ρN (s • n) = ρ s • ρN n)
-    (htt : ∀ x, ρN (t x) = t' x) (hreg : IsSMulRegular N' g) (s : S) :
+    (htt : ∀ x, ρN (t x) = t' x) (s : S) :
     ρN (dOfLocalization g t s) = dOfLocalization g' t' (ρ s) := by
+  have hu : IsUnit (algebraMap A S' g) := by
+    rw [← hρ]
+    exact (IsLocalization.Away.algebraMap_isUnit (S := S) g).map ρ
+  have hreg : IsSMulRegular N' g := fun x y hxy => (hu.isSMulRegular N') (by
+    change algebraMap A S' g • x = algebraMap A S' g • y
+    rw [algebraMap_smul, algebraMap_smul]
+    exact hxy)
   obtain ⟨⟨a, ⟨_, n, rfl⟩⟩, h⟩ := IsLocalization.surj (Submonoid.powers g) s
   dsimp only at h
   have h' := congr(ρ $h)
@@ -340,8 +348,7 @@ lemma dBasic_naturality {g g' : A} (j : bo g' ⟶ bo g) (s : Γ(Spec A, bo g)) :
   refine KaehlerDifferential.dOfLocalization_naturality (R := R)
     (ht := (inferInstance : IsLocalizedModule.Away g (toOpenₗ f g)))
     (ht' := (inferInstance : IsLocalizedModule.Away g' (toOpenₗ f g'))) g (toOpenₗ f g)
-    (toOpenₗ f g') ((Spec A).presheaf.map j.op).hom ?_ ((tildeΩ f).presheaf.map j.op).hom ?_ ?_
-    (Scheme.Modules.isSMulRegular_of_le_basicOpen j.le) s
+    (toOpenₗ f g') ((Spec A).presheaf.map j.op).hom ?_ ((tildeΩ f).presheaf.map j.op).hom ?_ ?_ s
   · exact presheaf_map_algebraMap j.le
   · intro s n
     exact (tildeΩ f).val.map_smul j.op s n
@@ -639,17 +646,23 @@ noncomputable def kaehlerSpecIsoUnit (e : CommRingCat.KaehlerDifferential f ≃�
 
 end Spec
 
-/-- If `A` is a nontrivial standard smooth `R`-algebra of relative dimension `n`, then the sheaf
-of relative differentials of `Spec A` over `R` (for `Spec.map` of `algebraMap R A`) is isomorphic
-to a free `𝒪_{Spec A}`-module on a set of cardinality `n`. The hypothesis `Nontrivial A` is used
-to compute the rank of `Ω[A⁄R]`. -/
+/-- If `A` is a standard smooth `R`-algebra of relative dimension `n`, then the sheaf of relative
+differentials of `Spec A` over `R` (for `Spec.map` of `algebraMap R A`) is isomorphic to a free
+`𝒪_{Spec A}`-module on a set of cardinality `n`. No nontriviality assumption on `A` is needed: if
+`A` is the zero ring, `Ω[A⁄R]` and `ULift (Fin n) →₀ A` are both zero; the case of a nontrivial
+`A`, where the rank of `Ω[A⁄R]` is computed by
+`Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential`, is a special case. -/
 theorem exists_iso_free_kaehler_of_isStandardSmoothOfRelativeDimension
-    {R A : Type u} [CommRing R] [CommRing A] [Algebra R A] (n : ℕ) [Nontrivial A]
+    {R A : Type u} [CommRing R] [CommRing A] [Algebra R A] (n : ℕ)
     [hA : Algebra.IsStandardSmoothOfRelativeDimension n R A] :
     ∃ (ι : Type u), Cardinal.mk ι = n ∧
       Nonempty ((Spec.map (CommRingCat.ofHom (algebraMap R A))).kaehler ≅
         SheafOfModules.free ι) := by
   let f : CommRingCat.of R ⟶ CommRingCat.of A := CommRingCat.ofHom (algebraMap R A)
+  rcases subsingleton_or_nontrivial A with hA0 | hA0
+  · have : Subsingleton (CommRingCat.KaehlerDifferential f) := Module.subsingleton A _
+    exact ⟨ULift.{u} (Fin n), by simp,
+      ⟨kaehlerSpecIsoFree f (Module.Basis.ofRepr (LinearEquiv.ofSubsingleton _ _))⟩⟩
   let alg : Algebra R A := f.hom.toAlgebra
   have : Algebra.IsStandardSmoothOfRelativeDimension n R A := by
     convert hA

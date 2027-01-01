@@ -1,6 +1,6 @@
 # Prophet and Secretary Stopping Rules
 
-- [Samuel-Cahn's median-threshold prophet inequality and optimality of 1/2](samuel-cahn-median-prophet-inequality.md)
+- [Median threshold when the total excess is large](samuel-cahn-median-prophet-inequality.md)
 - [The finite `1/e` bound for the floor cutoff](secretary-nonasymptotic-bounds.md)
 - [I.i.d. prophet inequality with one randomized threshold: 1 - 1/e](iid-prophet-inequality-one-threshold.md)
 - [Single-sample prophet inequality](single-sample-prophet-inequality.md)
@@ -13,3 +13,4 @@
 - [Monotonicity of the optimal secretary win probability](win-prob-optimal-threshold-le-of-le.md)
 - [The optimal threshold wins with probability at least `1/e`](exp-neg-one-le-win-prob-optimal-threshol.md)
 - [Finite upper bound for secretary threshold rules](win-prob-le-exp-neg-one-add-one-div.md)
+- [Bruss: the odds theorem for optimal stopping](bruss-odds-theorem.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/owicki-gries-proof-outlines/atomic-actions-of-an-annotated-command.md"}], "id": "af_b62f6ad8f40003a4dfeeb1d9", "object": [{"location": {"declaration": "Cslib.IMP.OwickiGries.AnnCmd.atomics"}}]}

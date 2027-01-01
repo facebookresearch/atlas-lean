@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.CatalyticLogspace
 public import CSLibExt.Computability.Complexity.Classes
+public import CSLibExt.TheoryOfComputation.CatalyticLogspaceClpSubsetCzplp
 
 /-!
 # Inclusions of CLP in P, of CLP in CZPLP and of CZPLP in ZPP
@@ -47,15 +48,6 @@ Source: James Cook, Jiatu Li, Ian Mertz and Edward Pyne, *The Structure of Catal
 Capturing Randomness and Time via Compression*, STOC (2025), doi:10.1145/3717823.3718112 (the
 version read), §1.2, before Theorem 1.2 (p. 555). -/
 public theorem_wanted clp_subset_p : CLP ⊆ {L | langOf L ∈ Cslib.Turing.MultiTapeTM.Classes.P}
-
-/-- **CLP is contained in CZPLP.** Every decision problem in $\mathsf{CLP}$ lies in
-$\mathsf{CZPLP}$: $\mathsf{CLP} \subseteq \mathsf{CZPLP}$.
-
-Source: James Cook, Jiatu Li, Ian Mertz and Edward Pyne, *The Structure of Catalytic Space:
-Capturing Randomness and Time via Compression*, STOC (2025), doi:10.1145/3717823.3718112 (the
-version read), Definitions 2.1, 2.3 and 2.4 (pp. 558–559), for the classes.
-The source does not state this inclusion separately. -/
-public theorem_wanted clp_subset_czplp : CLP ⊆ CZPLP
 
 /-- **CZPLP is contained in ZPP.** Every decision problem in $\mathsf{CZPLP}$ lies in
 $\mathsf{ZPP} = \mathsf{RP} \cap \mathsf{coRP}$: $\mathsf{CZPLP} \subseteq \mathsf{ZPP}$. Here

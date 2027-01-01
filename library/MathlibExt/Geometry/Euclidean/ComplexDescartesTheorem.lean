@@ -199,6 +199,37 @@ theorem complex_descartes_of_signed (c : Fin 4 → ℂ) (s k : Fin 4 → ℝ) (h
   · simp only [Fin.sum_univ_four]
     linear_combination hD
 
+-- Negating the enclosing radius, if any, gives one squared-distance formula for both tangencies.
+theorem exists_signed_radii {P : Type*} [inst : PseudoMetricSpace P]
+    (c : Fin 4 → P) (r k : Fin 4 → ℝ) (hr : ∀ i, 0 < r i)
+    (htan : ((∀ i j, i ≠ j → dist (c i) (c j) = r i + r j) ∧ ∀ i, k i = 1 / r i) ∨
+      ∃ e : Fin 4, k e = -1 / r e ∧ (∀ j, j ≠ e → k j = 1 / r j) ∧
+        (∀ j, j ≠ e → dist (c e) (c j) = r e - r j) ∧
+        ∀ i j, i ≠ e → j ≠ e → i ≠ j → dist (c i) (c j) = r i + r j) :
+    ∃ s : Fin 4 → ℝ, (∀ i, s i ≠ 0) ∧ (∀ i, k i = 1 / s i) ∧
+      ∀ i j, i ≠ j → dist (c i) (c j) ^ 2 = (s i + s j) ^ 2 := by
+  rcases htan with ⟨hdist, hk⟩ | ⟨e, hke, hk, hdist_e, hdist⟩
+  · exact ⟨r, fun i ↦ (hr i).ne', hk, fun i j hij ↦ congrArg (· ^ 2) (hdist i j hij)⟩
+  · refine ⟨fun i ↦ if i = e then -r i else r i, ?_, ?_, ?_⟩
+    · intro i
+      dsimp only
+      split <;> simp [(hr i).ne']
+    · intro i
+      by_cases hi : i = e
+      · simp [hi, hke, neg_div]
+      · simp [hi, hk i hi]
+    · intro i j hij
+      by_cases hi : i = e
+      · subst i
+        simp [hij.symm, hdist_e j hij.symm]
+        ring
+      by_cases hj : j = e
+      · subst j
+        rw [dist_comm]
+        simp [hi, hdist_e i hi]
+        ring
+      simp [hi, hj, hdist i j hi hj hij]
+
 /-- **Complex Descartes theorem.** Let four circles in the plane `ℂ` have centers `cᵢ` and radii
 `rᵢ > 0`, and signed curvatures `kᵢ`, in either configuration of Descartes' circle theorem: (a)
 pairwise externally tangent, `|cᵢ - cⱼ| = rᵢ + rⱼ`, with `kᵢ = 1/rᵢ`; or (b) one circle `e`
@@ -214,42 +245,7 @@ theorem complex_descartes_theorem (c : Fin 4 → ℂ) (r k : Fin 4 → ℝ)
         (∀ j, j ≠ e → dist (c e) (c j) = r e - r j) ∧
         ∀ i j, i ≠ e → j ≠ e → i ≠ j → dist (c i) (c j) = r i + r j) :
     (∑ i, (k i : ℂ) * c i) ^ 2 = 2 * ∑ i, ((k i : ℂ) * c i) ^ 2 := by
-  rcases htan with ⟨hdist, hk⟩ | ⟨e, hke, hk, hdist_e, hdist⟩
-  · refine (complex_descartes_of_signed c r k (fun i ↦ ne_of_gt (hr i)) hk ?_).1
-    intro i j hij
-    rw [hdist i j hij]
-  · let s : Fin 4 → ℝ := fun i ↦ if i = e then -r i else r i
-    refine (complex_descartes_of_signed c s k ?_ ?_ ?_).1
-    · intro i
-      dsimp [s]
-      split_ifs
-      · exact neg_ne_zero.mpr (ne_of_gt (hr i))
-      · exact ne_of_gt (hr i)
-    · intro i
-      by_cases hi : i = e
-      · subst i
-        have hse : s e = -r e := by simp [s]
-        rw [hse, hke]
-        field_simp [ne_of_gt (hr e)]
-      · have hsi : s i = r i := by simp [s, hi]
-        rw [hsi]
-        exact hk i hi
-    · intro i j hij
-      by_cases hi : i = e
-      · subst i
-        have hj : j ≠ e := Ne.symm hij
-        have hse : s e = -r e := by simp [s]
-        have hsj : s j = r j := by simp [s, hj]
-        rw [hse, hsj, hdist_e j hj]
-        ring
-      · by_cases hj : j = e
-        · subst j
-          have hsi : s i = r i := by simp [s, hi]
-          have hse : s e = -r e := by simp [s]
-          rw [hsi, hse, dist_comm, hdist_e i hi]
-          ring
-        · have hsi : s i = r i := by simp [s, hi]
-          have hsj : s j = r j := by simp [s, hj]
-          rw [hsi, hsj, hdist i j hi hj hij]
+  obtain ⟨s, hs, hk, hdist⟩ := exists_signed_radii c r k hr htan
+  exact (complex_descartes_of_signed c s k hs hk hdist).1
 
 end MathlibExt.Geometry.Euclidean.ComplexDescartesTheorem

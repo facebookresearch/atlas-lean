@@ -9,18 +9,32 @@ For a bounded linear forward operator $A : L^q(\Omega) \to Y$ ($1 \le q \le d/(d
 
 ## Expansion
 
-Break this umbrella result into four modular lemmas before proof development: (1) Poincaré–Wirtinger coercivity in $\mathrm{BV}(\Omega)$ showing that $A \mathbf{1}_\Omega \ne 0$ controls the mean value $\int_\Omega u\, dx$ from $\|A u\|_Y$ and $\operatorname{TV}(u; \Omega)$, yielding $\mathrm{BV}$-boundedness of sublevel sets; (2) continuous Sobolev–$\mathrm{BV}$ embedding $\mathrm{BV}(\Omega) \hookrightarrow L^q(\Omega)$ for $1 \le q \le d/(d-1)$ (and $q = 2$ for $d \le 2$); (3) weak-$*$ $\mathrm{BV}$ stability and convergence by applying Banach-space variational well-posedness; and (4) explicit subdifferential characterization of calibrable sets (such as balls, where $\mathbf{1}_{B_r}$ satisfies the TV source condition) paired with the Burger–Osher $O(\delta)$ Bregman rate.
+- The continuous embedding $\mathrm{BV}(\Omega) \hookrightarrow L^q(\Omega)$ for $1 \le q \le d/(d-1)$ when $d \ge 2$ and for every finite $q \ge 1$ when $d = 1$.
+- The Poincaré–Wirtinger inequality for $\mathrm{BV}(\Omega)$ and a bound on the absolute value of the mean of $u$ in terms of $\|Au\|_Y$ and $\operatorname{TV}(u;\Omega)$ when $A\mathbf{1}_\Omega \ne 0$.
+- Boundedness in $\mathrm{BV}(\Omega)$ of the sublevel sets of $J_\alpha(\cdot;y^\delta)$.
+- Weak convergence in $L^{d/(d-1)}(\Omega)$ of weak-$*$ convergent $\mathrm{BV}(\Omega)$ sequences when $d \ge 2$.
+- Weak-$*$ stability of minimizers for fixed $\alpha$ and subsequential convergence to $\operatorname{TV}$-minimizing solutions under the stated parameter conditions and the noise bound $\|y^\delta-Au^\dagger\|_Y \le \delta$.
 
 ## Depends on
 
+- [Bounded Lipschitz domain](../../partial-differential-equations/elliptic-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Weak-star topology on the continuous dual](../../../Topology/topological-modules/weak-star-topology.md)
 - [Convex variational Tikhonov regularization in Banach spaces](variational-tikhonov-regularization-banach.md)
 - [Distributional total variation and the space $\mathrm{BV}(\Omega)$](multidimensional-total-variation-and-bv-space.md)
+- [Subdifferential of a convex function](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
+- [Generalized subdifferential Bregman distance](generalized-bregman-distance.md)
 - [Burger–Osher linear Bregman-distance convergence rate under a range source condition](burger-osher-range-source-condition-rate.md)
 
 ## Proof depends on
 
 - [Existence, stability, and convergence of Banach-space variational regularization](variational-tikhonov-existence-stability-convergence.md)
 - [Lower semicontinuity and compact embedding of $\mathrm{BV}(\Omega)$](bv-lower-semicontinuity-and-compactness.md)
+- [Banach–Alaoglu–Bourbaki theorem](../../banach-spaces/duality-and-weak-topologies/banach-alaoglu-theorem/banach-alaoglu-bourbaki.md)
+- [Bounded operators preserve weak convergence (weak topology form)](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-weak-space-apply-of-tendsto-weak.md)
+- [Weak lower semicontinuity of the norm (weak topology form)](../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-tendsto-weak-spac.md)
 - [Burger–Osher linear Bregman-distance convergence rate under a range source condition](burger-osher-range-source-condition-rate.md)
 - [Fleming–Rishel coarea formula for $\mathrm{BV}(\Omega)$ functions](coarea-formula-for-bv-functions.md)
 

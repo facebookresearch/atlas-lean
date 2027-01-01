@@ -20,10 +20,7 @@ In these coordinates, the substitution $x\mapsto x+yq(x,y)$, $y\mapsto0$ is a re
 - Given a retraction onto $K[p]$, its images of $x$ and $y$ are one-variable polynomials in $p$ which together generate $K[p]$. Shpilrain–Yu use the Abhyankar–Moh degree-divisibility theorem as recalled in their proof: when both generators have positive degree, one degree divides the other (v1, pp. 4–5).
 - The elementary coordinate change in that proof subtracts a scalar multiple of a power of one generator from the other to cancel its leading term. Iterating decreases the sum of the degrees until only one nonzero generator remains (v1, §2, p. 5).
 - [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for composing these polynomial changes of coordinates with the retraction.
-
-## Expansion
-
-Formalize the coordinate change and the resulting retraction in Shpilrain–Yu, Theorem 1.1 (v1, p. 2; proof pp. 4–5).
+- [Abhyankar–Moh degree divisibility for two generators of a polynomial ring](abhyankar-moh-degree-divisibility.md), for the degree-divisibility theorem recalled in the first item.
 
 ## Related results
 

@@ -14,6 +14,7 @@ public import Mathlib.Data.Finset.Sort
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Ring
 
@@ -39,20 +40,6 @@ namespace Domains.Physics
 
 open Chemistry.HeatIntegration
 
--- Consecutive `getD` differences telescope over `Finset.Ico`.
-private theorem sum_Ico_getD_sub (levels : List ℝ) (qb qa : ℕ) (hqb : qb ≤ qa) :
-    ∑ k ∈ Finset.Ico qb qa, (levels.getD k 0 - levels.getD (k + 1) 0)
-      = levels.getD qb 0 - levels.getD qa 0 := by
-  have h : ∑ i ∈ Finset.range (qa - qb),
-      (levels.getD (qb + i) 0 - levels.getD (qb + (i + 1)) 0)
-      = levels.getD (qb + 0) 0 - levels.getD (qb + (qa - qb)) 0 :=
-    Finset.sum_range_sub' (fun t => levels.getD (qb + t) 0) (qa - qb)
-  rw [Nat.add_sub_cancel' hqb, Nat.add_zero] at h
-  rw [Finset.sum_Ico_eq_sum_range]
-  refine Eq.trans ?_ h
-  refine Finset.sum_congr rfl (fun k _ => ?_)
-  rw [Nat.add_assoc]
-
 -- A stream duty telescopes over its active shifted-temperature intervals.
 open Classical in
 private theorem duty_eq_sum (levels : List ℝ) (hgt : levels.SortedGT)
@@ -63,62 +50,29 @@ private theorem duty_eq_sum (levels : List ℝ) (hgt : levels.SortedGT)
       (levels.getD i.val 0 - levels.getD (i.val + 1) 0) * C := by
   obtain ⟨qa, hqa⟩ := List.mem_iff_get.mp ha
   obtain ⟨qb, hqb⟩ := List.mem_iff_get.mp hb
-  have hlt : qb < qa := by
+  have hlt : qb.val < qa.val := by
     rw [← hqa, ← hqb, List.get_eq_getElem, List.get_eq_getElem] at hab
     exact hgt.getElem_lt_getElem_iff.mp hab
-  have hqbqa : qb.val ≤ qa.val := le_of_lt hlt
-  have hchar : ∀ i : Fin (levels.length - 1),
-      (a ≤ levels.getD (i.val + 1) 0 ∧ levels.getD i.val 0 ≤ b)
-        ↔ (qb.val ≤ i.val ∧ i.val + 1 ≤ qa.val) := by
-    intro i
-    have hi0 : i.val < levels.length := by omega
-    have hi1 : i.val + 1 < levels.length := by omega
-    rw [← hqa, ← hqb, List.get_eq_getElem, List.get_eq_getElem,
-      List.getD_eq_getElem levels 0 hi0, List.getD_eq_getElem levels 0 hi1,
-      hgt.getElem_le_getElem_iff, hgt.getElem_le_getElem_iff]
-    exact and_comm
-  have hfactor : (∑ i ∈ Finset.univ.filter
-        (fun i : Fin (levels.length - 1) =>
-          a ≤ levels.getD (i.val + 1) 0 ∧ levels.getD i.val 0 ≤ b),
-      (levels.getD i.val 0 - levels.getD (i.val + 1) 0) * C)
-      = C * ∑ i ∈ Finset.univ.filter
-        (fun i : Fin (levels.length - 1) =>
-          a ≤ levels.getD (i.val + 1) 0 ∧ levels.getD i.val 0 ≤ b),
-        (levels.getD i.val 0 - levels.getD (i.val + 1) 0) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl (fun i _ => mul_comm _ _)
-  have hsum : (∑ i ∈ Finset.univ.filter
-        (fun i : Fin (levels.length - 1) =>
-          a ≤ levels.getD (i.val + 1) 0 ∧ levels.getD i.val 0 ≤ b),
-      (levels.getD i.val 0 - levels.getD (i.val + 1) 0))
-      = levels.getD qb.val 0 - levels.getD qa.val 0 := by
-    refine Eq.trans (Finset.sum_bij (fun i _ => i.val) ?_ ?_ ?_ ?_)
-      (sum_Ico_getD_sub levels qb.val qa.val hqbqa)
-    · intro a_ ha_
-      have hmem := (hchar a_).mp (Finset.mem_filter.mp ha_).2
-      exact Finset.mem_Ico.mpr ⟨hmem.1, by omega⟩
-    · intro a₁ _ a₂ _ h
-      exact Fin.ext h
-    · intro k hk
-      rw [Finset.mem_Ico] at hk
-      have hqa2 : qa.val < levels.length := qa.isLt
-      have hkn : k < levels.length - 1 := by omega
-      refine ⟨⟨k, hkn⟩, ?_, rfl⟩
-      rw [Finset.mem_filter]
-      refine ⟨Finset.mem_univ _, ?_⟩
-      have hval : (⟨k, hkn⟩ : Fin (levels.length - 1)).val = k := rfl
-      exact (hchar ⟨k, hkn⟩).mpr ⟨hk.1, by omega⟩
-    · intro a_ _
-      rfl
-  have eqb : levels.getD qb.val 0 = b := by
-    have h : levels.getD qb.val 0 = levels.get qb := List.getD_eq_get levels 0 qb
-    rw [hqb] at h
-    exact h
-  have eqa : levels.getD qa.val 0 = a := by
-    have h : levels.getD qa.val 0 = levels.get qa := List.getD_eq_get levels 0 qa
-    rw [hqa] at h
-    exact h
-  rw [hfactor, hsum, eqb, eqa]
+  let active (i : ℕ) := a ≤ levels.getD (i + 1) 0 ∧ levels.getD i 0 ≤ b
+  have hactive : (Finset.range (levels.length - 1)).filter active = Finset.Ico qb.val qa.val := by
+    ext i
+    rw [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]
+    by_cases hi : i < levels.length - 1
+    · have hi0 : i < levels.length := by omega
+      have hi1 : i + 1 < levels.length := by omega
+      unfold active
+      rw [and_iff_right hi, ← hqa, ← hqb, List.get_eq_getElem, List.get_eq_getElem,
+        List.getD_eq_getElem levels 0 hi0, List.getD_eq_getElem levels 0 hi1,
+        hgt.getElem_le_getElem_iff, hgt.getElem_le_getElem_iff]
+      exact and_comm
+    · omega
+  rw [mul_comm C, ← Finset.sum_mul, Finset.sum_filter,
+    Fin.sum_univ_eq_sum_range (fun i =>
+      if active i then levels.getD i 0 - levels.getD (i + 1) 0 else 0),
+    ← Finset.sum_filter, hactive]
+  apply congrArg (· * C)
+  simpa only [neg_sub_neg, List.getD_eq_get, hqa, hqb] using
+    (Finset.sum_Ico_sub (fun i => -levels.getD i 0) hlt.le).symm
 
 open Classical in
 /-- Finitely many sensible hot and cold streams have positive constant capacity-flow rates,
@@ -140,6 +94,9 @@ not assert existence of a synthesized exchanger network.
 Either stream family may be empty. If both are empty, there are no levels or intervals and the
 existing empty cascade applies. The default in `getD` is never used for an interval endpoint.
 
+Mohanty assumes `0 < ΔTmin`; the shifted-interval construction and energy-balance identities for
+any real `ΔTmin` are derived here.
+
 Source: Dr. B. Mohanty, *Process Integration*, NPTEL course 103107094, Module 4, Lecture 13,
 *Problem Table Algorithm – 2nd Part*, shifted-temperature intervals and hot and cold utility
 targets.
@@ -147,7 +104,6 @@ targets.
 public theorem heatStreams_temperatureIntervals
     (h c : ℕ) (hotSupply hotTarget hotCapacity : Fin h → ℝ)
     (coldSupply coldTarget coldCapacity : Fin c → ℝ) (ΔTmin : ℝ)
-    (hΔ : 0 < ΔTmin)
     (hHotTemperatures : ∀ j, hotTarget j < hotSupply j)
     (hColdTemperatures : ∀ j, coldSupply j < coldTarget j)
     (hHotCapacity : ∀ j, 0 < hotCapacity j)
@@ -185,7 +141,6 @@ public theorem heatStreams_temperatureIntervals
       cascade.coldUtility = cascade.residual cascade.minimumHotUtility (Fin.last n) ∧
       0 ≤ cascade.coldUtility := by
   intro endpoints levels n upper lower width hotActive coldActive hotRate coldRate
-  have _ := hΔ
   have hlevels : levels = endpoints.sort (· ≥ ·) := rfl
   have hmem : levels.toFinset = endpoints := by
     rw [hlevels]

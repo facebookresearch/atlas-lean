@@ -8,7 +8,8 @@ Assume solutions exist but none lies in $B$; choose a minimal "crucial" subinsta
 
 ## Depends on
 
-- [Cycle-consistent, linked and irreducible CSP instances](cycle-consistent-linked-irreducible-instances.md)
+- [Cycle Consistent](cycle-consistent.md)
+- [Irreducible](irreducible.md)
 - [Zhuk's centers, polynomially complete algebras and linear quotients](zhuk-centers-polynomially-complete-linear-algebras.md)
 - [Absorbing and binary absorbing subuniverses of a finite algebra](absorbing-and-binary-absorbing-subuniverses.md)
 - [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](../finite-domain-csp-dichotomy/wnu-taylor-siggers-cyclic-operations.md)

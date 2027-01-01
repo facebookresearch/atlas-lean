@@ -52,15 +52,25 @@ universe u v w w'
 namespace ChevalleyEilenberg
 
 variable (R : Type u) [CommRing R]
-variable (L : Type v) [LieRing L] [LieAlgebra R L]
+
+section ModuleOnly
+
+variable (L : Type v) [AddCommGroup L] [Module R L]
 variable (M : Type w) [AddCommGroup M] [Module R M]
 
-/-- Let R be commutative, L an R-Lie algebra and M an R-module.
+/-- Let R be commutative and L, M R-modules.
 The degree-n exterior-first coefficient object is Λ_R^nL⊗M
-in ModuleCat over R at height max{u,v,w}. A Lie action on M
-is not needed to form this tensor object. -/
+in ModuleCat over R at height max{u,v,w}. Neither a Lie bracket
+on L nor a Lie action on M is needed to form this tensor object;
+the chain terms of an R-Lie algebra L with coefficients in a
+Lie module M are a special case. -/
 abbrev coefficientChainObject (n : ℕ) : ModuleCat.{max u v w} R :=
   ModuleCat.of R ((⋀[R]^n L) ⊗[R] M)
+
+end ModuleOnly
+
+variable (L : Type v) [LieRing L] [LieAlgebra R L]
+variable (M : Type w) [AddCommGroup M] [Module R M]
 
 variable [LieRingModule L M] [LieModule R L M]
 
@@ -231,15 +241,6 @@ theorem coefficientComplex_d_succ (n : ℕ) :
     (coefficientComplex R L M).d (n + 1) n =
       ModuleCat.ofHom (coefficientDifferential R L M n) := by
   simp only [coefficientComplex, ChainComplex.of_d]
-
-/-- Let R be commutative, L an R-Lie algebra and M a left
-L-module whose Lie action is compatible with its R-module structure.
-Every differential between degrees i,j with i≠j+1 is zero;
-only consecutive descending degrees carry the coefficient boundary. -/
-theorem coefficientComplex_d_eq_zero (i j : ℕ) (h : i ≠ j + 1) :
-    (coefficientComplex R L M).d i j = 0 :=
-  ChainComplex.of_d_ne (coefficientChainObject R L M)
-    (fun n => ModuleCat.ofHom (coefficientDifferential R L M n)) h
 
 section Naturality
 

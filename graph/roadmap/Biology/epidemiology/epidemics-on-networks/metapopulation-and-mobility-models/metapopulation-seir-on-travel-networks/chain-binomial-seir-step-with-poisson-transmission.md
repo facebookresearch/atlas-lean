@@ -3,7 +3,7 @@
 Fix a subpopulation (patch) of size $N$ with integer state $(S_t, E_t, I_t, R_t)$ on day $t$, a removal
 rate $r > 0$ (inverse mean infectious period), a progression rate $\varepsilon > 0$ (inverse mean
 latent period) and a daily transmitting-contact rate $c_t \ge 0$. One day of the stochastic model
-draws, independently given the state,
+draws (with the stated marginals; joint independence across draws is not needed for the expectation and support identities below),
 
 $$\Delta R_t \sim \mathrm{Binomial}\bigl(I_t,\ 1 - e^{-r}\bigr), \qquad
 \Delta I_t \sim \mathrm{Binomial}\bigl(E_t,\ 1 - e^{-\varepsilon}\bigr),$$
@@ -29,12 +29,7 @@ offspring, $\sum_m Z_m = 1$, gives $\Delta E_t = 0$. The correspondence with the
 therefore a modelling analogy for the exposure step, not an identity of conditional means. Accordingly the contact rate is calibrated as
 $c = R_0 / D$, where $D = 1/r$ is the mean time from onset to isolation.
 
-## Expansion
-
-Statement prerequisites:
-
-- [The SEIR vector field on ℝ⁴](../../../sir-seir-and-sis-models/seir-epidemic-model/seir-field.md)
-- [For β ≥ 0 and σ, γ > 0, the SEIR R₀ = ρ(F V⁻¹) equals β / γ](../../../sir-seir-and-sis-models/seir-epidemic-model/r0-eq.md)
+The deterministic comparison uses [the SEIR vector field on ℝ⁴](../../../sir-seir-and-sis-models/seir-epidemic-model/seir-field.md) and its reproduction number [R₀ = β / γ](../../../sir-seir-and-sis-models/seir-epidemic-model/r0-eq.md).
 
 ## Remarks
 

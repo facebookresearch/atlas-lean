@@ -91,43 +91,18 @@ theorem errorSyndrome_homomorphism_ker_normalizer {n k : ℕ} (hk : k ≤ n)
     funext j
     rw [Pi.add_apply, hf, hf, hf, PauliGroup.vec_mul, map_add, LinearMap.add_apply]
   -- An operator commuting with every generator commutes with all of `S`.
-  have hgens : ∀ E : PauliGroup n, (∀ j, Commute E (M j)) ↔ ∀ P ∈ S, Commute E P := by
-    intro E
-    refine ⟨fun h P hP => ?_, fun h j => h (M j) (hmem j)⟩
-    have hle : S ≤ Subgroup.centralizer {E} := by
-      rw [hgen, Subgroup.closure_le]
-      rintro _ ⟨j, rfl⟩
-      exact Subgroup.mem_centralizer_iff.2 fun g hg => by
-        rw [Set.mem_singleton_iff.1 hg]
-        exact (h j).eq
-    exact (Subgroup.mem_centralizer_iff.1 (hle hP)) E rfl
   have hker : ∀ E : PauliGroup n,
       f E = 0 ↔ E ∈ Subgroup.normalizer (S : Set (PauliGroup n)) := by
     intro E
-    rw [(stabilizer_normalizer_eq_centralizer S hS).1 E, ← hgens, funext_iff]
+    rw [(stabilizer_normalizer_eq_centralizer S hS).2.1, hgen, Subgroup.centralizer_closure,
+      Subgroup.mem_centralizer_iff, Set.forall_mem_range, funext_iff]
     refine forall_congr' fun j => ?_
-    rw [hf, Pi.zero_apply, PauliGroup.commute_iff]
-  -- In characteristic two the syndrome of an inverse is the syndrome itself.
-  have hone : f 1 = 0 := by
-    have h := hmul 1 1
-    rw [one_mul] at h
-    exact left_eq_add.1 h
-  have hinv : ∀ E : PauliGroup n, f E⁻¹ = f E := by
-    intro E
-    have h := hmul E⁻¹ E
-    rw [inv_mul_cancel, hone] at h
-    funext j
-    have hj := congrFun h j
-    simp only [Pi.add_apply, Pi.zero_apply] at hj
-    have hchar : ∀ a b : ZMod 2, 0 = a + b → a = b := by decide
-    exact hchar _ _ hj
+    rw [hf, Pi.zero_apply, ← PauliGroup.commute_iff]
+    exact eq_comm
   have hcoset : ∀ E F : PauliGroup n, f E = f F ↔
       (E : PauliGroup n ⧸ Subgroup.normalizer (S : Set (PauliGroup n))) = F := by
     intro E F
-    rw [QuotientGroup.eq, ← hker, hmul, hinv, funext_iff, funext_iff]
-    refine forall_congr' fun j => ?_
-    have hchar : ∀ a b : ZMod 2, a = b ↔ a + b = 0 := by decide
-    exact hchar _ _
+    rw [QuotientGroup.eq, ← hker, ← left_eq_add (a := f E), ← hmul, mul_inv_cancel_left]
   refine ⟨hmul, hker, hcoset, fun Ea Eb h hab => h ?_⟩
   exact QuotientGroup.eq.1 ((hcoset Ea Eb).1 hab)
 

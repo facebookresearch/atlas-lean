@@ -70,7 +70,7 @@ private theorem rankedParents {V : Type} [Finite V] {G : SimpleGraph V} (h : G.I
       simpa [hx] using And.intro ((hd x).trans_lt hn) ((hv x).mp a.symm).symm
     simpa [hx, hy] using hp x y (SimpleGraph.deleteIncidenceSet_adj.mpr ⟨a, hx, hy⟩)
 
-private theorem forestOfRanks {V : Type} {G : SimpleGraph V} (d : V → ℕ)
+public theorem forestOfRanks {V : Type} {G : SimpleGraph V} (d : V → ℕ)
     (unique : ∀ v w z, G.Adj v w → G.Adj v z → d w ≤ d v → d z ≤ d v → w = z) :
     G.IsAcyclic := by
   classical

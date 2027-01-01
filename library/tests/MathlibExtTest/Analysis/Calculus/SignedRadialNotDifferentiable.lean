@@ -13,7 +13,7 @@ import MathlibExt.Analysis.Calculus.SignedRadialNotDifferentiable
 /-!
 # Test for the signed radial function
 
-Instantiate all three branch hypotheses with the piecewise function from the statement.
+Instantiate the upper-half-plane hypothesis with the source's piecewise function.
 -/
 
 namespace MathlibExt.Analysis.Calculus.SignedRadialNotDifferentiableWanted
@@ -23,11 +23,7 @@ example : ¬ DifferentiableAt ℝ (fun p : ℝ × ℝ ↦
     else if p.2 < 0 then -Real.sqrt (p.1 ^ 2 + p.2 ^ 2)
     else p.1) (0, 0) := by
   apply not_differentiableAt_signed_norm_zero
-  · intro x y hy
-    simp [hy]
-  · intro x
-    simp
-  · intro x y hy
-    simp [hy, hy.not_gt]
+  intro x y hy
+  simp [hy]
 
 end MathlibExt.Analysis.Calculus.SignedRadialNotDifferentiableWanted

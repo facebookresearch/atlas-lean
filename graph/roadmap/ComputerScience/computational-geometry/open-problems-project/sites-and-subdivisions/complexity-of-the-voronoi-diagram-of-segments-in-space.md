@@ -1,0 +1,22 @@
+# Complexity of the Voronoi diagram of segments in space
+
+What is the largest [combinatorial complexity of the Euclidean Voronoi diagram](voronoi-diagram-of-segments-in-space.md) of a set of $n$ closed line segments in $\mathbb{R}^3$, as a function of $n$, with distance measured to each closed segment?
+
+The same question for whole lines is [asked separately](complexity-of-the-voronoi-diagram-of-lines-in-space.md).
+
+## Depends on
+
+- [Euclidean Voronoi diagram of segments in space](voronoi-diagram-of-segments-in-space.md)
+
+## Proof depends on
+
+The question does not assume an answer.
+
+## Remarks
+
+TOPP 3 asks for the combinatorial complexity of the Voronoi diagram of lines or line segments in three dimensions; it lists the question as open and records the conjecture that the complexity is nearly quadratic (Statement and Status/Conjectures). For the Euclidean distance the known bounds differ by a factor of about $n$: the known lower bound is $\Omega(n^2)$ (Aronov) and the known upper bound is $O(n^{3+\varepsilon})$ (Sharir). For lines and the Euclidean distance, the sublevel set of the distance to the nearest line is the union of solid cylinders about the lines; the level set consists of the exposed portions of their surfaces, and its complexity is near-quadratic (TOPP, Partial and Related Results; Papadopoulou and Wang, SoCG 2026, Section 1).
+
+## Sources
+
+- [The Open Problems Project, problem 3](https://topp.openproblem.net/p3), source file `Problems/P.000003` at revision [e82a6ed](https://github.com/edemaine/topp/tree/e82a6ed90c6e5ee6f6b8b3ad16b356f570864d4d/Problems): Statement, Status/Conjectures, and Partial and Related Results; its citations there are M. Sharir, "Almost tight upper bounds for lower envelopes in higher dimensions", *Discrete Comput. Geom.* 12 (1994), for the essentially cubic bound; J.-D. Boissonnat, M. Sharir, B. Tagansky and M. Yvinec, "Voronoi diagrams in higher dimensions under certain polyhedral distance functions", *Discrete Comput. Geom.* 19 (1998), for polyhedral metrics; and P. K. Agarwal and M. Sharir, "Pipes, cigars, and kreplach: the union of Minkowski sums in three dimensions", *Discrete Comput. Geom.* 24 (2000), for the union of cylinders.
+- E. Papadopoulou and Z. Wang, "The Voronoi Diagram of Four Lines in $\mathbb{R}^3$", *42nd International Symposium on Computational Geometry* (SoCG 2026), LIPIcs 367, Article 84, doi:[10.4230/LIPIcs.SoCG.2026.84](https://doi.org/10.4230/LIPIcs.SoCG.2026.84), Section 1; its references [2] and [21] are B. Aronov, "A lower bound on Voronoi diagram complexity", *Inform. Process. Lett.* 83(4) (2002), 183–185, doi:[10.1016/S0020-0190(01)00336-2](https://doi.org/10.1016/S0020-0190%2801%2900336-2), and Sharir (1994) above.

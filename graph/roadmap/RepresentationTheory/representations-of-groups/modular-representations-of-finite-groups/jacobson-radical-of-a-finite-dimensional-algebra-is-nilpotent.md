@@ -6,14 +6,14 @@ Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md) and $A$ a finit
 
 - [The Jacobson radical is the intersection of the maximal left ideals](jacobson-radical-as-intersection-of-maximal-left-ideals.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
+- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 
 - [The radical consists of the elements annihilating every simple module](radical-annihilates-all-simple-modules.md)
-
-## Expansion
-
-- **Proof inputs:** Existence of a composition series for the left regular module of a finite-dimensional unital associative algebra over an arbitrary field.
+- [A finite-dimensional algebra over a field is Artinian](../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/finite-dimensional-algebra-artinian.md) (left Artinian version in the remarks)
+- [Finite generation over a division ring](../../../RingTheory/noetherian-and-artinian-rings/noetherian-vector-spaces-are-finite-dimensional/finite-generation-over-a-division-ring.md) (for the underlying vector space)
+- [A module has finite length iff it is both Artinian and Noetherian](../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/finite-length-iff-artinian-noetherian.md) (arbitrary rings, as in the remarks; for a composition series of the left regular module)
 
 ## Sources
 

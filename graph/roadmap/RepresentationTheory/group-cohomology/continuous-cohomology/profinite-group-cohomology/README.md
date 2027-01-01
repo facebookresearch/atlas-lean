@@ -33,7 +33,6 @@ treat cohomological dimension and duality.
 - [Level Invariants](level-invariants.md)
 - [Conj](conj.md)
 - [Inclusion](inclusion.md)
-- [Level Compact Structure](level-compact-structure.md)
 - [Is Closed Embedding inclusion](is-closed-embedding-inclusion.md)
 
 ## Sources

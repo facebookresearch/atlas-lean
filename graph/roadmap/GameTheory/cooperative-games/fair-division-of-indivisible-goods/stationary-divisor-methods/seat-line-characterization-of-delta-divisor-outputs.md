@@ -1,6 +1,6 @@
 # Seat-line characterization of the outputs of a stationary divisor method
 
-Let $(p, H)$ be an apportionment instance with $n$ states, let $\delta \in [0, 1]$, and assume $\delta > 0$ or $H \ge n$ (the house size assumption). For $x \in \{0, 1, \dots\}^n$ with $x_1 + \dots + x_n = H$, the following are equivalent:
+Let $(p, H)$ be an apportionment instance with $n \ge 1$ states, let $\delta \in [0, 1]$, and assume $\delta > 0$ or $H \ge n$ (the house size assumption). For $x \in \{0, 1, \dots\}^n$ with $x_1 + \dots + x_n = H$, the following are equivalent:
 
 1. $x \in f(p, H; \delta)$;
 2. for every state $i$, $\ell_{i,x_i - 1}(\delta) \le \lambda_H(\delta)$ if $x_i \ge 1$, and $\ell_{i,x_i}(\delta) \ge \lambda_H(\delta)$ if $x_i \le H - 1$.
@@ -15,11 +15,15 @@ Conversely, if $\delta > 0$ or $H > n$, then $\lambda_H(\delta) > 0$: all seat v
 
 ## Depends on
 
+- [Apportionment instance](apportionment-instance.md)
+- [δ-divisor method](delta-divisor-method.md)
 - [Seat lines and the threshold of an apportionment instance](seat-lines-and-the-threshold-of-an-apportionment-instance.md)
 
 ## Proof depends on
 
-None beyond the statement prerequisites; the argument above follows the derivation of Observation 2 in the source (Section 3.2, p. 7). The source states Observation 2 for every $\delta \in [0, 1]$; the page assumes $\delta > 0$ or $H \ge n$.
+- [δ-rounding](delta-rounding.md)
+
+The argument above follows the derivation of Observation 2 in the source (Section 3.2, p. 7). The source states Observation 2 for every $\delta \in [0, 1]$; the page assumes $\delta > 0$ or $H \ge n$.
 
 ## Sources
 

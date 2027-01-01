@@ -14,7 +14,7 @@ If $x$ and $y$ are orthologs, their last common ancestor is a speciation. A gene
 
 See also:
 
-- [Orthology is contained in the reciprocal best match graph](reciprocal-best-matches-and-orthology/orthology-is-contained-in-the-reciprocal-best-match-graph.md), for reciprocal best matches, the orthology graph and their inclusion
+- [Orthologs are reciprocal best matches](reciprocal-best-matches-and-orthology/orthologs-are-reciprocal-best-matches.md), for reciprocal best matches, the orthology graph and their inclusion
 - [Explains](informative-triple-characterization-of-best-match-graphs/explains.md)
 - [Is Best Match Graph](informative-triple-characterization-of-best-match-graphs/is-best-match-graph.md)
 

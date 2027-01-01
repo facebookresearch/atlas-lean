@@ -105,22 +105,85 @@ variable {ι : Type*} [Fintype ι]
 
 /-! ### Confusion counts and the gain `G_γ` -/
 
--- `TP(θ, y)`: the number of coordinates with `θ i = 1` and `y i = 1`.
+/-- **True positives.** For binary vectors $\theta$ and $y$ on a finite index set, the number of
+true positives $\mathrm{TP}(\theta, y)$ is the number of coordinates $i$ with $\theta_i = 1$ and
+$y_i = 1$.
+
+Source: as defined on the repository page `is-gamma-centroid-estimator.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (Definitions 4, 5 and 7), and gives no full reference for it (not read;
+unverified). -/
 def truePositives (θ y : ι → Bool) : ℕ := #{i | θ i = true ∧ y i = true}
 
--- `TN(θ, y)`: the number of coordinates with `θ i = 0` and `y i = 0`.
+/-- **True negatives.** For binary vectors $\theta$ and $y$ on a finite index set, the number of
+true negatives $\mathrm{TN}(\theta, y)$ is the number of coordinates $i$ with $\theta_i = 0$ and
+$y_i = 0$.
+
+Source: as defined on the repository page `is-gamma-centroid-estimator.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (Definitions 4, 5 and 7), and gives no full reference for it (not read;
+unverified). -/
 def trueNegatives (θ y : ι → Bool) : ℕ := #{i | θ i = false ∧ y i = false}
 
--- `FP(θ, y)`: the number of coordinates with `θ i = 0` and `y i = 1`.
+/-- **False positives.** For binary vectors $\theta$ and $y$ on a finite index set, the number of
+false positives $\mathrm{FP}(\theta, y)$ is the number of coordinates $i$ with $\theta_i = 0$ and
+$y_i = 1$.
+
+Source: as stated on the repository page `gamma-centroid-characterization.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (item 0 from the remarks after Definitions 3 and 5 (Definition 1 for the Bayesian
+maximum likelihood estimator), item 1 from Theorem 2, item 2 from Eqs. (6) and (7) and Theorem 3,
+item 3 from Corollary 1 (through Theorem 1); the uniqueness clause of item 3 is derived on the
+page), and gives no full reference for it (not read; unverified). -/
 def falsePositives (θ y : ι → Bool) : ℕ := #{i | θ i = false ∧ y i = true}
 
--- `FN(θ, y)`: the number of coordinates with `θ i = 1` and `y i = 0`.
+/-- **False negatives.** For binary vectors $\theta$ and $y$ on a finite index set, the number of
+false negatives $\mathrm{FN}(\theta, y)$ is the number of coordinates $i$ with $\theta_i = 1$ and
+$y_i = 0$.
+
+Source: as stated on the repository page `gamma-centroid-characterization.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (item 0 from the remarks after Definitions 3 and 5 (Definition 1 for the Bayesian
+maximum likelihood estimator), item 1 from Theorem 2, item 2 from Eqs. (6) and (7) and Theorem 3,
+item 3 from Corollary 1 (through Theorem 1); the uniqueness clause of item 3 is derived on the
+page), and gives no full reference for it (not read; unverified). -/
 def falseNegatives (θ y : ι → Bool) : ℕ := #{i | θ i = true ∧ y i = false}
 
--- The gain `G_γ(θ, y) = γ · TP(θ, y) + TN(θ, y)` of predicting `y` when the truth is `θ`.
+/-- **The gain $G_\gamma$.** For a real number $\gamma$ and binary vectors $\theta$ and $y$ on a
+finite index set, the gain of predicting $y$ when the truth is $\theta$ is
+$G_\gamma(\theta, y) = \gamma \cdot \mathrm{TP}(\theta, y) + \mathrm{TN}(\theta, y)$, where
+$\mathrm{TP}(\theta, y)$ and $\mathrm{TN}(\theta, y)$ are the numbers of coordinates $i$ with
+$\theta_i = y_i = 1$ and with $\theta_i = y_i = 0$.
+
+Source: as defined on the repository page `is-gamma-centroid-estimator.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (Definitions 4, 5 and 7), and gives no full reference for it (not read;
+unverified). -/
 def gammaGain (γ : ℝ) (θ y : ι → Bool) : ℝ := γ * truePositives θ y + trueNegatives θ y
 
--- The binary vectors with at most one coordinate equal to `1` in each index set of `F`.
+/-- **Binary vectors with at most one 1 in each member of a family.** For a family $F$ of subsets
+of a finite index set, $\mathcal{Y}_F$ is the set of binary vectors $y$ with at most one
+coordinate equal to $1$ in each member of $F$: for every $S \in F$ and all $i, j \in S$, if
+$y_i = y_j = 1$ then $i = j$.
+
+Source: as stated on the repository page `gamma-centroid-characterization.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (item 0 from the remarks after Definitions 3 and 5 (Definition 1 for the Bayesian
+maximum likelihood estimator), item 1 from Theorem 2, item 2 from Eqs. (6) and (7) and Theorem 3,
+item 3 from Corollary 1 (through Theorem 1); the uniqueness clause of item 3 is derived on the
+page), and gives no full reference for it (not read; unverified). -/
 def exclusionSpace (F : Set (Set ι)) : Set (ι → Bool) :=
   {y | ∀ S ∈ F, ∀ i ∈ S, ∀ j ∈ S, y i = true → y j = true → i = j}
 
@@ -193,8 +256,16 @@ private theorem eq_threshold_of_le_sum (p : ι → ℝ) (t : ℝ) (y : ι → Bo
 
 variable [DecidableEq ι]
 
--- The `π`-weighted gain `∑_θ π(θ) G(θ, y)` of a prediction `y`, for any real weights `π`; the
--- expected gain `E_{θ ∼ π}[G(θ, y)]` when `π` is a probability distribution.
+/-- **Expected gain.** For real weights $\pi(\theta)$ on the binary vectors $\theta$ of a finite
+index set, a real gain $G(\theta, y)$ of predicting $y$ when the truth is $\theta$, and a binary
+vector $y$, the weighted gain of $y$ is $\sum_\theta \pi(\theta)\, G(\theta, y)$, the expected gain
+$\mathbb{E}_{\theta \sim \pi}[G(\theta, y)]$ when $\pi$ is a probability distribution.
+
+Source: as defined on the repository page `is-maximum-expected-gain-estimator.md` in the
+folder `mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (Definition 3), and gives no full reference for it (not read; unverified). -/
 def expectedGain (π : (ι → Bool) → ℝ) (G : (ι → Bool) → (ι → Bool) → ℝ) (y : ι → Bool) : ℝ :=
   ∑ θ, π θ * G θ y
 
@@ -236,11 +307,40 @@ def IsGammaCentroidEstimator (π : (ι → Bool) → ℝ) (γ : ℝ) (𝒴 : Set
     (y : ι → Bool) : Prop :=
   IsMaximumExpectedGainEstimator π (gammaGain γ) 𝒴 y
 
--- The `π`-weight `p_i = ∑_{θ : θ i = 1} π(θ)` of coordinate `i`, for any real weights `π`; the
--- marginal probability `P(θ i = 1)` when `π` is a probability distribution.
+/-- **Marginal weight of a coordinate.** For real weights $\pi(\theta)$ on the binary vectors
+$\theta$ of a finite index set and a coordinate $i$, the marginal weight of $i$ is
+$p_i = \sum_{\theta : \theta_i = 1} \pi(\theta)$, the marginal probability that $\theta_i = 1$ when
+$\pi$ is a probability distribution.
+
+Allowing arbitrary real weights is introduced here; the page takes a probability distribution.
+
+Source: as stated on the repository page `gamma-centroid-characterization.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (item 0 from the remarks after Definitions 3 and 5 (Definition 1 for the Bayesian
+maximum likelihood estimator), item 1 from Theorem 2, item 2 from Eqs. (6) and (7) and Theorem 3,
+item 3 from Corollary 1 (through Theorem 1); the uniqueness clause of item 3 is derived on the
+page), and gives no full reference for it (not read; unverified). -/
 def marginal (π : (ι → Bool) → ℝ) (i : ι) : ℝ := ∑ θ with θ i = true, π θ
 
--- The consensus estimator `ŷ`, with `ŷ i = 1` exactly when `p_i > 1 / (γ + 1)`.
+/-- **Consensus estimator.** For real weights $\pi(\theta)$ on the binary vectors $\theta$ of a
+finite index set and a real number $\gamma$, the consensus estimator $\hat y$ is the binary vector
+with $\hat y_i = 1$ exactly when $p_i > 1 / (\gamma + 1)$, where
+$p_i = \sum_{\theta : \theta_i = 1} \pi(\theta)$ is the marginal weight of the coordinate $i$.
+
+Allowing any real $\gamma$ and arbitrary real weights is introduced here; the page takes a
+probability distribution and $0 < \gamma \le 1$. Here $1 / 0$ is read as $0$, so that at
+$\gamma = -1$ the condition is $p_i > 0$.
+
+Source: as stated on the repository page `gamma-centroid-characterization.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (item 0 from the remarks after Definitions 3 and 5 (Definition 1 for the Bayesian
+maximum likelihood estimator), item 1 from Theorem 2, item 2 from Eqs. (6) and (7) and Theorem 3,
+item 3 from Corollary 1 (through Theorem 1); the uniqueness clause of item 3 is derived on the
+page), and gives no full reference for it (not read; unverified). -/
 noncomputable def consensus (π : (ι → Bool) → ℝ) (γ : ℝ) : ι → Bool :=
   fun i => decide (1 / (γ + 1) < marginal π i)
 

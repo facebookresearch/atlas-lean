@@ -22,7 +22,7 @@ For a prime `ℓ`, the mod-`ℓ` coefficient sequence `modSequence`, namely
 map reduction modulo `ℓ`, is short exact (`modCoefficientSequenceExact`).
 Exactness, injectivity and surjectivity are proved for the underlying `ZMod`
 maps and transferred to the lifted coefficient modules with
-`ModuleCat.shortComplex_shortExact`.
+`ModuleCat.shortComplexOfConj_shortExact`.
 
 Source: Voevodsky, *Reduced power operations in motivic cohomology*, arXiv:math/0107109v1,
 Section 8, p. 32, where the mod-`ℓ` coefficient sequence is stated at the opening of the section.
@@ -70,12 +70,6 @@ private theorem injective_modInjectionAdd (ell : ℕ) [Fact ell.Prime] :
   rw [Nat.cast_mul, hsub, mul_dvd_mul_iff_left hne] at hab
   exact hab
 
-/-- Reduction modulo `ℓ` is surjective. -/
-private theorem surjective_castHomAdd (ell : ℕ) :
-    Function.Surjective
-      ⇑(ZMod.castHom (dvd_mul_right ell ell) (ZMod ell)).toAddMonoidHom :=
-  ZMod.castHom_surjective (dvd_mul_right ell ell)
-
 /-- The pair is exact: the kernel of reduction is the image of multiplication
 by `ℓ`. -/
 private theorem exact_pair (ell : ℕ) :
@@ -95,65 +89,16 @@ private theorem exact_pair (ell : ℕ) :
     rw [modInjectionAdd_intCast, castHom_intCast, ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact dvd_mul_right _ _
 
-/-- The lifted injection acts as `ULift.up` of the `ZMod` injection. -/
-private theorem modInjection_apply (ell : ℕ) (v : ULift.{1} (ZMod ell)) :
-    modInjection ell v = ULift.up (modInjectionAdd ell v.down) :=
-  rfl
-
-/-- The lifted reduction acts as `ULift.up` of the `ZMod` reduction. -/
-private theorem modReduction_apply (ell : ℕ) (v : ULift.{1} (ZMod (ell * ell))) :
-    modReduction ell v =
-      ULift.up ((ZMod.castHom (dvd_mul_right ell ell) (ZMod ell)).toAddMonoidHom v.down) :=
-  rfl
-
-/-- The lifted injection is injective for prime `ℓ`. -/
-private theorem injective_modInjection (ell : ℕ) [Fact ell.Prime] :
-    Function.Injective ⇑(modInjection ell) := by
-  intro a b hab
-  rw [modInjection_apply, modInjection_apply] at hab
-  have hdown : modInjectionAdd ell a.down = modInjectionAdd ell b.down := by
-    have h2 := congrArg ULift.down hab
-    simpa [ULift.down_up] using h2
-  have hbase := injective_modInjectionAdd ell hdown
-  have hup := congrArg ULift.up hbase
-  rwa [ULift.up_down, ULift.up_down] at hup
-
-/-- The lifted reduction is surjective. -/
-private theorem surjective_modReduction (ell : ℕ) :
-    Function.Surjective ⇑(modReduction ell) := by
-  intro b
-  obtain ⟨a, ha⟩ := surjective_castHomAdd ell b.down
-  refine ⟨ULift.up a, ?_⟩
-  rw [modReduction_apply, ULift.down_up, ha, ULift.up_down]
-
-/-- The lifted pair is exact. -/
-private theorem exact_pair_lifted (ell : ℕ) :
-    Function.Exact ⇑(modInjection ell) ⇑(modReduction ell) := by
-  intro x
-  constructor
-  · intro hx
-    rw [modReduction_apply] at hx
-    have hx0 :
-        (ZMod.castHom (dvd_mul_right ell ell) (ZMod ell)).toAddMonoidHom x.down = 0 := by
-      have hup0 : (0 : ULift.{1} (ZMod ell)) = ULift.up 0 := rfl
-      rw [hup0] at hx
-      have h2 := congrArg ULift.down hx
-      simpa [ULift.down_up] using h2
-    obtain ⟨a, ha⟩ := (exact_pair ell x.down).mp hx0
-    refine ⟨ULift.up a, ?_⟩
-    rw [modInjection_apply, ULift.down_up, ha, ULift.up_down]
-  · rintro ⟨a, ha⟩
-    rw [← ha, modInjection_apply, modReduction_apply, ULift.down_up]
-    have hGF := (exact_pair ell (modInjectionAdd ell a.down)).mpr ⟨a.down, rfl⟩
-    rw [hGF]
-    rfl
-
 /-- For a prime ℓ, the sequence of $\mathbb{Z}$-modules
 $0 \to \mathbb{Z}/\ell \to \mathbb{Z}/\ell^2 \to \mathbb{Z}/\ell \to 0$, with first map
 $n \mapsto \ell n$ and second map reduction modulo ℓ, is short exact. -/
 theorem modCoefficientSequenceExact (ell : ℕ) [Fact ell.Prime] :
   (modSequence ell).ShortExact :=
-  ModuleCat.shortComplex_shortExact _ (exact_pair_lifted ell)
-    (injective_modInjection ell) (surjective_modReduction ell)
+  let e (n : ℕ) : ULift.{1} (ZMod n) ≃ₗ[ℤ] ZMod n := ULift.moduleEquiv
+  ModuleCat.shortComplexOfConj_shortExact (e ell) (e (ell * ell)) (e ell)
+    (modInjectionAdd ell).toIntLinearMap
+    (ZMod.castHom (dvd_mul_right ell ell) (ZMod ell)).toAddMonoidHom.toIntLinearMap
+    (exact_pair ell) (injective_modInjectionAdd ell)
+    (ZMod.castHom_surjective (dvd_mul_right ell ell))
 
 end WantedExt.AlgebraicGeometry.MotivicPowerCycleSourcesWanted

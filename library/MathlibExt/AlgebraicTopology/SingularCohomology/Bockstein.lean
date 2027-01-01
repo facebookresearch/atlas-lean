@@ -12,8 +12,7 @@ public import MathlibExt.Algebra.Homology.HomCochainComplexShortExact
 public import MathlibExt.AlgebraicTopology.SingularHomology.Integral
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Homology.ShortComplex.Ab
-import Mathlib.Algebra.Group.Subgroup.ZPowers.Lemmas
+import MathlibExt.Algebra.Category.Grp.IntModPresentation
 import Mathlib.Data.ZMod.QuotientGroup
 import Mathlib.Tactic
 
@@ -47,21 +46,10 @@ local notation "Mod" => fun m ↦ AddCommGrpCat.of (ZMod m)
 local macro "H" : term => `(homCochainComplexHomologyFunctor AddCommGrpCat.{0})
 local notation "red" => fun m ↦ AddCommGrpCat.ofHom (Int.castAddHom (ZMod m))
 
-private def seq (m : ℕ) : ShortComplex Ab₀ := ShortComplex.mk (m • 𝟙 Z) (red m) (by
-  apply ConcreteCategory.hom_ext
-  change ∀ z : ℤ, ((m • z : ℤ) : ZMod m) = 0
-  simp)
+private abbrev seq := AddCommGrpCat.intModPresentation
 
-private lemma exactSeq (m : ℕ) [NeZero m] : (seq m).ShortExact where
-  exact := by
-    apply ShortComplex.ab_exact_iff_range_eq_ker.mpr
-    change (nsmulAddMonoidHom (α := ℤ) m).range = (Int.castAddHom (ZMod m)).ker
-    rw [Int.range_nsmulAddMonoidHom, ZMod.ker_intCastAddHom]
-  mono_f := (AddCommGrpCat.mono_iff_injective _).mpr (by
-    change Function.Injective (fun z : ℤ ↦ m • z)
-    intro a b h
-    simpa only [nsmul_eq_mul, mul_right_inj' (Int.natCast_ne_zero.mpr (NeZero.ne m))] using h)
-  epi_g := (AddCommGrpCat.epi_iff_surjective _).mpr ZMod.intCast_surjective
+private lemma exactSeq (m : ℕ) [NeZero m] : (seq m).ShortExact :=
+  AddCommGrpCat.intModPresentation_shortExact m (NeZero.pos m)
 
 local macro "squareRed" : term => `(fun m : ℕ ↦
   AddCommGrpCat.ofHom (ZMod.castHom (dvd_mul_right m m) (ZMod m)).toAddMonoidHom)

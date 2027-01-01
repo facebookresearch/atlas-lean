@@ -65,13 +65,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted starThreeColorabilityPlanarBipartite_mem_NP :
     starThreeColorabilityPlanarBipartiteDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to STAR 3-COLORABILITY OF PLANAR BIPARTITE GRAPHS.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Albertson, Chappell, Kierstead, Kündgen and Ramamurthi
-(2004), Theorem 7.2. -/
-public theorem_wanted satDec_polyManyOneRed_starThreeColorabilityPlanarBipartite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec starThreeColorabilityPlanarBipartiteDec
-
 end MetaMathlibExt.Complexity.NPComplete.StarThreeColorabilityPlanarBipartite

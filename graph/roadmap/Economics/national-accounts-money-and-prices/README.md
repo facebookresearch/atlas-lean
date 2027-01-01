@@ -11,3 +11,4 @@ Macroeconomic measurement and its identities: the product, income and expenditur
 - [Quantity equation of money](quantity-equation-of-money/README.md)
 - [Sector balances and the saving–investment identity](sector-balances-and-the-saving-investment-identi/README.md)
 - [Stock-flow identity](stock-flow-identity/README.md)
+- [Monetary theory, DSGE determinacy and fiscal policy](monetary-and-fiscal-theory/README.md)

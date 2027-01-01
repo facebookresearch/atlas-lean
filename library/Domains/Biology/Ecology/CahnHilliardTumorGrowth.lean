@@ -827,12 +827,11 @@ https://doi.org/10.1007/s11538-023-01151-6; J. W. Cahn and J. E. Hilliard, "Free
 nonuniform system. I. Interfacial free energy", J. Chem. Phys. 28 (1958), 258–267,
 https://doi.org/10.1063/1.1744102. -/
 public theorem mass_energy_balances
-    (d : ℕ) (hd : 0 < d) (Ω : Set (Fin d → ℝ))
+    (d : ℕ) (Ω : Set (Fin d → ℝ))
     (ν : (Fin d → ℝ) → Fin d → ℝ) (hΩ : SmoothDomain Ω ν)
-    (hdiv : NoFluxDivergenceTheorem Ω ν) (T ε : ℝ) (hT : 0 < T) (hε : 0 < ε)
+    (hdiv : NoFluxDivergenceTheorem Ω ν) (T ε : ℝ)
     (Ψ m : ℝ → ℝ)
     (hΨ : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 2 Ψ r)
-    (hwells : IsMinOn Ψ univ 0 ∧ IsMinOn Ψ univ 1)
     (hm : ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 m r ∧ 0 ≤ m r) :
     (∀ (φ μ S : ℝ → (Fin d → ℝ) → ℝ)
         (v : ℝ → (Fin d → ℝ) → Fin d → ℝ),
@@ -858,10 +857,6 @@ public theorem mass_energy_balances
        HasDerivAt (energy Ω₁ Ψ₁ 1 φ₁) (15 / 2048) (1 / 2) ∧
        0 < deriv (energy Ω₁ Ψ₁ 1 φ₁) (1 / 2))
     := by
-  have _ := hd
-  have _ := hT
-  have _ := hε
-  have _ := hwells
   constructor
   · intro φ μ S v hsol t ht
     have hmass := mass_balance hΩ hdiv isOpen_Ioo

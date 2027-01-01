@@ -72,10 +72,11 @@ def roc (x : ℤ → ℂ) : Set ℂ :=
 def rocRadii (x : ℤ → ℂ) : Set ℝ :=
   {r | 0 < r ∧ Summable fun n : ℤ => ‖x n‖ * r ^ (-n)}
 
-/-- At a point in the ROC the bilateral series is summable. -/
-theorem summable_zTerm {x : ℤ → ℂ} {z : ℂ} (hz : z ∈ roc x) :
+/-- If the weighted norms are summable, the bilateral series is summable. The point need not
+be nonzero; a point `hz : z ∈ roc x` of the ROC is the special case `summable_zTerm hz.2`. -/
+theorem summable_zTerm {x : ℤ → ℂ} {z : ℂ} (hz : Summable fun n : ℤ => ‖zTerm x z n‖) :
     Summable (zTerm x z) :=
-  hz.2.of_norm
+  hz.of_norm
 
 /-- Membership in the absolute ROC is determined by the radius of the evaluation point. -/
 theorem mem_roc_iff_norm_mem_rocRadii {x : ℤ → ℂ} {z : ℂ} :
@@ -251,10 +252,12 @@ theorem roc_shift (m : ℤ) (x : ℤ → ℂ) : roc (ControlTheory.shiftₗ ℂ 
   rw [summable_mul_left_iff hc]
   exact (Equiv.subRight m).summable_iff (f := fun n => ‖zTerm x z n‖)
 
-/-- On the absolute ROC, delaying by `m` multiplies the transform by `z ^ (-m)`. -/
-theorem zTransform_shift {x : ℤ → ℂ} {z : ℂ} (hz : z ∈ roc x) (m : ℤ) :
+/-- At every nonzero `z`, delaying by `m` multiplies the transform by `z ^ (-m)`. No convergence
+hypothesis is needed: reindexing and pulling out a constant factor hold for `tsum` over a field.
+The statement on the absolute ROC is the special case `z ∈ roc x`. -/
+theorem zTransform_shift {x : ℤ → ℂ} {z : ℂ} (hz : z ≠ 0) (m : ℤ) :
     zTransform (ControlTheory.shiftₗ ℂ ℂ m x) z = z ^ (-m) * zTransform x z := by
-  simp only [zTransform, zTerm_shift hz.1, tsum_mul_left]
+  simp only [zTransform, zTerm_shift hz, tsum_mul_left]
   exact congrArg (fun s => z ^ (-m) * s) ((Equiv.subRight m).tsum_eq (zTerm x z))
 
 -- Replace the output index and first input index `(n,k)` by the two input indices `(k,n-k)`.
@@ -340,11 +343,20 @@ theorem mem_oneSidedRoc_iff {x : ℕ → ℂ} {z : ℂ} :
   simp only [oneSidedRoc, mem_roc_iff_nat_neg, zTerm_zeroExt_nat, zTerm_zeroExt_neg_add_one,
     norm_zero, summable_zero, and_true]
 
-/-- The one-sided transform on its ROC, written directly as a series over `ℕ`. -/
-theorem zTransformOneSided_eq_tsum {x : ℕ → ℂ} {z : ℂ} (hz : z ∈ oneSidedRoc x) :
+/-- The one-sided transform, written directly as a series over `ℕ`. No convergence hypothesis is
+needed: the zero extension vanishes at negative indices, so the two series agree at every `z`.
+The statement on the ROC is the special case `z ∈ oneSidedRoc x`. -/
+theorem zTransformOneSided_eq_tsum {x : ℕ → ℂ} {z : ℂ} :
     zTransformOneSided x z = ∑' n : ℕ, x n * z ^ (-(n : ℤ)) := by
-  rw [zTransformOneSided, zTransform_eq_tsum_nat_add_tsum_neg hz]
-  simp only [zTerm_zeroExt_nat, zTerm_zeroExt_neg_add_one, tsum_zero, add_zero]
+  rw [zTransformOneSided, zTransform,
+    ← (Nat.cast_injective (R := ℤ)).tsum_eq (f := zTerm (ControlTheory.zeroExt ℂ ℂ x) z)]
+  · simp only [zTerm, ControlTheory.zeroExt_apply_natCast]
+  · intro n hn
+    by_cases h : 0 ≤ n
+    · exact ⟨n.toNat, by simp [Int.toNat_of_nonneg h]⟩
+    · exfalso
+      apply hn
+      simp [zTerm, ControlTheory.zeroExt_apply, h]
 
 private theorem zTerm_advance {z : ℂ} (hz : z ≠ 0) (x : ℕ → ℂ) (n : ℕ) :
     x (n + 1) * z ^ (-(n : ℤ)) = z * (x (n + 1) * z ^ (-((n + 1 : ℕ) : ℤ))) := by
@@ -373,7 +385,7 @@ theorem zTransformOneSided_advance {x : ℕ → ℂ} {z : ℂ} (h : z ∈ oneSid
     apply eq_sub_iff_add_eq.mpr
     rw [add_comm]
     simpa only [Nat.cast_zero, neg_zero, zpow_zero, mul_one] using hs.of_norm.tsum_eq_zero_add.symm
-  rw [zTransformOneSided_eq_tsum (mem_oneSidedRoc_advance h), zTransformOneSided_eq_tsum h]
+  rw [zTransformOneSided_eq_tsum, zTransformOneSided_eq_tsum]
   simp_rw [zTerm_advance hz x]
   rw [tsum_mul_left, htail]
 

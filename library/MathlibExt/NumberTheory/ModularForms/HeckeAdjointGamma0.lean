@@ -273,7 +273,7 @@ theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ 
     intro f g
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle neg_one_mem_Gamma0'
       neg_one_mem_H (fun γ hγ τ => by
-        rw [GammaFundamentalSet.smul_eq_mapGL_smul]
+        rw [MulAction.compHom_smul_def]
         exact SlashInvariantFormClass.petersson_smul (Subgroup.mem_map_of_mem _ hγ))
       (petersson_eq_integral_gammaFundamentalSet _ g).1, setIntegral_heckeTLin hp hpN]
   have hconj : starRingEnd ℂ (∫ τ in gammaFundamentalSet H, UpperHalfPlane.petersson 2 ⇑g

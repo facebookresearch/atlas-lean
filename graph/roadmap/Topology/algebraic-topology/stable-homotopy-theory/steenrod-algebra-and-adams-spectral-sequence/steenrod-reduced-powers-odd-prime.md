@@ -40,6 +40,9 @@ Construct $P^i$ via the cyclic-group ($C_p$) extended power construction on the 
 - [Classification of unstable cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operations-classification.md)
 - [The cup product](../../homology-cohomology/cup-product.md)
 - [Eilenberg-Zilber theorem: the singular chain complex of X × Y is chain homotopy equivalent to C(X) ⊗ C(Y)](../../homology-cohomology/eilenberg-zilber-theorem.md)
+- [Graded commutativity of the cup product](../../homology-cohomology/cup-product-graded-commutativity.md)
+- [The $p$th power of a sum of commuting elements in characteristic $p$](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/prime-power-of-a-sum-of-commuting-elements.md)
+- [Every element of a field with $q$ elements satisfies $a^q = a$](../../../../FieldTheory/finite-fields/structure-of-finite-fields/every-element-is-a-root-of-x-pow-q-sub-x.md)
 
 ## Sources
 

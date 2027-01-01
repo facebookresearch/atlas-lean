@@ -117,111 +117,73 @@ theorem medianOfMedians_base_correct {α : Type u} [LinearOrder α]
   rw [medianOfMedians_eq_quickselect_of_length_le xs k hlen] at hresult
   exact quickselect_correct hresult
 
-private theorem medianOfMedians_below_rank {α : Type u} [LinearOrder α]
-    (pivot : α) (xs : List α) (k : Nat) (x : α)
-    (hx : x ∈ (partition3 pivot xs).ret.below ∧
-      (partition3 pivot xs).ret.below.countP (fun y => decide (y < x)) ≤ k ∧
-      k < (partition3 pivot xs).ret.below.countP (fun y => decide (y ≤ x))) :
-    x ∈ xs ∧ xs.countP (fun y => decide (y < x)) ≤ k ∧
-      k < xs.countP (fun y => decide (y ≤ x)) := by
-  have hparts := partition3_correct pivot xs
-  have hxp := hparts.2.1 x hx.1
-  have hlt := partition3_countP_eq_below pivot xs (fun y => decide (y < x))
-    (fun y hy => by simp [hparts.2.2.1 y hy, not_lt_of_ge hxp.le])
-    (fun y hy => by
-      have hxy : x ≤ y := le_trans hxp.le (hparts.2.2.2 y hy).le
-      simp [not_lt_of_ge hxy])
-  have hle := partition3_countP_eq_below pivot xs (fun y => decide (y ≤ x))
-    (fun y hy => by simp [hparts.2.2.1 y hy, not_le_of_gt hxp])
-    (fun y hy => by
-      have hxy : x < y := lt_trans hxp (hparts.2.2.2 y hy)
-      simp [not_le_of_gt hxy])
-  refine ⟨hparts.1.mem_iff.mp (by simp [hx.1]), ?_, ?_⟩
-  · rw [hlt]
-    exact hx.2.1
-  · rw [hle]
-    exact hx.2.2
-
-private theorem medianOfMedians_above_rank {α : Type u} [LinearOrder α]
-    (pivot : α) (xs : List α) (k : Nat) (x : α)
-    (hk : (partition3 pivot xs).ret.below.length +
-      (partition3 pivot xs).ret.equal.length ≤ k)
-    (hx : x ∈ (partition3 pivot xs).ret.above ∧
-      (partition3 pivot xs).ret.above.countP (fun y => decide (y < x)) ≤
-        k - ((partition3 pivot xs).ret.below.length + (partition3 pivot xs).ret.equal.length) ∧
-      k - ((partition3 pivot xs).ret.below.length + (partition3 pivot xs).ret.equal.length) <
-        (partition3 pivot xs).ret.above.countP (fun y => decide (y ≤ x))) :
-    x ∈ xs ∧ xs.countP (fun y => decide (y < x)) ≤ k ∧
-      k < xs.countP (fun y => decide (y ≤ x)) := by
-  have hparts := partition3_correct pivot xs
-  have hpx := hparts.2.2.2 x hx.1
-  have hlt := partition3_countP_eq_block_add_above pivot xs (fun y => decide (y < x))
-    (fun y hy => by simp [(hparts.2.1 y hy).trans hpx])
-    (fun y hy => by simp [hparts.2.2.1 y hy, hpx])
-  have hle := partition3_countP_eq_block_add_above pivot xs (fun y => decide (y ≤ x))
-    (fun y hy => by simp [((hparts.2.1 y hy).trans hpx).le])
-    (fun y hy => by simp [hparts.2.2.1 y hy, hpx.le])
-  refine ⟨hparts.1.mem_iff.mp (by simp [hx.1]), ?_, ?_⟩
-  · omega
-  · omega
-
-private theorem medianOfMedians_equal_rank {α : Type u} [LinearOrder α]
-    (pivot : α) (xs : List α) (k : Nat) (hpivot : pivot ∈ xs)
-    (hbelow : (partition3 pivot xs).ret.below.length ≤ k)
-    (hequal : k < (partition3 pivot xs).ret.below.length +
-      (partition3 pivot xs).ret.equal.length) :
-    pivot ∈ xs ∧ xs.countP (fun y => decide (y < pivot)) ≤ k ∧
-      k < xs.countP (fun y => decide (y ≤ pivot)) := by
-  refine ⟨hpivot, ?_, ?_⟩
-  · rw [partition3_count_lt]
-    exact hbelow
-  · rw [partition3_count_le]
-    exact hequal
-
-private theorem medianOfMedians_loop_correct_step {α : Type u} [LinearOrder α]
-    (fuel : Nat)
-    (hrec : ∀ (ys : List α) (rank : Nat) (y : α),
-      (medianOfMedians.loop fuel ys rank).ret = some y →
-      y ∈ ys ∧ ys.countP (fun z => decide (z < y)) ≤ rank ∧
-        rank < ys.countP (fun z => decide (z ≤ y)))
-    (xs : List α) (k : Nat) (x : α)
-    (hresult : (medianOfMedians.loop (fuel + 1) xs k).ret = some x) :
-    x ∈ xs ∧ xs.countP (fun y => decide (y < x)) ≤ k ∧
-      k < xs.countP (fun y => decide (y ≤ x)) := by
-  by_cases hbase : xs.length ≤ 140
-  · simp only [medianOfMedians.loop, ite_eq_left hbase] at hresult
-    exact quickselect_correct hresult
-  · simp only [medianOfMedians.loop, ite_eq_right hbase, ret_bind] at hresult
-    split at hresult
-    · simp only [ret_pure] at hresult
-      cases hresult
-    · rename_i pivot hpivot
-      have hpinput := medianOfMediansGroups_mem (hrec _ _ _ hpivot).1
-      simp only [ret_bind] at hresult
-      by_cases hbelow : k < (partition3 pivot xs).ret.below.length
-      · simp only [ite_eq_left hbelow] at hresult
-        exact medianOfMedians_below_rank pivot xs k x (hrec _ _ _ hresult)
-      · simp only [ite_eq_right hbelow] at hresult
-        by_cases hequal : k < (partition3 pivot xs).ret.below.length +
-            (partition3 pivot xs).ret.equal.length
-        · simp only [ite_eq_left hequal, ret_pure, Option.some.injEq] at hresult
-          subst x
-          exact medianOfMedians_equal_rank pivot xs k hpinput (by omega) hequal
-        · simp only [ite_eq_right hequal] at hresult
-          exact medianOfMedians_above_rank pivot xs k x (by omega) (hrec _ _ _ hresult)
-
-private theorem medianOfMedians_loop_correct {α : Type u} [LinearOrder α] (fuel : Nat) :
-    ∀ (xs : List α) (k : Nat) (x : α),
-      (medianOfMedians.loop fuel xs k).ret = some x →
+/-- Specification of the selection loop with budget `fuel` on a list `xs` over a linear order and
+a rank `k`. A returned `x` occurs in `xs`, at most `k` entries of `xs` are less than `x` and more
+than `k` entries are at most `x`. If `xs.length ≤ fuel` and `k < xs.length`, the loop returns an
+entry. It charges at most `80 * xs.length` comparisons. -/
+private theorem medianOfMedians_loop_spec {α : Type u} [LinearOrder α] (fuel : Nat)
+    (xs : List α) (k : Nat) :
+    (∀ x, (medianOfMedians.loop fuel xs k).ret = some x →
       x ∈ xs ∧ xs.countP (fun y => decide (y < x)) ≤ k ∧
-        k < xs.countP (fun y => decide (y ≤ x)) := by
-  induction fuel with
-  | zero =>
-      intro xs k x hresult
-      simp [medianOfMedians.loop] at hresult
-  | succ fuel ih =>
-      intro xs k x hresult
-      exact medianOfMedians_loop_correct_step fuel ih xs k x hresult
+        k < xs.countP (fun y => decide (y ≤ x))) ∧
+      (xs.length ≤ fuel → k < xs.length → (medianOfMedians.loop fuel xs k).ret ≠ none) ∧
+      (medianOfMedians.loop fuel xs k).time ≤ 80 * xs.length := by
+  fun_induction medianOfMedians.loop fuel xs k with
+  | case1 xs k => exact ⟨by simp, fun _ _ => by omega, by simp⟩
+  | case2 fuel xs k hbase =>
+    refine ⟨fun x => quickselect_correct, fun _ hk => ?_, ?_⟩
+    · rw [ne_eq, quickselect_eq_none_iff]
+      omega
+    · rw [← medianOfMedians_eq_quickselect_of_length_le xs k hbase]
+      exact medianOfMedians_base_time xs k hbase
+  | case3 fuel xs k hbase ih1 ih2 ih3 =>
+    have hm := medianOfMediansGroups_length xs
+    have hg := medianOfMediansGroups_time xs
+    obtain ⟨hcorrect, hexists, htime⟩ := ih1 (medianOfMediansGroups xs).ret
+    simp only [ret_bind, time_bind]
+    split
+    · rename_i hnone
+      simp only [ret_pure, time_pure]
+      exact ⟨by simp, fun h _ => absurd hnone (hexists (by omega) (by omega)), by omega⟩
+    rename_i pivot hpivot
+    obtain ⟨hpmem, hprank⟩ := hcorrect pivot hpivot
+    have hpmem := medianOfMediansGroups_mem hpmem
+    have hgroups := medianOfMediansGroups_correct xs
+    have hweak := medianOfMedians_weak_discard_bound (xs.toChunks 5) _ pivot
+      (by simpa only [List.flatten_toChunks] using hgroups.length_eq.trans hm)
+      (fun group hg => List.length_eq_of_mem_dropLast_toChunks 5 xs group hg) hgroups hprank
+    simp only [List.flatten_toChunks] at hweak
+    have hcompl := List.length_eq_countP_add_countP (fun y => decide (y < pivot)) (l := xs)
+    simp only [decide_eq_true_eq, not_lt] at hcompl
+    have hlength := partition3_length pivot xs
+    have hlt := partition3_count_lt pivot xs
+    have hle := partition3_count_le pivot xs
+    have hpos : 0 < (partition3 pivot xs).ret.equal.length :=
+      List.length_pos_of_mem (a := pivot) (by simp [partition3_equal_eq_filter, hpmem])
+    obtain ⟨hperm, hbelow, hequal, habove⟩ := partition3_correct pivot xs
+    simp only [ret_bind, time_bind, partition3_time]
+    split
+    · obtain ⟨h1, h2, h3⟩ := ih2 (partition3 pivot xs).ret
+      refine ⟨fun x hx => ?_, fun _ _ => h2 (by omega) (by omega), by omega⟩
+      obtain ⟨hx, h4, h5⟩ := h1 x hx
+      have hxp := hbelow x hx
+      rw [partition3_countP_eq_below pivot xs (fun y => decide (y < x)) (by grind) (by grind),
+        partition3_countP_eq_below pivot xs (fun y => decide (y ≤ x)) (by grind) (by grind)]
+      exact ⟨hperm.mem_iff.1 (by simp [hx]), h4, h5⟩
+    · split
+      · simp only [ret_pure, time_pure]
+        refine ⟨fun x hx => ?_, by simp, by omega⟩
+        obtain rfl : pivot = x := by simpa using hx
+        exact ⟨hpmem, by omega, by omega⟩
+      · obtain ⟨h1, h2, h3⟩ := ih3 (partition3 pivot xs).ret
+        refine ⟨fun x hx => ?_, fun _ _ => h2 (by omega) (by omega), by omega⟩
+        obtain ⟨hx, h4, h5⟩ := h1 x hx
+        have hxp := habove x hx
+        rw [partition3_countP_eq_block_add_above pivot xs (fun y => decide (y < x))
+            (by grind) (by grind),
+          partition3_countP_eq_block_add_above pivot xs (fun y => decide (y ≤ x))
+            (by grind) (by grind)]
+        exact ⟨hperm.mem_iff.1 (by simp [hx]), by omega, by omega⟩
 
 /-- **Correctness of median-of-medians selection.** Let $L$ be a list over a linearly ordered type
 and let $k$ be a natural number. If median-of-medians selection of rank $k$ in $L$ returns an
@@ -234,86 +196,8 @@ theorem medianOfMedians_correct {α : Type u} [LinearOrder α]
       k < xs.countP (fun y => decide (y ≤ x)) := by
   by_cases hk : k < xs.length
   · simp only [medianOfMedians, ite_eq_left hk] at hresult
-    exact medianOfMedians_loop_correct xs.length xs k x hresult
+    exact (medianOfMedians_loop_spec xs.length xs k).1 x hresult
   · simp [medianOfMedians, hk] at hresult
-
-private theorem medianOfMedians_partition_length_lt {α : Type u} [LinearOrder α]
-    (pivot : α) (xs : List α) (hpivot : pivot ∈ xs) :
-    (partition3 pivot xs).ret.below.length < xs.length ∧
-      (partition3 pivot xs).ret.above.length < xs.length := by
-  have hequal : pivot ∈ (partition3 pivot xs).ret.equal := by
-    rw [partition3_equal_eq_filter]
-    simp [hpivot]
-  have hpos : 0 < (partition3 pivot xs).ret.equal.length := by
-    cases h : (partition3 pivot xs).ret.equal with
-    | nil => simp [h] at hequal
-    | cons y ys => simp
-  have hlength := partition3_length pivot xs
-  omega
-
-private theorem medianOfMedians_quickselect_exists {α : Type u} [LinearOrder α]
-    (xs : List α) (k : Nat) (hk : k < xs.length) :
-    ∃ x, (quickselect xs k).ret = some x := by
-  cases hresult : (quickselect xs k).ret with
-  | none =>
-      have hlength := (quickselect_eq_none_iff xs k).mp hresult
-      omega
-  | some x => exact ⟨x, rfl⟩
-
-private theorem medianOfMedians_partition_exists {α : Type u} [LinearOrder α]
-    (fuel : Nat)
-    (hrec : ∀ (ys : List α) (rank : Nat), ys.length ≤ fuel → rank < ys.length →
-      ∃ y, (medianOfMedians.loop fuel ys rank).ret = some y)
-    (pivot : α) (xs : List α) (k : Nat) (hpivot : pivot ∈ xs)
-    (hsize : xs.length ≤ fuel + 1) (hk : k < xs.length) :
-    let parts := (partition3 pivot xs).ret
-    ∃ x, (if k < parts.below.length then medianOfMedians.loop fuel parts.below k
-      else if k < parts.below.length + parts.equal.length then pure (some pivot)
-      else medianOfMedians.loop fuel parts.above
-        (k - (parts.below.length + parts.equal.length))).ret = some x := by
-  dsimp only
-  have hstrict := medianOfMedians_partition_length_lt pivot xs hpivot
-  have hlength := partition3_length pivot xs
-  by_cases hbelow : k < (partition3 pivot xs).ret.below.length
-  · obtain ⟨x, hx⟩ := hrec (partition3 pivot xs).ret.below k (by omega) hbelow
-    exact ⟨x, by simpa only [ite_eq_left hbelow] using hx⟩
-  · by_cases hequal : k < (partition3 pivot xs).ret.below.length +
-        (partition3 pivot xs).ret.equal.length
-    · exact ⟨pivot, by simp only [ite_eq_right hbelow, ite_eq_left hequal, ret_pure]⟩
-    · obtain ⟨x, hx⟩ := hrec (partition3 pivot xs).ret.above
-        (k - ((partition3 pivot xs).ret.below.length + (partition3 pivot xs).ret.equal.length))
-        (by omega) (by omega)
-      exact ⟨x, by simpa only [ite_eq_right hbelow, ite_eq_right hequal] using hx⟩
-
-private theorem medianOfMedians_loop_exists_step {α : Type u} [LinearOrder α]
-    (fuel : Nat)
-    (hrec : ∀ (ys : List α) (rank : Nat), ys.length ≤ fuel → rank < ys.length →
-      ∃ y, (medianOfMedians.loop fuel ys rank).ret = some y)
-    (xs : List α) (k : Nat) (hsize : xs.length ≤ fuel + 1) (hk : k < xs.length) :
-    ∃ x, (medianOfMedians.loop (fuel + 1) xs k).ret = some x := by
-  by_cases hbase : xs.length ≤ 140
-  · obtain ⟨x, hx⟩ := medianOfMedians_quickselect_exists xs k hk
-    exact ⟨x, by simpa only [medianOfMedians.loop, ite_eq_left hbase] using hx⟩
-  · have hmedians := medianOfMediansGroups_length xs
-    have hpositive : 0 < (medianOfMediansGroups xs).ret.length := by omega
-    have hmedsize : (medianOfMediansGroups xs).ret.length ≤ fuel := by omega
-    obtain ⟨pivot, hpivot⟩ := hrec (medianOfMediansGroups xs).ret
-      ((medianOfMediansGroups xs).ret.length / 2) hmedsize (by omega)
-    have hpinput := medianOfMediansGroups_mem
-      (medianOfMedians_loop_correct fuel _ _ _ hpivot).1
-    have hpartition := medianOfMedians_partition_exists fuel hrec pivot xs k hpinput hsize hk
-    simpa only [medianOfMedians.loop, ite_eq_right hbase, ret_bind, hpivot] using hpartition
-
-private theorem medianOfMedians_loop_exists {α : Type u} [LinearOrder α] (fuel : Nat) :
-    ∀ (xs : List α) (k : Nat), xs.length ≤ fuel → k < xs.length →
-      ∃ x, (medianOfMedians.loop fuel xs k).ret = some x := by
-  induction fuel with
-  | zero =>
-      intro xs k hsize hk
-      omega
-  | succ fuel ih =>
-      intro xs k hsize hk
-      exact medianOfMedians_loop_exists_step fuel ih xs k hsize hk
 
 /-- **Median-of-medians selection succeeds on valid ranks.** For every list $L$ over a linearly
 ordered type and every natural number $k$ less than the length of $L$, median-of-medians
@@ -321,8 +205,8 @@ selection of rank $k$ in $L$ returns some element. -/
 theorem medianOfMedians_exists {α : Type u} [LinearOrder α]
     (xs : List α) (k : Nat) (hk : k < xs.length) :
     ∃ x, (medianOfMedians xs k).ret = some x := by
-  have h := medianOfMedians_loop_exists xs.length xs k (Nat.le_refl _) hk
-  simpa only [medianOfMedians, ite_eq_left hk] using h
+  have h := (medianOfMedians_loop_spec xs.length xs k).2.1 le_rfl hk
+  simpa only [medianOfMedians, ite_eq_left hk] using Option.ne_none_iff_exists'.1 h
 
 /-- **Median-of-medians selection fails exactly on out-of-range ranks.** For every list $L$ over
 a linearly ordered type and every natural number $k$, median-of-medians selection of rank $k$ in
@@ -420,81 +304,6 @@ theorem medianOfMedians_upper_median {α : Type u} [LinearOrder α]
   obtain ⟨x, hx⟩ := medianOfMedians_exists xs (xs.length / 2) (by omega)
   exact ⟨x, hx, medianOfMedians_correct hx⟩
 
-private theorem medianOfMedians_loop_pivot_weak_discard {α : Type u} [LinearOrder α]
-    {xs : List α} (fuel : Nat) {pivot : α}
-    (hresult : (medianOfMedians.loop fuel (medianOfMediansGroups xs).ret
-      ((medianOfMediansGroups xs).ret.length / 2)).ret = some pivot) :
-    3 * ((xs.length + 9) / 10 - 2) ≤ xs.countP (fun y => decide (y ≤ pivot)) ∧
-      3 * ((xs.length + 9) / 10 - 2) ≤ xs.countP (fun y => decide (pivot ≤ y)) := by
-  have hgroups := medianOfMediansGroups_correct xs
-  have hcount := hgroups.length_eq.trans (medianOfMediansGroups_length xs)
-  have h := medianOfMedians_weak_discard_bound (xs.toChunks 5) (medianOfMediansGroups xs).ret pivot
-    (by simpa only [List.flatten_toChunks] using hcount)
-    (fun group hg => List.length_eq_of_mem_dropLast_toChunks 5 xs group hg)
-    hgroups (medianOfMedians_loop_correct fuel _ _ _ hresult).2
-  simpa only [List.flatten_toChunks] using h
-
-private theorem medianOfMedians_loop_pivot_strict_discard {α : Type u} [LinearOrder α]
-    {xs : List α} (fuel : Nat) {pivot : α} (hnodup : xs.Nodup)
-    (hresult : (medianOfMedians.loop fuel (medianOfMediansGroups xs).ret
-      ((medianOfMediansGroups xs).ret.length / 2)).ret = some pivot) :
-    3 * ((xs.length + 9) / 10 - 2) ≤ xs.countP (fun y => decide (y < pivot)) ∧
-      3 * ((xs.length + 9) / 10 - 2) ≤ xs.countP (fun y => decide (pivot < y)) := by
-  have hgroups := medianOfMediansGroups_correct xs
-  have hcount := hgroups.length_eq.trans (medianOfMediansGroups_length xs)
-  have h := medianOfMedians_strict_discard_bound (xs.toChunks 5)
-    (medianOfMediansGroups xs).ret pivot
-    (by simpa only [List.flatten_toChunks] using hcount)
-    (fun group hg => List.length_eq_of_mem_dropLast_toChunks 5 xs group hg)
-    hgroups (medianOfMedians_loop_correct fuel _ _ _ hresult).2
-    (by simpa only [List.flatten_toChunks] using hnodup)
-  simpa only [List.flatten_toChunks] using h
-
-private theorem medianOfMedians_loop_base_time {α : Type u} [LinearOrder α]
-    (fuel : Nat) (xs : List α) (k : Nat) (hlen : xs.length ≤ 140) :
-    (medianOfMedians.loop fuel xs k).time ≤ 80 * xs.length := by
-  cases fuel with
-  | zero => simp [medianOfMedians.loop]
-  | succ fuel =>
-      have h := medianOfMedians_base_time xs k hlen
-      rw [medianOfMedians_eq_quickselect_of_length_le xs k hlen] at h
-      simpa only [medianOfMedians.loop, ite_eq_left hlen] using h
-
-private theorem medianOfMedians_partition_child_sizes {α : Type u} [LinearOrder α]
-    (pivot : α) (xs : List α)
-    (hweak : 3 * ((xs.length + 9) / 10 - 2) ≤ xs.countP (fun y => decide (y ≤ pivot)) ∧
-      3 * ((xs.length + 9) / 10 - 2) ≤ xs.countP (fun y => decide (pivot ≤ y))) :
-    (partition3 pivot xs).ret.below.length ≤ 7 * xs.length / 10 + 6 ∧
-      (partition3 pivot xs).ret.above.length ≤ 7 * xs.length / 10 + 6 := by
-  have hlength := partition3_length pivot xs
-  have hlt := partition3_count_lt pivot xs
-  have hle := partition3_count_le pivot xs
-  have hcomplement : xs.length = xs.countP (fun y => decide (y < pivot)) +
-      xs.countP (fun y => decide (pivot ≤ y)) := by
-    simpa using List.length_eq_countP_add_countP (fun y => decide (y < pivot)) (l := xs)
-  omega
-
-private theorem medianOfMedians_branch_time {α : Type u} [LinearOrder α] (fuel : Nat)
-    (hrec : ∀ (ys : List α) (rank : Nat), (medianOfMedians.loop fuel ys rank).time ≤ 80 * ys.length)
-    (pivot : α) (xs : List α) (k : Nat)
-    (hbound : (partition3 pivot xs).ret.below.length ≤ 7 * xs.length / 10 + 6 ∧
-      (partition3 pivot xs).ret.above.length ≤ 7 * xs.length / 10 + 6) :
-    let parts := (partition3 pivot xs).ret
-    ∃ p, p ≤ 7 * xs.length / 10 + 6 ∧
-      (if k < parts.below.length then medianOfMedians.loop fuel parts.below k
-        else if k < parts.below.length + parts.equal.length then pure (some pivot)
-        else medianOfMedians.loop fuel parts.above (k - (parts.below.length + parts.equal.length))).time ≤ 80 * p := by
-  dsimp only
-  by_cases hbelow : k < (partition3 pivot xs).ret.below.length
-  · refine ⟨(partition3 pivot xs).ret.below.length, hbound.1, ?_⟩
-    simpa only [ite_eq_left hbelow] using hrec _ _
-  · by_cases hequal : k < (partition3 pivot xs).ret.below.length + (partition3 pivot xs).ret.equal.length
-    · refine ⟨0, by omega, ?_⟩
-      simp only [ite_eq_right hbelow, ite_eq_left hequal, time_pure]
-      omega
-    · refine ⟨(partition3 pivot xs).ret.above.length, hbound.2, ?_⟩
-      simpa only [ite_eq_right hbelow, ite_eq_right hequal] using hrec _ _
-
 /-- **Size budget for the two median-of-medians recursive calls.** Let $n$, $m$ and $p$ be natural
 numbers with $n \ge 140$, $m \le \lfloor (n + 4)/5 \rfloor$ and
 $p \le \lfloor 7n/10 \rfloor + 6$. Then $20m + 20p + n \le 20n$. -/
@@ -520,53 +329,6 @@ theorem medianOfMedians_combine_time (n m p a leftCost rightCost : Nat)
     _ ≤ a * (20 * n) := Nat.mul_le_mul (Nat.le_refl a) hsize
     _ = 20 * a * n := by rw [← Nat.mul_assoc, Nat.mul_comm a 20]
 
-private theorem medianOfMedians_loop_some_time {α : Type u} [LinearOrder α] (fuel : Nat)
-    (hrec : ∀ (ys : List α) (rank : Nat), (medianOfMedians.loop fuel ys rank).time ≤ 80 * ys.length)
-    (xs : List α) (k : Nat) (pivot : α) (hlen : 140 < xs.length)
-    (hpivot : (medianOfMedians.loop fuel (medianOfMediansGroups xs).ret
-      ((medianOfMediansGroups xs).ret.length / 2)).ret = some pivot) :
-    (medianOfMedians.loop (fuel + 1) xs k).time ≤ 80 * xs.length := by
-  have hmed := hrec (medianOfMediansGroups xs).ret ((medianOfMediansGroups xs).ret.length / 2)
-  have hgroups := medianOfMediansGroups_time xs
-  have hm := medianOfMediansGroups_length xs
-  have hparts := medianOfMedians_partition_child_sizes pivot xs
-    (medianOfMedians_loop_pivot_weak_discard fuel hpivot)
-  obtain ⟨p, hp, hbranch⟩ := medianOfMedians_branch_time fuel hrec pivot xs k hparts
-  have hbudget := medianOfMedians_combine_time xs.length (medianOfMediansGroups xs).ret.length p 4
-    (medianOfMedians.loop fuel (medianOfMediansGroups xs).ret
-      ((medianOfMediansGroups xs).ret.length / 2)).time _
-    (Nat.le_of_lt hlen) (Nat.le_of_eq hm) hp hmed hbranch
-  simp only [medianOfMedians.loop, ite_eq_right (Nat.not_le.mpr hlen), time_bind, hpivot,
-    partition3_time]
-  omega
-
-private theorem medianOfMedians_loop_time_step {α : Type u} [LinearOrder α] (fuel : Nat)
-    (hrec : ∀ (ys : List α) (rank : Nat), (medianOfMedians.loop fuel ys rank).time ≤ 80 * ys.length)
-    (xs : List α) (k : Nat) :
-    (medianOfMedians.loop (fuel + 1) xs k).time ≤ 80 * xs.length := by
-  by_cases hbase : xs.length ≤ 140
-  · exact medianOfMedians_loop_base_time (fuel + 1) xs k hbase
-  have hlen : 140 < xs.length := by omega
-  cases hpivot : (medianOfMedians.loop fuel (medianOfMediansGroups xs).ret
-      ((medianOfMediansGroups xs).ret.length / 2)).ret with
-  | none =>
-      have hgroups := medianOfMediansGroups_time xs
-      have hm := medianOfMediansGroups_length xs
-      have hmed := hrec (medianOfMediansGroups xs).ret ((medianOfMediansGroups xs).ret.length / 2)
-      have hbudget := medianOfMedians_combine_time xs.length (medianOfMediansGroups xs).ret.length 0 4
-        (medianOfMedians.loop fuel (medianOfMediansGroups xs).ret
-          ((medianOfMediansGroups xs).ret.length / 2)).time 0
-        (Nat.le_of_lt hlen) (Nat.le_of_eq hm) (by omega) hmed (by omega)
-      simp only [medianOfMedians.loop, ite_eq_right hbase, time_bind, hpivot, time_pure]
-      omega
-  | some pivot => exact medianOfMedians_loop_some_time fuel hrec xs k pivot hlen hpivot
-
-private theorem medianOfMedians_loop_time {α : Type u} [LinearOrder α] (fuel : Nat) :
-    ∀ (xs : List α) (k : Nat), (medianOfMedians.loop fuel xs k).time ≤ 80 * xs.length := by
-  induction fuel with
-  | zero => intro xs k; simp [medianOfMedians.loop]
-  | succ fuel ih => intro xs k; exact medianOfMedians_loop_time_step fuel ih xs k
-
 /-- **Median of medians makes linearly many comparisons.** For every list $L$ of length $n$ over
 a linear order and every $k \in \mathbb{N}$, median-of-medians selection on $L$ at rank $k$
 charges at most $80n$ comparisons, where $n$ counts repeated entries.
@@ -575,7 +337,8 @@ Only order comparisons are charged; list construction, rank checks and recursion
 theorem medianOfMedians_time {α : Type u} [LinearOrder α] (xs : List α) (k : Nat) :
     (medianOfMedians xs k).time ≤ 80 * xs.length := by
   by_cases hk : k < xs.length
-  · simpa only [medianOfMedians, ite_eq_left hk] using medianOfMedians_loop_time xs.length xs k
+  · simpa only [medianOfMedians, ite_eq_left hk] using
+      (medianOfMedians_loop_spec xs.length xs k).2.2
   · simp [medianOfMedians, hk]
 
 /-- **Linear solution of the median-of-medians recurrence.** Let $T : \mathbb{N} \to \mathbb{N}$

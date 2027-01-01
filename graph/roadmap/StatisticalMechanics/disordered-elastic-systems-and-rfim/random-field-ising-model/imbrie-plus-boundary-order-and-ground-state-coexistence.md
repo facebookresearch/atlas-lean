@@ -49,7 +49,7 @@ Thus the lower critical dimension of the RFIM at zero temperature is strictly le
 - [Peierls bound](../../gibbs-states-and-phase-transitions/peierls-argument-for-the-ising-model/the-peierls-bound-on-the-square-lattice/peierls-prob-origin-minus-le-uniform.md)
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md)
 - [FKG monotonicity and extremal plus/minus states of the RFIM](rfim-fkg-monotonicity-and-plus-minus-states.md)
-- [Aizenman–Wehr uniqueness of Gibbs states in two dimensions](aizenman-wehr-uniqueness-in-two-dimensions.md)
+- [Aizenman–Wehr uniqueness of Gibbs states in two dimensions](aizenman-wehr-uniqueness-of-rfim-gibbs-states.md)
 
 ## Sources
 

@@ -27,81 +27,18 @@ private theorem stirlingSecond_succ_eq_sum_choose_mul (n j : ℕ) :
     (n + 1).stirlingSecond (j + 1)
       = ∑ m ∈ Finset.range (n + 1), n.choose m * m.stirlingSecond j := by
   induction n generalizing j with
-  | zero =>
-    show (1).stirlingSecond (j + 1)
-      = ∑ m ∈ Finset.range 1, (0).choose m * m.stirlingSecond j
-    rw [Finset.range_one, Finset.sum_singleton, Nat.choose_zero_right, one_mul]
-    cases j with
-    | zero => rfl
-    | succ t =>
-      rw [Nat.stirlingSecond_eq_zero_of_lt (show 1 < t.succ + 1 by omega)]
-      rfl
+  | zero => simp [Nat.stirlingSecond_succ_succ]
   | succ n ih =>
+    refine Eq.trans ?_ (Finset.sum_choose_succ_mul (fun i _ => i.stirlingSecond j) n).symm
+    simp only [Nat.cast_id]
+    rw [← ih j, Nat.stirlingSecond_succ_succ (n + 1) j, add_mul, one_mul, add_comm (j * _),
+      add_assoc, Nat.add_right_inj]
     cases j with
-    | zero =>
-      show (n + 1 + 1).stirlingSecond (0 + 1)
-        = ∑ m ∈ Finset.range (n + 1 + 1), (n + 1).choose m * m.stirlingSecond 0
-      rw [Nat.stirlingSecond_one_right]
-      symm
-      trans (n + 1).choose 0 * Nat.stirlingSecond 0 0
-      · apply Finset.sum_eq_single 0
-        · intro m _ hm
-          cases m with
-          | zero => exact (hm rfl).elim
-          | succ t => simp [Nat.stirlingSecond_succ_zero]
-        · intro h
-          simp [Finset.mem_range] at h
-      · simp
+    | zero => simp
     | succ t =>
-      have ih1 := ih (t + 1)
-      have ih2 := ih t
-      have h0 : (n + 1).choose 0 * Nat.stirlingSecond 0 (t + 1) = 0 := by simp
-      have pascal : ∀ m, (n + 1).choose (m + 1) = n.choose m + n.choose (m + 1) :=
-        fun m => Nat.choose_succ_succ n m
-      have stir : ∀ m, (m + 1).stirlingSecond (t + 1)
-          = (t + 1) * m.stirlingSecond (t + 1) + m.stirlingSecond t :=
-        fun m => Nat.stirlingSecond_succ_succ m t
-      -- Shift identity: reindexing `k = m + 1`, both sides equal the sum over
-      -- `Finset.range (n + 2)` (the dropped end terms vanish).
-      have shift : ∑ m ∈ Finset.range (n + 1),
-            n.choose (m + 1) * (m + 1).stirlingSecond (t + 1)
-          = ∑ m ∈ Finset.range (n + 1), n.choose m * m.stirlingSecond (t + 1) := by
-        have h1 : ∑ k ∈ Finset.range (n + 2), n.choose k * k.stirlingSecond (t + 1)
-            = ∑ m ∈ Finset.range (n + 1),
-              n.choose (m + 1) * (m + 1).stirlingSecond (t + 1) := by
-          rw [Finset.sum_range_succ']
-          simp
-        have h2 : ∑ k ∈ Finset.range (n + 2), n.choose k * k.stirlingSecond (t + 1)
-            = ∑ m ∈ Finset.range (n + 1), n.choose m * m.stirlingSecond (t + 1) := by
-          rw [Finset.sum_range_succ]
-          simp
-        rw [← h1, h2]
-      have sum_eq : ∑ m ∈ Finset.range (n + 1),
-            (n + 1).choose (m + 1) * (m + 1).stirlingSecond (t + 1)
-          = (t + 1) * (∑ m ∈ Finset.range (n + 1), n.choose m * m.stirlingSecond (t + 1))
-            + (∑ m ∈ Finset.range (n + 1), n.choose m * m.stirlingSecond t)
-            + ∑ m ∈ Finset.range (n + 1),
-              n.choose (m + 1) * (m + 1).stirlingSecond (t + 1) := by
-        trans ∑ m ∈ Finset.range (n + 1),
-          ((t + 1) * (n.choose m * m.stirlingSecond (t + 1))
-            + n.choose m * m.stirlingSecond t
-            + n.choose (m + 1) * (m + 1).stirlingSecond (t + 1))
-        · apply Finset.sum_congr rfl
-          intro m _
-          rw [pascal m, stir m]
-          ring
-        · rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
-      have rhs_eq : ∑ m ∈ Finset.range (n + 1 + 1),
-            (n + 1).choose m * m.stirlingSecond (t + 1)
-          = ∑ m ∈ Finset.range (n + 1),
-            (n + 1).choose (m + 1) * (m + 1).stirlingSecond (t + 1) := by
-        rw [Finset.sum_range_succ', h0, add_zero]
-      have lhs_eq : (n + 1 + 1).stirlingSecond (t + 1 + 1)
-          = (t + 1 + 1) * (∑ m ∈ Finset.range (n + 1), n.choose m * m.stirlingSecond (t + 1))
-            + ∑ m ∈ Finset.range (n + 1), n.choose m * m.stirlingSecond t := by
-        rw [Nat.stirlingSecond_succ_succ, ih1, ih2]
-      rw [lhs_eq, rhs_eq, sum_eq, shift]
-      ring
+      rw [ih (t + 1), ih t, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Nat.stirlingSecond_succ_succ, mul_add, mul_left_comm]
 
 /-- **Bell numbers are row sums of Stirling numbers of the second kind.** For every
 natural number $n$, the Bell number $B_n$ equals $\sum_{k=0}^{n} S(n, k)$, where $S(n, k)$ is the

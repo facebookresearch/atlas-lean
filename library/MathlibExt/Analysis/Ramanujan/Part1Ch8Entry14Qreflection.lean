@@ -56,7 +56,6 @@ private lemma S1_sq : (Real.sqrt (6 + 2 * Real.sqrt 5)) ^ 2 = 6 + 2 * Real.sqrt 
 private lemma S2_sq : (Real.sqrt (6 - 2 * Real.sqrt 5)) ^ 2 = 6 - 2 * Real.sqrt 5 := by apply Real.sq_sqrt; have h := sqrt5_lt3; linarith
 private lemma T1_sq : (Real.sqrt (10 + 2 * Real.sqrt 5)) ^ 2 = 10 + 2 * Real.sqrt 5 := by apply Real.sq_sqrt; have h := sqrt5_pos; linarith
 private lemma T2_sq : (Real.sqrt (10 - 2 * Real.sqrt 5)) ^ 2 = 10 - 2 * Real.sqrt 5 := by apply Real.sq_sqrt; have h := sqrt5_lt3; have h2 := sqrt5_pos; linarith
-private lemma T1_pos : (0:ℝ) < Real.sqrt (10 + 2 * Real.sqrt 5) := by apply Real.sqrt_pos.mpr; have h := sqrt5_pos; linarith
 private lemma T2_pos : (0:ℝ) < Real.sqrt (10 - 2 * Real.sqrt 5) := by apply Real.sqrt_pos.mpr; have h := sqrt5_lt3; linarith
 private lemma T1_lt4 : Real.sqrt (10 + 2 * Real.sqrt 5) < 4 := by rw [Real.sqrt_lt' (by norm_num)]; have h := sqrt5_lt3; nlinarith
 private lemma T2_lt4 : Real.sqrt (10 - 2 * Real.sqrt 5) < 4 := by rw [Real.sqrt_lt' (by norm_num)]; have h := sqrt5_pos; nlinarith

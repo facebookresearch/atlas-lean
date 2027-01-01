@@ -8,4 +8,4 @@ both constant values from a data pin. Outside the representable signed range the
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The signed accumulator and pure NAND realization of the fixed-parameter threshold are defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The signed accumulator and pure NAND realization of the fixed-parameter threshold are defined here.

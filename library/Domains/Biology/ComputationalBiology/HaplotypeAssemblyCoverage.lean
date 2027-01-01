@@ -123,7 +123,7 @@ mate-pair reads*, arXiv:1502.01975 (2015), Section III. -/
 noncomputable def readLaw (p : ℝ) (S : Fin n → Bool) : Measure (Read n) :=
   Measure.sum fun r => ENNReal.ofReal (readProb p S r) • Measure.dirac r
 
-private theorem readLaw_singleton (p : ℝ) (S : Fin n → Bool) (r : Read n) :
+theorem readLaw_singleton (p : ℝ) (S : Fin n → Bool) (r : Read n) :
     readLaw p S {r} = ENNReal.ofReal (readProb p S r) := by
   rw [readLaw, Measure.sum_smul_dirac_singleton]
 
@@ -353,7 +353,7 @@ theorem parity_eq_parity_iff {S T : Fin n → Bool} :
 
 /-! ### The law of one read -/
 
-private theorem theta_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : 0 ≤ theta p := by
+theorem theta_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : 0 ≤ theta p := by
   unfold theta
   have : 0 ≤ 1 - p := by linarith
   positivity
@@ -380,7 +380,7 @@ theorem readProb_eq (p : ℝ) (S : Fin n → Bool) (i : Fin (n - 1)) (a b : Bool
   rw [pair_sum]
   exact rfl
 
-private theorem readProb_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (S : Fin n → Bool)
+theorem readProb_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (S : Fin n → Bool)
     (r : Read n) :
     0 ≤ readProb p S r := by
   obtain ⟨i, a, b⟩ := r
@@ -390,7 +390,7 @@ private theorem readProb_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (S : F
   refine mul_nonneg (by positivity) ?_
   split_ifs <;> linarith
 
-private theorem sum_readProb {p : ℝ} (hn : 2 ≤ n) (S : Fin n → Bool) : ∑ r, readProb p S r = 1 := by
+theorem sum_readProb {p : ℝ} (hn : 2 ≤ n) (S : Fin n → Bool) : ∑ r, readProb p S r = 1 := by
   rw [Fintype.sum_prod_type]
   have hpair : ∀ i : Fin (n - 1), ∑ ab : Bool × Bool, readProb p S (i, ab) =
       ((n - 1 : ℕ) : ℝ)⁻¹ := by
@@ -589,7 +589,7 @@ theorem le_blockLaw_tie {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (c : ℝ) (n :
     (Set.to_countable _).measurableSet]
   rfl
 
-private lemma pow_mul_pow_le {A D : ℝ} (hD : 0 ≤ D) (hDA : D ≤ A) {u v : ℕ} (huv : u ≤ v) :
+lemma pow_mul_pow_le {A D : ℝ} (hD : 0 ≤ D) (hDA : D ≤ A) {u v : ℕ} (huv : u ≤ v) :
     A ^ u * D ^ v ≤ A ^ v * D ^ u := by
   obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le huv
   have hA : 0 ≤ A := hD.trans hDA

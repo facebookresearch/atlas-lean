@@ -12,7 +12,6 @@ public import MathlibExt.Probability.BhattacharyyaCoeff
 public import Mathlib.Data.Matrix.Mul
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Ring
 
 /-!
 # Data processing for the classical fidelity
@@ -43,36 +42,6 @@ namespace MathlibExt.Quantum.FidelityDataProcessing
 open MathlibExt.Quantum.ClassicalFuchsVanDeGraaf (bhattacharyyaCoeff)
 open Matrix
 
-private lemma sqrt_prod_mul {a b s : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : 0 ≤ s) :
-    Real.sqrt (a * s) * Real.sqrt (b * s) = Real.sqrt (a * b) * s := by
-  rw [Real.sqrt_mul ha s, Real.sqrt_mul hb s]
-  calc (Real.sqrt a * Real.sqrt s) * (Real.sqrt b * Real.sqrt s)
-      = (Real.sqrt a * Real.sqrt b) * (Real.sqrt s * Real.sqrt s) := by ring
-    _ = Real.sqrt (a * b) * s := by
-        rw [← Real.sqrt_mul ha b, Real.mul_self_sqrt hs]
-
-private lemma inner_le {α : Type*} [Fintype α] (p q : α → ℝ) (hp0 : ∀ i, 0 ≤ p i)
-    (hq0 : ∀ i, 0 ≤ q i) (s : α → ℝ) (hs0 : ∀ i, 0 ≤ s i) :
-    ∑ i, Real.sqrt (p i * q i) * s i ≤
-      Real.sqrt ((∑ i, p i * s i) * (∑ i, q i * s i)) := by
-  set f : α → ℝ := fun i => Real.sqrt (p i * s i) with hf
-  set g : α → ℝ := fun i => Real.sqrt (q i * s i) with hg
-  have hCS := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ f g
-  have hfg : ∀ i, f i * g i = Real.sqrt (p i * q i) * s i := fun i =>
-    sqrt_prod_mul (hp0 i) (hq0 i) (hs0 i)
-  have hf2 : ∀ i, (f i) ^ 2 = p i * s i := fun i =>
-    Real.sq_sqrt (mul_nonneg (hp0 i) (hs0 i))
-  have hg2 : ∀ i, (g i) ^ 2 = q i * s i := fun i =>
-    Real.sq_sqrt (mul_nonneg (hq0 i) (hs0 i))
-  have hsum1 : ∑ i, f i * g i = ∑ i, Real.sqrt (p i * q i) * s i :=
-    Finset.sum_congr rfl (fun i _ => hfg i)
-  have hsum2 : ∑ i, (f i) ^ 2 = ∑ i, p i * s i :=
-    Finset.sum_congr rfl (fun i _ => hf2 i)
-  have hsum3 : ∑ i, (g i) ^ 2 = ∑ i, q i * s i :=
-    Finset.sum_congr rfl (fun i _ => hg2 i)
-  rw [hsum1, hsum2, hsum3] at hCS
-  exact Real.le_sqrt_of_sq_le hCS
-
 /-- **Data processing for the classical fidelity.** Passing two
 nonnegative vectors `p` and `q` through the same row-stochastic
 matrix `S` (nonnegative entries, each row summing to `1`) cannot
@@ -83,19 +52,14 @@ theorem bhattacharyyaCoeff_le_bhattacharyyaCoeff_vecMul {α β : Type*} [Fintype
     bhattacharyyaCoeff p q ≤ bhattacharyyaCoeff (p ᵥ* S) (q ᵥ* S) := by
   simp only [bhattacharyyaCoeff, vecMul_apply_eq_sum]
   calc ∑ i, Real.sqrt (p i * q i)
-      = ∑ i, Real.sqrt (p i * q i) * (∑ j, S i j) := by
-        congr 1
-        ext i
-        rw [hS1 i, mul_one]
-    _ = ∑ i, ∑ j, Real.sqrt (p i * q i) * S i j := by
-        congr 1
-        ext i
-        rw [Finset.mul_sum]
-    _ = ∑ j, ∑ i, Real.sqrt (p i * q i) * S i j := Finset.sum_comm
-    _ ≤ ∑ j, Real.sqrt ((∑ i, p i * S i j) * (∑ i, q i * S i j)) := by
-        apply Finset.sum_le_sum
-        intro j _
-        exact inner_le p q hp0 hq0 (fun i => S i j) (fun i => hS0 i j)
+      = ∑ j, ∑ i, Real.sqrt (p i * q i) * S i j := by
+        rw [Finset.sum_comm]
+        simp only [← Finset.mul_sum, hS1, mul_one]
+    _ ≤ ∑ j, Real.sqrt ((∑ i, p i * S i j) * (∑ i, q i * S i j)) :=
+        Finset.sum_le_sum fun j _ => Real.le_sqrt_of_sq_le <|
+          Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun i _ => mul_nonneg (hp0 i) (hS0 i j))
+            (fun i _ => mul_nonneg (hq0 i) (hS0 i j)) fun i _ => by
+              rw [mul_pow, Real.sq_sqrt (mul_nonneg (hp0 i) (hq0 i)), sq, mul_mul_mul_comm]
 
 end MathlibExt.Quantum.FidelityDataProcessing
 

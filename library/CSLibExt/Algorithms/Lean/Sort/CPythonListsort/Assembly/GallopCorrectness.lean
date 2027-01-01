@@ -128,16 +128,6 @@ private theorem read_not_after_of_dual_true
   subst other
   simp [hfalse] at hotherCompare
 
-private theorem read_after_of_dual_false
-    (lt : BoolComparator κ) (source : GallopKeySource κ ν) (key : κ)
-    {i : Nat} {entry : SortSliceEntry κ ν}
-    (hread : source.read? (Int.ofNat i) = some entry)
-    (hcompare : ¬gallopComparatorDual lt entry.key key = true) :
-    GallopAfter lt source key i := by
-  refine ⟨entry, hread, ?_⟩
-  cases hvalue : lt key entry.key <;>
-    simp [gallopComparatorDual, hvalue] at hcompare ⊢
-
 /-! ## Generic lower-bound search -/
 
 private theorem gallopLeftBinaryFromSource_partition

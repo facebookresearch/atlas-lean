@@ -15,6 +15,7 @@ Probability in high dimension and on geometric objects: log-concave and uniform 
 - [Largest singular value of a standard Gaussian matrix](measure-real-sigma-max-ge-le.md)
 - [Free probability](free-probability/README.md)
 - [Gaussian measures restricted to convex sets](gaussian-measures-restricted-to-convex-sets/README.md)
+- [Non-Dirac Gaussian measures vanish on singletons](non-dirac-gaussian-measures-vanish-on-singletons.md)
 - [Gaussian surface area of ellipsoids](gaussian-surface-area-of-ellipsoids/README.md)
 
 

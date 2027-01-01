@@ -12,7 +12,6 @@ public import MathlibExt.GroupTheory.Permutation.HighlyHomogeneous
 public import MathlibExt.GroupTheory.Permutation.PointwiseTopology
 public import MathlibExt.GroupTheory.Permutation.Separation
 import MathlibExt.GroupTheory.Permutation.CameronCircularOrderGroup
-import Mathlib.Tactic.FinCases
 import Mathlib.Topology.Constructions
 
 open MetaMathlibExt.CameronCircularOrderGroupWanted
@@ -25,43 +24,18 @@ closedness proof of `circularOrderAutSubgroup` with three points replaced by fou
 private theorem sep_isClosed_separationAutSubgroup {α : Type*} [CircularOrder α] :
     @IsClosed (Equiv.Perm α) (Equiv.Perm.pointwiseTopology (α := α))
       ↑(MetaMathlibExt.separationAutSubgroup α) := by
-  let : TopologicalSpace (Equiv.Perm α) := Equiv.Perm.pointwiseTopology (α := α)
+  let : TopologicalSpace (Equiv.Perm α) := Equiv.Perm.pointwiseTopology
   let : TopologicalSpace α := ⊥
   have : DiscreteTopology α := ⟨rfl⟩
-  have : DiscreteTopology (Fin 4 → α) := Pi.discreteTopology
-  have hcoe : Continuous (fun σ : Equiv.Perm α => (σ : α → α)) := continuous_induced_dom
-  have heval : ∀ a : α, Continuous (fun σ : Equiv.Perm α => σ a) :=
-    fun a => (continuous_apply a).comp hcoe
-  have hfib : ∀ a b c d : α,
-      IsClosed {σ : Equiv.Perm α | (MetaMathlibExt.circularSeparates a b c d ↔
-        MetaMathlibExt.circularSeparates (σ a) (σ b) (σ c) (σ d))} := by
-    intro a b c d
-    let f : Equiv.Perm α → (Fin 4 → α) := fun σ => ![σ a, σ b, σ c, σ d]
-    have hf : Continuous f := by
-      rw [continuous_pi_iff]
-      intro i
-      fin_cases i
-      · simpa [f] using heval a
-      · simpa [f] using heval b
-      · simpa [f] using heval c
-      · simpa [f] using heval d
-    have heq : {σ : Equiv.Perm α | (MetaMathlibExt.circularSeparates a b c d ↔
-        MetaMathlibExt.circularSeparates (σ a) (σ b) (σ c) (σ d))}
-        = f ⁻¹' {p : Fin 4 → α | (MetaMathlibExt.circularSeparates a b c d ↔
-          MetaMathlibExt.circularSeparates (p 0) (p 1) (p 2) (p 3))} := by
-      ext σ
-      simp [f]
-    rw [heq]
-    exact IsClosed.preimage hf (isClosed_discrete _)
-  have hset : (↑(MetaMathlibExt.separationAutSubgroup α) : Set (Equiv.Perm α))
-      = ⋂ a, ⋂ b, ⋂ c, ⋂ d, {σ : Equiv.Perm α |
-        (MetaMathlibExt.circularSeparates a b c d ↔
-          MetaMathlibExt.circularSeparates (σ a) (σ b) (σ c) (σ d))} := by
-    ext σ
-    simp [MetaMathlibExt.mem_separationAutSubgroup, Set.mem_iInter]
-  rw [hset]
+  have h (a : α) : Continuous fun σ : Equiv.Perm α => σ a :=
+    (continuous_apply a).comp continuous_induced_dom
+  change IsClosed {σ : Equiv.Perm α | ∀ a b c d, circularSeparates a b c d ↔
+    circularSeparates (σ a) (σ b) (σ c) (σ d)}
+  simp only [Set.ofPred_forall]
   exact isClosed_iInter fun a => isClosed_iInter fun b => isClosed_iInter fun c =>
-    isClosed_iInter fun d => hfib a b c d
+    isClosed_iInter fun d => (isClosed_discrete {p : α × α × α × α |
+      circularSeparates a b c d ↔ circularSeparates p.1 p.2.1 p.2.2.1 p.2.2.2}).preimage
+        ((h a).prodMk ((h b).prodMk ((h c).prodMk (h d))))
 
 /-- Every circular-order automorphism preserves the separation relation, since
 `circularSeparates` is a Boolean combination of `sbtw` facts. -/
@@ -103,8 +77,8 @@ end
 /-!
 # Cameron separation group
 
-The circular-order separation automorphism group is closed in the pointwise topology
-and highly homogeneous.
+The separation automorphism group of a countably infinite dense circular order is closed in the
+topology of pointwise convergence and highly homogeneous.
 -/
 
 namespace MetaMathlibExt.CameronSeparationGroupWanted

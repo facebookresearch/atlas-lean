@@ -56,7 +56,7 @@ The sources assume `Δ_W ≠ 0`; nothing here uses it: `W` is any Weierstrass cu
   p. 47.
 * B. Conrad, *Minimal models for elliptic curves*, notes, 21 November 2015,
   <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, proof of Theorem 2.8, p. 4.
-* The Stacks project, Lemma 10.119.7, <https://stacks.math.columbia.edu/tag/00PD>.
+* [The Stacks project authors, *The Stacks Project* (Tag 00PD)][stacks-project].
 -/
 
 @[expose] public section
@@ -311,8 +311,7 @@ used: the point at infinity is nonsingular on every Weierstrass cubic.
 Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
 <https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34; B. Conrad, *Minimal models for
 elliptic curves*, 2015, <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, proof of
-Theorem 2.8, p. 4; the Stacks project, Lemma 10.119.7,
-<https://stacks.math.columbia.edu/tag/00PD>. -/
+Theorem 2.8, p. 4; [The Stacks project authors, *The Stacks Project* (Tag 00PD)][stacks-project]. -/
 instance : IsDiscreteValuationRing W.LocalRingAtInfinity := by
   have hne : maximalIdeal W.LocalRingAtInfinity ≠ ⊥ := by
     rw [maximalIdeal_localRingAtInfinity, Ne, Ideal.span_singleton_eq_bot]

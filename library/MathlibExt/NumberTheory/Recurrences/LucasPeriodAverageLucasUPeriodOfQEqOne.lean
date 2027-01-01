@@ -54,7 +54,8 @@ private theorem lucasU_add (params : LucasSequenceParams) (m n : ℕ) :
     linear_combination h1 + lucasU params (n + 1) * hm - lucasU params (m + 1) * hn
 
 /-- **Period and restricted period of Lucas sequences with $Q = 1$.** Let $U$ be the Lucas
-sequence with integer parameters $P$ and $Q = 1$, where the pair $(P, Q)$ is nondegenerate, and
+sequence with integer parameters $P$ and $Q = 1$ (no nondegeneracy assumption on $(P, Q)$ is
+needed), and
 write $\pi(m)$ and $\rho(m)$ for the period and the restricted period of $U$ modulo $m$. Let
 $m \ge 2$. Then $\pi(m) = \rho(m)$ or $\pi(m) = 2\rho(m)$, and if $m = \ell^i$ for an odd prime
 $\ell$ and some $i \ge 1$ and $\rho(m)$ is even, then $\pi(m) = 2\rho(m)$.
@@ -63,15 +64,13 @@ Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Averag
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 3.2
 (`integers-2024-A36-cor-3-2`). -/
 public theorem lucasUPeriod_of_q_eq_one (params : LucasSequenceParams)
-    (hq : params.q = 1) (hnd : IsNondegenerateLucasPair params.p params.q) (m : ℕ) (hm : 2 ≤ m) :
+    (hq : params.q = 1) (m : ℕ) (hm : 2 ≤ m) :
     (lucasUPeriod params m = lucasURestrictedPeriod params m ∨
       lucasUPeriod params m = 2 * lucasURestrictedPeriod params m) ∧
     ∀ ℓ i : ℕ, ℓ.Prime → ℓ ≠ 2 → 1 ≤ i → m = ℓ ^ i →
       Even (lucasURestrictedPeriod params m) →
         lucasUPeriod params m = 2 * lucasURestrictedPeriod params m
     := by
-  -- Retain the source hypothesis even though the recurrence argument does not require it.
-  have _ := hnd
   have hmpos : 0 < m := by omega
   have hcop : IsCoprime (m : ℤ) params.q := by rw [hq]; exact isCoprime_one_right
   obtain ⟨hπpos, hρpos, -, hρmult⟩ :=

@@ -269,7 +269,7 @@ and a finite bad-prime count give (1−d/|S|)max(0,P−L)/|U| for a uniform draw
 pool, with L=floor(log₂(H^(2^g))); no prime-density or running-time theorem. -/
 public theorem soundness (c : StraightLineProgram ℤ (Fin n) Unit 0) {H : ℕ} (hH : 2 ≤ H)
     (hc : literalMax c ≤ H) (S : Finset ℤ) (hs : S.Nonempty) (hx : ∀ a ∈ S, a.natAbs ≤ H)
-    (U : Finset ℕ) (hu : U.Nonempty) (_hpos : ∀ a ∈ U, 0 < a)
+    (U : Finset ℕ) (hu : U.Nonempty)
     (hn : value c (X : Fin n → MvPolynomial (Fin n) ℤ) ≠ 0) :
     let p := value c (X : Fin n → MvPolynomial (Fin n) ℤ)
     let L := Nat.log 2 (H ^ (2 ^ c.length))
@@ -342,8 +342,7 @@ public theorem interval_test (c : StraightLineProgram ℤ (Fin n) Unit 0) {H M :
       detection c S U := by
   intro U
   have hs₀ := (Nat.two_pow_pos _).trans_le hs
-  have h := soundness c hH hc S (card_pos.mp hs₀) hx U ⟨1, mem_Icc.mpr ⟨le_rfl, hm⟩⟩
-    (fun a ha ↦ (mem_Icc.mp ha).1) hn
+  have h := soundness c hH hc S (card_pos.mp hs₀) hx U ⟨1, mem_Icc.mpr ⟨le_rfl, hm⟩⟩ hn
   rw [show U.card = M by simp [U]] at h
   apply le_trans _ h
   have hd := degree_bound c Fin.elim0 1 (by decide) (fun j ↦ j.elim0)

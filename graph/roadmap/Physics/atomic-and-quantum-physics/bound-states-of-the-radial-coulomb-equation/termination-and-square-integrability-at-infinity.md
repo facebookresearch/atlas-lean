@@ -21,14 +21,13 @@ $$
 - [Integrability of the scaled gamma integrand](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-moments/integrable-on-rpow-mul-exp-neg-mul-ioi.md)
 - [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 - [Exponential lower bound for nonterminating Kummer radial series](nonterminating-kummer-series-exponential-lower-bound.md)
-
-## Expansion
-
-- Prove that when $j \in \mathbb{N}_0$, the recursion gives $v_i = 0$ for every $i > j$ and $v_i = \binom{j+k}{j}^{-1} \frac{(-1)^i}{i!} \binom{j+k}{j-i}$ for $0 \le i \le j$ (Teschl, 2014, Section 10.4, p. 269, proof of Theorem 10.10).
-- Prove that when $j \in \mathbb{N}_0$, every term $x^{\ell+1+i} e^{-x/2}$ ($0 \le i \le j$) is square integrable on $(0, \infty)$ with respect to $dr$ (stated without proof in Teschl, 2014, Section 10.4, p. 269, proof of Theorem 10.10).
-- Prove that for every $c > 0$ and $\varepsilon \in (0, 1/2)$, the function $c x^{\ell+1} e^{(1/2 - \varepsilon) x}$ is not square integrable near infinity with respect to $dr$ (stated without proof in Teschl, 2014, Section 10.4, p. 269, proof of Theorem 10.10).
-- Prove that for every polynomial $p(x)$, the function $x^{\ell+1} e^{-x/2} p(x)$ is square integrable near infinity with respect to $dr$ (stated without proof in Teschl, 2014, Section 10.4, p. 269, proof of Theorem 10.10).
+- [Terminating coefficients of the regular Coulomb series](terminating-coulomb-series-coefficients.md)
+- [Square integrability and the squared norm](../../../MeasureTheory/lp-spaces/criteria-for-lp-membership/square-integrability-and-the-squared-norm.md): for each radial factor $x^{\ell+1+i}e^{-x/2}$ in the terminating case, $0\le i\le j$, the gamma parameters for its square on $r>0$ are $a=2(\ell+1+i)+1$ and $s=2\sqrt{-\lambda}$.
+- [Integrability of exponential polynomials on the half-line](../../../Analysis/control-theory/realization-theory/exponential-polynomials-that-do-not-decay-are-not-integrable.md): the single-exponent criterion on a tail $r=R+t$, $R>0$, $t\ge0$, with exponent $-2\sqrt{-\lambda}$ for $|x^{\ell+1}e^{-x/2}p(x)|^2$ (any polynomial $p$) and $2(1-2\varepsilon)\sqrt{-\lambda}$ for $|c x^{\ell+1}e^{(1/2-\varepsilon)x}|^2$ ($c>0$, $0<\varepsilon<1/2$).
+- [Triangle inequality for the $L^p$ seminorm](../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): $p=2$ for the finite sum and for addition of the polynomial correction.
+- [A global big-O bound preserves integrability](../../../MeasureTheory/integration/bochner-integration-and-integrability/integrability-by-global-norm-comparison/a-global-big-o-bound-preserves-integrability.md): comparison of squared moduli on the tail.
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=281), 2nd ed., AMS Graduate Studies in Mathematics 157, §10.4, p. 269, terminating and nonterminating cases following (10.67) in the proof of Theorem 10.10.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=280), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §10.4, pp. 268–269, (10.61) and the proof of Theorem 10.10: the substitution before (10.67), the normalized polynomial before (10.68) and the exponential comparison after (10.68).

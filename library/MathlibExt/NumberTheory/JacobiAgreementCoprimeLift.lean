@@ -11,8 +11,10 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 import Mathlib.Data.Finset.Preimage
 import MathlibExt.NumberTheory.JacobiAgreementChineseRemainder
+import MathlibExt.NumberTheory.JacobiKernelLift
 import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 import MathlibExt.NumberTheory.UnitSquareThreeSumset
 import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePower
@@ -167,6 +169,61 @@ private lemma chineseRemainder_eq_val_cast {p q : ℕ} [NeZero (p * q)] (hcop : 
   conv_lhs => rw [← ZMod.natCast_zmod_val x, map_natCast]
   rfl
 
+public theorem unit_square_mem_jacobiOneSet (n : ℕ) [NeZero n] (y : ZMod n) (hu : IsUnit y) :
+    y ^ 2 ∈ jacobiOneSet n := by
+  refine ⟨hu.pow 2, ?_⟩
+  have hc : (y.val : ℤ).gcd n = 1 := by
+    simpa only [Int.gcd_natCast_natCast, IsUnit.unit_spec] using ZMod.val_coe_unit_coprime hu.unit
+  have hm : ((y ^ 2).val : ℤ) % n = (y.val : ℤ) ^ 2 % n :=
+    (ZMod.intCast_eq_intCast_iff ..).mp (by simp)
+  exact (jacobiSym.mod_left' hm).trans (jacobiSym.sq_one' hc)
+
+/- At a prime dividing the nonunit, the product vanishes; lift the weight unchanged
+on the complementary factor. Adapted from `JacobiZeroSumConstantsJacobiDavenportConstant`
+and `JacobiZeroSumConstantsJacobiWeightedZeroSumOfFewUnits`. -/
+public theorem jacobi_weight_for_nonunit (n : ℕ) (hn : Odd n) (hsf : Squarefree n)
+    (x a : ZMod n) (hx : ¬ IsUnit x) (ha : IsUnit a) :
+    ∃ b ∈ jacobiOneSet n, b * x = a * x := by
+  have : NeZero n := ⟨hn.pos.ne'⟩
+  have hcop : ¬ Nat.Coprime x.val n := by
+    rwa [← ZMod.isUnit_iff_coprime, ZMod.natCast_zmod_val]
+  obtain ⟨p, hp, hpx, hpn⟩ := Nat.Prime.not_coprime_iff_dvd.mp hcop
+  obtain ⟨m, rfl⟩ := hpn
+  have hpm := Nat.coprime_of_squarefree_mul hsf
+  let g := ZMod.castHom (dvd_mul_left m p) (ZMod m)
+  obtain ⟨b, hb, hbg⟩ := units_subset_image_jacobi_kernel p m hn hp.prime.not_isSquare
+    hpm (g a) (ha.map g)
+  refine ⟨b, hb, (ZMod.chineseRemainder hpm).injective ?_⟩
+  simp only [g, ZMod.castHom_apply, ZMod.cast_eq_val] at hbg
+  have hzero : (x.val : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff ..).mpr hpx
+  simp only [map_mul, chineseRemainder_eq_val_cast, Prod.mk_mul_mk, hzero, mul_zero, hbg]
+
+-- Scale all weights so the possible unit term has weight one, then fix the other weights.
+public theorem jacobi_weighted_zero_sum_of_unit_weights (n k : ℕ) (hn : Odd n) (hsf : Squarefree n)
+    (x : Fin k → ZMod n) (h : HasWeightedZeroSum {a : ZMod n | IsUnit a} x)
+    (hx : ∀ i j, IsUnit (x i) → IsUnit (x j) → i = j) :
+    HasWeightedZeroSum (jacobiOneSet n) x := by
+  classical
+  let : NeZero n := ⟨hn.pos.ne'⟩
+  obtain ⟨a, ha, hs⟩ := h
+  obtain ⟨c, hcu, hc⟩ : ∃ c : ZMod n, IsUnit c ∧ ∀ i, IsUnit (x i) → c * a i = 1 := by
+    by_cases hu : ∃ i, IsUnit (x i)
+    · obtain ⟨i, hi⟩ := hu
+      refine ⟨↑((ha i).unit⁻¹), Units.isUnit _, fun j hj => ?_⟩
+      have hji := hx j i hj hi
+      subst j
+      simpa only [IsUnit.unit_spec] using Units.inv_mul (ha i).unit
+    · exact ⟨1, isUnit_one, fun i hi => (hu ⟨i, hi⟩).elim⟩
+  have h1 : (1 : ZMod n) ∈ jacobiOneSet n := by
+    simpa only [one_pow] using unit_square_mem_jacobiOneSet n 1 isUnit_one
+  have hfix (i : Fin k) : ∃ b ∈ jacobiOneSet n, b * x i = (c * a i) * x i := by
+    by_cases hui : IsUnit (x i)
+    · exact ⟨1, h1, by rw [hc i hui]⟩
+    · exact jacobi_weight_for_nonunit n hn hsf (x i) (c * a i) hui (hcu.mul (ha i))
+  choose b hb hbx using hfix
+  refine ⟨b, hb, ?_⟩
+  simp only [hbx, mul_assoc, ← Finset.mul_sum, hs, mul_zero]
+
 -- Agreement cancels the symbol at `p`; the symbol at `q` must therefore be one.
 private lemma mem_jacobiEqSet_mul_iff {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hcop : p.Coprime q) (x : ZMod (p * q)) :
@@ -253,7 +310,7 @@ private lemma jacobiEqSet_subseq_of_components {p q k m : ℕ} [Fact p.Prime] [F
       (by simpa only [Prod.snd_sum, Prod.snd_mul, Prod.snd_zero, e] using hs₂)
 
 -- Use the prime-power results at exponent one, transporting to `ZMod p`.
-private lemma unit_weights_of_two_nonzero {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
+public lemma unit_weighted_zero_sum_prime_of_two_nonzero {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (x : Fin k → ZMod p) (h : 2 ≤ (Finset.univ.filter fun i => x i ≠ 0).card) :
     ∃ a : Fin k → ZMod p, (∀ i, IsUnit (a i)) ∧ ∑ i, a i * x i = 0 := by
   classical
@@ -306,7 +363,8 @@ private lemma four_mem_jacobiEqSet_davenport {p q : ℕ} [Fact p.Prime] [Fact q.
       (by simpa only [Fintype.card_fin] using hqz)
     have hv (i : Fin 2) : v (f i) = 0 := (Finset.mem_filter.mp (hf ⟨i, rfl⟩)).2
     have hu (i : Fin 2) : u (f i) ≠ 0 := fun h => hz (f i) h (hv i)
-    obtain ⟨a, ha, has⟩ := unit_weights_of_two_nonzero hp2 (fun i => u (f i)) (by simp [hu])
+    obtain ⟨a, ha, has⟩ := unit_weighted_zero_sum_prime_of_two_nonzero hp2
+      (fun i => u (f i)) (by simp [hu])
     refine jacobiEqSet_subseq_of_components hp2 hq2 hcop x f Finset.univ Finset.univ_nonempty
       a (fun _ => 1) (fun i _ => ha i) (fun _ _ => square_one) has ?_
     exact Finset.sum_eq_zero fun i _ => by
@@ -319,7 +377,7 @@ private lemma four_mem_jacobiEqSet_davenport {p q : ℕ} [Fact p.Prime] [Fact q.
       simpa only [Finset.card_univ, Fintype.card_fin] using
         Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i => v i = 0)
     have hqu : 3 ≤ (Finset.univ.filter fun i => v i ≠ 0).card := by omega
-    obtain ⟨a, ha, has⟩ := unit_weights_of_two_nonzero hp2 u hpu
+    obtain ⟨a, ha, has⟩ := unit_weighted_zero_sum_prime_of_two_nonzero hp2 u hpu
     obtain ⟨b, hb, hbs⟩ := square_weights_of_three_nonzero h7q v hqu
     exact jacobiEqSet_subseq_of_components hp2 hq2 hcop x (Function.Embedding.refl _)
       Finset.univ Finset.univ_nonempty a b (fun i _ => ha i) (fun i _ => hb i) has hbs

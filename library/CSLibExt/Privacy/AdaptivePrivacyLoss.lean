@@ -372,7 +372,7 @@ theorem transcript_loss_decomp {C Y Database : Type*} [Fintype C]
     (K : (n : ℕ) → Hist C Y n → Database → PMF Y)
     (adj : Database → Database → Prop) (ε : ℝ) (k : ℕ) (d d' : Database)
     (hK : ∀ (n : ℕ) (h : Hist C Y n), IsDP (fun d => K n h d) adj ε)
-    (hε : 0 ≤ ε) (hadj : adj d d') (hadj_symm : adj d' d)
+    (hadj : adj d d') (hadj_symm : adj d' d)
     (ω : Hist C Y k) (hω : ω ∈ (transcript R K k d).support) :
     Real.log ((transcript R K k d ω).toReal / (transcript R K k d' ω).toReal)
       = ∑ i : Fin k, privacyLoss (K i.val (histPrefix i ω) d)
@@ -485,7 +485,7 @@ theorem centered_loss_identity {C Y Database : Type*} [Fintype C]
     (K : (n : ℕ) → Hist C Y n → Database → PMF Y)
     (adj : Database → Database → Prop) (ε : ℝ) (k : ℕ) (d d' : Database)
     (hK : ∀ (n : ℕ) (h : Hist C Y n), IsDP (fun d => K n h d) adj ε)
-    (hε : 0 ≤ ε) (hadj : adj d d') (hadj_symm : adj d' d)
+    (hadj : adj d d') (hadj_symm : adj d' d)
     (ω : Hist C Y k) (hω : ω ∈ (transcript R K k d).support) :
     ∑ i : Fin k, (stageLoss K k d d' i ω
         - stageDrift K i.val (histPrefix i ω) d d')
@@ -493,7 +493,7 @@ theorem centered_loss_identity {C Y Database : Type*} [Fintype C]
         - ∑ i : Fin k, stageDrift K i.val (histPrefix i ω) d d' := by
   rw [Finset.sum_sub_distrib]
   have hdecomp :=
-    transcript_loss_decomp R K adj ε k d d' hK hε hadj hadj_symm ω hω
+    transcript_loss_decomp R K adj ε k d d' hK hadj hadj_symm ω hω
   simp only [stageLoss, totalLoss]
   rw [hdecomp]
 
@@ -856,7 +856,7 @@ theorem transcript_tail_le {C Y Database : Type*} [Fintype C]
         - stageDrift K i.val (histPrefix i ω) d d') := by
     intro ω hω hth
     have hci :=
-      centered_loss_identity R K adj ε k d d' hK hε hadj hadj_symm ω hω
+      centered_loss_identity R K adj ε k d d' hK hadj hadj_symm ω hω
     rw [hci]
     have hDω := hD ω
     linarith
@@ -1012,7 +1012,7 @@ private theorem totalLoss_zero_of_zero_budget {C Y Database : Type*}
   subst hε0
   by_cases hω : ω ∈ (transcript R K k d).support
   · have hdecomp :=
-      transcript_loss_decomp R K adj 0 k d d' hK hε hadj hadj_symm ω hω
+      transcript_loss_decomp R K adj 0 k d d' hK hadj hadj_symm ω hω
     have hstage : ∀ i : Fin k, privacyLoss (K i.val (histPrefix i ω) d)
         (K i.val (histPrefix i ω) d') (histOut i ω) = 0 := by
       intro i
@@ -1114,7 +1114,7 @@ theorem transcript_toReal_le_exp_mul_of_totalLoss_le {C Y Database : Type*}
     (K : (n : ℕ) → Hist C Y n → Database → PMF Y)
     (adj : Database → Database → Prop) (eps : ℝ) (k : ℕ) (d d' : Database)
     (hK : ∀ (n : ℕ) (h : Hist C Y n), IsDP (fun d => K n h d) adj eps)
-    (hε : 0 ≤ eps) (hadj : adj d d') (hadj_symm : adj d' d)
+    (hadj : adj d d') (hadj_symm : adj d' d)
     (omega : Hist C Y k) (E : ℝ)
     (hLoss : totalLoss R K k d d' omega ≤ E) :
     (transcript R K k d omega).toReal ≤
@@ -1190,7 +1190,7 @@ theorem transcript_isApproxDP_of_tail {C Y Database : Type*} [Fintype C]
     exact pmf_le_ofReal_exp_mul_of_toReal_le (transcript R K k d)
       (transcript R K k d') E ω
       (transcript_toReal_le_exp_mul_of_totalLoss_le R K adj eps k d d'
-        hK hε hadj hadj' ω E hω)
+        hK hadj hadj' ω E hω)
   have hsplit := MeasureTheory.measure_le_inter_add_sdiff
     ((transcript R K k d).toOuterMeasure) s G
   have hgood : (transcript R K k d).toOuterMeasure (s ∩ G) ≤

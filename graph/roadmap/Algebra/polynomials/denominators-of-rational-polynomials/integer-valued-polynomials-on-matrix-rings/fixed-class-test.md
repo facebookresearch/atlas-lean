@@ -19,14 +19,12 @@ Equivalently, $\operatorname{Int}(M_n^p(D),M_n(D))=D[X]+pK[X]$. In particular, f
 
 - [The common null ideal for a fixed characteristic polynomial](common-null-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Uniqueness of quotient and remainder for a monic divisor](../../univariate-polynomial-arithmetic/monic-division-uniqueness.md)
+- [Scalar multiplication and the monic remainder](../../univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/scalar-multiplication-and-the-monic-remainder.md)
 
 ## Expansion
 
-For Peruginelli, Lemma 2.2 (pp. 561–562), combine reduction modulo the denominator with the null ideal of the reduced companion matrix and uniqueness of the monic-division remainder.
-
-## Related results
-
-- [Uniqueness of quotient and remainder for a monic divisor](https://github.com/facebookresearch/atlas-lean/blob/2927f7ac04e896c75318a8f8ec0f34e4b10d1f75/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/monic-division-uniqueness.md)
+Remaining results: compatibility of matrix evaluation with reduction modulo $dD$, the null ideal of the reduced companion matrix, and the coefficient test for divisibility of the numerator remainder by $d$.
 
 ## Sources
 

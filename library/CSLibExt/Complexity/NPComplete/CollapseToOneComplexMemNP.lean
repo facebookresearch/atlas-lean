@@ -10,12 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CollapseToOneComplexDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Card
 
@@ -34,8 +31,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.CollapseToOneComplex
 open MathlibExt.Combinatorics.RationalSimplicialHomologyShared
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolyTimeKit
+open DecodedInputTests
 
 private abbrev Bits := List Bool
 private abbrev Face := List ℕ
@@ -52,192 +49,125 @@ extends its environment by one raw frame; even a noncanonical encoding may be us
 
 section Tests
 
-variable {E A B : Type} [BitstringEncoding E] [BitstringEncoding A] [BitstringEncoding B]
-
-private def Reads (f : E → A) : Prop :=
-  ∃ g : Bits → Bits, IsPolyTime g ∧ ∀ x e, bitDecode x = some e → bitDecode (g x) = some (f e)
-
-private def Tests (P : E → Prop) : Prop :=
-  ∃ g : Bits → Bool, IsPolyTime g ∧ ∀ x e, bitDecode x = some e → (g x = true ↔ P e)
-
-private theorem join_decode {x b : Bits} {e : E} {a : A}
-    (he : bitDecode x = some e) (ha : bitDecode b = some a) :
-    bitDecode (delimit x ++ b) = some (e, a) := by
-  have h : (bitDecode (α := E × A) (delimit x ++ b)).isSome := by
-    simp [decode_pair_isSome, undelimit_delimit, he, ha]
-  obtain ⟨⟨u, v⟩, hu⟩ := Option.isSome_iff_exists.mp h
-  have hf := decode_pair_fields hu
-  simp only [firstFrame_delimit, afterFrame_delimit, he, ha, Option.some.injEq] at hf
-  rw [hf.1, hf.2, hu]
-
-private theorem Reads.left : Reads (fun e : E × A => e.1) :=
-  ⟨_, polyFirstFrame, fun _ _ h => (decode_pair_fields h).1⟩
-
-private theorem Reads.right : Reads (fun e : E × A => e.2) :=
-  ⟨_, polyAfterFrame, fun _ _ h => (decode_pair_fields h).2⟩
-
-private theorem Reads.lift {f : E → A} (hf : Reads f) : Reads (fun e : E × B => f e.1) := by
-  obtain ⟨g, hg, h⟩ := hf
-  exact ⟨_, polyFirstFrame.comp hg, fun _ _ hx => h _ _ (decode_pair_fields hx).1⟩
-
+variable {E : Type} [BitstringEncoding E]
 variable {P Q : E → Prop}
 
-private theorem Tests.congr (h : Tests P) (he : ∀ e, P e ↔ Q e) : Tests Q := by
+private theorem Tests.congr (h : Checks P) (he : ∀ e, P e ↔ Q e) : Checks Q := by
   rwa [← funext fun e => propext (he e)]
 
-private theorem Tests.not (h : Tests P) : Tests (fun e => ¬ P e) := by
-  obtain ⟨g, hg, h⟩ := h
-  exact ⟨_, polyNotB hg, fun x e hx => by simp [← h x e hx]⟩
-
-private theorem Tests.and (hp : Tests P) (hq : Tests Q) : Tests (fun e => P e ∧ Q e) := by
-  obtain ⟨g, hg, h⟩ := hp
-  obtain ⟨f, hf, h'⟩ := hq
-  exact ⟨_, combine Bool.and hg hf, fun x e hx => by simp [h x e hx, h' x e hx]⟩
-
-private theorem Tests.imp (hp : Tests P) (hq : Tests Q) : Tests (fun e => P e → Q e) :=
-  (hp.and hq.not).not.congr fun _ => by simp
-
-private theorem Tests.all {xs : E → List A} (hx : Reads xs) {R : E → A → Prop}
-    (hr : Tests (fun e : E × A => R e.1 e.2)) : Tests (fun e => ∀ a ∈ xs e, R e a) := by
-  classical
-  obtain ⟨g, hg, h⟩ := hx
-  obtain ⟨f, hf, h'⟩ := hr
-  have hi : IsPolyTime (fun x : Bits => x) :=
-    polyFromRaw (f := unframeBits) (polyBlocks _ _ _) unframeBits_encode
-  refine ⟨_, polyAllF (P := fun c b => f (delimit c ++ b))
-    ((polyPack polyFirstFrame polyAfterFrame).comp hf) hi hg, fun x e he => ?_⟩
-  rw [allF_decode (Q := fun a => decide (R e a)) (h x e he) ?_]
-  · simp
-  · intro b a hb
-    apply Bool.eq_iff_iff.mpr
-    rw [decide_eq_true_eq]
-    exact h' _ _ (join_decode he hb)
-
-private theorem Tests.ex {xs : E → List A} (hx : Reads xs) {R : E → A → Prop}
-    (hr : Tests (fun e : E × A => R e.1 e.2)) : Tests (fun e => ∃ a ∈ xs e, R e a) :=
-  (Tests.all hx (R := fun e a => ¬ R e a) hr.not).not.congr fun _ => by simp
-
 private theorem Tests.vertices {s : E → Face} (hs : Reads s) {R : E → ℕ → Prop}
-    (hr : Tests (fun e : E × ℕ => R e.1 e.2)) :
-    Tests (fun e => ∀ v ∈ (s e).toFinset, R e v) := by
-  simpa using Tests.all hs (R := R) hr
+    (hr : Checks (fun e : E × ℕ => R e.1 e.2)) :
+    Checks (fun e => ∀ v ∈ (s e).toFinset, R e v) := by
+  simpa using Checks.all hs (p := R) hr
 
 private theorem Tests.someVertex {s : E → Face} (hs : Reads s) {R : E → ℕ → Prop}
-    (hr : Tests (fun e : E × ℕ => R e.1 e.2)) :
-    Tests (fun e => ∃ v ∈ (s e).toFinset, R e v) := by
-  simpa using Tests.ex hs (R := R) hr
+    (hr : Checks (fun e : E × ℕ => R e.1 e.2)) :
+    Checks (fun e => ∃ v ∈ (s e).toFinset, R e v) := by
+  simpa using Checks.any hs (p := R) hr
 
 private theorem Tests.eachFace {k : E → State} (hk : Reads k) {R : E → Finset ℕ → Prop}
-    (hr : Tests (fun e : E × Face => R e.1 e.2.toFinset)) :
-    Tests (fun e => ∀ s ∈ faces (k e), R e s) := by
-  simpa [faces] using Tests.all hk (R := fun e a => R e a.toFinset) hr
+    (hr : Checks (fun e : E × Face => R e.1 e.2.toFinset)) :
+    Checks (fun e => ∀ s ∈ faces (k e), R e s) := by
+  simpa [faces] using Checks.all hk (p := fun e a => R e a.toFinset) hr
 
 private theorem Tests.someFace {k : E → State} (hk : Reads k) {R : E → Finset ℕ → Prop}
-    (hr : Tests (fun e : E × Face => R e.1 e.2.toFinset)) :
-    Tests (fun e => ∃ s ∈ faces (k e), R e s) := by
-  simpa [faces] using Tests.ex hk (R := fun e a => R e a.toFinset) hr
+    (hr : Checks (fun e : E × Face => R e.1 e.2.toFinset)) :
+    Checks (fun e => ∃ s ∈ faces (k e), R e s) := by
+  simpa [faces] using Checks.any hk (p := fun e a => R e a.toFinset) hr
 
-variable {s t : E → Face} {a b : E → ℕ} {k l : E → State}
-
-private theorem Tests.eqNat (ha : Reads a) (hb : Reads b) : Tests (fun e => a e = b e) := by
-  obtain ⟨f, hf, hf'⟩ := ha
-  obtain ⟨g, hg, hg'⟩ := hb
-  refine ⟨_, polyNatEq hf hg, fun x e hx => ?_⟩
-  have h₁ : some (decodeNat (f x)) = some (a e) := hf' x e hx
-  have h₂ : some (decodeNat (g x)) = some (b e) := hg' x e hx
-  simp [Option.some.inj h₁, Option.some.inj h₂]
+variable {s t : E → Face} {a : E → ℕ} {k l : E → State}
 
 private theorem Tests.mem (ha : Reads a) (hs : Reads s) :
-    Tests (fun e => a e ∈ (s e).toFinset) := by
-  simpa using Tests.ex hs (R := fun e v => a e = v) (Tests.eqNat ha.lift Reads.right)
+    Checks (fun e => a e ∈ (s e).toFinset) := by
+  simpa using Checks.mem ha hs
 
 private theorem Tests.sub (hs : Reads s) (ht : Reads t) :
-    Tests (fun e => (s e).toFinset ⊆ (t e).toFinset) := by
+    Checks (fun e => (s e).toFinset ⊆ (t e).toFinset) := by
   simp only [Finset.subset_iff]
   apply Tests.vertices hs
-  exact Tests.mem Reads.right ht.lift
+  exact Tests.mem Reads.self.snd ht.lift
 
 private theorem Tests.eqFace (hs : Reads s) (ht : Reads t) :
-    Tests (fun e => (s e).toFinset = (t e).toFinset) :=
-  ((Tests.sub hs ht).and (Tests.sub ht hs)).congr fun _ => le_antisymm_iff.symm
+    Checks (fun e => (s e).toFinset = (t e).toFinset) :=
+  Tests.congr ((Tests.sub hs ht).and (Tests.sub ht hs)) fun _ => le_antisymm_iff.symm
 
 private theorem Tests.inState (hs : Reads s) (hk : Reads k) :
-    Tests (fun e => (s e).toFinset ∈ faces (k e)) := by
+    Checks (fun e => (s e).toFinset ∈ faces (k e)) := by
   simpa using Tests.someFace hk (R := fun e f => (s e).toFinset = f)
-    (Tests.eqFace hs.lift Reads.right)
+    (Tests.eqFace hs.lift Reads.self.snd)
 
 /-! ### Local checks on faces and complexes -/
 
 private theorem Tests.facet (hk : Reads k) (hs : Reads s) :
-    Tests (fun e => IsFacet (faces (k e)) (s e).toFinset) := by
+    Checks (fun e => IsFacet (faces (k e)) (s e).toFinset) := by
   unfold IsFacet
-  apply Tests.and (Tests.inState hs hk)
+  apply Checks.and (Tests.inState hs hk)
   apply Tests.eachFace hk
-  exact (Tests.sub hs.lift Reads.right).imp (Tests.eqFace Reads.right hs.lift)
+  exact (Tests.sub hs.lift Reads.self.snd).imp (Tests.eqFace Reads.self.snd hs.lift)
 
 private theorem Tests.free (hk : Reads k) (hs : Reads s) :
-    Tests (fun e => IsFreeFace (faces (k e)) (s e).toFinset) := by
+    Checks (fun e => IsFreeFace (faces (k e)) (s e).toFinset) := by
   unfold IsFreeFace Finset.Nonempty
-  apply Tests.and
+  apply Checks.and
   · simpa using Tests.someVertex hs (R := fun _ v => v = v)
-      (Tests.eqNat Reads.right Reads.right)
-  apply Tests.and (Tests.inState hs hk)
-  apply Tests.and (Tests.facet hk hs).not
+      (Checks.eq Reads.self.snd Reads.self.snd)
+  apply Checks.and (Tests.inState hs hk)
+  apply Checks.and (Tests.facet hk hs).not
   apply Tests.someFace hk
-  apply Tests.and (Tests.facet hk.lift Reads.right)
-  apply Tests.and (Tests.sub hs.lift Reads.right)
+  apply Checks.and (Tests.facet hk.lift Reads.self.snd)
+  apply Checks.and (Tests.sub hs.lift Reads.self.snd)
   apply Tests.eachFace hk.lift
-  apply Tests.imp (Tests.facet hk.lift.lift Reads.right)
-  apply Tests.imp (Tests.sub hs.lift.lift Reads.right)
-  exact Tests.eqFace Reads.right Reads.right.lift
+  apply Checks.imp (Tests.facet hk.lift.lift Reads.self.snd)
+  apply Checks.imp (Tests.sub hs.lift.lift Reads.self.snd)
+  exact Tests.eqFace Reads.self.snd Reads.self.snd.lift
 
 private theorem Tests.removal (hk : Reads k) (hl : Reads l) (hs : Reads s) :
-    Tests (fun e => faces (l e) = (faces (k e)).filter (fun t => ¬ (s e).toFinset ⊆ t)) := by
+    Checks (fun e => faces (l e) = (faces (k e)).filter (fun t => ¬ (s e).toFinset ⊆ t)) := by
   simp only [le_antisymm_iff, Finset.subset_iff, Finset.mem_filter,
     and_imp]
-  apply Tests.and
+  apply Checks.and
   · apply Tests.eachFace hl
-    exact (Tests.inState Reads.right hk.lift).and (Tests.sub hs.lift Reads.right).not
+    exact (Tests.inState Reads.self.snd hk.lift).and (Tests.sub hs.lift Reads.self.snd).not
   · apply Tests.eachFace hk
-    exact (Tests.sub hs.lift Reads.right).not.imp (Tests.inState Reads.right hl.lift)
+    exact (Tests.sub hs.lift Reads.self.snd).not.imp (Tests.inState Reads.self.snd hl.lift)
 
 private theorem Tests.step (hk : Reads k) (hl : Reads l) :
-    Tests (fun e => ElementaryCollapse (faces (k e)) (faces (l e))) := by
-  refine (Tests.someFace hk (R := fun e f => IsFreeFace (faces (k e)) f ∧
+    Checks (fun e => ElementaryCollapse (faces (k e)) (faces (l e))) := by
+  refine Tests.congr (Tests.someFace hk (R := fun e f => IsFreeFace (faces (k e)) f ∧
     faces (l e) = (faces (k e)).filter fun t => ¬ f ⊆ t)
-      ((Tests.free hk.lift Reads.right).and
-        (Tests.removal hk.lift hl.lift Reads.right))).congr ?_
+      ((Tests.free hk.lift Reads.self.snd).and
+        (Tests.removal hk.lift hl.lift Reads.self.snd))) ?_
   exact fun _ => ⟨fun ⟨f, _, h⟩ => ⟨f, h⟩, fun ⟨f, h, r⟩ => ⟨f, h.2.1, h, r⟩⟩
 
-private theorem Tests.low (hk : Reads k) : Tests (fun e => topCard (faces (k e)) ≤ 2) := by
+private theorem Tests.low (hk : Reads k) : Checks (fun e => topCard (faces (k e)) ≤ 2) := by
   simp only [topCard, Finset.sup_le_iff]
   simp only [← not_lt, Finset.two_lt_card]
   apply Tests.eachFace hk
-  apply Tests.not
-  apply Tests.someVertex Reads.right
-  apply Tests.someVertex Reads.right.lift
-  apply Tests.someVertex Reads.right.lift.lift
-  apply Tests.and (Tests.eqNat Reads.right.lift.lift Reads.right.lift).not
-  exact (Tests.eqNat Reads.right.lift.lift Reads.right).not.and
-    (Tests.eqNat Reads.right.lift Reads.right).not
+  apply Checks.not
+  apply Tests.someVertex Reads.self.snd
+  apply Tests.someVertex Reads.self.snd.lift
+  apply Tests.someVertex Reads.self.snd.lift.lift
+  apply Checks.and (Checks.eq Reads.self.snd.lift.lift Reads.self.snd.lift).not
+  exact (Checks.eq Reads.self.snd.lift.lift Reads.self.snd).not.and
+    (Checks.eq Reads.self.snd.lift Reads.self.snd).not
 
 private theorem Tests.deletion (hs : Reads s) (ha : Reads a) (ht : Reads t) :
-    Tests (fun e => (t e).toFinset = (s e).toFinset.erase (a e)) := by
+    Checks (fun e => (t e).toFinset = (s e).toFinset.erase (a e)) := by
   simp only [le_antisymm_iff, Finset.subset_erase]
-  apply Tests.and ((Tests.sub ht hs).and (Tests.mem ha ht).not)
+  apply Checks.and ((Tests.sub ht hs).and (Tests.mem ha ht).not)
   simp only [Finset.subset_iff, Finset.mem_erase, and_comm (a := _ ≠ _), and_imp]
   apply Tests.vertices hs
-  exact (Tests.eqNat Reads.right ha.lift).not.imp (Tests.mem Reads.right ht.lift)
+  exact (Checks.eq Reads.self.snd ha.lift).not.imp (Tests.mem Reads.self.snd ht.lift)
 
 private def Closed (K : Family) : Prop := ∀ s ∈ K, ∀ a ∈ s, s.erase a ∈ K
 
-private theorem Tests.closed (hk : Reads k) : Tests (fun e => Closed (faces (k e))) := by
+private theorem Tests.closed (hk : Reads k) : Checks (fun e => Closed (faces (k e))) := by
   unfold Closed
   apply Tests.eachFace hk
-  apply Tests.vertices Reads.right
+  apply Tests.vertices Reads.self.snd
   simpa using Tests.someFace hk.lift.lift
     (R := fun (e : (E × Face) × ℕ) t => t = e.1.2.toFinset.erase e.2)
-    (Tests.deletion Reads.right.lift.lift Reads.right.lift Reads.right)
+    (Tests.deletion Reads.self.snd.lift.lift Reads.self.snd.lift Reads.self.snd)
 
 private theorem closed_subset {K : Family} (hc : Closed K) {s t : Finset ℕ}
     (ht : t ∈ K) (hs : s ⊆ t) : s ∈ K := by
@@ -264,15 +194,15 @@ private theorem initial_iff (i : State) (K : Family) :
     exact ⟨hk s, fun ⟨t, ht, h⟩ => closed_subset hc (hi t ht) h⟩
 
 private theorem Tests.initial (hi : Reads l) (hk : Reads k) :
-    Tests (fun e => faces (k e) = complex (l e)) := by
+    Checks (fun e => faces (k e) = complex (l e)) := by
   simp only [initial_iff]
-  apply Tests.and (Tests.closed hk)
-  apply Tests.and
+  apply Checks.and (Tests.closed hk)
+  apply Checks.and
   · apply Tests.eachFace hi
-    exact Tests.inState Reads.right hk.lift
+    exact Tests.inState Reads.self.snd hk.lift
   · apply Tests.eachFace hk
     apply Tests.someFace hi.lift
-    exact Tests.sub Reads.right.lift Reads.right
+    exact Tests.sub Reads.self.snd.lift Reads.self.snd
 
 /-! ### Checking the generators -/
 
@@ -288,33 +218,28 @@ private theorem split_face {x : Bits} {f : Face} (h : bitDecode x = some f) :
       List.tail_cons]
     exact ⟨rfl, by rw [decode_list_nat, undelimitBlocks_flatten_delimit]; rfl⟩
 
-private theorem Tests.lengthEq (hs : Reads s) (n : ℕ) : Tests (fun e => (s e).length = n) := by
-  obtain ⟨g, hg, h⟩ := hs
-  refine ⟨_, polyFrameCountEq (polyConst (encodeNat n)) hg, fun x e he => ?_⟩
-  simp [frameCountEq_decode (h x e he)]
-
 private theorem Tests.bounded (n : ℕ) (hs : Reads s) :
-    Tests (fun e => (s e).Nodup ∧ (s e).length ≤ n) := by
+    Checks (fun e => (s e).Nodup ∧ (s e).length ≤ n) := by
   induction n generalizing s with
   | zero =>
-    exact (Tests.lengthEq hs 0).congr fun e => by cases s e <;> simp
+    exact Tests.congr (Checks.lengthEq hs (.const 0)) fun e => by cases s e <;> simp
   | succ n ih =>
     have hh : Reads (fun e => (s e).headD 0) := by
       obtain ⟨g, hg, h⟩ := hs
-      exact ⟨_, hg.comp polyFirstFrame, fun x e he => (split_face (h x e he)).1⟩
+      exact ⟨_, hg.comp polyFirstFrame, fun he => (split_face (h he)).1⟩
     have ht : Reads (fun e => (s e).tail) := by
       obtain ⟨g, hg, h⟩ := hs
-      exact ⟨_, hg.comp polyAfterFrame, fun x e he => (split_face (h x e he)).2⟩
-    refine ((Tests.mem hh ht).not.and (ih ht)).congr fun e => ?_
+      exact ⟨_, hg.comp polyAfterFrame, fun he => (split_face (h he)).2⟩
+    refine Tests.congr ((Checks.mem hh ht).not.and (ih ht)) fun e => ?_
     cases s e <;> simp [and_assoc]
 
-private theorem Tests.wellFormed (hi : Reads k) : Tests (fun e => WellFormed (k e)) := by
+private theorem Tests.wellFormed (hi : Reads k) : Checks (fun e => WellFormed (k e)) := by
   unfold WellFormed
-  apply Tests.and
-  · apply Tests.all hi
-    exact Tests.bounded 4 Reads.right
-  · apply Tests.ex hi
-    exact Tests.lengthEq Reads.right 4
+  apply Checks.and
+  · apply Checks.all hi
+    exact Tests.bounded 4 Reads.self.snd
+  · apply Checks.any hi
+    exact Checks.lengthEq Reads.self.snd (.const 4)
 
 end Tests
 
@@ -324,17 +249,17 @@ private def Valid (K : Family) (w : List State) : Prop :=
   (∃ k ∈ w, faces k = K) ∧
     ∀ k ∈ w, ¬ topCard (faces k) ≤ 2 → ∃ l ∈ w, ElementaryCollapse (faces k) (faces l)
 
-private theorem testsValid : Tests (fun e : State × List State =>
+private theorem testsValid : Checks (fun e : State × List State =>
     WellFormed e.1 ∧ Valid (complex e.1) e.2) := by
   unfold Valid
-  apply Tests.and (Tests.wellFormed Reads.left)
-  apply Tests.and
-  · apply Tests.ex Reads.right
-    exact Tests.initial Reads.left.lift Reads.right
-  · apply Tests.all Reads.right
-    apply Tests.imp (Tests.low Reads.right).not
-    apply Tests.ex Reads.right.lift
-    exact Tests.step Reads.right.lift Reads.right
+  apply Checks.and (Tests.wellFormed Reads.self.fst)
+  apply Checks.and
+  · apply Checks.any Reads.self.snd
+    exact Tests.initial Reads.self.fst.lift Reads.self.snd
+  · apply Checks.all Reads.self.snd
+    apply Checks.imp (Tests.low Reads.self.snd).not
+    apply Checks.any Reads.self.snd.lift
+    exact Tests.step Reads.self.snd.lift Reads.self.snd
 
 private theorem smaller {K L : Family} (h : ElementaryCollapse K L) : L ⊂ K := by
   obtain ⟨s, hs, rfl⟩ := h
@@ -400,42 +325,15 @@ private theorem complex_bound {i : State} (h : WellFormed i) :
         ((List.toFinset_card_le f).trans (h.1 f hf).2)
     _ ≤ _ := by simpa using Nat.mul_le_mul_right 16 hf
 
-private theorem list_bound {A : Type} [BitstringEncoding A] {l : List A} {m : ℕ}
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ m) :
-    (bitEncode l).length ≤ l.length * (2 * m + 1) := by
-  induction l with
-  | nil => simp [show bitEncode ([] : List A) = [] from rfl]
-  | cons a l ih =>
-    have ha := h a List.mem_cons_self
-    have hl := ih fun b hb => h b (List.mem_cons_of_mem _ hb)
-    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
-    rw [List.length_append, length_delimit, List.length_cons, Nat.succ_mul l.length]
-    omega
-
 private theorem vertex_size {x : Bits} {i : State} (hx : bitDecode x = some i)
     {f : Face} (hf : f ∈ i) {v : ℕ} (hv : v ∈ f) : v.size ≤ 3 * x.length + 2 := by
   have hb := sum_le_of_decode (fun s : Face => (bitEncode s).length / 3)
     (fun _ _ hs => by have := decoded_list_nat_encode_length_le hs; omega) hx
-  have hl : (bitEncode f).length / 3 ≤ x.length := by
-    refine le_trans ?_ hb
-    clear hb hx
-    induction i with
-    | nil => simp at hf
-    | cons a i ih =>
-      simp only [List.map_cons, List.sum_cons]
-      rcases List.mem_cons.mp hf with rfl | h
-      · omega
-      · exact le_trans (ih h) (Nat.le_add_left _ _)
-  suffices v.size ≤ (bitEncode f).length by omega
-  clear hl hf
-  induction f with
-  | nil => simp at hv
-  | cons a f ih =>
-    change v.size ≤ (delimit (bitEncode a) ++ bitEncode f).length
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    rcases List.mem_cons.mp hv with rfl | h
-    · omega
-    · exact le_trans (ih h) (Nat.le_add_left _ _)
+  have hl := (List.le_sum_of_mem (List.mem_map_of_mem
+    (f := fun s : Face => (bitEncode s).length / 3) hf)).trans hb
+  have hv' := length_bitEncode_le_of_mem hv
+  rw [BinaryNatEncoding.length_bitEncode] at hv'
+  omega
 
 private theorem state_bound {x : Bits} {i : State} (hx : bitDecode x = some i)
     (hw : WellFormed i) {K : Family} (hk : K ⊆ complex i) :
@@ -443,7 +341,7 @@ private theorem state_bound {x : Bits} {i : State} (hx : bitDecode x = some i)
       x.length * 16 * (2 * (4 * (2 * (3 * x.length + 2) + 1)) + 1) := by
   have hc := (Finset.card_le_card hk).trans ((complex_bound hw).trans
     (Nat.mul_le_mul_right 16 (decoded_list_length_le hx)))
-  refine (list_bound (m := 4 * (2 * (3 * x.length + 2) + 1)) ?_).trans
+  refine (length_bitEncode_list_le (m := 4 * (2 * (3 * x.length + 2) + 1)) ?_).trans
     (Nat.mul_le_mul_right _ (by simpa [render] using hc))
   intro f hf
   obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hf
@@ -470,7 +368,7 @@ private theorem short_certificate {x : Bits} {i : State} (hx : bitDecode x = som
     (Nat.mul_le_mul_right 16 (decoded_list_length_le hx))) 1)
   simp only [budget, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
     Polynomial.eval_one, Polynomial.eval_ofNat]
-  refine (list_bound ?_).trans (Nat.mul_le_mul_right _ hl)
+  refine (length_bitEncode_list_le ?_).trans (Nat.mul_le_mul_right _ hl)
   intro k hk
   obtain ⟨M, hm, rfl⟩ := hb k hk
   exact state_bound hx hw hm
@@ -480,33 +378,12 @@ bounded certificate checkable in polynomial time. -/
 public theorem collapseToOneComplex_mem_NP :
     collapseToOneComplexDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨test, hp, htest⟩ := testsValid
-  let ok (x w : Bits) := (bitDecode (α := State) x).isSome &&
-    (bitDecode (α := List State) w).isSome && test (delimit x ++ w)
-  refine ⟨budget, fun q => ok q.1 q.2, ?_, fun x => ?_⟩
-  · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have hi : PolyDecodable State := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    have ht := combine Bool.and (combine Bool.and (hi _ hx) (polyDecodable_list hi _ hw))
-      ((polyPack hx hw).comp hp)
-    refine polyFromRaw ht fun ⟨x, w⟩ => ?_
-    simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-      Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, ok]
-  cases hx : bitDecode (α := State) x with
-  | none => simp [collapseToOneComplexDec, ok, hx]
-  | some i =>
-    simp only [collapseToOneComplexDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w, hb, hv⟩ := short_certificate hx hw hf
-      refine ⟨bitEncode w, hb, ?_⟩
-      simp [ok, hx, bitDecode_bitEncode, htest _ _ (join_decode hx (bitDecode_bitEncode w)), hw, hv]
-    · rintro ⟨w, -, h⟩
-      cases hw : bitDecode (α := List State) w with
-      | none => simp [ok, hw] at h
-      | some c =>
-        have hv := (htest _ _ (join_decode hx hw)).mp (Bool.and_eq_true_iff.mp h).2
-        exact ⟨hv.1, sound hv.2⟩
+  have hi : PolyDecodable State := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ CollapseToOneComplexFeasible i)
+    (check := fun i w => WellFormed i ∧ Valid (complex i) w) hi (polyDecodable_list hi) budget
+    (fun x => ?_) testsValid (fun _ _ h => ⟨h.1, sound h.2⟩) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := State) x <;> simp [collapseToOneComplexDec, hx]
+  · obtain ⟨w, hb, hv⟩ := short_certificate hx hg.1 hg.2
+    exact ⟨w, ⟨hg.1, hv⟩, hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CollapseToOneComplex

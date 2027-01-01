@@ -118,8 +118,9 @@ having a continuous positive density `f i` on `[a i, b i]`, `a i < b i`, integra
 `(interimAlloc μ p₁ i, interimPayment μ x₁ i)` is incentive compatible on every `[a i, b i]`.
 Here `interimAlloc μ p₁ i` is only the totalized integral (zero on a nonintegrable slice), not
 assumed to be a probability; it is assumed to agree on `[a i, b i]` with the interim assignment of
-`p₂`. As economic side conditions both payment rules are integrable jointly and at every legal
-own-report slice. Then the expected revenues differ by the difference of the lowest types' total
+`p₂`. Both payment rules are jointly integrable (no separate slice-integrability hypothesis is
+needed).
+Then the expected revenues differ by the difference of the lowest types' total
 utilities: `∫ ∑ᵢ x₁ - ∫ ∑ᵢ x₂ = ∑ᵢ U₂ᵢ(a i) - ∑ᵢ U₁ᵢ(a i)`. -/
 theorem integral_sum_payment_sub_eq_of_interimAlloc_eqOn {ι : Type*} [Fintype ι]
     [DecidableEq ι] (f : ι → ℝ → ℝ) (a b : ι → ℝ) (hab : ∀ i, a i < b i)
@@ -129,10 +130,6 @@ theorem integral_sum_payment_sub_eq_of_interimAlloc_eqOn {ι : Type*} [Fintype �
     (hp₂ : ∀ t i, p₂ t i ∈ Icc (0 : ℝ) 1)
     (hx₁ : ∀ i, Integrable (fun t => x₁ t i) (Measure.pi (valueLaw f a b)))
     (hx₂ : ∀ i, Integrable (fun t => x₂ t i) (Measure.pi (valueLaw f a b)))
-    (hxs₁ : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x₁ (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
-    (hxs₂ : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x₂ (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
     (hIC₁ : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p₁ i)
       (interimPayment (Measure.pi (valueLaw f a b)) x₁ i) (a i) (b i))
     (hIC₂ : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p₂ i)
@@ -150,8 +147,8 @@ theorem integral_sum_payment_sub_eq_of_interimAlloc_eqOn {ι : Type*} [Fintype �
   have hIC₁' : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p₂ i)
       (interimPayment (Measure.pi (valueLaw f a b)) x₁ i) (a i) (b i) :=
     fun i => (hIC₁ i).congr (hQ i) fun _ _ => rfl
-  have h₁ := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm₂ hp₂ hx₁ hxs₁ hIC₁'
-  have h₂ := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm₂ hp₂ hx₂ hxs₂ hIC₂
+  have h₁ := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm₂ hp₂ hx₁ hIC₁'
+  have h₂ := integral_sum_payment_eq f a b hab hfc hfpos hf1 hpm₂ hp₂ hx₂ hIC₂
   have hU : ∀ i, truthfulUtility (interimAlloc (Measure.pi (valueLaw f a b)) p₂ i)
       (interimPayment (Measure.pi (valueLaw f a b)) x₁ i) (a i) =
       truthfulUtility (interimAlloc (Measure.pi (valueLaw f a b)) p₁ i)
@@ -168,12 +165,13 @@ private-values case of Myerson 1981, §4, Corollary, and of Nisan 2007, Theorem 
 a common ex-post allocation rule). Values are private (no revision effects) and the seller's
 value is `0`, as in `integral_sum_payment_eq`. Finitely many bidders have independent values,
 bidder `i`'s value having a continuous positive density `f i` on `[a i, b i]`, `a i < b i`,
-integrating to `1`; both auctions are evaluated under this one product law. Both allocation
-rules `p₁` and `p₂` are measurable with values in `[0, 1]` at every profile, so their interim
-assignments are genuine interim probabilities. Both auctions are Bayesian incentive compatible on
-every `[a i, b i]`, their interim assignments agree on every `[a i, b i]`, and every bidder's
-lowest type gets the same interim utility in both. As economic side conditions both payment rules
-are integrable jointly and at every legal own-report slice. Then the two auctions raise the same
+integrating to `1`; both auctions are evaluated under this one product law. The allocation rule
+`p₂` is measurable with values in `[0, 1]` at every profile (no separate
+measurability or `[0, 1]` hypotheses on `p₁` are needed). Both auctions are Bayesian incentive
+compatible on every `[a i, b i]`, their interim assignments agree on every `[a i, b i]`, and every
+bidder's lowest type gets the same interim utility in both. Both payment rules are jointly
+integrable (no separate slice-integrability hypothesis is needed). Then the two auctions raise
+the same
 expected revenue, even when their ex-post allocation rules differ. Single-item feasibility
 `∑ i, pₖ t i ≤ 1` is not needed; in particular the theorem covers feasible single-item
 auctions. -/
@@ -181,15 +179,10 @@ theorem integral_sum_payment_eq_of_interimAlloc_eqOn {ι : Type*} [Fintype ι] [
     (f : ι → ℝ → ℝ) (a b : ι → ℝ) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
-    {p₁ p₂ x₁ x₂ : (ι → ℝ) → ι → ℝ} (_hpm₁ : ∀ i, Measurable fun t => p₁ t i)
-    (_hp₁ : ∀ t i, p₁ t i ∈ Icc (0 : ℝ) 1) (hpm₂ : ∀ i, Measurable fun t => p₂ t i)
+    {p₁ p₂ x₁ x₂ : (ι → ℝ) → ι → ℝ} (hpm₂ : ∀ i, Measurable fun t => p₂ t i)
     (hp₂ : ∀ t i, p₂ t i ∈ Icc (0 : ℝ) 1)
     (hx₁ : ∀ i, Integrable (fun t => x₁ t i) (Measure.pi (valueLaw f a b)))
     (hx₂ : ∀ i, Integrable (fun t => x₂ t i) (Measure.pi (valueLaw f a b)))
-    (hxs₁ : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x₁ (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
-    (hxs₂ : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x₂ (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
     (hIC₁ : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p₁ i)
       (interimPayment (Measure.pi (valueLaw f a b)) x₁ i) (a i) (b i))
     (hIC₂ : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p₂ i)
@@ -202,11 +195,8 @@ theorem integral_sum_payment_eq_of_interimAlloc_eqOn {ι : Type*} [Fintype ι] [
         (interimPayment (Measure.pi (valueLaw f a b)) x₂ i) (a i)) :
     ∫ t, ∑ i, x₁ t i ∂(Measure.pi (valueLaw f a b)) =
       ∫ t, ∑ i, x₂ t i ∂(Measure.pi (valueLaw f a b)) := by
-  -- The measurability and `[0, 1]` hypotheses on `p₁` qualify the statement and are not needed
-  -- here; the slice hypotheses `hxs₁`, `hxs₂` are only passed on, as `integral_sum_payment_eq`
-  -- carries them for the model.
   have h := integral_sum_payment_sub_eq_of_interimAlloc_eqOn f a b hab hfc hfpos hf1 hpm₂ hp₂
-    hx₁ hx₂ hxs₁ hxs₂ hIC₁ hIC₂ hQ
+    hx₁ hx₂ hIC₁ hIC₂ hQ
   simp only [hU, sub_self] at h
   exact sub_eq_zero.1 h
 

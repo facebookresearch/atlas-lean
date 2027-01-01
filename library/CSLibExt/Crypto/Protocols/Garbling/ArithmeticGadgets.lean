@@ -136,58 +136,16 @@ def modStar (p k N : ℕ) (x : ZMod (p ^ (2 * k + 1))) : ZMod (p ^ (2 * k + 1)) 
 
 /-! ### Bit composition -/
 
--- A natural number below `2 ^ w` is the sum of its first `w` bits.
-private theorem sum_pow_mul_testBit (w : ℕ) :
-    ∀ d : ℕ, d < 2 ^ w → ∑ j : Fin w, 2 ^ (j : ℕ) * (d.testBit j).toNat = d := by
-  induction w with
-  | zero =>
-    intro d hd
-    simp only [pow_zero, Nat.lt_one_iff] at hd
-    simp [hd]
-  | succ w ih =>
-    intro d hd
-    rw [Fin.sum_univ_succ]
-    have hhalf : d / 2 < 2 ^ w := by
-      rw [pow_succ] at hd
-      omega
-    have hsum : ∑ j : Fin w, 2 ^ ((j.succ : Fin (w + 1)) : ℕ) * (d.testBit j.succ).toNat =
-        2 * (d / 2) := by
-      rw [← ih (d / 2) hhalf, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Fin.val_succ, Nat.testBit_succ, pow_succ]
-      ring
-    rw [hsum]
-    simp only [Fin.val_zero, pow_zero, one_mul, Nat.testBit_zero]
-    rcases Nat.mod_two_eq_zero_or_one d with h | h <;> simp [h] <;> omega
-
 -- A natural number below `p ^ k` is the sum of its first `k` base-`p` digits.
-private theorem sum_pow_mul_digit (p : ℕ) (k : ℕ) :
-    ∀ v : ℕ, v < p ^ k → ∑ i : Fin k, p ^ (i : ℕ) * (v / p ^ (i : ℕ) % p) = v := by
-  induction k with
-  | zero =>
-    intro v hv
-    simp only [pow_zero, Nat.lt_one_iff] at hv
-    simp [hv]
-  | succ k ih =>
-    intro v hv
-    rw [Fin.sum_univ_succ]
-    have hp : 0 < p := by
-      rcases Nat.eq_zero_or_pos p with h | h
-      · subst h
-        simp at hv
-      · exact h
-    have hdiv : v / p < p ^ k := by
-      rw [pow_succ] at hv
-      exact Nat.div_lt_of_lt_mul (by linarith)
-    have hsum : ∑ i : Fin k, p ^ ((i.succ : Fin (k + 1)) : ℕ) * (v / p ^ ((i.succ : Fin (k + 1)) :
-        ℕ) % p) = p * (v / p) := by
-      rw [← ih (v / p) hdiv, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Fin.val_succ, pow_succ, Nat.div_div_eq_div_mul, mul_comm (p ^ (i : ℕ)) p]
-      ring
-    rw [hsum]
-    simp only [Fin.val_zero, pow_zero, one_mul, Nat.div_one]
-    exact Nat.mod_add_div v p
+private theorem sum_pow_mul_digit (p k v : ℕ) (hv : v < p ^ k) :
+    ∑ i : Fin k, p ^ (i : ℕ) * (v / p ^ (i : ℕ) % p) = v := by
+  simpa only [finFunctionFinEquiv_apply, finFunctionFinEquiv_symm_apply_val, mul_comm] using
+    congrArg Fin.val (finFunctionFinEquiv.apply_symm_apply (⟨v, hv⟩ : Fin (p ^ k)))
+
+-- A natural number below `2 ^ w` is the sum of its first `w` bits, its base-`2` digits.
+private theorem sum_pow_mul_testBit (w d : ℕ) (hd : d < 2 ^ w) :
+    ∑ j : Fin w, 2 ^ (j : ℕ) * (d.testBit j).toNat = d := by
+  simpa only [Nat.toNat_testBit] using sum_pow_mul_digit 2 w d hd
 
 private theorem bitComp_bitDecomp {p : ℕ} (hp : 1 < p) (k : ℕ) (x : ZMod (p ^ k)) :
     bitComp p k (bitDecomp p k x) = x := by

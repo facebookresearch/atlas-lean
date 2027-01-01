@@ -10,17 +10,17 @@ Consequently $|u'|\le c$, and $|u'| = c$ iff $|u| = c$. In rapidities, writing $
 
 For transverse motion: if a particle moves in $S'$ along the $y'$-axis with $x'=0$ and $y' = wt'$, then in $S$ its velocity is $(v,\, w/\gamma,\, 0)$.
 
-## Depends on
-
-- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md)
-
-## Proof depends on
-
-- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md)
-
 ## Expansion
 
 Substitute $x = x_0+ut$ into the boost: $x' = \gamma(x_0 + (u-v)t)$ and $t' = \gamma((1-uv/c^2)t - vx_0/c^2)$, so $dx'/dt'$ is the stated constant. The identity for $1-u'^2/c^2$ is direct algebra, and its right side is nonnegative and vanishes iff $u^2 = c^2$. The rapidity form is the subtraction formula for $\tanh$. For transverse motion, $x'=0$ gives $x = \gamma vt'$, $t = \gamma t'$ and $y = y' = wt'$.
+
+Statement prerequisites:
+
+- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md)
+
+Proof prerequisites:
+
+- [Time dilation, length contraction and the relativity of simultaneity](time-dilation-length-contraction-and-simultaneity.md)
 
 ## Sources
 

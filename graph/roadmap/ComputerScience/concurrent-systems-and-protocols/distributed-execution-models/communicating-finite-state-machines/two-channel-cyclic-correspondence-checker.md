@@ -29,7 +29,7 @@ The following conditions are equivalent:
 - [Lossy channel systems](lossy-channel-systems.md)
 - [Operation](../operation.md)
 - [The recurrent state problem for lossy channel systems](lossy-channel-recurrent-state-problem.md)
-- [The conjugate Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/conjugate-post-correspondence-problem-is-undecidable.md) for the problem definition only
+- [The conjugate Post correspondence problem](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/conjugate-pcp-definition.md)
 
 ## Proof depends on
 

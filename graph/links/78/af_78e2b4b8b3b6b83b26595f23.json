@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-rings/augmentation-ideals-of-group-rings/free-augmentation-ideal-expansion.md"}], "id": "af_78e2b4b8b3b6b83b26595f23", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.FoxCalculus.existsUnique_expansion"}}]}

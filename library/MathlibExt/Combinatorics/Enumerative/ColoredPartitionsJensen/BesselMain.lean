@@ -409,9 +409,9 @@ private theorem inS_bM (ha : 0 ≤ a) : ∀ (d j : ℕ), InS (-(j : ℝ)) d (bM 
       (fun x hx => by rw [abs_of_nonneg (bM_nonneg j x)]; exact bM_le ha j hx) ?_
     exact (hprod.sub hnext).congr (a := 0) fun x _ => (hasDerivAt_bM ha j x).deriv.symm
 
-/-- For `a ≥ 0`: `besselInt a z = e^z N_0(z)`, where
+/-- For any real `a` and `z`: `besselInt a z = e^z N_0(z)`, where
 `N_0(z) = bN a 0 z = ∫_0^2 (s(2 − s))^a e^{−zs} ds` (substitute `t = 1 − s`). -/
-theorem besselInt_eq (_ha : 0 ≤ a) (z : ℝ) : besselInt a z = Real.exp z * bN a 0 z := by
+theorem besselInt_eq (a z : ℝ) : besselInt a z = Real.exp z * bN a 0 z := by
   unfold besselInt bN
   have h := intervalIntegral.integral_comp_sub_left
     (fun t : ℝ => (1 - t ^ 2) ^ a * Real.exp (z * t)) (1 : ℝ) (a := 0) (b := 2)
@@ -425,11 +425,11 @@ theorem besselInt_eq (_ha : 0 ≤ a) (z : ℝ) : besselInt a z = Real.exp z * bN
   ring
 
 theorem besselInt_pos (ha : 0 ≤ a) (z : ℝ) : 0 < besselInt a z := by
-  rw [besselInt_eq ha]; exact mul_pos (Real.exp_pos _) (bN_zero_pos ha z)
+  rw [besselInt_eq]; exact mul_pos (Real.exp_pos _) (bN_zero_pos ha z)
 
 theorem log_besselInt (ha : 0 ≤ a) (z : ℝ) :
     Real.log (besselInt a z) = z + Real.log (bN a 0 z) := by
-  rw [besselInt_eq ha, Real.log_mul (Real.exp_pos _).ne' (bN_zero_pos ha z).ne', Real.log_exp]
+  rw [besselInt_eq, Real.log_mul (Real.exp_pos _).ne' (bN_zero_pos ha z).ne', Real.log_exp]
 
 theorem bN_zero_le (ha : 0 ≤ a) {z : ℝ} (hz : 0 ≤ z) : bN a 0 z ≤ bN a 0 0 :=
   intervalIntegral.integral_mono_on (by norm_num)

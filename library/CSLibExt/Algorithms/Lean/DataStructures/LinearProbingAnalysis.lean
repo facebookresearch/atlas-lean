@@ -337,6 +337,6 @@ theorem card_linSuccess (k n : ℕ) (hk : 0 < k) (hkn : k ≤ n) :
     Nat.card {f : Fin k → Fin n // LinSuccess k n f} = (n + 1 - k) * (n + 1) ^ (k - 1) := by
   rw [← pollak_partial_parking_functions_card k n hk hkn]
   exact Nat.card_congr (Equiv.subtypeEquivRight fun f =>
-    linSuccess_iff_isPartialParkingFunction k n f hkn)
+    linSuccess_iff_isPartialParkingFunction k n f)
 
 end Cslib.Algorithms.Lean.LinearProbing

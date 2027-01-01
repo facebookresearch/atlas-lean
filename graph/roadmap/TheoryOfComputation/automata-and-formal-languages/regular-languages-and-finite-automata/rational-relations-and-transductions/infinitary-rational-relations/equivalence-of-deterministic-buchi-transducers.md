@@ -6,8 +6,6 @@ No algorithm decides whether two deterministic Büchi transducers define the sam
 
 **Theorem.** For every $k \ge 2$, the equivalence problem for $k$-ary $\omega$-rational relations given by deterministic Büchi transducers is undecidable.
 
-For relations over finite words, equivalence of deterministic transducers is decidable (Bird; Harju and Karhumäki), so the theorem marks a difference between finite and infinite words.
-
 ## Depends on
 
 - [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
@@ -16,11 +14,15 @@ For relations over finite words, equivalence of deterministic transducers is dec
 
 ## Proof depends on
 
-None.
+- [Intersection emptiness for two deterministic substitution transducers](intersection-emptiness-for-two-deterministic-substitution-transducers.md)
+- [Intersection emptiness of deterministic transducers reduces to equivalence of deterministic Büchi transducers](intersection-emptiness-reduces-to-buchi-equivalence.md), which gives the case $k = 2$; for larger
+  $k$ the further components are read by dummy transitions
 
-## Expansion
+## Remarks
 
-The proof is a many-one reduction from the intersection emptiness problem for binary relations over finite words given by deterministic transducers (with an end marker $\#$), which is undecidable (Rabin and Scott; Berstel) by a reduction from the Post correspondence problem. It suffices to treat $k = 2$, since dummy components extend the result to higher arities. Given deterministic transducers $\mathcal{A}_R, \mathcal{A}_S$ for relations $R, S$ in a normal form with a unique accepting and a unique rejecting state, each entered only on $\#$ and without outgoing transitions, one builds two deterministic Büchi transducers $\mathcal{B}_R$ and $\mathcal{B}_S$ on the alphabets extended by $\#$ that share the union of the two transition structures and differ only in their initial state ($q_0^R$, respectively $q_0^S$): from the accepting state of either part the run continues as from that part's initial state, from the rejecting state of either part it continues as from the other part's initial state, and the Büchi states are the accepting and rejecting states of $\mathcal{A}_R$ and the rejecting state of $\mathcal{A}_S$. A pair $(u, v) \in R \cap S$ gives the input $(u\#, v\#)^\omega$, accepted by $\mathcal{B}_R$ and rejected by $\mathcal{B}_S$; conversely, a pair of infinite words on which they differ contains infinitely many $\#$ in both components, and the asymmetry between the two accepting states forces some block $(u\#, v\#)$ with $(u, v) \in R \cap S$. Hence $R \cap S \ne \emptyset$ if and only if $R_\omega(\mathcal{B}_R) \ne R_\omega(\mathcal{B}_S)$. The construction follows one used for the undecidability of equivalence of one-counter Büchi automata.
+The source's claims beyond the statement above.
+
+- For relations over finite words, equivalence of deterministic transducers is decidable (Bird; Harju and Karhumäki), so the theorem marks a difference between finite and infinite words.
 
 ## Sources
 

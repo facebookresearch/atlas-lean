@@ -14,6 +14,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.PartialBellPolynomial
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Normed.Field.Basic
@@ -31,9 +32,13 @@ open PowerSeries
 
 variable {K : Type*} [Field K] [CharZero K]
 
-/-- The `k`-th coefficient collection of the partial-Bell / INVERT power series: the `n`-th
-coefficient of `C^k` (where `C = ∑_{m≥1} c_m X^m`) equals the Bell term for that `k`. -/
-private lemma bell_coeff_pow (c : ℕ → K) (n k : ℕ) :
+/-- **Coefficients of powers of a power series with no constant term.** Let $K$ be a field of
+characteristic zero, let $c : \mathbb{N} \to K$ and let $C = \sum_{m \ge 1} c_m X^m$. For all
+$n, k \in \mathbb{N}$,
+$$[X^n]\, C^k = k! \sum_{j} \prod_{i=0}^{n} \frac{c_{i+1}^{\,j_i}}{j_i!},$$
+the sum running over the tuples $j = (j_0, \dots, j_n)$ with entries in $\{0, \dots, n\}$,
+$\sum_i j_i = k$ and $\sum_i (i + 1)\, j_i = n$. -/
+theorem coeff_pow_mk_eq_factorial_mul_sum_prod_pow_div_factorial (c : ℕ → K) (n k : ℕ) :
     PowerSeries.coeff n ((PowerSeries.mk (fun m => if m = 0 then 0 else c m)) ^ k)
       = (k.factorial : K) * ∑ j ∈ (Fintype.piFinset
           (fun _ : Fin (n + 1) => Finset.range (n + 1))).filter
@@ -109,7 +114,8 @@ private lemma y_invert (c y : ℕ → K)
       PowerSeries.coeff n ((PowerSeries.mk (fun m => if m = 0 then 0 else c m)) ^ k) := by
     intro n
     rw [hBell n]
-    exact Finset.sum_congr rfl (fun k _ => (bell_coeff_pow c n k).symm)
+    exact Finset.sum_congr rfl fun k _ =>
+      (coeff_pow_mk_eq_factorial_mul_sum_prod_pow_div_factorial c n k).symm
   set C := PowerSeries.mk (fun m => if m = 0 then 0 else c m) with hCdef
   have hCkzero : ∀ a k, a < k → PowerSeries.coeff a (C ^ k) = 0 := by
     intro a k h
@@ -147,72 +153,17 @@ private lemma conv_eq_coeff (y : ℕ → K) (r N : ℕ) :
     (∑ f ∈ Finset.univ.filter (fun f : Fin r → Fin (N + 1) => ∑ i, (f i).val = N),
         ∏ i, y ((f i).val))
       = PowerSeries.coeff N ((PowerSeries.mk y) ^ r) := by
-  rw [PowerSeries.coeff_pow]
-  simp only [PowerSeries.coeff_mk]
-  refine Finset.sum_nbij'
-    (i := fun f => Finsupp.onFinset (Finset.range r)
-        (fun j => if h : j < r then (f ⟨j, h⟩).val else 0) ?_)
-    (j := fun l => fun i : Fin r => (⟨min (l i.val) N, by omega⟩ : Fin (N + 1)))
-    ?hi ?hj ?hleft ?hright ?hval
-  · intro j hj
-    rw [Finset.mem_range]
-    by_contra h
-    rw [dite_eq_right_iff.mpr (fun hh => absurd hh h)] at hj
-    exact hj rfl
-  case hi =>
-    intro f hf
-    rw [Finset.mem_filter] at hf
-    rw [Finset.mem_finsuppAntidiag]
-    refine ⟨?_, Finsupp.support_onFinset_subset⟩
-    have step : (Finset.range r).sum (Finsupp.onFinset (Finset.range r)
-        (fun j => if h : j < r then (f ⟨j, h⟩).val else 0) (by
-          intro j hj; rw [Finset.mem_range]; by_contra h
-          rw [dite_eq_right_iff.mpr (fun hh => absurd hh h)] at hj; exact hj rfl))
-        = ∑ i : Fin r, (f i).val := by
-      rw [Finset.sum_congr rfl (fun j _ => Finsupp.onFinset_apply ..)]
-      rw [Finset.sum_range (fun j => if h : j < r then (f ⟨j, h⟩).val else 0)]
-      exact Finset.sum_congr rfl (fun i _ => by rw [dite_eq_left i.2])
-    rw [step, hf.2]
-  case hj =>
+  rw [← Fin.prod_const, PowerSeries.coeff_prod]
+  refine Finset.sum_nbij' (fun f => Finsupp.equivFunOnFinite.symm fun i => (f i).val)
+    (fun l i => Fin.ofNat (N + 1) (l i)) (by simp) ?_ (by simp) ?_ (by simp)
+  all_goals
     intro l hl
     rw [Finset.mem_finsuppAntidiag] at hl
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ _, ?_⟩
-    have key : ∀ i : Fin r, min (l i.val) N = l i.val := fun i =>
-      Nat.min_eq_left (hl.1 ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _)
-        (Finset.mem_range.mpr i.2))
-    change ∑ i : Fin r, min (l i.val) N = N
-    calc ∑ i : Fin r, min (l i.val) N = ∑ i : Fin r, l i.val := by simp only [key]
-      _ = ∑ j ∈ Finset.range r, l j := (Finset.sum_range _).symm
-      _ = N := hl.1
-  case hleft =>
-    intro f hf
-    funext i
-    apply Fin.ext
-    change min ((Finsupp.onFinset (Finset.range r)
-        (fun j => if h : j < r then (f ⟨j, h⟩).val else 0) _) i.val) N = (f i).val
-    rw [Finsupp.onFinset_apply, dite_eq_left i.2, Fin.eta]
-    exact Nat.min_eq_left (Nat.lt_succ_iff.mp (f i).2)
-  case hright =>
-    intro l hl
-    rw [Finset.mem_finsuppAntidiag] at hl
-    apply Finsupp.ext
-    intro j
-    rw [Finsupp.onFinset_apply]
-    by_cases h : j < r
-    · rw [dite_eq_left h]
-      change min (l j) N = l j
-      exact Nat.min_eq_left (hl.1 ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _)
-        (Finset.mem_range.mpr h))
-    · rw [dite_eq_right h]
-      symm
-      by_contra hne
-      exact h (Finset.mem_range.mp (hl.2 (Finsupp.mem_support_iff.mpr hne)))
-  case hval =>
-    intro f _
-    simp only [Finsupp.onFinset_apply]
-    rw [Finset.prod_range (fun j => y (if h : j < r then (f ⟨j, h⟩).val else 0))]
-    exact Finset.prod_congr rfl (fun i _ => by rw [dite_eq_left i.2, Fin.eta])
+    have hlt (i : Fin r) : l i < N + 1 := Nat.lt_succ_of_le
+      (hl.1 ▸ Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
+  · simpa [Nat.mod_eq_of_lt (hlt _)] using hl.1
+  · ext i
+    simp [Nat.mod_eq_of_lt (hlt i)]
 
 /-- The linear recurrence at the level of power-series coefficients, from the ODE
 `F' * (1 - C) = r • (F * C')`. -/
@@ -398,9 +349,14 @@ theorem bell_convolution_linear_recurrence (c : ℕ → ℝ) (y : ℕ → ℝ)
     (n : ℝ) * conv n = ∑ m ∈ Finset.Icc 1 n, ((n + m * (r - 1) : ℕ) : ℝ) * c m * conv (n - m) :=
   bell_convolution_linear_recurrence_of_charZero c y r hr hBell n hn
 
-/-- The `k`-th summand of `hBell` is the normalized partial Bell polynomial
-`k! / n! * B_(n,k)(1! c₁, 2! c₂, ...)`. -/
-private lemma bell_summand_eq_partialBellPolynomial (c : ℕ → K) (n k : ℕ) :
+/-- **The coefficient sum as a partial Bell polynomial.** Let $K$ be a field of characteristic
+zero, let $c : \mathbb{N} \to K$ and let $B_{n,k}$ be the partial Bell polynomial. For all
+$n, k \in \mathbb{N}$,
+$$k! \sum_{j} \prod_{i=0}^{n} \frac{c_{i+1}^{\,j_i}}{j_i!} =
+\frac{k!}{n!}\, B_{n,k}(1!\, c_1, 2!\, c_2, \dots),$$
+the sum running over the tuples $j = (j_0, \dots, j_n)$ with entries in $\{0, \dots, n\}$,
+$\sum_i j_i = k$ and $\sum_i (i + 1)\, j_i = n$. -/
+theorem factorial_mul_sum_prod_pow_div_factorial_eq_partialBellPolynomial (c : ℕ → K) (n k : ℕ) :
     (k.factorial : K) *
       ∑ j ∈ (Fintype.piFinset (fun _ : Fin (n + 1) => Finset.range (n + 1))).filter
         (fun j => (∑ i, j i = k) ∧ (∑ i, (i.val + 1) * j i = n)),
@@ -445,6 +401,7 @@ theorem bell_convolution_linear_recurrence_partialBellPolynomial (c : ℕ → K)
       ∏ i, y ((f i).val);
     (n : K) * conv n = ∑ m ∈ Finset.Icc 1 n, ((n + m * (r - 1) : ℕ) : K) * c m * conv (n - m) :=
   bell_convolution_linear_recurrence_of_charZero c y r hr
-    (fun n => by simp only [hBell, bell_summand_eq_partialBellPolynomial]) n hn
+    (fun n => by
+      simp only [hBell, factorial_mul_sum_prod_pow_div_factorial_eq_partialBellPolynomial]) n hn
 
 end MetaMathlibExt

@@ -10,7 +10,7 @@
 - [Strong Markov property for everywhere-finite stopping times](strong-markov-chain.md)
 
 - [Discrete Dynkin martingale for a bounded observable](martingale-dynkin.md)
-- [Harmonic and superharmonic tests for a Markov chain](harmonic-and-superharmonic-tests-for-a-markov-chain.md)
+- [The neutral Wright–Fisher count is a martingale](harmonic-and-superharmonic-tests-for-a-markov-chain.md)
 - [Mean entrance time under a drift condition](sum-pow-restrict-compl-apply-univ-le.md)
 - [A first-passage bound](mul-one-sub-pow-restrict-compl-le-pow-ap.md)
 - [Uniform returns under a drift condition](of-real-exp-le-pow-apply.md)

@@ -36,3 +36,8 @@
 - [Cartier Dual Dual Nat Iso hom app](cartier-dual-dual-nat-iso-hom-app.md)
 - [Cartier Dual Dual Nat Iso inv app](cartier-dual-dual-nat-iso-inv-app.md)
 - [Cartier Dual Dual Iso hom naturality](cartier-dual-dual-iso-hom-naturality.md)
+
+## Constructions
+
+- [The finite group scheme of n-th roots of the powers of a unit](group-scheme-of-roots-of-powers-of-a-unit.md)
+- [Twisting a finite locally free group scheme by an unramified quadratic character](twist-by-an-unramified-quadratic-character.md)

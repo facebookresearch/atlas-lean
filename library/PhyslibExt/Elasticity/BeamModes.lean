@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Topology.Order.IntermediateValue
@@ -165,25 +166,14 @@ lemma beamMode_iteratedDeriv_four (k : ℕ+) (L ω x t : ℝ) :
   rw [h22, h2fun, iteratedDeriv_const_mul_field, beamMode_iteratedDeriv_two]
   ring
 
-/-- The second derivative of `s ↦ cos (ω s)` is `-ω ^ 2 cos (ω t)`. -/
-private lemma iteratedDeriv_two_cos_mul (ω t : ℝ) :
-    iteratedDeriv 2 (fun s : ℝ => Real.cos (ω * s)) t = -ω ^ 2 * Real.cos (ω * t) := by
-  have hl : ∀ s : ℝ, HasDerivAt (fun s : ℝ => ω * s) ω s := fun s => by
-    simpa using (hasDerivAt_id s).const_mul ω
-  have h1 : deriv (fun s : ℝ => Real.cos (ω * s)) = fun s => -Real.sin (ω * s) * ω := by
-    funext s
-    exact ((Real.hasDerivAt_cos (ω * s)).comp s (hl s)).deriv
-  have h2 : HasDerivAt (fun s : ℝ => -Real.sin (ω * s) * ω) (-(Real.cos (ω * t) * ω) * ω) t :=
-    (((Real.hasDerivAt_sin (ω * t)).comp t (hl t)).neg).mul_const ω
-  rw [iteratedDeriv_succ, iteratedDeriv_one, h1, h2.deriv]
-  ring
-
 /-- Second temporal derivative: `w_tt = -ω^2 * w`. -/
 lemma beamMode_iteratedDeriv_two_time (k : ℕ+) (L ω x t : ℝ) :
     iteratedDeriv 2 (fun s : ℝ => beamMode k L ω x s) t =
       -ω ^ 2 * beamMode k L ω x t := by
   unfold beamMode
-  rw [iteratedDeriv_const_mul_field, iteratedDeriv_two_cos_mul]
+  rw [iteratedDeriv_const_mul_field, iteratedDeriv_comp_const_mul Real.contDiff_cos,
+    Real.iteratedDeriv_even_cos 1]
+  simp
   ring
 
 /-- Simply supported curvature conditions: `w_xx = 0` at both ends. -/
@@ -221,81 +211,15 @@ noncomputable def beamModeEnergy (EI ρA L ω : ℝ) (k : ℕ+) (t : ℝ) : ℝ 
     (ρA * deriv (fun s : ℝ => beamMode k L ω x s) t ^ 2 +
       EI * iteratedDeriv 2 (fun y : ℝ => beamMode k L ω y t) x ^ 2) / 2
 
-private lemma cos_two_mul_integral_zero (k : ℕ+) {L : ℝ} (hL : 0 < L) :
-    ∫ x in (0 : ℝ)..L, Real.cos (2 * ((k : ℝ) * Real.pi * x / L)) = 0 := by
-  have hk : (0 : ℝ) < (k : ℝ) := by exact_mod_cast k.pos
-  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
-  have ha_pos : (0 : ℝ) < (k : ℝ) * Real.pi / L := by positivity
-  have hc0 : (2 : ℝ) * ((k : ℝ) * Real.pi / L) ≠ 0 := by positivity
-  have hlin2 : ∀ y : ℝ, deriv (fun y : ℝ => 2 * ((k : ℝ) * Real.pi * y / L)) y =
-      2 * ((k : ℝ) * Real.pi / L) := by
-    intro y
-    simp
-  have hGderiv : deriv (fun x : ℝ => Real.sin (2 * ((k : ℝ) * Real.pi * x / L)) /
-      (2 * ((k : ℝ) * Real.pi / L))) =
-      fun x => Real.cos (2 * ((k : ℝ) * Real.pi * x / L)) := by
-    funext x
-    rw [deriv_div_const]
-    rw [deriv_sin (by fun_prop)]
-    rw [hlin2 x]
-    field_simp
-  have hGdiff : ∀ x ∈ Set.uIcc (0 : ℝ) L, DifferentiableAt ℝ
-      (fun x : ℝ => Real.sin (2 * ((k : ℝ) * Real.pi * x / L)) /
-        (2 * ((k : ℝ) * Real.pi / L))) x := by
-    intro x _
-    fun_prop
-  have hGint : IntervalIntegrable
-      (deriv (fun x : ℝ => Real.sin (2 * ((k : ℝ) * Real.pi * x / L)) /
-        (2 * ((k : ℝ) * Real.pi / L)))) MeasureTheory.volume (0 : ℝ) L := by
-    rw [hGderiv]
-    apply Continuous.intervalIntegrable _ _ _
-    fun_prop
-  have hFTC := intervalIntegral.integral_deriv_eq_sub (a := (0 : ℝ)) (b := L)
-    (f := fun x : ℝ => Real.sin (2 * ((k : ℝ) * Real.pi * x / L)) /
-      (2 * ((k : ℝ) * Real.pi / L))) hGdiff hGint
-  rw [hGderiv] at hFTC
-  have hGL : Real.sin (2 * ((k : ℝ) * Real.pi * L / L)) /
-      (2 * ((k : ℝ) * Real.pi / L)) = 0 := by
-    have hLL : (k : ℝ) * Real.pi * L / L = ((k.val : ℕ) : ℝ) * Real.pi := by
-      have hL0 : L ≠ 0 := ne_of_gt hL
-      field_simp
-    have h2 : 2 * ((k : ℝ) * Real.pi * L / L) =
-        ((2 * (k.val : ℕ) : ℕ) : ℝ) * Real.pi := by
-      rw [hLL]
-      push_cast
-      ring
-    rw [h2, Real.sin_nat_mul_pi]
-    simp
-  have hG0 : Real.sin (2 * ((k : ℝ) * Real.pi * 0 / L)) /
-      (2 * ((k : ℝ) * Real.pi / L)) = 0 := by
-    simp
-  rw [hFTC, hGL, hG0, sub_zero]
-
 private lemma sin_sq_integral (k : ℕ+) {L : ℝ} (hL : 0 < L) :
     ∫ x in (0 : ℝ)..L, Real.sin ((k : ℝ) * Real.pi * x / L) ^ 2 = L / 2 := by
-  have hfun : (fun x : ℝ => Real.sin ((k : ℝ) * Real.pi * x / L) ^ 2) =
-      (fun x : ℝ => (1 : ℝ) / 2 - Real.cos (2 * ((k : ℝ) * Real.pi * x / L)) / 2) := by
-    funext x
-    rw [Real.sin_sq_eq_half_sub]
-  rw [hfun]
-  have h1 : IntervalIntegrable (fun _ : ℝ => (1 : ℝ) / 2) MeasureTheory.volume (0 : ℝ) L := by
-    apply Continuous.intervalIntegrable _ _ _
-    fun_prop
-  have h2 : IntervalIntegrable
-      (fun x : ℝ => Real.cos (2 * ((k : ℝ) * Real.pi * x / L)) / 2)
-      MeasureTheory.volume (0 : ℝ) L := by
-    apply Continuous.intervalIntegrable _ _ _
-    fun_prop
-  rw [intervalIntegral.integral_sub h1 h2]
-  have hconst : ∫ x in (0 : ℝ)..L, (1 : ℝ) / 2 = L / 2 := by
-    rw [intervalIntegral.integral_const]
-    simp
-    ring
-  have hcos : ∫ x in (0 : ℝ)..L, Real.cos (2 * ((k : ℝ) * Real.pi * x / L)) / 2 = 0 := by
-    rw [intervalIntegral.integral_div]
-    rw [cos_two_mul_integral_zero k hL]
-    simp
-  rw [hconst, hcos, sub_zero]
+  have hk : (0 : ℝ) < (k : ℝ) := by exact_mod_cast k.pos
+  have hc : (k : ℝ) * Real.pi / L ≠ 0 := by positivity
+  simp_rw [mul_div_right_comm ((k : ℝ) * Real.pi) _ L]
+  rw [intervalIntegral.integral_comp_mul_left (fun y => Real.sin y ^ 2) hc, mul_zero,
+    div_mul_cancel₀ _ hL.ne', integral_sin_sq, smul_eq_mul]
+  simp only [Real.sin_zero, Real.sin_nat_mul_pi, zero_mul, sub_zero, zero_add]
+  field_simp
 
 /-- The mode energy evaluates to
 `(L / 4) * (ρA * ω^2 * sin^2(ωt) + EI * (kπ / L)^4 * cos^2(ωt))`. -/
@@ -384,21 +308,9 @@ private def rotC (c : Fin 4 → ℝ) : Fin 4 → ℝ := ![c 1, -c 0, c 3, c 2]
 /-- The derivative of a family member is `β` times the member with coefficients `rotC c`. -/
 private lemma hasDerivAt_modeFamily (β : ℝ) (c : Fin 4 → ℝ) (x : ℝ) :
     HasDerivAt (modeFamily β c) (β * modeFamily β (rotC c) x) x := by
-  have hl : HasDerivAt (fun y : ℝ => β * y) β x := by
-    simpa using (hasDerivAt_id x).const_mul β
-  have h0 := (Real.hasDerivAt_cos (β * x)).comp x hl
-  have h1 := (Real.hasDerivAt_sin (β * x)).comp x hl
-  have h2 := (Real.hasDerivAt_cosh (β * x)).comp x hl
-  have h3 := (Real.hasDerivAt_sinh (β * x)).comp x hl
-  have h := (((h0.const_mul (c 0)).add (h1.const_mul (c 1))).add
-    (h2.const_mul (c 2))).add (h3.const_mul (c 3))
-  have hf : modeFamily β c = fun y => c 0 * (Real.cos ∘ fun y => β * y) y +
-      c 1 * (Real.sin ∘ fun y => β * y) y + c 2 * (Real.cosh ∘ fun y => β * y) y +
-      c 3 * (Real.sinh ∘ fun y => β * y) y := by
-    funext y
-    simp [modeFamily]
-  rw [hf]
-  convert h using 1
+  have hl : HasDerivAt (fun y : ℝ => β * y) β x := hasDerivAt_const_mul β
+  refine ((((hl.cos.const_mul (c 0)).add (hl.sin.const_mul (c 1))).add
+    (hl.cosh.const_mul (c 2))).add (hl.sinh.const_mul (c 3))).congr_deriv ?_
   simp [modeFamily, rotC]
   ring
 
@@ -672,7 +584,9 @@ lemma cantileverMode_beamEquation {EI ρA : ℝ} (hEI : 0 < EI) (hρ : 0 < ρA) 
       (fun s : ℝ => cantileverMode L z x * Real.cos (cantileverFreq EI ρA L z * s)) t =
       cantileverMode L z x * (-(cantileverFreq EI ρA L z) ^ 2 *
         Real.cos (cantileverFreq EI ρA L z * t)) := by
-    rw [iteratedDeriv_const_mul_field, iteratedDeriv_two_cos_mul]
+    rw [iteratedDeriv_const_mul_field, iteratedDeriv_comp_const_mul Real.contDiff_cos,
+      Real.iteratedDeriv_even_cos 1]
+    simp
   have hx : iteratedDeriv 4
       (fun y : ℝ => cantileverMode L z y * Real.cos (cantileverFreq EI ρA L z * t)) x =
       Real.cos (cantileverFreq EI ρA L z * t) * ((z / L) ^ 4 * cantileverMode L z x) := by

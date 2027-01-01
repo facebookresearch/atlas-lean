@@ -16,8 +16,8 @@ public import Mathlib.Algebra.MvPolynomial.Basic
 /-!
 # Whole polynomial diagrams and their actual exterior coefficient span
 
-The replacement is projectively cofibrant in the category of entire
-algebra diagrams. Its original augmentation to the affine algebra
+The replacement is a diagram of cofibrant polynomial algebras, natural
+in every family arrow. Its original augmentation to the affine algebra
 projection and its lift to QA form one actual augmentation square.
 Every polynomial and simplicial form generator is retained.
 
@@ -78,10 +78,14 @@ def IsProjectivelyCofibrantAlgebraDiagram (T : Families X ⥤ SAlg k) : Prop :=
     (∀ j, IsAlgebraTrivialFibration (p.app j)) →
       ∀ f : T ⟶ B, ∃ g : T ⟶ A, g ≫ p = f
 
-/-- QQ retains its original whole-diagram augmentation and actual QQ to QA square. -/
+/-- QQ retains its original whole-diagram augmentation and actual QQ to QA square. Each algebra of
+the diagram is cofibrant, as for a cofibrant replacement functor applied to every affine algebra.
+Projective cofibrancy of the whole diagram is not required: the families of a prestack need not
+form a small category, so a projectively cofibrant replacement by algebras in `Type u` need not
+exist. -/
 structure PolynomialAlgebraDiagram (Q : AlgebraReplacementFunctor k) (X : Prestack k) where
   algebra : Families X ⥤ SAlg k
-  cofibrant : IsProjectivelyCofibrantAlgebraDiagram algebra
+  cofibrant : ∀ j, IsAlgebraCofibrant (algebra.obj j)
   augmentation : algebra ⟶ algebraProjection X
   trivialFibration : ∀ j, IsAlgebraTrivialFibration (augmentation.app j)
   generators : Families X → SimplexCategoryᵒᵖ → Type u

@@ -27,15 +27,6 @@ The second denominator is exactly twice the first: $10000=100^2$, hence $\ln 100
 
 **Limiting case.** As $Q\downarrow\Lambda$ from above, $L\downarrow0$ and the expression diverges. Calculating $b_0$ and neglecting higher powers of $\alpha_s$ are perturbative steps; integrating the truncated equation and comparing its two values are exact algebra and calculus. Near the pole there is no small coupling to control the truncation. Confinement concerns physical states: isolated colored quarks and gluons are not observed, whereas hadrons are color singlets. The pole establishes neither that fact nor a Yang–Mills mass gap. See [Tong, *The Standard Model*, §3.1.1, Eqs. (3.11)–(3.15), and §3.1.5, “A Long Distance Confining Force”](https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf).
 
-## Depends on
-
-- [One-loop beta coefficient for three colors](one-loop-beta-coefficient.md)
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. P. Feynman, R. D. Field and G. C. Fox, "Quantum-chromodynamic approach for the large-transverse-momentum production of particles and jets", Physical Review D 18 (1978), 3320–3343: Sec. III A, Eq. (3.1), p. 3323, and the range of $\Lambda$, p. 3324. https://doi.org/10.1103/PhysRevD.18.3320. Open copy of the published article (a scan of the journal pages) in the authors' institutional repository: https://authors.library.caltech.edu/records/a8xmb-q6107 (file: https://authors.library.caltech.edu/api/records/a8xmb-q6107/files/FEYprd78.pdf/content; pp. 3323–3324 are pages 4–5 of the file)

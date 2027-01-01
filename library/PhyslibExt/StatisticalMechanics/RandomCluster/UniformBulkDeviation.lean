@@ -142,11 +142,13 @@ lemma ubd_avgWiredDensity_eq_sum (n : ℕ) (t : ℝ) :
               edgeMargProb (wiredFkProb (boxGraph d n) (boxBoundary d n) (fsc_logistic t) 2) e :=
   wpd_avgWiredDensity_eq_sum_edgeMarg (boxGraph d n) (boxBoundary d n) 2 t
 
-/-- Free uniform bulk deviation: for every edge `e'` and `t`, each box `Λ_n` has a bulk edge set
-with free marginals within `δ_n → 0` of the free density of `e'`, and the non-bulk edge
-fraction tends to zero. -/
+/-- At `q = 2`, for each nearest-neighbour edge `e'` of `Λ_N` and each real `t`, the free
+box marginals at `p = exp t / (1 + exp t)` on a set of edges of `Λ_n` differ from the free
+infinite-volume density of `e'` by at most `δ_n ≥ 0`, where `δ_n → 0`. The fraction of edges
+outside that set tends to zero, counting it as zero in an edgeless box. If `Λ_N` has no edges,
+there is no condition. -/
 def ubd_FreeUniformBulkDeviation (N : ℕ) : Prop :=
-  ∀ (e' : Sym2 (boxVerts d N)) (t : ℝ),
+  ∀ e' ∈ (boxGraph d N).edgeFinset, ∀ t : ℝ,
     ∃ (In : (n : ℕ) → Finset (Sym2 (boxVerts d n))) (δ : ℕ → ℝ),
       (∀ n, In n ⊆ (boxGraph d n).edgeFinset) ∧
       (∀ n, 0 ≤ δ n) ∧ Tendsto δ atTop (𝓝 0) ∧

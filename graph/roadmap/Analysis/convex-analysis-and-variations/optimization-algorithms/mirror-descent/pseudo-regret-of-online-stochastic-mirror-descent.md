@@ -15,12 +15,12 @@ $$
 $$
 
 where $D_{F^*}$ is the Bregman divergence built from the conjugate $F^*$ on $D^*$ (see the
-[gradient of the conjugate](gradient-of-the-conjugate-of-a-legendre-function.md)).
+[gradient of the conjugate](inverse-gradient-and-bregman-duality.md)).
 
 ## Depends on
 
 - [Legendre function](legendre-function.md)
-- [Gradient of the conjugate of a Legendre function](gradient-of-the-conjugate-of-a-legendre-function.md)
+- [Gradient of the conjugate of a Legendre function](inverse-gradient-and-bregman-duality.md)
 - [Online mirror descent with a Legendre function](online-mirror-descent-with-a-legendre-function.md)
 
 ## Proof depends on

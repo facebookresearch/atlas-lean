@@ -16,6 +16,7 @@ Then the restriction of the cotangent bundle projection $\pi|_L : L \to Q$ is a 
 
 - [Cotangent-fiber split-generation of the wrapped Fukaya category $\mathcal W(T^*Q)$](abouzaid-cotangent-fiber-generation-of-wrapped-fukaya-category.md)
 - [Exact, graded, and Spin Lagrangian branes](../exact-and-wrapped-fukaya-categories/exact-graded-and-spin-lagrangian-branes.md)
+- [Homotopy equivalences of CW complexes are detected by the fundamental group and the homology of universal covers](../../../../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/homotopy-equivalences-detected-on-universal-covers.md), for the last step
 
 ## Expansion
 
@@ -23,7 +24,9 @@ An expansion of the nearby Lagrangian homotopy-equivalence theorem breaks into:
 
 - **Ranking the fiber homology $\operatorname{rk} HF^*(T^*_q Q, L) = 1$:** proving from cotangent-fiber generation and Poincaré duality for $HF^*(L, L) \cong H^*(L)$ that the twisted complex over $C_{-*}(\Omega_q Q)$ associated to $L$ is invertible of rank $1$, giving a degree-$\pm 1$ map $\pi|_L : L \to Q$ (Fukaya–Seidel–Smith 2008; Abouzaid 2012 §2);
 - **Isomorphism on $\pi_1$ via covering spaces:** lifting $L$ to the universal cover $\widetilde Q$ and using non-vanishing of Floer cohomology with local systems to rule out nontrivial kernel or finite-index image of $(\pi|_L)_* : \pi_1(L) \to \pi_1(Q)$;
-- **Isomorphism on twisted homology and Whitehead's theorem:** deducing that $\pi|_L$ induces an isomorphism on $H_*(L; \mathbb Z[\pi_1(Q)]) \xrightarrow{\sim} H_*(Q; \mathbb Z[\pi_1(Q)])$ and concluding that $\pi|_L$ is a homotopy equivalence.
+- **Isomorphism on twisted homology:** proving that $\pi|_L$ induces an isomorphism $H_*(L; \mathbb Z[\pi_1(Q)]) \xrightarrow{\sim} H_*(Q; \mathbb Z[\pi_1(Q)])$.
+
+With the isomorphisms on $\pi_1$ and on twisted homology, the linked criterion for CW complexes shows that $\pi|_L$ is a homotopy equivalence. It applies because closed smooth manifolds have CW structures; a further expansion links this fact.
 
 ## Sources
 

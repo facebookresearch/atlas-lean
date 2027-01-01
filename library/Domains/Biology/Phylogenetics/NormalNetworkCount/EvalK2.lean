@@ -62,228 +62,60 @@ private theorem T0_0 : ι (markedTreeEGF (relOfList rel0) s0) = bb :=
   congrArg ι (markedTreeEGF_empty_congr _ _)
 
 private theorem T0_1 : ι (markedTreeEGF (relOfList rel0) s1) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel0) s1 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s1) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T0_0 (by decide +kernel)
 
 private theorem T0_2 : ι (markedTreeEGF (relOfList rel0) s2) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel0) s2 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s2) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T0_0 (by decide +kernel)
 
 private theorem T0_3 : ι (markedTreeEGF (relOfList rel0) s3) =
-    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel0) s3 (by decide)
-    []
-    (by decide) (by decide)
-    [(s2, s1), (s1, s2)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_1, T0_2] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s3) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_mutual T0_0 T0_1 T0_2 (by decide +kernel)
 
 private theorem T0_4 : ι (markedTreeEGF (relOfList rel0) s4) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel0) s4 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s4) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T0_0 (by decide +kernel)
 
 private theorem T0_5 : ι (markedTreeEGF (relOfList rel0) s5) =
-    (16 * bb ^ 3) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel0) s5 (by decide)
-    [s4, s1]
-    (by decide) (by decide)
-    [(s4, s1), (s1, s4)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_1, T0_4] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s5) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (16 * bb ^ 3) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_free T0_0 T0_1 T0_4 (by decide +kernel)
 
 private theorem T0_6 : ι (markedTreeEGF (relOfList rel0) s6) =
-    (16 * bb ^ 3) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel0) s6 (by decide)
-    [s4, s2]
-    (by decide) (by decide)
-    [(s4, s2), (s2, s4)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_2, T0_4] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s6) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (16 * bb ^ 3) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_free T0_0 T0_2 T0_4 (by decide +kernel)
 
 private theorem T0_7 : ι (markedTreeEGF (relOfList rel0) s7) =
-    (160 * bb ^ 6 + 16 * bb ^ 8) / (2 - bb ^ 2) ^ 5 := by
-  have h := egf_rec_list (relOfList rel0) s7 (by decide)
-    [s3]
-    (by decide) (by decide)
-    [(s6, s1), (s5, s2), (s4, s3), (s3, s4), (s2, s5), (s1, s6)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_1, T0_2, T0_3, T0_4, T0_5, T0_6] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s7) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (160 * bb ^ 6 + 16 * bb ^ 8) / (2 - bb ^ 2) ^ 5 :=
+  egf_triple T0_0 T0_1 T0_2 T0_4 T0_3 T0_5 T0_6 (by decide +kernel)
 
 private theorem T0_8 : ι (markedTreeEGF (relOfList rel0) s8) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel0) s8 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s8) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T0_0 (by decide +kernel)
 
 private theorem T0_9 : ι (markedTreeEGF (relOfList rel0) s9) =
-    (16 * bb ^ 3) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel0) s9 (by decide)
-    [s8, s1]
-    (by decide) (by decide)
-    [(s8, s1), (s1, s8)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_1, T0_8] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s9) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (16 * bb ^ 3) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_free T0_0 T0_1 T0_8 (by decide +kernel)
 
 private theorem T0_10 : ι (markedTreeEGF (relOfList rel0) s10) =
-    (16 * bb ^ 3) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel0) s10 (by decide)
-    [s8, s2]
-    (by decide) (by decide)
-    [(s8, s2), (s2, s8)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_2, T0_8] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s10) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (16 * bb ^ 3) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_free T0_0 T0_2 T0_8 (by decide +kernel)
 
 private theorem T0_11 : ι (markedTreeEGF (relOfList rel0) s11) =
-    (160 * bb ^ 6 + 16 * bb ^ 8) / (2 - bb ^ 2) ^ 5 := by
-  have h := egf_rec_list (relOfList rel0) s11 (by decide)
-    [s3]
-    (by decide) (by decide)
-    [(s10, s1), (s9, s2), (s8, s3), (s3, s8), (s2, s9), (s1, s10)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_1, T0_2, T0_3, T0_8, T0_9, T0_10] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s11) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (160 * bb ^ 6 + 16 * bb ^ 8) / (2 - bb ^ 2) ^ 5 :=
+  egf_triple T0_0 T0_1 T0_2 T0_8 T0_3 T0_9 T0_10 (by decide +kernel)
 
 private theorem T0_12 : ι (markedTreeEGF (relOfList rel0) s12) =
-    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel0) s12 (by decide)
-    []
-    (by decide) (by decide)
-    [(s8, s4), (s4, s8)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_4, T0_8] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s12) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_mutual T0_0 T0_4 T0_8 (by decide +kernel)
 
 private theorem T0_13 : ι (markedTreeEGF (relOfList rel0) s13) =
-    (160 * bb ^ 6 + 16 * bb ^ 8) / (2 - bb ^ 2) ^ 5 := by
-  have h := egf_rec_list (relOfList rel0) s13 (by decide)
-    [s12]
-    (by decide) (by decide)
-    [(s12, s1), (s9, s4), (s8, s5), (s5, s8), (s4, s9), (s1, s12)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_1, T0_4, T0_5, T0_8, T0_9, T0_12] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s13) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (160 * bb ^ 6 + 16 * bb ^ 8) / (2 - bb ^ 2) ^ 5 :=
+  egf_triple T0_0 T0_4 T0_8 T0_1 T0_12 T0_5 T0_9 (by decide +kernel)
 
 private theorem T0_14 : ι (markedTreeEGF (relOfList rel0) s14) =
-    (160 * bb ^ 6 + 16 * bb ^ 8) / (2 - bb ^ 2) ^ 5 := by
-  have h := egf_rec_list (relOfList rel0) s14 (by decide)
-    [s12]
-    (by decide) (by decide)
-    [(s12, s2), (s10, s4), (s8, s6), (s6, s8), (s4, s10), (s2, s12)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T0_0, T0_2, T0_4, T0_6, T0_8, T0_10, T0_12] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel0) s14) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (160 * bb ^ 6 + 16 * bb ^ 8) / (2 - bb ^ 2) ^ 5 :=
+  egf_triple T0_0 T0_4 T0_8 T0_2 T0_12 T0_6 T0_10 (by decide +kernel)
 
 private theorem T0_15 : ι (markedTreeEGF (relOfList rel0) s15) =
     (1024 * bb ^ 7 + 2560 * bb ^ 9 + 384 * bb ^ 11) / (2 - bb ^ 2) ^ 7 := by
@@ -317,100 +149,28 @@ private theorem T2_0 : ι (markedTreeEGF (relOfList rel2) s0) = bb :=
   congrArg ι (markedTreeEGF_empty_congr _ _)
 
 private theorem T2_1 : ι (markedTreeEGF (relOfList rel2) s1) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel2) s1 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T2_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel2) s1) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T2_0 (by decide +kernel)
 
 private theorem T2_2 : ι (markedTreeEGF (relOfList rel2) s2) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel2) s2 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T2_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel2) s2) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T2_0 (by decide +kernel)
 
 private theorem T2_3 : ι (markedTreeEGF (relOfList rel2) s3) =
-    (8 * bb ^ 3 + 4 * bb ^ 5) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel2) s3 (by decide)
-    [s1]
-    (by decide) (by decide)
-    [(s2, s1), (s1, s2)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T2_0, T2_1, T2_2] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel2) s3) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (8 * bb ^ 3 + 4 * bb ^ 5) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_one_way T2_0 T2_1 T2_2 (by decide +kernel)
 
 private theorem T2_4 : ι (markedTreeEGF (relOfList rel2) s4) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel2) s4 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T2_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel2) s4) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T2_0 (by decide +kernel)
 
 private theorem T2_5 : ι (markedTreeEGF (relOfList rel2) s5) =
-    (8 * bb ^ 3 + 4 * bb ^ 5) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel2) s5 (by decide)
-    [s1]
-    (by decide) (by decide)
-    [(s4, s1), (s1, s4)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T2_0, T2_1, T2_4] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel2) s5) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (8 * bb ^ 3 + 4 * bb ^ 5) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_one_way T2_0 T2_1 T2_4 (by decide +kernel)
 
 private theorem T2_6 : ι (markedTreeEGF (relOfList rel2) s6) =
-    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel2) s6 (by decide)
-    []
-    (by decide) (by decide)
-    [(s4, s2), (s2, s4)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T2_0, T2_2, T2_4] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel2) s6) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_mutual T2_0 T2_2 T2_4 (by decide +kernel)
 
 private theorem T2_7 : ι (markedTreeEGF (relOfList rel2) s7) =
     (64 * bb ^ 6 + 64 * bb ^ 8) / (2 - bb ^ 2) ^ 5 := by
@@ -435,20 +195,8 @@ private theorem T3_0 : ι (markedTreeEGF (relOfList rel3) s0) = bb :=
   congrArg ι (markedTreeEGF_empty_congr _ _)
 
 private theorem T3_1 : ι (markedTreeEGF (relOfList rel3) s1) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel3) s1 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T3_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel3) s1) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T3_0 (by decide +kernel)
 
 -- Class 4: 2 marks, forbidden pairs [(0, 1), (1, 0)] (by position).
 private abbrev rel4 : List (NetMark 2 × NetMark 2) := [(.attach 0, .green 0),
@@ -458,52 +206,16 @@ private theorem T4_0 : ι (markedTreeEGF (relOfList rel4) s0) = bb :=
   congrArg ι (markedTreeEGF_empty_congr _ _)
 
 private theorem T4_1 : ι (markedTreeEGF (relOfList rel4) s1) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel4) s1 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T4_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel4) s1) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T4_0 (by decide +kernel)
 
 private theorem T4_2 : ι (markedTreeEGF (relOfList rel4) s2) =
-    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 := by
-  have h := egf_rec_list (relOfList rel4) s2 (by decide)
-    [s0]
-    (by decide) (by decide)
-    []
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T4_0] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel4) s2) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (2 * bb ^ 2) / (2 - bb ^ 2) ^ 1 :=
+  egf_singleton T4_0 (by decide +kernel)
 
 private theorem T4_3 : ι (markedTreeEGF (relOfList rel4) s3) =
-    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 := by
-  have h := egf_rec_list (relOfList rel4) s3 (by decide)
-    []
-    (by decide) (by decide)
-    [(s2, s1), (s1, s2)]
-    (by decide +kernel) (by decide +kernel)
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil] at h
-  rw [T4_0, T4_1, T4_2] at h
-  rw [eq_div_iff (pow_ne_zero _ hne)]
-  have key : ι (markedTreeEGF (relOfList rel4) s3) = _ / (2 - bb ^ 2) := (eq_div_iff hne).mpr h
-  rw [key]
-  have h2 := hne
-  field_simp
-  ring
+    (8 * bb ^ 5) / (2 - bb ^ 2) ^ 3 :=
+  egf_pair_mutual T4_0 T4_1 T4_2 (by decide +kernel)
 
 -- The acyclic placements: the block of the mark at each position.
 private abbrev Dc0 : List (List (Option (Fin 2))) :=

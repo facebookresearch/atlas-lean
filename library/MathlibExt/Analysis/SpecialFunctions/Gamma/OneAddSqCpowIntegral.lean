@@ -60,52 +60,6 @@ private theorem integrableOn_scaledGamma {a : ℂ} (ha : 0 < a.re) {r : ℝ} (hr
   rw [scaledGammaIntegral ha hr]
   exact mul_ne_zero (by simp [hr.ne']) (Complex.Gamma_ne_zero_of_re_pos ha)
 
-private theorem integrable_one_add_sq_rpow_neg {c : ℝ} (hc : 1 / 2 < c) :
-    Integrable (fun x : ℝ => (1 + x ^ 2) ^ (-c)) := by
-  have hpt : ∀ x : ℝ, (0 : ℝ) < 1 + x ^ 2 := fun x => by positivity
-  have htail : ∀ x : ℝ, 1 ≤ |x| → (1 + x ^ 2) ^ (-c) ≤ |x| ^ (-(2 * c)) := by
-    intro x hx
-    have hx0 : (0 : ℝ) < |x| := lt_of_lt_of_le one_pos hx
-    have hsq : |x| ^ (2 : ℝ) ≤ 1 + x ^ 2 := by
-      rw [show ((2 : ℝ)) = ((2 : ℕ) : ℝ) from by norm_num, Real.rpow_natCast, sq_abs]
-      linarith [sq_nonneg x]
-    calc (1 + x ^ 2) ^ (-c) ≤ (|x| ^ (2 : ℝ)) ^ (-c) :=
-          Real.rpow_le_rpow_of_nonpos (Real.rpow_pos_of_pos hx0 2) hsq (by linarith)
-      _ = |x| ^ (-(2 * c)) := by
-          rw [← Real.rpow_mul hx0.le]
-          ring_nf
-  have hcont : Continuous (fun x : ℝ => (1 + x ^ 2) ^ (-c)) :=
-    (continuous_const.add (continuous_pow 2)).rpow_const fun x => Or.inl (hpt x).ne'
-  have hmid : IntegrableOn (fun x : ℝ => (1 + x ^ 2) ^ (-c)) (Icc (-1) 1) :=
-    hcont.continuousOn.integrableOn_Icc
-  have hright : IntegrableOn (fun x : ℝ => (1 + x ^ 2) ^ (-c)) (Ioi 1) := by
-    refine Integrable.mono' ((integrableOn_Ioi_rpow_of_lt (by linarith : -(2*c) < -1)
-      one_pos)) (hcont.measurable.aestronglyMeasurable.restrict) ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    rw [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos (hpt x) _)]
-    have h1x : 1 ≤ |x| := by
-      rw [le_abs]; left; exact le_of_lt hx
-    calc (1 + x ^ 2) ^ (-c) ≤ |x| ^ (-(2 * c)) := htail x h1x
-      _ = x ^ (-(2 * c)) := by rw [abs_of_pos (lt_trans one_pos hx)]
-  have hleft : IntegrableOn (fun x : ℝ => (1 + x ^ 2) ^ (-c)) (Iio (-1)) := by
-    have : IntegrableOn (fun x : ℝ => (1 + (-x) ^ 2) ^ (-c)) (Ioi 1) := by
-      simpa [neg_sq] using hright
-    have hneg := this.comp_neg
-    simpa [neg_sq, Set.neg_Ioi] using hneg
-  have hunion : IntegrableOn (fun x : ℝ => (1 + x ^ 2) ^ (-c))
-      (Iio (-1) ∪ Icc (-1) 1 ∪ Ioi 1) := (hleft.union hmid).union hright
-  have hcover : Iio (-1 : ℝ) ∪ Icc (-1) 1 ∪ Ioi 1 = Set.univ := by
-    ext x
-    simp only [Set.mem_union, Set.mem_Iio, Set.mem_Icc, Set.mem_Ioi, Set.mem_univ, iff_true]
-    rcases lt_trichotomy x (-1) with h | h | h
-    · exact Or.inl (Or.inl h)
-    · exact Or.inl (Or.inr ⟨le_of_eq h.symm, by linarith⟩)
-    · rcases le_or_gt x 1 with h2 | h2
-      · exact Or.inl (Or.inr ⟨le_of_lt h, h2⟩)
-      · exact Or.inr h2
-  rw [← integrableOn_univ]
-  exact hunion.mono_set hcover.symm.subset
-
 private theorem integrable_uncurry_kernel {a : ℂ} (ha : 1 / 2 < a.re) :
     Integrable (Function.uncurry fun (x : ℝ) (t : ℝ) =>
         ((Real.exp (-((1 + x ^ 2) * t)) : ℝ) : ℂ) * ((t : ℝ) : ℂ) ^ (a - 1))
@@ -144,8 +98,11 @@ private theorem integrable_uncurry_kernel {a : ℂ} (ha : 1 / 2 < a.re) :
       have := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := a.re) (r := 1 + x ^ 2)
         ha0 (hpt x)
       simpa [sub_re, one_re] using this
-    refine MeasureTheory.Integrable.congr
-      ((integrable_one_add_sq_rpow_neg ha).const_mul (Real.Gamma a.re)) ?_
+    have hint : Integrable (fun x : ℝ => (1 + x ^ 2) ^ (-a.re)) := by
+      simpa only [Real.norm_eq_abs, sq_abs, show -(2 * a.re) / 2 = -a.re by ring] using
+        integrable_rpow_neg_one_add_norm_sq (E := ℝ) (μ := volume) (r := 2 * a.re)
+          (by simpa using (div_lt_iff₀' zero_lt_two).mp ha)
+    refine (hint.const_mul (Real.Gamma a.re)).congr ?_
     refine Filter.Eventually.of_forall fun x => ?_
     show Real.Gamma a.re * (1 + x ^ 2) ^ (-a.re)
       = ∫ t in Ioi (0 : ℝ), ‖((Real.exp (-((1 + x ^ 2) * t)) : ℝ) : ℂ)

@@ -31,4 +31,17 @@ example (A B : Type*) [Group A] [Group B] (x : A ≀ᵣ B) (hx : {b : B | x.left
 example (G : Type) [Group G] : verbalSubgroup ∅ G = ⊥ := by
   simp [verbalSubgroup]
 
+/-- With the single law `x₀`, every element is a value of a word in the law, so the verbal
+subgroup is the whole group. -/
+example (G : Type) [Group G] : verbalSubgroup {FreeGroup.of 0} G = ⊤ :=
+  eq_top_iff.2 fun x _ => Subgroup.subset_normalClosure ⟨FreeGroup.of 0, rfl, fun _ => x, by simp⟩
+
+/-- The word `x₀` evaluates to the first assigned element. -/
+example (g : ℕ → Multiplicative (ZMod 5)) : FreeGroup.lift g (FreeGroup.of 0) = g 0 := by
+  simp
+
+/-- The empty word evaluates to the identity in any group. -/
+example (g : ℕ → Multiplicative (ZMod 5)) : FreeGroup.lift g 1 = 1 := by
+  simp
+
 end KourovkaNotebookSharedTest

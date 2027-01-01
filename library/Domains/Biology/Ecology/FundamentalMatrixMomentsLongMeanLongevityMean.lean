@@ -56,7 +56,7 @@ noncomputable def longMean {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ) : S → ℝ :=
   Matrix.vecMul (fun _ => 1) (fundamentalMatrix U)
 
-private theorem pathWeight_nonneg {S : Type*} [Fintype S] [DecidableEq S]
+theorem pathWeight_nonneg {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ) (hU0 : ∀ i j, 0 ≤ U i j)
     (hUsub : ∀ j, ∑ i, U i j ≤ 1) (j : S) (l : List S) :
     0 ≤ pathWeight U j l := by
@@ -64,11 +64,11 @@ private theorem pathWeight_nonneg {S : Type*} [Fintype S] [DecidableEq S]
   | nil => exact sub_nonneg.mpr (hUsub j)
   | cons x l ih => exact mul_nonneg (hU0 x j) (ih x)
 
-private def paths {S : Type*} [Fintype S] [DecidableEq S] : ℕ → Finset (List S)
+def paths {S : Type*} [Fintype S] [DecidableEq S] : ℕ → Finset (List S)
   | 0 => ∅
   | n + 1 => insert [] ((Finset.univ ×ˢ paths n).image fun p : S × List S => p.1 :: p.2)
 
-private theorem mem_paths {S : Type*} [Fintype S] [DecidableEq S]
+theorem mem_paths {S : Type*} [Fintype S] [DecidableEq S]
     (n : ℕ) (l : List S) : l ∈ paths n ↔ l.length < n := by
   induction n generalizing l with
   | zero => simp [paths]
@@ -77,7 +77,7 @@ private theorem mem_paths {S : Type*} [Fintype S] [DecidableEq S]
     | nil => simp [paths]
     | cons x l => simp [paths, Finset.mem_image, ih]
 
-private theorem sum_paths {S : Type*} [Fintype S] [DecidableEq S]
+theorem sum_paths {S : Type*} [Fintype S] [DecidableEq S]
     (n : ℕ) (f : List S → ℝ) :
     ∑ l ∈ paths (n + 1), f l = f [] + ∑ x, ∑ l ∈ paths n, f (x :: l) := by
   rw [paths, Finset.sum_insert (by simp)]
@@ -87,7 +87,7 @@ private theorem sum_paths {S : Type*} [Fintype S] [DecidableEq S]
   · intro a ha b hb h
     exact Prod.ext (List.cons.inj h).1 (List.cons.inj h).2
 
-private theorem longMean_equation {S : Type*} [Fintype S] [DecidableEq S]
+theorem longMean_equation {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ) (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1)
     (j : S) : longMean U j = 1 + ∑ i, U i j * longMean U i := by
   have hdet := (Matrix.isUnit_iff_isUnit_det _).1
@@ -100,7 +100,7 @@ private theorem longMean_equation {S : Type*} [Fintype S] [DecidableEq S]
   simp only [Pi.sub_apply, Matrix.vecMul, dotProduct] at hj
   simpa only [mul_comm] using (eq_add_of_sub_eq hj)
 
-private theorem path_sums_le {S : Type*} [Fintype S] [DecidableEq S]
+theorem path_sums_le {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ) (hU0 : ∀ i j, 0 ≤ U i j)
     (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1) (n : ℕ) :
     ∀ j, (∑ l ∈ paths n, pathWeight U j l) ≤ 1 ∧
@@ -141,7 +141,7 @@ private theorem path_sums_le {S : Type*} [Fintype S] [DecidableEq S]
           rw [Finset.sum_add_distrib]
           linarith [longMean_equation U hρ j]
 
-private theorem path_summable {S : Type*} [Fintype S] [DecidableEq S]
+theorem path_summable {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ) (hU0 : ∀ i j, 0 ≤ U i j)
     (hUsub : ∀ j, ∑ i, U i j ≤ 1)
     (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1) (j : S) :
@@ -174,7 +174,7 @@ private def listCasesEquiv (S : Type*) : Unit ⊕ (S × List S) ≃ List S where
   left_inv := by intro x; rcases x with u | ⟨x, l⟩ <;> rfl
   right_inv := by intro l; cases l <;> rfl
 
-private theorem tsum_list {S : Type*} [Fintype S] (f : List S → ℝ)
+theorem tsum_list {S : Type*} [Fintype S] (f : List S → ℝ)
     (hf : Summable f) : ∑' l, f l = f [] + ∑ x, ∑' l, f (x :: l) := by
   let g := f ∘ listCasesEquiv S
   have hg : Summable g := (listCasesEquiv S).summable_iff.2 hf
@@ -191,7 +191,7 @@ private theorem tsum_list {S : Type*} [Fintype S] (f : List S → ℝ)
   rw [hprod]
   simp [g, listCasesEquiv, tsum_fintype]
 
-private theorem path_mass_one {S : Type*} [Fintype S] [DecidableEq S]
+theorem path_mass_one {S : Type*} [Fintype S] [DecidableEq S]
     (U : Matrix S S ℝ) (hU0 : ∀ i j, 0 ≤ U i j)
     (hUsub : ∀ j, ∑ i, U i j ≤ 1)
     (hρ : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1) :

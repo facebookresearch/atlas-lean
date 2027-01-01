@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/intron-cluster-splicing-quantification/intron-clusters-and-their-excision-proportions/excision-proportions-of-a-sample.md"}], "id": "af_724dd3795eb995bd1ff8aa36", "object": [{"location": {"declaration": "Cslib.Bioinformatics.IntronClusters.SampleCounts.proportions"}}]}

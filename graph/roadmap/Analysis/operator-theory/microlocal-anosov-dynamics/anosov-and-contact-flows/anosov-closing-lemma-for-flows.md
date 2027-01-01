@@ -16,23 +16,27 @@ $$
 d(\varphi_t(x), \varphi_t(y)) \le C\,d(\varphi_T(x), x) \qquad \text{for all } t \in [0, \min(T, T')].
 $$
 
-## Expansion
-
-A complete expansion of the flow closing lemma should establish:
-
-- **Flowbox charts and local Poincaré sections:** cover $M$ by finitely many smooth flowboxes transverse to $X$ and construct uniform hyperbolic transition maps between local sections carrying the splitting $E_s \oplus E_u$.
-- **Shadowing of periodic pseudo-orbits for flows:** adapt discrete-time hyperbolic shadowing to sequences of local Poincaré transitions with variable return times, yielding a unique periodic point on the section through $x$ near the return and bounding $|T' - T|$ and $d(\varphi_t(x), \varphi_t(y))$ linearly in $d(\varphi_T(x), x)$.
-
 ## Depends on
 
 - [Anosov flow and hyperbolic cotangent splitting](anosov-flow-and-hyperbolic-splitting.md)
 
 ## Proof depends on
 
+- [Riemannian exponential map, injectivity radius and injectivity domain](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/README.md), for the charts along the orbit
 - [Anosov flow and hyperbolic cotangent splitting](anosov-flow-and-hyperbolic-splitting.md)
+- [Closed hyperbolic sequences of maps with one gap](../../../../Dynamics/smooth-dynamics/shadowing-lemma/closed-hyperbolic-sequences-with-one-gap.md)
+
+## Expansion
+
+A good expansion divides the orbit segment into $N = \lfloor T \rfloor$ parts of equal length. It applies the lemma on closed sequences with one gap to the flow in exponential charts at the $N$ points of division, with the splitting into $E_s$, $E_u$ and the direction of the flow.
+
+## Related topics
+
 - [Anosov–Bowen shadowing lemma](../../../../Dynamics/smooth-dynamics/shadowing-lemma/hyperbolic-has-shadowing.md)
 
 ## Sources
 
 - A. Katok and B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, Cambridge University Press, 1995, Theorem 18.1.7, [DOI: 10.1017/CBO9780511809187](https://doi.org/10.1017/CBO9780511809187).
 - T. Fisher and B. Hasselblatt, *Hyperbolic Flows*, Zurich Lectures in Advanced Mathematics, EMS, 2019, Theorem 5.3.11, [DOI: 10.4171/200](https://doi.org/10.4171/200).
+
+The statement in this form, for all $T \ge 1$ and without a transitivity assumption, is derived here.

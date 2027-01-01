@@ -535,15 +535,21 @@ private theorem card_lt_cladeUnion {ℓ : Y} {U : Finset (Finset Y)} (hU : IsSub
   have := Finset.card_pos.2 (hU.1 D hD)
   omega
 
-omit [DecidableEq Y] in
-/-- A node other than `ρ` is reachable from the target of the edge leaving `ρ`. -/
-private theorem reflTransGen_of_ua_edge {r v : SDAGNode Y}
-    (hone : ∀ y, (SDAGNode.ua, y) ∈ E → y = r) (hv : Relation.ReflTransGen (Edge E) SDAGNode.ua v)
-    (hvua : v ≠ SDAGNode.ua) :
-    Relation.ReflTransGen (Edge E) r v := by
-  rcases Relation.ReflTransGen.cases_head hv with rfl | ⟨d, hd, hdv⟩
-  · exact absurd rfl hvua
-  · exact hone d hd ▸ hdv
+/-- For a right-unique relation `R`, if `a` and `b` are both reachable from `u` and both
+step to `c`, then `a = b` provided no nonempty `R`-path leads from `c` back to `c`. -/
+private theorem eq_of_common_successor {α : Type*} {R : α → α → Prop} {u a b c : α}
+    (huniq : Relator.RightUnique R) (hacyc : ¬ Relation.TransGen R c c)
+    (ha : Relation.ReflTransGen R u a) (hb : Relation.ReflTransGen R u b)
+    (hac : R a c) (hbc : R b c) : a = b := by
+  have eq_of_path {x y} (hxc : R x c) (hyc : R y c)
+      (hxy : Relation.ReflTransGen R x y) : x = y := by
+    rcases hxy.cases_head with heq | ⟨d, hxd, hdy⟩
+    · exact heq
+    · have : d = c := huniq hxd hxc
+      subst d
+      exact (hacyc (.tail' hdy hyc)).elim
+  exact (Relation.ReflTransGen.total_of_right_unique huniq ha hb).elim
+    (eq_of_path hac hbc) (fun hba => (eq_of_path hbc hac hba).symm)
 
 namespace IsHistorySDAG
 
@@ -645,108 +651,41 @@ theorem isHistory_iff :
   constructor
   · rintro ⟨-, hua, hpair⟩
     refine ⟨?_, hua⟩
-    obtain ⟨e₀, he₀⟩ := Finset.card_eq_one.1 hua
-    have hone : ∀ y, (SDAGNode.ua, y) ∈ E → y = e₀.2 := by
-      intro y hy
-      have : (SDAGNode.ua, y) ∈ E.filter fun e => e.1 = SDAGNode.ua :=
-        Finset.mem_filter.2 ⟨hy, rfl⟩
-      rw [he₀, Finset.mem_singleton] at this
-      rw [← this]
-    have hmem : e₀ ∈ E.filter fun e => e.1 = SDAGNode.ua := by
-      rw [he₀]
-      exact Finset.mem_singleton_self e₀
-    have he₀E : e₀ ∈ E := (Finset.mem_filter.1 hmem).1
-    -- Uniqueness of the descending edge of a node-clade pair.
-    have huniq : ∀ ℓ U, SDAGNode.node ℓ U ∈ V → ∀ w₁ w₂, (SDAGNode.node ℓ U, w₁) ∈ E →
-        (SDAGNode.node ℓ U, w₂) ∈ E → cladeUnion w₁ = cladeUnion w₂ → w₁ = w₂ := by
-      intro ℓ U hv w₁ w₂ h₁ h₂ heq
-      have hC := h.descends ℓ U w₁ h₁
-      have hcard := hpair ℓ U hv _ hC
-      have m₁ : (SDAGNode.node ℓ U, w₁) ∈ E.filter
-          fun e => e.1 = SDAGNode.node ℓ U ∧ cladeUnion e.2 = cladeUnion w₁ :=
-        Finset.mem_filter.2 ⟨h₁, rfl, rfl⟩
-      have m₂ : (SDAGNode.node ℓ U, w₂) ∈ E.filter
-          fun e => e.1 = SDAGNode.node ℓ U ∧ cladeUnion e.2 = cladeUnion w₁ :=
-        Finset.mem_filter.2 ⟨h₂, rfl, heq.symm⟩
-      have := Finset.card_le_one.1 hcard.le _ m₁ _ m₂
-      exact (Prod.mk.inj this).2
-    -- Two parents of a node reachable from a common node other than `ρ` coincide.
-    have key : ∀ n, ∀ u ∈ V, u ≠ SDAGNode.ua → (cladeUnion u).card = n → ∀ x y c,
-        Relation.ReflTransGen (Edge E) u x → Relation.ReflTransGen (Edge E) u y →
-        (x, c) ∈ E → (y, c) ∈ E → x = y := by
-      intro n
-      induction n using Nat.strong_induction_on with
-      | _ n ih =>
-        intro u hu hua' hn x y c hx hy hxc hyc
-        have hcV := (h.edge_mem _ hxc).2
-        have hcua : c ≠ SDAGNode.ua := fun hc => h.not_mem_to_ua _ (hc ▸ hxc)
-        cases u with
-        | ua => exact absurd rfl hua'
-        | node ℓ U =>
-          have hUpart := h.isSubpartition ℓ U hu
-          have hcne : (cladeUnion c).Nonempty := by
-            cases c with
-            | ua => exact absurd rfl hcua
-            | node ℓc Uc => exact cladeUnion_nonempty (h.isSubpartition ℓc Uc hcV)
-          -- A child `d` of `u` from which `c` is reachable has the clade of `c` when `c` is a
-          -- child of `u` too.
-          have same_clade : ∀ d d', (SDAGNode.node ℓ U, d) ∈ E → (SDAGNode.node ℓ U, d') ∈ E →
-              cladeUnion c ⊆ cladeUnion d → cladeUnion c ⊆ cladeUnion d' →
-              cladeUnion d = cladeUnion d' := by
-            intro d d' hd hd' hcd hcd'
-            by_contra hne
-            have hdisj := hUpart.2.1 _ (h.descends ℓ U d hd) _ (h.descends ℓ U d' hd') hne
-            obtain ⟨a, ha⟩ := hcne
-            exact Finset.disjoint_left.1 hdisj (hcd ha) (hcd' ha)
-          rcases Relation.ReflTransGen.cases_head hx with rfl | ⟨c₁, hc₁, hc₁x⟩ <;>
-            rcases Relation.ReflTransGen.cases_head hy with hyu | ⟨c₂, hc₂, hc₂y⟩
-          · exact hyu
-          · -- `x = u`: then `c` is a child of `u` and is reachable from the child `c₂`.
-            have hc₂ua : c₂ ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ hc₂)
-            have hcc₂ : cladeUnion c ⊆ cladeUnion c₂ :=
-              h.cladeUnion_subset_of_reflTransGen (Relation.ReflTransGen.tail hc₂y hyc) hc₂ua
-            have hcl := same_clade c c₂ hxc hc₂ le_rfl hcc₂
-            have : c = c₂ := huniq ℓ U hu c c₂ hxc hc₂ hcl
-            subst this
-            exact absurd (Relation.TransGen.tail' hc₂y hyc) (h.not_transGen_self c)
-          · subst hyu
-            have hc₁ua : c₁ ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ hc₁)
-            have hcc₁ : cladeUnion c ⊆ cladeUnion c₁ :=
-              h.cladeUnion_subset_of_reflTransGen (Relation.ReflTransGen.tail hc₁x hxc) hc₁ua
-            have hcl := same_clade c c₁ hyc hc₁ le_rfl hcc₁
-            have : c = c₁ := huniq ℓ U hu c c₁ hyc hc₁ hcl
-            subst this
-            exact absurd (Relation.TransGen.tail' hc₁x hxc) (h.not_transGen_self c)
-          · have hc₁ua : c₁ ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ hc₁)
-            have hc₂ua : c₂ ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ hc₂)
-            have hcc₁ : cladeUnion c ⊆ cladeUnion c₁ :=
-              h.cladeUnion_subset_of_reflTransGen (Relation.ReflTransGen.tail hc₁x hxc) hc₁ua
-            have hcc₂ : cladeUnion c ⊆ cladeUnion c₂ :=
-              h.cladeUnion_subset_of_reflTransGen (Relation.ReflTransGen.tail hc₂y hyc) hc₂ua
-            have : c₁ = c₂ := huniq ℓ U hu c₁ c₂ hc₁ hc₂ (same_clade c₁ c₂ hc₁ hc₂ hcc₁ hcc₂)
-            subst this
-            have hlt := (h.edge_cladeUnion hc₁ hua').2
-            rw [hn] at hlt
-            exact ih _ hlt c₁ (h.edge_mem _ hc₁).2 hc₁ua rfl x y c hc₁x hc₂y hxc hyc
     intro a b c hac hbc
-    have hrV : e₀.2 ∈ V := (h.edge_mem _ he₀E).2
-    have hrua : e₀.2 ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua e₀.1 (by
-      rw [← h']; exact he₀E)
-    by_cases ha : a = SDAGNode.ua <;> by_cases hb : b = SDAGNode.ua
-    · rw [ha, hb]
-    · subst ha
-      have hc : c = e₀.2 := hone c hac
-      subst hc
-      have hbr := reflTransGen_of_ua_edge hone (h.reachable b (h.edge_mem _ hbc).1) hb
-      exact absurd (Relation.TransGen.tail' hbr hbc) (h.not_transGen_self _)
-    · subst hb
-      have hc : c = e₀.2 := hone c hbc
-      subst hc
-      have har := reflTransGen_of_ua_edge hone (h.reachable a (h.edge_mem _ hac).1) ha
-      exact absurd (Relation.TransGen.tail' har hac) (h.not_transGen_self _)
-    · exact key _ e₀.2 hrV hrua rfl a b c
-        (reflTransGen_of_ua_edge hone (h.reachable a (h.edge_mem _ hac).1) ha)
-        (reflTransGen_of_ua_edge hone (h.reachable b (h.edge_mem _ hbc).1) hb) hac hbc
+    -- Keep only edges that can lead to the common child `c`.
+    let R (u v : SDAGNode Y) := Edge E u v ∧ Relation.ReflTransGen (Edge E) v c
+    obtain ⟨ℓ, hℓ⟩ : (cladeUnion c).Nonempty := by
+      cases c with
+      | ua => exact (h.not_mem_to_ua a hac).elim
+      | node k U => exact cladeUnion_nonempty (h.isSubpartition k U (h.edge_mem _ hac).2)
+    have mem {u v} (huv : R u v) : ℓ ∈ cladeUnion v :=
+      h.cladeUnion_subset_of_reflTransGen huv.2 (fun heq => h.not_mem_to_ua u (heq ▸ huv.1)) hℓ
+    -- Sibling clades containing `ℓ` coincide, and each clade has just one descending edge.
+    have huniq : Relator.RightUnique R := by
+      intro u x y hx hy
+      cases u with
+      | ua =>
+        exact congrArg Prod.snd (Finset.card_le_one.1 hua.le
+          (.ua, x) (Finset.mem_filter.2 ⟨hx.1, rfl⟩) (.ua, y) (Finset.mem_filter.2 ⟨hy.1, rfl⟩))
+      | node k U =>
+        have hu := (h.edge_mem _ hx.1).1
+        have hC := h.descends k U x hx.1
+        have heq : cladeUnion y = cladeUnion x := by
+          by_contra hne
+          have hd := (h.isSubpartition k U hu).2.1 _ (h.descends k U y hy.1) _ hC hne
+          exact Finset.disjoint_left.1 hd (mem hy) (mem hx)
+        exact congrArg Prod.snd (Finset.card_le_one.1 (hpair k U hu _ hC).le
+          (.node k U, x) (Finset.mem_filter.2 ⟨hx.1, rfl, rfl⟩)
+          (.node k U, y) (Finset.mem_filter.2 ⟨hy.1, rfl, heq⟩))
+    have path {x} (hxc : Edge E x c) : Relation.ReflTransGen R .ua x := by
+      have hx := h.reachable x (h.edge_mem _ hxc).1
+      replace hxc := Relation.ReflTransGen.single hxc
+      induction hx with
+      | refl => exact .refl
+      | tail _ huv ih => exact (ih (.head huv hxc)).tail ⟨huv, hxc⟩
+    exact eq_of_common_successor huniq
+      (fun hc => h.not_transGen_self c (Relation.TransGen.mono (r := R) (fun _ _ e => e.1) _ _ hc))
+      (path hac) (path hbc) ⟨hac, .refl⟩ ⟨hbc, .refl⟩
   · rintro ⟨ht, hua⟩
     refine ⟨h, hua, fun ℓ U hv C hC => ?_⟩
     obtain ⟨w, hw, hwC⟩ := h.exists_descending ℓ U hv C hC
@@ -766,58 +705,16 @@ theorem isHistory_iff :
       have hw'ua : w' ≠ SDAGNode.ua := fun h' => h.not_mem_to_ua _ (h' ▸ he)
       have r₁ := (h.mem_cladeUnion_iff hw'V hw'ua ℓ').1 (he2 ▸ hℓ')
       have r₂ := (h.mem_cladeUnion_iff hwV hwua ℓ').1 (hwC ▸ hℓ')
-      by_contra hne
-      -- Two nodes from which a common node is reachable are comparable.
-      have htot : Relation.ReflTransGen (Edge E) w' w ∨ Relation.ReflTransGen (Edge E) w w' :=
-        ((Relation.ReflTransGen.total_of_right_unique ht.flip (Relation.reflTransGen_swap.2 r₁)
-          (Relation.reflTransGen_swap.2 r₂)).imp Relation.reflTransGen_swap.1
-          Relation.reflTransGen_swap.1).symm
-      rcases htot with h₁₂ | h₂₁
-      · rcases Relation.ReflTransGen.cases_tail h₁₂ with h' | ⟨p, hp, hpw⟩
-        · exact hne h'.symm
-        · have : p = SDAGNode.node ℓ U := ht hpw hw
-          subst this
-          exact h.not_transGen_self _ (Relation.TransGen.head' he hp)
-      · rcases Relation.ReflTransGen.cases_tail h₂₁ with h' | ⟨p, hp, hpw⟩
-        · exact hne h'
-        · have : p = SDAGNode.node ℓ U := ht hpw he
-          subst this
-          exact h.not_transGen_self _ (Relation.TransGen.head' hw hp)
+      -- In the reversed graph both children are reachable from the same leaf.
+      exact eq_of_common_successor (c := .node ℓ U) ht.flip
+        (fun hc => h.not_transGen_self _ (Relation.transGen_swap.1 hc))
+        (Relation.reflTransGen_swap.2 r₁) (Relation.reflTransGen_swap.2 r₂) he hw
     · rintro rfl
       exact ⟨hw, rfl, hwC⟩
 
 end IsHistorySDAG
 
 /-! ### Unions -/
-
-/-- **Unions of history sDAGs.** For a type $Y$ of labels, the graph union
-$(V \cup V', E \cup E')$ of two history sDAGs $(V, E)$ and $(V', E')$ on $Y$ is a history sDAG.
-
-Source: W. Dumm, M. Barker, W. Howard-Snyder, W. S. DeWitt III and F. A. Matsen IV, *Representing
-and extending ensembles of parsimonious evolutionary histories with a directed acyclic graph*,
-J. Math. Biol. 87 (2023), 75, Lemma 6. -/
-theorem IsHistorySDAG.union {V' : Finset (SDAGNode Y)} {E' : Finset (SDAGNode Y × SDAGNode Y)}
-    (h : IsHistorySDAG V E) (h' : IsHistorySDAG V' E') : IsHistorySDAG (V ∪ V') (E ∪ E') where
-  ua_mem := Finset.mem_union_left _ h.ua_mem
-  isSubpartition ℓ U hv := (Finset.mem_union.1 hv).elim (h.isSubpartition ℓ U)
-    (h'.isSubpartition ℓ U)
-  edge_mem e he := (Finset.mem_union.1 he).elim
-    (fun he => ⟨Finset.mem_union_left _ (h.edge_mem e he).1,
-      Finset.mem_union_left _ (h.edge_mem e he).2⟩)
-    (fun he => ⟨Finset.mem_union_right _ (h'.edge_mem e he).1,
-      Finset.mem_union_right _ (h'.edge_mem e he).2⟩)
-  reachable v hv := (Finset.mem_union.1 hv).elim
-    (fun hv => Relation.ReflTransGen.mono (fun _ _ hab => Finset.mem_union_left _ hab) _ _
-      (h.reachable v hv))
-    (fun hv => Relation.ReflTransGen.mono (fun _ _ hab => Finset.mem_union_right _ hab) _ _
-      (h'.reachable v hv))
-  not_mem_to_ua v hv := (Finset.mem_union.1 hv).elim (h.not_mem_to_ua v) (h'.not_mem_to_ua v)
-  descends ℓ U w hw := (Finset.mem_union.1 hw).elim (h.descends ℓ U w) (h'.descends ℓ U w)
-  exists_descending ℓ U hv C hC := (Finset.mem_union.1 hv).elim
-    (fun hv => (h.exists_descending ℓ U hv C hC).imp fun _ hw =>
-      ⟨Finset.mem_union_left _ hw.1, hw.2⟩)
-    (fun hv => (h'.exists_descending ℓ U hv C hC).imp fun _ hw =>
-      ⟨Finset.mem_union_right _ hw.1, hw.2⟩)
 
 /-- **The history sDAG of a collection of history sDAGs.** For a type $Y$ of labels and a finite
 collection $T$ of history sDAGs $(V_t, E_t)$ on $Y$, the graph
@@ -859,6 +756,18 @@ theorem isHistorySDAG_sdagOf
     · obtain ⟨t, ht, hvt⟩ := Finset.mem_biUnion.1 hv
       exact ((hT t ht).exists_descending ℓ U hvt C hC).imp fun _ hw =>
         ⟨Finset.mem_biUnion.2 ⟨t, ht, hw.1⟩, hw.2⟩
+
+/-- **Unions of history sDAGs.** For a type $Y$ of labels, the graph union
+$(V \cup V', E \cup E')$ of two history sDAGs $(V, E)$ and $(V', E')$ on $Y$ is a history sDAG.
+
+Source: W. Dumm, M. Barker, W. Howard-Snyder, W. S. DeWitt III and F. A. Matsen IV, *Representing
+and extending ensembles of parsimonious evolutionary histories with a directed acyclic graph*,
+J. Math. Biol. 87 (2023), 75, Lemma 6. -/
+theorem IsHistorySDAG.union {V' : Finset (SDAGNode Y)} {E' : Finset (SDAGNode Y × SDAGNode Y)}
+    (h : IsHistorySDAG V E) (h' : IsHistorySDAG V' E') : IsHistorySDAG (V ∪ V') (E ∪ E') := by
+  have hua : SDAGNode.ua ∈ V ∪ V' := Finset.mem_union_left _ h.ua_mem
+  simpa only [sdagOf, Finset.biUnion_insert, Finset.singleton_biUnion, Finset.insert_eq_of_mem hua]
+    using isHistorySDAG_sdagOf (T := {(V, E), (V', E')}) (by simp [h, h'])
 
 /-- **A collection of histories lies in its history sDAG.** For a type $Y$ of labels and a finite
 collection $T$ of histories on $Y$, every member of $T$ is a history in the history sDAG
@@ -913,12 +822,6 @@ private theorem exists_isChoice : ∃ σ, IsChoice V E σ := by
   dsimp only
   rw [dite_eq_left hex]
   exact hex.choose_spec
-
-private theorem mem_of_reflTransGen_sel {r : SDAGNode Y} {σ : SDAGNode Y → Finset Y → SDAGNode Y}
-    {v : SDAGNode Y} (hv : Relation.ReflTransGen (Sel E r σ) SDAGNode.ua v) : v ∈ V := by
-  induction hv with
-  | refl => exact h.ua_mem
-  | tail _ hzv _ => exact (h.edge_mem _ hzv.1).2
 
 /-- The selected graph is a history. -/
 private theorem isHistory_selGraph {r : SDAGNode Y} {σ : SDAGNode Y → Finset Y → SDAGNode Y}
@@ -1014,37 +917,30 @@ private theorem reflTransGen_sel_update {r : SDAGNode Y} {σ : SDAGNode Y → Fi
       · simp only [hc, ↓reduceIte]
         exact hb
 
-/-- Every node other than `ρ` reached from `ρ` lies on the selected path of some choice. -/
-private theorem exists_sel_of_transGen {v : SDAGNode Y}
-    (hv : Relation.TransGen (Edge E) SDAGNode.ua v) :
+/-- In a history sDAG `(V, E)` over labels with decidable equality, if `(a, b) ∈ E`, some
+root edge and choice of children select a path from `ρ` to `a` and the edge `(a, b)`. -/
+private theorem exists_sel_of_edge {a b : SDAGNode Y} (hab : (a, b) ∈ E) :
     ∃ r σ, (SDAGNode.ua, r) ∈ E ∧ IsChoice V E σ ∧
-      Relation.ReflTransGen (Sel E r σ) SDAGNode.ua v := by
-  classical
-  induction hv with
-  | single hab =>
+      Relation.ReflTransGen (Sel E r σ) SDAGNode.ua a ∧ Sel E r σ a b := by
+  have ha := h.reachable a (h.edge_mem _ hab).1
+  induction ha generalizing b with
+  | refl =>
     obtain ⟨σ, hσ⟩ := h.exists_isChoice
-    exact ⟨_, σ, hab, hσ, Relation.ReflTransGen.single ⟨hab, Or.inl ⟨rfl, rfl⟩⟩⟩
-  | tail hax hxw ih =>
-    rename_i x w
-    obtain ⟨r, σ, hr, hσ, hreach⟩ := ih
-    have hxua : x ≠ SDAGNode.ua := fun hx => h.not_transGen_self _ (hx ▸ hax)
-    cases x with
-    | ua => exact absurd rfl hxua
+    exact ⟨b, σ, hab, hσ, .refl, hab, Or.inl ⟨rfl, rfl⟩⟩
+  | @tail x a _ hxa ih =>
+    obtain ⟨r, σ, hr, hσ, hreach, hsel⟩ := ih hxa
+    cases a with
+    | ua => exact (h.not_mem_to_ua x hxa).elim
     | node ℓ U =>
-      have hC := h.descends ℓ U w hxw
-      refine ⟨r, fun v C => if v = SDAGNode.node ℓ U ∧ C = cladeUnion w then w else σ v C, hr,
-        fun ℓ' U' hv' C' hC' => ?_, ?_⟩
-      · by_cases hc : SDAGNode.node ℓ' U' = SDAGNode.node ℓ U ∧ C' = cladeUnion w
-        · dsimp only
-          rw [ite_eq_left hc]
-          obtain ⟨h1, rfl⟩ := hc
-          rw [h1]
-          exact ⟨hxw, rfl⟩
-        · dsimp only
-          rw [ite_eq_right hc]
-          exact hσ ℓ' U' hv' C' hC'
-      · exact Relation.ReflTransGen.tail (h.reflTransGen_sel_update hreach)
-          ⟨hxw, Or.inr ⟨ℓ, U, rfl, cladeUnion w, hC, by simp⟩⟩
+      refine ⟨r, fun v C => if v = .node ℓ U ∧ C = cladeUnion b then b else σ v C, hr,
+        fun ℓ' U' hv' C' hC' => ?_, h.reflTransGen_sel_update (hreach.tail hsel),
+        hab, Or.inr ⟨ℓ, U, rfl, cladeUnion b, h.descends ℓ U b hab, by simp⟩⟩
+      dsimp only
+      split
+      next hc =>
+        rw [hc.1, hc.2]
+        exact ⟨hab, rfl⟩
+      next => exact hσ ℓ' U' hv' C' hC'
 
 /-- **Every edge lies in a history.** Let $(V, E)$ be a history sDAG. Every edge of $E$ is an edge
 of some history in $(V, E)$.
@@ -1056,43 +952,9 @@ theorem exists_mem_historiesIn {e : SDAGNode Y × SDAGNode Y} (he : e ∈ E) :
     ∃ t ∈ historiesIn V E, e ∈ t.2 := by
   classical
   obtain ⟨a, b⟩ := e
-  -- A selection containing the edge `(a, b)`.
-  obtain ⟨r, σ, hr, hσ, hab⟩ : ∃ r σ, (SDAGNode.ua, r) ∈ E ∧ IsChoice V E σ ∧
-      Relation.ReflTransGen (Sel E r σ) SDAGNode.ua a ∧ Sel E r σ a b := by
-    cases a with
-    | ua =>
-      obtain ⟨σ, hσ⟩ := h.exists_isChoice
-      exact ⟨b, σ, he, hσ, Relation.ReflTransGen.refl, he, Or.inl ⟨rfl, rfl⟩⟩
-    | node ℓ U =>
-      have haua : SDAGNode.node ℓ U ≠ SDAGNode.ua := fun h' => by cases h'
-      have hreach := h.reachable _ (h.edge_mem _ he).1
-      have htrans : Relation.TransGen (Edge E) SDAGNode.ua (SDAGNode.node ℓ U) := by
-        rcases Relation.ReflTransGen.cases_head hreach with h' | ⟨d, hd, hdv⟩
-        · exact absurd h'.symm haua
-        · exact Relation.TransGen.head' hd hdv
-      obtain ⟨r, σ, hr, hσ, hreach'⟩ := h.exists_sel_of_transGen htrans
-      have hC := h.descends ℓ U b he
-      refine ⟨r, fun v C => if v = SDAGNode.node ℓ U ∧ C = cladeUnion b then b else σ v C, hr,
-        fun ℓ' U' hv' C' hC' => ?_, h.reflTransGen_sel_update hreach',
-        he, Or.inr ⟨ℓ, U, rfl, cladeUnion b, hC, by simp⟩⟩
-      by_cases hc : SDAGNode.node ℓ' U' = SDAGNode.node ℓ U ∧ C' = cladeUnion b
-      · dsimp only
-        rw [ite_eq_left hc]
-        obtain ⟨h1, rfl⟩ := hc
-        rw [h1]
-        exact ⟨he, rfl⟩
-      · dsimp only
-        rw [ite_eq_right hc]
-        exact hσ ℓ' U' hv' C' hC'
-  refine ⟨selGraph V E r σ, mem_historiesIn.2 ⟨?_, ?_, h.isHistory_selGraph hr hσ⟩, ?_⟩
-  · intro v hv
-    simp only [selGraph, Finset.mem_filter] at hv
-    exact hv.1
-  · intro e he
-    simp only [selGraph, Finset.mem_filter] at he
-    exact he.1
-  · simp only [selGraph, Finset.mem_filter]
-    exact ⟨hab.2.1, hab.2, hab.1⟩
+  obtain ⟨r, σ, hr, hσ, hreach, hsel⟩ := h.exists_sel_of_edge he
+  exact ⟨selGraph V E r σ, mem_historiesIn.2 ⟨Finset.filter_subset _ _, Finset.filter_subset _ _,
+    h.isHistory_selGraph hr hσ⟩, Finset.mem_filter.2 ⟨he, hsel, hreach⟩⟩
 
 /-- **A history sDAG is determined by its histories.** Let $(V, E)$ be a history sDAG on a type $Y$
 of labels. The history sDAG constructed from the finite set of the histories in $(V, E)$, the graph

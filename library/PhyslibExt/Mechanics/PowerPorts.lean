@@ -427,11 +427,11 @@ lemma inverseSquarePotential_not_continuousAt_zero [Nontrivial E] {μ : ℝ} (h�
 open scoped Matrix Time
 open _root_.Mechanics.RigidMotionPorts _root_.Units.EngineeringFrames
 
-/-- Planar rigid-body power port: for a body of mass `m > 0` with constant moment of inertia
-`J > 0` about the fixed axis through its centre of mass, centre-of-mass velocity `V` of class `C¹`
-and actual rotation angle `θ` of class `C²` about the axis, the declared balances `m V' = F` and
-`J θ'' = τ` give `d/dt (m ‖V‖² / 2 + J θ'² / 2) = ⟪F, V⟫ + τ θ'`. -/
-lemma planarRigid_power_port {m J : ℝ} (_hm : 0 < m) (_hJ : 0 < J) {V F : ℝ → E}
+/-- Planar rigid-body power port: for real scalars `m` and `J` (no positivity assumption on `m`
+or `J` is needed), centre-of-mass velocity `V` of class `C¹`, and rotation angle `θ` of class
+`C²`, the balances `m V' = F` and `J θ'' = τ` give
+`d/dt (m ‖V‖² / 2 + J θ'² / 2) = ⟪F, V⟫ + τ θ'`. -/
+lemma planarRigid_power_port {m J : ℝ} {V F : ℝ → E}
     {θ τ : ℝ → ℝ} (hV : ContDiff ℝ 1 V) (hθ : ContDiff ℝ 2 θ) (hF : ∀ t, m • deriv V t = F t)
     (hτ : ∀ t, J * deriv (deriv θ) t = τ t) (t : ℝ) :
     HasDerivAt (fun s => m * ‖V s‖ ^ 2 / 2 + J * deriv θ s ^ 2 / 2)
@@ -449,16 +449,16 @@ lemma planarRigid_power_port {m J : ℝ} (_hm : 0 < m) (_hJ : 0 < J) {V F : ℝ 
     ring
   exact htr.add hrot
 
-/-- A wrong torque sign fails the power balance: for the planar body (`m, J > 0`, `V` of class
-`C¹`, `θ` of class `C²`, `m V' = F` and `J θ'' = τ` at every time), where `τ θ' ≠ 0` the kinetic
-energy does not have the rate `⟪F, V⟫ + (-τ) θ'`. -/
-lemma planarRigid_power_port_neg_torque {m J : ℝ} (hm : 0 < m) (hJ : 0 < J) {V F : ℝ → E}
+/-- A wrong torque sign fails the power balance: for any real scalars `m` and `J`, `V` of class
+`C¹`, `θ` of class `C²`, with `m V' = F` and `J θ'' = τ` at every time, where `τ θ' ≠ 0` the
+kinetic energy does not have the rate `⟪F, V⟫ + (-τ) θ'`. -/
+lemma planarRigid_power_port_neg_torque {m J : ℝ} {V F : ℝ → E}
     {θ τ : ℝ → ℝ} (hV : ContDiff ℝ 1 V) (hθ : ContDiff ℝ 2 θ) (hF : ∀ t, m • deriv V t = F t)
     (hτ : ∀ t, J * deriv (deriv θ) t = τ t) {t : ℝ} (hτθ : τ t * deriv θ t ≠ 0) :
     ¬ HasDerivAt (fun s => m * ‖V s‖ ^ 2 / 2 + J * deriv θ s ^ 2 / 2)
       (inner ℝ (F t) (V t) + -τ t * deriv θ t) t := by
   intro h
-  have h' := planarRigid_power_port hm hJ hV hθ hF hτ t
+  have h' := planarRigid_power_port hV hθ hF hτ t
   have heq := h.unique h'
   apply hτθ
   linarith

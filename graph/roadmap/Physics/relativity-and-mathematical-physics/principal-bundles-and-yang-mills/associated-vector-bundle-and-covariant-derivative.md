@@ -32,12 +32,12 @@ where $F_A \in \Omega^2(M; \operatorname{ad} P)$ is the bundle-valued curvature 
 
 ## Depends on
 
-- [Principal bundles and Ehresmann connections](principal-bundle-and-ehresmann-connection.md)
+- [Principal bundles and Ehresmann connections](principal-ehresmann-connections.md)
 - [Curvature two-form and Cartan's second structure equation](curvature-two-form-and-structure-equation.md)
 
 ## Proof depends on
 
-- [Principal bundles and Ehresmann connections](principal-bundle-and-ehresmann-connection.md)
+- [Principal bundles and Ehresmann connections](principal-ehresmann-connections.md)
 - [Curvature two-form and Cartan's second structure equation](curvature-two-form-and-structure-equation.md)
 
 ## Sources

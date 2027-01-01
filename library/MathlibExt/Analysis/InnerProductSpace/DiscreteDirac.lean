@@ -488,17 +488,16 @@ private lemma dirac_green_identity (m : ℝ) (z k : ℂ) (hk0 : k ≠ 0) (hk : �
     simpa only [es, add_comm] using h.trans e1
 
 /-- The enclosure (1.9) for the coordinatewise point spectrum of the discrete Dirac operator on
-`ℓ²(ℤ, ℂ²)`, with nonnegative mass `m` and summable potential operator norms: every `z` in the
+`ℓ²(ℤ, ℂ²)`, with real mass `m` and summable potential operator norms: every `z` in the
 point spectrum satisfies
 `|z² - m²| * |z² - m² - 4| ≤ (|z + m| + |z - m|)² * (∑ₙ ‖Vₙ‖)²`.
 The two coordinate equations defining the operator are given in `discreteDiracPointSpectrum`. -/
-theorem discreteDirac_eigenvalue_bound_of_mem_pointSpectrum (m : ℝ) (_hm : 0 ≤ m)
+theorem discreteDirac_eigenvalue_bound_of_mem_pointSpectrum (m : ℝ)
     (V : ℤ → EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
     (hV : Summable (fun n : ℤ => ‖V n‖)) :
     discreteDiracPointSpectrum m V ⊆
       {z : ℂ | ‖z ^ 2 - (m : ℂ) ^ 2‖ * ‖z ^ 2 - (m : ℂ) ^ 2 - 4‖ ≤
         (‖z + (m : ℂ)‖ + ‖z - (m : ℂ)‖) ^ 2 * (∑' n : ℤ, ‖V n‖) ^ 2} := by
-  clear _hm
   intro z hz
   obtain ⟨ψ, hψsum, hψne, hψeq⟩ := hz
   have ht := square_summable_tends_zero hψsum
@@ -569,16 +568,16 @@ theorem discreteDirac_eigenvalue_bound_of_mem_pointSpectrum (m : ℝ) (_hm : 0 �
 
 /-- The enclosure (1.9) for an eigenvalue `z` of the discrete Dirac operator on `ℓ²(ℤ, ℂ²)`:
 `|z² - m²| * |z² - m² - 4| ≤ (|z + m| + |z - m|)² * (∑ₙ ‖Vₙ‖)²`.
-The mass `m` is nonnegative, `hBound` is a uniform bound on the potential operator norms,
+Here `m` is any real mass, `hBound` is a uniform bound on the potential operator norms,
 and those norms are summable. The sitewise operator formula is given by
 `discreteDirac_apply_zero` and `discreteDirac_apply_one`. -/
-theorem discreteDirac_eigenvalue_bound_of_hasEigenvalue (m : ℝ) (hm : 0 ≤ m)
+theorem discreteDirac_eigenvalue_bound_of_hasEigenvalue (m : ℝ)
     (V : ℤ → EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))
     (hV : Summable (fun n ↦ ‖V n‖)) {C : ℝ} (hBound : ∀ n, ‖V n‖ ≤ C) {z : ℂ}
     (hz : Module.End.HasEigenvalue (discreteDirac m V hBound).toLinearMap z) :
     ‖z ^ 2 - (m : ℂ) ^ 2‖ * ‖z ^ 2 - (m : ℂ) ^ 2 - 4‖ ≤
       (‖z + (m : ℂ)‖ + ‖z - (m : ℂ)‖) ^ 2 * (∑' n : ℤ, ‖V n‖) ^ 2 := by
-  apply discreteDirac_eigenvalue_bound_of_mem_pointSpectrum m hm V hV
+  apply discreteDirac_eigenvalue_bound_of_mem_pointSpectrum m V hV
   rw [discreteDiracPointSpectrum_eq m V hBound]
   exact hz
 

@@ -12,7 +12,7 @@ The axioms, for all $a, b, c, d, e, e', c' \in C$ and streams $x, y, z, z' \in \
 6. Finite continuity: for every $T'$ and $x \in X_{T'}$, the sets $\{y \in X_{T'} : y \succ x\}$ and $\{y \in X_{T'} : y \prec x\}$ are open in $X_{T'}$.
 7. Tail continuity: if $x \succ c$, there is $\tau$ with $x_{T'} c \succ c$ for all $T' \ge \tau$; if $x \prec c$, there is $\tau$ with $x_{T'} c \prec c$ for all $T' \ge \tau$.
 
-**Theorem.** The preference $\succsim$ satisfies Axioms 1–7 if and only if there are nonconstant continuous $u, v : C \to \mathbb R$ and $0 < \delta < 1$ such that $\succsim$ is represented on $\mathcal F$ by $x \mapsto u(x_0) + \sum_{t=1}^\infty \delta^t v(x_t)$.
+**Theorem.** Axioms 1–7 are sufficient for a representation: if the preference $\succsim$ satisfies them, there are nonconstant continuous $u, v : C \to \mathbb R$ and $0 < \delta < 1$ such that $\succsim$ is represented on $\mathcal F$ by $x \mapsto u(x_0) + \sum_{t=1}^\infty \delta^t v(x_t)$. Conversely, a preference with such a representation satisfies Axioms 1–7 when every $x \in \mathcal F$ has a constant equivalent, that is, some $c \in C$ with $x \sim c$, and when some $c, c' \in C$ satisfy both $u(c) > u(c')$ and $v(c) > v(c')$. This converse is derived here.
 
 ## Depends on
 

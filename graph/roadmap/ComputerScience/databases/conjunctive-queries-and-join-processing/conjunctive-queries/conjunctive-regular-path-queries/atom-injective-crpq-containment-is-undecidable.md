@@ -11,15 +11,13 @@ Deciding whether one conjunctive regular path query is contained in another when
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The Post correspondence problem over two letters with nonempty words is undecidable](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-with-nonempty-words-over-two-letters-is-undecidable.md)
+- [The Post correspondence problem reduces to atom-injective CRPQ containment](pcp-reduces-to-atom-injective-crpq-containment.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md): a decision procedure for containment, composed with the reduction, would decide the Post correspondence problem over two letters with nonempty words.
 
-## Expansion
+## Remarks
 
-The proof reduces from the Post correspondence problem. From an instance $(u_1, v_1), \dots, (u_\ell, v_\ell)$ it builds Boolean CRPQs $Q_1$ and $Q_2$ of very simple shape, with no infinite language on the right-hand side, such that the instance has a solution if and only if $Q_1 \not\subseteq_{a\text{-}inj} Q_2$. Containment under atom-injective semantics is characterized by atom-injective expansions of $Q_1$: conjunctive queries obtained from an ordinary expansion by identifying pairs of variables that do not lie on a common atom. An intricate encoding makes every counterexample, that is an atom-injective expansion of $Q_1$ admitting no homomorphism from an expansion of $Q_2$ that is injective on each atom, spell out a solution of the instance, with the simple-path requirement doing the work that standard semantics cannot.
-
-The same source shows that under query-injective semantics CRPQ/CRPQ containment is in PSPACE (and PSPACE-complete).
-
-A good expansion links pages for the characterization of atom-injective containment by atom-injective expansions and for the encoding of Post correspondence instances into the queries $Q_1$ and $Q_2$.
+The source's claims beyond the statement above. The same source shows that under query-injective semantics CRPQ/CRPQ containment is in PSPACE (and PSPACE-complete).
 
 ## Sources
 

@@ -362,7 +362,10 @@ inductive RationalExpression (C : CubicalSources I f n) :
       RationalExpression C N q (fun R a ↦ P R a 0) (fun R a ↦ B R a 0)
 
 variable {I f n} in
-/-- The local generator carries the canonical torsion/quotient derivation above. -/
+/-- The local generator carries the canonical torsion/quotient derivation above.
+The body does not use the argument `_E`: the value is read off the basis `B` in its type.
+`_E` is kept as the explicit subject, which fixes `B` and allows the notation `E.value R a`
+used by `rationalExpression_independent` to compare derivations with different bases. -/
 def RationalExpression.value {C : CubicalSources I f n}
     {N : Fin (n + 1) → X.Modules} {q : ∀ i : Fin (n+1), RationalSection (N i)}
     {P : ∀ (R : CommRingCat.{0}) (a : Spec R ⟶ Y), Presentations f N R a}

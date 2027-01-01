@@ -7,4 +7,4 @@ successor of a halted configuration is that configuration itself.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Pointwise step agreement on the two-sided tape with absorbing halted configurations is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Pointwise step agreement on the two-sided tape with absorbing halted configurations is proved here.

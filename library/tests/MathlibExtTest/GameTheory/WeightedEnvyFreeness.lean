@@ -73,14 +73,14 @@ private theorem hEF1 : IsEF1 v alloc := by
 
 -- Forward use: EF1 implies WEF1 for the equal-entitlement instance.
 example : IsWEF1 v wgt alloc :=
-  (isWEF1_iff_isEF1_of_equal_entitlements v wgt alloc hv hw h_equal).mpr hEF1
+  (isWEF1_iff_isEF1_of_equal_entitlements v wgt alloc hw h_equal).mpr hEF1
 
 -- Backward use: WEF1 implies EF1 for the equal-entitlement instance.
 example (h : IsWEF1 v wgt alloc) : IsEF1 v alloc :=
-  (isWEF1_iff_isEF1_of_equal_entitlements v wgt alloc hv hw h_equal).mp h
+  (isWEF1_iff_isEF1_of_equal_entitlements v wgt alloc hw h_equal).mp h
 
 -- The specialized equivalence on the concrete instance.
 example : IsWEF1 v wgt alloc ↔ IsEF1 v alloc :=
-  isWEF1_iff_isEF1_of_equal_entitlements v wgt alloc hv hw h_equal
+  isWEF1_iff_isEF1_of_equal_entitlements v wgt alloc hw h_equal
 
 end MathlibExtTest.GameTheory.WeightedEnvyFreeness

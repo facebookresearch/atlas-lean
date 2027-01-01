@@ -15,6 +15,8 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 - [Logarithmic derivative of an infinite product](logarithmic-derivative-of-an-infinite-product/README.md)
 - [Geometry and regularity of first derivatives](geometry-and-regularity-of-first-derivatives/README.md)
 - [Fréchet derivative at a point](derivative-at-a-point.md)
+- [Derivative within a set under a fixed scalar action](derivative-within-a-set-under-a-fixed-scalar-action.md)
+- [Derivative within a set of a finite sum](derivative-within-a-set-of-a-finite-sum.md)
 - [Fréchet differentiability](fr-chet-differentiability/README.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](chain-rule-holomorphic.md)
 - [Product rule for holomorphic functions](product-rule-holomorphic.md)
@@ -24,7 +26,9 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 - [Derivatives of pointwise superposition](derivatives-of-pointwise-superposition/README.md)
 - [Directional derivatives on Banach spaces](directional-derivatives-on-banach-spaces/README.md)
 - [Derivative of a product of functions with values in a normed algebra](derivative-of-a-product-in-a-normed-algebra.md)
+- [Derivative of the reciprocal function](derivative-of-the-reciprocal-function.md)
 - [A function with a derivative at a point is continuous there](a-function-with-a-derivative-at-a-point-is-continuous-there.md)
+- [Equal derivatives with a common initial value](equal-derivatives-with-a-common-initial-value.md)
 
 ## Applications to periodic equations
 

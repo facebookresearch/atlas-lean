@@ -8,19 +8,15 @@ $$
 k := \inf \left\{ \frac{\int_A P(x, A^c) \, \pi(dx)}{\pi(A)\pi(A^c)} : A \in \mathcal{B}, \; 0 < \pi(A) < 1 \right\}.
 $$
 
-Then
+Here $L^2(\pi)$ consists of square-integrable real-valued functions modulo equality almost everywhere.
+Both infima are taken in $[0,+\infty]$, with $\inf\varnothing = +\infty$.
+On a one-point space, for example, both families are empty.
+
+With these conventions, every such kernel satisfies
 
 $$
 \frac{k^2}{8} \le \gamma \le k.
 $$
-
-## Depends on
-
-- [Spectral gap of a finite Markov kernel, in Dirichlet-form terms](../../../dirichlet-forms/spectral-gap.md)
-
-## Proof depends on
-
-- [Spectral gap of a finite Markov kernel, in Dirichlet-form terms](../../../dirichlet-forms/spectral-gap.md)
 
 ## Sources
 

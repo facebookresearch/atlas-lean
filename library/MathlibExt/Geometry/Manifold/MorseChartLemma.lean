@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+import MathlibExt.Geometry.Manifold.LocalDiffeomorphOfBijectiveMFDeriv
 import MathlibExt.Geometry.Manifold.MorseLemma
 
 /-!
@@ -64,33 +65,13 @@ private lemma isLocalDiffeomorphAt_affine (n : ℕ)
     (T0 : E ≃L[ℝ] EuclideanSpace ℝ (Fin n)) (z0 z : E) :
     IsLocalDiffeomorphAt 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞
       (fun z => T0 (z - z0)) z := by
-  have hdiff1 : ContDiff ℝ ∞ (fun z : E => T0 (z - z0)) :=
-    T0.contDiff.comp (contDiff_id.sub contDiff_const)
-  have hdiff2 : ContDiff ℝ ∞ (fun w : EuclideanSpace ℝ (Fin n) => z0 + T0.symm w) :=
-    contDiff_const.add T0.symm.contDiff
-  have hto : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) ∞
-      (fun z => T0 (z - z0)) univ :=
-    hdiff1.contMDiff.contMDiffOn
-  have hinv : ContMDiffOn 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) 𝓘(ℝ, E) ∞
-      (fun w => z0 + T0.symm w) univ :=
-    hdiff2.contMDiff.contMDiffOn
-  let e : PartialEquiv E (EuclideanSpace ℝ (Fin n)) :=
-    { toFun := fun z => T0 (z - z0)
-      invFun := fun w => z0 + T0.symm w
-      source := univ
-      target := univ
-      map_source' := fun _ _ => mem_univ _
-      map_target' := fun _ _ => mem_univ _
-      left_inv' := fun _ _ => by
-        show z0 + T0.symm (T0 (_ - z0)) = _
-        rw [T0.symm_apply_apply, add_sub_cancel]
-      right_inv' := fun _ _ => by
-        show T0 ((z0 + T0.symm _) - z0) = _
-        rw [add_sub_cancel_left, T0.apply_symm_apply] }
-  let Φ : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin n)) E
-      (EuclideanSpace ℝ (Fin n)) ∞ :=
-    PartialDiffeomorph.mk e isOpen_univ isOpen_univ hto hinv
-  exact PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Φ (mem_univ z)
+  have hderiv : HasFDerivAt (fun z => T0 (z - z0))
+      (T0 : E →L[ℝ] EuclideanSpace ℝ (Fin n)) z :=
+    T0.hasFDerivAt.comp z ((hasFDerivAt_id z).sub_const z0)
+  have : CompleteSpace E :=
+    (completeSpace_congr (e := T0.toEquiv) T0.isUniformEmbedding).mpr inferInstance
+  exact hderiv.isLocalDiffeomorphAt (by simp) <| Filter.Eventually.of_forall fun _ =>
+    (T0.contDiff.comp (contDiff_id.sub contDiff_const)).contDiffAt
 
 variable [FiniteDimensional ℝ E]
 

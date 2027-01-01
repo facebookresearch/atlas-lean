@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import MathlibExt.Combinatorics.AccessibleSets
 public import MathlibExt.Combinatorics.AccessibleSetsGrowth
 public import MathlibExt.Combinatorics.AccessibleSetsLacunary
+public import MathlibExt.Combinatorics.LacunaryUnionDilation
 public import MathlibExt.Combinatorics.AccessibleSetsQuotients
 public import MathlibExt.Combinatorics.AccessibleSetsRecurrence
 public import MathlibExt.Combinatorics.EvenFibonacciAccessibility
@@ -21,6 +22,7 @@ public import MathlibExt.Combinatorics.AccessibleSetsDegreeGrowth
 public import MathlibExt.Combinatorics.FibonacciGapTwoColoring
 public import MathlibExt.Combinatorics.AccessibleSetsRecurrenceAccessibilityEquivalences
 public import MathlibExt.Combinatorics.AccessibleSetsFurstenbergWeissCorrespondence
+public import MathlibExt.Combinatorics.AccessibleSetsFiniteRemoval
 
 /-!
 # Accessible and large sets (statements)
@@ -48,32 +50,6 @@ Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (202
         Theorem 2. -/
 public theorem_wanted two_large_contains_multiples (D : Set ℕ) (h : IsRLarge 2 D) :
     ∀ m : ℕ, 0 < m → ∃ d ∈ D, m ∣ d
-
-/-- **Finite removal preserves $r$-largeness.** Let $r \ge 2$. If a set
-$D \subseteq \mathbb{N}$ is $r$-large and $F \subseteq \mathbb{N}$ is finite, then $D \setminus F$
-is $r$-large.
-
-The source states this for every $r$, but it fails for $r = 1$: $D = F = \{1\}$ is a
-counterexample, since $\{1\}$ is $1$-large and $\emptyset$ is not.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 3. -/
-public theorem_wanted rLarge_sdiff_finite (r : ℕ) (D F : Set ℕ) (hr : 2 ≤ r)
-    (hD : IsRLarge r D) (hF : F.Finite) :
-    IsRLarge r (D \ F)
-
-/-- **Dilates of a finite union of lacunary sets stay away from the integers.** Let $\ell \ge 1$
-and let $S_0, \dots, S_{\ell-1} \subseteq \mathbb{N}$ be lacunary sets with union
-$S = \bigcup_i S_i$. Then there are real numbers $\alpha$ and $\varepsilon > 0$ such that the
-infimum over $s \in S$ of the distance $|\alpha s - \operatorname{round}(\alpha s)|$ from
-$\alpha s$ to its nearest integer $\operatorname{round}(\alpha s)$ equals $\varepsilon$.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 6. -/
-public theorem_wanted lacunary_union_avoids_integers (ℓ : ℕ) (hℓ : 0 < ℓ)
-    (S : Fin ℓ → Set ℕ) (hS : ∀ i, IsLacunarySet (S i)) :
-    ∃ α ε : ℝ, 0 < ε ∧
-      sInf ((fun s : ℕ => |α * (s : ℝ) - round (α * (s : ℝ))|) '' (⋃ i, S i)) = ε
 
 end
 

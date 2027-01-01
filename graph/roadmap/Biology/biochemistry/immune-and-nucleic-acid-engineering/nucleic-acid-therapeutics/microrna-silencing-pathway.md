@@ -24,7 +24,10 @@ None.
 
 ## Expansion
 
+
 A quantitative treatment would require: biogenesis kinetics; occupancy of target sites given microRNA and transcript abundances; competition among targets for shared microRNA pools; the contribution of non-seed pairing; and off-target repression. None of that follows from the definitions above.
+
+[A permutation-corrected lower-bound estimate of the fraction of genes downregulated](./permutation-corrected-fraction-downregulated.md) quantifies observed repression across groups of measured genes without modeling those mechanisms.
 
 ## Sources
 

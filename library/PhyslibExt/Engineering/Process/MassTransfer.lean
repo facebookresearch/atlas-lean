@@ -264,10 +264,9 @@ private lemma tendsto_one_div_one_div_add_of_tendsto_zero {α : Type*} {l : Filt
   have h := ((tendsto_const_nhds (x := 1 / k)).add hf).inv₀ (by simpa using hk)
   simpa [one_div] using h
 
-set_option linter.unusedVariables false in
-/-- Vanishing gas-side resistance: for `H > 0` and `kL > 0`, as `kG → ∞`, the liquid-basis overall
-coefficient tends to the liquid film coefficient `kL`. -/
-theorem tendsto_overallKL_kG_atTop {H kL : ℝ} (hH : 0 < H) (hkL : 0 < kL) :
+/-- Vanishing gas-side resistance: for any `H : ℝ` and `kL > 0`, as `kG → ∞`, the liquid-basis
+overall coefficient tends to the liquid film coefficient `kL`. -/
+theorem tendsto_overallKL_kG_atTop {H kL : ℝ} (hkL : 0 < kL) :
     Filter.Tendsto (fun kG => overallKL H kG kL) Filter.atTop (nhds kL) := by
   have hHkG : Filter.Tendsto (fun kG : ℝ => H / kG) Filter.atTop (nhds 0) :=
     tendsto_const_nhds.div_atTop Filter.tendsto_id

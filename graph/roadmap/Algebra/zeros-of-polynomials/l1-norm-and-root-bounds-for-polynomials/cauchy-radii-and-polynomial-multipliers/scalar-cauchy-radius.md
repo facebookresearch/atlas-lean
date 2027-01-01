@@ -17,7 +17,8 @@ The positivity requirement selects the radius even if zero also solves the displ
 
 ## Expansion
 
-Use the positive solution of the scalar coefficient equation in the introduction (arXiv v1, p. 1); a pure monomial has no such positive solution.
+
+The [Cauchy root bound](roots-within-cauchy-radius.md) encloses every zero, and the [coefficient phase criterion](cauchy-circle-root-from-coefficient-phases.md) gives a case in which a zero attains the bound. The remaining step is to spell out how Descartes' rule gives exactly one positive solution of the defining equation even when zero is also a solution.
 
 ## Related results
 

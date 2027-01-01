@@ -18,12 +18,12 @@ public import MathlibExt.MeasureTheory.Group.HaarWeightedInversion
 /-!
 # Haar-integrated covariant representations
 
-Let G be a locally compact topological group with its Borel measurable structure and a regular
-left Haar measure μ. Let α act point-norm continuously on a nonunital complex C-star algebra
-A, and let ρ=(π,U) be a covariant representation on a complex Hilbert space H. For compactly
-supported continuous f:G→A, the bounded operator Iρ(f) is defined by Iρ(f)ξ=∫ s, π(f(s))(Us ξ)
-∂μ. Twisted convolution and modular involution satisfy Iρ(f*g)=Iρ(f)Iρ(g) and Iρ(f*)=Iρ(f)*,
-and ‖Iρ(f)‖≤∫ s, ‖f(s)‖ ∂μ.
+Let G be a locally compact topological group with its Borel measurable structure and a left
+Haar measure μ (regularity of μ is not assumed). Let α act point-norm continuously on a
+nonunital complex C-star algebra A, and let ρ=(π,U) be a covariant representation on a complex
+Hilbert space H. For compactly supported continuous f:G→A, the bounded operator Iρ(f) is
+defined by Iρ(f)ξ=∫ s, π(f(s))(Us ξ) ∂μ. Twisted convolution and modular involution satisfy
+Iρ(f*g)=Iρ(f)Iρ(g) and Iρ(f*)=Iρ(f)*, and ‖Iρ(f)‖≤∫ s, ‖f(s)‖ ∂μ.
 -/
 
 @[expose] public section
@@ -44,10 +44,10 @@ variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
 variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-variable (μ : Measure G) [μ.IsHaarMeasure] [μ.Regular]
+variable (μ : Measure G) [μ.IsHaarMeasure]
 variable {α : PointNormCStarAction G A} (ρ : CovariantRepresentation α H)
 
-omit [LocallyCompactSpace G] [μ.Regular] in
+omit [LocallyCompactSpace G] in
 /-- **Multiplicativity of the integrated representation.**
 
 For a left Haar measure μ and a covariant Hilbert-space representation ρ=(π,U) of α, compactly
@@ -172,11 +172,11 @@ theorem haarIntegratedOperator_mul (f g : HaarTwistedCore.Carrier μ α) :
           rfl
   exact hLeft.trans (hSwap.trans hRight)
 
-/-- **Involution becomes the Hilbert adjoint for regular Haar integration.**
+/-- **Involution becomes the Hilbert adjoint for Haar integration.**
 
-Let G be a locally compact topological group with its Borel σ-algebra, μ a regular left
-Haar measure, and A a nonunital complex C-star algebra. Let α be a point-norm continuous
-action of G on A and ρ=(π,U) a covariant representation on a complete complex
+Let G be a locally compact topological group with its Borel σ-algebra, μ a left Haar measure
+(not necessarily regular), and A a nonunital complex C-star algebra. Let α be a point-norm
+continuous action of G on A and ρ=(π,U) a covariant representation on a complete complex
 inner-product space H: π:A→B(H) is a nonunital complex star homomorphism, U is a strongly
 continuous unitary representation, and U_g π(a) U_g*=π(α_g(a)). For f∈C_c(G,A), put
 Iρ(f)ξ=∫ s, π(f(s))(U_s ξ) ∂μ. Then Iρ(f*)=Iρ(f)*, where f* is the modularly weighted
@@ -187,6 +187,40 @@ theorem haarIntegratedOperator_star (f : HaarTwistedCore.Carrier μ α) :
         (HaarTwistedCore.toCc μ α (star f)) =
       star (StronglyContinuousUnitaryRepresentation.integratedOperator μ ρ.group ρ.algebra
         (HaarTwistedCore.toCc μ α f)) := by
+  have hModularInv : ∀ {F : G → ℂ}, Continuous F → HasCompactSupport F →
+      (∫ s, (Measure.modularCharacter s : ℝ) • F s⁻¹ ∂μ) = ∫ s, F s ∂μ := by
+    intro F hF hFc
+    let ν : Measure G := Measure.haar
+    let c := μ.haarScalarFactor ν
+    have hscale : ∀ K : G → ℂ, Continuous K → HasCompactSupport K →
+        (∫ s, K s ∂μ) = ∫ s, K s ∂(c • ν) := by
+      intro K hK hKc
+      have hμ : Integrable K μ := hK.integrable_of_hasCompactSupport hKc
+      have hν : Integrable K (c • ν) := hK.integrable_of_hasCompactSupport hKc
+      apply Complex.ext
+      · have h1 := Complex.reCLM.integral_comp_comm hμ
+        have h2 := Complex.reCLM.integral_comp_comm hν
+        simp only [Complex.reCLM_apply] at h1 h2
+        rw [← h1, ← h2]
+        exact Measure.integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport μ ν
+          (Complex.continuous_re.comp hK) (hKc.comp_left Complex.zero_re)
+      · have h1 := Complex.imCLM.integral_comp_comm hμ
+        have h2 := Complex.imCLM.integral_comp_comm hν
+        simp only [Complex.imCLM_apply] at h1 h2
+        rw [← h1, ← h2]
+        exact Measure.integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport μ ν
+          (Complex.continuous_im.comp hK) (hKc.comp_left Complex.zero_im)
+    have hδ : Continuous (fun s : G => (Measure.modularCharacter s : ℝ)) :=
+      continuous_subtype_val.comp Measure.continuous_modularCharacter
+    have hW : Continuous (fun s : G => (Measure.modularCharacter s : ℝ) • F s⁻¹) :=
+      hδ.smul (hF.comp continuous_inv)
+    have hinvc : HasCompactSupport (fun s : G => F s⁻¹) :=
+      hFc.comp_homeomorph (Homeomorph.inv G)
+    have hWc : HasCompactSupport (fun s : G => (Measure.modularCharacter s : ℝ) • F s⁻¹) :=
+      HasCompactSupport.smul_left (f := fun s : G => (Measure.modularCharacter s : ℝ)) hinvc
+    rw [hscale _ hW hWc, hscale F hF hFc, integral_smul_nnreal_measure,
+      integral_smul_nnreal_measure,
+      integral_modularCharacter_smul_inv_of_hasCompactSupport ν hF hFc]
   rw [ContinuousLinearMap.star_eq_adjoint]
   apply (ContinuousLinearMap.eq_adjoint_iff _ _).mpr
   intro ξ η
@@ -255,20 +289,20 @@ theorem haarIntegratedOperator_star (f : HaarTwistedCore.Carrier μ α) :
     _ = ∫ s : G, (Measure.modularCharacter s : ℝ) • F s⁻¹ ∂μ :=
       integral_congr_ae (Eventually.of_forall hPoint)
     _ = ∫ s : G, F s ∂μ :=
-      integral_modularCharacter_smul_inv_of_hasCompactSupport μ hFcont hFcompact
+      hModularInv hFcont hFcompact
     _ = _ := hRight
 
-/-- **Integrated star-algebra homomorphism for a regular left Haar measure.**
+/-- **Integrated star-algebra homomorphism for a left Haar measure.**
 
-Let G be a locally compact topological group with its Borel σ-algebra, μ a regular left
-Haar measure, and A a nonunital complex C-star algebra. Let α be a point-norm continuous
-action of G on A and ρ=(π,U) a covariant representation on a complete complex
-inner-product space H: π:A→B(H) is a nonunital complex star homomorphism and U is a
-strongly continuous unitary representation satisfying U_g π(a) U_g*=π(α_g(a)). The
-compactly supported coefficient core C_c(G,A), with twisted convolution and modular
-involution, maps to B(H) by f↦Iρ(f), where Iρ(f)ξ=∫ s, π(f(s))(U_s ξ) ∂μ. This is a
-nonunital complex star-algebra homomorphism, preserving addition, complex scalar
-multiplication, multiplication and involution.
+Let G be a locally compact topological group with its Borel σ-algebra, μ a left Haar measure
+(not necessarily regular), and A a nonunital complex C-star algebra. Let α be a point-norm
+continuous action of G on A and ρ=(π,U) a covariant representation on a complete complex
+inner-product space H: π:A→B(H) is a nonunital complex star homomorphism and U is a strongly
+continuous unitary representation satisfying U_g π(a) U_g*=π(α_g(a)). The compactly supported
+coefficient core C_c(G,A), with twisted convolution and modular involution, maps to B(H) by
+f↦Iρ(f), where Iρ(f)ξ=∫ s, π(f(s))(U_s ξ) ∂μ. This is a nonunital complex star-algebra
+homomorphism, preserving addition, complex scalar multiplication, multiplication and
+involution.
 -/
 def haarIntegratedHom : HaarTwistedCore.Carrier μ α →⋆ₙₐ[ℂ] (H →L[ℂ] H) where
   toFun f := StronglyContinuousUnitaryRepresentation.integratedOperator μ ρ.group ρ.algebra
@@ -310,8 +344,8 @@ theorem haarIntegratedHom_apply (f : HaarTwistedCore.Carrier μ α) :
 
 /-- **Vector action of the integrated representation.**
 
-Let ρ=(π,U) be a covariant representation of α on the complex Hilbert space H, μ the regular
-left Haar measure and f a compactly supported twisted-convolution coefficient. For ξ∈H,
+Let ρ=(π,U) be a covariant representation of α on the complex Hilbert space H, μ a left
+Haar measure and f a compactly supported twisted-convolution coefficient. For ξ∈H,
 `haarIntegratedHom μ ρ f ξ = ∫ s : G, ρ.algebra (f s) ((ρ.group s : H →L[ℂ] H) ξ) ∂μ`.
 -/
 theorem haarIntegratedHom_apply_vector (f : HaarTwistedCore.Carrier μ α) (ξ : H) :

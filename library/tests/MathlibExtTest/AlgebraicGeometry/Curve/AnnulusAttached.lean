@@ -45,7 +45,7 @@ example
     {Fbar Fbar' : Type*} [Field Fbar] [Algebra (ResidueField A) Fbar]
     [Field Fbar'] [Algebra (ResidueField A) Fbar']
     (μ : AbsoluteValue L ℝ) (hμA : ∀ a : L, a ∈ A ↔ μ a ≤ 1)
-    (An An' : Annulus A F) (hdom : An'.dom = An.dom) (hmod : An'.modulus = An.modulus)
+    (An An' : Annulus A F) (hdom : An'.dom = An.dom)
     (hmod0 : (An.modulus : L) ≠ 0)
     (htwo : An'.param * An.param = algebraMap L F (An.modulus : L))
     (C : ComponentChart A F Fbar) (x : Place (ResidueField A) Fbar) (hatt : An.IsAttached C x)
@@ -68,7 +68,7 @@ example
         x'.ord (C'.residue ⟨(algebraMap L F c')⁻¹ * h, hC'⟩) = 0) →
       ∀ (R : Place L F) (hR : R ∈ An.dom),
         R.ord h = 0 ∧ μ (R.evalAt (An.isRational R hR) h) = 1) :=
-  Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_ends μ hμA An An' hdom hmod
+  Annulus.ord_residue_add_nonneg_and_abv_le_one_of_isAttached_both_ends μ hμA An An' hdom
     hmod0 htwo C x hatt C' x' hatt' hwide h hC hres c' hc'0 hc'A hC' hres' hpole
 
 -- Universe check: the base field, function field and component fields may sit in different

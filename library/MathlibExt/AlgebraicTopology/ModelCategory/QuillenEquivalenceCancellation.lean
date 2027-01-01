@@ -18,7 +18,7 @@ If the first adjunction and the actual composite are Quillen equivalences,
 then the second Quillen adjunction is a Quillen equivalence. Fibrant-source
 recognition lets the proof use the derived counit at a bifibrant object.
 
-The original Formal-Math development is by Tsutomu Okano.
+The original development is by Tsutomu Okano.
 -/
 
 @[expose] public section
@@ -39,7 +39,7 @@ theorem cancel_left
     [adj.IsQuillenEquivalence] [adj'.IsQuillenAdjunction]
     [(adj.comp adj').IsQuillenEquivalence] : adj'.IsQuillenEquivalence := by
   apply mkOfFibrantSourceCriterion adj'
-  intro X Y _ _ _ f
+  intro X Y _ _ _ _ f
   let fac := factorizationData (cofibrations C) (trivialFibrations C) (initial.to (R.obj X))
   have : IsCofibrant fac.Z :=
     (isCofibrant_iff_of_isInitial fac.i initialIsInitial).mpr ((cofibration_iff _).mpr fac.hi)

@@ -20,7 +20,8 @@ $$
 ## Proof depends on
 
 - [Laurent unit factors in a reduced presentation](laurent-units-in-reduced-presentations.md)
-- [Outer degrees for polynomial and Laurent polynomial composites](polynomial-outer-degree-estimates.md), for each nonconstant polynomial in a reduced presentation of $g$.
+- [Outer degree for a polynomial inner function](polynomial-outer-degree-estimates.md), for each nonconstant numerator or denominator of $g$ when $h\in k[x]$.
+- [Outer degree for a nonpolynomial Laurent composite](outer-degree-for-a-nonpolynomial-laurent-composite.md), for each nonconstant numerator or denominator of $g$ when $h$ has a pole at zero.
 - [Transcendence of nonconstant rational functions](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/nonconstant-transcendental.md)
 - [Tower law for extension degrees](../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 

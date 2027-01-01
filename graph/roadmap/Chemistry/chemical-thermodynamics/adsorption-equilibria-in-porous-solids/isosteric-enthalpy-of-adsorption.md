@@ -1,6 +1,6 @@
 # Isosteric enthalpy of adsorption
 
-The isosteric enthalpy of adsorption is $R$ times the slope of $\ln p$ against $1/T$ at fixed loading; two isotherms give a secant estimate of it.
+The isosteric enthalpy of adsorption is $R$ times the slope of $\ln p$ against $1/T$ at fixed loading, with $R > 0$ the gas constant in the physical interpretation (the definition takes any real $R$); two isotherms give a secant estimate of it.
 
 Let $p(n,T) > 0$ be the equilibrium pressure, in a fixed unit, at loading $n$ and temperature $T > 0$, differentiable in
 $T$. The isosteric enthalpy of adsorption at loading $n$ and temperature $T$ is
@@ -17,28 +17,14 @@ $$
 $$
 
 which equals $\Delta H_{ads}(n,T)$ for every $T$ between $T_1$ and $T_2$ when $\ln p$ is affine in $1/T$ at that
-loading, and is in general only an average slope. Since adsorption at fixed loading needs a higher pressure at a higher
-temperature, $\Delta H_{ads} < 0$ for exothermic physisorption. The source identifies this quantity with the
+loading, and is in general only an average slope. At fixed loading, if $R > 0$ and the pressure derivative
+$\partial p/\partial T$ at $T$ is strictly positive, then $\Delta H_{ads}(n,T) < 0$, as in exothermic physisorption. The source identifies this quantity with the
 adsorption enthalpy via the Clausius–Clapeyron relation, assuming an ideal gas phase and a negligible molar volume of the
 adsorbed phase; that identification is not derived here.
 
 ## Context
 
 Graduate level. Isosteric enthalpies are the standard reported binding-strength metric for H2 and CO2 in metal–organic frameworks, including the open-metal-site frameworks studied by Dincă and Long. In practice both loadings are taken inside the measured range of the two isotherms.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
-
-## Expansion
-
-The two-point form is the secant of $\ln p$ against $1/T$ at constant $n$; by the mean value theorem it equals the
-slope at some intermediate temperature. Because of the two Clausius–Clapeyron approximations the value can differ from
-directly measured (calorimetric) values, especially at higher loadings.
 
 ## Sources
 

@@ -40,8 +40,11 @@ private theorem qBit_eq_symm_apply {N : ℕ} (w : Fin (2 ^ N)) {q : ℕ}
   show w.val / 2 ^ q % 2 = (finFunctionFinEquiv.symm w ⟨q, hq⟩).val
   exact (finFunctionFinEquiv_symm_apply_val w ⟨q, hq⟩).symm
 
-/-- Bits at positions past the register width are zero. -/
-private theorem qBit_eq_zero_of_le {N : ℕ} (w : Fin (2 ^ N)) {p : ℕ}
+/-- **Bits past the register width are zero.** For a basis index $w$ of $N$ qubits and a
+position $p \ge N$, bit $p$ of $w$ is $0$.
+
+Source: derived here. -/
+theorem qBit_eq_zero_of_le {N : ℕ} (w : Fin (2 ^ N)) {p : ℕ}
     (hp : N ≤ p) :
     qBit p w.val = 0 := by
   have hpow : 2 ^ N ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) hp

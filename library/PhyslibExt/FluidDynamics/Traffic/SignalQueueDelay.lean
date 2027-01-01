@@ -10,7 +10,7 @@ module
 public import PhyslibExt.FluidDynamics.Traffic.SignalQueueArea
 public import CSLibExt.Algorithms.Networking.NetworkCalculus
 
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import MathlibExt.Analysis.SpecialFunctions.Integrals.AffineReciprocal
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -463,41 +463,6 @@ private lemma delay_eval_mem {lam mu R : ℝ} (hlam : 0 < lam) (hmu : lam < mu)
       exact hub
     · exact zero_le
 
-private lemma linear_integral {R lam mu tc : ℝ} :
-    ∫ x in (0:ℝ)..tc, (R + lam * x / mu - x) ∂volume
-      = R * tc + (lam * (tc ^ 2 / 2) / mu) - tc ^ 2 / 2 := by
-  have h1 : IntervalIntegrable (fun x : ℝ => x) volume 0 tc :=
-    continuous_id.intervalIntegrable 0 tc
-  have hid : (∫ x in (0:ℝ)..tc, x ∂volume) = tc ^ 2 / 2 := by
-    rw [integral_id]
-    ring
-  have hR : IntervalIntegrable (fun _ : ℝ => R) volume 0 tc :=
-    continuous_const.intervalIntegrable 0 tc
-  have hF2 : IntervalIntegrable (fun x : ℝ => lam * x / mu) volume 0 tc :=
-    ((continuous_const.mul continuous_id).div_const mu).intervalIntegrable 0 tc
-  have hF1 : IntervalIntegrable (fun x : ℝ => R + lam * x / mu) volume 0 tc :=
-    (continuous_const.add ((continuous_const.mul continuous_id).div_const mu)).intervalIntegrable
-      0 tc
-  have hsub : (∫ x in (0:ℝ)..tc, (R + lam * x / mu - x) ∂volume)
-      = (∫ x in (0:ℝ)..tc, (R + lam * x / mu) ∂volume) - ∫ x in (0:ℝ)..tc, x ∂volume :=
-    intervalIntegral.integral_sub hF1 h1
-  have hadd : (∫ x in (0:ℝ)..tc, (R + lam * x / mu) ∂volume)
-      = (∫ _ in (0:ℝ)..tc, R ∂volume) + ∫ x in (0:ℝ)..tc, (lam * x / mu) ∂volume :=
-    intervalIntegral.integral_add hR hF2
-  have hRval : (∫ _ in (0:ℝ)..tc, R ∂volume) = R * tc := by
-    rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
-    ring
-  have hdiv : (∫ x in (0:ℝ)..tc, (lam * x / mu) ∂volume)
-      = (∫ x in (0:ℝ)..tc, (lam * x) ∂volume) / mu :=
-    intervalIntegral.integral_div mu (fun x : ℝ => lam * x)
-  have hmul : (∫ x in (0:ℝ)..tc, (lam * x) ∂volume) = lam * (tc ^ 2 / 2) := by
-    have h2 : (∫ x in (0:ℝ)..tc, (lam * x) ∂volume)
-        = lam * (∫ x in (0:ℝ)..tc, x ∂volume) :=
-      intervalIntegral.integral_const_mul lam (fun x : ℝ => x)
-    rw [hid] at h2
-    exact h2
-  rw [hsub, hadd, hRval, hdiv, hmul, hid]
-
 /-! ## C. Occupancy identity and arrival-average delay -/
 
 /-- **Occupancy identity for the cycle.** For one clearing cycle, the virtual delay of each
@@ -598,11 +563,11 @@ theorem arrivalWeighted_delay_eq_queueArea
       exact max_eq_left hneg.le
     rw [hcongr]
     exact intervalIntegral.integral_zero
-  have hlin : (∫ t in (0:ℝ)..(mu * R / (mu - lam)), (R + lam * t / mu - t) ∂volume)
-      = R * (mu * R / (mu - lam)) + (lam * ((mu * R / (mu - lam)) ^ 2 / 2) / mu)
-        - (mu * R / (mu - lam)) ^ 2 / 2 :=
-    linear_integral
-  rw [hIco_eq_Ioc, hIoc_eq_int, hsplit, hpiece1, hpiece2, add_zero, hlin]
+  have hlin : (fun x : ℝ => R + lam * x / mu - x) =
+      (fun x => R + (lam / mu - 1) * x + 0 * x ^ 2) := by
+    funext x
+    ring
+  rw [hIco_eq_Ioc, hIoc_eq_int, hsplit, hpiece1, hpiece2, add_zero, hlin, integral_quadratic]
   have hdm0 : mu - lam ≠ 0 := ne_of_gt hdm_pos
   have hmu0 : mu ≠ 0 := ne_of_gt hmu_pos
   field_simp

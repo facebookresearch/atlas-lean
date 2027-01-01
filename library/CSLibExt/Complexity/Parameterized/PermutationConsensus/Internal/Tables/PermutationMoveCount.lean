@@ -315,4 +315,57 @@ theorem run_embedded {J A : Type} [DecidableEq J] {Γ : J → Type}
       Agree E (boundary p (unary (moveCount p) ++ out)) T ∧ Frame E S T :=
   runLe_embed φ hm (run_append p out v) hS
 
+/- The pattern shape, eligibility and relative distance checkers all dispatch the counter's
+instructions unchanged, redirecting only its halt label to their own continuation. -/
+theorem embeds_redirect {J A : Type}
+    {E : SEmb (fun _ : K => Bool) (fun _ : J => Bool)} {φ : Lab → A}
+    {M : A → TM2.Stmt (fun _ : J => Bool) A Bool} (host : Lab → A) (next : A)
+    (hφ : φ = fun l => match l with | .done => next | l => host l)
+    (hM : ∀ l, M (host l) = mapS E φ (prog l)) : Embeds E φ prog M := by
+  intro l
+  rw [congrFun hφ l]
+  cases l with
+  | done => exact .inr rfl
+  | init | restore | loop | orbit | bump | inc | incBack | clearKey => exact .inl (hM _)
+
+/- Only the three stacks redirected to host wires can be nonempty at the boundary. -/
+theorem boundary_apply {n : ℕ} (p : Equiv.Perm (Fin n)) (out : List Bool) (j : K) :
+    boundary p out j = if j = .output then out else if j = .orbit (.lookup .table) then table p
+      else if j = degree then unary n else [] := by
+  cases j with
+  | clock | scratch | output => rfl
+  | orbit j => cases j with
+    | degree | clock | temp | cursor => rfl
+    | lookup k => cases k <;> rfl
+    | order k => cases k with
+      | temp => rfl
+      | word s | work s => cases s <;> rfl
+
+/- With a blank output wire and unchanged output alphabet, the host need only update that
+wire. The initial agreement determines the final agreement on all the other stacks. -/
+theorem run_wired {J A : Type} [instJ : DecidableEq J]
+    {E : SEmb (fun _ : K => Bool) (fun _ : J => Bool)} {φ : Lab → A}
+    {M : A → TM2.Stmt (fun _ : J => Bool) A Bool} (hm : Embeds E φ prog M)
+    {n : ℕ} (p : Equiv.Perm (Fin n)) (v : Bool) (S T : J → List Bool)
+    (hι : E.ι .output = Equiv.refl Bool) (hT : T = update S (E.e .output) (unary (moveCount p)))
+    (hS : Agree E (boundary p []) S) :
+    RunLe M (time n (table p).length) ⟨some (φ .init), v, S⟩ ⟨some (φ .done), false, T⟩ := by
+  subst T
+  have ht := hS.update .output (unary (moveCount p))
+  have hu : update (boundary p []) .output (unary (moveCount p)) =
+      boundary p (unary (moveCount p)) := by
+    funext j
+    cases j <;> rfl
+  rw [hu, hι, Equiv.coe_refl, List.map_id] at ht
+  exact ClosestValidityTools.embed_to hm (run p v) hS ht (Frame.update (E := E) S .output _)
+
+/- Bounds used by the host checkers for cleanup and for the counter's clock. -/
+theorem moveCount_le_degree {n : ℕ} (p : Equiv.Perm (Fin n)) : moveCount p ≤ n := by
+  rw [← executableMoveCount_eq]
+  exact Nat.sub_le _ _
+
+theorem time_mono (n : ℕ) {a b : ℕ} (hab : a ≤ b) : time n a ≤ time n b := by
+  unfold time roundTime PermutationOrbitMinimum.time PermutationOrbitMinimum.roundTime
+  gcongr
+
 end Cslib.Complexity.PermutationMoveCount

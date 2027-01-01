@@ -21,3 +21,4 @@ Separate construction of the smooth compact datum, existence and comparison for 
 - [OpenAI, *Finite time blowup for the Euler equation*, Theorem 1.1 and its pinned alternate formulation](https://cdn.openai.com/pdf/315b36cd-ec98-4023-8342-93345194ece1/euler.pdf)
 - [Pinned definitions of the suprema](https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/ComparatorChallenges/Euler.lean#L149-L162)
 - [Pinned source: `exists_compact_smooth_euler_singularity`](https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/ComparatorChallenges/Euler.lean#L170-L183)
+- The only source given for this statement is OpenAI's published material (the openai/NavierStokesAndEuler repository at revision f9e8bc5b), which we have not read; we have not checked the statement against a source.

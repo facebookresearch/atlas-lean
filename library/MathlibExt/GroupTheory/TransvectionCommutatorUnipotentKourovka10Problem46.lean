@@ -284,8 +284,7 @@ in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), P
 Petechuk); resolution: K. Muliarchyk, A counterexample to Kourovka Notebook Problem 10.46: unipotent
 commutators over noncommutative algebras, preprint (2026), Theorem 1.1 (over R = k⟨x_ij, y_ij⟩ / (XY
 = YX = I) every nonempty iterated commutator of X with nonidentity unipotent matrices is
-nonunipotent); the Kourovka Notebook (21st issue) marks 10.46 solved,
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_10.46_solution.pdf.
+nonunipotent); the Kourovka Notebook (21st issue) marks 10.46 solved.
 -/
 theorem doubleCommutatorWithTransvectionsUnipotent_refuted :
     ¬ doubleCommutatorWithTransvectionsUnipotent := by

@@ -179,101 +179,21 @@ lemma ons_decTransitionWeight_scale_chain_one
       exact hsite h.1
     simp [hsite]
 
-private lemma ons_decMiddle_mul_apply_dir0
-    (L : ℕ)
-    (decWeight : ons_DecEdge L → ℂ)
+private lemma ons_decMiddle_mul_apply_at_site
+    {L : ℕ} (decWeight : ons_DecEdge L → ℂ)
     (omega u v : ℂ) (homega : omega ≠ 0)
-    (site : ZMod L × ZMod L)
-    (d₂ : ons_Dart L) (site₁ : ZMod L × ZMod L) :
+    {site site₁ : ZMod L × ZMod L} (mu₂ : Fin 4) {mu₁ : Fin 4}
+    (hstep : site = ons_dirStep L mu₁ site₁) :
     (ons_decMiddleU L decWeight omega site *
-        ons_decMiddleV L decWeight omega u v site) d₂ (site₁, 0) =
-      if d₂.1 = site ∧
-          (1 : Fin 3) ∈
-            ons_decChainPathIndices ((0 : Fin 4) + 2) d₂.2 then
-        ons_KWmatDecorationWeightedPhase L decWeight omega u v d₂ (site₁, 0)
+        ons_decMiddleV L decWeight omega u v site) (site, mu₂) (site₁, mu₁) =
+      if (1 : Fin 3) ∈ ons_decChainPathIndices (mu₁ + 2) mu₂ then
+        ons_KWmatDecorationWeightedPhase L decWeight omega u v (site, mu₂) (site₁, mu₁)
       else 0 := by
-  rcases d₂ with ⟨site₂, mu₂⟩
-  by_cases hstep : site₂ = ons_dirStep L 0 site₁ <;>
-    by_cases hsite : site₂ = site <;>
-    fin_cases mu₂ <;>
-    simp_all [ons_decMiddleU, ons_decMiddleV,
-      ons_decMiddleSide, ons_decMiddleDir,
-      ons_decMiddleDestFactor, ons_decMiddleSourceFactor,
-      Matrix.mul_apply, ons_decTransitionWeight,
-      ons_KWmatDecorationWeightedPhase,
-      ons_turnW] <;> field_simp
-
-private lemma ons_decMiddle_mul_apply_dir1
-    (L : ℕ)
-    (decWeight : ons_DecEdge L → ℂ)
-    (omega u v : ℂ) (homega : omega ≠ 0)
-    (site : ZMod L × ZMod L)
-    (d₂ : ons_Dart L) (site₁ : ZMod L × ZMod L) :
-    (ons_decMiddleU L decWeight omega site *
-        ons_decMiddleV L decWeight omega u v site) d₂ (site₁, 1) =
-      if d₂.1 = site ∧
-          (1 : Fin 3) ∈
-            ons_decChainPathIndices ((1 : Fin 4) + 2) d₂.2 then
-        ons_KWmatDecorationWeightedPhase L decWeight omega u v d₂ (site₁, 1)
-      else 0 := by
-  rcases d₂ with ⟨site₂, mu₂⟩
-  by_cases hstep : site₂ = ons_dirStep L 1 site₁ <;>
-    by_cases hsite : site₂ = site <;>
-    fin_cases mu₂ <;>
-    simp_all [ons_decMiddleU, ons_decMiddleV,
-      ons_decMiddleSide, ons_decMiddleDir,
-      ons_decMiddleDestFactor, ons_decMiddleSourceFactor,
-      Matrix.mul_apply, ons_decTransitionWeight,
-      ons_KWmatDecorationWeightedPhase,
-      ons_turnW] <;> field_simp
-
-private lemma ons_decMiddle_mul_apply_dir2
-    (L : ℕ)
-    (decWeight : ons_DecEdge L → ℂ)
-    (omega u v : ℂ) (homega : omega ≠ 0)
-    (site : ZMod L × ZMod L)
-    (d₂ : ons_Dart L) (site₁ : ZMod L × ZMod L) :
-    (ons_decMiddleU L decWeight omega site *
-        ons_decMiddleV L decWeight omega u v site) d₂ (site₁, 2) =
-      if d₂.1 = site ∧
-          (1 : Fin 3) ∈
-            ons_decChainPathIndices ((2 : Fin 4) + 2) d₂.2 then
-        ons_KWmatDecorationWeightedPhase L decWeight omega u v d₂ (site₁, 2)
-      else 0 := by
-  rcases d₂ with ⟨site₂, mu₂⟩
-  by_cases hstep : site₂ = ons_dirStep L 2 site₁ <;>
-    by_cases hsite : site₂ = site <;>
-    fin_cases mu₂ <;>
-    simp_all [ons_decMiddleU, ons_decMiddleV,
-      ons_decMiddleSide, ons_decMiddleDir,
-      ons_decMiddleDestFactor, ons_decMiddleSourceFactor,
-      Matrix.mul_apply, ons_decTransitionWeight,
-      ons_KWmatDecorationWeightedPhase,
-      ons_turnW] <;> field_simp
-
-private lemma ons_decMiddle_mul_apply_dir3
-    (L : ℕ)
-    (decWeight : ons_DecEdge L → ℂ)
-    (omega u v : ℂ) (homega : omega ≠ 0)
-    (site : ZMod L × ZMod L)
-    (d₂ : ons_Dart L) (site₁ : ZMod L × ZMod L) :
-    (ons_decMiddleU L decWeight omega site *
-        ons_decMiddleV L decWeight omega u v site) d₂ (site₁, 3) =
-      if d₂.1 = site ∧
-          (1 : Fin 3) ∈
-            ons_decChainPathIndices ((3 : Fin 4) + 2) d₂.2 then
-        ons_KWmatDecorationWeightedPhase L decWeight omega u v d₂ (site₁, 3)
-      else 0 := by
-  rcases d₂ with ⟨site₂, mu₂⟩
-  by_cases hstep : site₂ = ons_dirStep L 3 site₁ <;>
-    by_cases hsite : site₂ = site <;>
-    fin_cases mu₂ <;>
-    simp_all [ons_decMiddleU, ons_decMiddleV,
-      ons_decMiddleSide, ons_decMiddleDir,
-      ons_decMiddleDestFactor, ons_decMiddleSourceFactor,
-      Matrix.mul_apply, ons_decTransitionWeight,
-      ons_KWmatDecorationWeightedPhase,
-      ons_turnW] <;> field_simp
+  fin_cases mu₁ <;> fin_cases mu₂ <;>
+    simp [Matrix.mul_apply, ons_decMiddleU, ons_decMiddleV, hstep,
+      ons_decMiddleSide, ons_decMiddleDir, ons_decMiddleDestFactor,
+      ons_decMiddleSourceFactor, ons_KWmatDecorationWeightedPhase,
+      ons_decTransitionWeight, ons_turnW] <;> field_simp
 
 lemma ons_decMiddle_mul_apply
     (L : ℕ)
@@ -288,16 +208,13 @@ lemma ons_decMiddle_mul_apply
             ons_decChainPathIndices (d₁.2 + 2) d₂.2 then
         ons_KWmatDecorationWeightedPhase L decWeight omega u v d₂ d₁
       else 0 := by
-  rcases d₁ with ⟨site₁, mu₁⟩
-  fin_cases mu₁
-  · exact ons_decMiddle_mul_apply_dir0
-      L decWeight omega u v homega site d₂ site₁
-  · exact ons_decMiddle_mul_apply_dir1
-      L decWeight omega u v homega site d₂ site₁
-  · exact ons_decMiddle_mul_apply_dir2
-      L decWeight omega u v homega site d₂ site₁
-  · exact ons_decMiddle_mul_apply_dir3
-      L decWeight omega u v homega site d₂ site₁
+  by_cases hsite : d₂.1 = site
+  · subst site
+    by_cases hstep : d₂.1 = ons_dirStep L d₁.2 d₁.1
+    · simpa only [eq_self, true_and] using
+        ons_decMiddle_mul_apply_at_site decWeight omega u v homega d₂.2 hstep
+    · simp [Matrix.mul_apply, ons_decMiddleV, ons_KWmatDecorationWeightedPhase, hstep]
+  · simp [Matrix.mul_apply, ons_decMiddleU, hsite]
 
 lemma ons_KWmatDecorationWeightedPhase_scaleMiddle_rankTwo
     (L : ℕ) [Fact (2 < L)]

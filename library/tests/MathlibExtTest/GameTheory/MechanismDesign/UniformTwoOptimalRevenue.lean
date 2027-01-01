@@ -98,9 +98,6 @@ example : ∫ t, ∑ i, onePay t i ∂μ₂ ≤ 5 / 12 := by
     · simp [onePay]
   refine uniformTwo_revenue_le (p := oneAlloc) (x := onePay) (fun i => ?_) (fun t i => ?_)
     (fun t => ?_) (fun i => integrable_of_mem (hm i) (hb i))
-    (fun i s _ => integrable_of_mem ((hm i).comp (measurable_update_left :
-      Measurable fun t : Fin 2 → ℝ => Function.update t i s))
-      fun t => hb i _)
     (fun i => ?_) (fun i s _ => ?_)
   · fin_cases i
     · exact (measurable_postedPriceAlloc _).comp (measurable_pi_apply 0)

@@ -36,13 +36,13 @@ $$
 
 - [Curie–Weiss Hamiltonian, partition function, and Gibbs measure](curie-weiss-hamiltonian-and-gibbs-measure.md): normalized Curie–Weiss partition function $\widetilde{Z}_N(\beta)$
 - [Binary Cramér rate function and magnetization-shell bounds](binary-cramer-rate-function-and-shell-bounds.md): binary Cramér rate function $I(m)$
-- [The Gaussian integral equals √π](../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/gaussian-moment-zero.md): standard Gaussian integral $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}$
+- [Evaluation of the Gaussian integral on the real line](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/one-dimensional-gaussian-integrals/evaluation-of-the-gaussian-integral-on-the-real.md): standard Gaussian integral $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}$
 
 ## Proof depends on
 
 - [Curie–Weiss Hamiltonian, partition function, and Gibbs measure](curie-weiss-hamiltonian-and-gibbs-measure.md): explicit quadratic spin sum in $\widetilde{Z}_N(\beta)$
 - [Binary Cramér rate function and magnetization-shell bounds](binary-cramer-rate-function-and-shell-bounds.md): Legendre conjugate identity $\sup_{m \in [-1,1]}(\theta m - I(m)) = \log\cosh\theta$
-- [The Gaussian integral equals √π](../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/gaussian-moment-zero.md): normalization of the Gaussian integral
+- [Evaluation of the Gaussian integral on the real line](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/one-dimensional-gaussian-integrals/evaluation-of-the-gaussian-integral-on-the-real.md): normalization of the Gaussian integral
 
 ## Sources
 

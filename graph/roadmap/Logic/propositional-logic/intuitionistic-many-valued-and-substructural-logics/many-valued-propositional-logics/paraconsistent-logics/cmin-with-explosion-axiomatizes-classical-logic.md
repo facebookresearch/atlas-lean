@@ -25,15 +25,11 @@ The source's claims beyond the statement above. In this axiomatization (Min11) c
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Both sources state the theorem without a proof: the 2002 paper as a well-known fact (Theorem 3.9, p. 50), and the 2007 chapter as its presentation of CPL (Remark 29, p. 25), using the completeness of classical logic as established (p. 51). The missing prerequisite is a proof of soundness and completeness of $\mathrm{C_{min}}+(\mathrm{tPS})$ for truth-table consequence from arbitrary sets of premises. A good expansion cites a settled source that proves it, either for this axiom set or for an equivalent calculus together with a page that derives the axioms of each calculus in the other, and gives each step of that proof a page. Leads:
-
-- the completeness for the truth tables of the propositional calculus of S. C. Kleene, *Introduction to Metamathematics* (1952), with derivations of each calculus's axioms in the other (not read for this expansion);
-- the completeness proofs by valuations in Chapter 2 of W. Carnielli and M. E. Coniglio, *Paraconsistent Logic: Consistency, Contradiction and Negation* (Springer, 2016), not read for this expansion;
-- the pages [Strong completeness of classical propositional natural deduction](../../../propositional-natural-deduction/derivable-in-of-forall-eval-bool.md), [Soundness and completeness for classical theories, with ⊥ false](../../../propositional-natural-deduction/derivable-in-iff-forall-eval-bool.md) and [Compactness](../../../propositional-natural-deduction/bool-satisfiable-iff-forall-finset.md), for natural deduction in the language with a falsum atom, which serve only through a translation of $\mathrm{For}$ into that language and a simulation of natural-deduction derivations in $\mathrm{C_{min}}+(\mathrm{tPS})$, which needs the deduction metatheorem (Theorem 3.1, p. 48); no source read states that translation.
+- [Back translation with a definable contradiction for Cmin](back-translation-with-a-definable-contradiction-for-cmin.md), for both directions of the equivalence
+- [Truth-table evaluation](../../../propositional-natural-deduction/eval-bool.md)
+- [Truth value of a negation](../../../propositional-natural-deduction/eval-bool-neg.md)
+- [Double-negation elimination is true when falsum is false](../../../propositional-natural-deduction/eval-bool-of-mem-cpl.md)
+- [Soundness and completeness for classical theories, with ⊥ false](../../../propositional-natural-deduction/derivable-in-iff-forall-eval-bool.md)
 
 ## Sources
 

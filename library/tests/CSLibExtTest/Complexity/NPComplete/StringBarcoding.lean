@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Complexity.NPComplete.StringBarcoding
+import CSLibExt.Complexity.NPComplete.StringBarcodingMemNP
 import CSLibExt.Computability.Complexity.DenseToBinary
 
 /-!
@@ -43,6 +43,19 @@ example :
 example :
     stringBarcodingDec (bitEncode ((1, [[1]], 0) : StringBarcodingInstance)) = false := by
   simp [stringBarcodingDec, WellFormed]
+
+example : stringBarcodingDec ∈ Cslib.Complexity.NP := stringBarcoding_mem_NP
+
+-- The two words have different raw frames but decode to the same singleton.
+example :
+    let x := delimit (bitEncode (3 : ℕ)) ++
+      (delimit (delimit (delimit [false]) ++ delimit (delimit [false, true])) ++ bitEncode (1 : ℕ))
+    stringBarcodingDec x = false := by
+  intro x
+  have hx : bitDecode (α := StringBarcodingInstance) x = some (3, [[2], [2]], 1) := by
+    unfold x
+    decide
+  simp [stringBarcodingDec, hx, WellFormed]
 
 example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
     stringBarcodingDec (f (encodeCNF [])) = true ∧

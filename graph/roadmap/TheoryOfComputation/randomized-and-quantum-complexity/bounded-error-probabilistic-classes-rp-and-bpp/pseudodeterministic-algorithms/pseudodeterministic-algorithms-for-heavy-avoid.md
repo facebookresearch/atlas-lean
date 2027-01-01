@@ -23,8 +23,8 @@ Item 1 rests on an equivalence between uniform lower bounds and deterministic He
 
 ## Proof depends on
 
-- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
-- [Efficient coding theorem for rKt](../../../kolmogorov-complexity/resource-bounded-meta-complexity/randomized-levin-complexity/efficient-coding-theorem-for-rkt.md)
+- [Time-bounded Kolmogorov complexity K^t and Levin's Kt](../../../computability/kolmogorov-complexity/time-bounded-kolmogorov-complexity/time-bounded-kolmogorov-complexity-and-levin-kt.md)
+- [Efficient coding theorem for rKt](../../../computability/kolmogorov-complexity/resource-bounded-meta-complexity/randomized-levin-complexity/efficient-coding-theorem-for-rkt.md)
 
 ## Sources
 

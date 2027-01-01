@@ -19,7 +19,7 @@ open scoped unitInterval
 -- The negative constant function is submodular and stays constant on the whole cube.
 example {E : Type*} [Fintype E] [DecidableEq E] (p : E → I) :
     eval (fun i => (p i : ℝ)) (multilinearExtension fun _ : Finset E => -1) = -1 := by
-  have hf : IsSubmodular (fun _ : Finset E => (-1 : ℝ)) := fun _ _ _ _ _ => le_rfl
-  obtain ⟨_, _, _, _, h⟩ := multilinearExtension_of_isSubmodular hf
+  obtain ⟨_, _, _, _, h⟩ :=
+    multilinearExtension_of_isSubmodular (f := fun _ : Finset E => (-1 : ℝ))
   rw [(h p).1]
   simp

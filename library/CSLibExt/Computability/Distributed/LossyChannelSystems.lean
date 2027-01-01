@@ -30,6 +30,7 @@ inductive Operation (A C M : Type*) where
   | send (channel : C) (message : M)
   | receive (channel : C) (message : M)
   | action (label : Option A)
+deriving DecidableEq
 
 /-- A control state and an arbitrary finite message word for every channel. -/
 def GlobalState (S C M : Type*) := S × (C → List M)
@@ -112,5 +113,37 @@ structure LossyChannelSystem (S A C M : Type*) [Finite S] [Finite A] [Finite C] 
   initial : S
   transitions : Finset (S × Operation A C M × S)
   semantics : Semantics initial transitions
+
+/-- **The lossy channel system with a given transition table.** For finite types `S`, `A`, `C`
+and `M` of control states, visible actions, channels and messages, with decidable equality of
+channels, an initial control state `s₀` and a finite set `δ` of transitions, this is the lossy
+channel system with initial control state `s₀` and transitions `δ`. Its initial global state,
+steps and computations are defined by the right-hand sides of the clauses of `Semantics`. -/
+def LossyChannelSystem.ofTransitions {S A C M : Type*} [Finite S] [Finite A] [Finite C]
+    [Finite M] [DecidableEq C] (s₀ : S) (δ : Finset (S × Operation A C M × S)) :
+    LossyChannelSystem S A C M :=
+  let lts : LTS (GlobalState S C M) (Option (Option A)) :=
+    ⟨fun p label q =>
+      (∃ (c : C) (m : M),
+        (p.1, Operation.send c m, q.1) ∈ δ ∧ label = none ∧
+        q.2 = Function.update p.2 c (p.2 c ++ [m])) ∨
+      (∃ (c : C) (m : M) (w : C → List M),
+        (p.1, Operation.receive c m, q.1) ∈ δ ∧ label = none ∧
+        p.2 = Function.update w c (m :: w c) ∧ q.2 = w) ∨
+      (∃ (c : C) (m : M) (x y : List M),
+        label = none ∧ q.1 = p.1 ∧ p.2 c = x ++ m :: y ∧
+        q.2 = Function.update p.2 c (x ++ y)) ∨
+      (∃ a : Option A,
+        (p.1, Operation.action a, q.1) ∈ δ ∧ label = some a ∧ q.2 = p.2)⟩
+  { initial := s₀
+    transitions := δ
+    semantics :=
+      { initial := (s₀, fun _ => [])
+        initial_eq := rfl
+        lts := lts
+        step_iff := fun _ _ _ => Iff.rfl
+        IsComputation := fun γ => γ 0 = (s₀, fun _ => []) ∧ ∀ n : ℕ,
+          lts.UnlabelledTr (γ n) (γ (n + 1)) ∨ (lts.IsTerminal (γ n) ∧ γ (n + 1) = γ n)
+        computation_iff := fun _ => Iff.rfl } }
 
 end Cslib.Distributed.LossyChannelSystems

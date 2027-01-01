@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/phylogenetic-networks/classes-of-phylogenetic-networks/cherry-net.md"}], "id": "af_4a057e67d94771f7b118efa4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Phylogenetics.CherryPicking.CherryNet"}}]}

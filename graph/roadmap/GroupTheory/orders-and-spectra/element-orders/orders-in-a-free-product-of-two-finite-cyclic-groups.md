@@ -16,10 +16,6 @@ For integers $m,n>1$, consider the presentation $\langle x,y\mid x^m=1,\ y^n=1\r
 - [The integer powers of a group element that equal the identity are the multiples of its order](../element-order-divides-exponent.md)
 - [Multiplication-preserving maps and group homomorphisms](../../semigroups-and-monoids/group-homomorphism.md)
 
-## Expansion
-
-- Find a source for the fact that, for a [group homomorphism](../../semigroups-and-monoids/group-homomorphism.md) $\alpha$ and an element $x$ of finite order, the order of $\alpha(x)$ divides the order of $x$.
-
 ## Sources
 
 Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 2, Example 2.10(a), p. 36. Milne proves the order statements for the displayed presentation without using the free-product description.

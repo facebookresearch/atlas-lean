@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/epidemiology/reproduction-numbers/residence-times-multipatch-sis-model/infection-box-invariant.md"}], "id": "af_38b571e43034f2cb8b2da2fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Epidemiology.ResidenceTimesSIS.infectionBox_invariant"}}]}

@@ -7,18 +7,16 @@ an effective reduction from the halting problem for two-counter machines that en
 with gadgets for increment, decrement and zero test, respecting the source model's guards and resets; the machine halts if
 and only if the target is reachable.
 
-## Expansion
-
-This node states a precise result.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Turing machine.
-- Proof prerequisite: Minsky: two-counter machines are universal.
-
 ## Depends on
 
-- [Rectangular and initialized rectangular automata](rectangular-and-initialized-rectangular-automata.md)
+- [Rectangular automata](rectangular-automata.md)
+- [Timed automata as rectangular automata](timed-automata-as-rectangular-automata.md)
+- [Stopwatches in rectangular automata](stopwatches-in-rectangular-automata.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+## Proof depends on
+
+- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Sources
 

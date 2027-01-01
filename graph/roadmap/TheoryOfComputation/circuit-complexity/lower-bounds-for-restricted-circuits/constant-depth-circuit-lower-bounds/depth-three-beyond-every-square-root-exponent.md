@@ -19,3 +19,4 @@ Prove a bridge to the native multitape model and to a circuit with explicit shar
 ## Sources
 
 - OpenAI, [DepthThree.lean, circuit, machine and endpoint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DepthThree.lean#L9-L140).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

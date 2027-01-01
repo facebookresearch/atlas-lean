@@ -16,15 +16,12 @@ When $d$ is not a square the Edwards law is complete, and the set of $k$-points 
 
 - [Twisted Edwards curve](twisted-edwards-curve.md)
 - [Twisted Edwards addition law](twisted-edwards-addition-law.md)
+- [The chord-and-tangent group law on a Weierstrass curve](weierstrass-chord-and-tangent-law.md) in coordinates $(U,V)=(eu,ev)$ on $V^2=U^3+(4-2e)U^2+e^2U$
 
 ## Proof depends on
 
 - [The twisted Edwards addition law preserves the curve](edwards-addition-law-preserves-the-curve.md)
 - [The twisted Edwards addition law is complete when $a$ is a square and $d$ is not](twisted-edwards-addition-law-is-complete.md)
-
-## Expansion
-
-$x_i\ne0$ implies $y_i\ne c$, so $u_i,v_i$ are defined. Bernstein and Lange verify the correspondence by case analysis on whether the inputs are $(0,\pm c)$ and by comparing with the chord-and-tangent formulas on $E$, using the closure theorem for the output. The elliptic curve $E$ is in Montgomery form; the linear substitution $(u,v)\mapsto(eu,ev)$ takes it to the Weierstrass equation $V^2=U^3+(4-2e)U^2+e^2U$ and preserves lines and the point at infinity, hence the chord-and-tangent law. The step still to supply is the verification that the explicit map carries the Edwards law to the chord-and-tangent law, case by case as in Bernstein and Lange's proof.
 
 ## Sources
 

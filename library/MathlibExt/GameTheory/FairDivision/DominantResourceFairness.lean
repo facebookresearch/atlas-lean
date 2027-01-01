@@ -69,7 +69,9 @@ namespace DRF
 -- The state of the mechanism at the start of a round: the active agents and the surplus of each
 -- resource.
 structure State (ι ρ : Type*) where
+  /-- The active agents. -/
   active : Finset ι
+  /-- The surplus of each resource. -/
   surplus : ρ → ℝ
 
 section Load

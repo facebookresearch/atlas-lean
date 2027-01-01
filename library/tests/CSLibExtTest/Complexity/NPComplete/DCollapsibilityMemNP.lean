@@ -15,7 +15,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.DCollapsibility
 
 open MetaMathlibExt.BitstringEncoding
 
-example : dCollapsibilityDec 4 ∈ Cslib.Complexity.NP := dCollapsibility_mem_NP 4 le_rfl
+example : dCollapsibilityDec 4 ∈ Cslib.Complexity.NP := dCollapsibility_mem_NP 4
 
 -- The empty complex takes no steps. The complex containing just the empty face takes one.
 example : verify 4 ([], bitEncode (indices 0, ([] : List State))) = true := by decide

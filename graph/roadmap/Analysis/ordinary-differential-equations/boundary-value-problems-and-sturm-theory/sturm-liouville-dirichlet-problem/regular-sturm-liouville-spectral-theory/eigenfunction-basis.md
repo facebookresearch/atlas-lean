@@ -18,15 +18,14 @@ Then $\|S_N f-f\|_r\to0$ for every $f\in H_0$. For $f\in D(L)$ the convergence t
 
 ## Proof depends on
 
+- [A regular Sturm–Liouville operator is symmetric and has simple real eigenvalues](symmetry-and-simple-eigenvalues.md)
 - [Eigenvalues as zeros of the boundary Wronskian](zeros-of-the-boundary-wronskian.md)
+- [Identity theorem for analytic functions](../../../../complex-analysis/cauchy-theory/identity-theorem-for-analytic-functions.md): zeros of the boundary Wronskian are isolated
 - [Green kernel of the regular Sturm–Liouville resolvent](green-kernel-resolvent.md)
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
-- [Boundary Wronskian of a separated Sturm–Liouville problem](boundary-wronskian.md)
-- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-
-## Expansion
-
-Attach the compact symmetric spectral theorem for an inner product space with dense operator range, density of the Sturm–Liouville domain, and the Parseval estimate for the Green kernel (Teschl, Theorem 5.6, pp. 151–152; Lemma 5.8, p. 156; proof of Theorem 5.11, pp. 160–161).
+- [The domain of a regular Sturm–Liouville operator is dense](density-of-the-operator-domain.md)
+- [Fourier expansion on the range of a compact symmetric operator](../../../../operator-theory/spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/compact-symmetric-operators-before-completion/orthonormal-expansion-of-range-vectors-before-completion.md), with dense range
+- [Eigenfunction series of functions in the Sturm–Liouville domain converge uniformly](uniform-convergence-on-the-operator-domain.md)
 
 ## Sources
 

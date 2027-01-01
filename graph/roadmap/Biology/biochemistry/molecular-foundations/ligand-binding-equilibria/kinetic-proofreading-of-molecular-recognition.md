@@ -18,6 +18,8 @@ Graduate to research level. Proofreading explains how biological recognition (co
 ## Depends on
 
 - [Equilibrium occupancy of one class of independent binding sites](single-class-binding-isotherm.md)
+- [Reaction graph for single-loop kinetic proofreading](single-loop-kinetic-proofreading-reaction-graph.md)
+- [Product-flux error ratio in kinetic proofreading](kinetic-proofreading-product-flux-error-ratio.md)
 
 ## Proof depends on
 
@@ -25,7 +27,8 @@ None.
 
 ## Expansion
 
-Remaining decomposition before any statement here can become a theorem page: (i) a definition page for the reaction network of Murugan et al. Fig. 1 as a mass-action system or continuous-time Markov chain with explicit rate constants, including the driving step; (ii) a definition of the steady-state product fluxes $J_R,J_W$ and of $\eta$, and of the readout used for the equilibrium comparison; (iii) the source's conditions [1] stated as explicit inequalities; (iv) a proof that under (iii) $\eta$ tends to the square of the single-step discrimination factor, with the completion-time expression [2]. The equilibrium discrimination magnitudes quoted by Murugan et al. ($10^{-4}$ for base pairing, $10^{-2}$ for protein synthesis) are empirical, not consequences of the model. Hopfield's original paper (abstract only read) is cited for the principle; its own reaction labels may differ from Murugan et al.'s and are not used here.
+
+The reaction graph specifies the chemical complexes, directed reaction channels, and distinguished interconversion channels. The product-flux error ratio specifies the observable given steady-state formation fluxes. The remaining steps are to specify the rate constants and stochastic dynamics, state the equilibrium reference as a precise limiting readout, transcribe the inequalities in Eq. [1], and derive the error and correct-product completion-time asymptotics in Eq. [2]. The quoted discrimination magnitudes for base pairing and protein synthesis are empirical, not consequences of the model.
 
 ## Sources
 

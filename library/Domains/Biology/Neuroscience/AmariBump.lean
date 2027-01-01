@@ -125,8 +125,8 @@ private theorem interface_velocity {u : ℝ → ℝ → ℝ} {X : ℝ → ℝ} {
     simpa only [Function.comp_def, id_eq, one_smul] using
       hcurve.scomp_of_eq 0 htranslate (zero_add t).symm
   have htangent : D (deriv X t, 1) = 0 :=
-    MetaMathlibExt.levelSet_tangent_vel_of_curve hu (by rw [zero_add]) hshift
-      (fun τ ↦ hlevel (τ + t))
+    MetaMathlibExt.levelSet_tangent_vel_of_curve (by rw [zero_add]) hshift
+      (Filter.Eventually.of_forall fun τ ↦ hlevel (τ + t))
   have hsplit : (deriv X t, (1 : ℝ)) = deriv X t • ((1 : ℝ), (0 : ℝ)) + (0, 1) := by
     simp
   have hzero : deriv X t * deriv (fun x ↦ u x t) (X t) + v = 0 := by

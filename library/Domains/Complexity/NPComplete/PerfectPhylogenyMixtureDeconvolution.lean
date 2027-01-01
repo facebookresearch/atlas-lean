@@ -187,6 +187,11 @@ private lemma marks_len {s : Word} {l : List (ℕ × ℕ)} (h : bitDecode s = so
   obtain ⟨bs, rfl, hs⟩ := frames_of_decode h
   simp [frameMarks_frames, hs.length_eq]
 
+private lemma sample_length {i : Instance} (hl : i.2.length = i.numChars) (p : Fin 2) :
+    (sample p i).length = i.numChars := by
+  unfold sample
+  split <;> simp [hl]
+
 private lemma raw_iff {x : Word} {i : Instance} (h : bitDecode x = some i) (w : Word) :
     raw x w ↔ good i (decodeNat (firstFrame w)) (rows w) := by
   obtain ⟨a, b⟩ := decode_pair_fields h
@@ -198,9 +203,7 @@ private lemma raw_iff {x : Word} {i : Instance} (h : bitDecode x = some i) (w : 
     have hd : bitDecode (sample p (firstFrame x, afterFrame x)) = some (sample p i) := by
       unfold sample
       split <;> assumption
-    have hj : j.val < (sample p i).length := by
-      unfold sample
-      split <;> simp [hl]
+    have hj := j.isLt.trans_eq (sample_length hl p).symm
     simpa [List.getD_eq_getElem?_getD, hj] using pair_read (entry_read hd j hj)
   simp only [fits, e, Fin.forall_fin_two]
 
@@ -301,9 +304,6 @@ private lemma pc_vOf {n m : ℕ} (hm : m ≤ n) : pc (vOf n m) = m := by
   · rfl
   · exact (le_antisymm hm (not_lt.1 h)).symm
 
-private lemma vOf_inj {n a b : ℕ} (ha : a ≤ n) (hb : b ≤ n) : vOf n a = vOf n b ↔ a = b :=
-  ⟨fun h => by rw [← pc_vOf ha, h, pc_vOf hb], fun h => h ▸ rfl⟩
-
 @[simp] private lemma vOf_self (n : ℕ) : vOf n n = none := by simp [vOf]
 
 private lemma label_eq {n : ℕ} (x : Label (Fin n) 2) : lab x.1.1 = x := by
@@ -333,17 +333,37 @@ private lemma tensor_one (i : Instance) (p : Fin 2) (j : Fin i.numChars) :
   simp only [tensor, stateOneFreq, sample, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one,
     ↓reduceIte]
 
-private lemma children_load {i : Instance} {d : ℕ} {r : ℕ → Row}
-    (T : CompleteTree (Fin i.numChars) 2) (hle : ∀ j : Fin i.numChars, (r j).1.1 ≤ i.numChars)
-    (hpar : ∀ j : Fin i.numChars, T.parent (lab j) = vOf i.numChars (r j).1.1)
-    (hw : ∀ (p : Fin 2) (j : Fin i.numChars), tensor i p j 1 = ((sample p (r j).2 : ℕ) : ℝ) / d)
-    (p : Fin 2) {m : ℕ} (hm : m ≤ i.numChars) :
-    ∑ x ∈ T.children (vOf i.numChars m), tensor i p x.1.1 1 =
-      (loadAt i.numChars r p m : ℝ) / d := by
-  rw [sum_children T _ fun c => tensor i p c 1, loadAt, Nat.cast_sum, Finset.sum_div]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [hpar, vOf_inj (hle j) hm, hw]
-  split_ifs <;> simp
+private lemma vOf_pc {n : ℕ} (v : Vertex (Fin n) 2) : vOf n (pc v) = v := by
+  cases v with
+  | none => exact vOf_self n
+  | some y => exact vOf_val y
+
+private lemma generates_iff_fits {i : Instance} {d : ℕ} {r : ℕ → Row}
+    (wf : WellFormed i) (hd : 0 < d) (T : CompleteTree (Fin i.numChars) 2)
+    (hpar : ∀ j : Fin i.numChars, pc (T.parent (lab j)) = (r j).1.1)
+    (hs : ∀ (p : Fin 2) (j : Fin i.numChars), let q := (sample p i).getD j (0, 1)
+      0 < q.2 ∧ q.1 ≤ q.2 ∧ sample p (r j).2 * q.2 = d * q.1) :
+    T.Generates (tensor i) ↔
+      ∀ p : Fin 2, fits i.numChars d r p (fun j => (sample p i).getD j (0, 1)) := by
+  have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
+  rw [T.generates_iff_mssc (isFrequencyTensor_tensor wf).2, T.mssc_iff_of_two]
+  refine forall_congr' fun p => ?_
+  have hw (j : Fin i.numChars) : tensor i p j 1 = ((sample p (r j).2 : ℕ) : ℝ) / d := by
+    obtain ⟨h0, -, he⟩ := hs p j
+    rw [tensor_one, div_eq_div_iff (Nat.cast_pos.2 h0).ne' hd'.ne', mul_comm]
+    exact_mod_cast he.symm
+  have children_load (v : Vertex (Fin i.numChars) 2) :
+      ∑ x ∈ T.children v, tensor i p x.1.1 1 = (loadAt i.numChars r p (pc v) : ℝ) / d := by
+    have hinj : Function.Injective (@pc i.numChars) := Function.LeftInverse.injective vOf_pc
+    rw [sum_children T _ fun c => tensor i p c 1, loadAt, Nat.cast_sum, Finset.sum_div]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp only [← hinj.eq_iff, hpar, hw]
+    split_ifs <;> simp
+  rw [fits, children_load, div_le_one hd', Nat.cast_le, (labEquiv i.numChars).surjective.forall]
+  refine and_congr_right fun _ => forall_congr' fun j => ?_
+  obtain ⟨h0, h1, he⟩ := hs p j
+  rw [children_load, hw, div_le_div_iff_of_pos_right hd', Nat.cast_le]
+  exact ⟨fun h => ⟨h0, h1, he, h⟩, fun h => h.2.2.2⟩
 
 /-! ### Soundness -/
 
@@ -355,10 +375,7 @@ private lemma good_sound {i : Instance} {d : ℕ} {r : ℕ → Row} (h : good i 
   have hq : ∀ p : Fin 2, ∀ q ∈ sample p i, 0 < q.2 ∧ q.1 ≤ q.2 := by
     intro p q hq
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hq
-    have hjn : j < i.numChars := by
-      fin_cases p
-      · exact hj
-      · simpa [sample, hl] using hj
+    have hjn := hj.trans_eq (sample_length hl p)
     have := ((hf p).2 ⟨j, hjn⟩)
     simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj,
       Option.getD_some] at this
@@ -382,26 +399,10 @@ private lemma good_sound {i : Instance} {d : ℕ} {r : ℕ → Row} (h : good i 
       reachesRoot := fun x => by
         rw [← label_eq x]
         exact reach _ _ rfl }
-  have hd' : (0 : ℝ) < d := Nat.cast_pos.2 hd
-  have hw : ∀ (p : Fin 2) (j : Fin i.numChars),
-      tensor i p j 1 = ((sample p (r j).2 : ℕ) : ℝ) / d := by
-    intro p j
-    obtain ⟨h0, -, he, -⟩ := (hf p).2 j
-    rw [tensor_one, div_eq_div_iff (Nat.cast_pos.2 h0).ne' hd'.ne']
-    have := congrArg (Nat.cast (R := ℝ)) he
-    push_cast at this
-    linarith
-  have hF := (isFrequencyTensor_tensor wf).2
-  refine ⟨wf, T, (T.generates_iff_mssc hF).2 ((T.mssc_iff_of_two _).2 fun p => ⟨?_, fun y => ?_⟩)⟩
-  · have e := children_load T hle (fun _ => rfl) hw p le_rfl
-    rw [vOf_self] at e
-    rw [e, div_le_one hd']
-    exact_mod_cast (hf p).1
-  · have e := children_load T hle (fun _ => rfl) hw p y.1.1.2.le
-    rw [vOf_val] at e
-    rw [e, hw]
-    gcongr
-    exact_mod_cast ((hf p).2 y.1.1).2.2.2
+  refine ⟨wf, T, (generates_iff_fits wf hd T (fun j => pc_vOf (hle j)) ?_).mpr hf⟩
+  intro p j
+  obtain ⟨h0, h1, he, -⟩ := (hf p).2 j
+  exact ⟨h0, h1, he⟩
 
 /-! ### Completeness -/
 
@@ -409,11 +410,6 @@ private def den (i : Instance) : ℕ := (i.1.map Prod.snd).prod * (i.2.map Prod.
 
 private def wt (i : Instance) (p : Fin 2) (j : ℕ) : ℕ :=
   ((sample p i).getD j (0, 1)).1 * (den i / ((sample p i).getD j (0, 1)).2)
-
-private lemma vOf_pc {n : ℕ} (v : Vertex (Fin n) 2) : vOf n (pc v) = v := by
-  cases v with
-  | none => exact vOf_self n
-  | some y => exact vOf_val y
 
 private lemma pc_le {n : ℕ} (v : Vertex (Fin n) 2) : pc v ≤ n := by
   cases v with
@@ -452,33 +448,28 @@ private lemma sample_row {i : Instance} (T : CompleteTree (Fin i.numChars) 2)
 
 private lemma mem_of_wf {i : Instance} (wf : WellFormed i) (p : Fin 2) (j : Fin i.numChars) :
     (sample p i).getD j (0, 1) ∈ sample p i := by
-  have hj : j.val < (sample p i).length := by
-    fin_cases p
-    · exact j.2
-    · simp [sample, wf.1]
+  have hj := j.isLt.trans_eq (sample_length wf.1 p).symm
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
   exact List.getElem_mem hj
 
+private lemma den_eq_prod (i : Instance) : den i = ((i.1 ++ i.2).map Prod.snd).prod := by
+  rw [den, List.map_append, List.prod_append]
+
 private lemma entry_wf {i : Instance} (wf : WellFormed i) (p : Fin 2) {q : ℕ × ℕ}
     (hq : q ∈ sample p i) : 0 < q.2 ∧ q.1 ≤ q.2 ∧ q.2 ∣ den i := by
-  have hpos : ∀ q ∈ i.1 ++ i.2, 0 < q.2 ∧ q.1 ≤ q.2 := wf.2
-  have h₁ : ∀ q ∈ i.1, q.2 ∣ den i := fun q hq =>
-    Dvd.dvd.mul_right (List.dvd_prod (List.mem_map_of_mem hq)) _
-  have h₂ : ∀ q ∈ i.2, q.2 ∣ den i := fun q hq =>
-    Dvd.dvd.mul_left (List.dvd_prod (List.mem_map_of_mem hq)) _
-  fin_cases p
-  · exact ⟨(hpos q (List.mem_append_left _ hq)).1, (hpos q (List.mem_append_left _ hq)).2,
-      h₁ q hq⟩
-  · exact ⟨(hpos q (List.mem_append_right _ hq)).1, (hpos q (List.mem_append_right _ hq)).2,
-      h₂ q hq⟩
+  have hm : q ∈ i.1 ++ i.2 := by
+    fin_cases p
+    · exact List.mem_append_left _ hq
+    · exact List.mem_append_right _ hq
+  obtain ⟨h0, h1⟩ := wf.2 q hm
+  rw [den_eq_prod]
+  exact ⟨h0, h1, List.dvd_prod (List.mem_map_of_mem hm)⟩
 
 private lemma den_pos {i : Instance} (wf : WellFormed i) : 0 < den i := by
-  have hpos : ∀ q ∈ i.1 ++ i.2, 0 < q.2 := fun q hq => (wf.2 q hq).1
-  refine Nat.mul_pos (List.prod_pos fun a ha => ?_) (List.prod_pos fun a ha => ?_)
-  · obtain ⟨q, hq, rfl⟩ := List.mem_map.1 ha
-    exact hpos q (List.mem_append_left _ hq)
-  · obtain ⟨q, hq, rfl⟩ := List.mem_map.1 ha
-    exact hpos q (List.mem_append_right _ hq)
+  rw [den_eq_prod]
+  refine List.prod_pos fun a ha => ?_
+  obtain ⟨q, hq, rfl⟩ := List.mem_map.1 ha
+  exact (wf.2 q hq).1
 
 private lemma wt_fits {i : Instance} (wf : WellFormed i) (p : Fin 2) (j : Fin i.numChars) :
     let q := (sample p i).getD j (0, 1)
@@ -496,24 +487,7 @@ private lemma good_complete {i : Instance} (wf : WellFormed i)
     (T : CompleteTree (Fin i.numChars) 2) (hT : T.Generates (tensor i)) {r : ℕ → Row}
     (hr : ∀ j : Fin i.numChars, r j = rowOf T j) : good i (den i) r := by
   have hd := den_pos wf
-  have hd' : (0 : ℝ) < den i := Nat.cast_pos.2 hd
-  have hle : ∀ j : Fin i.numChars, (r j).1.1 ≤ i.numChars := fun j => by
-    rw [hr]
-    exact pc_le _
-  have hpar : ∀ j : Fin i.numChars, T.parent (lab j) = vOf i.numChars (r j).1.1 := fun j => by
-    rw [hr]
-    exact (vOf_pc _).symm
-  have hw : ∀ (p : Fin 2) (j : Fin i.numChars),
-      tensor i p j 1 = ((sample p (r j).2 : ℕ) : ℝ) / den i := by
-    intro p j
-    obtain ⟨h0, -, he, -⟩ := wt_fits wf p j
-    rw [hr, sample_row, tensor_one, div_eq_div_iff (Nat.cast_pos.2 h0).ne' hd'.ne']
-    have := congrArg (Nat.cast (R := ℝ)) he
-    push_cast at this
-    linarith
-  have hF := (isFrequencyTensor_tensor wf).2
-  have hM := (T.mssc_iff_of_two _).1 ((T.generates_iff_mssc hF).1 hT)
-  refine ⟨wf.1, hd, fun j => ?_, fun p => ⟨?_, fun j => ?_⟩⟩
+  refine ⟨wf.1, hd, fun j => ?_, (generates_iff_fits wf hd T ?_ ?_).mp hT⟩
   · rw [hr j]
     rcases hv : T.parent (lab j) with _ | y
     · exact Or.inl (by simp [rowOf, hv, pc])
@@ -524,24 +498,12 @@ private lemma good_complete {i : Instance} (wf : WellFormed i)
       have := depth_lt T (lab j)
       rw [hv] at this
       simpa [rowOf, label_eq] using this
-  · have e := children_load T hle hpar hw p le_rfl
-    rw [vOf_self] at e
-    have h := (hM p).1
-    rw [e, div_le_one hd'] at h
-    exact_mod_cast h
-  · obtain ⟨h0, h1, he, -⟩ := wt_fits wf p j
-    refine ⟨h0, h1, by rw [hr, sample_row]; exact he, ?_⟩
-    have e := children_load T hle hpar hw p j.2.le
-    rw [show vOf i.numChars j = some (lab j) by simp [vOf]] at e
-    have h := (hM p).2 (lab j)
-    rw [e] at h
-    change _ ≤ tensor i p j 1 at h
-    rw [hw] at h
-    by_contra hlt
-    have : ((sample p (r j).2 : ℕ) : ℝ) / den i < loadAt i.numChars r p j / den i := by
-      gcongr
-      exact_mod_cast not_le.1 hlt
-    linarith
+  · intro j
+    rw [hr]
+    rfl
+  · intro p j
+    obtain ⟨h0, h1, he, -⟩ := wt_fits wf p j
+    exact ⟨h0, h1, by rw [hr, sample_row]; exact he⟩
 
 /-! ### The certificate -/
 
@@ -603,11 +565,10 @@ private lemma cert_length {x : Word} {i : Instance} (hx : bitDecode x = some i)
     have h₁ := sizes_le ha
     have h₂ := sizes_le hb
     have hp : den i ≤ 2 ^ x.length := by
-      calc den i ≤ 2 ^ (i.1.map fun q => q.2.size).sum * 2 ^ (i.2.map fun q => q.2.size).sum :=
-            Nat.mul_le_mul (prod_le_pow _) (prod_le_pow _)
-        _ ≤ 2 ^ x.length := by
-          rw [← pow_add]
-          exact Nat.pow_le_pow_right (by norm_num) (by omega)
+      rw [den_eq_prod]
+      refine (prod_le_pow _).trans ?_
+      rw [List.map_append, List.sum_append]
+      exact Nat.pow_le_pow_right (by norm_num) (by omega)
     exact Nat.size_le.2 (hp.trans_lt (Nat.pow_lt_pow_right (by norm_num) (by omega)))
   have hrow : ∀ e ∈ List.ofFn (rowOf T), (bitEncode e).length ≤ 9 * x.length + 9 := by
     intro e he

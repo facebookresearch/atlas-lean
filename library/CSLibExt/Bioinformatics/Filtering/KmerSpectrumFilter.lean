@@ -17,7 +17,6 @@ import CSLibExt.Bioinformatics.Assembly.BidirectedDeBruijn
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # k-mer spectrum bound for semi-global edit distance
@@ -220,74 +219,30 @@ private lemma card_kmers_sub_le_of_apply [DecidableEq α] {k : ℕ} (hk : 0 < k)
       Multiset.card (𝒦 k (p ++ x) - 𝒦 k (p ++ y)) ≤ k * EditScript.cost script := by
   intro script
   induction script with
-  | nil =>
-    intro x y p h
-    cases x with
-    | nil =>
-      simp only [EditScript.apply?, Option.some.injEq] at h
-      subst h
-      simp
-    | cons c x => simp [EditScript.apply?] at h
+  | nil => rintro (_ | _) y p h <;> simp_all [EditScript.apply?]
   | cons step script ih =>
     intro x y p h
+    have add_step {A B C : Multiset (List α)} (hAB : Multiset.card (A - B) ≤ k)
+        (hBC : Multiset.card (B - C) ≤ k * EditScript.cost script) :
+        Multiset.card (A - C) ≤ k * (1 + EditScript.cost script) := by
+      rw [mul_one_add]
+      exact (card_sub_le_add A B C).trans (add_le_add hAB hBC)
     cases step with
     | keep a =>
-      cases x with
-      | nil => simp [EditScript.apply?] at h
-      | cons c x =>
-        simp only [EditScript.apply?] at h
-        split_ifs at h with hac
-        obtain ⟨y', hy', rfl⟩ := Option.map_eq_some_iff.mp h
-        rw [beq_iff_eq] at hac
-        subst hac
-        simpa [EditScript.cost, EditStep.cost] using ih x y' (p ++ [a]) hy'
+      obtain _ | ⟨c, x⟩ := x <;> simp only [EditScript.apply?, reduceCtorEq] at h
+      obtain ⟨rfl, y, hy, rfl⟩ : a = c ∧ _ := by simpa using h
+      simpa [EditScript.cost, EditStep.cost] using ih x y (p ++ [a]) hy
     | delete a =>
-      cases x with
-      | nil => simp [EditScript.apply?] at h
-      | cons c x =>
-        simp only [EditScript.apply?] at h
-        split_ifs at h with hac
-        rw [beq_iff_eq] at hac
-        subst hac
-        calc Multiset.card (𝒦 k (p ++ a :: x) - 𝒦 k (p ++ y))
-            ≤ Multiset.card (𝒦 k (p ++ a :: x) - 𝒦 k (p ++ x)) +
-                Multiset.card (𝒦 k (p ++ x) - 𝒦 k (p ++ y)) := card_sub_le_add _ _ _
-          _ ≤ k + k * EditScript.cost script :=
-              add_le_add (card_kmers_sub_delete hk p x a) (ih x y p h)
-          _ = k * EditScript.cost (.delete a :: script) := by
-              simp only [EditScript.cost, EditStep.cost]
-              ring
+      obtain _ | ⟨c, x⟩ := x <;> simp only [EditScript.apply?, reduceCtorEq] at h
+      obtain ⟨rfl, hy⟩ : a = c ∧ _ := by simpa using h
+      exact add_step (card_kmers_sub_delete hk p x a) (ih x y p hy)
     | insert b =>
-      simp only [EditScript.apply?] at h
-      obtain ⟨y', hy', rfl⟩ := Option.map_eq_some_iff.mp h
-      calc Multiset.card (𝒦 k (p ++ x) - 𝒦 k (p ++ b :: y'))
-          ≤ Multiset.card (𝒦 k (p ++ x) - 𝒦 k (p ++ b :: x)) +
-              Multiset.card (𝒦 k (p ++ b :: x) - 𝒦 k (p ++ b :: y')) := card_sub_le_add _ _ _
-        _ ≤ k + k * EditScript.cost script := by
-            refine add_le_add (card_kmers_sub_insert hk p x b) ?_
-            simpa using ih x y' (p ++ [b]) hy'
-        _ = k * EditScript.cost (.insert b :: script) := by
-            simp only [EditScript.cost, EditStep.cost]
-            ring
+      obtain ⟨y, hy, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact add_step (card_kmers_sub_insert hk p x b) (by simpa using ih x y (p ++ [b]) hy)
     | substitute a b =>
-      cases x with
-      | nil => simp [EditScript.apply?] at h
-      | cons c x =>
-        simp only [EditScript.apply?] at h
-        split_ifs at h with hac
-        obtain ⟨y', hy', rfl⟩ := Option.map_eq_some_iff.mp h
-        rw [beq_iff_eq] at hac
-        subst hac
-        calc Multiset.card (𝒦 k (p ++ a :: x) - 𝒦 k (p ++ b :: y'))
-            ≤ Multiset.card (𝒦 k (p ++ a :: x) - 𝒦 k (p ++ b :: x)) +
-                Multiset.card (𝒦 k (p ++ b :: x) - 𝒦 k (p ++ b :: y')) :=
-              card_sub_le_add _ _ _
-          _ ≤ k + k * EditScript.cost script := by
-              refine add_le_add (card_kmers_sub_substitute hk p x a b) ?_
-              simpa using ih x y' (p ++ [b]) hy'
-          _ = k * EditScript.cost (.substitute a b :: script) := by
-              simp only [EditScript.cost, EditStep.cost]
-              ring
+      obtain _ | ⟨c, x⟩ := x <;> simp only [EditScript.apply?, reduceCtorEq] at h
+      obtain ⟨rfl, y, hy, rfl⟩ : a = c ∧ _ := by simpa using h
+      exact add_step (card_kmers_sub_substitute hk p x a b) (by simpa using ih x y (p ++ [b]) hy)
 
 private lemma card_kmers_sub_le_editDistance [DecidableEq α] {k : ℕ} (hk : 0 < k)
     (s t : List α) :

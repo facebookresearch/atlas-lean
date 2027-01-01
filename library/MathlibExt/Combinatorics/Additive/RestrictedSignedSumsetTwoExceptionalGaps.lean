@@ -99,8 +99,9 @@ private theorem chain_bound (a : Fin 5 → ℤ) (ha : StrictMono a) (rs : List R
 private def Ordered (a : Fin 5 → ℤ) : Prop :=
   a 0 < a 1 ∧ a 1 < a 2 ∧ a 2 < a 3 ∧ a 3 < a 4
 
-local macro "certify_chain" : tactic => `(tactic|
-  (simp only [List.map_cons, List.map_nil, List.isChain_cons_cons, List.IsChain.singleton,
+local macro "certify_chain " ha:ident rs:term : tactic => `(tactic|
+  (refine chain_bound _ $ha $rs rfl ?_
+   simp only [List.map_cons, List.map_nil, List.isChain_cons_cons, List.IsChain.singleton,
       and_true, Row.eval, Row.coeffs, Fin.sum_univ_five]
    norm_num
    repeat' apply And.intro
@@ -115,22 +116,14 @@ private theorem gaps01 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
   obtain ⟨ha01, ha12, ha23, ha34⟩ := hs
   rcases lt_or_gt_of_ne g0 with h | h <;> rcases lt_or_gt_of_ne g1 with h' | h'
-  · apply chain_bound a ha
-      [.ppopm, .poppm, .mpmpo, .mopmp, .mmppo, .popmp, .mmpop,
-       .mompp, .mmopp, .pompp, .opmpp, .mpopp, .moppp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.omppm, .moppm, .poppm, .ompmp, .mopmp, .popmp, .ommpp,
-       .mompp, .mmpop, .mmopp, .mppop, .mpopp, .omppp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mpopm, .moppm, .ppopm, .poppm, .mpmpo, .mopmp, .mmppo,
-       .popmp, .mmpop, .mompp, .mmopp, .pompp, .pmopp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mpopm, .ppopm, .moppm, .poppm, .mopmp, .popmp, .mmppo,
-       .mmpop, .mmopp, .pmopp, .mpppo, .mppop, .mpopp] rfl
-    certify_chain
+  · certify_chain ha [.ppopm, .poppm, .mpmpo, .mopmp, .mmppo, .popmp, .mmpop,
+                      .mompp, .mmopp, .pompp, .opmpp, .mpopp, .moppp]
+  · certify_chain ha [.omppm, .moppm, .poppm, .ompmp, .mopmp, .popmp, .ommpp,
+                      .mompp, .mmpop, .mmopp, .mppop, .mpopp, .omppp]
+  · certify_chain ha [.mpopm, .moppm, .ppopm, .poppm, .mpmpo, .mopmp, .mmppo,
+                      .popmp, .mmpop, .mompp, .mmopp, .pompp, .pmopp]
+  · certify_chain ha [.mpopm, .ppopm, .moppm, .poppm, .mopmp, .popmp, .mmppo,
+                      .mmpop, .mmopp, .pmopp, .mpppo, .mppop, .mpopp]
 
 private theorem gaps02 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     (hs : Ordered a)
@@ -141,22 +134,14 @@ private theorem gaps02 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
   obtain ⟨ha01, ha12, ha23, ha34⟩ := hs
   rcases lt_or_gt_of_ne g0 with h | h <;> rcases lt_or_gt_of_ne g2 with h' | h'
-  · apply chain_bound a ha
-      [.moppm, .mpmpo, .mpomp, .mpmop, .mopmp, .mmppo, .mompp,
-       .mmpop, .mmopp, .opmpp, .pmopp, .mpopp, .omppp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.moppm, .mpomp, .ompmp, .mopmp, .mpmop, .mmppo, .ommpp,
-       .mompp, .mmopp, .opmpp, .pmopp, .mpopp, .omppp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mpopm, .mppmo, .moppm, .mpmpo, .mpomp, .mpmop, .mopmp,
-       .mmppo, .mompp, .mmpop, .mmopp, .pmpop, .pmopp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mpopm, .moppm, .mpomp, .mpmpo, .mpmop, .mmppo, .mmpop,
-       .mompp, .mmopp, .pmopp, .opmpp, .omppp, .mpopp] rfl
-    certify_chain
+  · certify_chain ha [.moppm, .mpmpo, .mpomp, .mpmop, .mopmp, .mmppo, .mompp,
+                      .mmpop, .mmopp, .opmpp, .pmopp, .mpopp, .omppp]
+  · certify_chain ha [.moppm, .mpomp, .ompmp, .mopmp, .mpmop, .mmppo, .ommpp,
+                      .mompp, .mmopp, .opmpp, .pmopp, .mpopp, .omppp]
+  · certify_chain ha [.mpopm, .mppmo, .moppm, .mpmpo, .mpomp, .mpmop, .mopmp,
+                      .mmppo, .mompp, .mmpop, .mmopp, .pmpop, .pmopp]
+  · certify_chain ha [.mpopm, .moppm, .mpomp, .mpmpo, .mpmop, .mmppo, .mmpop,
+                      .mompp, .mmopp, .pmopp, .opmpp, .omppp, .mpopp]
 
 private theorem gaps03 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     (hs : Ordered a)
@@ -167,22 +152,14 @@ private theorem gaps03 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
   obtain ⟨ha01, ha12, ha23, ha34⟩ := hs
   rcases lt_or_gt_of_ne g0 with h | h <;> rcases lt_or_gt_of_ne g3 with h' | h'
-  · apply chain_bound a ha
-      [.omppm, .moppm, .mpmpo, .mopmp, .ppmpo, .popmp, .mmppo,
-       .mmpop, .pmppo, .mmopp, .opmpp, .mppop, .ppppo] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.opmmp, .mmmop, .mpomp, .ompmp, .mopmp, .popmp, .ommpp,
-       .mmpop, .mmopp, .opmpp, .mppop, .mpopp, .omppp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mppmo, .mpopm, .pppmo, .moppm, .mpmpo, .mopmp, .ppmpo,
-       .popmp, .mmppo, .mmpop, .pmppo, .mmopp, .pmopp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mppmo, .pppmo, .mpmpo, .mpomp, .mopmp, .popmp, .mmpop,
-       .mmopp, .pmopp, .opmpp, .mppop, .mpopp, .moppp] rfl
-    certify_chain
+  · certify_chain ha [.omppm, .moppm, .mpmpo, .mopmp, .ppmpo, .popmp, .mmppo,
+                      .mmpop, .pmppo, .mmopp, .opmpp, .mppop, .ppppo]
+  · certify_chain ha [.opmmp, .mmmop, .mpomp, .ompmp, .mopmp, .popmp, .ommpp,
+                      .mmpop, .mmopp, .opmpp, .mppop, .mpopp, .omppp]
+  · certify_chain ha [.mppmo, .mpopm, .pppmo, .moppm, .mpmpo, .mopmp, .ppmpo,
+                      .popmp, .mmppo, .mmpop, .pmppo, .mmopp, .pmopp]
+  · certify_chain ha [.mppmo, .pppmo, .mpmpo, .mpomp, .mopmp, .popmp, .mmpop,
+                      .mmopp, .pmopp, .opmpp, .mppop, .mpopp, .moppp]
 
 private theorem gaps12 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     (hs : Ordered a)
@@ -193,22 +170,14 @@ private theorem gaps12 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
   obtain ⟨ha01, ha12, ha23, ha34⟩ := hs
   rcases lt_or_gt_of_ne g1 with h | h <;> rcases lt_or_gt_of_ne g2 with h' | h'
-  · apply chain_bound a ha
-      [.moppm, .ppopm, .mpmpo, .mpomp, .mopmp, .ppomp, .popmp,
-       .pmpop, .pmopp, .mpppo, .mppop, .mpopp, .moppp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.moppm, .ppopm, .ompmp, .mpomp, .mopmp, .ppomp, .mpmop,
-       .ommpp, .mompp, .mmopp, .pompp, .pmopp, .opmpp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mppmo, .ppopm, .mpmpo, .mpomp, .mpmop, .ppomp, .mopmp,
-       .mmppo, .mmpop, .mmopp, .pmpop, .pmopp, .mpppo] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.omppm, .moppm, .ompmp, .mopmp, .popmp, .mmppo, .mmpop,
-       .pmpop, .mpppo, .mppop, .pppop, .mpopp, .omppp] rfl
-    certify_chain
+  · certify_chain ha [.moppm, .ppopm, .mpmpo, .mpomp, .mopmp, .ppomp, .popmp,
+                      .pmpop, .pmopp, .mpppo, .mppop, .mpopp, .moppp]
+  · certify_chain ha [.moppm, .ppopm, .ompmp, .mpomp, .mopmp, .ppomp, .mpmop,
+                      .ommpp, .mompp, .mmopp, .pompp, .pmopp, .opmpp]
+  · certify_chain ha [.mppmo, .ppopm, .mpmpo, .mpomp, .mpmop, .ppomp, .mopmp,
+                      .mmppo, .mmpop, .mmopp, .pmpop, .pmopp, .mpppo]
+  · certify_chain ha [.omppm, .moppm, .ompmp, .mopmp, .popmp, .mmppo, .mmpop,
+                      .pmpop, .mpppo, .mppop, .pppop, .mpopp, .omppp]
 
 private theorem gaps13 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     (hs : Ordered a)
@@ -219,22 +188,14 @@ private theorem gaps13 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
   obtain ⟨ha01, ha12, ha23, ha34⟩ := hs
   rcases lt_or_gt_of_ne g1 with h | h <;> rcases lt_or_gt_of_ne g3 with h' | h'
-  · apply chain_bound a ha
-      [.pmmop, .ompmp, .mpomp, .mopmp, .mpmop, .ommpp, .mmpop,
-       .mompp, .mmopp, .pompp, .pmopp, .mpppo, .mppop] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mmmop, .opmmp, .pmmop, .ompmp, .mpomp, .mopmp, .mpmop,
-       .ommpp, .mmpop, .mompp, .mmopp, .pompp, .pmopp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mpopm, .pppmo, .mpomp, .mpmpo, .mpmop, .ppmpo, .ppmop,
-       .ommpp, .mmppo, .mmpop, .pmppo, .mmopp, .pmopp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.mmmop, .pmmop, .mpomp, .ompmp, .mopmp, .ommpp, .mompp,
-       .mmpop, .mmopp, .pmopp, .mppop, .mpopp, .omppp] rfl
-    certify_chain
+  · certify_chain ha [.pmmop, .ompmp, .mpomp, .mopmp, .mpmop, .ommpp, .mmpop,
+                      .mompp, .mmopp, .pompp, .pmopp, .mpppo, .mppop]
+  · certify_chain ha [.mmmop, .opmmp, .pmmop, .ompmp, .mpomp, .mopmp, .mpmop,
+                      .ommpp, .mmpop, .mompp, .mmopp, .pompp, .pmopp]
+  · certify_chain ha [.mpopm, .pppmo, .mpomp, .mpmpo, .mpmop, .ppmpo, .ppmop,
+                      .ommpp, .mmppo, .mmpop, .pmppo, .mmopp, .pmopp]
+  · certify_chain ha [.mmmop, .pmmop, .mpomp, .ompmp, .mopmp, .ommpp, .mompp,
+                      .mmpop, .mmopp, .pmopp, .mppop, .mpopp, .omppp]
 
 private theorem gaps23 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     (hs : Ordered a)
@@ -245,22 +206,14 @@ private theorem gaps23 (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
   obtain ⟨ha01, ha12, ha23, ha34⟩ := hs
   rcases lt_or_gt_of_ne g2 with h | h <;> rcases lt_or_gt_of_ne g3 with h' | h'
-  · apply chain_bound a ha
-      [.mpopm, .pppom, .moppm, .mopmp, .ppmop, .mmppo, .mmpop,
-       .mmopp, .pmpop, .opmpp, .mpppo, .mppop, .mpopp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.opmmp, .pmmop, .mpomp, .mpmop, .mopmp, .ppmop, .mompp,
-       .mmpop, .mmopp, .pmpop, .opmpp, .mppop, .mpopp] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.pmmpo, .pmmop, .mpmpo, .mpmop, .ppmpo, .ppmop, .mmppo,
-       .mmpop, .pmppo, .pmpop, .mpppo, .mppop, .ppppo] rfl
-    certify_chain
-  · apply chain_bound a ha
-      [.opmmp, .mmmop, .pmmop, .mpmop, .ppmop, .ommpp, .mompp,
-       .mmopp, .opmpp, .mpopp, .moppp, .poppp, .opppp] rfl
-    certify_chain
+  · certify_chain ha [.mpopm, .pppom, .moppm, .mopmp, .ppmop, .mmppo, .mmpop,
+                      .mmopp, .pmpop, .opmpp, .mpppo, .mppop, .mpopp]
+  · certify_chain ha [.opmmp, .pmmop, .mpomp, .mpmop, .mopmp, .ppmop, .mompp,
+                      .mmpop, .mmopp, .pmpop, .opmpp, .mppop, .mpopp]
+  · certify_chain ha [.pmmpo, .pmmop, .mpmpo, .mpmop, .ppmpo, .ppmop, .mmppo,
+                      .mmpop, .pmppo, .pmpop, .mpppo, .mppop, .ppppo]
+  · certify_chain ha [.opmmp, .mmmop, .pmmop, .mpmop, .ppmop, .ommpp, .mompp,
+                      .mmopp, .opmpp, .mpopp, .moppp, .poppp, .opppp]
 
 /-- **Restricted signed fourfold sumsets when exactly two gaps differ from twice the least
 element.** Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let

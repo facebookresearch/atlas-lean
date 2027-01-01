@@ -292,7 +292,8 @@ set_option linter.unusedVariables false in
 For a finite, nonempty class of sites, mutation rates `uᵢ > 0` and semidominant selection
 coefficients `0 < sᵢ ≤ 1/2`, ignore drift and take a nonfixated deleterious-allele equilibrium
 `qᵢ < 1` of selection followed by mutation, with genotype fitnesses `1, 1 - sᵢ, 1 - 2sᵢ`.
-The rare-mutation regime is quantified by `uᵢ ≤ εsᵢ`, where `0 < ε < 1`.
+The rare-mutation regime is quantified by `uᵢ ≤ εsᵢ` for a real constant `ε` (no separate
+`0 < ε < 1` hypothesis is needed).
 
 The semidominant recurrence has `qᵢ = uᵢ / (sᵢ(1 + uᵢ))`, hence `qᵢ ≈ uᵢ / sᵢ`.
 The prerequisite `diploidStep_mult_fixed` gives exactly `uᵢ / sᵢ` for multiplicative fitnesses;
@@ -318,7 +319,7 @@ the source's approximations. -/
 public theorem fitnessVariance_at_mutationSelectionBalance {ι : Type*} [Fintype ι]
     [Nonempty ι] (u s : ι → ℝ) (q : ι → unitInterval) (ε : ℝ)
     (hs : ∀ i, 0 < s i ∧ s i ≤ 1 / 2) (hu : ∀ i, 0 < u i)
-    (hε : 0 < ε ∧ ε < 1) (hrare : ∀ i, u i ≤ ε * s i)
+    (hrare : ∀ i, u i ≤ ε * s i)
     (hq : ∀ i, (q i : ℝ) < 1)
     (hfix : ∀ i, diploidStep (s i) (2 * s i) (u i) (q i) = (q i : ℝ)) :
     let U := ∑ i, u i

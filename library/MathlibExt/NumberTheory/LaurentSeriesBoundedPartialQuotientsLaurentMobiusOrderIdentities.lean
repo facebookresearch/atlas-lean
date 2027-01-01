@@ -53,81 +53,13 @@ private theorem order_add_eq_left_of_lt (x y : LaurentSeries K) (hx : x ≠ 0)
   rw [hadd, ← hxTop] at h
   exact WithTop.coe_eq_coe.mp h
 
-private theorem convDen_succ_ne_zero (α : LaurentSeries K) (hα : LaurentIsIrrational α)
-    (n : ℕ) : laurentConvDen α (n + 1) ≠ 0 := by
-  have h3 := (laurentConvergent_properties α hα).2.2.1
-  exact (h3 (n + 1) (by omega)).1
-
-private theorem order_denom_step_aux (α : LaurentSeries K) (hα : LaurentIsIrrational α)
-    (n : ℕ) : (laurentConvDen α (n + 2)).order =
-      (laurentPartialQuotient α (n + 1)).order + (laurentConvDen α (n + 1)).order := by
-  by_cases hn : n = 0
-  · subst hn
-    have hQ2 : laurentConvDen α 2 = laurentPartialQuotient α 1 := by
-      simp [laurentConvDen]
-    have hQ1 : laurentConvDen α 1 = 1 := by simp [laurentConvDen]
-    rw [hQ2, hQ1, order_one, add_zero]
-  · have hn1 : 1 ≤ n := by omega
-    have h4 := (laurentConvergent_properties α hα).2.2.2.1
-    have h_n := h4 n hn1
-    have h_n1 := h4 (n + 1) (by omega)
-    rw [h_n1]
-    rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ n + 1), h_n]
-    ring
-
-private theorem order_approx_zero_aux (α : LaurentSeries K) (hα : LaurentIsIrrational α) :
-    (α - laurentConvNum α 1 / laurentConvDen α 1).order =
-      -(laurentPartialQuotient α 1).order - 2 * (laurentConvDen α 1).order := by
-  have hQ1 : laurentConvDen α 1 = 1 := by simp [laurentConvDen]
-  have hP1 : laurentConvNum α 1 = laurentPartialQuotient α 0 := by simp [laurentConvNum]
-  have hb0 : laurentPartialQuotient α 0 = laurentPolyPart α := rfl
-  rw [hQ1, hP1, hb0, div_one, order_one, mul_zero, sub_zero]
-  obtain ⟨B, hB⟩ := exists_polyToLaurentInv_eq_laurentConvNum α 1
-  rw [hP1, hb0] at hB
-  have hr : α - laurentPolyPart α ≠ 0 := by
-    intro h
-    have halpha : α = polyToLaurentInv B := by
-      have h2 : α = laurentPolyPart α := sub_eq_zero.mp h
-      rw [h2, ← hB]
-    exact hα B 1 one_ne_zero (by
-      simp only [polyToLaurentInv] at halpha ⊢
-      rw [map_one, one_mul]
-      exact halpha)
-  have hpos : 0 < (α - laurentPolyPart α).order := by
-    by_contra! h
-    apply hr
-    apply coeff_order_eq_zero.mp
-    simp [coeff_sub, laurentPolyPart_coeff, h]
-  have hy : (laurentCompleteQuotient α 1).order < 0 := by
-    change ((α - laurentPolyPart α)⁻¹).order < 0
-    rw [LaurentSeries.order_inv _ hr]
-    omega
-  have hc : (laurentPolyPart (laurentCompleteQuotient α 1)).coeff
-      (laurentCompleteQuotient α 1).order ≠ 0 := by
-    simp only [laurentPolyPart_coeff, hy.le, ↓reduceIte]
-    exact coeff_order_eq_zero.not.mpr (inv_ne_zero hr)
-  have heq : (laurentPartialQuotient α 1).order = (laurentCompleteQuotient α 1).order := by
-    apply le_antisymm
-    · exact order_le_of_coeff_ne_zero hc
-    · by_contra! h
-      change (laurentPolyPart (laurentCompleteQuotient α 1)).order <
-        (laurentCompleteQuotient α 1).order at h
-      have hz := coeff_order_eq_zero.not.mpr (ne_zero_of_coeff_ne_zero hc)
-      apply hz
-      simp only [laurentPolyPart_coeff]
-      rw [coeff_eq_zero_of_lt_order h]
-      split_ifs <;> rfl
-  have hinv : (laurentCompleteQuotient α 1).order = -((α - laurentPolyPart α).order) := by
-    change ((α - laurentPolyPart α)⁻¹).order = _
-    exact LaurentSeries.order_inv _ hr
-  omega
-
 private theorem order_approx_all (α : LaurentSeries K) (hα : LaurentIsIrrational α)
     (n : ℕ) : (α - laurentConvNum α (n + 1) / laurentConvDen α (n + 1)).order =
       -(laurentPartialQuotient α (n + 1)).order - 2 * (laurentConvDen α (n + 1)).order := by
   by_cases hn : n = 0
   · subst hn
-    exact order_approx_zero_aux α hα
+    simpa [(laurentConv_one α).2, (laurentConv_two α).2] using
+      (LaurentConvergent.residual_order α hα 1).2
   · have hn1 : 1 ≤ n := by omega
     exact (laurentConvergent_properties α hα).2.2.2.2.1 n hn1
 
@@ -172,7 +104,7 @@ private theorem degQ_eq_aux (α : LaurentSeries K) (hα : LaurentIsIrrational α
     intro hz
     subst hz
     simp only [polyToLaurentInv, map_zero] at hQ'
-    exact convDen_succ_ne_zero α hα n hQ'.symm
+    exact (LaurentConvergent.denominator_step α hα n).1 hQ'.symm
   have hP'Q' : IsCoprime P' Q' := conv_coprime_aux α hα n P' Q' hP' hQ'
   have hdvd1 : Q ∣ Q' := by
     have hdiv : Q ∣ P * Q' := by rw [hmul]; exact dvd_mul_right Q P'
@@ -201,7 +133,8 @@ private theorem order_alpha_sub_frac (α : LaurentSeries K) (hα : LaurentIsIrra
       -(laurentPartialQuotient α (n + 1)).order -
         2 * (laurentConvDen α (n + 1)).order := by
   have hQe : polyToLaurentInv Q ≠ 0 := polyToLaurentInv_ne_zero Q hQ
-  have hQn : laurentConvDen α (n + 1) ≠ 0 := convDen_succ_ne_zero α hα n
+  have hQn : laurentConvDen α (n + 1) ≠ 0 :=
+    (LaurentConvergent.denominator_step α hα n).1
   have hfrac : polyToLaurentInv P / polyToLaurentInv Q =
       laurentConvNum α (n + 1) / laurentConvDen α (n + 1) := by
     apply (div_eq_div_iff hQe hQn).mpr

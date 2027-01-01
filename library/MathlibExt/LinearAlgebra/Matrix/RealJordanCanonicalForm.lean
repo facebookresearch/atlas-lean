@@ -240,10 +240,6 @@ private lemma complex_counts {n : ℕ} {ι : Type} [Finite ι] [DecidableEq ι]
   rw [tally_filter]
   simpa only [ν, hf, Nat.succ_sub_one] using H
 
-private lemma diag_off {ι : Type} [DecidableEq ι] {α β : ι → Type} {K : Type} [Zero K]
-    (M : ∀ i, Matrix (α i) (β i) K) {i j : ι} (h : i ≠ j) (x : α i) (y : β j) :
-    blockDiagonal' M ⟨i, x⟩ ⟨j, y⟩ = 0 := by simp [blockDiagonal'_apply, h]
-
 private lemma rel_diag {ι K : Type} [Field K] [Fintype ι] [DecidableEq ι]
     {α β : ι → Type} [∀ i, Fintype (α i)] [∀ i, DecidableEq (α i)]
     (M : ∀ i, Mat (α i) K) (N : ∀ i, Mat (β i) K) (h : ∀ i, Rel (M i) (N i)) :
@@ -253,7 +249,7 @@ private lemma rel_diag {ι K : Type} [Field K] [Fintype ι] [DecidableEq ι]
     ext ⟨i, x⟩ ⟨j, y⟩
     by_cases h : i = j
     · subst j; simp [Matrix.one_apply]
-    · simp [diag_off, h, Sigma.ext_iff]
+    · simp [blockDiagonal'_apply_ne, h, Sigma.ext_iff]
   let D : (Mat (Σ i, α i) K)ˣ :=
     { val := blockDiagonal' (fun i => (P i).val)
       inv := blockDiagonal' (fun i => (P i)⁻¹.val)
@@ -265,7 +261,7 @@ private lemma rel_diag {ι K : Type} [Field K] [Fintype ι] [DecidableEq ι]
     ext ⟨i, x⟩ ⟨j, y⟩
     by_cases hij : i = j
     · subst j; simp [E, reindex_apply, submatrix_apply, Equiv.sigmaCongrRight]
-    · simp [E, reindex_apply, submatrix_apply, Equiv.sigmaCongrRight, diag_off, hij]
+    · simp [E, reindex_apply, submatrix_apply, Equiv.sigmaCongrRight, blockDiagonal'_apply_ne, hij]
   refine ⟨E, D, ?_⟩
   rw [he]; dsimp only [D, Units.val_mk]
   rw [← blockDiagonal'_mul, ← blockDiagonal'_mul]; exact congrArg blockDiagonal' (funext hp)
@@ -321,7 +317,7 @@ private lemma split_family {r : ℕ} (B : Fin r → Block) :
       blockDiagonal' (fun i => (B i).matrix.map Complex.ofRealHom) := by
     ext ⟨i, x⟩ ⟨j, y⟩; by_cases h : i = j
     · subst j; simp
-    · simp [diag_off, h]
+    · simp [blockDiagonal'_apply_ne, h]
   rw [he]; apply rel_trans (rel_diag _ _ (fun i => split_one (B i)))
   apply rel_reindex (Equiv.sigmaAssoc (fun i (_ : Fin (pieces (B i))) => Fin (chainLength (B i))))
   rintro ⟨⟨i, q⟩, x⟩ ⟨⟨j, p⟩, y⟩
@@ -329,10 +325,10 @@ private lemma split_family {r : ℕ} (B : Fin r → Block) :
   · subst j; by_cases h : q = p
     · subst p; simp [normal, Equiv.sigmaAssoc, expanded]
     · have h' : (⟨i, q⟩ : Σ i, Fin (pieces (B i))) ≠ ⟨i, p⟩ := by simpa using h
-      simp [normal, Equiv.sigmaAssoc, diag_off, h, h']
+      simp [normal, Equiv.sigmaAssoc, blockDiagonal'_apply_ne, h, h']
   · have h' : (⟨i, q⟩ : Σ i, Fin (pieces (B i))) ≠ ⟨j, p⟩ :=
       fun h => hij (congrArg Sigma.fst h)
-    simp [normal, Equiv.sigmaAssoc, diag_off, hij, h']
+    simp [normal, Equiv.sigmaAssoc, blockDiagonal'_apply_ne, hij, h']
 
 private lemma valid_length {b : Block} (h : b.Valid) : 0 < chainLength b := by
   cases b with

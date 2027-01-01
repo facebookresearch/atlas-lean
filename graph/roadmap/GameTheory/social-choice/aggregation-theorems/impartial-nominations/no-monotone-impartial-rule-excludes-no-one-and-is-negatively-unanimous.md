@@ -8,10 +8,15 @@ Impartiality, no exclusion and monotonicity together imply positive unanimity. L
 
 ## Depends on
 
-- [Nomination rules and their axioms](nomination-rule.md)
+- [Nomination rules](nomination-rule.md)
+- [Impartiality of a nomination rule](impartiality.md)
+- [No exclusion by a nomination rule](no-exclusion.md)
+- [Negative unanimity of a nomination rule](negative-unanimity.md)
+- [Monotonicity of a nomination rule](monotonicity.md)
 
 ## Proof depends on
 
+- [Positive unanimity of a nomination rule](positive-unanimity.md)
 - [No impartial nomination rule satisfies both unanimity axioms](no-impartial-rule-satisfies-both-unanimities.md)
 
 ## Remarks

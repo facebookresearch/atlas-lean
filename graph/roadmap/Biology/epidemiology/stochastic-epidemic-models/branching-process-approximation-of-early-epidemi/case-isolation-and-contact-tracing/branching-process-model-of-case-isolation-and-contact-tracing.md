@@ -23,15 +23,6 @@ with equality only when $Q_i$ is almost surely constant, so in general the margi
 
 An outbreak is called *controlled* when no new infections occur between weeks 12 and 16 after the initial cases; outbreaks reaching 5000 cumulative cases are classed as uncontrolled.
 
-## Depends on
-
-- [Negative-binomial offspring distribution](../../superspreading-and-negative-binomial-offspring/nb-offspring.md)
-
-## Proof depends on
-
-- [Negative-binomial probability generating function](../../superspreading-and-negative-binomial-offspring/nb-pgf.md)
-- [Generating function of the negative-binomial law in closed form](../../superspreading-and-negative-binomial-offspring/pgf-nb-offspring.md)
-
 ## Remarks
 
 The negative binomial with mean $m$ and dispersion $k$ has generating function $G(z) = \big(1 + \tfrac{m}{k}(1 - z)\big)^{-k}$. Given $(s,u)$, each potential infection is realized independently with probability $q = q(s,u)$, so the generating function of $M_i$ is $G(1 - q + q z) = \big(1 + \tfrac{m q}{k}(1 - z)\big)^{-k}$, the negative binomial with mean $m q$ and the same $k$. Averaging over $(T_i, \tau_i)$ gives $R_{\mathrm{eff}}$, and the law of total variance, with $\operatorname{Var}(M_i \mid Q_i) = R_0 Q_i + (R_0 Q_i)^2/k$, gives the marginal variance; Jensen's inequality $\mathbb{E}[Q_i^2] \ge \mathbb{E}[Q_i]^2$ gives the bound. Shorter delays $D$ and larger $\rho$ both reduce $\tau_i - t_i$ and hence $q$; with $R_0 = 2.5$, 15% presymptomatic transmission and short delays the source finds that about 80% of contacts must be traced to control 90% of simulated outbreaks.

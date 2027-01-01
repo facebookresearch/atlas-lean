@@ -51,6 +51,7 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Valid Utility Games](valid-utility-games/README.md)
 - [Chosen Without update](chosen-without-update.md)
 - [Is Switching Correlated Eq](is-switching-correlated-eq.md)
+- [Remappings and single switches at zero error](is-switching-correlated-eq-zero-iff.md)
 - [Bayesian cost game with independent finite types](independent-bayesian-cost-game.md)
 - [Ex-post social cost](social-cost.md)
 - [Social cost as a sum](social-cost-eq-sum.md)
@@ -95,6 +96,8 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Affine Road Augmentation](affine-road-augmentation/README.md)
 - [Scaled Latency Efficiency](scaled-latency-efficiency/README.md)
 - [Light traffic makes every equilibrium efficient for delays of a common degree](exists-light-traffic-efficiency.md)
+- [Average Routing Regret](average-routing-regret/README.md)
+- [Local Connection Equilibria](local-connection-equilibria/README.md)
 
 ## Related topics
 

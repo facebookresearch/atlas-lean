@@ -15,7 +15,13 @@ Their masses obey distinct statements: for each fixed $x>0$, $\int_0^\infty G_D(
 
 - [The heat kernel solves the heat equation](../../heat-kernel-has-deriv-at-time-eq-laplaci.md): the whole-line kernel has unit diffusivity; use time $ks$ before translating and reflecting the space coordinate.
 - [First spatial derivative of the heat kernel](../../one-dimensional-heat-kernel-derivatives-and-domi/heat-kernel-dx.md)
+- [Second spatial derivative of the one-dimensional heat kernel](../../one-dimensional-heat-kernel-derivatives-and-domi/has-deriv-at-heat-kernel-dx-space.md)
+- [Decay of a polynomial divided by the exponential at $+\infty$](../../../../../asymptotic-analysis/growth-rates-and-asymptotic-scales/polynomial-growth-is-slower-than-exponential-gro/a-polynomial-divided-by-the-exponential-tends-to.md)
+- [Integrability of the heat kernel on the line](../../integrable-heat-kernel.md)
+- [Additivity of the integral of integrable functions](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Invariance of the integral under $z\mapsto a-z$](../../../../../../MeasureTheory/haar-measure/integration-against-invariant-measures/integral-sub-left-eq-self.md)
 - [The heat kernel has total mass one](../../integral-heat-kernel.md)
+- [Initial limits of the Gaussian primitive at positive and negative positions](../heat-flow-from-translated-step-profiles/gaussian-primitive-for-a-step-on-the-line.md)
 
 ## Expansion
 

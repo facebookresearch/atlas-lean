@@ -55,19 +55,18 @@ open Filter Set Topology
 
 namespace MathlibExt.Analysis.Calculus.MonotonePointwiseUniformWanted
 
--- The statement keeps its original strict endpoint hypothesis.
-set_option linter.unusedVariables false in
 /-- **Monotone functions on a closed interval with a continuous pointwise limit converge
-uniformly.** Let $a < b$ be real numbers, let $f_n : [a, b] \to \mathbb{R}$, $n \in \mathbb{N}$,
+uniformly.** Let $a, b \in \mathbb{R}$, let $f_n : [a, b] \to \mathbb{R}$, $n \in \mathbb{N}$,
 be nondecreasing functions, and let $g : [a, b] \to \mathbb{R}$ be continuous with
 $f_n(x) \to g(x)$ for every $x \in [a, b]$. Then $g$ is nondecreasing and $f_n \to g$ uniformly
 on $[a, b]$.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Real functions; Functions of
 one variable), `benchmark/level1/ma_proofbench_l1_07.lean` at openbmb/ma-proofbench@31bab4c.
+The source assumes $a < b$; the degenerate and empty-interval cases $b \le a$ are derived here.
 -/
 theorem monotone_and_tendstoUniformly_of_monotone_tendsto_continuous
-    (a b : ℝ) (hab : a < b) (f : ℕ → (Set.Icc a b) → ℝ) (g : (Set.Icc a b) → ℝ)
+    (a b : ℝ) (f : ℕ → (Set.Icc a b) → ℝ) (g : (Set.Icc a b) → ℝ)
     (hmono : ∀ n : ℕ, Monotone (f n))
     (hpt : ∀ x : Set.Icc a b, Tendsto (fun n => f n x) atTop (𝓝 (g x)))
     (hgcont : Continuous g) :

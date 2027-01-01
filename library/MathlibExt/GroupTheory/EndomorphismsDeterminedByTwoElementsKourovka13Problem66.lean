@@ -45,8 +45,8 @@ CC BY 4.0.
 
 Ranks `n` are arbitrary finite. Part (b) is stated for every rank and refuted, which says that
 for some finite rank no such pair exists ("not always"); the refutation works in rank three. The
-free metabelian group of rank `n` is `F_n / F_n''`. Part (a), for free groups, is not proved here
-and stays a wanted statement.
+free metabelian group of rank `n` is `F_n / F_n''`. Part (a), for free groups, is proved in
+`MathlibExt.GroupTheory.FreeGroupEndomorphismsDeterminedByTwoElementsKourovka13Problem66`.
 -/
 
 @[ext]
@@ -409,10 +409,6 @@ private def linAdd (f : (Fin 2 → ℤ) → (Fin 2 → ℤ)) (hf : ∀ x y, f (x
 private def linHom (f : (Fin 2 → ℤ) → (Fin 2 → ℤ)) (hf : ∀ x y, f (x + y) = f x + f y) :
     Multiplicative (Fin 2 → ℤ) →* Multiplicative (Fin 2 → ℤ) :=
   (linAdd f hf).toMultiplicative
-
-private lemma dot3_single_left (j : Fin 3) (z : Fin 3 → ℤ) :
-    dot3 (Pi.single j (1 : ℤ)) z = z j := by
-  fin_cases j <;> simp [dot3, Pi.single]
 
 private lemma dot3_single_right (i : Fin 3) (a : Fin 3 → ℤ) :
     dot3 a (Pi.single i (1 : ℤ)) = a i := by

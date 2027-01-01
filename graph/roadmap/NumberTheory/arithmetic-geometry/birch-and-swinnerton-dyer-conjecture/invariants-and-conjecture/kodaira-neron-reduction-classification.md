@@ -16,25 +16,34 @@ $$
 
 ## Expansion
 
-Decompose the proof into dedicated sub-results following Silverman ATAEC Chapter IV, §§7–11 and Tate (1975):
+Remaining results following Silverman ATAEC Chapter IV, §§7–11 and Tate (1975):
 
 - existence and uniqueness of the minimal proper regular model $\mathcal{C}/R$ of a smooth curve of genus $1$ (Silverman ATAEC IV.4.4–IV.4.5);
-- intersection pairing on the special fiber $\mathcal{C}_{\bar{k}}$ and Kodaira's classification of negative-semidefinite intersection matrices of arithmetic genus $1$ (Silverman ATAEC IV.8.2);
+- the intersection pairing on the components of $\mathcal{C}_{\bar{k}}$;
+- Kodaira's classification of the fiber configurations of arithmetic genus $1$ with negative-semidefinite intersection matrix (Silverman ATAEC IV.8.2);
 - identification of $\mathcal{C}^{\mathrm{sm}}$ with the Néron model $\mathcal{E}$ (Silverman ATAEC IV.9.1);
-- Tate's 11-step algorithm computing the minimal Weierstrass model, Kodaira type, component group $\Phi_k$, and conductor exponent $f_v$ from valuation conditions on $a_1, a_2, a_3, a_4, a_6, \Delta$ (Silverman ATAEC IV.9.4; Tate 1975);
-- Saito's proof of Ogg's conductor-discriminant formula valid in residue characteristics $2$ and $3$ (Silverman ATAEC IV.11.1).
+- the group structures on the smooth loci of nodal and cuspidal Weierstrass cubics over $k$;
+- the geometric component group of each Kodaira fiber;
+- correctness of Tate's 11-step algorithm for the minimal Weierstrass equation, Kodaira type, component group $\Phi_k$ and conductor exponent $f_v$ (Silverman ATAEC IV.9.4; Tate 1975);
+- Ogg–Saito's conductor-discriminant formula, including residue characteristics $2$ and $3$ (Silverman ATAEC IV.11.1).
 
 ## Depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model $\mathcal{E}$ of an elliptic curve over a DVR
 - [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/smooth-locus.md), for the smooth locus of an integral Weierstrass model
-- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md), for the minimal discriminant valuation $v(\Delta_{\min})$
+- [Existence of a minimal Weierstrass equation over a discrete valuation ring](minimal-weierstrass-equation-over-a-dvr.md), for the local minimum $v(\Delta_{\min})$
+- [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/minimal-discriminant.md), for the minimal discriminant ideal in the number field setting
+- [Reduction of a minimal Weierstrass equation](reduction-of-a-minimal-weierstrass-equation.md), for the valuation conditions defining good, multiplicative and additive reduction
 
 ## Proof depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for existence of the Néron model
-- [Uniqueness of Néron models](../../../../AlgebraicGeometry/arithmetic-geometry/neron-models/exists-unique-iso.md), for uniqueness identifying $\mathcal{C}^{\mathrm{sm}}$ with $\mathcal{E}$
-- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/smooth-locus.md), for smoothness of the nonsingular locus of a Weierstrass model
+- [Uniqueness of Néron models](../../../../AlgebraicGeometry/arithmetic-geometry/neron-models/exists-unique-iso.md), for uniqueness of the isomorphism extending the identity on $E$
+- [The smooth locus of a Weierstrass model](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/reduction-of-elliptic-curves/smooth-locus.md), for the open subscheme where the Weierstrass model is smooth over $R$
+- [Discriminant orders of minimal equations](../../../../AlgebraicGeometry/elliptic-curves/reduction-and-integral-models/minimal-weierstrass-equations/valuation-eq-of-is-minimal.md), for invariance of $v(\Delta_{\min})$ under changes between minimal equations
+- [Reduction of a minimal Weierstrass equation](reduction-of-a-minimal-weierstrass-equation.md), for exhaustiveness of the three valuation cases
+- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubics/singular-points-of-weierstrass-cubic.md), for the smooth, nodal and cuspidal cases of the reduced cubic over $\bar{k}$
+- [Minimal Weierstrass models and the identity component of the Néron model](../../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/minimal-weierstrass-model-and-neron-model.md), for the isomorphism of the smooth locus of a minimal Weierstrass model with $\mathcal{E}^0$
 
 ## Sources
 

@@ -11,6 +11,7 @@ For every lcsc group $G$ and every symmetric spread-out generating probability m
 
 - [Poisson-Furstenberg boundary of a random walk on a locally compact group](poisson-furstenberg-boundary.md)
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
+- [Value of a measure reflected by inversion](../../../MeasureTheory/haar-measure/value-of-a-measure-reflected-by-inversion.md), for the reflected law $\check{\mu}$ of the second random walk.
 
 ## Proof depends on
 

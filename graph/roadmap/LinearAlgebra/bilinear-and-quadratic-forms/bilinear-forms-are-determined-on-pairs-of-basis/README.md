@@ -9,6 +9,8 @@ Expand the first argument and then the second in the basis. Bilinearity expresse
 ## Statements
 
 - [An equality test on a basis](an-equality-test-on-a-basis.md)
+- [Alternating bilinear forms](alternating-bilinear-forms.md)
+- [Nondegenerate bilinear forms](nondegenerate-bilinear-forms.md)
 
 ## In Mathlib
 

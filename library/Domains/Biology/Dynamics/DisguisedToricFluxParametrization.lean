@@ -16,7 +16,6 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.Convex.Gauge
 import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -468,26 +467,6 @@ private theorem massActionField_mem {n : ℕ} (G : EGraph n) (κ : G.Edge → �
   rw [this]
   exact Submodule.sum_mem _ fun e _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨e, rfl⟩)
 
-/-- In finite dimension a subspace of `Fin n → ℝ` is its own double orthogonal complement
-for the dot product. -/
-private theorem mem_of_forall_dotProduct_eq_zero {n : ℕ} (W : Submodule ℝ (Fin n → ℝ))
-    {w : Fin n → ℝ} (h : ∀ μ : Fin n → ℝ, (∀ v ∈ W, μ ⬝ᵥ v = 0) → w ⬝ᵥ μ = 0) : w ∈ W := by
-  let W' : Submodule ℝ (EuclideanSpace ℝ (Fin n)) :=
-    W.comap (WithLp.linearEquiv 2 ℝ (Fin n → ℝ)).toLinearMap
-  have hw : WithLp.toLp 2 w ∈ W'ᗮᗮ := by
-    rw [Submodule.mem_orthogonal]
-    intro u hu
-    rw [Submodule.mem_orthogonal] at hu
-    have hu' : ∀ v ∈ W, WithLp.ofLp u ⬝ᵥ v = 0 := by
-      intro v hv
-      have := hu (WithLp.toLp 2 v) hv
-      rw [EuclideanSpace.inner_eq_star_dotProduct] at this
-      simpa [dotProduct_comm] using this
-    rw [EuclideanSpace.inner_eq_star_dotProduct]
-    simpa using h _ hu'
-  rw [Submodule.orthogonal_orthogonal] at hw
-  exact hw
-
 private theorem kineticSubspace_le {n : ℕ} {G H : EGraph n} {κ : G.Edge → ℝ}
     {r : H.Edge → ℝ} (h : DynamicallyEqual G κ H r) :
     G.kineticSubspace κ ≤ H.stoichiometricSubspace := by
@@ -504,7 +483,10 @@ private theorem stoichiometricSubspace_le_kineticSubspace {n : ℕ} {G H : EGrap
     {xH : Fin n → ℝ} (hxH : Positive xH) (hcb : H.translatedNetwork.IsComplexBalanced r xH) :
     H.stoichiometricSubspace ≤ G.kineticSubspace κ := by
   intro v hv
-  refine mem_of_forall_dotProduct_eq_zero _ fun μ hμ => ?_
+  rw [← Subspace.forall_mem_dualAnnihilator_apply_eq_zero_iff,
+    (dotProductEquiv ℝ (Fin n)).surjective.forall]
+  intro μ hμ
+  rw [Submodule.mem_dualAnnihilator] at hμ
   set c : Fin n → ℝ := fun i => xH i * Real.exp (μ i) with hc_def
   have hc : Positive c := fun i => mul_pos (hxH i) (Real.exp_pos _)
   have hlog : (fun s => Real.log (c s) - Real.log (xH s)) = μ := by
@@ -533,7 +515,7 @@ private theorem stoichiometricSubspace_le_kineticSubspace {n : ℕ} {G H : EGrap
   rw [H.translatedNetwork.positiveEquilibria_eq hr hxH hcb] at hmem
   have := hmem.2 v hv
   rw [hlog] at this
-  rwa [dotProduct_comm]
+  exact this
 
 private theorem stoichiometricSubspace_eq {n : ℕ} {G : EGraph n}
     (hk : ∀ κ : G.Edge → ℝ, Positive κ → G.kineticSubspace κ = G.stoichiometricSubspace)

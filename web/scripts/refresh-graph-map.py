@@ -11,17 +11,18 @@ atlas-lean's whole-project map, on the map's native data files. This script read
 data folder as atlas-lean's site build writes it (dependencies/map/data/), fetched beforehand and passed
 with --data, with the atlas-lean commit it was built at. It reads only local files.
 
-    scripts/refresh-graph-map.py --data DIR --commit SHA --commit-date ISO --pages-root graph/roadmap
+    python3 web/scripts/refresh-graph-map.py --data DIR --commit SHA --commit-date ISO --pages-root graph/roadmap
                                                        # the map's data folder itself (dependencies/map/data/,
                                                        # as built or delivered), with the commit it was built at
-    scripts/refresh-graph-map.py --derive-only         # only the derived files, from the copy already here
+    python3 web/scripts/refresh-graph-map.py --derive-only
+                                                       # only the derived files, from the copy already here
                                                        # (after a wiki refresh: refresh-wiki.py runs it)
 
 The public build reads the map's data where atlas-lean's site publishes it, dependencies/map/data/, so with
 --public the script writes only what the site adds to it, into STATIC (--static, default static/):
 
-    scripts/refresh-graph-map.py --public --static STATIC --data DIR --commit SHA --commit-date ISO --pages-root graph/roadmap
-    scripts/refresh-graph-map.py --public --static STATIC --data DIR --derive-only
+    python3 web/scripts/refresh-graph-map.py --public --static STATIC --data DIR --commit SHA --commit-date ISO --pages-root graph/roadmap
+    python3 web/scripts/refresh-graph-map.py --public --static STATIC --data DIR --derive-only
 
     STATIC/dependencies/map/pin.json              the pin the page reads (as snapshot.json below)
     STATIC/dependencies/map/data/<derived>        the four derived files below, next to the published data

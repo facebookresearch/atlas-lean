@@ -66,9 +66,13 @@ namespace Domains.Biology.PopulationGenetics.InteractingTrajectories
 -- A half-line `(t_i, p_i, b_i, y_i)`: it starts at `(t_i, y_i)` with slope `b_i`, and `p_i` is its
 -- parent.
 structure HalfLine where
+  /-- The time `t_i` at which the half-line starts. -/
   start : ℝ
+  /-- Its parent `p_i`. -/
   parent : ℕ
+  /-- Its slope `b_i`. -/
   slope : ℝ
+  /-- The height `y_i` at which it starts. -/
   y : ℝ
 
 instance : Inhabited HalfLine := ⟨⟨0, 0, 0, 1⟩⟩

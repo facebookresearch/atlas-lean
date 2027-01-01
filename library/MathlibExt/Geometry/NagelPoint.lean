@@ -191,7 +191,9 @@ from $A$, and similarly for $B$ and $C$. Let $I$ be the incenter, the center of 
 tangent to the three side lines that lies in the interior of the triangle, and let
 $G = (A + B + C)/3$ be the centroid. Then the lines $AE_A$ and $BE_B$ meet in exactly one
 point $N$, and
+
 $$N = \frac{(s - a) A + (s - b) B + (s - c) C}{s}, \qquad I = \frac{a A + b B + c C}{2 s},$$
+
 so $N$ also lies on the line $CE_C$, and $N - G = 2 (G - I)$. So $I$, $G$ and $N$ lie on one
 line, the Nagel line, with $G$ on the segment $IN$ and $|GN| = 2 |IG|$. The three points
 coincide exactly when $I = G$, which happens exactly for an equilateral triangle, $a = b = c$;

@@ -39,68 +39,9 @@ open Matrix Topology
 namespace Matrix.GeneralLinearGroup
 namespace KernelPaddedCommutator
 
-universe uI uR uS uX
+universe uI uR uS
 
 variable {I : Type uI} [Fintype I] [DecidableEq I]
-
-private theorem map_upperUnit_eq_of_map_eq
-    {R : Type uR} {S : Type uS} [Ring R] [Semiring S]
-    (σ : R →+* S) (A B : Matrix I I R)
-    (h : A.map σ = B.map σ) :
-    mapRingHom σ (BlockElementary.upperUnit A) =
-      mapRingHom σ (BlockElementary.upperUnit B) := by
-  apply Units.ext
-  simp only [coe_mapRingHom, BlockElementary.coe_upperUnit,
-    Matrix.fromBlocks_map]
-  rw [h]
-
-private theorem map_lowerUnit_eq_of_map_eq
-    {R : Type uR} {S : Type uS} [Ring R] [Semiring S]
-    (σ : R →+* S) (A B : Matrix I I R)
-    (h : A.map σ = B.map σ) :
-    mapRingHom σ (BlockElementary.lowerUnit A) =
-      mapRingHom σ (BlockElementary.lowerUnit B) := by
-  apply Units.ext
-  simp only [coe_mapRingHom, BlockElementary.coe_lowerUnit,
-    Matrix.fromBlocks_map]
-  rw [h]
-
-/-- Let `I` be a finite type with decidable equality, `R` a topological ring, and
-`X` a topological space. A map `f : Matrix I I R → GL (I ⊕ I) R` sends a
-continuous family `A x` to a continuous family of units, provided
-`x ↦ (f (B x) : Matrix (I ⊕ I) (I ⊕ I) R)` is continuous for every continuous `B`
-and `(f B)⁻¹ = f (-B)` for every `B`. -/
-private theorem continuous_units_of_inv_eq_neg
-    {R : Type uR} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]
-    {X : Type uX} [TopologicalSpace X]
-    (f : Matrix I I R → GL (I ⊕ I) R)
-    (hf : ∀ B : X → Matrix I I R, Continuous B →
-      Continuous fun x => (↑(f (B x)) : Matrix (I ⊕ I) (I ⊕ I) R))
-    (hinv : ∀ B, (f B)⁻¹ = f (-B))
-    (A : X → Matrix I I R) (hA : Continuous A) :
-    Continuous fun x => f (A x) := by
-  refine Units.continuous_iff.mpr ⟨hf A hA, ?_⟩
-  simpa only [hinv] using hf (fun x => -A x) hA.neg
-
-private theorem continuous_upperUnit
-    {R : Type uR} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]
-    {X : Type uX} [TopologicalSpace X]
-    (A : X → Matrix I I R) (hA : Continuous A) :
-    Continuous fun x => BlockElementary.upperUnit (A x) := by
-  refine continuous_units_of_inv_eq_neg BlockElementary.upperUnit (fun B hB => ?_)
-    BlockElementary.upperUnit_inv A hA
-  simpa only [BlockElementary.coe_upperUnit] using
-    continuous_const.matrix_fromBlocks hB continuous_const continuous_const
-
-private theorem continuous_lowerUnit
-    {R : Type uR} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]
-    {X : Type uX} [TopologicalSpace X]
-    (A : X → Matrix I I R) (hA : Continuous A) :
-    Continuous fun x => BlockElementary.lowerUnit (A x) := by
-  refine continuous_units_of_inv_eq_neg BlockElementary.lowerUnit (fun B hB => ?_)
-    BlockElementary.lowerUnit_inv A hA
-  simpa only [BlockElementary.coe_lowerUnit] using
-    continuous_const.matrix_fromBlocks continuous_const hB continuous_const
 
 private def scalarMatrixPath
     {R : Type uR} [Ring R] [Module ℝ R]
@@ -160,43 +101,23 @@ private theorem continuous_whiteheadTriple
     {R : Type uR} [Ring R] [TopologicalSpace R]
     [IsTopologicalRing R] [Module ℝ R] [ContinuousSMul ℝ R]
     (q : GL I R) : Continuous (whiteheadTriple q) := by
-  exact ((continuous_upperUnit _ (continuous_scaledMatrixPath q)).mul
-    (continuous_inv.comp
-      (continuous_lowerUnit _ (continuous_scaledMatrixPath q⁻¹)))).mul
-    (continuous_upperUnit _ (continuous_scaledMatrixPath q))
+  have hq := continuous_scaledMatrixPath q
+  have hi := continuous_scaledMatrixPath q⁻¹
+  have hu : Continuous fun t => BlockElementary.upperUnit (scaledMatrixPath q t) :=
+    Units.continuous_iff.mpr
+      ⟨continuous_const.matrix_fromBlocks hq continuous_const continuous_const,
+       continuous_const.matrix_fromBlocks hq.neg continuous_const continuous_const⟩
+  have hl : Continuous fun t => BlockElementary.lowerUnit (scaledMatrixPath q⁻¹ t) :=
+    Units.continuous_iff.mpr
+      ⟨continuous_const.matrix_fromBlocks continuous_const hi continuous_const,
+       continuous_const.matrix_fromBlocks continuous_const hi.neg continuous_const⟩
+  exact (hu.mul hl.inv).mul hu
 
 private theorem whiteheadTriple_zero
     {R : Type uR} [Ring R] [Module ℝ R] (q : GL I R) :
     whiteheadTriple q 0 = 1 := by
   simp [whiteheadTriple, scaledMatrixPath_zero,
     BlockElementary.upperUnit_zero, BlockElementary.lowerUnit_zero]
-
-private theorem whiteheadTriple_one
-    {R : Type uR} [Ring R] [Module ℝ R] (q : GL I R) :
-    whiteheadTriple q 1 =
-      BlockElementary.upperUnit (q : Matrix I I R) *
-        BlockElementary.lowerUnit (-(↑(q⁻¹) : Matrix I I R)) *
-        BlockElementary.upperUnit (q : Matrix I I R) := by
-  simp only [whiteheadTriple, scaledMatrixPath_one, BlockElementary.lowerUnit_inv]
-
-private theorem whiteheadTriple_one_inv
-    {R : Type uR} [Ring R] [Module ℝ R] :
-    (whiteheadTriple (1 : GL I R) 1)⁻¹ =
-      BlockElementary.upperUnit (-1 : Matrix I I R) *
-        BlockElementary.lowerUnit (1 : Matrix I I R) *
-        BlockElementary.upperUnit (-1 : Matrix I I R) := by
-  rw [whiteheadTriple_one]
-  simp only [inv_one, Units.val_one]
-  let U : GL (I ⊕ I) R := BlockElementary.upperUnit (1 : Matrix I I R)
-  let L : GL (I ⊕ I) R := BlockElementary.lowerUnit (-1 : Matrix I I R)
-  have hfirst : (U * L * U)⁻¹ = U⁻¹ * (U * L)⁻¹ :=
-    _root_.mul_inv_rev (U * L) U
-  have hsecond : (U * L)⁻¹ = L⁻¹ * U⁻¹ := _root_.mul_inv_rev U L
-  change (U * L * U)⁻¹ = _
-  rw [hfirst, hsecond]
-  dsimp only [U, L]
-  simp only [BlockElementary.upperUnit_inv, BlockElementary.lowerUnit_inv,
-    neg_neg, mul_assoc]
 
 private def whiteheadKernelPath
     {R : Type uR} [Ring R] [Module ℝ R]
@@ -218,44 +139,24 @@ private theorem whiteheadKernelPath_zero
 private theorem whiteheadKernelPath_one
     {R : Type uR} [Ring R] [Module ℝ R] (q : GL I R) :
     whiteheadKernelPath q 1 = diagUnit q := by
-  rw [whiteheadKernelPath, whiteheadTriple_one,
-    whiteheadTriple_one_inv]
-  simpa only [mul_assoc] using diagUnit_eq_six_unipotent q
-
-private theorem scaledMatrixPath_map_eq_one
-    {R : Type uR} {S : Type uS} [Ring R] [Semiring S]
-    [Module ℝ R] (σ : R →+* S) (q : GL I R)
-    (hq : mapRingHom σ q = 1) (t : unitInterval) :
-    (scaledMatrixPath q t).map σ =
-      (scaledMatrixPath (1 : GL I R) t).map σ := by
-  have hqval := congrArg Units.val hq
-  change (q : Matrix I I R).map σ = 1 at hqval
-  simp only [scaledMatrixPath, Matrix.map_mul, hqval,
-    Units.val_one, Matrix.mul_one]
-
-private theorem map_whiteheadTriple_eq_one
-    {R : Type uR} {S : Type uS} [Ring R] [Semiring S]
-    [Module ℝ R] (σ : R →+* S) (q : GL I R)
-    (hq : mapRingHom σ q = 1) (t : unitInterval) :
-    mapRingHom σ (whiteheadTriple q t) =
-      mapRingHom σ (whiteheadTriple (1 : GL I R) t) := by
-  have hqinv : mapRingHom σ q⁻¹ = 1 := by
-    rw [map_inv, hq, inv_one]
-  have hscaled := scaledMatrixPath_map_eq_one σ q hq t
-  have hscaledInv := scaledMatrixPath_map_eq_one σ q⁻¹ hqinv t
-  simp only [whiteheadTriple, map_mul, map_inv]
-  rw [map_upperUnit_eq_of_map_eq σ _ _ hscaled,
-    map_lowerUnit_eq_of_map_eq σ _ _ hscaledInv]
-  simp only [inv_one]
+  simpa only [whiteheadKernelPath, whiteheadTriple, scaledMatrixPath_one, inv_one,
+    Units.val_one, _root_.mul_inv_rev, BlockElementary.upperUnit_inv,
+    BlockElementary.lowerUnit_inv, neg_neg, mul_assoc] using diagUnit_eq_six_unipotent q
 
 private theorem map_whiteheadKernelPath
     {R : Type uR} {S : Type uS} [Ring R] [Semiring S]
     [Module ℝ R] (σ : R →+* S) (q : GL I R)
     (hq : mapRingHom σ q = 1) (t : unitInterval) :
     mapRingHom σ (whiteheadKernelPath q t) = 1 := by
-  rw [whiteheadKernelPath, map_mul, map_inv,
-    map_whiteheadTriple_eq_one σ q hq t]
-  exact mul_inv_cancel _
+  rw [whiteheadKernelPath, map_mul, map_inv, mul_inv_eq_one]
+  simp only [whiteheadTriple, map_mul, map_inv, inv_one]
+  -- Compare the lower units before inversion so we need no negation on S.
+  refine congrArg₂ (fun u l : GL (I ⊕ I) S => u * l⁻¹ * u) ?_ ?_
+  all_goals
+    apply Units.ext
+    simp only [coe_mapRingHom, BlockElementary.coe_upperUnit, BlockElementary.coe_lowerUnit,
+      Matrix.fromBlocks_map, scaledMatrixPath, Matrix.map_mul]
+    simp only [← coe_mapRingHom, map_inv, hq, inv_one, map_one]
 
 private def whiteheadKernelCurve
     {R : Type uR} {S : Type uS} [Ring R] [TopologicalSpace R]

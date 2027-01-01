@@ -26,9 +26,14 @@ increasing in $k$ for $2\le k\le n/2$.
 
 ## Depends on
 
-- [Exact cherry distribution of unrooted PDA trees](exact-cherry-distribution-of-unrooted-pda-trees.md)
+- [Uniform cherry probability](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/uniform-prob.md)
+- [Pitchfork count](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/pitchfork-count.md)
 - [Tree class](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/tree-class.md)
 - [Cherry count](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-count.md)
+
+## Proof depends on
+
+- [The PDA cherry recursion](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/uniform-prob-cherry-count-succ.md)
 
 ## Expansion
 

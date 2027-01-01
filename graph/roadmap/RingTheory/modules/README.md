@@ -18,6 +18,7 @@ Projective, free and finitely generated modules over commutative rings and modul
 - [Eakin–Nagata theorem](eakin-nagata.md)
 - [Finite projective modules of fiberwise rank one are invertible](of-projective-of-forall-finrank-eq-one.md)
 - [Kaplansky's theorem on projective modules over local rings](kaplansky-projective-local-free.md)
+- [A finitely presented flat module is projective](finitely-presented-flat-modules-are-projective.md)
 - [Quillen–Suslin theorem](quillen-suslin.md)
 - [Support of a module](module-support.md)
 - [Finitely generated module](finitely-generated-module.md)
@@ -27,3 +28,5 @@ Projective, free and finitely generated modules over commutative rings and modul
 - [A surjection compatible with a free module action is bijective](bijective-of-surjective-of-smul-eq.md)
 - [Injectivity of base change for a linear map whose cokernel is flat over the base](flat-cokernel-base-change/README.md)
 - [Freeness from a regular sequence generating the maximal ideal](free-of-regular-sequence/README.md)
+- [Ideal multiples of a direct sum are formed in each summand](ideal-multiples-of-direct-sums.md)
+- [Multiplication of a projective module by ideals commutes with intersections](projective-modules-and-intersections-of-ideals.md)

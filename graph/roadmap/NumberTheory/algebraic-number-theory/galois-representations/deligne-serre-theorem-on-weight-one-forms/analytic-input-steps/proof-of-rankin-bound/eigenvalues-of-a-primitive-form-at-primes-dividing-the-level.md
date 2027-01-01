@@ -25,19 +25,19 @@ $\varepsilon(p)$ the value at $p$ of $\varepsilon$ as a character modulo $N/p$.
 
 ## Proof depends on
 
-- [Hecke relations and Euler product of a primitive form](euler-product-of-a-primitive-form.md), for the operators $U_p$, $p \mid N$, and $f|U_p = a_p f$
-
-Its proof also uses the inputs listed under Expansion.
+- [The Hecke operator $U_p$](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/two-cusp-reduction-span/hecke-u.md) and [its action on Fourier coefficients](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operator/q-coeff-hecke-u.md)
+- [Hecke relations and Euler product of a primitive form](euler-product-of-a-primitive-form.md), for $f|U_p = a_p f$ when $p \mid N$
+- [Old forms](old-submodule.md) and [the new subspace](mem-new-subspace.md) of type $(k,\varepsilon)$
+- [Square of Li's Atkin–Lehner operator at a prime dividing the level once](square-of-li-s-atkin-lehner-operator.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The remaining inputs are:
 
-- for $\varepsilon$ defined modulo $N/p$ and $p^2 \mid N$: $U_p$ maps $S_k(N, \varepsilon)$ into $S_k(N/p, \varepsilon)$ (Li, Lemma 1,
-  p. 287), so $a_p f = f|U_p$ is an old form, and $a_p = 0$ as $f$ is new (Li, p. 295, Case I i);
-- for $\varepsilon$ defined modulo $N/p$ and $p^2 \nmid N$: Li's operator $V_p^N$ and her Lemmas 2 and 3 (pp. 288–289), which
-  give $f|U_p = -p^{k/2-1} f|V_p^N$ and, with $f|V_p^N|V_p^N = \varepsilon(p) f$, the relation $a_p^2 = \varepsilon(p) p^{k-2}$
-  (Li, p. 295, Case I ii);
+- for $\varepsilon$ defined modulo $N/p$ and $p^2 \mid N$: the level-lowering property
+  $U_p\colon S_k(N, \varepsilon)\to S_k(N/p, \varepsilon)$ (Li, Lemma 1, p. 287; p. 295, Case I i);
+- for $\varepsilon$ defined modulo $N/p$ and $p^2 \nmid N$: the comparison $f|U_p = -p^{k/2-1} f|V_p^N$
+  (Li, Lemmas 2 and 3, pp. 288–289; p. 295, Case I ii);
 - for $\varepsilon$ not defined modulo $N/p$: Corollary 1 of Ogg's *On the eigenvalues of Hecke operators*, as Li applies it
   (p. 295, Case II).
 
@@ -49,3 +49,5 @@ This node is still to be broken down. A good expansion states and links:
   Lemma 3, p. 289; Theorem 3 (ii)–(iii) and its proof, p. 295.
 - A. P. Ogg, *On the eigenvalues of Hecke operators*, Math. Ann. 179 (1969), 101–108: Corollary 1, as cited in Li (1975),
   p. 295; not read.
+- W. Stein, *Newforms and Euler Products*, Math 252 lecture notes, 10 November 2003, §11.1, p. 96,
+  Theorem 11.1.10(1)–(2), with the second level parameter equal to $1$.

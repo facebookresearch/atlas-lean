@@ -11,5 +11,8 @@ $P$ of $K$ and $Q$ of $L$ and every isomorphism $a : K \cong L$, an isomorphism
 $\det P \cong \det Q$, the transport along $a$. They are subject to: every such $a$ is represented
 by a span of degreewise-surjective quasi-isomorphisms of presentations; every determinant module is
 invertible; for every such span, the transport along $a$ is the inverse of the comparison of its
-left leg followed by the comparison of its right leg; homotopic maps have the same comparison; and
-transport preserves identities and composition.
+left leg followed by the comparison of its right leg; and transport preserves composition. The
+comparison is required only for quasi-isomorphisms (the binder `_hq` of `surjective`), because the
+kernel of a degreewise-surjective map that is not a quasi-isomorphism is not acyclic. Transport
+preserves identities (`TransportSystem.identity`) and homotopic maps have the same comparison
+(`TransportSystem.homotopy_normalization`); both follow from the span normalization.

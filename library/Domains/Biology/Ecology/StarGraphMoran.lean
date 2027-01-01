@@ -105,13 +105,35 @@ open SimpleGraph (starGraph)
 
 /-! ### The constants of the star formula -/
 
--- `h_c = (r (N - 1) + 1) / (r (N - 1) + r ^ 2)`, with Lean's convention `x / 0 = 0`; for `r > 0`
--- and `N ≥ 1` the denominator is positive.
+/-- **Centre ratio of the Star formula.** For the mutant fitness $r$ and $N$ vertices, the
+quantity $h_c = (r(N - 1) + 1) / (r(N - 1) + r^2)$, with $x / 0$ read as $0$.
+Allowing every real $r$ and every $N$, including $N = 0$, where $N - 1$ is $-1$, is introduced
+here; the page's setting, the Star $S_N$ with one centre and $N - 1$ leaves (so $N \ge 1$) and
+$r > 0$ with $r \ne 1$, is the intended one.
+
+Source: as defined on the repository page `fixation-probability-on-the-star-graph.md` in the
+folder `amplifiers-of-selection-on-undirected-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/evolutionary-dynamics-on-graphs/`, which credits
+[A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, *Amplification on undirected population
+structures: Comets beat stars*][pavlogiannis2017amplification]
+(section “The Clique and Star graphs”) (not read; unverified). -/
 noncomputable def hCentre (r : ℝ) (N : ℕ) : ℝ :=
   (r * (N - 1) + 1) / (r * (N - 1) + r ^ 2)
 
--- `h_l = (N - 1 + r) / (r ^ 2 (N - 1) + r)`, with Lean's convention `x / 0 = 0`; for `r > 0` and
--- `N ≥ 1` the denominator is positive.
+/-- **Leaf ratio of the Star formula.** For the mutant fitness $r$ and $N$ vertices, the quantity
+$h_l = (N - 1 + r) / (r^2 (N - 1) + r)$, with $x / 0$ read as $0$.
+Allowing every real $r$ and every $N$, including $N = 0$, where $N - 1$ is $-1$, is introduced
+here; the page's setting, the Star $S_N$ with one centre and $N - 1$ leaves (so $N \ge 1$) and
+$r > 0$ with $r \ne 1$, is the intended one.
+
+Source: as defined on the repository page `fixation-probability-on-the-star-graph.md` in the
+folder `amplifiers-of-selection-on-undirected-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/evolutionary-dynamics-on-graphs/`, which credits
+[A. Pavlogiannis, J. Tkadlec, K. Chatterjee and M. A. Nowak, *Amplification on undirected population
+structures: Comets beat stars*][pavlogiannis2017amplification]
+(section “The Clique and Star graphs”) (not read; unverified). -/
 noncomputable def hLeaf (r : ℝ) (N : ℕ) : ℝ :=
   (N - 1 + r) / (r ^ 2 * (N - 1) + r)
 

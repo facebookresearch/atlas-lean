@@ -1,14 +1,15 @@
 # With substitutable preferences the pairwise stable matchings are the fixed points
 
-In a [many-to-many matching](many-to-many-matching-pairwise-and-setwise-stability.md) market in which every agent's preference is substitutable,
+In a [finite many-to-many matching market](many-to-many-matching/definitions/market.md) in which every agent's preference is substitutable,
 
 $$S(P) = S^*(P) = \mathcal E(P),$$
 
-so the pairwise stable matchings are exactly the fixed points of [the operator $T$](the-fixed-point-operator-of-many-to-many-matching.md) and the [stable\* matchings](strongly-pairwise-stable-many-to-many-matchings.md).
+so the pairwise stable matchings are exactly the fixed points of [the operator $T$](fixed-point-operator-of-many-to-many-matching/operator.md) and the [stable\* matchings](strongly-pairwise-stable-many-to-many-matchings.md).
 
 ## Depends on
 
-- [The fixed-point operator of many-to-many matching](the-fixed-point-operator-of-many-to-many-matching.md)
+- [Substitutable preference over partner sets](many-to-many-matching/definitions/substitutable-preference.md)
+- [The fixed-point set of the many-to-many operator](fixed-point-operator-of-many-to-many-matching/fixed-point-set.md)
 - [Strongly pairwise stable many-to-many matchings](strongly-pairwise-stable-many-to-many-matchings.md)
 
 ## Proof depends on

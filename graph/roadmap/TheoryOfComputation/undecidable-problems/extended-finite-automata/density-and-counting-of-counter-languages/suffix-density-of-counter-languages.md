@@ -15,10 +15,10 @@ In contrast, suffix-density is decidable for $\mathrm{DCM}(1, 1)$, because the s
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
-
-## Expansion
-
-Fix a deterministic Turing machine $Z$ accepting a unary recursively enumerable but not recursive set, and an input $a^d$. Let $T$ be the regular set of words $ID_1 \# ID_2^R \# \cdots \# ID_k^R$ that start with the initial configuration on $a^d$ and end with the halting configuration, and let $L_{na} \subseteq T$ consist of those in which some $ID_{i+1}$ is not a valid successor of $ID_i$. Then $T \subseteq L_{na}$ if and only if $Z$ does not halt on $a^d$. Writing $L_{na}(p)$ for the words of $T$ with an error detectable around position $p$, the language $L' = \{\%^p u x : u \in \Sigma \Sigma_{\%}^*,\ p = |u| + p',\ x \in L_{na}(p')\} \cup \overline{\Sigma_{\%}^* T}$ (where $\Sigma_{\%} = \Sigma \cup \{\%\}$ for a new symbol $\%$) is accepted by a $\mathrm{DCM}(1, 3)$ machine, which counts the $\%$ symbols and uses the counter to locate the error, and $\mathrm{suff}(L') = \Sigma_{\%}^*$ if and only if $T \subseteq L_{na}$. Since $\mathrm{DCM}(1, 3) \subseteq \mathrm{DCM}(2, 1)$, the second case follows, and for $\mathrm{NCM}(1, 1)$ the prefix $u$ is guessed nondeterministically without using the counter.
+- [Halting of a single-tape machine](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
+- [Regular languages](../../../automata-and-formal-languages/regular-languages-and-finite-automata/regular-languages.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources
 

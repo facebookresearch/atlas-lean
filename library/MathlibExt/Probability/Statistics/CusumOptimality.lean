@@ -1149,12 +1149,6 @@ private theorem le_cusCont (P₀ P₁ : Measure X) (β D θ u : ℝ≥0∞) :
     θ * cusCost D u ≤ cusCont P₀ P₁ β D θ u :=
   le_self_add
 
-private theorem cusCont_mono_cost (P₀ P₁ : Measure X) (β D : ℝ≥0∞) {θ θ' : ℝ≥0∞}
-    (h : θ ≤ θ') (u : ℝ≥0∞) : cusCont P₀ P₁ β D θ u ≤ cusCont P₀ P₁ β D θ' u := by
-  unfold cusCont
-  gcongr with x
-  exact cusValue_mono_cost P₀ P₁ β D h _
-
 private theorem cusCont_le_mul_of_le (P₀ P₁ : Measure X) (β D : ℝ≥0∞) {θ θ' t : ℝ≥0∞}
     (ht : 1 ≤ t) (ht' : t ≠ ∞) (h : θ' ≤ t * θ) (u : ℝ≥0∞) :
     cusCont P₀ P₁ β D θ' u ≤ t * cusCont P₀ P₁ β D θ u := by

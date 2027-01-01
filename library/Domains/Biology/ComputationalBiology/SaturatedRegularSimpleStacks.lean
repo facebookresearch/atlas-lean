@@ -83,17 +83,22 @@ multivariate power series over `ℚ` in `x = X 0` and `y = X 1`.
   $LO_k(n) = R_s(n, \lfloor (n - 1)/2 \rfloor - k; 2)$, and $LO_k(n) = 0$ for larger $k$.
 * `kSaturatedCount_small`: $LO_0(0) = 1$ and $LO_1(n) = 0$ for $n \le 4$.
 
+Guo, Jin, Sun and Weng count these structures through a semi-bijective algorithm: the
+Schmitt–Waterman bijection to linear trees, followed by a bijection to forests of small trees.
 The coefficient formula for $R_s(n, k; m)$ is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksFormula`.
-Its binomial form for $m = 2$, the closed forms of
-$LO_0$ and $LO_1$ (except `kSaturatedCount_zero_of_odd`, which is proved in
+Its binomial form for $m = 2$ is proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksBinomial`. The closed forms of
+$LO_0$ and $LO_1$ are proved in four modules: `kSaturatedCount_zero_of_odd` in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd`,
-the closed form of $LO_0$ for even $n$, which is proved in
-`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`, and
-the closed form of $LO_1$ for odd $n$, which is proved in
-`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd`),
-and the formula for $ELO(n, k)$ are recorded in
-`WantedExt.Biology.ComputationalBiology.SaturatedRegularSimpleStacksWanted`.
+`kSaturatedCount_zero_of_even` in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven`,
+`kSaturatedCount_one_of_odd` in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd` and
+`kSaturatedCount_one_of_even` in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfEven`.
+The formula for $ELO(n, k)$ is proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtendedFormula`.
 
 ## References
 

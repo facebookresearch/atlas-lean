@@ -12,12 +12,9 @@ public import MathlibExt.AlgebraicGeometry.TropicalVariety
 
 import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.MvPolynomial.Localization
-import Mathlib.RingTheory.NoetherNormalization
 import Mathlib.Topology.Instances.Rat
 import Mathlib.RingTheory.Nullstellensatz
-import Mathlib.RingTheory.IntegralClosure.GoingDown
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.ZariskisMainTheorem
+import MathlibExt.RingTheory.Valuation.FlatFiniteTypeLifting
 import MathlibExt.RingTheory.Valuation.ResidueField
 
 /-!
@@ -49,175 +46,15 @@ private lemma closure_valuations_subset_tropicalVariety [IsAlgClosed K]
   rintro a ⟨y, hy, ha⟩
   exact ⟨y, hy f hf, ha⟩
 
-section Specialization
-
-private lemma polynomial_integrallyClosed (V : ValuationSubring K) (d : ℕ) :
-    IsIntegrallyClosed (MvPolynomial (Fin d) V) := by
-  induction d with
-  | zero =>
-    exact IsIntegrallyClosed.of_equiv
-      (MvPolynomial.isEmptyAlgEquiv V (Fin 0)).toRingEquiv.symm
-  | succ d ih =>
-    let := ih
-    let _ : IsIntegrallyClosed (Polynomial (MvPolynomial (Fin d) V)) := inferInstance
-    exact IsIntegrallyClosed.of_equiv (R := Polynomial (MvPolynomial (Fin d) V))
-      (MvPolynomial.finSuccEquiv V d).toRingEquiv.symm
-
-private lemma integral_bijective (V : ValuationSubring K) [IsAlgClosed K]
-    (D : Type*) [CommRing D] [IsDomain D]
-    [Algebra V D] [Algebra.IsIntegral V D] (hinj : Function.Injective (algebraMap V D)) :
-    Function.Bijective (algebraMap V D) := by
-  let L := FractionRing D
-  let f : K →ₐ[V] L :=
-    IsFractionRing.liftAlgHom (A := V) (K := K) (L := L)
-      (g := IsScalarTower.toAlgHom V V L) ((IsFractionRing.injective D L).comp hinj)
-  let : Algebra K L := f.toRingHom.toAlgebra
-  let : IsScalarTower V K L :=
-    IsScalarTower.of_algebraMap_eq fun a ↦ (f.commutes a).symm
-  refine ⟨hinj, fun d ↦ ?_⟩
-  have hd : IsIntegral V (algebraMap D L d) :=
-    (Algebra.IsIntegral.isIntegral (R := V) d).algebraMap
-  obtain ⟨x, hx⟩ :=
-    (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := K) (K := integralClosure K L)).2
-      ⟨_, hd.tower_top⟩
-  have hx' : f x = algebraMap D L d := congrArg Subtype.val hx
-  have hxR : IsIntegral V x := by
-    rw [← isIntegral_algHom_iff f f.injective]
-    exact hx' ▸ hd
-  obtain ⟨r, hr⟩ := IsIntegrallyClosed.isIntegral_iff.mp hxR
-  refine ⟨r, IsFractionRing.injective D L ?_⟩
-  rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply V K L, hr]
-  exact hx'
-
-private lemma injective_of_injective_reduction (V : ValuationSubring K)
-    {A : Type*} [CommRing A] [IsDomain A]
-    [Algebra V A] (hinj : Function.Injective (algebraMap V A)) {d : ℕ}
-    {f : MvPolynomial (Fin d) V →ₐ[V] A}
-    {g : MvPolynomial (Fin d) (IsLocalRing.ResidueField V) →+*
-      A ⧸ (IsLocalRing.maximalIdeal V).map (algebraMap V A)}
-    (hg : Function.Injective g)
-    (h : (Ideal.Quotient.mk _).comp f.toRingHom =
-      g.comp (MvPolynomial.map (IsLocalRing.residue V))) :
-    Function.Injective f := by
-  classical
-  apply (injective_iff_map_eq_zero f).mpr
-  intro p hp
-  by_contra hp'
-  obtain ⟨u, hu, hmax⟩ := Finset.exists_max_image p.support
-    (fun u ↦ V.valuation (p.coeff u : K)) (MvPolynomial.support_nonempty.mpr hp')
-  let c := p.coeff u
-  have hc : c ≠ 0 := MvPolynomial.mem_support_iff.mp hu
-  have hdiv (i : Fin d →₀ ℕ) : c ∣ p.coeff i := by
-    by_cases hi : i ∈ p.support
-    · obtain ⟨b, hb⟩ := (V.valuation_le_iff _ _).mp (hmax i hi)
-      exact ⟨b, Subtype.ext (by simpa [mul_comm] using hb.symm)⟩
-    · rw [MvPolynomial.notMem_support_iff.mp hi]
-      exact dvd_zero _
-  choose a ha using hdiv
-  let q : MvPolynomial (Fin d) V :=
-    ∑ i ∈ p.support, MvPolynomial.monomial i (a i)
-  have hq (i : Fin d →₀ ℕ) : q.coeff i = if i ∈ p.support then a i else 0 := by
-    simp [q, MvPolynomial.coeff_monomial]
-  have he : p = MvPolynomial.C c * q := by
-    ext i
-    rw [MvPolynomial.coeff_C_mul, hq]
-    split_ifs with hi
-    · exact congrArg Subtype.val (ha i)
-    · simp [MvPolynomial.notMem_support_iff.mp hi]
-  have hzero : f q = 0 := by
-    rw [he, map_mul, ← MvPolynomial.algebraMap_eq, AlgHom.commutes] at hp
-    exact (mul_eq_zero.mp hp).resolve_left (fun h ↦ hc (hinj (h.trans (map_zero _).symm)))
-  have hred : MvPolynomial.map (IsLocalRing.residue V) q = 0 := by
-    apply hg
-    change (g.comp (MvPolynomial.map (IsLocalRing.residue V))) q = g 0
-    rw [← h, RingHom.comp_apply]
-    change Ideal.Quotient.mk _ (f q) = g 0
-    rw [hzero, map_zero, map_zero]
-  have hu1 : a u = 1 := by
-    apply mul_left_cancel₀ hc
-    rw [mul_one, ← ha]
-  have hz := congrArg (fun p : MvPolynomial (Fin d) (IsLocalRing.ResidueField V) ↦ p.coeff u) hred
-  simp [MvPolynomial.coeff_map, hq, hu, hu1] at hz
-
--- A section through the closed fiber sends each denominator outside its prime to a unit.
-private lemma isUnit_of_quotient_equiv {R B : Type*} [CommRing R] [IsLocalRing R] [CommRing B]
-    [Algebra R B] {P Q : Ideal B} (hPQ : P ≤ Q)
-    (hQ : ∀ r ∈ IsLocalRing.maximalIdeal R, algebraMap R B r ∈ Q)
-    (e : R ≃+* B ⧸ P) (he : ∀ r, e r = Ideal.Quotient.mk P (algebraMap R B r))
-    {t : B} (ht : t ∉ Q) : IsUnit (e.symm (Ideal.Quotient.mk P t)) := by
-  let r := e.symm (Ideal.Quotient.mk P t)
-  by_contra h
-  have hr : r ∈ IsLocalRing.maximalIdeal R := h
-  have hdiff : t - algebraMap R B r ∈ P :=
-    Ideal.Quotient.eq.mp ((e.apply_symm_apply _).symm.trans (he r))
-  exact ht ((Q.sub_mem_iff_left (hQ r hr)).mp (hPQ hdiff))
-
--- Apply Noether normalization on the closed fiber, then go down along a section
--- of affine space in a finite neighborhood supplied by Zariski's Main Theorem.
-private lemma exists_specialization (V : ValuationSubring K) [IsAlgClosed K]
-    (A : Type*) [CommRing A] [IsDomain A]
-    [Algebra V A] [Algebra.FiniteType V A] (hi : Function.Injective (algebraMap V A))
-    (hm : (IsLocalRing.maximalIdeal V).map (algebraMap V A) ≠ ⊤) : Nonempty (A →ₐ[V] V) := by
-  classical
-  let J := (IsLocalRing.maximalIdeal V).map (algebraMap V A)
-  let A₀ := A ⧸ J
-  let : Nontrivial A₀ := Ideal.Quotient.nontrivial_iff.mpr hm
-  have hJ : (IsLocalRing.maximalIdeal V) ≤ J.comap (algebraMap V A) := Ideal.le_comap_map
-  let : Algebra (IsLocalRing.ResidueField V) A₀ := Ideal.Quotient.algebraQuotientOfLEComap hJ
-  let : IsScalarTower V (IsLocalRing.ResidueField V) A₀ :=
-    IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  have : Algebra.FiniteType (IsLocalRing.ResidueField V) A₀ :=
-    .of_restrictScalars_finiteType V (IsLocalRing.ResidueField V) A₀
-  obtain ⟨d, g, hgi, hgf⟩ := exists_finite_inj_algHom_of_fg (IsLocalRing.ResidueField V) A₀
-  let S := MvPolynomial (Fin d) V
-  let S₀ := MvPolynomial (Fin d) (IsLocalRing.ResidueField V)
-  choose y hy using fun i : Fin d ↦ (Ideal.Quotient.mk_surjective (I := J)) (g (MvPolynomial.X i))
-  let f : S →ₐ[V] A := MvPolynomial.aeval y
-  have hred : (Ideal.Quotient.mk J).comp f.toRingHom =
-      g.toRingHom.comp (MvPolynomial.map (IsLocalRing.residue V)) := by
-    apply MvPolynomial.ringHom_ext
-    · intro r
-      change Ideal.Quotient.mk J (f (MvPolynomial.C r)) =
-        g (MvPolynomial.map (IsLocalRing.residue V) (MvPolynomial.C r))
-      rw [MvPolynomial.map_C, MvPolynomial.aeval_C, ← MvPolynomial.algebraMap_eq, g.commutes]
-      rfl
-    · intro i
-      change Ideal.Quotient.mk J (f (MvPolynomial.X i)) =
-        g (MvPolynomial.map (IsLocalRing.residue V) (MvPolynomial.X i))
-      rw [MvPolynomial.aeval_X, MvPolynomial.map_X]
-      exact hy i
-  have hfi := injective_of_injective_reduction V hi hgi hred
-  let : Algebra S A := f.toRingHom.toAlgebra
-  let : IsScalarTower V S A := IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
-  have : Algebra.FiniteType S A := .of_restrictScalars_finiteType V S A
-  let : Algebra S S₀ := (MvPolynomial.map (IsLocalRing.residue V)).toAlgebra
-  let : Algebra S₀ A₀ := g.toRingHom.toAlgebra
-  let : IsScalarTower S S₀ A₀ :=
-    IsScalarTower.of_algebraMap_eq fun s ↦ DFunLike.congr_fun hred s
-  have : Module.Finite S₀ A₀ := RingHom.finite_algebraMap.mp hgf
-  have : Module.Finite S A₀ := by
-    refine ⟨?_⟩
-    exact (Module.Finite.fg_top (R := S₀) (M := A₀)).restrictScalars_of_surjective
-      (MvPolynomial.map_surjective _ IsLocalRing.residue_surjective)
-  obtain ⟨q, hqm, hq⟩ := Ideal.exists_le_maximal J hm
-  let q₀ := q.under S
-  have hJq₀ : J ≤ q₀.map (algebraMap S A) := by
-    dsimp only [J]
-    rw [IsScalarTower.algebraMap_eq V S A, ← Ideal.map_map]
-    refine Ideal.map_mono (Ideal.map_le_iff_le_comap.mpr ?_)
-    intro r hr
-    exact (show algebraMap S A (algebraMap V S r) ∈ q by
-      simpa only [← IsScalarTower.algebraMap_apply] using hq (Ideal.mem_map_of_mem _ hr))
-  have : Module.Finite S (A ⧸ q₀.map (algebraMap S A)) :=
-    Module.Finite.of_surjective (Ideal.Quotient.factorₐ S hJq₀).toLinearMap
-      (Ideal.Quotient.factor_surjective hJq₀)
-  have : Algebra.WeaklyQuasiFiniteAt S q := inferInstance
-  obtain ⟨T, hT, t, ht, he⟩ :=
-    Algebra.QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective (R := S) q
-  have : Module.Finite S T := Module.Finite.iff_fg.mpr hT
-  have : FaithfulSMul S T := (faithfulSMul_iff_algebraMap_injective S T).mpr
-    (fun _ _ h ↦ hfi (congrArg Subtype.val h))
-  have : IsIntegrallyClosed S := polynomial_integrallyClosed V d
+/-- Let `K` be an algebraically closed field, `V` a valuation subring of `K` and `A` a commutative
+`V`-algebra that is of finite type and torsion-free over `V`. If the maximal ideal of `V` does not
+generate the unit ideal of `A`, then there is a `V`-algebra homomorphism from `A` to `V`. -/
+private lemma exists_specialization_of_torsionFree (V : ValuationSubring K) [IsAlgClosed K]
+    (A : Type*) [CommRing A]
+    [Algebra V A] [Algebra.FiniteType V A] [Module.IsTorsionFree V A]
+    (hm : (IsLocalRing.maximalIdeal V).map (algebraMap V A) ≠ ⊤) :
+    Nonempty (A →ₐ[V] V) := by
+  obtain ⟨q, hqm, hq⟩ := Ideal.exists_le_maximal _ hm
   let : Field (A ⧸ q) := Ideal.Quotient.field q
   let : Algebra (IsLocalRing.ResidueField V) (A ⧸ q) :=
     Ideal.Quotient.algebraQuotientOfLEComap (Ideal.map_le_iff_le_comap.mp hq)
@@ -228,108 +65,13 @@ private lemma exists_specialization (V : ValuationSubring K) [IsAlgClosed K]
   have : Module.Finite (IsLocalRing.ResidueField V) (A ⧸ q) :=
     finite_of_finite_type_of_isJacobsonRing (IsLocalRing.ResidueField V) _
   have : IsAlgClosed (IsLocalRing.ResidueField V) := V.isAlgClosed_residueField
-  let e : (IsLocalRing.ResidueField V) ≃+* (A ⧸ q) :=
-    RingEquiv.ofBijective (algebraMap (IsLocalRing.ResidueField V) (A ⧸ q))
-      IsAlgClosed.algebraMap_bijective_of_isIntegral
-  choose z hz using fun i : Fin d ↦
-    IsLocalRing.residue_surjective (e.symm (Ideal.Quotient.mk q (y i)))
-  let ev : S →ₐ[V] V := MvPolynomial.aeval z
-  have hev : (IsLocalRing.residue V).comp ev.toRingHom =
-      e.symm.toRingHom.comp ((Ideal.Quotient.mk q).comp f.toRingHom) := by
-    apply MvPolynomial.ringHom_ext
-    · intro r
-      change (IsLocalRing.residue V) (ev (MvPolynomial.C r)) =
-        e.symm (Ideal.Quotient.mk q (f (MvPolynomial.C r)))
-      rw [MvPolynomial.aeval_C, MvPolynomial.aeval_C, Algebra.algebraMap_self_apply]
-      apply e.injective
-      rw [e.apply_symm_apply]
-      rfl
-    · intro i
-      change (IsLocalRing.residue V) (ev (MvPolynomial.X i)) =
-        e.symm (Ideal.Quotient.mk q (f (MvPolynomial.X i)))
-      rw [MvPolynomial.aeval_X, MvPolynomial.aeval_X]
-      exact hz i
-  let P := RingHom.ker ev.toRingHom
-  let Q := q.comap T.val.toRingHom
-  have : P.IsPrime := RingHom.ker_isPrime _
-  have : Q.IsPrime := Ideal.IsPrime.comap _
-  have hPQ : P ≤ Q.under S := by
-    intro s hs
-    have h := DFunLike.congr_fun hev s
-    change ev s = 0 at hs
-    change (IsLocalRing.residue V) (ev s) = e.symm (Ideal.Quotient.mk q (f s)) at h
-    rw [hs, map_zero] at h
-    apply (Ideal.Quotient.eq_zero_iff_mem (I := q)).mp
-    exact e.symm.injective (h.symm.trans (map_zero e.symm).symm)
-  obtain ⟨P', hP'Q, hP'p, hP'⟩ :=
-    Ideal.exists_ideal_le_liesOver_of_le (R := S) (S := ↥T) Q hPQ
-  let D := T ⧸ P'
-  have hfac (s : S) : algebraMap S D s = algebraMap V D (ev s) := by
-    rw [IsScalarTower.algebraMap_apply V S D]
-    apply sub_eq_zero.mp
-    rw [← map_sub]
-    apply Ideal.Quotient.eq_zero_iff_mem.mpr
-    have hker : s - algebraMap V S (ev s) ∈ P := by
-      change ev (s - algebraMap V S (ev s)) = 0
-      rw [map_sub, ev.commutes, Algebra.algebraMap_self_apply, sub_self]
-    exact (P'.over_def P ▸ hker : s - algebraMap V S (ev s) ∈ P'.under S)
-  have : Algebra.IsIntegral V D := by
-    have hmap : (algebraMap V D).comp ev.toRingHom = algebraMap S D :=
-      RingHom.ext fun s ↦ (hfac s).symm
-    have hInt : Algebra.IsIntegral S D := inferInstance
-    refine ⟨fun x ↦ RingHom.IsIntegralElem.of_comp
-      (g := algebraMap V D) (f := ev.toRingHom) ?_⟩
-    rw [hmap]
-    exact hInt.isIntegral x
-  have hD : Function.Injective (algebraMap V D) := by
-    apply (injective_iff_map_eq_zero _).mpr
-    intro r hr
-    have hr' : algebraMap V S r ∈ P'.under S := by
-      apply (Ideal.Quotient.eq_zero_iff_mem (I := P')).mp
-      exact (IsScalarTower.algebraMap_apply V S D r).symm.trans hr
-    have hmem : algebraMap V S r ∈ P := P'.over_def P ▸ hr'
-    change ev (algebraMap V S r) = 0 at hmem
-    rwa [ev.commutes, Algebra.algebraMap_self_apply] at hmem
-  let eD : V ≃+* D := RingEquiv.ofBijective _ (integral_bijective V D hD)
-  let ψ : T →+* V := eD.symm.toRingHom.comp (Ideal.Quotient.mk P')
-  have hψ (r : V) : ψ (algebraMap V T r) = r := eD.symm_apply_apply r
-  have htunit : IsUnit (ψ t) :=
-    isUnit_of_quotient_equiv (R := ↥V) (B := ↥T) (P := P') (Q := Q) hP'Q
-      (fun r hr ↦ hq (Ideal.mem_map_of_mem (algebraMap V A) hr)) eD (fun _ ↦ rfl) (t := t) ht
-  let σ : T →ₐ[V] V := ⟨ψ, hψ⟩
-  let lift : Localization.Away t →ₐ[V] V := IsLocalization.Away.liftAlgHom t (f := σ) htunit
-  let ι := T.val.restrictScalars V
-  let E := AlgEquiv.ofBijective
-    (IsLocalization.Away.mapₐ (Localization.Away t) (Localization.Away (ι t)) ι t) he
-  exact ⟨lift.comp (E.symm.toAlgHom.comp (IsScalarTower.toAlgHom V A _))⟩
-
-private lemma exists_specialization_of_torsionFree (V : ValuationSubring K) [IsAlgClosed K]
-    (A : Type*) [CommRing A]
-    [Algebra V A] [Algebra.FiniteType V A] [Module.IsTorsionFree V A]
-    (hm : (IsLocalRing.maximalIdeal V).map (algebraMap V A) ≠ ⊤) :
-    Nonempty (A →ₐ[V] V) := by
-  let J := (IsLocalRing.maximalIdeal V).map (algebraMap V A)
-  obtain ⟨q, hqm, hq⟩ := Ideal.exists_le_maximal J hm
+  let e := AlgEquiv.ofBijective (Algebra.ofId (IsLocalRing.ResidueField V) (A ⧸ q))
+    IsAlgClosed.algebraMap_bijective_of_isIntegral
   have : Module.Flat V A := (Module.Flat.flat_iff_torsion_eq_bot_of_isBezout).mpr
     (Submodule.isTorsionFree_iff_torsion_eq_bot.mp inferInstance)
-  obtain ⟨p, hpq, hpp, hp⟩ := q.exists_ideal_le_liesOver_of_le
-    (p := ⊥) (q := q.under V) bot_le
-  have hi : Function.Injective (algebraMap V (A ⧸ p)) := by
-    apply (injective_iff_map_eq_zero _).mpr
-    intro r hr
-    have hmem : r ∈ p.under V :=
-      (Ideal.Quotient.eq_zero_iff_mem (I := p)).mp hr
-    simpa only [← p.over_def (⊥ : Ideal V), Ideal.mem_bot] using hmem
-  have hprop : (IsLocalRing.maximalIdeal V).map (algebraMap V (A ⧸ p)) ≠ ⊤ := by
-    apply ne_top_of_le_ne_top (b := q.map (Ideal.Quotient.mk p))
-    · exact (Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
-        (by simpa using hpq)).ne_top
-    · rw [← Ideal.Quotient.mk_comp_algebraMap, ← Ideal.map_map]
-      exact Ideal.map_mono hq
-  obtain ⟨s⟩ := exists_specialization V (A ⧸ p) hi hprop
-  exact ⟨s.comp (Ideal.Quotient.mkₐ V p)⟩
-
-end Specialization
+  obtain ⟨s, _⟩ := ValuationRing.exists_algHom_lift_residue_of_flat_of_finiteType V K A
+    ((e.symm.toAlgHom.restrictScalars V).comp (Ideal.Quotient.mkₐ V q))
+  exact ⟨s⟩
 
 open scoped BigOperators
 open Filter Topology
@@ -463,9 +205,12 @@ private lemma monomial_product (u : Fin n → ℤ) :
   simp only [← map_zpow, ← map_prod, h]
   rfl
 
-private lemma evalTorus_eq_algHom
-    (f : LaurentPoly K n) (η : LaurentPoly K n →ₐ[K] K) :
-    evalTorus f (fun i ↦ (coordinateMonomial (K := K) i).map η.toMonoidHom) = η f := by
+/-- Evaluating a Laurent polynomial at the images of the coordinate characters under a
+`K`-algebra homomorphism to `K` gives its image under that homomorphism. -/
+public lemma evalTorus_eq_algHom (f : LaurentPoly K n) (η : LaurentPoly K n →ₐ[K] K) :
+    evalTorus f (fun i ↦ (η.toMonoidHom.comp (AddMonoidAlgebra.of K (Fin n → ℤ))).toHomUnits
+      (.ofAdd (Pi.single i 1))) = η f := by
+  change evalTorus f (fun i ↦ (coordinateMonomial (K := K) i).map η.toMonoidHom) = η f
   conv_rhs => rw [← AddMonoidAlgebra.sum_coeff_single f]
   simp only [evalTorus, Finsupp.sum, map_sum]
   apply Finset.sum_congr rfl
@@ -710,36 +455,25 @@ private lemma approximate_valuation [IsAlgClosed K] (v : AddValuation K (WithTop
   let η : LaurentPoly K n →ₐ[K] K :=
     ⟨sK.comp (Ideal.Quotient.mk I), fun d ↦ DFunLike.congr_fun hsK d⟩
   let y (i : Fin n) : Kˣ := (coordinateMonomial (K := K) i).map η.toMonoidHom
-  have hy (i : Fin n) : (y i : K) = η (AddMonoidAlgebra.single (coordinateExponent i) 1) := rfl
   have hyinv (i : Fin n) :
       (y i : K)⁻¹ = η (AddMonoidAlgebra.single (-coordinateExponent i) 1) := by
     rw [← Units.val_inv_eq_inv_val]
     dsimp only [y, coordinateMonomial]
     rw [← map_inv, ← map_inv]
     rfl
-  have hplus (i : Fin n) : 0 ≤ v ((a i : K) * (y i : K)) := by
-    have H := (s (ψB (MvPolynomial.X (.inl i)))).property
-    change 0 ≤ v (s (ψB (MvPolynomial.X (.inl i))) : K) at H
+  have hnonneg (i : σ) : 0 ≤ v (c i * η (AddMonoidAlgebra.single (u i) 1)) := by
+    have H := (s (ψB (MvPolynomial.X i))).property
+    change 0 ≤ v (s (ψB (MvPolynomial.X i)) : K) at H
     rw [← hs] at H
-    change 0 ≤ v (η (φ (MvPolynomial.X (.inl i)))) at H
+    change 0 ≤ v (η (φ (MvPolynomial.X i))) at H
     rw [MvPolynomial.aeval_X] at H
-    change 0 ≤ v (η (AddMonoidAlgebra.single (coordinateExponent i) (a i : K))) at H
-    have hscale : (a i : K) • AddMonoidAlgebra.single (coordinateExponent i) (1 : K) =
-        AddMonoidAlgebra.single (coordinateExponent i) (a i : K) := by simp
-    rwa [← hscale, map_smul, smul_eq_mul, ← hy i] at H
-  have hminus (i : Fin n) : 0 ≤ v ((b i : K) * (y i : K)⁻¹) := by
-    have H := (s (ψB (MvPolynomial.X (.inr i)))).property
-    change 0 ≤ v (s (ψB (MvPolynomial.X (.inr i))) : K) at H
-    rw [← hs] at H
-    change 0 ≤ v (η (φ (MvPolynomial.X (.inr i)))) at H
-    rw [MvPolynomial.aeval_X] at H
-    change 0 ≤ v (η (AddMonoidAlgebra.single (-coordinateExponent i) (b i : K))) at H
-    have hscale : (b i : K) • AddMonoidAlgebra.single (-coordinateExponent i) (1 : K) =
-        AddMonoidAlgebra.single (-coordinateExponent i) (b i : K) := by simp
-    rwa [← hscale, map_smul, smul_eq_mul, ← hyinv i] at H
+    have hscale : c i • AddMonoidAlgebra.single (u i) (1 : K) = g i := by simp [g]
+    rwa [← hscale, map_smul, smul_eq_mul] at H
+  have hplus (i : Fin n) : 0 ≤ v ((a i : K) * (y i : K)) := hnonneg (.inl i)
+  have hminus (i : Fin n) : 0 ≤ v ((b i : K) * (y i : K)⁻¹) := hyinv i ▸ hnonneg (.inr i)
   choose w' hw' using fun i ↦ WithTop.ne_top_iff_exists.mp (v.ne_top_iff.mpr (y i).ne_zero)
   refine ⟨w', ⟨y, fun f hf ↦ ?_, fun i ↦ (hw' i).symm⟩, fun i ↦ ?_⟩
-  · rw [evalTorus_eq_algHom f η]
+  · apply (evalTorus_eq_algHom f η).trans
     change sK (Ideal.Quotient.mk I f) = 0
     simp [Ideal.Quotient.eq_zero_iff_mem.mpr hf]
   · obtain ⟨ra, hra⟩ := WithTop.ne_top_iff_exists.mp (v.ne_top_iff.mpr (a i).ne_zero)

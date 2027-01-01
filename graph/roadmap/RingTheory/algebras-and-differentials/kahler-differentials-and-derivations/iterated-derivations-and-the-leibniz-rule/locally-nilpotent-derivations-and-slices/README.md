@@ -4,10 +4,17 @@ Local nilpotence means that repeated differentiation stops on each individual el
 
 ## Iteration and constants
 
+- [Subalgebras over a commutative semiring](subalgebras.md)
+- [The constants of a derivation form a subalgebra](constants-subalgebra.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
 - [Testing local nilpotence on finitely many algebra generators](generators.md)
 - [The degree measured by a locally nilpotent derivation](degree.md)
 - [Factors of nonzero constants of a locally nilpotent derivation](kernel-factors.md)
+
+## Localizing at constants
+
+- [A localized linear map acts on numerators](localized-linear-map-on-fractions.md)
+- [When a fraction vanishes in a localization](zero-fraction-criterion.md)
 - [Localization at constants of a locally nilpotent derivation](localizing-constants.md)
 
 ## Finding a slice
@@ -29,6 +36,9 @@ Local nilpotence means that repeated differentiation stops on each individual el
 ## Related results
 
 For the ambient Leibniz identity, see [Leibniz rule for iterated derivations](../iterated-leibniz-rule/iterate-mul.md).
+- [A unit derivative forces uniqueness of polynomial expressions](unit-derivative-polynomial-uniqueness.md)
+- [The exponential map of a locally nilpotent derivation](exponential-algebra-map.md)
+- [Intersections of kernels of locally nilpotent derivations are factorially closed](intersections-of-locally-nilpotent-kernels.md)
 
 ## Sources
 

@@ -197,7 +197,7 @@ matrices for pooled testing of COVID-19*, arXiv:2010.00060, version 2 (2021), Se
 lines `D_ℓ = D + ℓ`. -/
 @[ext]
 public structure TranslateLine (D : Finset G) where
-  -- The shift `ℓ` of the line `ℓ +ᵥ D`.
+  /-- The shift `ℓ` of the line `ℓ +ᵥ D`. -/
   shift : G
 
 namespace TranslateLine

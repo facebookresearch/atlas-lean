@@ -34,7 +34,7 @@ leaves the state unchanged and supplies a proposed retry size when defined.
 
 * T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition,
   §6.5.1 (error estimate, predictions, and acceptance) and §6.5.2 (shared stages and
-  Bogacki–Shampine tableau (6.5.5)). <https://fncbook.com/adaptive-rk>
+  Bogacki–Shampine tableau (6.5.5)).
 * P. Bogacki and L. F. Shampine, “A 3(2) pair of Runge–Kutta formulas,”
   *Applied Mathematics Letters* 2 (1989), 321–325. DOI: 10.1016/0893-9659(89)90079-7.
 -/

@@ -47,57 +47,7 @@ open IsLocalRing Polynomial
 
 namespace HenselianValuationAux
 
-variable {L : Type*} [Field L] (A : ValuationSubring L)
-
-private theorem mem_of_isRoot_map {f : A[X]} (hf : f.Monic) {r : L}
-    (hr : (f.map A.subtype).IsRoot r) : r ∈ A := by
-  by_contra hrA
-  have hr0 : r ≠ 0 := by rintro rfl; exact hrA A.zero_mem
-  have hinv : r⁻¹ ∈ A := (A.mem_or_inv_mem r).resolve_left hrA
-  have hinv𝔪 : (⟨r⁻¹, hinv⟩ : A) ∈ maximalIdeal A := by
-    rw [mem_maximalIdeal]
-    change ¬ IsUnit (⟨r⁻¹, hinv⟩ : A)
-    intro hu
-    obtain ⟨w, hw⟩ := hu.exists_left_inv
-    have hw' : (w : L) * r⁻¹ = 1 := by
-      have hthis := congrArg (fun x : A => (x : L)) hw
-      simpa using hthis
-    rw [mul_inv_eq_one₀ hr0] at hw'
-    exact hrA (hw' ▸ w.2)
-  set n := f.natDegree with hn
-  have hroot : (f.map A.subtype).eval r = 0 := hr
-  rw [eval_map, eval₂_eq_sum_range, Finset.sum_range_succ, Monic.coeff_natDegree hf] at hroot
-  simp only [map_one, one_mul] at hroot
-  have key : (1 : L) = - ∑ i ∈ Finset.range n, A.subtype (f.coeff i) * (r⁻¹) ^ (n - i) := by
-    have h1 : r ^ n * (r⁻¹) ^ n = 1 := by rw [← mul_pow, mul_inv_cancel₀ hr0, one_pow]
-    have h2 : ∀ i ∈ Finset.range n, A.subtype (f.coeff i) * r ^ i * (r⁻¹) ^ n =
-        A.subtype (f.coeff i) * (r⁻¹) ^ (n - i) := by
-      intro i hi
-      have hi' : i ≤ n := (Finset.mem_range.mp hi).le
-      rw [mul_assoc]
-      congr 1
-      have e : (r⁻¹) ^ n = (r⁻¹) ^ i * (r⁻¹) ^ (n - i) := by
-        rw [← pow_add, Nat.add_sub_cancel' hi']
-      rw [e, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ hr0, one_pow, one_mul]
-    have h3 := congrArg (fun x => x * (r⁻¹) ^ n) hroot
-    simp only [add_mul, zero_mul, Finset.sum_mul] at h3
-    rw [h1, Finset.sum_congr rfl h2] at h3
-    linear_combination h3
-  set y : A := - ∑ i ∈ Finset.range n, f.coeff i * (⟨r⁻¹, hinv⟩ : A) ^ (n - i) with hy
-  have hy𝔪 : y ∈ maximalIdeal A := by
-    refine (Ideal.neg_mem_iff _).mpr (Ideal.sum_mem _ fun i hi => ?_)
-    have hni : 0 < n - i := Nat.sub_pos_of_lt (Finset.mem_range.mp hi)
-    exact Ideal.mul_mem_left _ _ (Ideal.pow_mem_of_mem _ hinv𝔪 _ hni)
-  have hy1 : y = 1 := by
-    apply Subtype.ext
-    rw [hy]
-    simp only [OneMemClass.coe_one]
-    rw [key]
-    simp
-  rw [hy1] at hy𝔪
-  exact (maximalIdeal.isMaximal A).ne_top ((Ideal.eq_top_iff_one _).mpr hy𝔪)
-
-variable [IsAlgClosed L]
+variable {L : Type*} [Field L] (A : ValuationSubring L) [IsAlgClosed L]
 
 private theorem exists_isRoot_and_sub_mem :
     ∀ (n : ℕ) (f : A[X]), f.Monic → f.natDegree = n →
@@ -117,7 +67,10 @@ private theorem exists_isRoot_and_sub_mem :
         degree_eq_natDegree (Monic.ne_zero hf), hdeg]
       exact_mod_cast Nat.succ_ne_zero n
     obtain ⟨r, hr⟩ := IsAlgClosed.exists_root (f.map A.subtype) hdeg'
-    have hrA : r ∈ A := mem_of_isRoot_map A hf hr
+    have hrA : r ∈ A := by
+      obtain ⟨y, rfl⟩ := (IsIntegrallyClosed.isIntegral_iff (R := A) (x := r)).mp
+        ⟨f, hf, (eval₂_eq_eval_map _).trans hr⟩
+      exact y.2
     have hroot : f.IsRoot ⟨r, hrA⟩ := by
       have h1 : A.subtype (f.eval ⟨r, hrA⟩) = 0 := by
         rw [← eval₂_hom, ← eval_map]; exact hr

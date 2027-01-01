@@ -8,7 +8,9 @@ real inputs and retained the natural-input, base-two exponential estimate.
 -/
 module
 
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecificLimits.Normed
 
 /-! # Uniform polynomial bounds by exponentials
 
@@ -61,3 +63,30 @@ theorem exists_nat_pow_le_mul_two_rpow (n : ℕ) {c : ℝ} (hc : 0 < c) :
       ring
 
 end Real
+
+namespace Polynomial
+
+open Filter Asymptotics
+
+/-- On natural inputs, a polynomial with natural coefficients is little-o of `r ^ n`
+for every real base `r > 1`. -/
+theorem isLittleO_eval_natCast_const_pow (p : Polynomial ℕ) {r : ℝ} (hr : 1 < r) :
+    (fun n : ℕ => ((p.eval n : ℕ) : ℝ)) =o[atTop] (fun n : ℕ => r ^ n) := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => simpa only [eval_add, Nat.cast_add] using hp.add hq
+  | monomial k c =>
+    simpa only [eval_monomial, Nat.cast_mul, Nat.cast_pow] using
+      (isLittleO_pow_const_const_pow_of_one_lt (R := ℝ) k hr).const_mul_left (c : ℝ)
+
+/-- A polynomial with natural coefficients is eventually less than `b ^ n` for any
+natural base `b > 1`. -/
+theorem eventually_eval_lt_pow_of_one_lt (p : Polynomial ℕ) {b : ℕ} (hb : 1 < b) :
+    ∀ᶠ n : ℕ in atTop, p.eval n < b ^ n := by
+  have hb' : (1 : ℝ) < b := by exact_mod_cast hb
+  have h := (p.isLittleO_eval_natCast_const_pow hb').eventuallyLT_norm_of_eventually_pos
+    (Eventually.of_forall fun n => norm_pos_iff.mpr (pow_ne_zero n (zero_lt_one.trans hb').ne'))
+  filter_upwards [h] with n hn
+  simpa only [Real.norm_natCast, Real.norm_of_nonneg (pow_nonneg (Nat.cast_nonneg b) n),
+    ← Nat.cast_pow, Nat.cast_lt] using hn
+
+end Polynomial

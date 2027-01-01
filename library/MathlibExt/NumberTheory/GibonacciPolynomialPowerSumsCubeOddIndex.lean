@@ -131,7 +131,7 @@ public theorem tsum_fibPoly_cube_odd_index {x : ℝ} (hx : 0 < x) :
         linear_combination -hnum
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_odd hx (Or.inl rfl)
-          (k := 1) (lam := 3) (by decide) (by decide)]
+          (k := 1) (lam := 3) (by decide)]
         simp [div_eq_mul_inv]
   · calc
       _ = ∑' n : ℕ, (x ^ 2 + 4) *
@@ -165,7 +165,7 @@ public theorem tsum_fibPoly_cube_odd_index {x : ℝ} (hx : 0 < x) :
         linear_combination -hnum
       _ = _ := by
         rw [tsum_mul_left, tsum_inv_pow_gibonacciPoly_succ_sub_even hx (Or.inl rfl)
-          (k := 2) (lam := 3) (by decide) (by decide),
+          (k := 2) (lam := 3) (by decide),
           show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide, Finset.sum_pair (by decide)]
         norm_num only [Nat.reduceMul, Nat.reduceSub, generalizedFibonacciPolynomial_one,
           map_one, one_pow, div_one, hf₃]

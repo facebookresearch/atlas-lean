@@ -9,13 +9,15 @@ Assume a Frey package has irreducible $p$-torsion. If some specified $N$ is an a
 
 ## Proof depends on
 
+- [Semistability of the integral Frey curve](../frey-curves/frey-is-semistable-model.md)
+- [Divisibility of the Frey discriminant valuation by $p$ at odd primes](../frey-curves/is-peu-ramifiee-at-odd-of-integral-form.md)
 - [Removing the residual prime](lowering-the-residual-prime-in-a-frey-level.md)
 - [Removing an unramified odd prime](lowering-an-odd-prime-in-a-frey-level.md)
 - [Weight-two cusp forms vanish at level one](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/weight-two-cusp-forms-on-2/s2-gamma0-one-eq-zero.md)
 
 ## Expansion
 
-Iterate prime removal with squarefree level and condition the final step on the level-one vanishing theorem.
+Triviality of inertia on the Frey curve's $p$-torsion at every valuation above each odd prime $q \ne p$ dividing $N$.
 
 ## Conventions
 

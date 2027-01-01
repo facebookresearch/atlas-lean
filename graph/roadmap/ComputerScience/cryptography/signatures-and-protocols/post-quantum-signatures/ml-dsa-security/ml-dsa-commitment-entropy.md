@@ -9,7 +9,7 @@ Masks producing the same $\mathbf{w}_1$ have images under the first $\ell$ rows 
 ## Depends on
 
 - [The ML-DSA signature scheme](../ml-dsa-signatures/ml-dsa-scheme.md)
-- [Power2Round, Decompose, HighBits and LowBits](../ml-dsa-signatures/ml-dsa-decompositions.md)
+- [Decompose on vectors of polynomial classes](../decompose-vector.md)
 
 ## Sources
 

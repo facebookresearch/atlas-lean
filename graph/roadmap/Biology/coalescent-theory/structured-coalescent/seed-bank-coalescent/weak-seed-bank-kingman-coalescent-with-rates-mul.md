@@ -15,22 +15,32 @@ generations, so a pair coalesces at rate $1/2$ instead of $\beta^2 = 1/4$.
 
 ## Depends on
 
-- [Finite-N weak seed-bank ancestral chain with residual ages (bounded-support B)](finite-n-weak-seed-bank-ancestral-chain-with-res.md)
+- [Parent choice in the m-step seed-bank model](m-step-seed-bank-model.md)
+- [Configuration and ancestor count in the weak seed bank](weak-seed-bank-configuration.md)
+
+- [Generator of Kingman's block-counting process](../../ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
+- [Law of the driving step sequence of a Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure.md)
+- [Path of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
+- [Skorokhod space D([0,T],E) for a metric space E: J1 topology and embeddings](../../../../Probability/convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
 
 ## Proof depends on
 
+- [Markov chain of weak seed-bank configurations](weak-seed-bank-configuration-chain.md)
+- [Multinomial relocation counts in the weak seed bank](weak-seed-bank-relocations.md)
 - [Mohle's separation-of-timescales lemma for finite Markov chains](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
 - [Stationary averaging of the pair landing probability in the weak seed-bank model](stationary-averaging-of-the-pair-landing-probabi.md)
 
-## Expansion
+- [Large multiples of a set gcd lie in its generated additive submonoid](../../../../NumberTheory/numerical-semigroups/large-multiples-of-a-set-gcd-are-generated.md)
+- [Convergence of matrix powers to the stationary distribution](../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
+- [Finite-dimensional distributions of a Markov chain](../../../../Probability/markov-chains/finite-dimensional-distributions-of-markov-chain/markov-chain-finite-dimensional-distribu.md)
+- [Finite-dimensional distributions of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
+- [Endpoint-aware modulus w'_T of finite-valued cadlag paths](../../../../Probability/convergence-of-measures/skorokhod-space/endpoint-aware-modulus-w-t-of-finite-valued-cadl.md)
+- [J1 tightness criterion for finite-state pure-jump processes (jump separation)](../../../../Probability/convergence-of-measures/skorokhod-space/j1-tightness-criterion-for-finite-state-pure-jum.md)
 
-A sound expansion follows the source proof: write the one-step kernel of the configuration process
-(numbers of ancestral lines by residual age) as $A + N^{-1} B + O(N^{-2})$, where $A$ moves only the
-residual ages and $B$ carries the single coalescences; the separation-of-timescales lemma gives the limit
-$P - I + e^{t P B P}$ with $P = \lim_k A^k$, which exists by the gcd condition; the stationary averaging
-lemma identifies the averaged rate as $\beta^2 \binom i2$. The transition convergence is verified for every initial configuration of the fixed finite state space, uniformly over that space; the projected-semigroup convergence criterion used in the source then gives weak convergence of the count process. One-dimensional convergence from only the sampled initial state would not by itself suffice. The corresponding statement for the ancestral
-partition, convergence of its finite-dimensional distributions to those of Kingman's coalescent at rate
-$\beta^2$, needs in addition the exchangeability of the lineages and is not stated in the source.
+## Remarks
+
+The corresponding statement for the ancestral partition, convergence of its finite-dimensional
+distributions to those of Kingman's coalescent at rate $\beta^2$, is not stated in the source.
 
 ## Sources
 

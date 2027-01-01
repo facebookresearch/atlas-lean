@@ -1,6 +1,6 @@
 # Gyromagnetic ratio and magnetization-induced rotation
 
-For point charges sharing one charge-to-mass ratio $\gamma$, the magnetic moment is $\gamma/2$ times the angular momentum. So in a body free of external torque, with no angular momentum stored in the electromagnetic field, a change $\Delta\mu$ in the carriers' moment along an axis turns the rest of the body with angular momentum $-(2/\gamma)\Delta\mu$.
+For point charges sharing one charge-to-mass ratio $\gamma$, the magnetic moment is $\gamma/2$ times the angular momentum. So for nonzero $\gamma$ and orbital carriers, in a body free of external torque, with no angular momentum stored in the electromagnetic field, a change $\Delta\mu$ in the carriers' moment along an axis changes the axial angular momentum of the lattice by $-(2/\gamma)\Delta\mu$.
 
 **Identity.** Let finitely many point particles $i$ have masses $m_i>0$, charges $q_i$, and $C^1$ trajectories $r_i(t)\in\mathbb R^3$ with velocities $v_i=\dot r_i$, and suppose $q_i=\gamma m_i$ for one real $\gamma$ and all $i$. Define, about the origin, the orbital angular momentum and the (nonrelativistic) magnetic dipole moment
 
@@ -14,17 +14,9 @@ $$\hat e\cdot\Delta L_{\mathrm{lat}}=-\frac2\gamma\,\hat e\cdot\Delta\mu .$$
 
 For electrons, $\gamma=-e/m_e$ and $\hat e\cdot\Delta L_{\mathrm{lat}}=(2m_e/e)\,\hat e\cdot\Delta\mu$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
-The moment $\mu$ is the magnetic dipole moment $\tfrac12\int r\times J\,d^3r$ of the current density $J=\sum_iq_iv_i\,\delta(r-r_i)$ (Tong, eq. (3.24)), and the identity is termwise: $\tfrac12q_i\,r_i\times v_i=\tfrac\gamma2m_i\,r_i\times v_i$. For the rotation, $\hat e\cdot\Delta L_{\mathrm{lat}}=-\hat e\cdot\Delta L=-\tfrac2\gamma\hat e\cdot\Delta\mu$. The identity holds about any origin used for both sides. Reversing the magnetization of a suspended iron cylinder must therefore twist it. Einstein and de Haas built this experiment in 1915 to test Ampère's hypothesis that magnetization is carried by orbiting charges, and reported agreement with the orbital ratio $2m_e/e$; later measurements gave about half of it, $m_e/e$, the signature of electron spin. Frenkel recounts the measurements; San Miguel and Pallandre, describing a surviving version of the apparatus, give the same account in an openly readable form (reported value $g=1$, later value $g\approx2$). The spin correction is the factor $g\approx2$ in $\mu=g\tfrac\gamma2S$ (Tong, Section 3.4.3); for magnetization carried by spins the predicted rotation is $\hat e\cdot\Delta L_{\mathrm{lat}}=-\tfrac2{g\gamma}\hat e\cdot\Delta\mu$, which this classical page does not derive.
+The moment $\mu$ is the magnetic dipole moment $\tfrac12\int r\times J\,d^3r$ of the current density $J=\sum_iq_iv_i\,\delta(r-r_i)$ (Tong, eq. (3.24)), and the identity is termwise: $\tfrac12q_i\,r_i\times v_i=\tfrac\gamma2m_i\,r_i\times v_i$. For the rotation, $\hat e\cdot\Delta L_{\mathrm{lat}}=-\hat e\cdot\Delta L=-\tfrac2\gamma\hat e\cdot\Delta\mu$. The identity holds about any origin used for both sides. Reversing the axial magnetization of a suspended iron cylinder, which gives a nonzero change of the axial moment, must therefore twist it. Einstein and de Haas built this experiment in 1915 to test Ampère's hypothesis that magnetization is carried by orbiting charges, and reported agreement with the orbital ratio $2m_e/e$; later measurements gave about half of it, $m_e/e$, the signature of electron spin. Frenkel recounts the measurements; San Miguel and Pallandre, describing a surviving version of the apparatus, give the same account in an openly readable form (reported value $g=1$, later value $g\approx2$). The spin correction is the factor $g\approx2$ in $\mu=g\tfrac\gamma2S$ (Tong, Section 3.4.3); for magnetization carried by spins, if $g\gamma\ne0$ and the axial component $\hat e\cdot(S+L_{\mathrm{lat}})$ of spin plus lattice angular momentum is conserved, the predicted rotation is $\hat e\cdot\Delta L_{\mathrm{lat}}=-\tfrac2{g\gamma}\hat e\cdot\Delta\mu$, which this classical page does not derive.
 
 ## Sources
 

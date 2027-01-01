@@ -863,30 +863,23 @@ private lemma proot_diff_bounds (n : ℕ) :
   exact diff_bounds_alg (n : ℝ) (squarePyramidalNumber n : ℝ) _ _ (Nat.cast_nonneg n) hP
     (proot_sq n) hb2 (proot_nonneg n) (proot_nonneg (n + 1)) hab
 
+private lemma fourth_root_facts {x : ℝ} (hx : 1 ≤ x) :
+    ∃ t, t = Real.sqrt (Real.sqrt x) ∧ 1 ≤ t ∧ t ^ 2 = Real.sqrt x ∧ t ^ 4 = x := by
+  have hsq := Real.sq_sqrt (Real.sqrt_nonneg x)
+  refine ⟨_, rfl, Real.one_le_sqrt.mpr (Real.one_le_sqrt.mpr hx), hsq, ?_⟩
+  rw [show 4 = 2 * 2 from rfl, pow_mul, hsq, Real.sq_sqrt (zero_le_one.trans hx)]
+
 /-- The exponential sum `∑ e(m √P_n)` is `O(√m K^{3/4})`. -/
 private lemma expsum_bound (m : ℕ) (hm : 1 ≤ m) (K : ℕ) :
     ‖∑ n ∈ Finset.Icc 1 K, ephase (m * proot n)‖ ≤
       160 * Real.sqrt m * Real.sqrt (Real.sqrt ((K : ℝ) + 3)) ^ 3 := by
   obtain ⟨μ, hμ⟩ : ∃ μ, μ = Real.sqrt m := ⟨_, rfl⟩
-  obtain ⟨t, ht⟩ : ∃ t, t = Real.sqrt (Real.sqrt ((K : ℝ) + 3)) := ⟨_, rfl⟩
-  rw [← hμ, ← ht]
-  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hμ2 : μ ^ 2 = m := by rw [hμ]; exact Real.sq_sqrt (by linarith)
-  have hμ0 : 0 ≤ μ := by rw [hμ]; positivity
-  have hμ1 : 1 ≤ μ := by nlinarith
-  have ht0 : 0 ≤ t := by rw [ht]; positivity
-  have ht2 : t ^ 2 = Real.sqrt ((K : ℝ) + 3) := by
-    rw [ht]; exact Real.sq_sqrt (by positivity)
-  have ht4 : t ^ 4 = (K : ℝ) + 3 := by
-    rw [show t ^ 4 = (t ^ 2) ^ 2 by ring, ht2]; exact Real.sq_sqrt (by positivity)
   have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
-  have ht1 : 1 ≤ t := by
-    by_contra hcon
-    push Not at hcon
-    have : t ^ 4 < 1 := by
-      have h1 : t ^ 2 < 1 := by nlinarith
-      nlinarith
-    linarith
+  obtain ⟨t, ht, ht1, ht2, ht4⟩ := fourth_root_facts (x := (K : ℝ) + 3) (by linarith)
+  rw [← hμ, ← ht]
+  have hμ2 : μ ^ 2 = m := by rw [hμ]; exact Real.sq_sqrt (Nat.cast_nonneg _)
+  have hμ1 : 1 ≤ μ := by rw [hμ, Real.one_le_sqrt]; exact_mod_cast hm
+  have ht0 := zero_le_one.trans ht1
   have hμt1 : 1 ≤ μ * t ^ 3 := by
     have : 1 ≤ t ^ 3 := one_le_pow₀ ht1
     nlinarith
@@ -926,6 +919,10 @@ private lemma expsum_bound (m : ℕ) (hm : 1 ≤ m) (K : ℕ) :
   have hδ : 0 < μ / (12 * t) := by positivity
   have hδ2 : μ / (12 * t) ≤ 1 / 2 := by
     rw [div_le_iff₀ (by positivity)]; nlinarith
+  have sqrt_shift_le {n : ℕ} {d : ℝ} (hn : n ≤ K) (hd : d ≤ 3) :
+      Real.sqrt ((n : ℝ) + d) ≤ t ^ 2 := by
+    rw [ht2]
+    gcongr
   have hsec := second_deriv_test (fun n => (m : ℝ) * proot n) (a := 10) (b := K + 1)
     hlam hδ hδ2 (D := 2 * μ ^ 2 * t ^ 2) (by positivity) ?_ ?_
   · rw [hsplit]
@@ -955,11 +952,7 @@ private lemma expsum_bound (m : ℕ) (hm : 1 ≤ m) (K : ℕ) :
     nlinarith
   · intro n h1 h2
     have hb := proot_diff_bounds n
-    have hn1 : Real.sqrt ((n : ℝ) + 1) ≤ t ^ 2 := by
-      rw [ht2]
-      apply Real.sqrt_le_sqrt
-      have : (n : ℝ) ≤ K := by exact_mod_cast (by omega : n ≤ K)
-      linarith
+    have hn1 : Real.sqrt ((n : ℝ) + 1) ≤ t ^ 2 := sqrt_shift_le (by omega) (by norm_num)
     have e : (m : ℝ) * proot (n + 1) - m * proot n = μ ^ 2 * (proot (n + 1) - proot n) := by
       rw [hμ2]; ring
     rw [e]
@@ -970,11 +963,7 @@ private lemma expsum_bound (m : ℕ) (hm : 1 ≤ m) (K : ℕ) :
       linarith
   · intro n h1 h2
     have hs := proot_second_diff n h1
-    have hn3 : Real.sqrt ((n : ℝ) + 3) ≤ t ^ 2 := by
-      rw [ht2]
-      apply Real.sqrt_le_sqrt
-      have : (n : ℝ) ≤ K := by exact_mod_cast (by omega : n ≤ K)
-      linarith
+    have hn3 : Real.sqrt ((n : ℝ) + 3) ≤ t ^ 2 := sqrt_shift_le (by omega) le_rfl
     have hn3pos : 0 < Real.sqrt ((n : ℝ) + 3) := by positivity
     have hinv : 1 / (144 * t ^ 2) ≤ 1 / (144 * Real.sqrt ((n : ℝ) + 3)) := by
       apply one_div_le_one_div_of_le (by positivity)
@@ -1041,29 +1030,11 @@ private lemma ephase_cexp (m : ℤ) (r : ℝ) :
 private lemma expsum_bound_int (m : ℤ) (hm : m ≠ 0) (K : ℕ) :
     ‖∑ n ∈ Finset.Icc 1 K, ephase ((m : ℝ) * proot n)‖ ≤
       160 * Real.sqrt |(m : ℝ)| * Real.sqrt (Real.sqrt ((K : ℝ) + 3)) ^ 3 := by
+  have h := expsum_bound m.natAbs (Int.natAbs_pos.mpr hm) K
   obtain ⟨k, rfl | rfl⟩ := Int.eq_nat_or_neg m
-  · have hk : 1 ≤ k := by
-      rcases Nat.eq_zero_or_pos k with h | h
-      · exact absurd (by rw [h]; rfl) hm
-      · exact h
-    have e : |((k : ℤ) : ℝ)| = (k : ℝ) := by
-      rw [Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _)]
-    rw [e]
-    simpa only [Int.cast_natCast] using expsum_bound k hk K
-  · have hk : 1 ≤ k := by
-      rcases Nat.eq_zero_or_pos k with h | h
-      · exact absurd (by rw [h]; rfl) hm
-      · exact h
-    have e : |((-(k : ℤ) : ℤ) : ℝ)| = (k : ℝ) := by
-      rw [Int.cast_neg, Int.cast_natCast, abs_neg, abs_of_nonneg (Nat.cast_nonneg _)]
-    rw [e]
-    have e2 : ∀ n, ephase (((-(k : ℤ) : ℤ) : ℝ) * proot n) =
-        (starRingEnd ℂ) (ephase ((k : ℝ) * proot n)) := by
-      intro n
-      rw [Int.cast_neg, Int.cast_natCast, neg_mul, ephase_neg]
-    simp only [e2]
-    rw [← map_sum, Complex.norm_conj]
-    exact expsum_bound k hk K
+  · simpa using h
+  · simp only [Int.cast_neg, neg_mul, ephase_neg, ← map_sum, Complex.norm_conj, abs_neg]
+    simpa using h
 
 private lemma root_fourier_coeff_bound :
     ∃ C : ℝ, ∀ m : ℤ, m ≠ 0 → ‖root_fourier_coefficient m‖ ≤ C / (m : ℝ) ^ 2 := by
@@ -1091,19 +1062,9 @@ private lemma error_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℕ,
     rw [hZ]
     exact tsum_nonneg (fun m => by positivity)
   refine ⟨|C| + 320 * |C0| * Z, by positivity, fun N => ?_⟩
-  obtain ⟨t, ht⟩ : ∃ t, t = Real.sqrt (Real.sqrt ((N : ℝ) + 3)) := ⟨_, rfl⟩
-  rw [← ht]
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-  have ht0 : 0 ≤ t := by rw [ht]; positivity
-  have ht4 : t ^ 4 = (N : ℝ) + 3 := by
-    rw [show t ^ 4 = (t ^ 2) ^ 2 by ring, ht, Real.sq_sqrt (Real.sqrt_nonneg _),
-      Real.sq_sqrt (by positivity)]
-  have ht1 : 1 ≤ t := by
-    by_contra hcon
-    push Not at hcon
-    have h1 : t ^ 2 < 1 := by nlinarith
-    have h2 : t ^ 4 < 1 := by nlinarith
-    linarith
+  obtain ⟨t, ht, ht1, _, ht4⟩ := fourth_root_facts (x := (N : ℝ) + 3) (by linarith)
+  rw [← ht]
   obtain ⟨H, hH⟩ : ∃ H : ℕ, H = ⌈t⌉₊ := ⟨_, rfl⟩
   have hH1 : 1 ≤ H := by rw [hH]; exact Nat.one_le_ceil_iff.mpr (by linarith)
   have htH : t ≤ H := by rw [hH]; exact Nat.le_ceil t
@@ -1205,6 +1166,18 @@ private lemma error_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ N : ℕ,
 
 /-! ### The main term -/
 
+private lemma sqrt_pow_three_and_five {x : ℝ} (hx : 0 ≤ x) :
+    Real.sqrt x ^ 3 = x * Real.sqrt x ∧ Real.sqrt x ^ 5 = x ^ 2 * Real.sqrt x := by
+  rw [pow_succ _ 2, pow_succ _ 4, show 4 = 2 * 2 from rfl, pow_mul, Real.sq_sqrt hx]
+  exact ⟨rfl, rfl⟩
+
+-- The tangent bound for x ↦ x^(5/2) at a², evaluated at b².
+private lemma pow_five_tangent {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    5 * a ^ 3 * (b ^ 2 - a ^ 2) ≤ 2 * (b ^ 5 - a ^ 5) := by
+  have h : 0 ≤ (b - a) ^ 2 * (2 * b ^ 3 + 4 * b ^ 2 * a + 6 * b * a ^ 2 + 3 * a ^ 3) :=
+    by positivity
+  linear_combination h
+
 private lemma sum_n_sqrt_bounds (N : ℕ) :
     2 / 5 * ((N : ℝ) ^ 2 * Real.sqrt N) ≤ ∑ n ∈ Finset.Icc 1 N, (n : ℝ) * Real.sqrt n ∧
       ∑ n ∈ Finset.Icc 1 N, (n : ℝ) * Real.sqrt n ≤
@@ -1213,50 +1186,14 @@ private lemma sum_n_sqrt_bounds (N : ℕ) :
   | zero => simp
   | succ N ih =>
     rw [Finset.sum_Icc_succ_top (by omega)]
-    obtain ⟨a, ha⟩ : ∃ a, a = Real.sqrt N := ⟨_, rfl⟩
-    obtain ⟨b, hb⟩ : ∃ b, b = Real.sqrt ((N + 1 : ℕ) : ℝ) := ⟨_, rfl⟩
-    rw [← ha] at ih
-    rw [← hb]
-    have ha0 : 0 ≤ a := by rw [ha]; exact Real.sqrt_nonneg _
-    have hb0 : 0 ≤ b := by rw [hb]; exact Real.sqrt_nonneg _
-    have ha2 : a ^ 2 = N := by rw [ha]; exact Real.sq_sqrt (Nat.cast_nonneg _)
-    have hb2 : b ^ 2 = ((N + 1 : ℕ) : ℝ) := by rw [hb]; exact Real.sq_sqrt (Nat.cast_nonneg _)
-    rw [← hb2]
-    rw [← ha2] at ih
-    push_cast at hb2
-    have hprod : (b - a) * (b + a) = 1 := by linear_combination hb2 - ha2
-    have hab : a ≤ b := by nlinarith
-    have hba : 0 ≤ b - a := by linarith
-    have k1 : 2 * (b ^ 4 + b ^ 3 * a + b ^ 2 * a ^ 2 + b * a ^ 3 + a ^ 4) ≤
-        5 * b ^ 3 * (b + a) := by
-      have := mul_nonneg hba (by positivity : 0 ≤ 3 * b ^ 3 + 6 * b ^ 2 * a + 4 * b * a ^ 2 +
-        2 * a ^ 3)
-      nlinarith
-    have k2 : 5 * a ^ 3 * (b + a) ≤
-        2 * (b ^ 4 + b ^ 3 * a + b ^ 2 * a ^ 2 + b * a ^ 3 + a ^ 4) := by
-      have := mul_nonneg hba (by positivity : 0 ≤ 2 * b ^ 3 + 4 * b ^ 2 * a + 6 * b * a ^ 2 +
-        3 * a ^ 3)
-      nlinarith
-    have e : b ^ 5 - a ^ 5 = (b - a) * (b ^ 4 + b ^ 3 * a + b ^ 2 * a ^ 2 + b * a ^ 3 + a ^ 4) := by
-      ring
-    have u1 : 2 * (b ^ 5 - a ^ 5) ≤ 5 * b ^ 3 := by
-      have h1 := mul_le_mul_of_nonneg_left k1 hba
-      have h2 : (b - a) * (5 * b ^ 3 * (b + a)) = 5 * b ^ 3 := by
-        linear_combination (5 * b ^ 3) * hprod
-      rw [e]
-      linarith
-    have u2 : 5 * a ^ 3 ≤ 2 * (b ^ 5 - a ^ 5) := by
-      have h1 := mul_le_mul_of_nonneg_left k2 hba
-      have h2 : (b - a) * (5 * a ^ 3 * (b + a)) = 5 * a ^ 3 := by
-        linear_combination (5 * a ^ 3) * hprod
-      rw [e]
-      linarith
-    have p1 : (a ^ 2) ^ 2 * a = a ^ 5 := by ring
-    have p2 : (b ^ 2) ^ 2 * b = b ^ 5 := by ring
-    have p3 : a ^ 2 * a = a ^ 3 := by ring
-    have p4 : b ^ 2 * b = b ^ 3 := by ring
-    rw [p1, p3] at ih
-    rw [p2, p4]
+    push_cast
+    have ha : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    have hb : 0 ≤ (N : ℝ) + 1 := by positivity
+    have hlo := pow_five_tangent (Real.sqrt_nonneg N) (Real.sqrt_nonneg ((N : ℝ) + 1))
+    have hhi := pow_five_tangent (Real.sqrt_nonneg ((N : ℝ) + 1)) (Real.sqrt_nonneg N)
+    obtain ⟨ha3, ha5⟩ := sqrt_pow_three_and_five ha
+    obtain ⟨hb3, hb5⟩ := sqrt_pow_three_and_five hb
+    simp only [ha3, hb3, ha5, hb5, Real.sq_sqrt ha, Real.sq_sqrt hb] at hlo hhi
     constructor <;> linarith [ih.1, ih.2]
 
 private lemma proot_bounds (n : ℕ) :
@@ -1302,9 +1239,7 @@ private lemma main_term (N : ℕ) :
       (N : ℝ) * Real.sqrt N := by
   obtain ⟨hL1, hL2⟩ := sum_n_sqrt_bounds N
   have hw0 : 0 < Real.sqrt 3 := by positivity
-  have hw1 : 1 ≤ Real.sqrt 3 := by
-    rw [Real.le_sqrt (by norm_num) (by norm_num)]
-    norm_num
+  have hw1 : 1 ≤ Real.sqrt 3 := Real.one_le_sqrt.mpr (by norm_num)
   have hlow : (∑ n ∈ Finset.Icc 1 N, (n : ℝ) * Real.sqrt n) / Real.sqrt 3 ≤
       ∑ n ∈ Finset.Icc 1 N, proot n := by
     rw [Finset.sum_div]
@@ -1341,30 +1276,9 @@ private lemma main_term (N : ℕ) :
 
 private lemma pow_five_diff {p r : ℝ} (hr : 0 ≤ r) (hrp : r ≤ p) (hp : 1 ≤ p)
     (h : p ^ 2 - r ^ 2 ≤ 1) : p ^ 5 - r ^ 5 ≤ 5 * p ^ 3 := by
-  have hpr : 0 ≤ p - r := by linarith
-  have e : p ^ 5 - r ^ 5 = (p - r) * (p ^ 4 + p ^ 3 * r + p ^ 2 * r ^ 2 + p * r ^ 3 + r ^ 4) := by
-    ring
-  have h1 : p ^ 4 + p ^ 3 * r + p ^ 2 * r ^ 2 + p * r ^ 3 + r ^ 4 ≤ 5 * p ^ 4 := by
-    have a1 : p ^ 3 * r ≤ p ^ 4 := by
-      have := mul_le_mul_of_nonneg_left hrp (by positivity : 0 ≤ p ^ 3)
-      nlinarith
-    have a2 : p ^ 2 * r ^ 2 ≤ p ^ 4 := by
-      have := pow_le_pow_left₀ hr hrp 2
-      have := mul_le_mul_of_nonneg_left this (by positivity : 0 ≤ p ^ 2)
-      nlinarith
-    have a3 : p * r ^ 3 ≤ p ^ 4 := by
-      have := pow_le_pow_left₀ hr hrp 3
-      have := mul_le_mul_of_nonneg_left this (by positivity : 0 ≤ p)
-      nlinarith
-    have a4 : r ^ 4 ≤ p ^ 4 := pow_le_pow_left₀ hr hrp 4
-    linarith
-  have h2 : (p - r) * p ≤ 1 := by nlinarith
-  rw [e]
-  calc (p - r) * (p ^ 4 + p ^ 3 * r + p ^ 2 * r ^ 2 + p * r ^ 3 + r ^ 4) ≤
-      (p - r) * (5 * p ^ 4) := mul_le_mul_of_nonneg_left h1 hpr
-    _ = 5 * p ^ 3 * ((p - r) * p) := by ring
-    _ ≤ 5 * p ^ 3 * 1 := mul_le_mul_of_nonneg_left h2 (by positivity)
-    _ = 5 * p ^ 3 := by ring
+  have ht := pow_five_tangent (hr.trans hrp) hr
+  have hp3 : 0 ≤ p ^ 3 := zero_le_one.trans (one_le_pow₀ hp)
+  linarith [mul_le_mul_of_nonneg_left h hp3]
 
 private lemma weighted_average_bound :
     ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
@@ -1390,17 +1304,7 @@ private lemma weighted_average_bound :
     unfold proot
     ring
   rw [hsplit]
-  obtain ⟨q, hq⟩ : ∃ q, q = Real.sqrt (Real.sqrt x) := ⟨_, rfl⟩
-  have hq0 : 0 ≤ q := by rw [hq]; positivity
-  have hq2 : q ^ 2 = Real.sqrt x := by rw [hq]; exact Real.sq_sqrt (Real.sqrt_nonneg _)
-  have hq4 : q ^ 4 = x := by
-    rw [show q ^ 4 = (q ^ 2) ^ 2 by ring, hq2]; exact Real.sq_sqrt hx0.le
-  have hq1 : 1 ≤ q := by
-    by_contra hcon
-    push Not at hcon
-    have h1 : q ^ 2 < 1 := by nlinarith
-    have h2 : q ^ 4 < 1 := by nlinarith
-    linarith
+  obtain ⟨q, hq, hq1, hq2, hq4⟩ := fourth_root_facts hx
   have h32 : x ^ (3 / 2 : ℝ) = x * Real.sqrt x := by
     rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add hx0, Real.rpow_one,
       Real.sqrt_eq_rpow]
@@ -1418,15 +1322,13 @@ private lemma weighted_average_bound :
   rw [← hM] at hA1
   have hA2 := hC N
   rw [← hE] at hA2
-  obtain ⟨t, ht⟩ : ∃ t, t = Real.sqrt (Real.sqrt ((N : ℝ) + 3)) := ⟨_, rfl⟩
+  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  obtain ⟨t, ht, ht1, _, ht4⟩ := fourth_root_facts (x := (N : ℝ) + 3) (by linarith)
   rw [← ht] at hA2
-  have ht0 : 0 ≤ t := by rw [ht]; positivity
+  have ht0 := zero_le_one.trans ht1
   have ht2q : t ≤ 2 * q := by
     have h4 : t ^ 4 ≤ (2 * q) ^ 4 := by
-      have e : t ^ 4 = (N : ℝ) + 3 := by
-        rw [show t ^ 4 = (t ^ 2) ^ 2 by ring, ht, Real.sq_sqrt (Real.sqrt_nonneg _),
-          Real.sq_sqrt (by positivity)]
-      rw [e, mul_pow, hq4]
+      rw [ht4, mul_pow, hq4]
       linarith
     exact le_of_pow_le_pow_left₀ (by norm_num) (by positivity) h4
   have ht3 : t ^ 3 ≤ 8 * q ^ 3 := by
@@ -1436,13 +1338,10 @@ private lemma weighted_average_bound :
   have hsx : Real.sqrt x = q ^ 2 := hq2.symm
   have hsN : Real.sqrt N ≤ Real.sqrt x := Real.sqrt_le_sqrt hNx
   have hsN0 : 0 ≤ Real.sqrt (N : ℝ) := Real.sqrt_nonneg _
-  have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hNN : (N : ℝ) * Real.sqrt N ≤ x * Real.sqrt x :=
     mul_le_mul hNx hsN hsN0 hx0.le
   have hw0 : 0 < Real.sqrt 3 := by positivity
-  have hw1 : 1 ≤ Real.sqrt 3 := by
-    rw [Real.le_sqrt (by norm_num) (by norm_num)]
-    norm_num
+  have hw1 : 1 ≤ Real.sqrt 3 := Real.one_le_sqrt.mpr (by norm_num)
   -- the three error pieces
   have hB1 : |M - (N : ℝ) ^ 2 * Real.sqrt N / (5 * Real.sqrt 3)| / x ≤ q ^ 2 := by
     rw [div_le_iff₀ hx0]
@@ -1461,19 +1360,13 @@ private lemma weighted_average_bound :
       rw [hsx]; ring
     linarith
   have hB3 : |(N : ℝ) ^ 2 * Real.sqrt N - x ^ 2 * Real.sqrt x| ≤ 5 * (x * Real.sqrt x) := by
-    have hp1 : 1 ≤ Real.sqrt x := by rw [hsx]; nlinarith
-    have hpx : Real.sqrt x ^ 2 = x := Real.sq_sqrt hx0.le
-    have hpN : Real.sqrt (N : ℝ) ^ 2 = N := Real.sq_sqrt hN0
-    have hd := pow_five_diff hsN0 hsN hp1 (by rw [hpx, hpN]; linarith)
-    have e1 : (N : ℝ) ^ 2 * Real.sqrt N = Real.sqrt N ^ 5 := by
-      rw [show Real.sqrt (N : ℝ) ^ 5 = (Real.sqrt N ^ 2) ^ 2 * Real.sqrt N by ring, hpN]
-    have e2 : x ^ 2 * Real.sqrt x = Real.sqrt x ^ 5 := by
-      rw [show Real.sqrt x ^ 5 = (Real.sqrt x ^ 2) ^ 2 * Real.sqrt x by ring, hpx]
-    have e3 : x * Real.sqrt x = Real.sqrt x ^ 3 := by
-      rw [show Real.sqrt x ^ 3 = Real.sqrt x ^ 2 * Real.sqrt x by ring, hpx]
-    have h5 : Real.sqrt (N : ℝ) ^ 5 ≤ Real.sqrt x ^ 5 := pow_le_pow_left₀ hsN0 hsN 5
-    rw [e1, e2, e3, abs_sub_comm, abs_of_nonneg (by linarith)]
-    exact hd
+    obtain ⟨hx3, hx5⟩ := sqrt_pow_three_and_five hx0.le
+    have hN5 := (sqrt_pow_three_and_five hN0).2
+    rw [← hN5, ← hx5, ← hx3, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr
+      (pow_le_pow_left₀ hsN0 hsN 5))]
+    apply pow_five_diff hsN0 hsN (Real.one_le_sqrt.mpr hx)
+    rw [Real.sq_sqrt hx0.le, Real.sq_sqrt hN0]
+    linarith
   have hB3' : |(N : ℝ) ^ 2 * Real.sqrt N - x ^ 2 * Real.sqrt x| / (5 * Real.sqrt 3 * x) ≤
       q ^ 2 := by
     rw [div_le_iff₀ (by positivity)]

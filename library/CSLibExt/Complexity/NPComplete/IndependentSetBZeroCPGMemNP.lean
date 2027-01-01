@@ -9,14 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.IndependentSetBZeroCPGDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Finset.Sort
 import Mathlib.Order.Interval.Finset.Nat
 
@@ -42,11 +42,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.IndependentSetBZeroCPG
 open PartitionIntoCliquesBZeroCPG (IsBZeroCPG double interiorPoints)
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### Segment comparisons -/
 
-private abbrev Seg := (ℕ × ℕ) × (ℕ × ℕ)
+-- A segment or box `(lo, hi)` with natural coordinates.
+abbrev Seg := (ℕ × ℕ) × (ℕ × ℕ)
 
 private def proper (p : Seg) : Bool :=
   (decide (p.1.1 = p.2.1) && decide (p.1.2 < p.2.2)) ||
@@ -58,7 +58,8 @@ private theorem proper_iff (p : Seg) : proper p = true ↔
     Prod.le_def]
   omega
 
-private def touch (p q : Seg) : Bool :=
+-- The closed boxes `[p.1, p.2]` and `[q.1, q.2]` of `ℕ × ℕ` meet (for ordered corners).
+def touch (p q : Seg) : Bool :=
   !(decide (p.2.1 < q.1.1) || decide (q.2.1 < p.1.1) ||
     decide (p.2.2 < q.1.2) || decide (q.2.2 < p.1.2))
 
@@ -148,14 +149,16 @@ private theorem compress {n : ℕ} (P : Fin n → Seg) :
       (fx u u).2.2.1, (fx v v).2.2.1, (gy u u).2.2.1, (gy v v).2.2.1, (fx u v).2.2.2,
       (gy u v).2.2.2, (fx u v).2.1, (fx v u).2.1, (gy u v).2.1, (gy v u).2.1, and_self]
 
-/-! ### The verifier on bit strings -/
+/-! ### Certificate rows and bit-string operations -/
 
 -- Each row is ((vertex, slot), segment). Duplicate rows are harmless: we can choose any
 -- representative of each vertex, since the checks compare every two different vertices.
-private abbrev Row := (ℕ × ℕ) × Seg
-private abbrev Bits := List Bool
+abbrev Row := (ℕ × ℕ) × Seg
+-- Bit strings, the alphabet of the verifiers.
+abbrev Bits := List Bool
 
-private def joins (u v : ℕ) (e : ℕ × ℕ) : Bool :=
+-- The edge `e` joins `u` and `v`, in either orientation.
+def joins (u v : ℕ) (e : ℕ × ℕ) : Bool :=
   (decide (u = e.1) && decide (v = e.2)) || (decide (u = e.2) && decide (v = e.1))
 
 private def compatible (k : ℕ) (r s : Row) (linked : Bool) : Bool :=
@@ -164,130 +167,35 @@ private def compatible (k : ℕ) (r s : Row) (linked : Bool) : Bool :=
       (decide (r.1.2 < k) || !decide (r.1.2 = s.1.2)) &&
       !(linked && decide (r.1.2 < k) && decide (s.1.2 < k)))
 
-private def point (b : Bits) := (decodeNat (firstFrame b), decodeNat (afterFrame b))
+-- Read a pair of naturals from a framed bit string.
+def point (b : Bits) := (decodeNat (firstFrame b), decodeNat (afterFrame b))
 
-private def row (b : Bits) : Row :=
+-- Read a row `((vertex, slot), segment)` from a framed bit string.
+def row (b : Bits) : Row :=
   (point (firstFrame b), point (firstFrame (afterFrame b)), point (afterFrame (afterFrame b)))
 
-private def joinsRaw (rs e : Bits) : Bool :=
+-- Read two framed rows and test whether the encoded edge joins their vertices.
+def joinsRaw (rs e : Bits) : Bool :=
   joins (row (firstFrame rs)).1.1 (row (afterFrame rs)).1.1 (point e)
 
--- The context consists of one row followed by the entire instance.
-private def compareRaw (c s : Bits) : Bool :=
-  compatible (decodeNat (afterFrame (afterFrame (afterFrame c)))) (row (firstFrame c)) (row s)
-    (anyF joinsRaw (delimit (firstFrame c) ++ s) (firstFrame (afterFrame (afterFrame c))))
+-- The row `r` belongs to the vertex coded by `v`.
+def present (v r : Bits) : Bool := decide (decodeNat v = (row r).1.1)
 
-private def inspectRow (c r : Bits) : Bool :=
-  proper (row r).2 && decide ((row r).1.2 < decodeNat (firstFrame (firstFrame c))) &&
-    allF compareRaw (delimit r ++ firstFrame c) (afterFrame c)
-
-private def present (v r : Bits) : Bool := decide (decodeNat v = (row r).1.1)
-
-private def represented (w e : Bits) : Bool :=
+-- Both endpoints of the edge `e` have a row in `w`.
+def represented (w e : Bits) : Bool :=
   anyF present (firstFrame e) w && anyF present (afterFrame e) w
 
 -- Check simplicity by running the graph coloring verifier with the identity coloring:
 -- the two colors for each edge are its endpoints, so the edge field itself is the witness.
-private def simple (n es : Bits) : Bool :=
+def simple (n es : Bits) : Bool :=
   GraphColoring.Verification.gcCheck (delimit n ++ (delimit es ++ n)) es
 
-private def verify (q : Bits × Bits) : Bool :=
-  let n := firstFrame q.1
-  let es := firstFrame (afterFrame q.1)
-  let k := afterFrame (afterFrame q.1)
-  (bitDecode (α := IndependentSetBZeroCPGInstance) q.1).isSome &&
-    (bitDecode (α := List Row) q.2).isSome && simple n es && !k.isEmpty &&
-    !decide (decodeNat n < decodeNat k) && allF represented q.2 es &&
-    allF inspectRow (delimit q.1 ++ q.2) q.2
-
-/-! ### Polynomial running time -/
-
-private theorem polyCompare : IsPolyTime fun b => compareRaw (firstFrame b) (afterFrame b) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hu := (f.comp f).comp f
-  have hv := (a.comp f).comp f
-  have hJoin : IsPolyTime fun b => joinsRaw (firstFrame b) (afterFrame b) := by
-    have h₁ := f.comp hu
-    have h₂ := f.comp hv
-    exact combine Bool.or (combine Bool.and (polyNatEq h₁ (a.comp f)) (polyNatEq h₂ (a.comp a)))
-      (combine Bool.and (polyNatEq h₁ (a.comp a)) (polyNatEq h₂ (a.comp f)))
-  have hEdge := polyAnyF hJoin (polyPack (f.comp f) a) (((f.comp a).comp a).comp f)
-  have hk := ((f.comp a).comp a).comp a
-  have hi := ((f.comp f).comp f).comp a
-  have hj := (a.comp f).comp a
-  have hP := (f.comp f).comp a
-  have hQ := a.comp a
-  have hOverlap {l r t u : Bits → Bits} (hl : IsPolyTime l) (hr : IsPolyTime r)
-      (ht : IsPolyTime t) (hu' : IsPolyTime u) : IsPolyTime fun b =>
-        overlap (decodeNat (l b)) (decodeNat (r b)) (decodeNat (t b)) (decodeNat (u b)) :=
-    combine Bool.or (combine Bool.and (polyNatLt hl hu') (polyNatLt ht hr))
-      (combine Bool.and (combine Bool.and (polyNatEq hl hr) (polyNatEq ht hu')) (polyNatEq hl ht))
-  have hX₁ := f.comp f
-  have hX₂ := a.comp f
-  have hApart := polyNotB (combine Bool.and
-    (hOverlap (hP.comp hX₁) (hP.comp hX₂) (hQ.comp hX₁) (hQ.comp hX₂))
-    (hOverlap (hP.comp (f.comp a)) (hP.comp (a.comp a))
-      (hQ.comp (f.comp a)) (hQ.comp (a.comp a))))
-  have hTouch := polyNotB (combine Bool.or (combine Bool.or (combine Bool.or
-    (polyNatLt (hP.comp hX₂) (hQ.comp hX₁)) (polyNatLt (hQ.comp hX₂) (hP.comp hX₁)))
-    (polyNatLt (hP.comp (a.comp a)) (hQ.comp (f.comp a))))
-    (polyNatLt (hQ.comp (a.comp a)) (hP.comp (f.comp a))))
-  exact combine Bool.or (polyNatEq (f.comp hu) hv) (combine Bool.and (combine Bool.and
-    (combine Bool.and hApart (combine (· == ·) hTouch hEdge))
-    (combine Bool.or (polyNatLt hi hk) (polyNotB (polyNatEq hi hj))))
-    (polyNotB (combine Bool.and (combine Bool.and hEdge (polyNatLt hi hk)) (polyNatLt hj hk))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hP := a.comp a
-  have hL := hP.comp f
-  have hR := hP.comp a
-  have hProper := combine Bool.or
-    (combine Bool.and (polyNatEq (hL.comp f) (hR.comp f)) (polyNatLt (hL.comp a) (hR.comp a)))
-    (combine Bool.and (polyNatEq (hL.comp a) (hR.comp a)) (polyNatLt (hL.comp f) (hR.comp f)))
-  have hInspect : IsPolyTime fun b => inspectRow (firstFrame b) (afterFrame b) :=
-    combine Bool.and (combine Bool.and hProper
-      (polyNatLt ((a.comp f).comp a) ((f.comp f).comp f)))
-      (polyAllF polyCompare (polyPack a (f.comp f)) (f.comp a))
-  have hPresent : IsPolyTime fun b => present (firstFrame b) (afterFrame b) :=
-    polyNatEq f ((a.comp f).comp f)
-  have hRep : IsPolyTime fun b => represented (firstFrame b) (afterFrame b) :=
-    combine Bool.and (polyAnyF hPresent (a.comp f) f) (polyAnyF hPresent (a.comp a) f)
-  have hPoint := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hData := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list hPoint) polyDecodable_nat)
-  have hRows := polyDecodable_list (polyDecodable_prod hPoint (polyDecodable_prod hPoint hPoint))
-  have hUnframe : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := f.comp hUnframe
-  have hw := a.comp hUnframe
-  have hn := hx.comp f
-  have he := hx.comp (a.comp f)
-  have hk := hx.comp (a.comp a)
-  have hg := (StreamScan.polyPair (polyPack hn (polyPack he hn)) he).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (hData _ hx) (hRows _ hw)) hg)
-    (polyNotB (hk.comp polyIsEmpty))) (polyNotB (polyNatLt hn hk)))
-    (polyAllF hRep hw he)) (polyAllF hInspect (polyPack hx hw) hw)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun ⟨x, w⟩ => ?_
-  rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify, simple]
-
-/-! ### What a passing certificate says -/
-
-private def Listed (rs : List Row) (u : ℕ) : Prop := ∃ r ∈ rs, u = r.1.1
-
-private def Valid (i : IndependentSetBZeroCPGInstance) (rs : List Row) : Prop :=
-  GraphColoring.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧
-    (∀ e ∈ i.2.1, Listed rs e.1 ∧ Listed rs e.2) ∧
-    ∀ r ∈ rs, proper r.2 ∧ r.1.2 < i.1 ∧
-      ∀ s ∈ rs, compatible i.2.2 r s (i.2.1.any (joins r.1.1 s.1.1))
+-- Some row of `rs` belongs to the vertex `u`.
+def Listed (rs : List Row) (u : ℕ) : Prop := ∃ r ∈ rs, u = r.1.1
 
 open GraphColoring.Verification in
-private theorem simple_iff {n k : ℕ} {es : List (ℕ × ℕ)} {a b : Bits}
+-- `simple` checks that the edge list describes a simple graph on `Fin n`.
+theorem simple_iff {n k : ℕ} {es : List (ℕ × ℕ)} {a b : Bits}
     (ha : bitDecode a = some n) (hb : bitDecode b = some es) :
     simple a b = true ↔ GraphColoring.WellFormed (n, es, k) := by
   have hd : bitDecode (α := GraphColoring.GraphColoringInstance)
@@ -309,16 +217,19 @@ private theorem simple_iff {n k : ℕ} {es : List (ℕ × ℕ)} {a b : Bits}
     refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => ?_, id, id, id, id⟩
     exact (hw e he).2.2.2 ((show f = (e.2, e.1) from Prod.ext h.2.symm h.1.symm) ▸ hf)
 
-private theorem point_eq {x : Bits} {p : ℕ × ℕ} (h : bitDecode x = some p) : point x = p := by
+-- `point` reads a decoded pair.
+theorem point_eq {x : Bits} {p : ℕ × ℕ} (h : bitDecode x = some p) : point x = p := by
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
   exact Prod.ext (Option.some.inj h₁) (Option.some.inj h₂)
 
-private theorem row_eq {x : Bits} {r : Row} (h : bitDecode x = some r) : row x = r := by
+-- `row` reads a decoded row.
+theorem row_eq {x : Bits} {r : Row} (h : bitDecode x = some r) : row x = r := by
   obtain ⟨h₁, h₂⟩ := decode_pair_fields h
   obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
   exact Prod.ext (point_eq h₁) (Prod.ext (point_eq h₃) (point_eq h₄))
 
-private theorem represented_iff {w b : Bits} {rs : List Row} {e : ℕ × ℕ}
+-- `represented` checks that both endpoints of a decoded edge have rows.
+theorem represented_iff {w b : Bits} {rs : List Row} {e : ℕ × ℕ}
     (hw : bitDecode w = some rs) (he : bitDecode b = some e) :
     represented w b = true ↔ Listed rs e.1 ∧ Listed rs e.2 := by
   have h (v : Bits) : anyF present v w = true ↔ Listed rs (decodeNat v) := by
@@ -328,50 +239,42 @@ private theorem represented_iff {w b : Bits} {rs : List Row} {e : ℕ × ℕ}
   rw [represented, Bool.and_eq_true, h, h, ← point_eq he]
   rfl
 
-private theorem inspectRow_iff {x w b : Bits} {i : IndependentSetBZeroCPGInstance}
-    {rs : List Row} {r : Row} (hx : bitDecode x = some i) (hw : bitDecode w = some rs)
-    (hr : bitDecode b = some r) : inspectRow (delimit x ++ w) b = true ↔
-      proper r.2 ∧ r.1.2 < i.1 ∧
-        ∀ s ∈ rs, compatible i.2.2 r s (i.2.1.any (joins r.1.1 s.1.1)) := by
-  obtain ⟨hn, ht⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields ht
-  have h (c : Bits) (s : Row) (hs : bitDecode c = some s) :
-      compareRaw (delimit b ++ x) c = compatible i.2.2 r s (i.2.1.any (joins r.1.1 s.1.1)) := by
-    simp only [compareRaw, firstFrame_delimit, afterFrame_delimit, row_eq hr, row_eq hs,
-      (Option.some.inj hk : decodeNat (afterFrame (afterFrame x)) = i.2.2)]
-    rw [anyF_decode he (Q := joins r.1.1 s.1.1) (fun d e hd => by
-      rw [joinsRaw, firstFrame_delimit, afterFrame_delimit, row_eq hr, row_eq hs, point_eq hd])]
-  simp only [inspectRow, firstFrame_delimit, afterFrame_delimit, row_eq hr,
-    (Option.some.inj hn : decodeNat (firstFrame x) = i.1), allF_decode hw h, Bool.and_eq_true,
-    decide_eq_true_eq, List.all_eq_true, and_assoc]
+/-! ### The verifier on decoded instances and certificates -/
 
-private theorem verify_iff {x w : Bits} {i : IndependentSetBZeroCPGInstance}
-    {rs : List Row} (hx : bitDecode x = some i) (hw : bitDecode w = some rs) :
-    verify (x, w) = true ↔ Valid i rs := by
-  classical
-  obtain ⟨hn, ht⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields ht
-  have hpos : (!(afterFrame (afterFrame x)).isEmpty) = true ↔ 0 < i.2.2 := by
-    rw [← (Option.some.inj hk : decodeNat (afterFrame (afterFrame x)) = i.2.2),
-      Nat.pos_iff_ne_zero, ne_eq, decodeNat_eq_zero_iff]
-    simp
-  have hr := allF_decode (P := represented) (c := w) he
-    (Q := fun e => decide (Listed rs e.1 ∧ Listed rs e.2)) fun b e hb => by
-      rw [Bool.eq_iff_iff, represented_iff hw hb, decide_eq_true_eq]
-  have hs := allF_decode (P := inspectRow) (c := delimit x ++ w) hw
-    (Q := fun r => proper r.2 && decide (r.1.2 < i.1) &&
-      rs.all fun s => compatible i.2.2 r s (i.2.1.any (joins r.1.1 s.1.1))) fun b r hb => by
-      rw [Bool.eq_iff_iff, inspectRow_iff hx hw hb]
-      simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc]
-  simp only [verify, hx, hw, Option.isSome_some, hr, hs, Bool.and_eq_true, true_and, hpos,
-    simple_iff (k := i.2.2) hn he, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    (Option.some.inj hn : decodeNat (firstFrame x) = i.1),
-    (Option.some.inj hk : decodeNat (afterFrame (afterFrame x)) = i.2.2),
-    List.all_eq_true, decide_eq_true_eq, and_assoc, Valid]
+private def Valid (i : IndependentSetBZeroCPGInstance) (rs : List Row) : Prop :=
+  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
+    0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧
+    (∀ e ∈ i.2.1, Listed rs e.1 ∧ Listed rs e.2) ∧
+    ∀ r ∈ rs, proper r.2 ∧ r.1.2 < i.1 ∧
+      ∀ s ∈ rs, compatible i.2.2 r s (i.2.1.any (joins r.1.1 s.1.1))
+
+private def check (z : IndependentSetBZeroCPGInstance × List Row) : Bool :=
+  let i := z.1
+  let rs := z.2
+  decide (i.2.1.dedup = i.2.1) &&
+    (i.2.1.all fun e => decide (e.1 < i.1) && decide (e.2 < i.1) &&
+      !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ i.2.1)) &&
+    decide (0 < i.2.2) && !decide (i.1 < i.2.2) &&
+    (i.2.1.all fun e => (rs.any fun r => decide (e.1 = r.1.1)) &&
+      (rs.any fun r => decide (e.2 = r.1.1))) &&
+    rs.all fun r => proper r.2 && decide (r.1.2 < i.1) &&
+      rs.all fun s => compatible i.2.2 r s (i.2.1.any fun e => joins r.1.1 s.1.1 e)
+
+private theorem check_iff (i : IndependentSetBZeroCPGInstance) (rs : List Row) :
+    check (i, rs) = true ↔ Valid i rs := by
+  simp only [check, Valid, Listed, Bool.and_eq_true, List.all_eq_true, List.any_eq_true,
+    Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not, List.dedup_eq_self,
+    not_lt, ne_eq, and_assoc]
+
+private theorem polyCheck : PolyRaw check := by
+  unfold check
+  simp only [proper, compatible, apart, overlap, touch, joins, Bool.beq_eq_decide_eq]
+  fun_prop
 
 /-! ### Soundness, including vertices missing from the list -/
 
-private theorem linked_iff {i : IndependentSetBZeroCPGInstance} {u v : Fin i.1} (hne : u ≠ v) :
+-- Some edge joins two distinct vertices exactly when they are adjacent in the graph.
+theorem linked_iff {i : IndependentSetBZeroCPGInstance} {u v : Fin i.1} (hne : u ≠ v) :
     i.2.1.any (joins u v) = true ↔ (Graph i).Adj u v := by
   rw [List.any_eq_true, Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
   simp only [joins, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
@@ -475,11 +378,13 @@ private theorem valid_sound {i : IndependentSetBZeroCPGInstance} {rs : List Row}
 
 /-! ### Building a short witness -/
 
-private def Small (n : ℕ) (r : Row) : Prop :=
+-- Size bounds on a row: vertex and slot below `n`, coordinates below `2 * n`.
+def Small (n : ℕ) (r : Row) : Prop :=
   r.1.1 < n ∧ r.1.2 < n ∧ r.2.1.1 < 2 * n ∧ r.2.1.2 < 2 * n ∧
     r.2.2.1 < 2 * n ∧ r.2.2.2 < 2 * n
 
-private theorem slots {n k : ℕ} (s : Finset (Fin n)) (hk : 0 < k) (hs : k ≤ s.card) :
+-- Slots below `k` mark the members of `s`; the other vertices get distinct slots in `[k, n)`.
+theorem slots {n k : ℕ} (s : Finset (Fin n)) (hk : 0 < k) (hs : k ≤ s.card) :
     ∃ f : Fin n → ℕ, (∀ u, f u < n) ∧ (∀ u, f u < k ↔ u ∈ s) ∧
       ∀ u v, u ≠ v → k ≤ f u → f u ≠ f v := by
   let e := (sᶜ.orderIsoOfFin rfl).symm
@@ -543,12 +448,7 @@ private theorem row_length {n : ℕ} {r : Row} (hr : Small n r) :
     have := Nat.lt_size_self n
     omega
   obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := hr
-  have len (p : ℕ × ℕ) : (bitEncode p).length = 2 * p.1.size + 1 + p.2.size := by
-    change (delimit (bitEncode p.1) ++ bitEncode p.2).length = _
-    rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.length_bitEncode]
-  change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++ bitEncode r.2.2)).length ≤ _
-  simp only [List.length_append, length_delimit, len]
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
   have := Nat.size_le_size h₁.le
   have := Nat.size_le_size h₂.le
   have := bound h₃
@@ -557,20 +457,13 @@ private theorem row_length {n : ℕ} {r : Row} (hr : Small n r) :
   have := bound h₆
   omega
 
-private theorem certificate_length {x : Bits} {i : IndependentSetBZeroCPGInstance}
+-- The encoding length of a list of small rows, two per edge.
+theorem certificate_length {x : Bits} {i : IndependentSetBZeroCPGInstance}
     (hx : bitDecode x = some i) {rs : List Row} (hlen : rs.length = 2 * i.2.1.length)
     (hb : ∀ r ∈ rs, Small i.1 r) :
     (bitEncode rs).length ≤ (Polynomial.C 64 * (Polynomial.X + 1) ^ 2).eval x.length := by
-  have hl (l : List Row) (h : ∀ r ∈ l, Small i.1 r) :
-      (bitEncode l).length ≤ l.length * (30 * i.1.size + 33) := by
-    induction l with
-    | nil => simp only [List.length_nil, Nat.zero_mul]; exact le_rfl
-    | cons r l ih =>
-      have h₁ := row_length (h r List.mem_cons_self)
-      have h₂ := ih fun t ht => h t (List.mem_cons_of_mem _ ht)
-      change (delimit (bitEncode r) ++ bitEncode l).length ≤ _
-      rw [List.length_append, length_delimit, List.length_cons, Nat.succ_mul l.length]
-      omega
+  have hl := PolyRaw.length_encode_list_le rs (15 * i.1.size + 16) fun r hr =>
+    row_length (hb r hr)
   have hn : i.1.size ≤ x.length + 1 := by
     have he : decodeNat (firstFrame x) = i.1 := Option.some.inj (decode_pair_fields hx).1
     rw [← he, ← BinaryNatEncoding.length_encodeNat,
@@ -579,8 +472,8 @@ private theorem certificate_length {x : Bits} {i : IndependentSetBZeroCPGInstanc
     have := length_frames x
     omega
   have hm : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-  refine (hl rs hb).trans ((Nat.mul_le_mul (show rs.length ≤ 2 * x.length by omega)
-    (show 30 * i.1.size + 33 ≤ 30 * (x.length + 1) + 33 by omega)).trans ?_)
+  refine hl.trans ((Nat.mul_le_mul (show rs.length ≤ 2 * x.length by omega)
+    (show 2 * (15 * i.1.size + 16) + 1 ≤ 30 * (x.length + 1) + 33 by omega)).trans ?_)
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
     Polynomial.eval_X, Polynomial.eval_one]
   nlinarith
@@ -589,21 +482,22 @@ private theorem certificate_length {x : Bits} {i : IndependentSetBZeroCPGInstanc
 certificate checkable in polynomial time. -/
 public theorem independentSetBZeroCPG_mem_NP :
     independentSetBZeroCPGDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := IndependentSetBZeroCPGInstance) x with
-  | none => simp [independentSetBZeroCPGDec, hx, verify]
-  | some i =>
-    simp only [independentSetBZeroCPGDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨rs, h, hl, hb⟩ := valid_complete hw hf
-      exact ⟨bitEncode rs, certificate_length hx hl hb,
-        (verify_iff hx (bitDecode_bitEncode rs)).mpr h⟩
-    · rintro ⟨w, -, h⟩
-      have hd : (bitDecode (α := List Row) w).isSome := by
-        simp only [verify, Bool.and_eq_true] at h
-        exact h.1.1.1.1.1.2
-      obtain ⟨rs, hr⟩ := Option.isSome_iff_exists.mp hd
-      exact valid_sound ((verify_iff hx hr).mp h)
+  have hc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have hd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ IndependentSetBZeroCPGFeasible i)
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod (polyCanonical_list hc) polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod (polyDecodable_list hd) polyDecodable_nat))
+    (polyCanonical_list (polyCanonical_prod hc (polyCanonical_prod hc hc)))
+    (polyDecodable_list (polyDecodable_prod hd (polyDecodable_prod hd hd)))
+    ?_ polyCheck (fun i rs h => valid_sound ((check_iff i rs).mp h))
+    (Polynomial.C 64 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := IndependentSetBZeroCPGInstance) x <;>
+      simp [independentSetBZeroCPGDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨rs, h, hl, hb⟩ := valid_complete hw hf
+    exact ⟨rs, (check_iff i rs).mpr h, certificate_length (bitDecode_bitEncode i) hl hb⟩
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentSetBZeroCPG

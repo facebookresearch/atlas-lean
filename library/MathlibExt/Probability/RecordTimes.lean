@@ -75,7 +75,10 @@ private lemma card_recordPattern (m : ℕ) (s : Finset ℕ) (hs : ∀ k ∈ s, k
 variable [MeasurableSpace Ω] {μ : Measure Ω} {ν : Measure ℝ} [IsProbabilityMeasure ν]
 variable {X : ℕ → Ω → ℝ}
 
-private lemma measurableSet_upperRecord (hm : ∀ i, Measurable (X i)) (k : ℕ) :
+/-- **Measurability of an upper record event.** If every observation $X_i$ of a real sequence
+is measurable, then for each $k$ the event that observation $k+1$ strictly exceeds each of the
+first $k$ observations is measurable. -/
+public theorem measurableSet_upperRecord (hm : ∀ i, Measurable (X i)) (k : ℕ) :
     MeasurableSet (upperRecord X k) := by
   change MeasurableSet {ω | ∀ j, ∀ _ : j < k, X j ω < X k ω}
   simp only [Set.ofPred_forall]

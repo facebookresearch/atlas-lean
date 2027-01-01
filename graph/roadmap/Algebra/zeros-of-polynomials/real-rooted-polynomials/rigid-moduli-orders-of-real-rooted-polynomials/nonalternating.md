@@ -14,10 +14,8 @@ The two polynomials need not have the same roots or the same numerical magnitude
 - [The three-letter obstruction to alternation](mixed-triples.md)
 - [Adjoining a smallest or largest root magnitude](extending-a-word.md)
 - [Coefficient recurrence for multiplication by a linear polynomial](../../../polynomials/coefficients-of-products-with-linear-factors/get-d-mul-linear-coeff-list.md)
-
-## Expansion
-
-Formalize the cubic witnesses, reflection or reversal of their root orders, and successive insertions in Kostov’s proof of Theorem 1(1), p. 5.
+- [Coefficients after scaling the polynomial variable](../../l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/scaled-variable-coefficients.md)
+- [Reversal preserves polynomial products](../../../polynomials/irreducibility-criteria-for-integer-polynomials/factorization-of-integer-trinomials-with-prime-p/reversal-preserves-polynomial-products.md)
 
 ## Sources
 

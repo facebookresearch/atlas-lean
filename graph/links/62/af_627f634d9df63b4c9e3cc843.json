@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/process-calculi/calculus/psi-calculi/nominal-datatype.md"}], "id": "af_627f634d9df63b4c9e3cc843", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Cslib.PsiCalculus.NominalDatatype"}}]}

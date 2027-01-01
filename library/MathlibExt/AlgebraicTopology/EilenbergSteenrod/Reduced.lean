@@ -173,45 +173,10 @@ theorem homologyIsoCoefficientBiprodReduced_hom_naturality
     (pointedH E n).map f ≫ (homologyIsoCoefficientBiprodReduced E n Y).hom =
       (homologyIsoCoefficientBiprodReduced E n X).hom ≫
         (coefficientBiprodReduced E n).map f := by
-  let RX : C := (E.Hₚ n).obj (PointedTopCat.pointedPair.obj X)
-  let RY : C := (E.Hₚ n).obj (PointedTopCat.pointedPair.obj Y)
-  let eX : (E.H n).obj X.right ≅ E.coefficientObject n ⊞ RX :=
-    homologyIsoCoefficientBiprodReduced E n X
-  let eY : (E.H n).obj Y.right ≅ E.coefficientObject n ⊞ RY :=
-    homologyIsoCoefficientBiprodReduced E n Y
-  let p : (E.H n).obj X.right ⟶ (E.H n).obj Y.right := (E.H n).map f.right
-  let r : RX ⟶ RY := (E.Hₚ n).map (PointedTopCat.pointedPair.map f)
-  let qX : (E.H n).obj X.right ⟶ E.coefficientObject n :=
-    (E.H n).map (TopCat.isTerminalPUnit.from X.right)
-  let qY : (E.H n).obj Y.right ⟶ E.coefficientObject n :=
-    (E.H n).map (TopCat.isTerminalPUnit.from Y.right)
-  let tX : (E.H n).obj X.right ⟶ RX := E.toRelative n (PointedTopCat.pointedPair.obj X)
-  let tY : (E.H n).obj Y.right ⟶ RY := E.toRelative n (PointedTopCat.pointedPair.obj Y)
-  have heX_fst : eX.hom ≫ biprod.fst = qX :=
-    homologyIsoCoefficientBiprodReduced_hom_fst E n X
-  have heY_fst : eY.hom ≫ biprod.fst = qY :=
-    homologyIsoCoefficientBiprodReduced_hom_fst E n Y
-  have heX_snd : eX.hom ≫ biprod.snd = tX :=
-    homologyIsoCoefficientBiprodReduced_hom_snd E n X
-  have heY_snd : eY.hom ≫ biprod.snd = tY :=
-    homologyIsoCoefficientBiprodReduced_hom_snd E n Y
-  have hpq : p ≫ qY = qX := by
-    change (E.H n).map f.right ≫ (E.H n).map (TopCat.isTerminalPUnit.from Y.right) =
-      (E.H n).map (TopCat.isTerminalPUnit.from X.right)
-    rw [← (E.H n).map_comp]
-    exact congrArg (E.H n).map (TopCat.isTerminalPUnit.hom_ext _ _)
-  have hpt : p ≫ tY = tX ≫ r := by
-    have h := (E.toRelativeNatTrans n).naturality (PointedTopCat.pointedPair.map f)
-    change p ≫ tY = tX ≫ r at h
-    exact h
-  change p ≫ eY.hom = eX.hom ≫ biprod.map (𝟙 _) r
   apply biprod.hom_ext
-  · rw [Category.assoc, heY_fst, Category.assoc, biprod.map_fst,
-      Category.comp_id, heX_fst]
-    exact hpq
-  · rw [Category.assoc, heY_snd, Category.assoc, biprod.map_snd,
-      ← Category.assoc, heX_snd]
-    exact hpt
+  · simpa [← Functor.map_comp] using congrArg (E.H n).map (TopCat.isTerminalPUnit.hom_ext _ _)
+  · simpa [toRelativeNatTrans] using
+      (E.toRelativeNatTrans n).naturality (PointedTopCat.pointedPair.map f)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The reduced splitting is natural in pointed spaces. -/
@@ -236,42 +201,12 @@ theorem homologyIsoCoefficientBiprodReduced_hom_naturality_theory
       (homologyIsoCoefficientBiprodReduced E n X).hom ≫
         biprod.map ((f.hom n).app (TopCat.of PUnit))
           ((f.homₚ n).app (PointedTopCat.pointedPair.obj X)) := by
-  let RE : C := (E.Hₚ n).obj (PointedTopCat.pointedPair.obj X)
-  let RF : C := (F.Hₚ n).obj (PointedTopCat.pointedPair.obj X)
-  let eE : (E.H n).obj X.right ≅ E.coefficientObject n ⊞ RE :=
-    homologyIsoCoefficientBiprodReduced E n X
-  let eF : (F.H n).obj X.right ≅ F.coefficientObject n ⊞ RF :=
-    homologyIsoCoefficientBiprodReduced F n X
-  let τ : (E.H n).obj X.right ⟶ (F.H n).obj X.right := (f.hom n).app X.right
-  let τ₀ : E.coefficientObject n ⟶ F.coefficientObject n :=
-    (f.hom n).app (TopCat.of PUnit)
-  let τR : RE ⟶ RF := (f.homₚ n).app (PointedTopCat.pointedPair.obj X)
-  let qE : (E.H n).obj X.right ⟶ E.coefficientObject n :=
-    (E.H n).map (TopCat.isTerminalPUnit.from X.right)
-  let qF : (F.H n).obj X.right ⟶ F.coefficientObject n :=
-    (F.H n).map (TopCat.isTerminalPUnit.from X.right)
-  let tE : (E.H n).obj X.right ⟶ RE := E.toRelative n (PointedTopCat.pointedPair.obj X)
-  let tF : (F.H n).obj X.right ⟶ RF := F.toRelative n (PointedTopCat.pointedPair.obj X)
-  have heE_fst : eE.hom ≫ biprod.fst = qE :=
-    homologyIsoCoefficientBiprodReduced_hom_fst E n X
-  have heF_fst : eF.hom ≫ biprod.fst = qF :=
-    homologyIsoCoefficientBiprodReduced_hom_fst F n X
-  have heE_snd : eE.hom ≫ biprod.snd = tE :=
-    homologyIsoCoefficientBiprodReduced_hom_snd E n X
-  have heF_snd : eF.hom ≫ biprod.snd = tF :=
-    homologyIsoCoefficientBiprodReduced_hom_snd F n X
-  have hq : τ ≫ qF = qE ≫ τ₀ :=
-    ((f.hom n).naturality (TopCat.isTerminalPUnit.from X.right)).symm
-  have ht : τ ≫ tF = tE ≫ τR :=
-    toRelative_naturality_theory f n (PointedTopCat.pointedPair.obj X)
-  change τ ≫ eF.hom = eE.hom ≫ biprod.map τ₀ τR
   apply biprod.hom_ext
-  · rw [Category.assoc, heF_fst, Category.assoc, biprod.map_fst,
-      ← Category.assoc, heE_fst]
-    exact hq
-  · rw [Category.assoc, heF_snd, Category.assoc, biprod.map_snd,
-      ← Category.assoc, heE_snd]
-    exact ht
+  · simp
+    rfl
+  · rw [Category.assoc, Category.assoc]
+    erw [biprod.map_snd]
+    simpa using toRelative_naturality_theory f n (PointedTopCat.pointedPair.obj X)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The canonical inclusion of reduced homology into absolute homology of a
@@ -470,19 +405,19 @@ noncomputable def relativeHKernelIsoOfIsZeroAmbient
     (exact_boundary_subspaceMap E n P).fIsKernel
     (limit.isLimit _)
 
+private theorem mono_boundary_of_toRelative_eq_zero
+    (E : HomologyTheoryData.{w} C) [E.IsExact] (n : ℤ) (P : TopPair.{w})
+    (h : E.toRelative n P = 0) : Mono (E.boundary n P) :=
+  (exact_toRelative_boundary E n P).mono_g_iff.mpr h
+
 @[reassoc (attr := simp)]
 theorem relativeHKernelIsoOfIsZeroAmbient_hom_ι
     (E : HomologyTheoryData.{w} C) [E.IsExact]
     (n : ℤ) (P : TopPair.{w}) (hAmbient : IsZero ((E.H n).obj P.fst)) :
     (relativeHKernelIsoOfIsZeroAmbient E n P hAmbient).hom ≫
       kernel.ι (E.subspaceMap (n - 1) P) = E.boundary n P := by
-  have hToRelative : E.toRelative n P = 0 := hAmbient.eq_of_src _ _
-  have hMono : Mono (E.boundary n P) :=
-    (ShortComplex.exact_iff_mono
-      (ShortComplex.mk (E.toRelative n P) (E.boundary n P)
-        (toRelative_comp_boundary E n P)) hToRelative).mp
-      (exact_toRelative_boundary E n P)
-  let _ : Mono (E.boundary n P) := hMono
+  have : Mono (E.boundary n P) :=
+    mono_boundary_of_toRelative_eq_zero E n P (hAmbient.eq_of_src _ _)
   dsimp [relativeHKernelIsoOfIsZeroAmbient]
   exact IsLimit.conePointUniqueUpToIso_hom_comp
     ((exact_boundary_subspaceMap E n P).fIsKernel)
@@ -541,30 +476,11 @@ private noncomputable def pointedContractible_relativeKernelIso
     (hf : Topology.IsEmbedding f.right) [ContractibleSpace X.right] :
     (E.Hₚ k).obj (TopPair.of f.right hf) ≅
       kernel ((E.H (k - 1)).map f.right) := by
-  let P : TopPair.{w} := TopPair.of f.right hf
-  let t : (E.H k).obj X.right ⟶ (E.Hₚ k).obj P := by
-    with_unfolding_all exact E.toRelative k P
-  let δ : (E.Hₚ k).obj P ⟶ (E.H (k - 1)).obj A.right := by
-    with_unfolding_all exact E.boundary k P
-  let p : (E.H (k - 1)).obj A.right ⟶ (E.H (k - 1)).obj X.right :=
-    (E.H (k - 1)).map f.right
-  have ht : t = 0 := by
-    with_unfolding_all exact pointedContractible_toRelative_zero E k f hf
-  have htd : t ≫ δ = 0 := by
-    with_unfolding_all exact HomologyTheoryData.IsExact.toRelative_comp_boundary E k P
-  have hdp : δ ≫ p = 0 := by
-    with_unfolding_all exact HomologyTheoryData.IsExact.boundary_comp_subspaceMap E k P
-  let S₁ : ShortComplex C := ShortComplex.mk t δ htd
-  let S₂ : ShortComplex C := ShortComplex.mk δ p hdp
-  have hS₁ : S₁.Exact := by
-    with_unfolding_all exact HomologyTheoryData.IsExact.exact_toRelative_boundary E k P
-  have hS₂ : S₂.Exact := by
-    with_unfolding_all exact HomologyTheoryData.IsExact.exact_boundary_subspaceMap E k P
-  have : Mono δ := (ShortComplex.exact_iff_mono S₁ ht).mp hS₁
-  have : Mono S₂.f := by change Mono δ; infer_instance
+  let P := TopPair.of f.right hf
+  have : Mono (E.boundary k P) :=
+    mono_boundary_of_toRelative_eq_zero E k P (pointedContractible_toRelative_zero E k f hf)
   exact IsLimit.conePointUniqueUpToIso
-    hS₂.fIsKernel
-    (limit.isLimit _)
+    (exact_boundary_subspaceMap E k P).fIsKernel (limit.isLimit _)
 
 private theorem pointedContractible_relativeKernelIso_hom_ι
     (E : HomologyTheoryData.{w} C) [E.IsExact] [E.IsHomotopyInvariant]
@@ -573,32 +489,11 @@ private theorem pointedContractible_relativeKernelIso_hom_ι
     (pointedContractible_relativeKernelIso E k f hf).hom ≫
         kernel.ι ((E.H (k - 1)).map f.right) =
       E.boundary k (TopPair.of f.right hf) := by
-  let P : TopPair.{w} := TopPair.of f.right hf
-  let t : (E.H k).obj X.right ⟶ (E.Hₚ k).obj P := by
-    with_unfolding_all exact E.toRelative k P
-  let δ : (E.Hₚ k).obj P ⟶ (E.H (k - 1)).obj A.right := by
-    with_unfolding_all exact E.boundary k P
-  let p : (E.H (k - 1)).obj A.right ⟶ (E.H (k - 1)).obj X.right :=
-    (E.H (k - 1)).map f.right
-  have ht : t = 0 := by
-    with_unfolding_all exact pointedContractible_toRelative_zero E k f hf
-  have htd : t ≫ δ = 0 := by
-    with_unfolding_all exact HomologyTheoryData.IsExact.toRelative_comp_boundary E k P
-  have hdp : δ ≫ p = 0 := by
-    with_unfolding_all exact HomologyTheoryData.IsExact.boundary_comp_subspaceMap E k P
-  let S₁ : ShortComplex C := ShortComplex.mk t δ htd
-  let S₂ : ShortComplex C := ShortComplex.mk δ p hdp
-  have hS₁ : S₁.Exact := by
-    with_unfolding_all exact HomologyTheoryData.IsExact.exact_toRelative_boundary E k P
-  have hS₂ : S₂.Exact := by
-    with_unfolding_all exact HomologyTheoryData.IsExact.exact_boundary_subspaceMap E k P
-  have : Mono δ := (ShortComplex.exact_iff_mono S₁ ht).mp hS₁
-  have : Mono S₂.f := by change Mono δ; infer_instance
-  with_unfolding_all change
-    (IsLimit.conePointUniqueUpToIso hS₂.fIsKernel (limit.isLimit _)).hom ≫ kernel.ι p = δ
+  let P := TopPair.of f.right hf
+  have : Mono (E.boundary k P) :=
+    mono_boundary_of_toRelative_eq_zero E k P (pointedContractible_toRelative_zero E k f hf)
   exact IsLimit.conePointUniqueUpToIso_hom_comp
-    hS₂.fIsKernel
-    (limit.isLimit _) WalkingParallelPair.zero
+    (exact_boundary_subspaceMap E k P).fIsKernel (limit.isLimit _) WalkingParallelPair.zero
 
 /-- Relative homology of a pointed inclusion into a contractible target is reduced
 homology of the source one degree lower. All integer degrees are allowed, with
@@ -616,6 +511,18 @@ noncomputable def relativeHIsoReducedOfPointedContractibleAmbient
     HomologyTheoryData.IsExact.reducedHKernelIsoOfContractibleTarget E (k - 1) f
   exact eK ≪≫ eR.symm
 
+private theorem relativeIsoReduced_hom_inclusion_of_kernel
+    (E : HomologyTheoryData.{w} C) [E.IsExact] [E.IsHomotopyInvariant]
+    (k : ℤ) {A X : PointedTopCat.{w}} (f : A ⟶ X)
+    (hf : Topology.IsEmbedding f.right) [ContractibleSpace X.right]
+    {e : (E.Hₚ k).obj (TopPair.of f.right hf) ≅ kernel ((E.H (k - 1)).map f.right)}
+    (h : e.hom ≫ kernel.ι ((E.H (k - 1)).map f.right) = E.boundary k (TopPair.of f.right hf)) :
+    (e ≪≫ (reducedHKernelIsoOfContractibleTarget E (k - 1) f).symm).hom ≫
+        (reducedToPointedH E (k - 1)).app A = E.boundary k (TopPair.of f.right hf) := by
+  rw [Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    ← reducedHKernelIsoOfContractibleTarget_hom_ι E (k - 1) f]
+  erw [Iso.inv_hom_id_assoc, h]
+
 /-- The pointed contractible comparison retains the actual boundary map. -/
 @[reassoc]
 theorem relativeHIsoReducedOfPointedContractibleAmbient_hom_inclusion
@@ -625,25 +532,8 @@ theorem relativeHIsoReducedOfPointedContractibleAmbient_hom_inclusion
     (relativeHIsoReducedOfPointedContractibleAmbient E k f hf).hom ≫
         (HomologyTheoryData.IsExact.reducedToPointedH E (k - 1)).app A =
       E.boundary k (TopPair.of f.right hf) := by
-  let P : TopPair.{w} := TopPair.of f.right hf
-  let K : C := kernel ((E.H (k - 1)).map f.right)
-  let eK : (E.Hₚ k).obj P ≅ K := pointedContractible_relativeKernelIso E k f hf
-  let eR : (E.reducedH (k - 1)).obj A ≅ K :=
-    HomologyTheoryData.IsExact.reducedHKernelIsoOfContractibleTarget E (k - 1) f
-  let κ : K ⟶ (E.H (k - 1)).obj A.right := kernel.ι ((E.H (k - 1)).map f.right)
-  let i : (E.reducedH (k - 1)).obj A ⟶ (E.H (k - 1)).obj A.right := by
-    with_unfolding_all exact (HomologyTheoryData.IsExact.reducedToPointedH E (k - 1)).app A
-  let δ : (E.Hₚ k).obj P ⟶ (E.H (k - 1)).obj A.right := by
-    with_unfolding_all exact E.boundary k P
-  have hR : eR.hom ≫ κ = i := by
-    with_unfolding_all exact
-      HomologyTheoryData.IsExact.reducedHKernelIsoOfContractibleTarget_hom_ι E (k - 1) f
-  have hRi : eR.inv ≫ i = κ := eR.inv_comp_eq.mpr hR.symm
-  have hK : eK.hom ≫ κ = δ := by
-    with_unfolding_all exact pointedContractible_relativeKernelIso_hom_ι E k f hf
-  with_unfolding_all change (eK.hom ≫ eR.inv) ≫ i = δ
-  exact (Category.assoc eK.hom eR.inv i).trans
-    ((congrArg (fun z : K ⟶ (E.H (k - 1)).obj A.right => eK.hom ≫ z) hRi).trans hK)
+  exact relativeIsoReduced_hom_inclusion_of_kernel E k f hf
+    (pointedContractible_relativeKernelIso_hom_ι E k f hf)
 
 /-- The inverse pointed contractible comparison carries boundary to reduced inclusion. -/
 @[reassoc (attr := simp)]
@@ -675,6 +565,21 @@ private theorem reducedInclusion_mono
   with_unfolding_all change Mono i
   exact hFac ▸ hMono
 
+private theorem relativeToReduced_naturality
+    {E F : HomologyTheoryData.{w} C} [E.IsExact] [F.IsExact] (φ : E ⟶ F)
+    (k : ℤ) {A X : PointedTopCat.{w}} (f : A ⟶ X) (hf : Topology.IsEmbedding f.right)
+    {u : (E.Hₚ k).obj (TopPair.of f.right hf) ⟶ (E.reducedH (k - 1)).obj A}
+    {v : (F.Hₚ k).obj (TopPair.of f.right hf) ⟶ (F.reducedH (k - 1)).obj A}
+    (hu : u ≫ (reducedToPointedH E (k - 1)).app A = E.boundary k (TopPair.of f.right hf))
+    (hv : v ≫ (reducedToPointedH F (k - 1)).app A = F.boundary k (TopPair.of f.right hf)) :
+    (φ.homₚ k).app (TopPair.of f.right hf) ≫ v =
+      u ≫ (φ.homₚ (k - 1)).app (PointedTopCat.pointedPair.obj A) := by
+  have := reducedInclusion_mono F (k - 1) A
+  apply (cancel_mono ((reducedToPointedH F (k - 1)).app A)).mp
+  rw [Category.assoc, hv, Category.assoc, ← reducedToPointedH_naturality_theory]
+  erw [← Category.assoc, hu]
+  exact (φ.w_app k (k - 1) (TopPair.of f.right hf)).symm
+
 /-- The pointed contractible comparison is natural in the homology theory. -/
 theorem relativeHIsoReducedOfPointedContractibleAmbient_hom_naturality_theory
     {E F : HomologyTheoryData.{w} C} [E.IsExact] [E.IsHomotopyInvariant]
@@ -685,49 +590,9 @@ theorem relativeHIsoReducedOfPointedContractibleAmbient_hom_naturality_theory
         (relativeHIsoReducedOfPointedContractibleAmbient F k f hf).hom =
       (relativeHIsoReducedOfPointedContractibleAmbient E k f hf).hom ≫
         (φ.homₚ (k - 1)).app (PointedTopCat.pointedPair.obj A) := by
-  let P : TopPair.{w} := TopPair.of f.right hf
-  let RE : C := (E.Hₚ k).obj P
-  let RF : C := (F.Hₚ k).obj P
-  let eE : RE ≅ (E.reducedH (k - 1)).obj A :=
-    relativeHIsoReducedOfPointedContractibleAmbient E k f hf
-  let eF : RF ≅ (F.reducedH (k - 1)).obj A :=
-    relativeHIsoReducedOfPointedContractibleAmbient F k f hf
-  let τP : RE ⟶ RF := (φ.homₚ k).app P
-  let τA : (E.H (k - 1)).obj A.right ⟶ (F.H (k - 1)).obj A.right :=
-    (φ.hom (k - 1)).app A.right
-  let τR : (E.reducedH (k - 1)).obj A ⟶ (F.reducedH (k - 1)).obj A :=
-    (φ.homₚ (k - 1)).app (PointedTopCat.pointedPair.obj A)
-  let iE : (E.reducedH (k - 1)).obj A ⟶ (E.H (k - 1)).obj A.right := by
-    with_unfolding_all exact (HomologyTheoryData.IsExact.reducedToPointedH E (k - 1)).app A
-  let iF : (F.reducedH (k - 1)).obj A ⟶ (F.H (k - 1)).obj A.right := by
-    with_unfolding_all exact (HomologyTheoryData.IsExact.reducedToPointedH F (k - 1)).app A
-  let δE : RE ⟶ (E.H (k - 1)).obj A.right := by
-    with_unfolding_all exact E.boundary k P
-  let δF : RF ⟶ (F.H (k - 1)).obj A.right := by
-    with_unfolding_all exact F.boundary k P
-  have hE : eE.hom ≫ iE = δE := by
-    with_unfolding_all exact relativeHIsoReducedOfPointedContractibleAmbient_hom_inclusion E k f hf
-  have hF : eF.hom ≫ iF = δF := by
-    with_unfolding_all exact relativeHIsoReducedOfPointedContractibleAmbient_hom_inclusion F k f hf
-  have hδ : τP ≫ δF = δE ≫ τA := by
-    with_unfolding_all exact (φ.w_app k (k - 1) P).symm
-  have hi : iE ≫ τA = τR ≫ iF := by
-    with_unfolding_all exact
-      HomologyTheoryData.IsExact.reducedToPointedH_naturality_theory φ (k - 1) A
-  have : Mono iF := by with_unfolding_all exact reducedInclusion_mono F (k - 1) A
-  with_unfolding_all change τP ≫ eF.hom = eE.hom ≫ τR
-  apply (cancel_mono iF).mp
-  calc
-    (τP ≫ eF.hom) ≫ iF = τP ≫ (eF.hom ≫ iF) := Category.assoc τP eF.hom iF
-    _ = τP ≫ δF := congrArg (fun z : RF ⟶ (F.H (k - 1)).obj A.right => τP ≫ z) hF
-    _ = δE ≫ τA := hδ
-    _ = (eE.hom ≫ iE) ≫ τA :=
-      congrArg (fun z : RE ⟶ (E.H (k - 1)).obj A.right => z ≫ τA) hE.symm
-    _ = eE.hom ≫ (iE ≫ τA) := Category.assoc eE.hom iE τA
-    _ = eE.hom ≫ (τR ≫ iF) :=
-      congrArg (fun z : (E.reducedH (k - 1)).obj A ⟶ (F.H (k - 1)).obj A.right =>
-        eE.hom ≫ z) hi
-    _ = (eE.hom ≫ τR) ≫ iF := (Category.assoc eE.hom τR iF).symm
+  exact relativeToReduced_naturality φ k f hf
+    (relativeHIsoReducedOfPointedContractibleAmbient_hom_inclusion E k f hf)
+    (relativeHIsoReducedOfPointedContractibleAmbient_hom_inclusion F k f hf)
 
 /-- If a pointed map has contractible target and ambient homology vanishes in
 degree `n`, relative degree-`n` homology is reduced degree-`n - 1` homology of
@@ -751,27 +616,22 @@ theorem relativeHIsoReducedOfContractibleAmbient_hom_inclusion
     (relativeHIsoReducedOfContractibleAmbient E n f hf hAmbient).hom ≫
         (reducedToPointedH E (n - 1)).app A =
       E.boundary n (TopPair.of f.right hf) := by
-  let P := TopPair.of f.right hf
-  let eK := relativeHKernelIsoOfIsZeroAmbient E n P hAmbient
-  let eR := reducedHKernelIsoOfContractibleTarget E (n - 1) f
-  have hK : eK.hom ≫ kernel.ι (E.subspaceMap (n - 1) P) =
-      E.boundary n P := relativeHKernelIsoOfIsZeroAmbient_hom_ι E n P hAmbient
-  have hR : eR.hom ≫ kernel.ι ((E.H (n - 1)).map f.right) =
-      (reducedToPointedH E (n - 1)).app A :=
-    reducedHKernelIsoOfContractibleTarget_hom_ι E (n - 1) f
-  have hSymm : eR.inv ≫ (reducedToPointedH E (n - 1)).app A =
-      kernel.ι ((E.H (n - 1)).map f.right) :=
-    eR.inv_comp_eq.mpr hR.symm
-  change eK.hom ≫ kernel.ι ((E.H (n - 1)).map f.right) =
-      E.boundary n P at hK
-  change (eK.hom ≫ eR.inv) ≫ (reducedToPointedH E (n - 1)).app A =
-      E.boundary n P
-  calc
-    (eK.hom ≫ eR.inv) ≫ (reducedToPointedH E (n - 1)).app A =
-      eK.hom ≫ (eR.inv ≫ (reducedToPointedH E (n - 1)).app A) :=
-      Category.assoc _ _ _
-    _ = eK.hom ≫ kernel.ι ((E.H (n - 1)).map f.right) := by rw [hSymm]
-    _ = E.boundary n P := hK
+  exact relativeIsoReduced_hom_inclusion_of_kernel E n f hf
+    (relativeHKernelIsoOfIsZeroAmbient_hom_ι E n (TopPair.of f.right hf) hAmbient)
+
+private theorem reducedToKernel_naturality
+    {E F : HomologyTheoryData.{w} C} [E.IsExact] [F.IsExact] (φ : E ⟶ F)
+    (n : ℤ) (A : PointedTopCat.{w}) {X : TopCat.{w}} (g : A.right ⟶ X)
+    {u : (E.reducedH n).obj A ⟶ kernel ((E.H n).map g)}
+    {v : (F.reducedH n).obj A ⟶ kernel ((F.H n).map g)}
+    (hu : u ≫ kernel.ι ((E.H n).map g) = (reducedToPointedH E n).app A)
+    (hv : v ≫ kernel.ι ((F.H n).map g) = (reducedToPointedH F n).app A) :
+    u ≫ kernel.map ((E.H n).map g) ((F.H n).map g)
+        ((φ.hom n).app A.right) ((φ.hom n).app X) ((φ.hom n).naturality g) =
+      (φ.homₚ n).app (PointedTopCat.pointedPair.obj A) ≫ v := by
+  apply (cancel_mono (kernel.ι ((F.H n).map g))).mp
+  rw [Category.assoc, kernel.lift_ι, ← Category.assoc, hu, Category.assoc, hv]
+  exact reducedToPointedH_naturality_theory φ n A
 
 set_option backward.isDefEq.respectTransparency false in
 theorem reducedHKernelIsoToPoint_hom_naturality_theory
@@ -784,32 +644,8 @@ theorem reducedHKernelIsoToPoint_hom_naturality_theory
           ((f.hom n).naturality (TopCat.isTerminalPUnit.from X.right)) =
       (f.homₚ n).app (PointedTopCat.pointedPair.obj X) ≫
         (reducedHKernelIsoToPoint F n X).hom := by
-  apply (cancel_mono (kernel.ι ((F.H n).map (TopCat.isTerminalPUnit.from X.right)))).mp
-  calc
-    ((reducedHKernelIsoToPoint E n X).hom ≫
-        kernel.map ((E.H n).map (TopCat.isTerminalPUnit.from X.right))
-          ((F.H n).map (TopCat.isTerminalPUnit.from X.right))
-          ((f.hom n).app X.right) ((f.hom n).app (TopCat.of PUnit))
-          ((f.hom n).naturality (TopCat.isTerminalPUnit.from X.right))) ≫
-        kernel.ι ((F.H n).map (TopCat.isTerminalPUnit.from X.right))
-      = (reducedHKernelIsoToPoint E n X).hom ≫
-          kernel.ι ((E.H n).map (TopCat.isTerminalPUnit.from X.right)) ≫
-            (f.hom n).app X.right := by
-        simp only [Category.assoc]
-        simp
-    _ = (reducedToPointedH E n).app X ≫ (f.hom n).app X.right := by
-        simp
-    _ = (f.homₚ n).app (PointedTopCat.pointedPair.obj X) ≫
-          (reducedToPointedH F n).app X := by
-        rw [reducedToPointedH_naturality_theory]
-    _ = (f.homₚ n).app (PointedTopCat.pointedPair.obj X) ≫
-          (reducedHKernelIsoToPoint F n X).hom ≫
-            kernel.ι ((F.H n).map (TopCat.isTerminalPUnit.from X.right)) := by
-        rw [← reducedHKernelIsoToPoint_hom_ι]
-    _ = ((f.homₚ n).app (PointedTopCat.pointedPair.obj X) ≫
-          (reducedHKernelIsoToPoint F n X).hom) ≫
-          kernel.ι ((F.H n).map (TopCat.isTerminalPUnit.from X.right)) := by
-        simp only [Category.assoc]
+  exact reducedToKernel_naturality f n X (TopCat.isTerminalPUnit.from X.right)
+    (reducedHKernelIsoToPoint_hom_ι E n X) (reducedHKernelIsoToPoint_hom_ι F n X)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem reducedHKernelIsoOfContractibleTarget_hom_naturality_theory
@@ -823,30 +659,9 @@ theorem reducedHKernelIsoOfContractibleTarget_hom_naturality_theory
           ((φ.hom n).naturality g.right) =
       (φ.homₚ n).app (PointedTopCat.pointedPair.obj A) ≫
         (reducedHKernelIsoOfContractibleTarget F n g).hom := by
-  apply (cancel_mono (kernel.ι ((F.H n).map g.right))).mp
-  calc
-    ((reducedHKernelIsoOfContractibleTarget E n g).hom ≫
-        kernel.map ((E.H n).map g.right) ((F.H n).map g.right)
-          ((φ.hom n).app A.right) ((φ.hom n).app X.right)
-          ((φ.hom n).naturality g.right)) ≫
-        kernel.ι ((F.H n).map g.right)
-      = (reducedHKernelIsoOfContractibleTarget E n g).hom ≫
-          kernel.ι ((E.H n).map g.right) ≫ (φ.hom n).app A.right := by
-        simp only [Category.assoc]
-        simp
-    _ = (reducedToPointedH E n).app A ≫ (φ.hom n).app A.right := by
-        simp
-    _ = (φ.homₚ n).app (PointedTopCat.pointedPair.obj A) ≫
-          (reducedToPointedH F n).app A := by
-        rw [reducedToPointedH_naturality_theory]
-    _ = (φ.homₚ n).app (PointedTopCat.pointedPair.obj A) ≫
-          (reducedHKernelIsoOfContractibleTarget F n g).hom ≫
-            kernel.ι ((F.H n).map g.right) := by
-        rw [← reducedHKernelIsoOfContractibleTarget_hom_ι (E := F) (f := g)]
-    _ = ((φ.homₚ n).app (PointedTopCat.pointedPair.obj A) ≫
-          (reducedHKernelIsoOfContractibleTarget F n g).hom) ≫
-          kernel.ι ((F.H n).map g.right) := by
-        simp only [Category.assoc]
+  exact reducedToKernel_naturality φ n A g.right
+    (reducedHKernelIsoOfContractibleTarget_hom_ι E n g)
+    (reducedHKernelIsoOfContractibleTarget_hom_ι F n g)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem relativeHIsoReducedOfContractibleAmbient_hom_naturality_theory
@@ -859,46 +674,9 @@ theorem relativeHIsoReducedOfContractibleAmbient_hom_naturality_theory
         (relativeHIsoReducedOfContractibleAmbient F n g hg hF).hom =
       (relativeHIsoReducedOfContractibleAmbient E n g hg hE).hom ≫
         (φ.homₚ (n - 1)).app (PointedTopCat.pointedPair.obj A) := by
-  let _ : Mono ((reducedToPointedH F (n - 1)).app A) := by
-    dsimp [reducedToPointedH]
-    infer_instance
-  apply (cancel_mono ((reducedToPointedH F (n - 1)).app A)).mp
-  calc
-    ((φ.homₚ n).app (TopPair.of g.right hg) ≫
-        (relativeHIsoReducedOfContractibleAmbient F n g hg hF).hom) ≫
-        (reducedToPointedH F (n - 1)).app A
-      = (φ.homₚ n).app (TopPair.of g.right hg) ≫
-          ((relativeHIsoReducedOfContractibleAmbient F n g hg hF).hom ≫
-            (reducedToPointedH F (n - 1)).app A) := by
-        simp only [Category.assoc]
-    _ = (φ.homₚ n).app (TopPair.of g.right hg) ≫
-          F.boundary n (TopPair.of g.right hg) := by
-        rw [relativeHIsoReducedOfContractibleAmbient_hom_inclusion]
-    _ = E.boundary n (TopPair.of g.right hg) ≫ (φ.hom (n - 1)).app A.right := by
-        have hW : (φ.homₚ n).app (TopPair.of g.right hg) ≫
-              F.boundary n (TopPair.of g.right hg) =
-            E.boundary n (TopPair.of g.right hg) ≫
-              (φ.hom (n - 1)).app A.right := by
-          have h := φ.w n (n - 1)
-          have hP := congrArg (fun α => α.app (TopPair.of g.right hg)) h
-          exact hP.symm
-        exact hW
-    _ = ((relativeHIsoReducedOfContractibleAmbient E n g hg hE).hom ≫
-          (reducedToPointedH E (n - 1)).app A) ≫
-          (φ.hom (n - 1)).app A.right := by
-        rw [← relativeHIsoReducedOfContractibleAmbient_hom_inclusion]
-    _ = (relativeHIsoReducedOfContractibleAmbient E n g hg hE).hom ≫
-          ((reducedToPointedH E (n - 1)).app A ≫
-            (φ.hom (n - 1)).app A.right) := by
-        simp only [Category.assoc]
-    _ = (relativeHIsoReducedOfContractibleAmbient E n g hg hE).hom ≫
-          ((φ.homₚ (n - 1)).app (PointedTopCat.pointedPair.obj A) ≫
-            (reducedToPointedH F (n - 1)).app A) := by
-        rw [reducedToPointedH_naturality_theory]
-    _ = ((relativeHIsoReducedOfContractibleAmbient E n g hg hE).hom ≫
-          (φ.homₚ (n - 1)).app (PointedTopCat.pointedPair.obj A)) ≫
-          (reducedToPointedH F (n - 1)).app A := by
-        simp only [Category.assoc]
+  exact relativeToReduced_naturality φ n g hg
+    (relativeHIsoReducedOfContractibleAmbient_hom_inclusion E n g hg hE)
+    (relativeHIsoReducedOfContractibleAmbient_hom_inclusion F n g hg hF)
 
 end HomologyTheoryData.IsExact
 

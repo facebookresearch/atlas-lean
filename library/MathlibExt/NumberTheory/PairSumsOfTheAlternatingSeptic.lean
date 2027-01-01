@@ -27,180 +27,160 @@ private abbrev resolvent {R : Type*} [Ring R] (x : R) :=
       1400 * x ^ 15 +
     x ^ 21
 
+/-- To show `f ∣ q` over `ZMod p`, it suffices that every root `z` of `f` in a commutative
+`ZMod p`-algebra, where `p = 0`, is a root of `q`. -/
+private lemma dvd_of_forall_aeval_eq_zero {p : ℕ} {f q : (ZMod p)[X]}
+    (h : ∀ (A : Type) [CommRing A] [Algebra (ZMod p) A] (z : A),
+      aeval z f = 0 → (p : A) = 0 → aeval z q = 0) : f ∣ q := by
+  rw [← AdjoinRoot.mk_eq_zero, ← AdjoinRoot.aeval_eq]
+  refine h _ _ (by rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]) ?_
+  rw [← map_natCast (AdjoinRoot.mk f), CharP.cast_eq_zero _ p, map_zero]
+
+/-- The squaring step of repeated squaring in a monoid: if `z ^ k = a`, then
+`z ^ (2 * k) = a ^ 2`. -/
+private lemma pow_two_mul_of_pow_eq {M : Type*} [Monoid M] {z a : M} {k : ℕ} (h : z ^ k = a) :
+    z ^ (2 * k) = a ^ 2 := by
+  rw [pow_mul', h]
+
+/-- The square-and-multiply step of repeated squaring in a monoid: if `z ^ k = a`, then
+`z ^ (2 * k + 1) = a ^ 2 * z`. -/
+private lemma pow_two_mul_add_one_of_pow_eq {M : Type*} [Monoid M] {z a : M} {k : ℕ}
+    (h : z ^ k = a) : z ^ (2 * k + 1) = a ^ 2 * z := by
+  rw [pow_succ, pow_two_mul_of_pow_eq h]
+
+/-- In a commutative ring, if `g` divides `q - t` and `g` is coprime to `t - x`, then `g` is
+coprime to `q - x`. -/
+private lemma isCoprime_sub_of_dvd_sub {R : Type*} [CommRing R] {g q t x : R} (h : g ∣ q - t)
+    (c : IsCoprime g (t - x)) : IsCoprime g (q - x) := by
+  obtain ⟨b, H⟩ := h
+  rw [show q - x = t - x + g * b by rw [← H]; ring]
+  exact c.add_mul_left_right b
+
+/-- For a prime `p`, a polynomial over `ZMod p` of degree from 1 to 3 without roots is
+irreducible. -/
+private lemma irreducible_of_natDegree_le_three_of_eval_ne_zero {p : ℕ} (hp : p.Prime)
+    {g : (ZMod p)[X]} (D : g.natDegree ∈ Finset.Icc 1 3) (h : ∀ t, ¬eval t g = 0) :
+    Irreducible g :=
+  have : Fact p.Prime := ⟨hp⟩
+  irreducible_of_degree_le_three_of_not_isRoot D h
+
 private abbrev factor5Row0 {R : Type*} [Ring R] (x : R) :=
   3 + 3 * x ^ 2 + 2 * x ^ 3 + x ^ 4 + 2 * x ^ 5 + x ^ 7
 
 private lemma factor5Row0Power2 :
     factor5Row0 (X : (ZMod 5)[X]) ∣ X ^ 25 - (2 + 4 * X + 3 * X ^ 3 + 3 * X ^ 4) := by
-  let f := factor5Row0 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + 3 * z ^ 2 + 2 * z ^ 3 + z ^ 4 + 2 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row0, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
-  have h6 : z ^ 6 = z ^ 6 := by
-    calc
-      _ = (z ^ 3) ^ 2 := by ring
-      _ = _ := by
-        rw [h3]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor5Row0, map_sub, map_pow, map_add, map_mul, map_ofNat, aeval_X] at rel ⊢
   have h12 : z ^ 12 = 2 + 4 * z + 3 * z ^ 3 + 3 * z ^ 4 + z ^ 5 + z ^ 6 := by
-    calc
-      _ = (z ^ 6) ^ 2 := by ring
-      _ = _ := by
-        rw [h6]
-        linear_combination
-          (1 + 2 * z + 4 * z ^ 2 + 3 * z ^ 3 + z ^ 5) * rel +
-            (-1 - 2 * z - 3 * z ^ 2 - 4 * z ^ 3 - 4 * z ^ 4 - 5 * z ^ 5 - 3 * z ^ 6 -
-                      3 * z ^ 7 -
-                    2 * z ^ 8 -
-                  z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (1 + 2 * z + 4 * z ^ 2 + 3 * z ^ 3 + z ^ 5) * rel +
+        (-1 - 2 * z - 3 * z ^ 2 - 4 * z ^ 3 - 4 * z ^ 4 - 5 * z ^ 5 - 3 * z ^ 6 -
+                  3 * z ^ 7 -
+                2 * z ^ 8 -
+              z ^ 9 -
+            z ^ 10) *
+          ch
   have h25 : z ^ 25 = 2 + 4 * z + 3 * z ^ 3 + 3 * z ^ 4 := by
-    calc
-      _ = (z ^ 12) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h12]
-        linear_combination
-          (1 + z ^ 2 + 2 * z ^ 3 + 2 * z ^ 5 + z ^ 6) * rel +
-            (-1 + 2 * z ^ 2 + z ^ 3 + z ^ 4 + 4 * z ^ 5 + 4 * z ^ 6 + 2 * z ^ 7 + 3 * z ^ 8 +
-                    2 * z ^ 9 +
-                  z ^ 10 +
-                z ^ 11) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change (AdjoinRoot.mk f) (X ^ 25 - (2 + 4 * X + 3 * X ^ 3 + 3 * X ^ 4)) = 0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h12).trans ?_
+    linear_combination
+      (1 + z ^ 2 + 2 * z ^ 3 + 2 * z ^ 5 + z ^ 6) * rel +
+        (-1 + 2 * z ^ 2 + z ^ 3 + z ^ 4 + 4 * z ^ 5 + 4 * z ^ 6 + 2 * z ^ 7 + 3 * z ^ 8 +
+                2 * z ^ 9 +
+              z ^ 10 +
+            z ^ 11) *
+          ch
   exact sub_eq_zero.mpr h25
 
 private lemma factor5Row0Coprime2 : IsCoprime (factor5Row0 (X : (ZMod 5)[X])) (X ^ 25 - X) := by
-  let g := factor5Row0 (X : (ZMod 5)[X]);
-  let t : (ZMod 5)[X] := 2 + 4 * X + 3 * X ^ 3 + 3 * X ^ 4
-  obtain ⟨b, H⟩ := factor5Row0Power2; change X ^ 25 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor5Row0]; have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
-    use 4 * X + 2 * X ^ 2 + X ^ 3, 3 + 2 * X + 4 * X ^ 2 + 2 * X ^ 3 + 3 * X ^ 5 + 3 * X ^ 6
-    linear_combination
-      (1 + 5 * X + 4 * X ^ 2 + 8 * X ^ 3 + 7 * X ^ 4 + 7 * X ^ 5 + 9 * X ^ 6 + 4 * X ^ 7 +
-              3 * X ^ 8 +
-            4 * X ^ 9 +
-          2 * X ^ 10) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor5Row0Power2 ?_
+  have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
+  dsimp only [factor5Row0]
+  use 4 * X + 2 * X ^ 2 + X ^ 3, 3 + 2 * X + 4 * X ^ 2 + 2 * X ^ 3 + 3 * X ^ 5 + 3 * X ^ 6
+  linear_combination
+    (1 + 5 * X + 4 * X ^ 2 + 8 * X ^ 3 + 7 * X ^ 4 + 7 * X ^ 5 + 9 * X ^ 6 + 4 * X ^ 7 +
+            3 * X ^ 8 +
+          4 * X ^ 9 +
+        2 * X ^ 10) *
+      ch
 
 private lemma factor5Row0Power3 :
     factor5Row0 (X : (ZMod 5)[X]) ∣ X ^ 125 - (1 + 3 * X + 3 * X ^ 2 + X ^ 4 + 3 * X ^ 5) := by
-  let f := factor5Row0 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + 3 * z ^ 2 + 2 * z ^ 3 + z ^ 4 + 2 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row0, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor5Row0, map_sub, map_pow, map_add, map_mul, map_ofNat, map_one, aeval_X] at rel ⊢
   have h7 : z ^ 7 = 2 + 2 * z ^ 2 + 3 * z ^ 3 + 4 * z ^ 4 + 3 * z ^ 5 := by
-    calc
-      _ = (z ^ 3) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h3]
-        linear_combination (1) * rel + (-1 - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
+    linear_combination (1) * rel + (-1 - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
   have h15 : z ^ 15 = 2 + 2 * z + 4 * z ^ 2 + 2 * z ^ 3 + 3 * z ^ 4 := by
-    calc
-      _ = (z ^ 7) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h7]
-        linear_combination
-          (1 + 4 * z + z ^ 2 + 4 * z ^ 3 + 4 * z ^ 4) * rel +
-            (-1 - 2 * z - 2 * z ^ 2 - 4 * z ^ 3 - 3 * z ^ 4 - z ^ 6 + 2 * z ^ 7 + 4 * z ^ 8 +
-                    5 * z ^ 9 +
-                  4 * z ^ 10 +
-                z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h7).trans ?_
+    linear_combination
+      (1 + 4 * z + z ^ 2 + 4 * z ^ 3 + 4 * z ^ 4) * rel +
+        (-1 - 2 * z - 2 * z ^ 2 - 4 * z ^ 3 - 3 * z ^ 4 - z ^ 6 + 2 * z ^ 7 + 4 * z ^ 8 +
+                5 * z ^ 9 +
+              4 * z ^ 10 +
+            z ^ 11) *
+          ch
   have h31 : z ^ 31 = 3 * z + z ^ 2 + 4 * z ^ 3 + 3 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 15) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h15]
-        linear_combination
-          (2 * z + 4 * z ^ 2) * rel +
-            (-z - z ^ 2 + 2 * z ^ 3 + z ^ 4 + 5 * z ^ 5 + 4 * z ^ 6 + 4 * z ^ 7 + 2 * z ^ 8 +
-                z ^ 9) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h15).trans ?_
+    linear_combination
+      (2 * z + 4 * z ^ 2) * rel +
+        (-z - z ^ 2 + 2 * z ^ 3 + z ^ 4 + 5 * z ^ 5 + 4 * z ^ 6 + 4 * z ^ 7 + 2 * z ^ 8 +
+            z ^ 9) *
+          ch
   have h62 : z ^ 62 = 1 + 2 * z ^ 2 + 2 * z ^ 3 + 4 * z ^ 4 := by
-    calc
-      _ = (z ^ 31) ^ 2 := by ring
-      _ = _ := by
-        rw [h31]
-        linear_combination
-          (3 + z ^ 2 + z ^ 3) * rel +
-            (-2 - z ^ 2 - z ^ 3 + 3 * z ^ 4 + 3 * z ^ 5 + 5 * z ^ 6 + 4 * z ^ 7 + 3 * z ^ 8 +
-                z ^ 9) *
-              ch
+    refine (pow_two_mul_of_pow_eq h31).trans ?_
+    linear_combination
+      (3 + z ^ 2 + z ^ 3) * rel +
+        (-2 - z ^ 2 - z ^ 3 + 3 * z ^ 4 + 3 * z ^ 5 + 5 * z ^ 6 + 4 * z ^ 7 + 3 * z ^ 8 +
+            z ^ 9) *
+          ch
   have h125 : z ^ 125 = 1 + 3 * z + 3 * z ^ 2 + z ^ 4 + 3 * z ^ 5 := by
-    calc
-      _ = (z ^ 62) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h62]
-        linear_combination
-          (3 + z + z ^ 2) * rel +
-            (-2 - z - 3 * z ^ 2 - z ^ 3 - z ^ 4 + z ^ 6 + 3 * z ^ 7 + 3 * z ^ 8 + 3 * z ^ 9) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change (AdjoinRoot.mk f) (X ^ 125 - (1 + 3 * X + 3 * X ^ 2 + X ^ 4 + 3 * X ^ 5)) = 0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h62).trans ?_
+    linear_combination
+      (3 + z + z ^ 2) * rel +
+        (-2 - z - 3 * z ^ 2 - z ^ 3 - z ^ 4 + z ^ 6 + 3 * z ^ 7 + 3 * z ^ 8 + 3 * z ^ 9) *
+          ch
   exact sub_eq_zero.mpr h125
 
 private lemma factor5Row0Coprime3 : IsCoprime (factor5Row0 (X : (ZMod 5)[X])) (X ^ 125 - X) := by
-  let g := factor5Row0 (X : (ZMod 5)[X]);
-  let t : (ZMod 5)[X] := 1 + 3 * X + 3 * X ^ 2 + X ^ 4 + 3 * X ^ 5
-  obtain ⟨b, H⟩ := factor5Row0Power3; change X ^ 125 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor5Row0]; have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
-    use 3 + 4 * X + 2 * X ^ 2 + X ^ 3 + 3 * X ^ 4, 2 + 4 * X + X ^ 2 + 4 * X ^ 4 + 4 * X ^ 6
-    linear_combination
-      (2 + 4 * X + 6 * X ^ 2 + 7 * X ^ 3 + 7 * X ^ 4 + 7 * X ^ 5 + 10 * X ^ 6 + 5 * X ^ 7 +
-                5 * X ^ 8 +
-              4 * X ^ 9 +
-            X ^ 10 +
-          3 * X ^ 11) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor5Row0Power3 ?_
+  have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
+  dsimp only [factor5Row0]
+  use 3 + 4 * X + 2 * X ^ 2 + X ^ 3 + 3 * X ^ 4, 2 + 4 * X + X ^ 2 + 4 * X ^ 4 + 4 * X ^ 6
+  linear_combination
+    (2 + 4 * X + 6 * X ^ 2 + 7 * X ^ 3 + 7 * X ^ 4 + 7 * X ^ 5 + 10 * X ^ 6 + 5 * X ^ 7 +
+              5 * X ^ 8 +
+            4 * X ^ 9 +
+          X ^ 10 +
+        3 * X ^ 11) *
+      ch
+
+private lemma irreducible_of_degree_le_seven_of_isCoprime {p : ℕ} [hp : Fact p.Prime]
+    {g : (ZMod p)[X]} (D : g.natDegree ∈ Finset.Icc 1 7)
+    (c₂ : IsCoprime g (X ^ p ^ 2 - X)) (c₃ : IsCoprime g (X ^ p ^ 3 - X)) :
+    Irreducible g := by
+  rw [Finset.mem_Icc] at D
+  apply (irreducible_iff_lt_natDegree_lt (ne_zero_of_natDegree_gt D.1)
+    (g.not_isUnit_of_natDegree_pos D.1)).mpr
+  intro h mon deg dv
+  rw [Finset.mem_Ioc] at deg
+  obtain ⟨a, I, div⟩ := exists_irreducible_of_natDegree_pos deg.1
+  have le := natDegree_le_of_dvd div mon.ne_zero
+  have pos := I.natDegree_pos
+  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ p ^ k - X)) : False := by
+    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
+    exact I.not_isUnit (c.isUnit_of_dvd' (div.trans dv) (by simpa using V))
+  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
+  rcases v with h | h | h
+  · exact stop 2 (by rw [h]; decide) c₂
+  · exact stop 2 (by rw [h]) c₂
+  · exact stop 3 (by rw [h]) c₃
+
+private lemma factor5Row0NatDegree : (factor5Row0 (X : (ZMod 5)[X])).natDegree = 7 := by
+  dsimp only [factor5Row0]; compute_degree!
 
 private lemma factor5Row0Irr : Irreducible (factor5Row0 (X : (ZMod 5)[X])) := by
   let primeModulus : Fact (Nat.Prime 5) := ⟨by decide⟩
-  let g := factor5Row0 (X : (ZMod 5)[X]);
-  have D : g.natDegree = 7 := by dsimp [g, factor5Row0]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor5Row0]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 5 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor5Row0Coprime2
-  · exact stop 2 (by rw [h]) factor5Row0Coprime2
-  · exact stop 3 (by rw [h]) factor5Row0Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [factor5Row0NatDegree]; decide)
+    factor5Row0Coprime2 factor5Row0Coprime3
 
 private abbrev factor5Row1 {R : Type*} [Ring R] (x : R) :=
   3 + 3 * x + x ^ 2 + 4 * x ^ 3 + x ^ 4 + 4 * x ^ 5 + x ^ 7
@@ -208,366 +188,206 @@ private abbrev factor5Row1 {R : Type*} [Ring R] (x : R) :=
 private lemma factor5Row1Power2 :
     factor5Row1 (X : (ZMod 5)[X]) ∣
       X ^ 25 - (2 * X ^ 2 + 4 * X ^ 3 + 2 * X ^ 4 + 4 * X ^ 5 + 2 * X ^ 6) := by
-  let f := factor5Row1 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + 3 * z + z ^ 2 + 4 * z ^ 3 + z ^ 4 + 4 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row1, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
-  have h6 : z ^ 6 = z ^ 6 := by
-    calc
-      _ = (z ^ 3) ^ 2 := by ring
-      _ = _ := by
-        rw [h3]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor5Row1, map_sub, map_pow, map_add, map_mul, map_ofNat, aeval_X] at rel ⊢
   have h12 : z ^ 12 = 4 + 3 * z + 3 * z ^ 4 + z ^ 6 := by
-    calc
-      _ = (z ^ 6) ^ 2 := by ring
-      _ = _ := by
-        rw [h6]
-        linear_combination
-          (2 + 2 * z + 4 * z ^ 2 + z ^ 3 + z ^ 5) * rel +
-            (-2 - 3 * z - 4 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 6 * z ^ 5 - 4 * z ^ 6 -
-                      4 * z ^ 7 -
-                    2 * z ^ 8 -
-                  z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (2 + 2 * z + 4 * z ^ 2 + z ^ 3 + z ^ 5) * rel +
+        (-2 - 3 * z - 4 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 6 * z ^ 5 - 4 * z ^ 6 -
+                  4 * z ^ 7 -
+                2 * z ^ 8 -
+              z ^ 9 -
+            z ^ 10) *
+          ch
   have h25 : z ^ 25 = 2 * z ^ 2 + 4 * z ^ 3 + 2 * z ^ 4 + 4 * z ^ 5 + 2 * z ^ 6 := by
-    calc
-      _ = (z ^ 12) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h12]
-        linear_combination
-          (2 * z + 2 * z ^ 2 + 4 * z ^ 3 + 2 * z ^ 4 + z ^ 6) * rel +
-            (2 * z + 2 * z ^ 2 - 3 * z ^ 3 - 6 * z ^ 4 - 3 * z ^ 6 - 3 * z ^ 7 - 3 * z ^ 8 -
-                  z ^ 9 -
-                z ^ 10) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change
-    (AdjoinRoot.mk f) (X ^ 25 - (2 * X ^ 2 + 4 * X ^ 3 + 2 * X ^ 4 + 4 * X ^ 5 + 2 * X ^ 6)) =
-      0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h12).trans ?_
+    linear_combination
+      (2 * z + 2 * z ^ 2 + 4 * z ^ 3 + 2 * z ^ 4 + z ^ 6) * rel +
+        (2 * z + 2 * z ^ 2 - 3 * z ^ 3 - 6 * z ^ 4 - 3 * z ^ 6 - 3 * z ^ 7 - 3 * z ^ 8 -
+              z ^ 9 -
+            z ^ 10) *
+          ch
   exact sub_eq_zero.mpr h25
 
 private lemma factor5Row1Coprime2 : IsCoprime (factor5Row1 (X : (ZMod 5)[X])) (X ^ 25 - X) := by
-  let g := factor5Row1 (X : (ZMod 5)[X]);
-  let t : (ZMod 5)[X] := 2 * X ^ 2 + 4 * X ^ 3 + 2 * X ^ 4 + 4 * X ^ 5 + 2 * X ^ 6
-  obtain ⟨b, H⟩ := factor5Row1Power2; change X ^ 25 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor5Row1]; have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
-    use 2 + 4 * X + 4 * X ^ 2 + 4 * X ^ 3 + 4 * X ^ 4 + 4 * X ^ 5,
-      3 + 2 * X + 2 * X ^ 2 + 4 * X ^ 3 + 3 * X ^ 4 + 2 * X ^ 5 + 3 * X ^ 6
-    linear_combination
-      (1 + 3 * X + 6 * X ^ 2 + 10 * X ^ 3 + 12 * X ^ 4 + 17 * X ^ 5 + 18 * X ^ 6 +
-                    15 * X ^ 7 +
-                  16 * X ^ 8 +
-                12 * X ^ 9 +
-              8 * X ^ 10 +
-            4 * X ^ 11 +
-          2 * X ^ 12) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor5Row1Power2 ?_
+  have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
+  dsimp only [factor5Row1]
+  use 2 + 4 * X + 4 * X ^ 2 + 4 * X ^ 3 + 4 * X ^ 4 + 4 * X ^ 5,
+    3 + 2 * X + 2 * X ^ 2 + 4 * X ^ 3 + 3 * X ^ 4 + 2 * X ^ 5 + 3 * X ^ 6
+  linear_combination
+    (1 + 3 * X + 6 * X ^ 2 + 10 * X ^ 3 + 12 * X ^ 4 + 17 * X ^ 5 + 18 * X ^ 6 +
+                  15 * X ^ 7 +
+                16 * X ^ 8 +
+              12 * X ^ 9 +
+            8 * X ^ 10 +
+          4 * X ^ 11 +
+        2 * X ^ 12) *
+      ch
 
 private lemma factor5Row1Power3 :
     factor5Row1 (X : (ZMod 5)[X]) ∣
       X ^ 125 - (2 * X + 2 * X ^ 2 + 3 * X ^ 3 + 4 * X ^ 4 + X ^ 5 + 2 * X ^ 6) := by
-  let f := factor5Row1 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + 3 * z + z ^ 2 + 4 * z ^ 3 + z ^ 4 + 4 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row1, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor5Row1, map_sub, map_pow, map_add, map_mul, map_ofNat, aeval_X] at rel ⊢
   have h7 : z ^ 7 = 2 + 2 * z + 4 * z ^ 2 + z ^ 3 + 4 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 3) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h3]
-        linear_combination (1) * rel + (-1 - z - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
+    linear_combination (1) * rel + (-1 - z - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
   have h15 : z ^ 15 = 3 + 3 * z + 3 * z ^ 2 + 3 * z ^ 4 + 4 * z ^ 6 := by
-    calc
-      _ = (z ^ 7) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h7]
-        linear_combination
-          (4 + 3 * z + 4 * z ^ 2 + 3 * z ^ 3 + z ^ 4) * rel +
-            (-3 - 4 * z - 4 * z ^ 2 - 4 * z ^ 3 - 3 * z ^ 4 - z ^ 5 - z ^ 6 + 2 * z ^ 7 +
-                  2 * z ^ 9 +
-                z ^ 10) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h7).trans ?_
+    linear_combination
+      (4 + 3 * z + 4 * z ^ 2 + 3 * z ^ 3 + z ^ 4) * rel +
+        (-3 - 4 * z - 4 * z ^ 2 - 4 * z ^ 3 - 3 * z ^ 4 - z ^ 5 - z ^ 6 + 2 * z ^ 7 +
+              2 * z ^ 9 +
+            z ^ 10) *
+          ch
   have h31 : z ^ 31 = 3 + z + z ^ 2 + 4 * z ^ 5 + 2 * z ^ 6 := by
-    calc
-      _ = (z ^ 15) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h15]
-        linear_combination
-          (4 + 2 * z + 4 * z ^ 2 + 4 * z ^ 3 + z ^ 6) * rel +
-            (-3 - 2 * z - z ^ 2 - 3 * z ^ 3 - 2 * z ^ 4 - 3 * z ^ 5 - 3 * z ^ 6 + 3 * z ^ 7 +
-                        z ^ 8 +
-                      5 * z ^ 9 -
-                    z ^ 10 +
-                  4 * z ^ 11 +
-                3 * z ^ 13) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h15).trans ?_
+    linear_combination
+      (4 + 2 * z + 4 * z ^ 2 + 4 * z ^ 3 + z ^ 6) * rel +
+        (-3 - 2 * z - z ^ 2 - 3 * z ^ 3 - 2 * z ^ 4 - 3 * z ^ 5 - 3 * z ^ 6 + 3 * z ^ 7 +
+                    z ^ 8 +
+                  5 * z ^ 9 -
+                z ^ 10 +
+              4 * z ^ 11 +
+            3 * z ^ 13) *
+          ch
   have h62 : z ^ 62 = 1 + 2 * z + 4 * z ^ 2 + 2 * z ^ 4 + 2 * z ^ 6 := by
-    calc
-      _ = (z ^ 31) ^ 2 := by ring
-      _ = _ := by
-        rw [h31]
-        linear_combination
-          (1 + 2 * z + 2 * z ^ 2 + z ^ 4 + 4 * z ^ 5) * rel +
-            (1 - z - 2 * z ^ 2 - 2 * z ^ 3 - 3 * z ^ 4 - z ^ 5 - z ^ 6 - z ^ 7 - 3 * z ^ 8 -
-                  2 * z ^ 9 +
-                3 * z ^ 11) *
-              ch
+    refine (pow_two_mul_of_pow_eq h31).trans ?_
+    linear_combination
+      (1 + 2 * z + 2 * z ^ 2 + z ^ 4 + 4 * z ^ 5) * rel +
+        (1 - z - 2 * z ^ 2 - 2 * z ^ 3 - 3 * z ^ 4 - z ^ 5 - z ^ 6 - z ^ 7 - 3 * z ^ 8 -
+              2 * z ^ 9 +
+            3 * z ^ 11) *
+          ch
   have h125 : z ^ 125 = 2 * z + 2 * z ^ 2 + 3 * z ^ 3 + 4 * z ^ 4 + z ^ 5 + 2 * z ^ 6 := by
-    calc
-      _ = (z ^ 62) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h62]
-        linear_combination
-          (3 * z + z ^ 2 + z ^ 3 + 2 * z ^ 4 + 4 * z ^ 6) * rel +
-            (-2 * z - 2 * z ^ 2 - 2 * z ^ 4 + z ^ 5 - 5 * z ^ 6 - z ^ 7 - z ^ 8 - z ^ 9 -
-                  z ^ 10 -
-                2 * z ^ 11) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change
-    (AdjoinRoot.mk f)
-        (X ^ 125 - (2 * X + 2 * X ^ 2 + 3 * X ^ 3 + 4 * X ^ 4 + X ^ 5 + 2 * X ^ 6)) =
-      0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h62).trans ?_
+    linear_combination
+      (3 * z + z ^ 2 + z ^ 3 + 2 * z ^ 4 + 4 * z ^ 6) * rel +
+        (-2 * z - 2 * z ^ 2 - 2 * z ^ 4 + z ^ 5 - 5 * z ^ 6 - z ^ 7 - z ^ 8 - z ^ 9 -
+              z ^ 10 -
+            2 * z ^ 11) *
+          ch
   exact sub_eq_zero.mpr h125
 
 private lemma factor5Row1Coprime3 : IsCoprime (factor5Row1 (X : (ZMod 5)[X])) (X ^ 125 - X) := by
-  let g := factor5Row1 (X : (ZMod 5)[X]);
-  let t : (ZMod 5)[X] := 2 * X + 2 * X ^ 2 + 3 * X ^ 3 + 4 * X ^ 4 + X ^ 5 + 2 * X ^ 6
-  obtain ⟨b, H⟩ := factor5Row1Power3; change X ^ 125 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor5Row1]; have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
-    use 2 + 4 * X + 3 * X ^ 2 + 2 * X ^ 3 + 2 * X ^ 5,
-      2 + 3 * X + X ^ 2 + 4 * X ^ 3 + 3 * X ^ 4 + 3 * X ^ 5 + 4 * X ^ 6
-    linear_combination
-      (1 + 4 * X + 6 * X ^ 2 + 8 * X ^ 3 + 10 * X ^ 4 + 12 * X ^ 5 + 13 * X ^ 6 + 12 * X ^ 7 +
-                  11 * X ^ 8 +
-                8 * X ^ 9 +
-              7 * X ^ 10 +
-            2 * X ^ 11 +
-          2 * X ^ 12) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor5Row1Power3 ?_
+  have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
+  dsimp only [factor5Row1]
+  use 2 + 4 * X + 3 * X ^ 2 + 2 * X ^ 3 + 2 * X ^ 5,
+    2 + 3 * X + X ^ 2 + 4 * X ^ 3 + 3 * X ^ 4 + 3 * X ^ 5 + 4 * X ^ 6
+  linear_combination
+    (1 + 4 * X + 6 * X ^ 2 + 8 * X ^ 3 + 10 * X ^ 4 + 12 * X ^ 5 + 13 * X ^ 6 + 12 * X ^ 7 +
+                11 * X ^ 8 +
+              8 * X ^ 9 +
+            7 * X ^ 10 +
+          2 * X ^ 11 +
+        2 * X ^ 12) *
+      ch
+
+private lemma factor5Row1NatDegree : (factor5Row1 (X : (ZMod 5)[X])).natDegree = 7 := by
+  dsimp only [factor5Row1]; compute_degree!
 
 private lemma factor5Row1Irr : Irreducible (factor5Row1 (X : (ZMod 5)[X])) := by
   let primeModulus : Fact (Nat.Prime 5) := ⟨by decide⟩
-  let g := factor5Row1 (X : (ZMod 5)[X]);
-  have D : g.natDegree = 7 := by dsimp [g, factor5Row1]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor5Row1]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 5 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor5Row1Coprime2
-  · exact stop 2 (by rw [h]) factor5Row1Coprime2
-  · exact stop 3 (by rw [h]) factor5Row1Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [factor5Row1NatDegree]; decide)
+    factor5Row1Coprime2 factor5Row1Coprime3
 
 private abbrev factor5Row2 {R : Type*} [Ring R] (x : R) :=
   3 + x + 4 * x ^ 2 + 2 * x ^ 3 + 3 * x ^ 4 + 4 * x ^ 5 + x ^ 7
 
 private lemma factor5Row2Power2 :
     factor5Row2 (X : (ZMod 5)[X]) ∣ X ^ 25 - (1 + 2 * X ^ 2 + 2 * X ^ 3 + 3 * X ^ 4) := by
-  let f := factor5Row2 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + z + 4 * z ^ 2 + 2 * z ^ 3 + 3 * z ^ 4 + 4 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row2, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
-  have h6 : z ^ 6 = z ^ 6 := by
-    calc
-      _ = (z ^ 3) ^ 2 := by ring
-      _ = _ := by
-        rw [h3]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor5Row2, map_sub, map_pow, map_add, map_mul, map_ofNat, map_one, aeval_X] at rel ⊢
   have h12 : z ^ 12 = 3 * z + 4 * z ^ 3 + 3 * z ^ 4 + 2 * z ^ 5 := by
-    calc
-      _ = (z ^ 6) ^ 2 := by ring
-      _ = _ := by
-        rw [h6]
-        linear_combination
-          (4 * z + 2 * z ^ 2 + z ^ 3 + z ^ 5) * rel +
-            (-3 * z - 2 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 5 * z ^ 5 - 5 * z ^ 6 - 3 * z ^ 7 -
-                    2 * z ^ 8 -
-                  z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (4 * z + 2 * z ^ 2 + z ^ 3 + z ^ 5) * rel +
+        (-3 * z - 2 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 5 * z ^ 5 - 5 * z ^ 6 - 3 * z ^ 7 -
+                2 * z ^ 8 -
+              z ^ 9 -
+            z ^ 10) *
+          ch
   have h25 : z ^ 25 = 1 + 2 * z ^ 2 + 2 * z ^ 3 + 3 * z ^ 4 := by
-    calc
-      _ = (z ^ 12) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h12]
-        linear_combination
-          (3 + 4 * z + 4 * z ^ 2 + 2 * z ^ 3 + 4 * z ^ 4) * rel +
-            (-2 - 3 * z - 6 * z ^ 2 - 5 * z ^ 3 - 10 * z ^ 4 - 4 * z ^ 5 - 6 * z ^ 6 - z ^ 7 +
-                  z ^ 9 +
-                2 * z ^ 10) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change (AdjoinRoot.mk f) (X ^ 25 - (1 + 2 * X ^ 2 + 2 * X ^ 3 + 3 * X ^ 4)) = 0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h12).trans ?_
+    linear_combination
+      (3 + 4 * z + 4 * z ^ 2 + 2 * z ^ 3 + 4 * z ^ 4) * rel +
+        (-2 - 3 * z - 6 * z ^ 2 - 5 * z ^ 3 - 10 * z ^ 4 - 4 * z ^ 5 - 6 * z ^ 6 - z ^ 7 +
+              z ^ 9 +
+            2 * z ^ 10) *
+          ch
   exact sub_eq_zero.mpr h25
 
 private lemma factor5Row2Coprime2 : IsCoprime (factor5Row2 (X : (ZMod 5)[X])) (X ^ 25 - X) := by
-  let g := factor5Row2 (X : (ZMod 5)[X]);
-  let t : (ZMod 5)[X] := 1 + 2 * X ^ 2 + 2 * X ^ 3 + 3 * X ^ 4
-  obtain ⟨b, H⟩ := factor5Row2Power2; change X ^ 25 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor5Row2]; have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
-    use 4 + X + 3 * X ^ 2 + 3 * X ^ 3,
-      4 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3 + X ^ 4 + 3 * X ^ 5 + 4 * X ^ 6
-    linear_combination
-      (3 + X + 7 * X ^ 2 + 7 * X ^ 3 + 10 * X ^ 4 + 11 * X ^ 5 + 7 * X ^ 6 + 7 * X ^ 7 +
-              6 * X ^ 8 +
-            4 * X ^ 9 +
-          3 * X ^ 10) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor5Row2Power2 ?_
+  have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
+  dsimp only [factor5Row2]
+  use 4 + X + 3 * X ^ 2 + 3 * X ^ 3,
+    4 + 2 * X + 3 * X ^ 2 + 2 * X ^ 3 + X ^ 4 + 3 * X ^ 5 + 4 * X ^ 6
+  linear_combination
+    (3 + X + 7 * X ^ 2 + 7 * X ^ 3 + 10 * X ^ 4 + 11 * X ^ 5 + 7 * X ^ 6 + 7 * X ^ 7 +
+            6 * X ^ 8 +
+          4 * X ^ 9 +
+        3 * X ^ 10) *
+      ch
 
 private lemma factor5Row2Power3 :
     factor5Row2 (X : (ZMod 5)[X]) ∣ X ^ 125 - (2 * X ^ 2 + 4 * X ^ 4 + X ^ 5) := by
-  let f := factor5Row2 (X : (ZMod 5)[X]); let z := AdjoinRoot.root f
-  have rel : 3 + z + 4 * z ^ 2 + 2 * z ^ 3 + 3 * z ^ 4 + 4 * z ^ 5 + z ^ 7 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor5Row2, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (5 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 5)[X]) 5)
-  have h3 : z ^ 3 = z ^ 3 := by
-    calc
-      _ = (z ^ 1) ^ 2 * z := by ring
-      _ = _ := by
-        rw [pow_one]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor5Row2, map_sub, map_pow, map_add, map_mul, map_ofNat, aeval_X] at rel ⊢
   have h7 : z ^ 7 = 2 + 4 * z + z ^ 2 + 3 * z ^ 3 + 2 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 3) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h3]
-        linear_combination (1) * rel + (-1 - z - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
+    linear_combination (1) * rel + (-1 - z - z ^ 2 - z ^ 3 - z ^ 4 - z ^ 5) * ch
   have h15 : z ^ 15 = 1 + z + z ^ 2 + z ^ 3 + 2 * z ^ 5 + z ^ 6 := by
-    calc
-      _ = (z ^ 7) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h7]
-        linear_combination
-          (3 + z ^ 2 + 4 * z ^ 3 + z ^ 4) * rel + (-2 + 2 * z ^ 6 - z ^ 8 + z ^ 9) * ch
+    refine (pow_two_mul_add_one_of_pow_eq h7).trans ?_
+    linear_combination
+      (3 + z ^ 2 + 4 * z ^ 3 + z ^ 4) * rel + (-2 + 2 * z ^ 6 - z ^ 8 + z ^ 9) * ch
   have h31 : z ^ 31 = 1 + 2 * z + 2 * z ^ 2 + 3 * z ^ 3 + 2 * z ^ 5 + 4 * z ^ 6 := by
-    calc
-      _ = (z ^ 15) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h15]
-        linear_combination
-          (3 + 2 * z + 2 * z ^ 2 + 3 * z ^ 3 + 4 * z ^ 5 + z ^ 6) * rel +
-            (-2 - 2 * z - 4 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 9 * z ^ 5 - 5 * z ^ 6 -
-                      6 * z ^ 7 -
-                    4 * z ^ 8 -
-                  2 * z ^ 9 -
-                4 * z ^ 10) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h15).trans ?_
+    linear_combination
+      (3 + 2 * z + 2 * z ^ 2 + 3 * z ^ 3 + 4 * z ^ 5 + z ^ 6) * rel +
+        (-2 - 2 * z - 4 * z ^ 2 - 5 * z ^ 3 - 4 * z ^ 4 - 9 * z ^ 5 - 5 * z ^ 6 -
+                  6 * z ^ 7 -
+                4 * z ^ 8 -
+              2 * z ^ 9 -
+            4 * z ^ 10) *
+          ch
   have h62 : z ^ 62 = 1 + 4 * z ^ 2 + 4 * z ^ 4 + 4 * z ^ 5 + 2 * z ^ 6 := by
-    calc
-      _ = (z ^ 31) ^ 2 := by ring
-      _ = _ := by
-        rw [h31]
-        linear_combination
-          (3 * z + 2 * z ^ 2 + z ^ 4 + z ^ 5) * rel +
-            (-z - z ^ 2 - z ^ 4 - z ^ 5 + 2 * z ^ 7 + 4 * z ^ 8 + 3 * z ^ 9 + 3 * z ^ 11 +
-                3 * z ^ 12) *
-              ch
+    refine (pow_two_mul_of_pow_eq h31).trans ?_
+    linear_combination
+      (3 * z + 2 * z ^ 2 + z ^ 4 + z ^ 5) * rel +
+        (-z - z ^ 2 - z ^ 4 - z ^ 5 + 2 * z ^ 7 + 4 * z ^ 8 + 3 * z ^ 9 + 3 * z ^ 11 +
+            3 * z ^ 12) *
+          ch
   have h125 : z ^ 125 = 2 * z ^ 2 + 4 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 62) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h62]
-        linear_combination
-          (2 * z + 2 * z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 + 4 * z ^ 6) * rel +
-            (-z - 2 * z ^ 2 - z ^ 3 - 4 * z ^ 4 + z ^ 5 - 5 * z ^ 6 + 3 * z ^ 7 + z ^ 8 +
-                      3 * z ^ 9 +
-                    3 * z ^ 10 +
-                  3 * z ^ 11 +
-                3 * z ^ 12) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change (AdjoinRoot.mk f) (X ^ 125 - (2 * X ^ 2 + 4 * X ^ 4 + X ^ 5)) = 0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h62).trans ?_
+    linear_combination
+      (2 * z + 2 * z ^ 2 + z ^ 3 + z ^ 4 + z ^ 5 + 4 * z ^ 6) * rel +
+        (-z - 2 * z ^ 2 - z ^ 3 - 4 * z ^ 4 + z ^ 5 - 5 * z ^ 6 + 3 * z ^ 7 + z ^ 8 +
+                  3 * z ^ 9 +
+                3 * z ^ 10 +
+              3 * z ^ 11 +
+            3 * z ^ 12) *
+          ch
   exact sub_eq_zero.mpr h125
 
 private lemma factor5Row2Coprime3 : IsCoprime (factor5Row2 (X : (ZMod 5)[X])) (X ^ 125 - X) := by
-  let g := factor5Row2 (X : (ZMod 5)[X]); let t : (ZMod 5)[X] := 2 * X ^ 2 + 4 * X ^ 4 + X ^ 5
-  obtain ⟨b, H⟩ := factor5Row2Power3; change X ^ 125 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor5Row2]; have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
-    use 2 + 3 * X ^ 2 + 2 * X ^ 4, 2 + X + 4 * X ^ 2 + 2 * X ^ 4 + 3 * X ^ 5 + 3 * X ^ 6
-    linear_combination
-      (1 + 4 * X ^ 2 + X ^ 3 + 8 * X ^ 4 + 4 * X ^ 5 + 7 * X ^ 6 + 5 * X ^ 7 + 4 * X ^ 8 +
-              5 * X ^ 9 +
-            3 * X ^ 10 +
-          X ^ 11) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor5Row2Power3 ?_
+  have ch : (5 : (ZMod 5)[X]) = 0 := CharP.cast_eq_zero _ 5
+  dsimp only [factor5Row2]
+  use 2 + 3 * X ^ 2 + 2 * X ^ 4, 2 + X + 4 * X ^ 2 + 2 * X ^ 4 + 3 * X ^ 5 + 3 * X ^ 6
+  linear_combination
+    (1 + 4 * X ^ 2 + X ^ 3 + 8 * X ^ 4 + 4 * X ^ 5 + 7 * X ^ 6 + 5 * X ^ 7 + 4 * X ^ 8 +
+            5 * X ^ 9 +
+          3 * X ^ 10 +
+        X ^ 11) *
+      ch
+
+private lemma factor5Row2NatDegree : (factor5Row2 (X : (ZMod 5)[X])).natDegree = 7 := by
+  dsimp only [factor5Row2]; compute_degree!
 
 private lemma factor5Row2Irr : Irreducible (factor5Row2 (X : (ZMod 5)[X])) := by
   let primeModulus : Fact (Nat.Prime 5) := ⟨by decide⟩
-  let g := factor5Row2 (X : (ZMod 5)[X]);
-  have D : g.natDegree = 7 := by dsimp [g, factor5Row2]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor5Row2]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 5 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor5Row2Coprime2
-  · exact stop 2 (by rw [h]) factor5Row2Coprime2
-  · exact stop 3 (by rw [h]) factor5Row2Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [factor5Row2NatDegree]; decide)
+    factor5Row2Coprime2 factor5Row2Coprime3
 
 private lemma profile5 :
     resolvent (X : (ZMod 5)[X]) = factor5Row0 X * factor5Row1 X * factor5Row2 X := by
@@ -599,33 +419,14 @@ private lemma factors5 :
   let primeModulus : Fact (Nat.Prime 5) := ⟨by decide⟩
   refine ⟨[factor5Row0 X, factor5Row1 X, factor5Row2 X], ?_, ?_, ?_, ?_⟩
   · rw [profile5]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl
-  · have D0 : (factor5Row0 (X : (ZMod 5)[X])).natDegree = 7 := by
-      dsimp [factor5Row0];
-      compute_degree!
-    have D1 : (factor5Row1 (X : (ZMod 5)[X])).natDegree = 7 := by
-      dsimp [factor5Row1];
-      compute_degree!
-    have D2 : (factor5Row2 (X : (ZMod 5)[X])).natDegree = 7 := by
-      dsimp [factor5Row2];
-      compute_degree!
-    simp only [List.map_cons, List.map_nil, D0, D1, D2]
+  · simp only [List.map_cons, List.map_nil, factor5Row0NatDegree, factor5Row1NatDegree,
+      factor5Row2NatDegree]
   · intro g H; simp only [List.mem_cons, List.not_mem_nil, or_false] at H;
     rcases H with rfl | rfl | rfl; exacts [factor5Row0Irr, factor5Row1Irr, factor5Row2Irr]
-  · simp only [ne_eq, List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
-      forall_eq_or_imp, add_left_inj, forall_eq, IsEmpty.forall_iff, implies_true,
-      List.Pairwise.nil, and_self, and_true]; repeat' constructor
-    · intro H; have v := congrArg (Polynomial.eval (2 : ZMod 5)) H;
-      simp only [eval_add, eval_ofNat, eval_mul,
-        eval_pow, eval_X, ZMod.pow_card] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (1 : ZMod 5)) H;
-      simp only [eval_add, eval_ofNat, eval_mul,
-        eval_pow, eval_X, one_pow, mul_one] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (1 : ZMod 5)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_one,
-        eval_pow, one_pow] at v; revert v;
-      decide +kernel
+  · apply List.Nodup.of_map (Polynomial.eval (2 : ZMod 5))
+    simp only [List.map_cons, List.map_nil, factor5Row0, factor5Row1, factor5Row2,
+      eval_add, eval_ofNat, eval_mul, eval_X, eval_pow]
+    decide +kernel
 
 private abbrev factor23Row0 {R : Type*} [Ring R] (x : R) :=
   9 + x
@@ -644,41 +445,38 @@ private lemma factor23Row1Irr : Irreducible (factor23Row1 (X : (ZMod 23)[X])) :=
 private abbrev factor23Row2 {R : Type*} [Ring R] (x : R) :=
   3 + 3 * x + x ^ 2
 
+private lemma factor23Row2NatDegree : (factor23Row2 (X : (ZMod 23)[X])).natDegree = 2 := by
+  dsimp only [factor23Row2]; compute_degree!
+
 private lemma factor23Row2Irr : Irreducible (factor23Row2 (X : (ZMod 23)[X])) := by
-  let primeModulus : Fact (Nat.Prime 23) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor23Row2 (X : (ZMod 23)[X])).natDegree = 2 by
-      dsimp [factor23Row2]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor23Row2, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor23Row2NatDegree]; decide)
+  simp only [factor23Row2, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor23Row3 {R : Type*} [Ring R] (x : R) :=
   10 + 3 * x + x ^ 2
 
+private lemma factor23Row3NatDegree : (factor23Row3 (X : (ZMod 23)[X])).natDegree = 2 := by
+  dsimp only [factor23Row3]; compute_degree!
+
 private lemma factor23Row3Irr : Irreducible (factor23Row3 (X : (ZMod 23)[X])) := by
-  let primeModulus : Fact (Nat.Prime 23) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor23Row3 (X : (ZMod 23)[X])).natDegree = 2 by
-      dsimp [factor23Row3]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor23Row3, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor23Row3NatDegree]; decide)
+  simp only [factor23Row3, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor23Row4 {R : Type*} [Ring R] (x : R) :=
   12 + 4 * x + 17 * x ^ 2 + x ^ 3
 
+private lemma factor23Row4NatDegree : (factor23Row4 (X : (ZMod 23)[X])).natDegree = 3 := by
+  dsimp only [factor23Row4]; compute_degree!
+
 private lemma factor23Row4Irr : Irreducible (factor23Row4 (X : (ZMod 23)[X])) := by
-  let primeModulus : Fact (Nat.Prime 23) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor23Row4 (X : (ZMod 23)[X])).natDegree = 3 by
-      dsimp [factor23Row4]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor23Row4, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor23Row4NatDegree]; decide)
+  simp only [factor23Row4, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor23Row5 {R : Type*} [Ring R] (x : R) :=
   16 + 11 * x + 8 * x ^ 3 + 7 * x ^ 4 + 21 * x ^ 5 + x ^ 6
@@ -686,348 +484,229 @@ private abbrev factor23Row5 {R : Type*} [Ring R] (x : R) :=
 private lemma factor23Row5Power2 :
     factor23Row5 (X : (ZMod 23)[X]) ∣
       X ^ 529 - (22 + 3 * X + 7 * X ^ 2 + 11 * X ^ 3 + 10 * X ^ 4 + 11 * X ^ 5) := by
-  let f := factor23Row5 (X : (ZMod 23)[X]); let z := AdjoinRoot.root f
-  have rel : 16 + 11 * z + 8 * z ^ 3 + 7 * z ^ 4 + 21 * z ^ 5 + z ^ 6 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor23Row5, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (23 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 23)[X]) 23)
-  have h2 : z ^ 2 = z ^ 2 := by
-    calc
-      _ = (z ^ 1) ^ 2 := by ring
-      _ = _ := by rw [pow_one]
-  have h4 : z ^ 4 = z ^ 4 := by
-    calc
-      _ = (z ^ 2) ^ 2 := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor23Row5, map_sub, map_pow, map_add, map_mul, map_ofNat, aeval_X] at rel ⊢
   have h8 : z ^ 8 = 2 + z + 8 * z ^ 2 + 13 * z ^ 3 + 5 * z ^ 4 + 18 * z ^ 5 := by
-    calc
-      _ = (z ^ 4) ^ 2 := by ring
-      _ = _ := by
-        rw [h4]
-        linear_combination
-          (20 + 2 * z + z ^ 2) * rel +
-            (-14 - 11 * z - 2 * z ^ 2 - 8 * z ^ 3 - 7 * z ^ 4 - 20 * z ^ 5 - 3 * z ^ 6 -
-                z ^ 7) *
-              ch
+    linear_combination
+      (20 + 2 * z + z ^ 2) * rel +
+        (-14 - 11 * z - 2 * z ^ 2 - 8 * z ^ 3 - 7 * z ^ 4 - 20 * z ^ 5 - 3 * z ^ 6 -
+            z ^ 7) *
+          ch
   have h16 : z ^ 16 = 6 + 12 * z + 18 * z ^ 2 + 21 * z ^ 3 + 6 * z ^ 4 + 20 * z ^ 5 := by
-    calc
-      _ = (z ^ 8) ^ 2 := by ring
-      _ = _ := by
-        rw [h8]
-        linear_combination
-          (20 + 3 * z + 19 * z ^ 2 + 2 * z ^ 4) * rel +
-            (-14 - 12 * z - 14 * z ^ 2 - 14 * z ^ 3 - 4 * z ^ 4 - 15 * z ^ 5 + 3 * z ^ 6 +
-                    20 * z ^ 8 +
-                  6 * z ^ 9 +
-                14 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h8).trans ?_
+    linear_combination
+      (20 + 3 * z + 19 * z ^ 2 + 2 * z ^ 4) * rel +
+        (-14 - 12 * z - 14 * z ^ 2 - 14 * z ^ 3 - 4 * z ^ 4 - 15 * z ^ 5 + 3 * z ^ 6 +
+                20 * z ^ 8 +
+              6 * z ^ 9 +
+            14 * z ^ 10) *
+          ch
   have h33 : z ^ 33 = 9 + 11 * z + 6 * z ^ 2 + 21 * z ^ 3 + 17 * z ^ 4 + 22 * z ^ 5 := by
-    calc
-      _ = (z ^ 16) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h16]
-        linear_combination
-          (21 + 13 * z + 4 * z ^ 2 + 18 * z ^ 3 + 5 * z ^ 4 + 9 * z ^ 5) * rel +
-            (-15 - 18 * z - 3 * z ^ 2 - 7 * z ^ 3 + 6 * z ^ 4 + 5 * z ^ 5 + 25 * z ^ 6 +
-                        38 * z ^ 7 +
-                      21 * z ^ 8 +
-                    30 * z ^ 9 +
-                  2 * z ^ 10 +
-                17 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h16).trans ?_
+    linear_combination
+      (21 + 13 * z + 4 * z ^ 2 + 18 * z ^ 3 + 5 * z ^ 4 + 9 * z ^ 5) * rel +
+        (-15 - 18 * z - 3 * z ^ 2 - 7 * z ^ 3 + 6 * z ^ 4 + 5 * z ^ 5 + 25 * z ^ 6 +
+                    38 * z ^ 7 +
+                  21 * z ^ 8 +
+                30 * z ^ 9 +
+              2 * z ^ 10 +
+            17 * z ^ 11) *
+          ch
   have h66 : z ^ 66 = 3 + 4 * z + 3 * z ^ 2 + 13 * z ^ 3 + 5 * z ^ 4 + 9 * z ^ 5 := by
-    calc
-      _ = (z ^ 33) ^ 2 := by ring
-      _ = _ := by
-        rw [h33]
-        linear_combination
-          (2 + 5 * z + 15 * z ^ 2 + 14 * z ^ 3 + z ^ 4) * rel +
-            (2 + 4 * z - 3 * z ^ 2 + 4 * z ^ 3 + 25 * z ^ 4 + 35 * z ^ 5 + 35 * z ^ 6 +
-                      24 * z ^ 7 +
-                    39 * z ^ 8 +
-                  31 * z ^ 9 +
-                21 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h33).trans ?_
+    linear_combination
+      (2 + 5 * z + 15 * z ^ 2 + 14 * z ^ 3 + z ^ 4) * rel +
+        (2 + 4 * z - 3 * z ^ 2 + 4 * z ^ 3 + 25 * z ^ 4 + 35 * z ^ 5 + 35 * z ^ 6 +
+                  24 * z ^ 7 +
+                39 * z ^ 8 +
+              31 * z ^ 9 +
+            21 * z ^ 10) *
+          ch
   have h132 : z ^ 132 = 4 + 4 * z + 5 * z ^ 2 + 18 * z ^ 3 + 4 * z ^ 4 := by
-    calc
-      _ = (z ^ 66) ^ 2 := by ring
-      _ = _ := by
-        rw [h66]
-        linear_combination
-          (19 + 4 * z + 12 * z ^ 2 + 22 * z ^ 3 + 12 * z ^ 4) * rel +
-            (-13 - 11 * z - 9 * z ^ 2 - 24 * z ^ 3 - 20 * z ^ 4 - 21 * z ^ 5 - 4 * z ^ 6 -
-                      14 * z ^ 7 -
-                    13 * z ^ 8 -
-                  8 * z ^ 9 +
-                3 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h66).trans ?_
+    linear_combination
+      (19 + 4 * z + 12 * z ^ 2 + 22 * z ^ 3 + 12 * z ^ 4) * rel +
+        (-13 - 11 * z - 9 * z ^ 2 - 24 * z ^ 3 - 20 * z ^ 4 - 21 * z ^ 5 - 4 * z ^ 6 -
+                  14 * z ^ 7 -
+                13 * z ^ 8 -
+              8 * z ^ 9 +
+            3 * z ^ 10) *
+          ch
   have h264 : z ^ 264 = 12 + 2 * z + 3 * z ^ 2 + 6 * z ^ 3 + 16 * z ^ 4 + 14 * z ^ 5 := by
-    calc
-      _ = (z ^ 132) ^ 2 := by ring
-      _ = _ := by
-        rw [h132]
-        linear_combination
-          (6 + 15 * z + 16 * z ^ 2) * rel +
-            (-4 - 12 * z - 16 * z ^ 2 - 2 * z ^ 3 + z ^ 4 - 7 * z ^ 5 - 3 * z ^ 6 -
-                9 * z ^ 7) *
-              ch
+    refine (pow_two_mul_of_pow_eq h132).trans ?_
+    linear_combination
+      (6 + 15 * z + 16 * z ^ 2) * rel +
+        (-4 - 12 * z - 16 * z ^ 2 - 2 * z ^ 3 + z ^ 4 - 7 * z ^ 5 - 3 * z ^ 6 -
+            9 * z ^ 7) *
+          ch
   have h529 : z ^ 529 = 22 + 3 * z + 7 * z ^ 2 + 11 * z ^ 3 + 10 * z ^ 4 + 11 * z ^ 5 := by
-    calc
-      _ = (z ^ 264) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h264]
-        linear_combination
-          (13 + 20 * z + 19 * z ^ 2 + 19 * z ^ 3 + 12 * z ^ 4 + 12 * z ^ 5) * rel +
-            (-10 - 14 * z - 21 * z ^ 2 - 24 * z ^ 3 - 22 * z ^ 4 - 21 * z ^ 5 - 18 * z ^ 6 -
-                        20 * z ^ 7 -
-                      14 * z ^ 8 +
-                    3 * z ^ 9 +
-                  8 * z ^ 10 +
-                8 * z ^ 11) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change
-    (AdjoinRoot.mk f)
-        (X ^ 529 - (22 + 3 * X + 7 * X ^ 2 + 11 * X ^ 3 + 10 * X ^ 4 + 11 * X ^ 5)) =
-      0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h264).trans ?_
+    linear_combination
+      (13 + 20 * z + 19 * z ^ 2 + 19 * z ^ 3 + 12 * z ^ 4 + 12 * z ^ 5) * rel +
+        (-10 - 14 * z - 21 * z ^ 2 - 24 * z ^ 3 - 22 * z ^ 4 - 21 * z ^ 5 - 18 * z ^ 6 -
+                    20 * z ^ 7 -
+                  14 * z ^ 8 +
+                3 * z ^ 9 +
+              8 * z ^ 10 +
+            8 * z ^ 11) *
+          ch
   exact sub_eq_zero.mpr h529
 
 private lemma factor23Row5Coprime2 :
     IsCoprime (factor23Row5 (X : (ZMod 23)[X])) (X ^ 529 - X) := by
-  let g := factor23Row5 (X : (ZMod 23)[X]);
-  let t : (ZMod 23)[X] := 22 + 3 * X + 7 * X ^ 2 + 11 * X ^ 3 + 10 * X ^ 4 + 11 * X ^ 5
-  obtain ⟨b, H⟩ := factor23Row5Power2; change X ^ 529 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor23Row5]; have ch : (23 : (ZMod 23)[X]) = 0 := CharP.cast_eq_zero _ 23
-    use 11 + 19 * X + 15 * X ^ 2 + 12 * X ^ 3 + 22 * X ^ 4,
-      14 + 16 * X + 4 * X ^ 2 + 6 * X ^ 3 + 11 * X ^ 4 + 21 * X ^ 5
-    linear_combination
-      (21 + 35 * X + 29 * X ^ 2 + 37 * X ^ 3 + 57 * X ^ 4 + 70 * X ^ 5 + 44 * X ^ 6 +
-                42 * X ^ 7 +
-              36 * X ^ 8 +
-            35 * X ^ 9 +
-          11 * X ^ 10) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor23Row5Power2 ?_
+  have ch : (23 : (ZMod 23)[X]) = 0 := CharP.cast_eq_zero _ 23
+  dsimp only [factor23Row5]
+  use 11 + 19 * X + 15 * X ^ 2 + 12 * X ^ 3 + 22 * X ^ 4,
+    14 + 16 * X + 4 * X ^ 2 + 6 * X ^ 3 + 11 * X ^ 4 + 21 * X ^ 5
+  linear_combination
+    (21 + 35 * X + 29 * X ^ 2 + 37 * X ^ 3 + 57 * X ^ 4 + 70 * X ^ 5 + 44 * X ^ 6 +
+              42 * X ^ 7 +
+            36 * X ^ 8 +
+          35 * X ^ 9 +
+        11 * X ^ 10) *
+      ch
 
 private lemma factor23Row5Power3 :
     factor23Row5 (X : (ZMod 23)[X]) ∣
       X ^ 12167 - (1 + 5 * X + 12 * X ^ 2 + 2 * X ^ 3 + 7 * X ^ 4 + 13 * X ^ 5) := by
-  let f := factor23Row5 (X : (ZMod 23)[X]); let z := AdjoinRoot.root f
-  have rel : 16 + 11 * z + 8 * z ^ 3 + 7 * z ^ 4 + 21 * z ^ 5 + z ^ 6 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor23Row5, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (23 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 23)[X]) 23)
-  have h2 : z ^ 2 = z ^ 2 := by
-    calc
-      _ = (z ^ 1) ^ 2 := by ring
-      _ = _ := by rw [pow_one]
-  have h5 : z ^ 5 = z ^ 5 := by
-    calc
-      _ = (z ^ 2) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor23Row5, map_sub, map_pow, map_add, map_mul, map_ofNat, map_one, aeval_X] at rel ⊢
   have h11 : z ^ 11 = 13 + 7 * z + 20 * z ^ 2 + 6 * z ^ 3 + 5 * z ^ 4 + 21 * z ^ 5 := by
-    calc
-      _ = (z ^ 5) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h5]
-        linear_combination
-          (15 + 18 * z + 18 * z ^ 2 + 20 * z ^ 3 + 2 * z ^ 4 + z ^ 5) * rel +
-            (-11 - 20 * z - 22 * z ^ 2 - 28 * z ^ 3 - 22 * z ^ 4 - 28 * z ^ 5 - 30 * z ^ 6 -
-                      24 * z ^ 7 -
-                    20 * z ^ 8 -
-                  3 * z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (15 + 18 * z + 18 * z ^ 2 + 20 * z ^ 3 + 2 * z ^ 4 + z ^ 5) * rel +
+        (-11 - 20 * z - 22 * z ^ 2 - 28 * z ^ 3 - 22 * z ^ 4 - 28 * z ^ 5 - 30 * z ^ 6 -
+                  24 * z ^ 7 -
+                20 * z ^ 8 -
+              3 * z ^ 9 -
+            z ^ 10) *
+          ch
   have h23 : z ^ 23 = 13 + 17 * z + 10 * z ^ 2 + 11 * z ^ 3 + 21 * z ^ 4 + 17 * z ^ 5 := by
-    calc
-      _ = (z ^ 11) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h11]
-        linear_combination
-          (15 + 15 * z + 22 * z ^ 2 + 18 * z ^ 3 + 11 * z ^ 4 + 4 * z ^ 5) * rel +
-            (-11 - 11 * z - 15 * z ^ 2 - 4 * z ^ 3 - 8 * z ^ 4 - 8 * z ^ 5 + 8 * z ^ 6 -
-                      7 * z ^ 7 +
-                    17 * z ^ 8 +
-                  5 * z ^ 10 +
-                19 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h11).trans ?_
+    linear_combination
+      (15 + 15 * z + 22 * z ^ 2 + 18 * z ^ 3 + 11 * z ^ 4 + 4 * z ^ 5) * rel +
+        (-11 - 11 * z - 15 * z ^ 2 - 4 * z ^ 3 - 8 * z ^ 4 - 8 * z ^ 5 + 8 * z ^ 6 -
+                  7 * z ^ 7 +
+                17 * z ^ 8 +
+              5 * z ^ 10 +
+            19 * z ^ 11) *
+          ch
   have h47 : z ^ 47 = 6 + 22 * z + 5 * z ^ 2 + 4 * z ^ 3 + 17 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 23) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h23]
-        linear_combination
-          (14 + z + 18 * z ^ 2 + 19 * z ^ 3 + 4 * z ^ 4 + 13 * z ^ 5) * rel +
-            (-10 - z + 6 * z ^ 2 - 3 * z ^ 3 + 10 * z ^ 4 + 14 * z ^ 5 + 40 * z ^ 6 +
-                        25 * z ^ 7 +
-                      11 * z ^ 8 +
-                    27 * z ^ 9 +
-                  19 * z ^ 10 +
-                12 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h23).trans ?_
+    linear_combination
+      (14 + z + 18 * z ^ 2 + 19 * z ^ 3 + 4 * z ^ 4 + 13 * z ^ 5) * rel +
+        (-10 - z + 6 * z ^ 2 - 3 * z ^ 3 + 10 * z ^ 4 + 14 * z ^ 5 + 40 * z ^ 6 +
+                    25 * z ^ 7 +
+                  11 * z ^ 8 +
+                27 * z ^ 9 +
+              19 * z ^ 10 +
+            12 * z ^ 11) *
+          ch
   have h95 : z ^ 95 = 1 + 5 * z + 7 * z ^ 2 + 14 * z ^ 3 + 15 * z ^ 4 + 22 * z ^ 5 := by
-    calc
-      _ = (z ^ 47) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h47]
-        linear_combination
-          (10 + 8 * z + 12 * z ^ 2 + 17 * z ^ 3 + 13 * z ^ 4 + z ^ 5) * rel +
-            (-7 - 9 * z - z ^ 2 + 2 * z ^ 3 - 12 * z ^ 4 - 6 * z ^ 5 + 17 * z ^ 6 -
-                  11 * z ^ 7 -
-                14 * z ^ 8) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h47).trans ?_
+    linear_combination
+      (10 + 8 * z + 12 * z ^ 2 + 17 * z ^ 3 + 13 * z ^ 4 + z ^ 5) * rel +
+        (-7 - 9 * z - z ^ 2 + 2 * z ^ 3 - 12 * z ^ 4 - 6 * z ^ 5 + 17 * z ^ 6 -
+              11 * z ^ 7 -
+            14 * z ^ 8) *
+          ch
   have h190 : z ^ 190 = 22 + 8 * z + 5 * z ^ 2 + 14 * z ^ 3 + 11 * z ^ 4 + 18 * z ^ 5 := by
-    calc
-      _ = (z ^ 95) ^ 2 := by ring
-      _ = _ := by
-        rw [h95]
-        linear_combination
-          (3 + 11 * z + 19 * z ^ 2 + 18 * z ^ 3 + z ^ 4) * rel +
-            (-3 - 9 * z - 17 * z ^ 2 - 19 * z ^ 3 - 5 * z ^ 4 + 3 * z ^ 5 + 5 * z ^ 6 +
-                      8 * z ^ 7 +
-                    19 * z ^ 8 +
-                  27 * z ^ 9 +
-                21 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h95).trans ?_
+    linear_combination
+      (3 + 11 * z + 19 * z ^ 2 + 18 * z ^ 3 + z ^ 4) * rel +
+        (-3 - 9 * z - 17 * z ^ 2 - 19 * z ^ 3 - 5 * z ^ 4 + 3 * z ^ 5 + 5 * z ^ 6 +
+                  8 * z ^ 7 +
+                19 * z ^ 8 +
+              27 * z ^ 9 +
+            21 * z ^ 10) *
+          ch
   have h380 : z ^ 380 = 13 + 6 * z + 12 * z ^ 2 + 10 * z ^ 3 + 19 * z ^ 4 + 12 * z ^ 5 := by
-    calc
-      _ = (z ^ 190) ^ 2 := by ring
-      _ = _ := by
-        rw [h190]
-        linear_combination
-          (5 + 11 * z + 8 * z ^ 2 + 9 * z ^ 3 + 2 * z ^ 4) * rel +
-            (17 + 5 * z + z ^ 2 + 18 * z ^ 3 + 20 * z ^ 4 + 36 * z ^ 5 + 10 * z ^ 6 +
-                      10 * z ^ 7 +
-                    18 * z ^ 8 +
-                  15 * z ^ 9 +
-                14 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h190).trans ?_
+    linear_combination
+      (5 + 11 * z + 8 * z ^ 2 + 9 * z ^ 3 + 2 * z ^ 4) * rel +
+        (17 + 5 * z + z ^ 2 + 18 * z ^ 3 + 20 * z ^ 4 + 36 * z ^ 5 + 10 * z ^ 6 +
+                  10 * z ^ 7 +
+                18 * z ^ 8 +
+              15 * z ^ 9 +
+            14 * z ^ 10) *
+          ch
   have h760 : z ^ 760 = 5 + 18 * z + 9 * z ^ 2 + 10 * z ^ 3 + 21 * z ^ 4 + 18 * z ^ 5 := by
-    calc
-      _ = (z ^ 380) ^ 2 := by ring
-      _ = _ := by
-        rw [h380]
-        linear_combination
-          (16 + 12 * z + 8 * z ^ 3 + 6 * z ^ 4) * rel +
-            (-4 - 10 * z + 9 * z ^ 2 + 6 * z ^ 3 + 15 * z ^ 4 + 12 * z ^ 5 + 16 * z ^ 6 +
-                      24 * z ^ 7 +
-                    17 * z ^ 8 +
-                  14 * z ^ 9 +
-                6 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h380).trans ?_
+    linear_combination
+      (16 + 12 * z + 8 * z ^ 3 + 6 * z ^ 4) * rel +
+        (-4 - 10 * z + 9 * z ^ 2 + 6 * z ^ 3 + 15 * z ^ 4 + 12 * z ^ 5 + 16 * z ^ 6 +
+                  24 * z ^ 7 +
+                17 * z ^ 8 +
+              14 * z ^ 9 +
+            6 * z ^ 10) *
+          ch
   have h1520 : z ^ 1520 = 19 + 5 * z + 14 * z ^ 2 + 6 * z ^ 3 + z ^ 4 + 5 * z ^ 5 := by
-    calc
-      _ = (z ^ 760) ^ 2 := by ring
-      _ = _ := by
-        rw [h760]
-        linear_combination
-          (9 + 22 * z + 7 * z ^ 2 + z ^ 3 + 2 * z ^ 4) * rel +
-            (-6 - 12 * z + 2 * z ^ 2 + 11 * z ^ 3 + 16 * z ^ 4 + 30 * z ^ 5 + 26 * z ^ 6 +
-                      24 * z ^ 7 +
-                    33 * z ^ 8 +
-                  31 * z ^ 9 +
-                14 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h760).trans ?_
+    linear_combination
+      (9 + 22 * z + 7 * z ^ 2 + z ^ 3 + 2 * z ^ 4) * rel +
+        (-6 - 12 * z + 2 * z ^ 2 + 11 * z ^ 3 + 16 * z ^ 4 + 30 * z ^ 5 + 26 * z ^ 6 +
+                  24 * z ^ 7 +
+                33 * z ^ 8 +
+              31 * z ^ 9 +
+            14 * z ^ 10) *
+          ch
   have h3041 : z ^ 3041 = 16 + 10 * z + 18 * z ^ 2 + 11 * z ^ 3 + 19 * z ^ 4 + 22 * z ^ 5 := by
-    calc
-      _ = (z ^ 1520) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h1520]
-        linear_combination
-          (22 + 14 * z + 4 * z ^ 2 + 6 * z ^ 3 + 14 * z ^ 4 + 2 * z ^ 5) * rel +
-            (-16 - 5 * z - 2 * z ^ 2 + 10 * z ^ 3 - 9 * z ^ 4 - 22 * z ^ 5 - 2 * z ^ 6 -
-                        6 * z ^ 7 -
-                      4 * z ^ 8 -
-                    11 * z ^ 9 -
-                  2 * z ^ 10 +
-                z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h1520).trans ?_
+    linear_combination
+      (22 + 14 * z + 4 * z ^ 2 + 6 * z ^ 3 + 14 * z ^ 4 + 2 * z ^ 5) * rel +
+        (-16 - 5 * z - 2 * z ^ 2 + 10 * z ^ 3 - 9 * z ^ 4 - 22 * z ^ 5 - 2 * z ^ 6 -
+                    6 * z ^ 7 -
+                  4 * z ^ 8 -
+                11 * z ^ 9 -
+              2 * z ^ 10 +
+            z ^ 11) *
+          ch
   have h6083 : z ^ 6083 = 8 * z + 18 * z ^ 2 + 10 * z ^ 3 + 6 * z ^ 4 + 18 * z ^ 5 := by
-    calc
-      _ = (z ^ 3041) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h3041]
-        linear_combination
-          (4 * z + 19 * z ^ 2 + 7 * z ^ 3 + 10 * z ^ 4 + z ^ 5) * rel +
-            (8 * z - 2 * z ^ 2 + 15 * z ^ 3 + 19 * z ^ 4 + 36 * z ^ 5 + 52 * z ^ 6 +
-                        31 * z ^ 7 +
-                      42 * z ^ 8 +
-                    27 * z ^ 9 +
-                  35 * z ^ 10 +
-                21 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h3041).trans ?_
+    linear_combination
+      (4 * z + 19 * z ^ 2 + 7 * z ^ 3 + 10 * z ^ 4 + z ^ 5) * rel +
+        (8 * z - 2 * z ^ 2 + 15 * z ^ 3 + 19 * z ^ 4 + 36 * z ^ 5 + 52 * z ^ 6 +
+                    31 * z ^ 7 +
+                  42 * z ^ 8 +
+                27 * z ^ 9 +
+              35 * z ^ 10 +
+            21 * z ^ 11) *
+          ch
   have h12167 : z ^ 12167 = 1 + 5 * z + 12 * z ^ 2 + 2 * z ^ 3 + 7 * z ^ 4 + 13 * z ^ 5 := by
-    calc
-      _ = (z ^ 6083) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h6083]
-        linear_combination
-          (10 + 5 * z ^ 2 + 17 * z ^ 3 + 13 * z ^ 4 + 2 * z ^ 5) * rel +
-            (-7 - 5 * z - 4 * z ^ 2 - 15 * z ^ 3 - 8 * z ^ 4 + 2 * z ^ 5 + 11 * z ^ 6 +
-                        12 * z ^ 7 +
-                      13 * z ^ 8 +
-                    4 * z ^ 9 +
-                  7 * z ^ 10 +
-                14 * z ^ 11) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change
-    (AdjoinRoot.mk f)
-        (X ^ 12167 - (1 + 5 * X + 12 * X ^ 2 + 2 * X ^ 3 + 7 * X ^ 4 + 13 * X ^ 5)) =
-      0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, map_one, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h6083).trans ?_
+    linear_combination
+      (10 + 5 * z ^ 2 + 17 * z ^ 3 + 13 * z ^ 4 + 2 * z ^ 5) * rel +
+        (-7 - 5 * z - 4 * z ^ 2 - 15 * z ^ 3 - 8 * z ^ 4 + 2 * z ^ 5 + 11 * z ^ 6 +
+                    12 * z ^ 7 +
+                  13 * z ^ 8 +
+                4 * z ^ 9 +
+              7 * z ^ 10 +
+            14 * z ^ 11) *
+          ch
   exact sub_eq_zero.mpr h12167
 
 private lemma factor23Row5Coprime3 :
     IsCoprime (factor23Row5 (X : (ZMod 23)[X])) (X ^ 12167 - X) := by
-  let g := factor23Row5 (X : (ZMod 23)[X]);
-  let t : (ZMod 23)[X] := 1 + 5 * X + 12 * X ^ 2 + 2 * X ^ 3 + 7 * X ^ 4 + 13 * X ^ 5
-  obtain ⟨b, H⟩ := factor23Row5Power3; change X ^ 12167 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor23Row5]; have ch : (23 : (ZMod 23)[X]) = 0 := CharP.cast_eq_zero _ 23
-    use 6 + 6 * X + 12 * X ^ 2 + 19 * X ^ 3 + X ^ 4,
-      20 + 11 * X + 10 * X ^ 2 + 17 * X ^ 3 + 2 * X ^ 4 + 7 * X ^ 5
-    linear_combination
-      (5 + 11 * X + 24 * X ^ 2 + 31 * X ^ 3 + 29 * X ^ 4 + 37 * X ^ 5 + 29 * X ^ 6 +
-                32 * X ^ 7 +
-              29 * X ^ 8 +
-            5 * X ^ 9 +
-          4 * X ^ 10) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor23Row5Power3 ?_
+  have ch : (23 : (ZMod 23)[X]) = 0 := CharP.cast_eq_zero _ 23
+  dsimp only [factor23Row5]
+  use 6 + 6 * X + 12 * X ^ 2 + 19 * X ^ 3 + X ^ 4,
+    20 + 11 * X + 10 * X ^ 2 + 17 * X ^ 3 + 2 * X ^ 4 + 7 * X ^ 5
+  linear_combination
+    (5 + 11 * X + 24 * X ^ 2 + 31 * X ^ 3 + 29 * X ^ 4 + 37 * X ^ 5 + 29 * X ^ 6 +
+              32 * X ^ 7 +
+            29 * X ^ 8 +
+          5 * X ^ 9 +
+        4 * X ^ 10) *
+      ch
+
+private lemma factor23Row5NatDegree : (factor23Row5 (X : (ZMod 23)[X])).natDegree = 6 := by
+  dsimp only [factor23Row5]; compute_degree!
 
 private lemma factor23Row5Irr : Irreducible (factor23Row5 (X : (ZMod 23)[X])) := by
   let primeModulus : Fact (Nat.Prime 23) := ⟨by decide⟩
-  let g := factor23Row5 (X : (ZMod 23)[X]);
-  have D : g.natDegree = 6 := by dsimp [g, factor23Row5]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor23Row5]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 23 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor23Row5Coprime2
-  · exact stop 2 (by rw [h]) factor23Row5Coprime2
-  · exact stop 3 (by rw [h]) factor23Row5Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [factor23Row5NatDegree]; decide)
+    factor23Row5Coprime2 factor23Row5Coprime3
 
 private abbrev factor23Row6 {R : Type*} [Ring R] (x : R) :=
   16 + 5 * x + 15 * x ^ 2 + 10 * x ^ 3 + 18 * x ^ 4 + 22 * x ^ 5 + x ^ 6
@@ -1035,338 +714,222 @@ private abbrev factor23Row6 {R : Type*} [Ring R] (x : R) :=
 private lemma factor23Row6Power2 :
     factor23Row6 (X : (ZMod 23)[X]) ∣
       X ^ 529 - (X + 5 * X ^ 2 + 3 * X ^ 3 + X ^ 4 + 4 * X ^ 5) := by
-  let f := factor23Row6 (X : (ZMod 23)[X]); let z := AdjoinRoot.root f
-  have rel : 16 + 5 * z + 15 * z ^ 2 + 10 * z ^ 3 + 18 * z ^ 4 + 22 * z ^ 5 + z ^ 6 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor23Row6, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (23 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 23)[X]) 23)
-  have h2 : z ^ 2 = z ^ 2 := by
-    calc
-      _ = (z ^ 1) ^ 2 := by ring
-      _ = _ := by rw [pow_one]
-  have h4 : z ^ 4 = z ^ 4 := by
-    calc
-      _ = (z ^ 2) ^ 2 := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor23Row6, map_sub, map_pow, map_add, map_mul, map_ofNat, aeval_X] at rel ⊢
   have h8 : z ^ 8 = 19 + 4 * z ^ 2 + 12 * z ^ 3 + 5 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 4) ^ 2 := by ring
-      _ = _ := by
-        rw [h4]
-        linear_combination
-          (6 + z + z ^ 2) * rel +
-            (-5 - 2 * z - 5 * z ^ 2 - 4 * z ^ 3 - 6 * z ^ 4 - 7 * z ^ 5 - 2 * z ^ 6 - z ^ 7) *
-              ch
+    linear_combination
+      (6 + z + z ^ 2) * rel +
+        (-5 - 2 * z - 5 * z ^ 2 - 4 * z ^ 3 - 6 * z ^ 4 - 7 * z ^ 5 - 2 * z ^ 6 - z ^ 7) *
+          ch
   have h16 : z ^ 16 = 5 * z + 9 * z ^ 3 + 5 * z ^ 4 + 22 * z ^ 5 := by
-    calc
-      _ = (z ^ 8) ^ 2 := by ring
-      _ = _ := by
-        rw [h8]
-        linear_combination
-          (1 + 8 * z + 19 * z ^ 2 + 11 * z ^ 3 + z ^ 4) * rel +
-            (15 - 6 * z - 9 * z ^ 2 + 2 * z ^ 3 - 11 * z ^ 4 - 18 * z ^ 5 - 20 * z ^ 6 -
-                    22 * z ^ 7 -
-                  10 * z ^ 8 -
-                z ^ 9) *
-              ch
+    refine (pow_two_mul_of_pow_eq h8).trans ?_
+    linear_combination
+      (1 + 8 * z + 19 * z ^ 2 + 11 * z ^ 3 + z ^ 4) * rel +
+        (15 - 6 * z - 9 * z ^ 2 + 2 * z ^ 3 - 11 * z ^ 4 - 18 * z ^ 5 - 20 * z ^ 6 -
+                22 * z ^ 7 -
+              10 * z ^ 8 -
+            z ^ 9) *
+          ch
   have h33 : z ^ 33 = 1 + 9 * z + 18 * z ^ 2 + 14 * z ^ 3 + 11 * z ^ 4 + 9 * z ^ 5 := by
-    calc
-      _ = (z ^ 16) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h16]
-        linear_combination
-          (10 + 15 * z + 15 * z ^ 2 + 3 * z ^ 3 + 14 * z ^ 4 + z ^ 5) * rel +
-            (-7 - 13 * z - 21 * z ^ 2 - 19 * z ^ 3 - 35 * z ^ 4 - 30 * z ^ 5 - 35 * z ^ 6 -
-                        11 * z ^ 7 -
-                      11 * z ^ 8 +
-                    4 * z ^ 9 +
-                  8 * z ^ 10 +
-                21 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h16).trans ?_
+    linear_combination
+      (10 + 15 * z + 15 * z ^ 2 + 3 * z ^ 3 + 14 * z ^ 4 + z ^ 5) * rel +
+        (-7 - 13 * z - 21 * z ^ 2 - 19 * z ^ 3 - 35 * z ^ 4 - 30 * z ^ 5 - 35 * z ^ 6 -
+                    11 * z ^ 7 -
+                  11 * z ^ 8 +
+                4 * z ^ 9 +
+              8 * z ^ 10 +
+            21 * z ^ 11) *
+          ch
   have h66 : z ^ 66 = 4 + 8 * z + 20 * z ^ 2 + 8 * z ^ 3 + 11 * z ^ 4 + 19 * z ^ 5 := by
-    calc
-      _ = (z ^ 33) ^ 2 := by ring
-      _ = _ := by
-        rw [h33]
-        linear_combination
-          (7 + 20 * z + 22 * z ^ 2 + 3 * z ^ 3 + 12 * z ^ 4) * rel +
-            (-5 - 15 * z - 20 * z ^ 2 - 8 * z ^ 3 - 12 * z ^ 4 - 6 * z ^ 5 - 13 * z ^ 6 -
-                      2 * z ^ 7 +
-                    3 * z ^ 8 -
-                  3 * z ^ 9 +
-                3 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h33).trans ?_
+    linear_combination
+      (7 + 20 * z + 22 * z ^ 2 + 3 * z ^ 3 + 12 * z ^ 4) * rel +
+        (-5 - 15 * z - 20 * z ^ 2 - 8 * z ^ 3 - 12 * z ^ 4 - 6 * z ^ 5 - 13 * z ^ 6 -
+                  2 * z ^ 7 +
+                3 * z ^ 8 -
+              3 * z ^ 9 +
+            3 * z ^ 10) *
+          ch
   have h132 : z ^ 132 = 22 * z + 7 * z ^ 2 + 12 * z ^ 3 := by
-    calc
-      _ = (z ^ 66) ^ 2 := by ring
-      _ = _ := by
-        rw [h66]
-        linear_combination
-          (1 + 21 * z + 19 * z ^ 2 + 20 * z ^ 3 + 16 * z ^ 4) * rel +
-            (-13 * z - 9 * z ^ 2 - 16 * z ^ 3 - 11 * z ^ 4 - 14 * z ^ 5 - 19 * z ^ 6 - z ^ 7 -
-                    14 * z ^ 8 +
-                  2 * z ^ 9 +
-                15 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h66).trans ?_
+    linear_combination
+      (1 + 21 * z + 19 * z ^ 2 + 20 * z ^ 3 + 16 * z ^ 4) * rel +
+        (-13 * z - 9 * z ^ 2 - 16 * z ^ 3 - 11 * z ^ 4 - 14 * z ^ 5 - 19 * z ^ 6 - z ^ 7 -
+                14 * z ^ 8 +
+              2 * z ^ 9 +
+            15 * z ^ 10) *
+          ch
   have h264 : z ^ 264 = 19 + 16 * z + 3 * z ^ 2 + 18 * z ^ 3 + 9 * z ^ 4 + 13 * z ^ 5 := by
-    calc
-      _ = (z ^ 132) ^ 2 := by ring
-      _ = _ := by
-        rw [h132]
-        linear_combination
-          (6) * rel +
-            (-5 - 2 * z + 17 * z ^ 2 + 10 * z ^ 3 + 20 * z ^ 4 + z ^ 5 + 6 * z ^ 6) * ch
+    refine (pow_two_mul_of_pow_eq h132).trans ?_
+    linear_combination
+      (6) * rel +
+        (-5 - 2 * z + 17 * z ^ 2 + 10 * z ^ 3 + 20 * z ^ 4 + z ^ 5 + 6 * z ^ 6) * ch
   have h529 : z ^ 529 = z + 5 * z ^ 2 + 3 * z ^ 3 + z ^ 4 + 4 * z ^ 5 := by
-    calc
-      _ = (z ^ 264) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h264]
-        linear_combination
-          (11 * z + 17 * z ^ 2 + 3 * z ^ 3 + 12 * z ^ 4 + 8 * z ^ 5) * rel +
-            (8 * z + 12 * z ^ 2 + 3 * z ^ 3 + 9 * z ^ 4 + 14 * z ^ 5 + 4 * z ^ 6 + 5 * z ^ 7 +
-                      z ^ 8 +
-                    6 * z ^ 9 +
-                  2 * z ^ 10 +
-                7 * z ^ 11) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change (AdjoinRoot.mk f) (X ^ 529 - (X + 5 * X ^ 2 + 3 * X ^ 3 + X ^ 4 + 4 * X ^ 5)) = 0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h264).trans ?_
+    linear_combination
+      (11 * z + 17 * z ^ 2 + 3 * z ^ 3 + 12 * z ^ 4 + 8 * z ^ 5) * rel +
+        (8 * z + 12 * z ^ 2 + 3 * z ^ 3 + 9 * z ^ 4 + 14 * z ^ 5 + 4 * z ^ 6 + 5 * z ^ 7 +
+                  z ^ 8 +
+                6 * z ^ 9 +
+              2 * z ^ 10 +
+            7 * z ^ 11) *
+          ch
   exact sub_eq_zero.mpr h529
 
 private lemma factor23Row6Coprime2 :
     IsCoprime (factor23Row6 (X : (ZMod 23)[X])) (X ^ 529 - X) := by
-  let g := factor23Row6 (X : (ZMod 23)[X]);
-  let t : (ZMod 23)[X] := X + 5 * X ^ 2 + 3 * X ^ 3 + X ^ 4 + 4 * X ^ 5
-  obtain ⟨b, H⟩ := factor23Row6Power2; change X ^ 529 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor23Row6]; have ch : (23 : (ZMod 23)[X]) = 0 := CharP.cast_eq_zero _ 23
-    use 13 + 6 * X + 4 * X ^ 2 + 20 * X ^ 3 + 13 * X ^ 4,
-      2 + 11 * X + 17 * X ^ 2 + X ^ 3 + 12 * X ^ 4 + 14 * X ^ 5
-    linear_combination
-      (9 + 7 * X + 13 * X ^ 2 + 27 * X ^ 3 + 34 * X ^ 4 + 38 * X ^ 5 + 32 * X ^ 6 +
-                33 * X ^ 7 +
-              32 * X ^ 8 +
-            16 * X ^ 9 +
-          3 * X ^ 10) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor23Row6Power2 ?_
+  have ch : (23 : (ZMod 23)[X]) = 0 := CharP.cast_eq_zero _ 23
+  dsimp only [factor23Row6]
+  use 13 + 6 * X + 4 * X ^ 2 + 20 * X ^ 3 + 13 * X ^ 4,
+    2 + 11 * X + 17 * X ^ 2 + X ^ 3 + 12 * X ^ 4 + 14 * X ^ 5
+  linear_combination
+    (9 + 7 * X + 13 * X ^ 2 + 27 * X ^ 3 + 34 * X ^ 4 + 38 * X ^ 5 + 32 * X ^ 6 +
+              33 * X ^ 7 +
+            32 * X ^ 8 +
+          16 * X ^ 9 +
+        3 * X ^ 10) *
+      ch
 
 private lemma factor23Row6Power3 :
     factor23Row6 (X : (ZMod 23)[X]) ∣
       X ^ 12167 - (12 + 4 * X + 15 * X ^ 2 + 9 * X ^ 3 + 9 * X ^ 4 + 8 * X ^ 5) := by
-  let f := factor23Row6 (X : (ZMod 23)[X]); let z := AdjoinRoot.root f
-  have rel : 16 + 5 * z + 15 * z ^ 2 + 10 * z ^ 3 + 18 * z ^ 4 + 22 * z ^ 5 + z ^ 6 = 0 := by
-    have H := AdjoinRoot.mk_self (f := f);
-    simp only [f, factor23Row6, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X] at H;
-    linear_combination H
-  have ch : (23 : AdjoinRoot f) = 0 := by
-    simpa only [Nat.cast_ofNat, map_ofNat, map_zero] using
-      congrArg (AdjoinRoot.mk f) (CharP.cast_eq_zero ((ZMod 23)[X]) 23)
-  have h2 : z ^ 2 = z ^ 2 := by
-    calc
-      _ = (z ^ 1) ^ 2 := by ring
-      _ = _ := by rw [pow_one]
-  have h5 : z ^ 5 = z ^ 5 := by
-    calc
-      _ = (z ^ 2) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h2]
-        ring
+  refine dvd_of_forall_aeval_eq_zero fun A _ _ z rel ch ↦ ?_
+  simp only [factor23Row6, map_sub, map_pow, map_add, map_mul, map_ofNat, aeval_X] at rel ⊢
   have h11 : z ^ 11 = 19 * z + 16 * z ^ 3 + 17 * z ^ 4 + z ^ 5 := by
-    calc
-      _ = (z ^ 5) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h5]
-        linear_combination
-          (6 * z + z ^ 2 + 6 * z ^ 3 + z ^ 4 + z ^ 5) * rel +
-            (-5 * z - 2 * z ^ 2 - 9 * z ^ 3 - 6 * z ^ 4 - 10 * z ^ 5 - 10 * z ^ 6 -
-                      7 * z ^ 7 -
-                    7 * z ^ 8 -
-                  2 * z ^ 9 -
-                z ^ 10) *
-              ch
+    linear_combination
+      (6 * z + z ^ 2 + 6 * z ^ 3 + z ^ 4 + z ^ 5) * rel +
+        (-5 * z - 2 * z ^ 2 - 9 * z ^ 3 - 6 * z ^ 4 - 10 * z ^ 5 - 10 * z ^ 6 -
+                  7 * z ^ 7 -
+                7 * z ^ 8 -
+              2 * z ^ 9 -
+            z ^ 10) *
+          ch
   have h23 : z ^ 23 = 6 + 8 * z + 22 * z ^ 2 + 4 * z ^ 3 + 6 * z ^ 4 + 15 * z ^ 5 := by
-    calc
-      _ = (z ^ 11) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h11]
-        linear_combination
-          (14 + 21 * z + 12 * z ^ 2 + 16 * z ^ 3 + 12 * z ^ 4 + z ^ 5) * rel +
-            (-10 - 18 * z - 23 * z ^ 2 - 18 * z ^ 3 - 40 * z ^ 4 - 23 * z ^ 5 - 17 * z ^ 6 -
-                    18 * z ^ 7 -
-                  2 * z ^ 8 +
-                z ^ 9) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h11).trans ?_
+    linear_combination
+      (14 + 21 * z + 12 * z ^ 2 + 16 * z ^ 3 + 12 * z ^ 4 + z ^ 5) * rel +
+        (-10 - 18 * z - 23 * z ^ 2 - 18 * z ^ 3 - 40 * z ^ 4 - 23 * z ^ 5 - 17 * z ^ 6 -
+                18 * z ^ 7 -
+              2 * z ^ 8 +
+            z ^ 9) *
+          ch
   have h47 : z ^ 47 = 20 + 8 * z + 19 * z ^ 2 + 18 * z ^ 3 + 22 * z ^ 4 + 12 * z ^ 5 := by
-    calc
-      _ = (z ^ 23) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h23]
-        linear_combination
-          (16 + 14 * z + 7 * z ^ 2 + 7 * z ^ 3 + 14 * z ^ 4 + 18 * z ^ 5) * rel +
-            (-12 - 12 * z - 15 * z ^ 2 - 9 * z ^ 3 - 18 * z ^ 4 - 23 * z ^ 5 - 16 * z ^ 6 -
-                        8 * z ^ 7 +
-                      5 * z ^ 8 -
-                    21 * z ^ 9 -
-                  10 * z ^ 10 +
-                9 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h23).trans ?_
+    linear_combination
+      (16 + 14 * z + 7 * z ^ 2 + 7 * z ^ 3 + 14 * z ^ 4 + 18 * z ^ 5) * rel +
+        (-12 - 12 * z - 15 * z ^ 2 - 9 * z ^ 3 - 18 * z ^ 4 - 23 * z ^ 5 - 16 * z ^ 6 -
+                    8 * z ^ 7 +
+                  5 * z ^ 8 -
+                21 * z ^ 9 -
+              10 * z ^ 10 +
+            9 * z ^ 11) *
+          ch
   have h95 : z ^ 95 = 18 + 21 * z + 12 * z ^ 2 + 17 * z ^ 3 + 21 * z ^ 4 + 13 * z ^ 5 := by
-    calc
-      _ = (z ^ 47) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h47]
-        linear_combination
-          (19 + 12 * z + 2 * z ^ 2 + 8 * z ^ 3 + 5 * z ^ 4 + 6 * z ^ 5) * rel +
-            (-14 + 4 * z - 3 * z ^ 2 + 13 * z ^ 3 + 17 * z ^ 4 + 27 * z ^ 5 + 44 * z ^ 6 +
-                        44 * z ^ 7 +
-                      40 * z ^ 8 +
-                    30 * z ^ 9 +
-                  17 * z ^ 10 +
-                6 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h47).trans ?_
+    linear_combination
+      (19 + 12 * z + 2 * z ^ 2 + 8 * z ^ 3 + 5 * z ^ 4 + 6 * z ^ 5) * rel +
+        (-14 + 4 * z - 3 * z ^ 2 + 13 * z ^ 3 + 17 * z ^ 4 + 27 * z ^ 5 + 44 * z ^ 6 +
+                    44 * z ^ 7 +
+                  40 * z ^ 8 +
+                30 * z ^ 9 +
+              17 * z ^ 10 +
+            6 * z ^ 11) *
+          ch
   have h190 : z ^ 190 = 2 + 8 * z + 13 * z ^ 2 + 7 * z ^ 3 + 2 * z ^ 4 + 3 * z ^ 5 := by
-    calc
-      _ = (z ^ 95) ^ 2 := by ring
-      _ = _ := by
-        rw [h95]
-        linear_combination
-          (18 * z + 5 * z ^ 2 + 2 * z ^ 3 + 8 * z ^ 4) * rel +
-            (14 + 20 * z + 30 * z ^ 2 + 34 * z ^ 3 + 53 * z ^ 4 + 57 * z ^ 5 + 31 * z ^ 6 +
-                      34 * z ^ 7 +
-                    30 * z ^ 8 +
-                  16 * z ^ 9 +
-                7 * z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h95).trans ?_
+    linear_combination
+      (18 * z + 5 * z ^ 2 + 2 * z ^ 3 + 8 * z ^ 4) * rel +
+        (14 + 20 * z + 30 * z ^ 2 + 34 * z ^ 3 + 53 * z ^ 4 + 57 * z ^ 5 + 31 * z ^ 6 +
+                  34 * z ^ 7 +
+                30 * z ^ 8 +
+              16 * z ^ 9 +
+            7 * z ^ 10) *
+          ch
   have h380 : z ^ 380 = 20 + 12 * z + 3 * z ^ 2 + 18 * z ^ 3 + 4 * z ^ 4 + 2 * z ^ 5 := by
-    calc
-      _ = (z ^ 190) ^ 2 := by ring
-      _ = _ := by
-        rw [h190]
-        linear_combination
-          (22 + 3 * z + 20 * z ^ 2 + 21 * z ^ 3 + 9 * z ^ 4) * rel +
-            (-16 - 6 * z - 24 * z ^ 2 - 21 * z ^ 3 - 30 * z ^ 4 - 38 * z ^ 5 - 28 * z ^ 6 -
-                    35 * z ^ 7 -
-                  26 * z ^ 8 -
-                9 * z ^ 9) *
-              ch
+    refine (pow_two_mul_of_pow_eq h190).trans ?_
+    linear_combination
+      (22 + 3 * z + 20 * z ^ 2 + 21 * z ^ 3 + 9 * z ^ 4) * rel +
+        (-16 - 6 * z - 24 * z ^ 2 - 21 * z ^ 3 - 30 * z ^ 4 - 38 * z ^ 5 - 28 * z ^ 6 -
+                35 * z ^ 7 -
+              26 * z ^ 8 -
+            9 * z ^ 9) *
+          ch
   have h760 : z ^ 760 = 6 + 2 * z + 5 * z ^ 2 + 9 * z ^ 3 + 10 * z ^ 4 + 6 * z ^ 5 := by
-    calc
-      _ = (z ^ 380) ^ 2 := by ring
-      _ = _ := by
-        rw [h380]
-        linear_combination
-          (16 + 22 * z + 13 * z ^ 2 + 20 * z ^ 3 + 4 * z ^ 4) * rel +
-            (6 + 2 * z - 13 * z ^ 2 - 4 * z ^ 3 - 12 * z ^ 4 - 40 * z ^ 5 - 26 * z ^ 6 -
-                    24 * z ^ 7 -
-                  19 * z ^ 8 -
-                4 * z ^ 9) *
-              ch
+    refine (pow_two_mul_of_pow_eq h380).trans ?_
+    linear_combination
+      (16 + 22 * z + 13 * z ^ 2 + 20 * z ^ 3 + 4 * z ^ 4) * rel +
+        (6 + 2 * z - 13 * z ^ 2 - 4 * z ^ 3 - 12 * z ^ 4 - 40 * z ^ 5 - 26 * z ^ 6 -
+                24 * z ^ 7 -
+              19 * z ^ 8 -
+            4 * z ^ 9) *
+          ch
   have h1520 : z ^ 1520 = 2 + 9 * z + 8 * z ^ 2 + 9 * z ^ 3 + 17 * z ^ 4 + 15 * z ^ 5 := by
-    calc
-      _ = (z ^ 760) ^ 2 := by ring
-      _ = _ := by
-        rw [h760]
-        linear_combination
-          (5 + 8 * z + 15 * z ^ 2 + 18 * z ^ 3 + 13 * z ^ 4) * rel +
-            (-2 - 6 * z - 13 * z ^ 2 - 18 * z ^ 3 - 23 * z ^ 4 - 24 * z ^ 5 - 27 * z ^ 6 -
-                      24 * z ^ 7 -
-                    19 * z ^ 8 -
-                  8 * z ^ 9 +
-                z ^ 10) *
-              ch
+    refine (pow_two_mul_of_pow_eq h760).trans ?_
+    linear_combination
+      (5 + 8 * z + 15 * z ^ 2 + 18 * z ^ 3 + 13 * z ^ 4) * rel +
+        (-2 - 6 * z - 13 * z ^ 2 - 18 * z ^ 3 - 23 * z ^ 4 - 24 * z ^ 5 - 27 * z ^ 6 -
+                  24 * z ^ 7 -
+                19 * z ^ 8 -
+              8 * z ^ 9 +
+            z ^ 10) *
+          ch
   have h3041 : z ^ 3041 = 7 + 14 * z + 9 * z ^ 2 + 12 * z ^ 3 + 14 * z ^ 4 + 19 * z ^ 5 := by
-    calc
-      _ = (z ^ 1520) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h1520]
-        linear_combination
-          (1 + 12 * z + 20 * z ^ 2 + 4 * z ^ 3 + 22 * z ^ 4 + 18 * z ^ 5) * rel +
-            (-1 - 9 * z - 16 * z ^ 2 - 11 * z ^ 3 - 28 * z ^ 4 - 27 * z ^ 5 - 25 * z ^ 6 -
-                        17 * z ^ 7 -
-                      6 * z ^ 8 -
-                    11 * z ^ 9 +
-                  4 * z ^ 10 +
-                9 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h1520).trans ?_
+    linear_combination
+      (1 + 12 * z + 20 * z ^ 2 + 4 * z ^ 3 + 22 * z ^ 4 + 18 * z ^ 5) * rel +
+        (-1 - 9 * z - 16 * z ^ 2 - 11 * z ^ 3 - 28 * z ^ 4 - 27 * z ^ 5 - 25 * z ^ 6 -
+                    17 * z ^ 7 -
+                  6 * z ^ 8 -
+                11 * z ^ 9 +
+              4 * z ^ 10 +
+            9 * z ^ 11) *
+          ch
   have h6083 : z ^ 6083 = 10 + 21 * z + 8 * z ^ 2 + 7 * z ^ 3 + 18 * z ^ 4 := by
-    calc
-      _ = (z ^ 3041) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h3041]
-        linear_combination
-          (8 + 5 * z + 7 * z ^ 2 + 15 * z ^ 3 + 19 * z ^ 4 + 16 * z ^ 5) * rel +
-            (-6 - 4 * z - 3 * z ^ 2 - 5 * z ^ 3 - 12 * z ^ 4 - 13 * z ^ 5 + 5 * z ^ 6 +
-                        3 * z ^ 7 -
-                      7 * z ^ 8 -
-                    3 * z ^ 9 +
-                  7 * z ^ 10 +
-                15 * z ^ 11) *
-              ch
+    refine (pow_two_mul_add_one_of_pow_eq h3041).trans ?_
+    linear_combination
+      (8 + 5 * z + 7 * z ^ 2 + 15 * z ^ 3 + 19 * z ^ 4 + 16 * z ^ 5) * rel +
+        (-6 - 4 * z - 3 * z ^ 2 - 5 * z ^ 3 - 12 * z ^ 4 - 13 * z ^ 5 + 5 * z ^ 6 +
+                    3 * z ^ 7 -
+                  7 * z ^ 8 -
+                3 * z ^ 9 +
+              7 * z ^ 10 +
+            15 * z ^ 11) *
+          ch
   have h12167 : z ^ 12167 = 12 + 4 * z + 15 * z ^ 2 + 9 * z ^ 3 + 9 * z ^ 4 + 8 * z ^ 5 := by
-    calc
-      _ = (z ^ 6083) ^ 2 * z := by ring
-      _ = _ := by
-        rw [h6083]
-        linear_combination
-          (5 + 3 * z + z ^ 2 + 2 * z ^ 3) * rel +
-            (-4 + z + 13 * z ^ 2 + 20 * z ^ 3 + 14 * z ^ 4 + 22 * z ^ 5 + 33 * z ^ 6 +
-                    12 * z ^ 7 +
-                  9 * z ^ 8 +
-                14 * z ^ 9) *
-              ch
-  apply AdjoinRoot.mk_eq_zero.mp;
-  change
-    (AdjoinRoot.mk f)
-        (X ^ 12167 - (12 + 4 * X + 15 * X ^ 2 + 9 * X ^ 3 + 9 * X ^ 4 + 8 * X ^ 5)) =
-      0
-  simp only [map_sub, map_pow, map_add, map_mul, map_ofNat, AdjoinRoot.mk_X];
+    refine (pow_two_mul_add_one_of_pow_eq h6083).trans ?_
+    linear_combination
+      (5 + 3 * z + z ^ 2 + 2 * z ^ 3) * rel +
+        (-4 + z + 13 * z ^ 2 + 20 * z ^ 3 + 14 * z ^ 4 + 22 * z ^ 5 + 33 * z ^ 6 +
+                12 * z ^ 7 +
+              9 * z ^ 8 +
+            14 * z ^ 9) *
+          ch
   exact sub_eq_zero.mpr h12167
 
 private lemma factor23Row6Coprime3 :
     IsCoprime (factor23Row6 (X : (ZMod 23)[X])) (X ^ 12167 - X) := by
-  let g := factor23Row6 (X : (ZMod 23)[X]);
-  let t : (ZMod 23)[X] := 12 + 4 * X + 15 * X ^ 2 + 9 * X ^ 3 + 9 * X ^ 4 + 8 * X ^ 5
-  obtain ⟨b, H⟩ := factor23Row6Power3; change X ^ 12167 - t = g * b at H
-  have A : IsCoprime g (t - X) := by
-    dsimp [g, t, factor23Row6]; have ch : (23 : (ZMod 23)[X]) = 0 := CharP.cast_eq_zero _ 23
-    use 14 + 22 * X + 7 * X ^ 2 + 18 * X ^ 3 + 2 * X ^ 4,
-      14 + 15 * X + 6 * X ^ 2 + 22 * X ^ 3 + 22 * X ^ 4 + 17 * X ^ 5
-    linear_combination
-      (17 + 28 * X + 33 * X ^ 2 + 62 * X ^ 3 + 60 * X ^ 4 + 85 * X ^ 5 + 69 * X ^ 6 +
-                53 * X ^ 7 +
-              42 * X ^ 8 +
-            17 * X ^ 9 +
-          6 * X ^ 10) *
-        ch
-  obtain ⟨a, c, C⟩ := A; use a - c * b, c; linear_combination C + c * H
+  refine isCoprime_sub_of_dvd_sub factor23Row6Power3 ?_
+  have ch : (23 : (ZMod 23)[X]) = 0 := CharP.cast_eq_zero _ 23
+  dsimp only [factor23Row6]
+  use 14 + 22 * X + 7 * X ^ 2 + 18 * X ^ 3 + 2 * X ^ 4,
+    14 + 15 * X + 6 * X ^ 2 + 22 * X ^ 3 + 22 * X ^ 4 + 17 * X ^ 5
+  linear_combination
+    (17 + 28 * X + 33 * X ^ 2 + 62 * X ^ 3 + 60 * X ^ 4 + 85 * X ^ 5 + 69 * X ^ 6 +
+              53 * X ^ 7 +
+            42 * X ^ 8 +
+          17 * X ^ 9 +
+        6 * X ^ 10) *
+      ch
+
+private lemma factor23Row6NatDegree : (factor23Row6 (X : (ZMod 23)[X])).natDegree = 6 := by
+  dsimp only [factor23Row6]; compute_degree!
 
 private lemma factor23Row6Irr : Irreducible (factor23Row6 (X : (ZMod 23)[X])) := by
   let primeModulus : Fact (Nat.Prime 23) := ⟨by decide⟩
-  let g := factor23Row6 (X : (ZMod 23)[X]);
-  have D : g.natDegree = 6 := by dsimp [g, factor23Row6]; compute_degree!
-  have M : g.Monic := by dsimp [g, factor23Row6]; monicity!
-  apply (M.irreducible_iff_lt_natDegree_lt (fun e ↦ by simp [e] at D)).mpr
-  intro h mon deg dv; rw [Finset.mem_Ioc, D] at deg
-  obtain ⟨a, I, div⟩ :=
-    WfDvdMonoid.exists_irreducible_factor (h.not_isUnit_of_natDegree_pos deg.1) mon.ne_zero
-  have le := natDegree_le_of_dvd div mon.ne_zero; have pos := I.natDegree_pos
-  have stop (k : ℕ) (d : a.natDegree ∣ k) (c : IsCoprime g (X ^ 23 ^ k - X)) : False := by
-    have V := (I.natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X (n := k)).mp d
-    exact
-      I.not_isUnit
-        (c.isUnit_of_dvd' (div.trans dv) (by simpa [Nat.card_eq_fintype_card] using V))
-  have v : a.natDegree = 1 ∨ a.natDegree = 2 ∨ a.natDegree = 3 := by omega
-  rcases v with h | h | h
-  · exact stop 2 (by rw [h]; decide) factor23Row6Coprime2
-  · exact stop 2 (by rw [h]) factor23Row6Coprime2
-  · exact stop 3 (by rw [h]) factor23Row6Coprime3
+  exact irreducible_of_degree_le_seven_of_isCoprime (by rw [factor23Row6NatDegree]; decide)
+    factor23Row6Coprime2 factor23Row6Coprime3
 
 private lemma profile23 :
     resolvent (X : (ZMod 23)[X]) =
@@ -1413,219 +976,101 @@ private lemma factors23 :
     have D1 : (factor23Row1 (X : (ZMod 23)[X])).natDegree = 1 := by
       dsimp [factor23Row1];
       compute_degree!
-    have D2 : (factor23Row2 (X : (ZMod 23)[X])).natDegree = 2 := by
-      dsimp [factor23Row2];
-      compute_degree!
-    have D3 : (factor23Row3 (X : (ZMod 23)[X])).natDegree = 2 := by
-      dsimp [factor23Row3];
-      compute_degree!
-    have D4 : (factor23Row4 (X : (ZMod 23)[X])).natDegree = 3 := by
-      dsimp [factor23Row4];
-      compute_degree!
-    have D5 : (factor23Row5 (X : (ZMod 23)[X])).natDegree = 6 := by
-      dsimp [factor23Row5];
-      compute_degree!
-    have D6 : (factor23Row6 (X : (ZMod 23)[X])).natDegree = 6 := by
-      dsimp [factor23Row6];
-      compute_degree!
-    simp only [List.map_cons, List.map_nil, D0, D1, D2, D3, D4, D5, D6]
+    simp only [List.map_cons, List.map_nil, D0, D1, factor23Row2NatDegree, factor23Row3NatDegree,
+      factor23Row4NatDegree, factor23Row5NatDegree, factor23Row6NatDegree]
   · intro g H; simp only [List.mem_cons, List.not_mem_nil, or_false] at H;
     rcases H with rfl | rfl | rfl | rfl | rfl | rfl | rfl;
     exacts [factor23Row0Irr, factor23Row1Irr, factor23Row2Irr, factor23Row3Irr,
       factor23Row4Irr, factor23Row5Irr, factor23Row6Irr]
-  · simp only [ne_eq, List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
-      forall_eq_or_imp, add_left_inj, forall_eq, IsEmpty.forall_iff, implies_true,
-      List.Pairwise.nil, and_self, and_true]; repeat' constructor
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [eval_ofNat] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row2, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row3, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row4, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row0, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row2, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row3, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row4, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row1, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [eval_ofNat] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row2, factor23Row4, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row2, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row2, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row3, factor23Row4, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row3, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row3, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row4, factor23Row5, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 23)) H;
-      simp only [factor23Row4, factor23Row6, eval_add, eval_mul, eval_X, eval_ofNat,
-        eval_pow
-        ] at v;
-      revert v; decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (2 : ZMod 23)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, eval_pow] at v; revert v;
-      decide +kernel
+  · apply List.Nodup.of_map (Polynomial.eval (2 : ZMod 23))
+    simp only [List.map_cons, List.map_nil, factor23Row0, factor23Row1, factor23Row2,
+      factor23Row3, factor23Row4, factor23Row5, factor23Row6,
+      eval_add, eval_ofNat, eval_mul, eval_X, eval_pow]
+    decide +kernel
 
 private abbrev factor31Row0 {R : Type*} [Ring R] (x : R) :=
   23 + 18 * x + 4 * x ^ 2 + x ^ 3
 
+private lemma factor31Row0NatDegree : (factor31Row0 (X : (ZMod 31)[X])).natDegree = 3 := by
+  dsimp only [factor31Row0]; compute_degree!
+
 private lemma factor31Row0Irr : Irreducible (factor31Row0 (X : (ZMod 31)[X])) := by
-  let primeModulus : Fact (Nat.Prime 31) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor31Row0 (X : (ZMod 31)[X])).natDegree = 3 by
-      dsimp [factor31Row0]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor31Row0, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor31Row0NatDegree]; decide)
+  simp only [factor31Row0, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor31Row1 {R : Type*} [Ring R] (x : R) :=
   27 + 18 * x + 4 * x ^ 2 + x ^ 3
 
+private lemma factor31Row1NatDegree : (factor31Row1 (X : (ZMod 31)[X])).natDegree = 3 := by
+  dsimp only [factor31Row1]; compute_degree!
+
 private lemma factor31Row1Irr : Irreducible (factor31Row1 (X : (ZMod 31)[X])) := by
-  let primeModulus : Fact (Nat.Prime 31) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor31Row1 (X : (ZMod 31)[X])).natDegree = 3 by
-      dsimp [factor31Row1]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor31Row1, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor31Row1NatDegree]; decide)
+  simp only [factor31Row1, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor31Row2 {R : Type*} [Ring R] (x : R) :=
   28 + 23 * x + 5 * x ^ 2 + x ^ 3
 
+private lemma factor31Row2NatDegree : (factor31Row2 (X : (ZMod 31)[X])).natDegree = 3 := by
+  dsimp only [factor31Row2]; compute_degree!
+
 private lemma factor31Row2Irr : Irreducible (factor31Row2 (X : (ZMod 31)[X])) := by
-  let primeModulus : Fact (Nat.Prime 31) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor31Row2 (X : (ZMod 31)[X])).natDegree = 3 by
-      dsimp [factor31Row2]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor31Row2, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor31Row2NatDegree]; decide)
+  simp only [factor31Row2, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor31Row3 {R : Type*} [Ring R] (x : R) :=
   9 + 20 * x ^ 2 + x ^ 3
 
+private lemma factor31Row3NatDegree : (factor31Row3 (X : (ZMod 31)[X])).natDegree = 3 := by
+  dsimp only [factor31Row3]; compute_degree!
+
 private lemma factor31Row3Irr : Irreducible (factor31Row3 (X : (ZMod 31)[X])) := by
-  let primeModulus : Fact (Nat.Prime 31) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor31Row3 (X : (ZMod 31)[X])).natDegree = 3 by
-      dsimp [factor31Row3]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor31Row3, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor31Row3NatDegree]; decide)
+  simp only [factor31Row3, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor31Row4 {R : Type*} [Ring R] (x : R) :=
   29 + 6 * x + 20 * x ^ 2 + x ^ 3
 
+private lemma factor31Row4NatDegree : (factor31Row4 (X : (ZMod 31)[X])).natDegree = 3 := by
+  dsimp only [factor31Row4]; compute_degree!
+
 private lemma factor31Row4Irr : Irreducible (factor31Row4 (X : (ZMod 31)[X])) := by
-  let primeModulus : Fact (Nat.Prime 31) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor31Row4 (X : (ZMod 31)[X])).natDegree = 3 by
-      dsimp [factor31Row4]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor31Row4, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor31Row4NatDegree]; decide)
+  simp only [factor31Row4, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor31Row5 {R : Type*} [Ring R] (x : R) :=
   17 + 11 * x + 20 * x ^ 2 + x ^ 3
 
+private lemma factor31Row5NatDegree : (factor31Row5 (X : (ZMod 31)[X])).natDegree = 3 := by
+  dsimp only [factor31Row5]; compute_degree!
+
 private lemma factor31Row5Irr : Irreducible (factor31Row5 (X : (ZMod 31)[X])) := by
-  let primeModulus : Fact (Nat.Prime 31) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor31Row5 (X : (ZMod 31)[X])).natDegree = 3 by
-      dsimp [factor31Row5]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor31Row5, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor31Row5NatDegree]; decide)
+  simp only [factor31Row5, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private abbrev factor31Row6 {R : Type*} [Ring R] (x : R) :=
   22 + 24 * x + 20 * x ^ 2 + x ^ 3
 
+private lemma factor31Row6NatDegree : (factor31Row6 (X : (ZMod 31)[X])).natDegree = 3 := by
+  dsimp only [factor31Row6]; compute_degree!
+
 private lemma factor31Row6Irr : Irreducible (factor31Row6 (X : (ZMod 31)[X])) := by
-  let primeModulus : Fact (Nat.Prime 31) := ⟨by decide⟩
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [show (factor31Row6 (X : (ZMod 31)[X])).natDegree = 3 by
-      dsimp [factor31Row6]; compute_degree!];
-    decide
-  · intro t; change ¬eval t _ = 0;
-    simp only [factor31Row6, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]; revert t;
-    decide +kernel
+  apply irreducible_of_natDegree_le_three_of_eval_ne_zero (by decide)
+    (by rw [factor31Row6NatDegree]; decide)
+  simp only [factor31Row6, eval_pow, eval_X, eval_add, eval_mul, eval_ofNat]
+  decide +kernel
 
 private lemma profile31 :
     resolvent (X : (ZMod 31)[X]) =
@@ -1666,112 +1111,18 @@ private lemma factors31 :
         factor31Row5 X, factor31Row6 X],
       ?_, ?_, ?_, ?_⟩
   · rw [profile31]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl
-  · have D0 : (factor31Row0 (X : (ZMod 31)[X])).natDegree = 3 := by
-      dsimp [factor31Row0];
-      compute_degree!
-    have D1 : (factor31Row1 (X : (ZMod 31)[X])).natDegree = 3 := by
-      dsimp [factor31Row1];
-      compute_degree!
-    have D2 : (factor31Row2 (X : (ZMod 31)[X])).natDegree = 3 := by
-      dsimp [factor31Row2];
-      compute_degree!
-    have D3 : (factor31Row3 (X : (ZMod 31)[X])).natDegree = 3 := by
-      dsimp [factor31Row3];
-      compute_degree!
-    have D4 : (factor31Row4 (X : (ZMod 31)[X])).natDegree = 3 := by
-      dsimp [factor31Row4];
-      compute_degree!
-    have D5 : (factor31Row5 (X : (ZMod 31)[X])).natDegree = 3 := by
-      dsimp [factor31Row5];
-      compute_degree!
-    have D6 : (factor31Row6 (X : (ZMod 31)[X])).natDegree = 3 := by
-      dsimp [factor31Row6];
-      compute_degree!
-    simp only [List.map_cons, List.map_nil, D0, D1, D2, D3, D4, D5, D6]
+  · simp only [List.map_cons, List.map_nil, factor31Row0NatDegree, factor31Row1NatDegree,
+      factor31Row2NatDegree, factor31Row3NatDegree, factor31Row4NatDegree, factor31Row5NatDegree,
+      factor31Row6NatDegree]
   · intro g H; simp only [List.mem_cons, List.not_mem_nil, or_false] at H;
     rcases H with rfl | rfl | rfl | rfl | rfl | rfl | rfl;
     exacts [factor31Row0Irr, factor31Row1Irr, factor31Row2Irr, factor31Row3Irr,
       factor31Row4Irr, factor31Row5Irr, factor31Row6Irr]
-  · simp only [ne_eq, List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
-      forall_eq_or_imp, add_left_inj, forall_eq, IsEmpty.forall_iff, implies_true,
-      List.Pairwise.nil, and_self, and_true]; repeat' constructor
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_ofNat] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero,
-        eval_pow, ne_eq, OfNat.ofNat_ne_zero,   not_false_eq_true, zero_pow] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_ofNat, eval_add, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_ofNat, eval_add, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_ofNat, eval_add, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
-    · intro H; have v := congrArg (Polynomial.eval (0 : ZMod 31)) H;
-      simp only [eval_add, eval_ofNat, eval_mul, eval_X, mul_zero, add_zero] at v; revert v;
-      decide +kernel
+  · apply List.Nodup.of_map (Polynomial.eval (0 : ZMod 31))
+    simp only [List.map_cons, List.map_nil, factor31Row0, factor31Row1, factor31Row2,
+      factor31Row3, factor31Row4, factor31Row5, factor31Row6,
+      eval_add, eval_ofNat, eval_mul, eval_X, eval_pow]
+    decide +kernel
 
 private def possible : List ℕ → Finset ℕ
   | [] => {0}

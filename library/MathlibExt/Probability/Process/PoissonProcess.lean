@@ -12,6 +12,7 @@ public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
+public import Mathlib.Probability.ProductMeasure
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.MeasurableSpace.NCard
@@ -19,7 +20,6 @@ import Mathlib.Order.Interval.Set.Nat
 import Mathlib.Probability.Distributions.Binomial
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
-import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.FinCases
 import MathlibExt.Probability.Distributions.GammaConvolution
@@ -456,7 +456,9 @@ theorem ae_count_zero {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     exact not_le.mpr (hpos n)
   simp only [count, hempty, Set.ncard_empty]
 
-private theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
+/-- For independent exponential interarrival times with a common rate `r > 0`, the arrival
+times tend to infinity almost surely. -/
+theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hind : iIndepFun T P) :
     ∀ᵐ ω ∂P, Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop := by
   have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
@@ -496,7 +498,11 @@ private theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (h
   · simpa [h] using h.le
   · simpa [h] using (hpos i).le
 
-private theorem finite_arrivals {T : ℕ → Ω → ℝ} {ω : Ω}
+/-- **Finitely many arrivals in a bounded interval.** If the arrival times tend to infinity, only
+finitely many positive-indexed arrivals occur by any fixed nonnegative time.
+
+Source: derived here from the definition of convergence to infinity. -/
+theorem finite_arrivals {T : ℕ → Ω → ℝ} {ω : Ω}
     (hω : Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop)
     (t : ℝ≥0) : {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.Finite := by
   obtain ⟨m, hm⟩ := Filter.eventually_atTop.1 (hω.eventually_gt_atTop (t : ℝ))
@@ -947,12 +953,13 @@ induction. -/
 
 namespace PoissonProcess
 
-/-- The i.i.d. product of rate-`r` exponential laws on sequences `ℕ → ℝ`. -/
-private noncomputable abbrev expSeq (r : ℝ≥0) : Measure (ℕ → ℝ) :=
+/-- The product `Measure.infinitePi` of copies of `expMeasure r` indexed by `ℕ`: i.i.d.
+rate-`r` exponential waiting times for `r > 0`, and the zero measure for `r = 0`. -/
+noncomputable abbrev expSeq (r : ℝ≥0) : Measure (ℕ → ℝ) :=
   Measure.infinitePi fun _ : ℕ ↦ expMeasure r
 
-/-- `seqCons a y` prepends `a` to the sequence `y`. -/
-private def seqCons (a : ℝ) (y : ℕ → ℝ) : ℕ → ℝ
+/-- `seqCons a y` prepends `a` to the real sequence `y`. -/
+def seqCons (a : ℝ) (y : ℕ → ℝ) : ℕ → ℝ
   | 0 => a
   | i + 1 => y i
 
@@ -1026,7 +1033,9 @@ private theorem lintegral_poisson_step {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) 
     have : 0 ≤ (u : ℝ) - a := sub_nonneg.mpr ha.2
     positivity
 
-private theorem lintegral_memoryless {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) {g : ℝ → ℝ≥0∞}
+/-- For `A` exponential of rate `r > 0`, `u ≥ 0` and measurable `g : ℝ → [0, ∞]`, the
+expectation of `g (A - u)` on `A > u` (zero elsewhere) is `exp (-r u)` times that of `g A`. -/
+theorem lintegral_memoryless {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) {g : ℝ → ℝ≥0∞}
     (hg : Measurable g) :
     ∫⁻ a, (Ioi (u : ℝ)).indicator (fun a ↦ g (a - u)) a ∂expMeasure r =
       ENNReal.ofReal (Real.exp (-(r * u))) * ∫⁻ a, g a ∂expMeasure r := by
@@ -1071,15 +1080,21 @@ private theorem lintegral_memoryless {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) {g
   · rw [indicator_of_notMem (show b ∉ Ioi (0 : ℝ) from hb'),
       gammaPDF_of_neg (lt_of_le_of_ne (not_lt.mp hb') hb), zero_mul]
 
-private theorem map_seqCons_expSeq {r : ℝ≥0} (hr : 0 < r) :
+/-- Prepending a real number to a real sequence is jointly measurable. -/
+lemma measurable_seqCons :
+    Measurable (fun p : ℝ × (ℕ → ℝ) ↦ seqCons p.1 p.2) := by
+  rw [measurable_pi_iff]
+  intro i
+  cases i with
+  | zero => exact measurable_fst
+  | succ i => exact (measurable_pi_apply i).comp measurable_snd
+
+/-- Prepending an independent rate-`r` exponential to a sequence with law `expSeq r`
+preserves that law when `r > 0`. -/
+theorem map_seqCons_expSeq {r : ℝ≥0} (hr : 0 < r) :
     ((expMeasure r).prod (expSeq r)).map (fun p ↦ seqCons p.1 p.2) = expSeq r := by
   have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
-  have hm : Measurable (fun p : ℝ × (ℕ → ℝ) ↦ seqCons p.1 p.2) := by
-    rw [measurable_pi_iff]
-    intro i
-    cases i with
-    | zero => exact measurable_fst
-    | succ i => exact (measurable_pi_apply i).comp measurable_snd
+  have hm := measurable_seqCons
   refine Measure.eq_infinitePi _ fun s t ht ↦ ?_
   classical
   obtain ⟨N, hN⟩ : ∃ N, s ⊆ Finset.range (N + 1) :=
@@ -1200,14 +1215,6 @@ private lemma measurable_poisson_indicator (r u : ℝ≥0) (m : ℕ) :
     rfl
   rw [hpois]
   fun_prop
-
-private lemma measurable_seqCons :
-    Measurable (fun p : ℝ × (ℕ → ℝ) ↦ seqCons p.1 p.2) := by
-  rw [measurable_pi_iff]
-  intro i
-  cases i with
-  | zero => exact measurable_fst
-  | succ i => exact (measurable_pi_apply i).comp measurable_snd
 
 private lemma expSeq_eq_lintegral {r : ℝ≥0} (hr : 0 < r) {A : Set (ℕ → ℝ)}
     (hA : MeasurableSet A) :
@@ -1359,7 +1366,12 @@ private lemma countsAlong_ofFn {c : ℝ≥0 → ℕ} (hc : Monotone c) :
       rw [← h1']
       exact ih.2 h2
 
-private lemma count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
+/-- **The count is K exactly between the K-th and next arrivals.** For positive waits
+with divergent arrival times, the count at `t` is `K` exactly when `t` lies at or after the
+`K`-th arrival and strictly before the next arrival.
+
+Source: derived here. -/
+lemma count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
     (htend : Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop)
     (t : ℝ≥0) (K : ℕ) :
     count T t ω = K ↔ arrivalTime T K ω ≤ t ∧ (t : ℝ) < arrivalTime T (K + 1) ω := by
@@ -1524,15 +1536,18 @@ expectation of `∏_{j = 1}^{n} g(S_j)` on the event that exactly `n` arrivals f
 
 /-- The partial sum `x 0 + ⋯ + x (n - 1)`: the `n`-th arrival time of the interarrival
 sequence `x`. -/
-private def partialSum (x : ℕ → ℝ) (n : ℕ) : ℝ := ∑ i ∈ Finset.range n, x i
+def partialSum (x : ℕ → ℝ) (n : ℕ) : ℝ := ∑ i ∈ Finset.range n, x i
 
-private lemma partialSum_seqCons_succ (a : ℝ) (y : ℕ → ℝ) (n : ℕ) :
+/-- The sum of the first `n + 1` entries after prepending `a` is `a` plus the sum of the
+first `n` entries of the original real sequence. -/
+lemma partialSum_seqCons_succ (a : ℝ) (y : ℕ → ℝ) (n : ℕ) :
     partialSum (seqCons a y) (n + 1) = a + partialSum y n := by
   unfold partialSum
   rw [sum_range_succ_tail]
   rfl
 
-private lemma measurable_partialSum (n : ℕ) : Measurable fun x : ℕ → ℝ ↦ partialSum x n :=
+/-- The sum of the first `n` entries of a real sequence is measurable in the sequence. -/
+lemma measurable_partialSum (n : ℕ) : Measurable fun x : ℕ → ℝ ↦ partialSum x n :=
   Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i
 
 private lemma integral_eq_sub_primitive {h : ℝ → ℝ} (hh : Continuous h) (x y : ℝ) :

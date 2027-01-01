@@ -71,7 +71,15 @@ variable {X Y : Type*} [Fintype Y]
 
 /-! ### The tilted policy -/
 
--- The partition function at a prompt `x`: `Z(x) = ∑ y, π_ref(y | x) exp (r(x, y) / β)`.
+/-- **The partition function of a reward and a reference policy.** Let $X$ be a type of prompts, $Y$
+a finite type of responses, $r : X \times Y \to \mathbb{R}$ a reward, $\pi_{\mathrm{ref}}$ a
+reference policy, a map assigning to each prompt $x$ a probability mass function
+$\pi_{\mathrm{ref}}(\cdot \mid x)$ on $Y$, and $\beta$ a real number. For each prompt $x$,
+$Z(x) = \sum_{y \in Y} \pi_{\mathrm{ref}}(y \mid x)\, e^{r(x, y)/\beta}$, with $t / 0 = 0$, so that
+$\beta = 0$ gives $Z(x) = 1$.
+
+Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
+Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023. -/
 noncomputable def partitionFunction (r : X × Y → ℝ) (πref : X → PMF Y) (β : ℝ) (x : X) : ℝ :=
   ∑ y, (πref x y).toReal * Real.exp (r (x, y) / β)
 
@@ -93,8 +101,24 @@ theorem partitionFunction_pos (r : X × Y → ℝ) (πref : X → PMF Y) (β : �
   exact Finset.sum_pos' (fun y _ => mul_nonneg ENNReal.toReal_nonneg (Real.exp_pos _).le)
     ⟨y, Finset.mem_univ _, mul_pos hy (Real.exp_pos _)⟩
 
--- The tilted policy `π_r(y | x) = π_ref(y | x) exp (r(x, y) / β) / Z(x)`, a distribution on
--- responses at each prompt.
+/-- **The tilted policy of a reward and a reference policy.** Let $X$ be a type of prompts, $Y$ a
+finite type of responses, $r : X \times Y \to \mathbb{R}$ a reward, $\pi_{\mathrm{ref}}$ a reference
+policy, a map assigning to each prompt $x$ a probability mass function
+$\pi_{\mathrm{ref}}(\cdot \mid x)$ on $Y$, and $\beta$ a real number. For each prompt $x$, the
+tilted policy is the probability mass function on $Y$ with the values
+
+$$\pi_r(y \mid x) = \frac{\pi_{\mathrm{ref}}(y \mid x)\, e^{r(x, y)/\beta}}{Z(x)}, \qquad
+  Z(x) = \sum_{y \in Y} \pi_{\mathrm{ref}}(y \mid x)\, e^{r(x, y)/\beta},$$
+
+with $t / 0 = 0$, so that $\beta = 0$ gives $\pi_r = \pi_{\mathrm{ref}}$. For $\beta > 0$,
+$\pi_r(\cdot \mid x)$ is the only probability mass function $\delta$ on $Y$ that maximizes
+$\sum_y \delta(y)\, r(x, y) - \beta\, \mathrm{KL}(\delta \,\|\, \pi_{\mathrm{ref}}(\cdot \mid x))$,
+which is $-\infty$ when the divergence is infinite.
+
+Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
+Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023; M.
+Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and R. Munos, *A General
+Theoretical Paradigm to Understand Learning from Human Preferences*, AISTATS 2024. -/
 noncomputable def optimalPolicy (r : X × Y → ℝ) (πref : X → PMF Y) (β : ℝ) (x : X) : PMF Y :=
   PMF.ofFintype (fun y => ENNReal.ofReal
       ((πref x y).toReal * Real.exp (r (x, y) / β) / partitionFunction r πref β x)) (by

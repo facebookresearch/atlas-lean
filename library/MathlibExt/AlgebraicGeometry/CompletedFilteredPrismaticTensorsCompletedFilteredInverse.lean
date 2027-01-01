@@ -9,6 +9,8 @@ module
 
 public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
 import Mathlib.Algebra.Homology.HomotopyCategory.MappingCocone
+import MathlibExt.Algebra.Homology.HomotopyCofiberMappingCone
+import MathlibExt.Algebra.Homology.KInjective.Enlargement
 
 /-!
 # Completed filtered inverse of the prismatic tensor tower
@@ -36,69 +38,6 @@ open MathlibExt (FunctorialKInjective)
 attribute [local instance] HasDerivedCategory.standard
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex CochainComplex in
-private theorem coneMap_fst {C : Type*} [Category* C] [Abelian C]
-    {K L K' L' : CochainComplex C ℤ} (φ : K ⟶ L) (φ' : K' ⟶ L')
-    (H : ∀ (j : ℤ), ∃ i, (ComplexShape.up ℤ).Rel i j)
-    (α : Arrow.mk φ ⟶ Arrow.mk φ') :
-    (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (-1 : ℤ)).map
-        (HomologicalComplex.homotopyCofiber.mapArrowHom φ φ' H α) ≫
-      CochainComplex.mappingCocone.fst φ' =
-    CochainComplex.mappingCocone.fst φ ≫ α.left := by
-  have hrel : ∀ (p : ℤ), (ComplexShape.up ℤ).Rel (p + -1) p :=
-    fun p => ComplexShape.up_mk _ _ (by omega)
-  have hfst : ∀ {F G : CochainComplex C ℤ} (ψ : F ⟶ G) (p : ℤ),
-      (mappingCocone.fst ψ).f p =
-      homotopyCofiber.fstX ψ (p + -1) p (hrel p) := by
-    intro F G ψ p
-    have hsign : (-1 * 0 + -1 * (-1 - 1) / 2 : ℤ) = 1 := by norm_num
-    have hIso : ∀ (K : CochainComplex C ℤ) (p : ℤ) (hh : p + -1 = p + -1),
-        (K.shiftFunctorObjXIso (-1) p (p + -1) hh).hom = 𝟙 _ := fun _ _ _ => rfl
-    have hsmul : ∀ {X Y : C} (f : X ⟶ Y), ((-1 : ℤˣ) • f) = -f := fun _ => by simp
-    simp only [mappingCocone.fst, HomologicalComplex.neg_f_apply,
-      HomComplex.Cocycle.homOf_f]
-    change -(((mappingCone.fst ψ).1.leftShift (-1) 0 (add_neg_cancel 1)).v p p
-      (add_zero p)) = _
-    rw [HomComplex.Cochain.leftShift_v _ (-1) 0 _ p p _ (p + -1) (by omega),
-      hsign, Int.negOnePow_one, hIso, hsmul, neg_neg, Category.id_comp]
-    rfl
-  have hinr : ∀ (p : ℤ), (homotopyCofiber.inr φ').f (p + -1) ≫
-      homotopyCofiber.fstX φ' (p + -1) p (hrel p) = 0 := by
-    intro p
-    have h := mappingCone.inr_f_fst_v φ' (p + -1) p (by omega)
-    have hfstX : (mappingCone.fst φ').1.v (p + -1) p (by omega) =
-        homotopyCofiber.fstX φ' (p + -1) p (hrel p) := rfl
-    rwa [hfstX] at h
-  have hAC : ∀ (p : ℤ), homotopyCofiber.fstX φ (p + -1) p (hrel p) ≫
-        (α.left.f p ≫ (homotopyCofiber.inlX φ' p (p + -1) (hrel p) ≫
-        homotopyCofiber.fstX φ' (p + -1) p (hrel p))) =
-      homotopyCofiber.fstX φ (p + -1) p (hrel p) ≫ α.left.f p := by
-    intro p
-    simp only [homotopyCofiber.inlX_fstX]
-    change homotopyCofiber.fstX φ (p + -1) p (hrel p) ≫
-      (α.left.f p ≫ 𝟙 (((Arrow.mk φ').left).X p)) = _
-    rw [Category.comp_id]
-  have hBC : ∀ (p : ℤ), homotopyCofiber.sndX φ (p + -1) ≫
-        ((α.right ≫ homotopyCofiber.inr φ').f (p + -1) ≫
-        homotopyCofiber.fstX φ' (p + -1) p (hrel p)) = 0 := by
-    intro p
-    simp only [HomologicalComplex.comp_f, Category.assoc, hinr p, Limits.comp_zero]
-  ext p
-  change ((CategoryTheory.shiftFunctor (CochainComplex C ℤ) (-1 : ℤ)).map
-      (homotopyCofiber.mapArrowHom φ φ' H α)).f p ≫ (mappingCocone.fst φ').f p =
-    (mappingCocone.fst φ).f p ≫ α.left.f p
-  rw [CochainComplex.shiftFunctor_map_f', hfst φ p, hfst φ' p]
-  simp only [homotopyCofiber.mapArrowHom]
-  rw [homotopyCofiber.desc_f _ _ _ _ p (hrel p)]
-  simp only [Homotopy.trans_hom, Homotopy.compLeft_hom, Homotopy.ofEq_hom,
-    Pi.zero_apply]
-  rw [homotopyCofiber.inrCompHomotopy_hom _ _ _ _ (hrel p)]
-  simp only [zero_add, add_zero]
-  rw [Preadditive.add_comp]
-  simp only [Category.assoc]
-  rw [hAC p, hBC p, add_zero]
-  rfl
-
-open CategoryTheory CategoryTheory.Limits HomologicalComplex CochainComplex in
 private instance productMap_isIso {M : Type 2} [Category.{1} M] [Abelian M]
     [HasLimitsOfShape (Discrete ℕ) M] {X Y : Tower M} (f : Tower.Hom X Y)
     [∀ n, IsIso (f.map n)] : IsIso (Tower.productMap f) := by
@@ -117,9 +56,15 @@ private theorem towerMap_projection {M : Type 2} [Category.{1} M] [Abelian M]
     fun j : ℤ ↦ ⟨j - 1, by simp⟩
   have hπ : Tower.productMap f ≫ Pi.π _ n = Pi.π _ n ≫ f.map n := by
     simp only [Tower.productMap, Pi.lift_comp_π]
-  have h := coneMap_fst X.difference Y.difference H0
-    (Arrow.homMk (Tower.productMap f) (Tower.productMap f) (Tower.square f))
-  simp only [Arrow.homMk_left] at h
+  let α : Arrow.mk X.difference ⟶ Arrow.mk Y.difference :=
+    Arrow.homMk (Tower.productMap f) (Tower.productMap f) (Tower.square f)
+  have h : (CategoryTheory.shiftFunctor (CochainComplex M ℤ) (-1 : ℤ)).map
+        (homotopyCofiber.mapArrowHom X.difference Y.difference H0 α) ≫
+      mappingCocone.fst Y.difference =
+    mappingCocone.fst X.difference ≫ Tower.productMap f := by
+    rw [homotopyCofiber.mapArrowHom_eq_mappingCone_map H0 α]
+    exact HomologicalComplex.hom_ext _ _
+      (shiftedConeMap_f_fst X.difference Y.difference α.left α.right α.w.symm)
   have s1 : Tower.map f ≫ Y.projection n =
       (CategoryTheory.shiftFunctor (CochainComplex M ℤ) (-1 : ℤ)).map
           (HomologicalComplex.homotopyCofiber.mapArrowHom X.difference Y.difference H0

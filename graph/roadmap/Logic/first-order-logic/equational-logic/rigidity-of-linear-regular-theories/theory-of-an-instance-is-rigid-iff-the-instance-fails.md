@@ -18,7 +18,7 @@ The source's claims beyond the statement above. In the proof of Theorem 3.1 the 
 - [A linear-regular theory is rigid exactly when it has no flabby term](rigid-iff-no-flabby-term.md)
 - [Flabby terms](flabby-terms.md)
 - [The theory T₀ with the axiom l(x₁, x₂) = r(x₂, x₁)](the-theory-t0.md)
-- [T₀ is rigid](t0-is-rigid.md)
+- [T₀ is rigid](rigidity-of-t0/t0-is-rigid.md)
 - [The interpretation of T₀ in the theory of an instance, and special terms](interpretation-of-t0-and-special-terms.md)
 - [The interpretation of T₀ in the theory of a failing instance is conservative](interpretation-of-t0-is-conservative.md)
 - [The map sending each term of the theory of an instance to a special term](map-to-special-terms.md)

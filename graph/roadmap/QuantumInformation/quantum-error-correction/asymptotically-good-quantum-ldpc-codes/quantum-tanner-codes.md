@@ -10,8 +10,13 @@ It is LDPC with check weight at most $\Delta^2$ and qubit degree at most $2(\dim
 ## Depends on
 
 - [Left-right Cayley complexes](../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/left-right-cayley-complex.md)
-- [Tensor codes and dual tensor codes](tensor-codes-and-dual-tensor-codes.md)
+- [Tensor code](tensor-code.md)
+- [Dual code](../../../InformationTheory/error-correcting-codes/linear-codes/dual.md)
 - [The CSS code of a chain complex](../homological-quantum-ldpc-codes/css-code-of-a-chain-complex.md)
+
+## Proof depends on
+
+- [Dimension of a tensor code](dimension-of-a-tensor-code.md)
 
 ## Sources
 

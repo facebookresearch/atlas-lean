@@ -2,7 +2,7 @@
 
 Let $C,E\subseteq A^n$ be nonempty
 over a finite additive commutative group of cardinality $q\ge2$. Sample uniformly from $E$,
-whose errors all have weight at most $r$. If $|C||E|\ge q^n q^{\gamma n}$ for some $\gamma>0$,
+whose errors all have weight at most $r$. If $|C||E|\ge q^n q^{\gamma n}$ for any real $\gamma$ (no $\gamma > 0$ assumption is needed for this finite bound),
 then one transmitted word has unambiguous fraction at most $q^{-\gamma n}$, with candidates
 always taken from the entire closed radius-$r$ ball.
 

@@ -70,7 +70,7 @@ Source: Brian Conrad, Math 248B, *Isogenies and level structures*, Lemma 4.8, p.
 <https://math.stanford.edu/~conrad/248BPage/handouts/level.pdf>. This is the field-valued
 specialization of the explicit family, not the scheme-valued representability theorem. -/
 public theorem explicit_level_three_pair (k : Type*) [Field k] [DecidableEq k] (B C : k)
-    (_h₃ : (3 : k) ≠ 0) (rel : B ^ 3 = (B + C) ^ 3) :
+    (rel : B ^ 3 = (B + C) ^ 3) :
     let u := 3*C-1; let v := -3*C^2-B-3*B*C
     let E : WeierstrassCurve.Affine k := ⟨u,0,v,0,0⟩
     C * v ^ 3 * (u ^ 3 - 27*v) ≠ 0 →

@@ -107,16 +107,8 @@ theorem card_bundle_update [DecidableEq δ] (A : δ → ι) (g : δ) (m t : ι) 
       ((univ.erase g).filter (fun x => B x = t)).card + (if B g = t then 1 else 0) := by
     intro B
     unfold bundle
-    rw [← Finset.insert_erase (Finset.mem_univ g), Finset.filter_insert]
-    split_ifs with h
-    · rw [Finset.card_insert_of_notMem (by simp)]
-      congr 2
-      ext x
-      simp
-    · rw [add_zero]
-      congr 1
-      ext x
-      simp
+    conv_lhs => rw [← Finset.insert_erase (Finset.mem_univ g), Finset.filter_insert]
+    split_ifs <;> simp
   have hrest : (univ.erase g).filter (fun x => Function.update A g m x = t) =
       (univ.erase g).filter (fun x => A x = t) := by
     refine Finset.filter_congr fun x hx => ?_
@@ -127,24 +119,18 @@ theorem card_bundle_update [DecidableEq δ] (A : δ → ι) (g : δ) (m t : ι) 
 -- The agent receiving a good gains one good.
 theorem card_bundle_update_self [DecidableEq δ] (A : δ → ι) {g : δ} {m : ι}
     (h : A g ≠ m) : (bundle (Function.update A g m) m).card = (bundle A m).card + 1 := by
-  have := card_bundle_update A g m m
-  simp only [h, ↓reduceIte] at this
-  omega
+  simpa [h] using card_bundle_update A g m m
 
 -- The agent giving a good loses one good.
 theorem card_bundle_update_owner [DecidableEq δ] (A : δ → ι) {g : δ} {m : ι}
     (h : A g ≠ m) : (bundle (Function.update A g m) (A g)).card + 1 = (bundle A (A g)).card := by
-  have := card_bundle_update A g m (A g)
-  simp only [Ne.symm h, ↓reduceIte] at this
-  omega
+  simpa [Ne.symm h] using card_bundle_update A g m (A g)
 
 -- The other agents keep their numbers of goods.
 theorem card_bundle_update_of_ne [DecidableEq δ] (A : δ → ι) {g : δ} {m t : ι}
     (hm : t ≠ m) (hg : t ≠ A g) :
     (bundle (Function.update A g m) t).card = (bundle A t).card := by
-  have := card_bundle_update A g m t
-  simp only [Ne.symm hm, Ne.symm hg, ↓reduceIte] at this
-  omega
+  simpa [Ne.symm hm, Ne.symm hg] using card_bundle_update A g m t
 
 -- With binary values, the value of a bundle held by likers is its size.
 theorem value_eq_card_of_heldByLikers {w : ι → δ → ℝ} {A : δ → ι} (hA : HeldByLikers w A)
@@ -262,16 +248,10 @@ private theorem passBack_aux {w : ι → δ → ℝ} (n : ℕ) :
     have hminm : ∀ k < n + 1, ¬ PathLen (LikesBundle w A) k i m := fun k hk hk' =>
       hmin (k + 1) (by omega) ⟨m, hk', g₀, hg₀, hlike⟩
     obtain ⟨A₁, hA₁, hi₁, hm₁, hrest₁, hmoved₁⟩ := ih A i m hA hm hminm
-    have hjfar : ∀ k ≤ n + 1, ¬ PathLen (LikesBundle w A) k i j := fun k hk =>
-      hmin k (by omega)
     have hij : i ≠ j := fun h => hmin 0 (by omega) h
     have hmj : m ≠ j := fun h => hmin (n + 1) (by omega) (h ▸ hm)
     have hmi : i ≠ m := fun h => hmin 1 (by omega) ⟨i, rfl, g₀, hg₀, by rw [h]; exact hlike⟩
-    have hg₀₁ : A₁ g₀ = j := by
-      by_contra hne
-      obtain ⟨⟨k, hk, hpk⟩, -⟩ := hmoved₁ g₀ (by rw [hg₀]; exact hne)
-      rw [hg₀] at hpk
-      exact hjfar k hk hpk
+    have hg₀₁ : A₁ g₀ = j := by grind only
     refine ⟨Function.update A₁ g₀ m, fun g => ?_, ?_, ?_, ?_, fun g hg => ?_⟩
     · by_cases hg : g = g₀
       · subst hg
@@ -312,16 +292,9 @@ theorem exists_passBack {w : ι → δ → ℝ} {A : δ → ι} (hA : HeldByLike
       ∀ t, t ≠ i → t ≠ j → (bundle A' t).card = (bundle A t).card := by
   classical
   have hex := exists_pathLen_of_reflTransGen hij
-  have hpos : Nat.find hex ≠ 0 := by
-    intro h
-    have := Nat.find_spec hex
-    rw [h] at this
-    exact hne this
-  obtain ⟨n, hn⟩ : ∃ n, Nat.find hex = n + 1 := ⟨Nat.find hex - 1, by omega⟩
-  have hpath := Nat.find_spec hex
-  rw [hn] at hpath
-  obtain ⟨A', h1, h2, h3, h4, -⟩ := passBack_aux n A i j hA hpath fun k hk hk' =>
-    Nat.find_min hex (by omega) hk'
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero ((Nat.find_pos hex).2 hne).ne'
+  obtain ⟨hpath, hmin⟩ := (Nat.find_eq_iff hex).1 hn
+  obtain ⟨A', h1, h2, h3, h4, -⟩ := passBack_aux n A i j hA hpath hmin
   exact ⟨A', h1, h2, h3, h4⟩
 
 end Paths
@@ -346,53 +319,28 @@ theorem card_le_card_add_one_of_reflTransGen {w : ι → δ → ℝ} {A : δ →
   obtain ⟨A', hH', hk', hj', hrest'⟩ := exists_passBack hH hkj hkj'
   have hval : ∀ t, value w A t = ((bundle A t).card : ℝ) := value_eq_card_of_heldByLikers hH
   have hval' : ∀ t, value w A' t = ((bundle A' t).card : ℝ) := value_eq_card_of_heldByLikers hH'
-  have hpos : ∀ (B : δ → ι), (∀ t, value w B t = ((bundle B t).card : ℝ)) →
-      positiveAgents w B = univ.filter (fun t => 0 < (bundle B t).card) := by
-    intro B hB
+  have hinsert : positiveAgents w A' = insert k (positiveAgents w A) := by
     ext t
-    rw [mem_positiveAgents, hB t, Finset.mem_filter, Nat.cast_pos]
-    simp
-  have hmemP : ∀ (B : δ → ι), (∀ t, value w B t = ((bundle B t).card : ℝ)) → ∀ t,
-      t ∈ positiveAgents w B ↔ 0 < (bundle B t).card := by
-    intro B hB t
-    rw [hpos B hB, Finset.mem_filter]
-    simp
+    simp only [mem_positiveAgents, hval', hval, Finset.mem_insert, Nat.cast_pos]
+    by_cases htk : t = k
+    · simp [htk, hk']
+    by_cases htj : t = j
+    · subst t; omega
+    · simp [htk, hrest' t htk htj]
   have hk'r : ((bundle A' k).card : ℝ) = (bundle A k).card + 1 := by exact_mod_cast hk'
   have hj'r : ((bundle A' j).card : ℝ) + 1 = (bundle A j).card := by exact_mod_cast hj'
   have hgapr : ((bundle A k).card : ℝ) + 1 < (bundle A j).card := by exact_mod_cast hgap
   rcases Nat.eq_zero_or_pos (bundle A k).card with hk0 | hk0
   · -- agent `k` had nothing: one more agent with positive value
-    have hset : positiveAgents w A' = insert k (positiveAgents w A) := by
-      ext t
-      rw [hmemP A' hval', Finset.mem_insert, hmemP A hval]
-      by_cases htk : t = k
-      · rw [htk]
-        exact iff_of_true (by omega) (Or.inl rfl)
-      · by_cases htj : t = j
-        · rw [htj]
-          exact iff_of_true (by omega) (Or.inr (by omega))
-        · rw [hrest' t htk htj]
-          exact ⟨Or.inr, fun h => h.resolve_left htk⟩
-    have hknot : k ∉ positiveAgents w A := by
-      rw [hmemP A hval]
-      omega
+    have hknot : k ∉ positiveAgents w A := by simp [mem_positiveAgents, hval, hk0]
     have := (hA A').1
-    rw [hset, Finset.card_insert_of_notMem hknot] at this
+    rw [hinsert, Finset.card_insert_of_notMem hknot] at this
     omega
   · -- the same agents, and a larger product
-    have hset : positiveAgents w A' = positiveAgents w A := by
-      ext t
-      rw [hmemP A' hval', hmemP A hval]
-      by_cases htk : t = k
-      · rw [htk]
-        exact iff_of_true (by omega) hk0
-      · by_cases htj : t = j
-        · rw [htj]
-          exact iff_of_true (by omega) (by omega)
-        · rw [hrest' t htk htj]
     set P := positiveAgents w A with hP
-    have hkP : k ∈ P := by rw [hP, hmemP A hval]; exact hk0
-    have hjP : j ∈ P := by rw [hP, hmemP A hval]; omega
+    have hkP : k ∈ P := by rwa [hP, mem_positiveAgents, hval, Nat.cast_pos]
+    have hjP : j ∈ P := by rw [hP, mem_positiveAgents, hval, Nat.cast_pos]; omega
+    have hset := hinsert.trans (Finset.insert_eq_of_mem hkP)
     have hjP' : j ∈ P.erase k := Finset.mem_erase.2 ⟨Ne.symm hkj', hjP⟩
     have hsplit : ∀ f : ι → ℝ, ∏ t ∈ P, f t = f k * (f j * ∏ t ∈ (P.erase k).erase j, f t) :=
       fun f => by rw [Finset.mul_prod_erase _ _ hjP', Finset.mul_prod_erase _ _ hkP]
@@ -429,29 +377,12 @@ theorem isMaxNashWelfare_of_value_swap {w : ι → δ → ℝ} {A A' : δ → ι
   have hmem : ∀ t, t ∈ positiveAgents w A' ↔ Equiv.swap a b t ∈ positiveAgents w A := by
     intro t
     rw [mem_positiveAgents, mem_positiveAgents, h]
-  have hcard : (positiveAgents w A').card = (positiveAgents w A).card := by
-    refine Finset.card_bij' (fun t _ => Equiv.swap a b t) (fun t _ => Equiv.swap a b t)
-      (fun t ht => (hmem t).1 ht) (fun t ht => ?_) (fun t _ => Equiv.swap_apply_self _ _ _)
-      (fun t _ => Equiv.swap_apply_self _ _ _)
-    rw [hmem, Equiv.swap_apply_self]
-    exact ht
-  have hwel : positiveWelfare w A' = positiveWelfare w A := by
-    unfold positiveWelfare
-    refine Finset.prod_bij' (fun t _ => Equiv.swap a b t) (fun t _ => Equiv.swap a b t)
-      (fun t ht => (hmem t).1 ht) (fun t ht => ?_) (fun t _ => Equiv.swap_apply_self _ _ _)
-      (fun t _ => Equiv.swap_apply_self _ _ _) (fun t _ => h t)
-    rw [hmem, Equiv.swap_apply_self]
-    exact ht
+  have hcard := Finset.card_equiv (Equiv.swap a b) hmem
+  have hwel : positiveWelfare w A' = positiveWelfare w A :=
+    Finset.prod_equiv (Equiv.swap a b) hmem (fun t _ => h t)
   intro B
   rw [hcard, hwel]
   exact hA B
-
-omit [Fintype ι] [DecidableEq ι] in
--- A vector is lexicographically below another if they agree before some index where it is
--- smaller.
-private theorem toLex_lt_of_eq_of_lt [LinearOrder ι] {x y : ι → ℝ} (a : ι)
-    (h₁ : ∀ t < a, x t = y t) (h₂ : x a < y a) : toLex x < toLex y :=
-  ⟨a, h₁, h₂⟩
 
 -- In a maximum Nash welfare allocation whose goods are held by likers, a path from `k` to an
 -- agent `j > k` with one more good than `k` gives, by passing goods back, a maximum Nash
@@ -468,21 +399,14 @@ theorem exists_lex_improvement [LinearOrder ι] {w : ι → δ → ℝ} {A : δ 
   have hval'' : ∀ t, value w A'' t = ((bundle A'' t).card : ℝ) :=
     value_eq_card_of_heldByLikers hH''
   refine ⟨A'', isMaxNashWelfare_of_value_swap hA k j fun t => ?_, ?_⟩
-  · rw [hval'', hval]
-    by_cases htk : t = k
-    · subst htk
-      rw [Equiv.swap_apply_left, hk'', hcard]
-    · by_cases htj : t = j
-      · subst htj
-        rw [Equiv.swap_apply_right]
-        congr 1
-        omega
-      · rw [Equiv.swap_apply_of_ne_of_ne htk htj, hrest'' t htk htj]
-  · refine toLex_lt_of_eq_of_lt k (fun t ht => ?_) ?_
-    · rw [hval, hval'', hrest'' t (ne_of_lt ht) (ne_of_lt (ht.trans hlt))]
-    · rw [hval, hval'', hk'']
-      push_cast
-      linarith
+  · rw [hval'', hval, Equiv.swap_apply_def]
+    grind only
+  · refine ⟨k, fun t ht => ?_, ?_⟩
+    · change value w A t = value w A'' t
+      rw [hval, hval'', hrest'' t (ne_of_lt ht) (ne_of_lt (lt_trans ht hlt))]
+    · change value w A k < value w A'' k
+      rw [hval, hval'', hk'', Nat.cast_lt]
+      exact Nat.lt_succ_self _
 
 end Nash
 
@@ -566,18 +490,12 @@ theorem exists_not_lt_of_isMaxNashWelfareTie {v v' : ι → γ → ℝ} (hv : Is
       ((bundle A' t ∩ desiredGoods (onGoods v (valuedGoods v')) t).card : ℝ) :=
     ((binaryAdditiveValuations_iff (onGoods v (valuedGoods v'))).1
       (isBinary_onGoods hv _)).2.2.1 A'
-  have hτset : ∀ t, bundle A' t ∩ desiredGoods (onGoods v (valuedGoods v')) t =
-      (bundle A' t).filter (fun g : valuedGoods v' => v t g = 1) := by
-    intro t
-    ext g
-    rw [Finset.mem_inter, Finset.mem_filter, desiredGoods, Finset.mem_filter]
-    simp [onGoods]
   have hgain : ∀ j ∈ C, (bundle A j).card <
       ((bundle A' j).filter fun g : valuedGoods v' => v j g = 1).card := by
     intro j hj
-    have := hcon j hj
-    rw [hvalA, hτval, hτset] at this
-    exact_mod_cast this
+    specialize hcon j hj
+    rw [hvalA, hτval, desiredGoods, Finset.inter_filter, Finset.inter_univ, Nat.cast_lt] at hcon
+    exact hcon
   have hτle : ∀ t,
       ((bundle A' t).filter fun g : valuedGoods v' => v t g = 1).card ≤ (bundle A' t).card :=
     fun t => Finset.card_filter_le _ _
@@ -610,11 +528,7 @@ theorem exists_not_lt_of_isMaxNashWelfareTie {v v' : ι → γ → ℝ} (hv : Is
     intro j hj
     obtain ⟨k, hk, hkj⟩ := (Finset.mem_filter.1 hj).2
     have hgap := card_le_card_add_one_of_reflTransGen hA.1 hH hkj
-    have hki : (bundle A k).card ≤ (bundle A i).card := by
-      rcases hk with hk | hk
-      · exact hk.le
-      · rw [hk]
-    refine ⟨by omega, fun hij => ?_⟩
+    refine ⟨by grind only, fun hij => ?_⟩
     by_contra hlt
     push Not at hlt
     rcases hk with hk | rfl
@@ -661,23 +575,16 @@ theorem exists_not_lt_of_isMaxNashWelfareTie {v v' : ι → γ → ℝ} (hv : Is
       · exact hdisj (valuedGoods v') A' _ (fun t => Finset.filter_subset _ _)
     have hlt : Y.card < X.card := by
       rw [hX, hY]
-      refine Finset.sum_lt_sum (fun t ht => ?_) ⟨i, hiR, ?_⟩
-      · by_cases htC : t ∈ C
-        · refine (hgain t htC).le.trans (Finset.card_le_card fun g hg => ?_)
-          rw [Finset.mem_filter] at hg ⊢
-          exact ⟨hg.1, t, hRS t ht, hg.2⟩
-        · have hfil : (bundle A' t).filter
-              (fun g : valuedGoods v' => ∃ s ∈ S, v s g = 1) = bundle A' t := by
-            refine Finset.filter_true_of_mem fun g hg => ⟨t, hRS t ht, ?_⟩
-            have hg2 : g ∈ (bundle A' t).filter (fun g : valuedGoods v' => v t g = 1) := by
-              rw [hτeq t htC]
-              exact hg
-            exact (Finset.mem_filter.1 hg2).2
-          rw [hfil]
-          exact h8 t ht htC
-      · refine (hgain i hiC).trans_le (Finset.card_le_card fun g hg => ?_)
-        rw [Finset.mem_filter] at hg ⊢
-        exact ⟨hg.1, i, hiS, hg.2⟩
+      have hcount (t : ι) (ht : t ∈ R) :
+          ((bundle A' t).filter fun g : valuedGoods v' => v t g = 1).card ≤
+            ((bundle A' t).filter fun g : valuedGoods v' => ∃ s ∈ S, v s g = 1).card :=
+        Finset.card_le_card (Finset.monotone_filter_right _ fun _ _ hg => ⟨t, hRS t ht, hg⟩)
+      refine Finset.sum_lt_sum (fun t ht => le_trans ?_ (hcount t ht))
+        ⟨i, hiR, (hgain i hiC).trans_le (hcount i hiR)⟩
+      by_cases htC : t ∈ C
+      · exact (hgain t htC).le
+      · rw [hτeq t htC]
+        exact h8 t ht htC
     obtain ⟨x, hxX, hxY⟩ := Finset.exists_mem_notMem_of_card_lt_card hlt
     obtain ⟨t, htR, hxt⟩ := Finset.mem_biUnion.1 hxX
     obtain ⟨g', hg', rfl⟩ := Finset.mem_map.1 hxt
@@ -708,15 +615,8 @@ theorem exists_not_lt_of_isMaxNashWelfareTie {v v' : ι → γ → ℝ} (hv : Is
   have hic := hi c hcC
   have hjc' : (bundle A' c).card = (bundle A' j).card + 1 := by omega
   have hci : (bundle A c).card = (bundle A i).card := by omega
-  have hji : j < i := by
-    by_contra h
-    push Not at h
-    have := h7j.2 h
-    omega
-  have hic' : i ≤ c := by
-    rcases hic with h | h
-    · omega
-    · exact h.2
+  have hji : j < i := by grind only
+  have hic' : i ≤ c := (hic.resolve_left (not_lt_of_ge hci.le)).2
   obtain ⟨A'', hA'', hlex⟩ := exists_lex_improvement hA'.1 hH' hjc (lt_of_lt_of_le hji hic') hjc'
   exact absurd (hA'.2 A'' hA'') (not_le.2 hlex)
 

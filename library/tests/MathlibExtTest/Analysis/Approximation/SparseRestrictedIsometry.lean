@@ -44,11 +44,11 @@ example (n : ℕ) {h : Fin n → ℝ} (hh : (1 : Matrix (Fin n) (Fin n) ℝ) *�
     ∑ j ∈ T₀, |h j| ≤ √2 * 0 / (1 - 0) * ∑ j ∈ T₀ᶜ, |h j| :=
   sum_abs_le_of_mulVec_eq_zero le_rfl (hasRIP_one n (2 * 1)) (by norm_num) hh hT₀
 
-/-- The identity has the restricted nullspace property over every set of at most `s ≥ 1`
+/-- The identity has the restricted nullspace property over every set of at most `s`
 indices, through `restrictedNullspace_of_hasRIP` with `δ = 0 < √2 - 1`. -/
-example (n s : ℕ) (hs : 1 ≤ s) {S : Finset (Fin n)} (hS : #S ≤ s) :
+example (n s : ℕ) {S : Finset (Fin n)} (hS : #S ≤ s) :
     RestrictedNullspace (1 : Matrix (Fin n) (Fin n) ℝ) S :=
-  restrictedNullspace_of_hasRIP hs (hasRIP_one n (2 * s)) (by
+  restrictedNullspace_of_hasRIP (hasRIP_one n (2 * s)) (by
     have : (1 : ℝ) < √2 := by
       rw [show (1 : ℝ) = √1 from Real.sqrt_one.symm]
       exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)

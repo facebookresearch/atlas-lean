@@ -12,9 +12,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruences
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
-import MathlibExt.NumberTheory.ModularForms.QParamProduct
-import Mathlib.NumberTheory.ModularForms.QExpansion
-import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
+import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import Mathlib.Tactic.FieldSimp
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.FieldTheory.KummerExtension
@@ -40,7 +38,7 @@ l in {2,3}*, INTEGERS 24 (2024), Article A86, Lemma 7, eqs. (10)–(12)
 (`integers-2024-A86-lem-7`).
 -/
 
-open PowerSeries UpperHalfPlane Function Finset
+open PowerSeries Finset
 open scoped PowerSeries.WithPiTopology
 
 @[expose] public section
@@ -75,22 +73,8 @@ private theorem tripartition_generating_series :
       qEulerProduct 2 ^ 3 := by
     rw [qEulerProduct_one, ← mul_pow]
     apply h.unique
-    have h2 := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map
-      (expand 2 (by decide)) (by
-        rw [continuous_iff_continuousAt]
-        intro F
-        rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-        intro n
-        by_cases hn : 2 ∣ n
-        · simpa [coeff_expand, hn] using
-            (WithPiTopology.continuous_coeff ℤ (n / 2)).tendsto F
-        · simp [coeff_expand, hn])
-    rw [qEulerProduct_eq_expand 2 (by decide)]
-    apply (h2.pow 3).congr_fun
+    apply ((hasProd_qEulerProduct 2 (by decide)).pow 3).congr_fun
     intro n
-    simp only [Function.comp_def, map_sub, map_one, map_pow, expand_X]
-    congr 1
-    rw [← pow_mul, mul_comm 2 (n + 1), pow_mul]
     ring
   rw [tripartition_series_cube]
   exact hprod
@@ -132,123 +116,35 @@ private theorem tripartition_series_reconstruct :
   rcases (show n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 by omega) with h | h | h <;>
     simp [h, coeff_mk]
 
-private def HasExpansion (F : ℤ⟦X⟧) (f : ℂ → ℂ) : Prop :=
-  ∀ τ : ℍ, HasSum (fun n : ℕ => (F.coeff n : ℂ) * Periodic.qParam 1 (τ : ℂ) ^ n)
-    (f (Periodic.qParam 1 (τ : ℂ)))
-
-private theorem HasExpansion.mul {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : HasExpansion F f) (hg : HasExpansion G g) :
-    HasExpansion (F * G) (fun q => f q * g q) := by
-  intro τ
-  let ι := Int.castRingHom ℂ
-  simpa [← map_mul, coeff_map, ι] using
-    ModularCurve.hasSum_qParam_mul 1 one_pos (map ι F) (map ι G)
-      (fun z => f (Periodic.qParam 1 (z : ℂ))) (fun z => g (Periodic.qParam 1 (z : ℂ)))
-      (by simpa [coeff_map, ι, HasExpansion] using hf)
-      (by simpa [coeff_map, ι, HasExpansion] using hg) τ
-
-private theorem HasExpansion.add {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : HasExpansion F f) (hg : HasExpansion G g) :
-    HasExpansion (F + G) (fun q => f q + g q) := by
-  intro τ
-  simpa [map_add, Int.cast_add, add_mul] using (hf τ).add (hg τ)
-
-private theorem HasExpansion.pow {F : ℤ⟦X⟧} {f : ℂ → ℂ}
-    (hf : HasExpansion F f) (n : ℕ) : HasExpansion (F ^ n) (fun q => f q ^ n) := by
-  induction n with
-  | zero =>
-    intro τ
-    refine (hasSum_ite_eq (0 : ℕ) (1 : ℂ)).congr_fun fun n => ?_
-    by_cases hn : n = 0 <;> simp [coeff_one, hn]
-  | succ n ih => simpa only [pow_succ] using ih.mul hf
-
-private theorem euler_expansion (k : ℕ) (hk : k ≠ 0) :
-    HasExpansion (qEulerProduct k) (fun q => eulerFunction (q ^ k)) := by
-  rw [qEulerProduct_eq_expand k hk]
-  intro τ
-  have ht : ‖Periodic.qParam 1 (τ : ℂ)‖ < 1 :=
-    Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hkt : ‖Periodic.qParam 1 (τ : ℂ) ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) ht hk
-  have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
-  apply (inj.hasSum_iff ?_).mp
-  · refine (hasSum_eulerFunction_pentagonalSeries hkt).congr_fun fun n => ?_
-    simp only [Function.comp_apply, coeff_expand_mul, pow_mul]
-    congr 1
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨m, rfl⟩ := hn
-      simp [coeff_pentagonalSeries_pentagonal, Int.coe_negOnePow]
-    · simp [coeff_pentagonalSeries_eq_zero _ hn]
-  · intro n hn
-    have hd : ¬ k ∣ n := by simpa [dvd_def, eq_comm] using hn
-    simp [coeff_expand_of_not_dvd _ _ _ hd]
-
-private theorem X_expansion : HasExpansion (X : ℤ⟦X⟧) (fun q => q) := by
-  intro τ
-  refine (hasSum_ite_eq (1 : ℕ) (Periodic.qParam 1 (τ : ℂ))).congr_fun fun n => ?_
-  by_cases hn : n = 1 <;> simp [coeff_X, hn]
-
-private theorem expansion_unique {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
-    (hf : HasExpansion F f) (hg : HasExpansion G g)
-    (heq : ∀ q : ℂ, q ≠ 0 → ‖q‖ < 1 → f q = g q) : F = G := by
-  have hzero : cuspFunction 1 (0 : ℍ → ℂ) = 0 := by
-    simp [cuspFunction, Pi.zero_comp, Periodic.cuspFunction_zero]
-  have han : AnalyticAt ℂ (cuspFunction 1 (0 : ℍ → ℂ)) 0 := hzero ▸ analyticAt_const
-  let c (m : ℕ) : ℂ := (F.coeff m : ℂ) - G.coeff m
-  have hh := hasFPowerSeriesOnBall_cuspFunction (c := c) one_pos han (fun τ => by
-    have he := heq _ (Periodic.qParam_ne_zero _) (Periodic.norm_qParam_lt_one one_pos τ.im_pos)
-    simpa [c, smul_eq_mul, sub_mul, he] using (hf τ).sub (hg τ))
-  rw [hzero] at hh
-  have hz := hh.hasFPowerSeriesAt.eq_zero_of_eventually (Filter.EventuallyEq.refl _ _)
-  apply PowerSeries.ext
-  intro n
-  have hc := (FormalMultilinearSeries.ofScalars_eq_zero (E := ℂ) (c := c) n).mp
-    (congrFun hz n)
-  simpa [c, sub_eq_zero] using hc
-
-private theorem euler_nonzero {q : ℂ} (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod h]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have hn := pow_lt_one₀ (norm_nonneg q) h (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at hn
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) h).mul_right ‖q‖
-
+open one_div_f1_pow_four_eight_twelve_two_dissection in
 private theorem psi_three_cleared :
     qEulerProduct 2 ^ 2 * qEulerProduct 3 * qEulerProduct 9 * qEulerProduct 18 =
       qEulerProduct 1 * (qEulerProduct 6 * qEulerProduct 9 ^ 3 +
         X * qEulerProduct 3 * qEulerProduct 18 ^ 3) := by
-  have h1 := euler_expansion 1 (by decide)
-  have h2 := euler_expansion 2 (by decide)
-  have h3 := euler_expansion 3 (by decide)
-  have h6 := euler_expansion 6 (by decide)
-  have h9 := euler_expansion 9 (by decide)
-  have h18 := euler_expansion 18 (by decide)
-  apply expansion_unique ((((h2.pow 2).mul h3).mul h9).mul h18)
-    (h1.mul ((h6.mul (h9.pow 3)).add ((X_expansion.mul h3).mul (h18.pow 3))))
-  intro q hq0 hq
+  have h1 := represents_euler 1 (by decide)
+  have h2 := represents_euler 2 (by decide)
+  have h3 := represents_euler 3 (by decide)
+  have h6 := represents_euler 6 (by decide)
+  have h9 := represents_euler 9 (by decide)
+  have h18 := represents_euler 18 (by decide)
+  apply ((((h2.pow 2).mul h3).mul h9).mul h18).eq_of_eval
+    (h1.mul ((h6.mul (h9.pow 3)).add ((represents_X.mul h3).mul (h18.pow 3))))
+  intro q _ hq
   have h := ramanujanPsi_three_dissection q hq
+  have hlt (k : ℕ) (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
+    rw [norm_pow]
+    exact pow_lt_one₀ (norm_nonneg _) hq hk
   have hdiag (k : ℕ) (hk : k ≠ 0) :
-      QPochhammer.qPochhammerInfRaw (q ^ k) (q ^ k) = eulerFunction (q ^ k) := by
-    rw [QPochhammer.qPochhammerInfRaw_eq_tprod,
-      eulerFunction_eq_tprod (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hq hk)]
-    exact tprod_congr fun n => by rw [pow_succ']
-  have hdiag1 : QPochhammer.qPochhammerInfRaw q q = eulerFunction q := by
-    simpa only [pow_one] using hdiag 1 (by decide)
-  simp only [hdiag1, hdiag 2 (by decide), hdiag 3 (by decide),
-    hdiag 6 (by decide), hdiag 9 (by decide), hdiag 18 (by decide)] at h
-  have hn (k : ℕ) (hk : k ≠ 0) : eulerFunction (q ^ k) ≠ 0 :=
-    euler_nonzero (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hq hk)
-  have n1 := euler_nonzero hq
-  have n3 := hn 3 (by decide)
-  have n9 := hn 9 (by decide)
-  have n18 := hn 18 (by decide)
+      QPochhammer.qPochhammerInfRaw (q ^ k) (q ^ k) = eulerFunction (q ^ k) :=
+    QPochhammer.qPochhammerInfRaw_eq_eulerFunction (hlt k hk)
+  simp only [QPochhammer.qPochhammerInfRaw_eq_eulerFunction hq, hdiag 2 (by decide),
+    hdiag 3 (by decide), hdiag 6 (by decide), hdiag 9 (by decide), hdiag 18 (by decide)] at h
+  have n1 := euler_ne hq
+  have n3 := euler_ne (hlt 3 (by decide))
+  have n9 := euler_ne (hlt 9 (by decide))
+  have n18 := euler_ne (hlt 18 (by decide))
   field_simp at h
-  simp only [pow_one]
+  simp only [pow_one, id_eq]
   linear_combination h
 
 private noncomputable def normThree (z : ℂ) (F : ℂ⟦X⟧) : ℂ⟦X⟧ :=
@@ -268,24 +164,16 @@ private theorem continuous_rescale (z : ℂ) :
 
 private theorem eulerC_prod (d : ℕ) (hd : d ≠ 0) :
     HasProd (fun n : ℕ => (1 : ℂ⟦X⟧) - X ^ (d * (n + 1))) (eulerC d) := by
-  have he := (WithPiTopology.hasProd_one_sub_X_pow ℂ).map
-    (expand d hd) (by
-      rw [continuous_iff_continuousAt]
-      intro F
-      rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-      intro n
-      by_cases hn : d ∣ n
-      · simpa [coeff_expand, hn] using
-          (WithPiTopology.continuous_coeff ℂ (n / d)).tendsto F
-      · simp [coeff_expand, hn])
-  have hmap : map (Int.castRingHom ℂ) (pentagonalSeries ℤ) = pentagonalSeries ℂ := by
-    ext n
-    by_cases hn : n ∈ Set.range pentagonal
-    · obtain ⟨k, rfl⟩ := hn
-      simp [coeff_map, coeff_pentagonalSeries_pentagonal]
-    · simp [coeff_map, coeff_pentagonalSeries_eq_zero _ hn]
-  simpa [eulerC, qEulerProduct_eq_expand d hd, map_expand, hmap,
-    Function.comp_def, ← pow_mul, mul_comm] using he
+  have hcont : Continuous (map (Int.castRingHom ℂ)) := by
+    rw [continuous_iff_continuousAt]
+    intro F
+    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
+    intro n
+    simpa only [coeff_map, Function.comp_def] using
+      ((continuous_of_discreteTopology (f := Int.castRingHom ℂ)).comp
+        (WithPiTopology.continuous_coeff ℤ n)).tendsto F
+  simpa [eulerC, Function.comp_def] using
+    (hasProd_qEulerProduct d hd).map (map (Int.castRingHom ℂ)) hcont
 
 private theorem sparse_three_prod (d : ℕ) (hd : d ≠ 0) :
     HasProd (fun n : ℕ => if 3 ∣ n + 1 then (1 : ℂ⟦X⟧) - X ^ (d * (n + 1)) else 1)

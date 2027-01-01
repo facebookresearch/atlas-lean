@@ -41,10 +41,7 @@ example : (Quot.mk _ unitOne : ProjectiveHilbertSpace ℂ) ≠ Quot.mk _ unitI :
   have heq : |(1 : ℂ).re| = |Complex.I.re| := congrArg absRealPart h
   simp at heq
 
-example : ¬ ProjectiveHilbertSpaceHomeomorphicToHilbertSpace (lp (fun _ : ℕ => ℝ) 2) := by
-  apply projective_hilbert_space_not_homeomorphic_to_hilbert_space
-  intro h
-  let b : HilbertBasis ℕ ℝ (lp (fun _ : ℕ => ℝ) 2) := default
-  exact h.not_linearIndependent_of_infinite b b.orthonormal.linearIndependent
+example : ¬ ProjectiveHilbertSpaceHomeomorphicToHilbertSpace (lp (fun _ : ℕ => ℝ) 2) :=
+  projective_hilbert_space_not_homeomorphic_to_hilbert_space _
 
 end MathlibExtTest.Analysis.FunctionalAnalysis.ScottishBook35

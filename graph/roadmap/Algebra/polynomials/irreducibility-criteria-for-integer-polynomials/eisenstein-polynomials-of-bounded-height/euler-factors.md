@@ -15,17 +15,18 @@ Each product is subtracted from one. The extra totient factor in the second sum 
 
 ## Proof depends on
 
-- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
+- [Finite products of the Eisenstein sieve factors](finite-products-of-the-eisenstein-sieve-factors.md): take $M$ to be the product of a finite set of primes and use $k=1$ for the monic count and $k=2$ for the unrestricted count.
+- [A tail bound for the Eisenstein sieve weights](tail-bound-for-the-eisenstein-sieve-weights.md): once the set contains all primes through $H$, the error in either product is at most $H^{1-d}$.
+- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for $\mu(1)=1$.
+- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md), for $\varphi(1)=1$.
 - [The count in a monic divisibility class](monic-class-count.md)
 - [The count in a divisibility class with variable leading coefficient](general-class-count.md)
-- [Jordan's totient of order one is Euler's totient](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient-one-apply.md), to identify the order-one Jordan totient with Euler’s totient.
-- [Jordan's totient function is multiplicative](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/is-multiplicative-jordan-totient.md), at order one.
-- [Jordan's totient at primes](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/jordan-s-totient-function/jordan-totient-prime.md), at order one, for the totient at a prime.
 
 ## Expansion
 
-The product step needs absolute convergence, multiplicativity and the values of the Möbius and totient functions on primes and prime powers. Separate the missing index one from the Euler product.
+Compare the starting indices and signs with Heyman and Shparlinski, equations (9)
+and (14). The product includes the empty selection of primes, of weight $1$;
+the negated sieve sum starts at $2$.
 
 ## Sources
 

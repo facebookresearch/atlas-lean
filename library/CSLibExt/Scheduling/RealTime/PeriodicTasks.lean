@@ -151,24 +151,10 @@ theorem request_window_unique {ι : Type*} [Fintype ι] (tasks : TaskSet ι) (i 
     (t k₁ k₂ : ℕ)
     (h₁ : release tasks i k₁ ≤ t ∧ t < deadline tasks i k₁)
     (h₂ : release tasks i k₂ ≤ t ∧ t < deadline tasks i k₂) : k₁ = k₂ := by
-  cases lt_trichotomy k₁ k₂ with
-  | inl hlt =>
-    have hle : k₁ + 1 ≤ k₂ := hlt
-    have hmul : (k₁ + 1) * (tasks i).T ≤ k₂ * (tasks i).T :=
-      Nat.mul_le_mul_right _ hle
-    simp only [release, deadline] at h₁ h₂
-    have hfalse : False := by omega
-    exact False.elim hfalse
-  | inr h =>
-    cases h with
-    | inl heq => exact heq
-    | inr hgt =>
-      have hle : k₂ + 1 ≤ k₁ := hgt
-      have hmul : (k₂ + 1) * (tasks i).T ≤ k₁ * (tasks i).T :=
-        Nat.mul_le_mul_right _ hle
-      simp only [release, deadline] at h₁ h₂
-      have hfalse : False := by omega
-      exact False.elim hfalse
+  have sep {a b : ℕ} (hab : a < b) : deadline tasks i a ≤ release tasks i b :=
+    Nat.add_le_add_left (Nat.mul_le_mul_right _ hab) _
+  exact le_antisymm (le_of_not_gt fun h => h₂.2.not_ge ((sep h).trans h₁.1))
+    (le_of_not_gt fun h => h₁.2.not_ge ((sep h).trans h₂.1))
 
 private theorem div_add_one_mul_self_lt (q T : ℕ) (hT : 0 < T) :
     q < (q / T + 1) * T := by
@@ -183,31 +169,12 @@ theorem currentRequest_spec {ι : Type*} [Fintype ι] (tasks : TaskSet ι) (i : 
     (h : (tasks i).phase ≤ t) :
     currentRequest tasks i t = some k ↔
       (release tasks i k ≤ t ∧ t < deadline tasks i k) := by
-  have hT : 0 < (tasks i).T := by
-    have hh := (tasks i).hT
-    omega
-  have hif : ¬ t < (tasks i).phase := by omega
-  simp only [currentRequest, ite_eq_right hif]
-  rw [Option.some_inj]
+  rw [currentRequest, ite_eq_right (not_lt_of_ge h), Option.some_inj, release, deadline,
+    ← Nat.le_sub_iff_add_le' h, ← Nat.sub_lt_iff_lt_add' h]
   constructor
-  · intro hdiv
-    have hle : k * (tasks i).T ≤ t - (tasks i).phase := by
-      have hdm := Nat.div_mul_le_self (t - (tasks i).phase) (tasks i).T
-      rw [hdiv] at hdm
-      exact hdm
-    have hlt : t - (tasks i).phase < (k + 1) * (tasks i).T := by
-      have hub := div_add_one_mul_self_lt (t - (tasks i).phase) (tasks i).T hT
-      rw [hdiv] at hub
-      exact hub
-    simp only [release, deadline]
-    constructor
-    · omega
-    · omega
-  · intro hwin
-    simp only [release, deadline] at hwin
-    have hle : k * (tasks i).T ≤ t - (tasks i).phase := by omega
-    have hlt : t - (tasks i).phase < (k + 1) * (tasks i).T := by omega
-    exact Nat.div_eq_of_lt_le hle hlt
+  · rintro rfl
+    exact ⟨Nat.div_mul_le_self _ _, div_add_one_mul_self_lt _ _ (tasks i).hT⟩
+  · exact fun ⟨lo, hi⟩ => Nat.div_eq_of_lt_le lo hi
 
 theorem receivedWork_stable_after_deadline {ι : Type*} [Fintype ι] [DecidableEq ι]
     (tasks : TaskSet ι) (sched : Schedule ι) (i : ι) (k t : ℕ)
@@ -273,34 +240,10 @@ theorem firstOverflow_eq_some_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
       (OverflowAt tasks sched t ∧ ∀ s, s < t → ¬ OverflowAt tasks sched s) := by
   classical
   unfold firstOverflow
-  by_cases hex : ∃ t, OverflowAt tasks sched t
-  · rw [dite_eq_left hex]
-    constructor
-    · intro hsome
-      have hfind : Nat.find hex = t := Option.some_inj.mp hsome
-      constructor
-      · rw [← hfind]
-        exact Nat.find_spec hex
-      · intro s hs hPs
-        have hle := Nat.find_min' hex hPs
-        omega
-    · intro hpair
-      obtain ⟨hPt, hmin⟩ := hpair
-      have hfind : Nat.find hex = t := by
-        apply le_antisymm
-        · exact Nat.find_min' hex hPt
-        · by_contra hcon
-          have hlt : Nat.find hex < t := lt_of_not_ge hcon
-          have hspec := Nat.find_spec hex
-          exact hmin _ hlt hspec
-      rw [hfind]
-  · rw [dite_eq_right hex]
-    constructor
-    · intro hnone
-      simp at hnone
-    · intro hpair
-      obtain ⟨hPt, _⟩ := hpair
-      exact absurd ⟨t, hPt⟩ hex
+  split
+  · rw [Option.some_inj, Nat.find_eq_iff]
+  · rename_i h
+    simp [not_exists.mp h t]
 
 theorem firstOverflow_eq_none_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (tasks : TaskSet ι) (sched : Schedule ι) :
@@ -339,29 +282,10 @@ theorem overflowAt_of_agree_before {ι : Type*} [Fintype ι] [DecidableEq ι]
     (tasks : TaskSet ι) (s1 s2 : Schedule ι) (t : ℕ)
     (h : ∀ s, s < t → s1 s = s2 s) :
     OverflowAt tasks s1 t ↔ OverflowAt tasks s2 t := by
-  constructor
-  · intro hov
-    obtain ⟨i, k, heq, hro⟩ := hov
-    refine ⟨i, k, heq, ?_⟩
-    unfold RequestOverflow at hro ⊢
-    have hag : ∀ s, s < deadline tasks i k → s1 s = s2 s := by
-      intro s hs
-      apply h
-      omega
-    have heq2 :=
-      receivedWork_of_agree tasks s1 s2 i k (deadline tasks i k) hag
-    omega
-  · intro hov
-    obtain ⟨i, k, heq, hro⟩ := hov
-    refine ⟨i, k, heq, ?_⟩
-    unfold RequestOverflow at hro ⊢
-    have hag : ∀ s, s < deadline tasks i k → s2 s = s1 s := by
-      intro s hs
-      have hslt : s < t := by omega
-      exact (h s hslt).symm
-    have heq2 :=
-      receivedWork_of_agree tasks s2 s1 i k (deadline tasks i k) hag
-    omega
+  unfold OverflowAt
+  refine exists_congr fun i => exists_congr fun k => and_congr_right fun heq => ?_
+  unfold RequestOverflow
+  rw [heq, receivedWork_of_agree tasks s1 s2 i k t h]
 
 /-- **Response time of a request.** The response time of request `k` of task `i` under a schedule is
 `t` minus the time of the request, where `t` is the first time by which the request has received
@@ -511,33 +435,17 @@ private theorem mem_livePairs {ι : Type*} [Fintype ι] [DecidableEq ι]
       (currentRequest tasks j t = some l ∧ IsLive tasks pre j l t) := by
   simp only [livePairs, Finset.mem_biUnion, Finset.mem_univ, true_and]
   constructor
-  · intro hex
-    obtain ⟨i, hi⟩ := hex
-    revert hi
-    cases hcr : currentRequest tasks i t with
-    | none =>
-      intro hi
-      have hi' : (j, l) ∈ (∅ : Finset (ι × ℕ)) := hi
-      exact absurd hi' (Finset.notMem_empty _)
-    | some k =>
-      intro hi
-      have hi' : (j, l) ∈ (if IsLive tasks pre i k t then ({(i, k)} :
-        Finset (ι × ℕ)) else ∅) := hi
-      by_cases hlive : IsLive tasks pre i k t
-      · rw [ite_eq_left hlive] at hi'
-        simp only [Finset.mem_singleton, Prod.mk.injEq] at hi'
-        obtain ⟨rfl, rfl⟩ := hi'
+  · rintro ⟨i, hi⟩
+    split at hi
+    · simp at hi
+    · rename_i k hcr
+      split at hi
+      · rename_i hlive
+        obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Finset.mem_singleton.mp hi)
         exact ⟨hcr, hlive⟩
-      · rw [ite_eq_right hlive] at hi'
-        exact absurd hi' (Finset.notMem_empty _)
-  · intro hpair
-    obtain ⟨hcr, hlive⟩ := hpair
-    refine ⟨j, ?_⟩
-    rw [hcr]
-    show (j, l) ∈ (if IsLive tasks pre j l t then ({(j, l)} :
-      Finset (ι × ℕ)) else ∅)
-    rw [ite_eq_left hlive]
-    simp only [Finset.mem_singleton]
+      · simp at hi
+  · rintro ⟨hcr, hlive⟩
+    exact ⟨j, by simp [hcr, hlive]⟩
 
 theorem produceSchedule_spec {ι : Type*} {π : Type*} [Fintype ι] [LinearOrder ι] [LinearOrder π]
     (tasks : TaskSet ι) (rule : PriorityRule ι π) (t : ℕ) :
@@ -548,126 +456,37 @@ theorem produceSchedule_spec {ι : Type*} {π : Type*} [Fintype ι] [LinearOrder
           currentRequest tasks i t = some k ∧
           ∀ j l, IsLive tasks (produceSchedule tasks rule) j l t →
             rule i k < rule j l ∨ (rule i k = rule j l ∧ i ≤ j)) := by
-  have hstep := produceSchedule_step tasks rule t
-  have hag : ∀ s, s < t → produceSchedule tasks rule s =
-      producePrefix tasks rule t s :=
-    fun s hs => producePrefix_agree tasks rule t s hs
-  have hUp : ∀ i k, IsLive tasks (produceSchedule tasks rule) i k t ↔
-      IsLive tasks (producePrefix tasks rule t) i k t :=
-    fun i k => isLive_of_agree tasks (produceSchedule tasks rule)
-      (producePrefix tasks rule t) t hag i k
-  have hmem : ∀ j l, (j, l) ∈ livePairs tasks (producePrefix tasks rule t) t ↔
-      (currentRequest tasks j t = some l ∧
-        IsLive tasks (produceSchedule tasks rule) j l t) := by
-    intro j l
-    rw [mem_livePairs tasks (producePrefix tasks rule t) t j l]
-    constructor
-    · intro hpair
-      obtain ⟨hcr, hlive⟩ := hpair
-      exact ⟨hcr, (hUp j l).mpr hlive⟩
-    · intro hpair
-      obtain ⟨hcr, hlive⟩ := hpair
-      exact ⟨hcr, (hUp j l).mp hlive⟩
-  constructor
-  · intro hnone
-    rw [hstep] at hnone
-    simp only [scheduleStep] at hnone
-    split at hnone
-    · rename_i hmin1
-      intro hex
-      obtain ⟨j, l, hlive⟩ := hex
-      have hcr :=
-        currentRequest_of_isLive tasks (produceSchedule tasks rule) j l t
-          hlive
-      have hmemjl := (hmem j l).mpr ⟨hcr, hlive⟩
-      have hempty1 : (livePairs tasks (producePrefix tasks rule t) t).image
-          (fun p : ι × ℕ => rule p.1 p.2) = ∅ := by
-        apply Finset.eq_empty_of_forall_notMem
-        intro x hx
-        obtain ⟨b, hb⟩ := Finset.min_of_mem hx
-        rw [hmin1] at hb
-        exact WithTop.top_ne_coe hb
-      have hempty : livePairs tasks (producePrefix tasks rule t) t = ∅ :=
-        Finset.image_eq_empty.mp hempty1
-      rw [hempty] at hmemjl
-      exact absurd hmemjl (Finset.notMem_empty _)
-    · rename_i pmin hmin1
-      split at hnone
-      · rename_i hmin2
-        have hpmin_mem := Finset.mem_of_min hmin1
-        obtain ⟨p, hpmem, hpeq⟩ := Finset.mem_image.mp hpmin_mem
-        have hpeq' : rule p.1 p.2 = pmin := hpeq
-        have hfilt_mem : p ∈ (livePairs tasks
-            (producePrefix tasks rule t) t).filter
-            (fun p => rule p.1 p.2 = pmin) :=
-          Finset.mem_filter.mpr ⟨hpmem, hpeq'⟩
-        have himg2_ne : (((livePairs tasks
-            (producePrefix tasks rule t) t).filter
-            (fun p => rule p.1 p.2 = pmin)).image Prod.fst).Nonempty :=
-          Finset.image_nonempty.mpr ⟨p, hfilt_mem⟩
-        obtain ⟨b, hb⟩ := Finset.min_of_nonempty himg2_ne
-        rw [hmin2] at hb
-        exact absurd hb WithTop.top_ne_coe
-      · rename_i i' hmin2
-        simp at hnone
-  · intro i hi
-    rw [hstep] at hi
-    simp only [scheduleStep] at hi
-    split at hi
-    · rename_i hmin1
-      simp at hi
-    · rename_i pmin hmin1
-      split at hi
-      · rename_i hmin2
-        simp at hi
-      · rename_i i' hmin2
-        have heq : i' = i := Option.some_inj.mp hi
-        have heq' : i = i' := heq.symm
-        subst heq'
-        obtain ⟨q, hqmem, hqeq⟩ :=
-          Finset.mem_image.mp (Finset.mem_of_min hmin2)
-        obtain ⟨j', l'⟩ := q
-        simp only [Finset.mem_filter] at hqmem
-        obtain ⟨hqmem', hrule⟩ := hqmem
-        have hji : j' = i := hqeq
-        have hji' : i = j' := hji.symm
-        subst hji'
-        have hmem_i := (hmem i l').mp hqmem'
-        obtain ⟨hcr_i, hlive_i⟩ := hmem_i
-        refine ⟨l', hlive_i, hcr_i, ?_⟩
-        intro j l hlive
-        have hcr_j :=
-          currentRequest_of_isLive tasks (produceSchedule tasks rule) j l t
-            hlive
-        have hmem_jl := (hmem j l).mpr ⟨hcr_j, hlive⟩
-        have himg1_j : rule j l ∈ (livePairs tasks
-            (producePrefix tasks rule t) t).image
-            (fun p : ι × ℕ => rule p.1 p.2) :=
-          Finset.mem_image.mpr ⟨(j, l), hmem_jl, rfl⟩
-        have hle1 : pmin ≤ rule j l := Finset.min_le_of_eq himg1_j hmin1
-        cases lt_trichotomy (rule i l') (rule j l) with
-        | inl hlt => exact Or.inl hlt
-        | inr h =>
-          cases h with
-          | inl heq =>
-            have hrulej : rule j l = pmin := heq.symm.trans hrule
-            have hfilt_j : (j, l) ∈ (livePairs tasks
-                (producePrefix tasks rule t) t).filter
-                (fun p => rule p.1 p.2 = pmin) :=
-              Finset.mem_filter.mpr ⟨hmem_jl, hrulej⟩
-            have himg2_j : j ∈ (((livePairs tasks
-                (producePrefix tasks rule t) t).filter
-                (fun p => rule p.1 p.2 = pmin)).image Prod.fst) :=
-              Finset.mem_image.mpr ⟨(j, l), hfilt_j, rfl⟩
-            have hle2 : i ≤ j := Finset.min_le_of_eq himg2_j hmin2
-            exact Or.inr ⟨heq, hle2⟩
-          | inr hgt =>
-            have h2 : rule j l < pmin := by
-              have hgt' := hgt
-              rw [hrule] at hgt'
-              exact hgt'
-            have hlt : pmin < pmin := lt_of_le_of_lt hle1 h2
-            exact absurd hlt (lt_irrefl pmin)
+  have hmem (j : ι) (l : ℕ) : (j, l) ∈ livePairs tasks (producePrefix tasks rule t) t ↔
+      IsLive tasks (produceSchedule tasks rule) j l t := by
+    rw [mem_livePairs, ← isLive_of_agree tasks _ _ t (producePrefix_agree tasks rule t)]
+    exact and_iff_right_of_imp (currentRequest_of_isLive tasks _ j l t)
+  simp only [produceSchedule_step tasks rule t, scheduleStep]
+  split
+  · rename_i hmin
+    have hempty := Finset.image_eq_empty.mp (Finset.min_eq_top.mp hmin)
+    simp [← hmem, hempty]
+  · rename_i p hp
+    split
+    · rename_i hmin
+      have hne := Finset.fiber_nonempty_iff_mem_image.mpr (Finset.mem_of_min hp)
+      exact absurd (Finset.image_eq_empty.mp (Finset.min_eq_top.mp hmin)) hne.ne_empty
+    · rename_i idx hidx
+      refine ⟨by simp, fun _ h => ?_⟩
+      cases h
+      obtain ⟨⟨i, k⟩, hpair, rfl⟩ := Finset.mem_image.mp (Finset.mem_of_min hidx)
+      obtain ⟨hik, hrule⟩ := Finset.mem_filter.mp hpair
+      have hlive := (hmem i k).mp hik
+      refine ⟨k, hlive, currentRequest_of_isLive tasks _ i k t hlive, ?_⟩
+      intro j l hj
+      have hjl := (hmem j l).mpr hj
+      change rule i k = p at hrule
+      rw [hrule]
+      have hle : p ≤ rule j l :=
+        Finset.min_le_of_eq (Finset.mem_image_of_mem (fun q => rule q.1 q.2) hjl) hp
+      rcases lt_or_eq_of_le hle with hlt | heq
+      · exact Or.inl hlt
+      · refine Or.inr ⟨heq, Finset.min_le_of_eq ?_ hidx⟩
+        exact Finset.mem_image.mpr ⟨(j, l), Finset.mem_filter.mpr ⟨hjl, heq.symm⟩, rfl⟩
 
 /-- **Processor utilization of a task set.** The utilization factor of a task set is the rational
 number `U = ∑ᵢ Cᵢ / Tᵢ`, the sum over its tasks of run-time divided by period. -/

@@ -16,7 +16,7 @@ public import Mathlib.Logic.Function.Iterate
 For a parent map `p : α → α` (roots are its fixed points) and a rank function `r : α → ℕ` in
 which every nonroot has rank below its parent's, walking `k` parent steps from `x` through
 nonroots raises the rank by at least `k` (`rank_iterate`), so a find path that reaches a root
-after `k` steps has depth `k` at most the root's rank (`find_depth_le_rank`).
+after `k` non-root steps has depth `k` at most the endpoint's rank (`find_depth_le_rank`).
 
 Nothing here uses finiteness or a particular node type. The canonical `Batteries.UnionFind`
 satisfies the rank hypothesis with `p = u.parent : ℕ → ℕ` and `r = u.rank` by
@@ -58,16 +58,14 @@ theorem rank_iterate {α : Type*} {p : α → α} {r : α → ℕ}
     rw [heq] at ih'
     omega
 
-/-- Find-depth bound: if `k` parent steps from `x` reach a root
-(a fixed point of `p`), walking only through non-roots, then
-`k ≤ r root`: the depth of `x` is at most the root's rank. -/
+/-- Find-depth bound: if `k` parent steps from `x` walk only through non-roots (the endpoint
+`p^[k] x` need not be a root), then `k ≤ r (p^[k] x)`: the step count is at most the endpoint's
+rank (in particular, the find depth of `x` is at most its root's rank). -/
 theorem find_depth_le_rank {α : Type*} {p : α → α} {r : α → ℕ}
     (hrank : ∀ z : α, p z ≠ z → r z < r (p z))
     (x : α) (k : ℕ)
-    (hsteps : ∀ i < k, p (p^[i] x) ≠ p^[i] x)
-    (hroot : p (p^[k] x) = p^[k] x) :
+    (hsteps : ∀ i < k, p (p^[i] x) ≠ p^[i] x) :
     k ≤ r (p^[k] x) := by
-  have _ := hroot
   have h := rank_iterate hrank x k hsteps
   omega
 

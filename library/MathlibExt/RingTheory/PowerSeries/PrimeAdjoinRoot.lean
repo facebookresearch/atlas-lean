@@ -45,19 +45,6 @@ namespace PolynomialPrimeAdjoinRootAux
 
 variable {W₀ : Type*} [CommRing W₀] [IsDomain W₀] [IsDiscreteValuationRing W₀]
 
-private lemma mem_maximalIdeal_powerSeries_iff (f : PowerSeries W₀) :
-    f ∈ maximalIdeal (PowerSeries W₀) ↔
-      PowerSeries.constantCoeff f ∈ maximalIdeal W₀ := by
-  rw [IsLocalRing.mem_maximalIdeal, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-    mem_nonunits_iff, PowerSeries.isUnit_iff_constantCoeff]
-
-private lemma map_constantCoeff_maximalIdeal_le :
-    (maximalIdeal (PowerSeries W₀)).map (PowerSeries.constantCoeff (R := W₀)) ≤
-      maximalIdeal W₀ := by
-  rw [Ideal.map_le_iff_le_comap]
-  intro f hf
-  exact (mem_maximalIdeal_powerSeries_iff f).1 hf
-
 variable {q : ℕ} (hW₀ : maximalIdeal W₀ = Ideal.span {(q : W₀)})
 
 include hW₀ in
@@ -79,8 +66,7 @@ private lemma natCast_mul_not_mem_sq (u : PowerSeries W₀) (hu : IsUnit u) :
   have h1 : PowerSeries.constantCoeff ((q : PowerSeries W₀) * u) ∈
       (maximalIdeal W₀) ^ 2 := by
     have hmem' := Ideal.mem_map_of_mem (PowerSeries.constantCoeff (R := W₀)) hmem
-    rw [Ideal.map_pow] at hmem'
-    exact Ideal.pow_right_mono map_constantCoeff_maximalIdeal_le 2 hmem'
+    rwa [Ideal.map_pow, map_maximalIdeal_of_surjective _ PowerSeries.constantCoeff_surj] at hmem'
   rw [map_mul, map_natCast, hW₀, Ideal.span_singleton_pow,
     Ideal.mem_span_singleton] at h1
   obtain ⟨c, hc⟩ := h1
@@ -116,22 +102,20 @@ public theorem Polynomial.prime_and_isDomain_adjoinRoot_of_monic_of_coeff_mem_ma
   classical
   haveI : IsRegularLocalRing (PowerSeries W₀) :=
     PowerSeries.isRegularLocalRing_powerSeries W₀
-  have hq1 : 1 ≤ q - 1 := by omega
   obtain ⟨u, hu, hgu⟩ := hg0
   have hg0' : g.coeff 0 ∉ maximalIdeal (PowerSeries W₀) ^ 2 := by
     rw [hgu]
     exact PolynomialPrimeAdjoinRootAux.natCast_mul_not_mem_sq hW₀ u hu
   obtain ⟨hRreg, -⟩ :=
     IsRegularLocalRing.adjoinRoot_of_monic_of_coeff_mem_maximalIdeal_of_coeff_zero_not_mem_sq
-      (PowerSeries W₀) g hgm (by rw [hgdeg]; exact hq1)
+      (PowerSeries W₀) g hgm (by rw [hgdeg]; exact Nat.le_sub_one_of_lt hq)
       (by rw [hgdeg]; exact hgcoeff) hg0'
   haveI := hRreg
   haveI hRdom : IsDomain (AdjoinRoot g) := IsRegularLocalRing.isDomain _
   refine ⟨⟨hgm.ne_zero, ?_, ?_⟩, hRdom⟩
-  · intro hunit
-    have h1 : g = 1 := hgm.isUnit_iff.mp hunit
-    have hdeg : g.natDegree = 0 := by rw [h1, natDegree_one]
-    omega
+  · apply not_isUnit_of_natDegree_pos
+    rw [hgdeg]
+    exact (Fact.out : q.Prime).pred_pos
   · intro a b hab
     have h0 : AdjoinRoot.mk g (a * b) = 0 := AdjoinRoot.mk_eq_zero.mpr hab
     rw [map_mul, mul_eq_zero] at h0

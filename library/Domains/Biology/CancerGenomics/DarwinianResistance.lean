@@ -24,8 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.LinearAlgebra.Matrix.Notation
-import MathlibExt.Analysis.ODE.LinearizedStability
-import MathlibExt.Analysis.ODE.MaximalSolution
+import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 
 /-!
 # Interior equilibrium of sensitive–resistant Darwinian dynamics
@@ -183,12 +182,18 @@ private noncomputable def fitnessDeriv (v xS xR : ℝ) : ℝ :=
   -(M.g * (M.rmax * exp (-(M.g * v)) * (1 - (M.αRS * xS + M.αRR * xR) / M.K))) +
     M.b * M.m / (M.k + M.b * v) ^ 2
 
+private theorem hasDerivAt_loss {v : ℝ} (hv : M.k + M.b * v ≠ 0) :
+    HasDerivAt (fun w ↦ M.m / (M.k + M.b * w)) (-(M.m * M.b) / (M.k + M.b * v) ^ 2) v := by
+  convert (hasDerivAt_const v M.m).div (((hasDerivAt_id v).const_mul M.b).const_add M.k) hv using 1
+  · rfl
+  · simp only [id]
+    ring
+
 private theorem hasDerivAt_fitness {v : ℝ} (xS xR : ℝ) (hv : M.k + M.b * v ≠ 0) :
     HasDerivAt (fun w ↦ M.fitness w xS xR) (M.fitnessDeriv v xS xR) v := by
   have h₁ := ((((hasDerivAt_id v).const_mul M.g).neg).exp.const_mul M.rmax).mul_const
     (1 - (M.αRS * xS + M.αRR * xR) / M.K)
-  have h₂ := (hasDerivAt_const v M.m).div (((hasDerivAt_id v).const_mul M.b).const_add M.k) hv
-  convert (h₁.sub_const M.d).sub h₂ using 1
+  convert (h₁.sub_const M.d).sub (M.hasDerivAt_loss hv) using 1
   · funext w
     simp [fitness]
   · simp only [fitnessDeriv, id, Pi.neg_apply]
@@ -229,13 +234,6 @@ private theorem hasFDerivAt_fieldExplicit {x : Fin 3 → ℝ} (hx : M.k + M.b * 
   have hA := ((((hp 0).const_mul M.αRS).add ((hp 1).const_mul M.αRR)).const_mul M.K⁻¹).const_sub 1
   have hB := ((((hp 0).const_mul M.αSS).add ((hp 1).const_mul M.αSR)).const_mul M.K⁻¹).const_sub 1
   -- `y ↦ m / (k + b y₂)` and `y ↦ b m / (k + b y₂)²`
-  have hφ : HasDerivAt (fun v ↦ M.m / (M.k + M.b * v)) (-(M.m * M.b) / (M.k + M.b * x 2) ^ 2)
-      (x 2) := by
-    convert (hasDerivAt_const (x 2) M.m).div
-      (((hasDerivAt_id (x 2)).const_mul M.b).const_add M.k) hx using 1
-    · rfl
-    · simp only [id]
-      ring
   have hψ : HasDerivAt (fun v ↦ M.b * M.m / (M.k + M.b * v) ^ 2)
       (-(2 * M.b ^ 2 * M.m) / (M.k + M.b * x 2) ^ 3) (x 2) := by
     convert (hasDerivAt_const (x 2) (M.b * M.m)).div
@@ -244,7 +242,7 @@ private theorem hasFDerivAt_fieldExplicit {x : Fin 3 → ℝ} (hx : M.k + M.b * 
     · simp only [id, Pi.pow_apply]
       field_simp
       ring
-  have hφ' := hφ.comp_hasFDerivAt x (hp 2)
+  have hφ' := (M.hasDerivAt_loss hx).comp_hasFDerivAt x (hp 2)
   have hψ' := hψ.comp_hasFDerivAt x (hp 2)
   set hpi : Fin 3 → (Fin 3 → ℝ) →L[ℝ] ℝ := fun i ↦
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 ↦ ℝ) i).comp
@@ -287,14 +285,16 @@ private theorem hasFDerivAt_fieldExplicit {x : Fin 3 → ℝ} (hx : M.k + M.b * 
 private noncomputable def xi (u : ℝ) : ℝ :=
   -(M.g * M.d) - M.g * M.m / (M.k + M.b * u) + M.b * M.m / (M.k + M.b * u) ^ 2
 
+private theorem growth_eq_of_fitness_eq_zero {v xS xR : ℝ} (h : M.fitness v xS xR = 0) :
+    M.rmax * exp (-(M.g * v)) * (1 - (M.αRS * xS + M.αRR * xR) / M.K) =
+      M.d + M.m / (M.k + M.b * v) := by
+  unfold fitness at h
+  linarith
+
 /-- Where `G = 0`, `∂_v G = Ξ`. -/
 private theorem fitnessDeriv_eq_xi {v xS xR : ℝ} (h : M.fitness v xS xR = 0) :
     M.fitnessDeriv v xS xR = M.xi v := by
-  have h' : M.rmax * exp (-(M.g * v)) * (1 - (M.αRS * xS + M.αRR * xR) / M.K) =
-      M.d + M.m / (M.k + M.b * v) := by
-    unfold fitness at h
-    linarith
-  rw [fitnessDeriv, h', xi]
+  rw [fitnessDeriv, M.growth_eq_of_fitness_eq_zero h, xi]
   ring
 
 variable {M}
@@ -307,17 +307,12 @@ private theorem k_add_b_mul_singularLevel (hb : 0 < M.b) :
   field_simp
   ring
 
-private theorem sq_sqrt_disc (hd : 0 < M.d) (hg : 0 < M.g) (hb : 0 < M.b) (hm : 0 ≤ M.m) :
-    √(M.m ^ 2 * M.g ^ 2 + 4 * M.m * M.g * M.d * M.b) ^ 2 =
-      M.m ^ 2 * M.g ^ 2 + 4 * M.m * M.g * M.d * M.b :=
-  Real.sq_sqrt (by positivity)
-
 /-- `y* = k + b u*` solves `g d y² + g m y - b m = 0`. -/
 private theorem singularLevel_root (hd : 0 < M.d) (hg : 0 < M.g) (hb : 0 < M.b) (hm : 0 ≤ M.m) :
     M.g * M.d * (M.k + M.b * M.singularLevel) ^ 2 + M.g * M.m * (M.k + M.b * M.singularLevel) -
       M.b * M.m = 0 := by
   rw [k_add_b_mul_singularLevel hb]
-  have hs := sq_sqrt_disc hd hg hb hm
+  have hs := Real.sq_sqrt (show 0 ≤ M.m ^ 2 * M.g ^ 2 + 4 * M.m * M.g * M.d * M.b by positivity)
   generalize √(M.m ^ 2 * M.g ^ 2 + 4 * M.m * M.g * M.d * M.b) = s at hs ⊢
   field_simp
   linear_combination hs
@@ -355,30 +350,29 @@ private theorem xi_mul_sq (hd : 0 < M.d) (hg : 0 < M.g) (hb : 0 < M.b) (hm : 0 �
   rw [xi_mul_sq_eq hu]
   linear_combination (-1 : ℝ) * singularLevel_root hd hg hb hm
 
+private theorem k_add_b_mul_pos (hb : 0 < M.b) (hk : 1 ≤ M.k) {u : ℝ} (hu : 0 ≤ u) :
+    0 < M.k + M.b * u :=
+  add_pos_of_pos_of_nonneg (zero_lt_one.trans_le hk) (mul_nonneg hb.le hu)
+
 /-- The sign of `Ξ` on `[0, ∞)`. -/
 private theorem xi_pos_neg (hd : 0 < M.d) (hg : 0 < M.g) (hb : 0 < M.b) (hk : 1 ≤ M.k)
     (hm : 0 ≤ M.m) {u : ℝ} (hu : 0 ≤ u) :
     (u < M.singularLevel → 0 < M.xi u) ∧ (M.singularLevel < u → M.xi u < 0) := by
-  have hy : 0 < M.k + M.b * u := by nlinarith
+  have hy := k_add_b_mul_pos hb hk hu
   have hid := xi_mul_sq hd hg hb hm hy.ne'
-  have hQ : 0 < M.d * (2 * M.k + M.b * u + M.b * M.singularLevel) + M.m := by
+  let Q := M.d * (2 * M.k + M.b * u + M.b * M.singularLevel) + M.m
+  have hQ : 0 < Q := by
+    unfold Q
     have := k_add_b_mul_singularLevel_nonneg hd hg hb hm
     nlinarith
-  have hy2 : 0 < (M.k + M.b * u) ^ 2 := by positivity
-  constructor
-  · intro h
-    have : 0 < M.xi u * (M.k + M.b * u) ^ 2 := by
-      rw [hid]
-      have := mul_pos (mul_pos (mul_pos hg hb) (sub_pos.2 h)) hQ
-      nlinarith
-    exact pos_of_mul_pos_left this hy2.le
-  · intro h
-    have : M.xi u * (M.k + M.b * u) ^ 2 < 0 := by
-      rw [hid]
-      have := mul_pos (mul_pos (mul_pos hg hb) (sub_pos.2 h)) hQ
-      nlinarith
-    by_contra hxi
-    exact absurd this (not_lt.2 (mul_nonneg (not_lt.1 hxi) hy2.le))
+  have hscale : 0 < M.g * M.b * Q / (M.k + M.b * u) ^ 2 := by positivity
+  have hxi : M.xi u = M.g * M.b * Q / (M.k + M.b * u) ^ 2 * (M.singularLevel - u) := by
+    rw [(eq_div_iff (pow_ne_zero 2 hy.ne')).2 hid]
+    unfold Q
+    ring
+  rw [hxi]
+  exact ⟨fun h ↦ mul_pos hscale (sub_pos.mpr h),
+    fun h ↦ mul_neg_of_pos_of_neg hscale (sub_neg.mpr h)⟩
 
 /-- `u* > 0` exactly when `k² d g + k m g < m b`. -/
 private theorem singularLevel_pos_iff (hd : 0 < M.d) (hg : 0 < M.g) (hb : 0 < M.b)
@@ -431,87 +425,62 @@ private theorem mem_spectrum_iff_of_col_two {J : Matrix (Fin 3) (Fin 3) ℝ} (h�
     ring
   rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not, hdet]
 
-/-- Lyapunov's indirect method: at an equilibrium where the field is `C¹` with a Hurwitz
-Jacobian, solutions from nearby states exist for all `t ≥ 0`, and every such solution
-approaches the equilibrium exponentially fast. -/
-private theorem local_exponential_stability {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {F : (ι → ℝ) → ι → ℝ} {xs : ι → ℝ} {A : Matrix ι ι ℝ} (hF : F xs = 0)
-    (hFA : HasFDerivAt F (Matrix.toLin' A).toContinuousLinearMap xs)
-    (hC : ContDiffAt ℝ 1 F xs) (hA : A.IsHurwitz) :
-    ∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧ ∀ y₀ : ι → ℝ, ‖y₀ - xs‖ < δ →
-      (∃ y : ℝ → ι → ℝ, y 0 = y₀ ∧ ∀ t, 0 ≤ t → HasDerivAt y (F (y t)) t) ∧
-      ∀ y : ℝ → ι → ℝ, y 0 = y₀ → (∀ t, 0 ≤ t → HasDerivAt y (F (y t)) t) →
-        ∀ t, 0 ≤ t → ‖y t - xs‖ ≤ C * exp (-(α * t)) * ‖y₀ - xs‖ := by
-  obtain ⟨δ₂, C₂, α₂, hδ₂, hC₂, hα₂, hdecay⟩ :=
-    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hF hFA hA
-  obtain ⟨K, t, ht, hlip⟩ := hC.exists_lipschitzOnWith
-  obtain ⟨ρ, hρ, hball⟩ := Metric.nhds_basis_closedBall.mem_iff.1 ht
-  -- `clamp` clamps each coordinate to `[xs i - ρ, xs i + ρ]`: it retracts onto the closed ball.
-  set clamp : (ι → ℝ) → ι → ℝ := fun y i ↦ max (xs i - ρ) (min (y i) (xs i + ρ)) with hclamp
-  have hcmem : ∀ y, clamp y ∈ Metric.closedBall xs ρ := fun y ↦ by
-    rw [Metric.mem_closedBall, dist_pi_le_iff hρ.le]
-    intro i
-    rw [Real.dist_eq, abs_le]
-    constructor
-    · simp only [hclamp]
-      linarith [le_max_left (xs i - ρ) (min (y i) (xs i + ρ))]
-    · simp only [hclamp]
-      have := min_le_right (y i) (xs i + ρ)
-      have : max (xs i - ρ) (min (y i) (xs i + ρ)) ≤ xs i + ρ := max_le (by linarith) this
-      linarith
-  have hcid : ∀ y ∈ Metric.closedBall xs ρ, clamp y = y := fun y hy ↦ by
-    rw [Metric.mem_closedBall, dist_pi_le_iff hρ.le] at hy
-    funext i
-    have := abs_le.1 ((Real.dist_eq _ _).symm ▸ hy i)
-    simp only [hclamp]
-    rw [min_eq_left (by linarith), max_eq_right (by linarith)]
-  have hclip : ∀ y z, dist (clamp y) (clamp z) ≤ dist y z := fun y z ↦ by
-    refine (dist_pi_le_iff dist_nonneg).2 fun i ↦ ?_
-    have := (((LipschitzWith.eval (α := fun _ : ι ↦ ℝ) i).min_const (xs i + ρ)).const_max
-      (xs i - ρ)).dist_le_mul y z
-    simpa using this
-  set G : (ι → ℝ) → ι → ℝ := F ∘ clamp with hG
-  have hGlip : LipschitzWith K G := LipschitzWith.of_dist_le_mul fun y z ↦
-    (hlip.dist_le_mul _ (hball (hcmem y)) _ (hball (hcmem z))).trans
-      (mul_le_mul_of_nonneg_left (hclip y z) K.coe_nonneg)
-  have hGF : G =ᶠ[𝓝 xs] F := by
-    filter_upwards [Metric.closedBall_mem_nhds xs hρ] with y hy
-    simp [hG, hcid y hy]
-  have hG0 : G xs = 0 := by
-    simp [hG, hcid xs (Metric.mem_closedBall_self hρ.le), hF]
-  obtain ⟨δ₁, C₁, α₁, hδ₁, hC₁, hα₁, hdecay₁⟩ :=
-    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hG0
-      (hFA.congr_of_eventuallyEq hGF) hA
-  refine ⟨min δ₂ (min δ₁ (ρ / C₁)), C₂, α₂, lt_min hδ₂ (lt_min hδ₁ (div_pos hρ hC₁)), hC₂, hα₂,
-    fun y₀ hy₀ ↦ ⟨?_, fun y hy0 hy t ht ↦ ?_⟩⟩
-  · obtain ⟨y, ⟨hy0, hy⟩, -⟩ :=
-      MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
-        (fun _ ↦ G) 0 y₀ K (hGlip.continuous.comp continuous_snd) fun _ ↦ hGlip
-    refine ⟨y, hy0, fun t ht ↦ ?_⟩
-    have hδ : ‖y 0 - xs‖ < δ₁ := by
-      rw [hy0]
-      exact hy₀.trans_le ((min_le_right _ _).trans (min_le_left _ _))
-    have hbound := hdecay₁ y (fun s _ ↦ hy s) hδ t ht
-    have hmem : y t ∈ Metric.closedBall xs ρ := by
-      rw [mem_closedBall_iff_norm]
-      have h₁ : ‖y 0 - xs‖ < ρ / C₁ := by
-        rw [hy0]
-        exact hy₀.trans_le ((min_le_right _ _).trans (min_le_right _ _))
-      have h₂ : exp (-(α₁ * t)) ≤ 1 := exp_le_one_iff.2 (by nlinarith)
-      calc ‖y t - xs‖ ≤ C₁ * exp (-(α₁ * t)) * ‖y 0 - xs‖ := hbound
-        _ ≤ C₁ * 1 * (ρ / C₁) := by gcongr
-        _ = ρ := by field_simp
-    have := hy t
-    simp only [hG, Function.comp_apply, hcid _ hmem] at this
-    exact this
-  · have := hdecay y hy (by rw [hy0]; exact hy₀.trans_le (min_le_left _ _)) t ht
-    rwa [hy0] at this
-
 /-! ### The interior equilibrium -/
 
--- Everything the public theorems below state about an interior equilibrium: items 1-6 of
--- `interior_equilibrium_spec`, a Hurwitz Jacobian for `D > 0`, and the saddle for `D < 0`.
-private theorem interior_equilibrium_core (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d)
+/-- When the quadratic factor has negative constant term, its roots are real and straddle zero. -/
+private theorem saddle_spectrum {J : Matrix (Fin 3) (Fin 3) ℝ} {T P μ₃ : ℝ} (hP : P < 0)
+    (hroots : ∀ s : ℂ, s ^ 2 = ((T ^ 2 - 4 * P : ℝ) : ℂ) → ∀ z : ℂ,
+      z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔
+        z = (-(T : ℂ) + s) / 2 ∨ z = (-(T : ℂ) - s) / 2 ∨ z = (μ₃ : ℂ)) :
+    0 < T ^ 2 - 4 * P ∧
+      (∀ z : ℂ, z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔
+        z = ↑((-T + √(T ^ 2 - 4 * P)) / 2) ∨ z = ↑((-T - √(T ^ 2 - 4 * P)) / 2) ∨
+          z = (μ₃ : ℂ)) ∧
+      (-T - √(T ^ 2 - 4 * P)) / 2 < 0 ∧ 0 < (-T + √(T ^ 2 - 4 * P)) / 2 := by
+  have hΔ : 0 < T ^ 2 - 4 * P := by linarith [sq_nonneg T]
+  have hsq : |T| < √(T ^ 2 - 4 * P) :=
+    (Real.lt_sqrt (abs_nonneg T)).2 (by rw [sq_abs]; linarith)
+  refine ⟨hΔ, fun z ↦ ?_, ?_, ?_⟩
+  · push_cast
+    exact hroots (√(T ^ 2 - 4 * P) : ℂ) (by rw [← Complex.ofReal_pow, Real.sq_sqrt hΔ.le]) z
+  · linarith [neg_le_abs T]
+  · linarith [le_abs_self T]
+
+/-- **Interior equilibrium of sensitive–resistant Darwinian dynamics** (Satouri, Rezaei and
+Staňková 2025, equations (8)–(18), Lemma 1 and Theorem 1). Let `r_max, K, d, g, b, σ > 0`,
+`k ≥ 1`, `m ≥ 0` and `α_SS, α_SR, α_RS, α_RR > 0`, and write
+`Ξ(u) = -g d - g m / (k + b u) + b m / (k + b u)²`, `u* = singularLevel`,
+`c_S = r_max - d - m / k`, `c_R(u) = r_max e^{-g u} - d - m / (k + b u)`, `c_SS = r_max / K`,
+`c_RR(u) = r_max e^{-g u} / K` and `D = α_SS α_RR - α_SR α_RS`. Then:
+
+1. at every state `x = (x_S, x_R, u_R)` with `ẋ_R = 0`, `x_R > 0` and `u_R ≥ 0`, such as an
+   equilibrium of `field` with `x_R > 0` and `u_R ≥ 0`, `G(u_R, x) = 0`, and the condition
+   `∂_v G(u_R, x) = 0` holds if and only if `Ξ(u_R) = 0`;
+2. (Lemma 1) for every `u ≥ 0`, `Ξ(u) (k + b u)² = -g b (u - u*) (d (2 k + b u + b u*) + m)`,
+   so `Ξ(u) > 0` if `u < u*` and `Ξ(u) < 0` if `u > u*`;
+3. `u* > 0` if and only if `k² d g + k m g < m b`;
+4. `k + b u* < 2 b / g`;
+5. every interior equilibrium `x`, an equilibrium with `x_S > 0`, `x_R > 0` and `u_R ≥ 0`, has
+   `u_R = u*` and, whatever the sign of `D`, `c_S > 0`; if `D ≠ 0`, it has
+   `x_R = (α_SS c_R(u*) / c_RR(u*) - α_RS c_S / c_SS) / D` and
+   `x_S = (α_RR c_S / c_SS - α_SR c_R(u*) / c_RR(u*)) / D`;
+6. (the Jacobian (7) and equations (11)–(16), with `μ₃ < 0` from the proof of Theorem 1) at such
+   an `x`, let `T = c_RR(u*) α_RR x_R + c_SS α_SS x_S`, `P = c_SS c_RR(u*) x_S x_R D` and
+   `μ₃ = σ b m (g (k + b u*) - 2 b) / (k + b u*)³`; the field has a Fréchet derivative at `x` given
+   by a Jacobian matrix `J`, whose complex eigenvalues are exactly `(-T + s) / 2`, `(-T - s) / 2`
+   and `μ₃` for either complex square root `s` of `T² - 4 P`, and `μ₃ < 0`;
+7. if moreover `D > 0`, then `x` is locally stable: `J` is Hurwitz, all its eigenvalues having
+   negative real part;
+8. (proof of Theorem 1) if instead `D < 0`, then one of the eigenvalues of `J` is positive, so `x`
+   is unstable in the source's sense.
+
+The source calls an equilibrium locally stable when all eigenvalues of the Jacobian there have
+negative real part, and unstable when at least one has positive real part (Section 3, by
+Lyapunov's indirect method), which are items 7 and 8. For `D > 0` the
+equilibrium is moreover locally exponentially stable, with solutions from nearby states for all
+`t ≥ 0` (`interior_equilibrium_exponentially_stable`); for `D < 0` it is a saddle, with two real
+eigenvalues of opposite signs and the negative `μ₃` (`interior_equilibrium_saddle`). -/
+theorem interior_equilibrium_spec (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d)
     (hg : 0 < M.g) (hb : 0 < M.b) (hk : 1 ≤ M.k) (hm : 0 ≤ M.m) (hσ : 0 < M.σ)
     (hSS : 0 < M.αSS) (hSR : 0 < M.αSR) (hRS : 0 < M.αRS) (hRR : 0 < M.αRR) :
     let Ξ : ℝ → ℝ := fun u ↦
@@ -545,30 +514,26 @@ private theorem interior_equilibrium_core (hr : 0 < M.rmax) (hK : 0 < M.K) (hd :
             z = (-(T : ℂ) + s) / 2 ∨ z = (-(T : ℂ) - s) / 2 ∨ z = (μ₃ : ℂ)) ∧
         μ₃ < 0 ∧
         (0 < D → J.IsHurwitz) ∧
-        (D < 0 → 0 < T ^ 2 - 4 * P ∧
-          (∀ z : ℂ, z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔
-            z = ↑((-T + √(T ^ 2 - 4 * P)) / 2) ∨ z = ↑((-T - √(T ^ 2 - 4 * P)) / 2) ∨
-              z = (μ₃ : ℂ)) ∧
-          (-T - √(T ^ 2 - 4 * P)) / 2 < 0 ∧ 0 < (-T + √(T ^ 2 - 4 * P)) / 2) := by
+        (D < 0 → ∃ r : ℝ, 0 < r ∧ (r : ℂ) ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ))) := by
   intro Ξ uStar cS cR cSS cRR D
   -- Where `ẋ_R = 0`, `x_R > 0` and `u_R ≥ 0`: `G = 0` and `∂_v G = Ξ`.
   have hsing : ∀ x : Fin 3 → ℝ, M.field x 1 = 0 → 0 < x 1 → 0 ≤ x 2 →
       M.fitness (x 2) (x 0) (x 1) = 0 ∧
         deriv (fun v ↦ M.fitness v (x 0) (x 1)) (x 2) = M.xi (x 2) := by
     intro x hx h₁ h₂
-    have hy : 0 < M.k + M.b * x 2 := by linarith [mul_nonneg hb.le h₂]
+    have hy := k_add_b_mul_pos hb hk h₂
     have e₁ : x 1 * M.fitness (x 2) (x 0) (x 1) = 0 := by
       simpa [field] using hx
     have hG : M.fitness (x 2) (x 0) (x 1) = 0 := (mul_eq_zero.1 e₁).resolve_left h₁.ne'
     refine ⟨hG, ?_⟩
     rw [(M.hasDerivAt_fitness (x 0) (x 1) hy.ne').deriv, M.fitnessDeriv_eq_xi hG]
   refine ⟨fun x hx h₁ h₂ ↦ ⟨(hsing x hx h₁ h₂).1, by rw [(hsing x hx h₁ h₂).2]; exact Iff.rfl⟩,
-    fun u hu ↦ ⟨xi_mul_sq hd hg hb hm (by linarith [mul_nonneg hb.le hu]),
+    fun u hu ↦ ⟨xi_mul_sq hd hg hb hm (k_add_b_mul_pos hb hk hu).ne',
     xi_pos_neg hd hg hb hk hm hu⟩,
     singularLevel_pos_iff hd hg hb hk hm, k_add_b_mul_singularLevel_lt hd hg hb hm,
     fun x hx h₀ h₁ h₂ ↦ ?_⟩
   -- An interior equilibrium.
-  have hy : 0 < M.k + M.b * x 2 := by linarith [mul_nonneg hb.le h₂]
+  have hy := k_add_b_mul_pos hb hk h₂
   have e₀ : x 0 * (M.rmax * (1 - (M.αSS * x 0 + M.αSR * x 1) / M.K) - M.d - M.m / M.k) = 0 := by
     simpa [field] using congrFun hx 0
   have hbr : M.rmax * (1 - (M.αSS * x 0 + M.αSR * x 1) / M.K) - M.d - M.m / M.k = 0 :=
@@ -648,11 +613,7 @@ private theorem interior_equilibrium_core (hr : 0 < M.rmax) (hK : 0 < M.K) (hd :
   have j22 : M.jac x 2 2 = μ₃ := by
     change M.σ * (M.g ^ 2 * (M.rmax * exp (-(M.g * x 2)) *
       (1 - (M.αRS * x 0 + M.αRR * x 1) / M.K)) - 2 * M.b ^ 2 * M.m / (M.k + M.b * x 2) ^ 3) = _
-    have hA : M.rmax * exp (-(M.g * x 2)) * (1 - (M.αRS * x 0 + M.αRR * x 1) / M.K) =
-        M.d + M.m / (M.k + M.b * x 2) := by
-      simp only [fitness] at hG
-      linarith
-    rw [hA]
+    rw [M.growth_eq_of_fitness_eq_zero hG]
     simp only [μ₃, ← hu]
     field_simp
     linear_combination (-(M.g * (M.k + M.b * x 2))) * hxi'
@@ -704,96 +665,8 @@ private theorem interior_equilibrium_core (hr : 0 < M.rmax) (hK : 0 < M.K) (hd :
       linear_combination h
   · -- `D < 0`: two real eigenvalues of opposite signs.
     have hP : P < 0 := mul_neg_of_pos_of_neg hP₀ hD
-    have hΔ : 0 < T ^ 2 - 4 * P := by linarith [sq_nonneg T]
-    have hsq : T < √(T ^ 2 - 4 * P) := (Real.lt_sqrt hT.le).2 (by linarith)
-    refine ⟨hΔ, fun z ↦ ?_, ?_, ?_⟩
-    · have := hroots (√(T ^ 2 - 4 * P) : ℂ) (by rw [← Complex.ofReal_pow, Real.sq_sqrt hΔ.le])
-        z
-      push_cast
-      exact this
-    · linarith [Real.sqrt_nonneg (T ^ 2 - 4 * P)]
-    · linarith
-
-/-- **Interior equilibrium of sensitive–resistant Darwinian dynamics** (Satouri, Rezaei and
-Staňková 2025, equations (8)–(18), Lemma 1 and Theorem 1). Let `r_max, K, d, g, b, σ > 0`,
-`k ≥ 1`, `m ≥ 0` and `α_SS, α_SR, α_RS, α_RR > 0`, and write
-`Ξ(u) = -g d - g m / (k + b u) + b m / (k + b u)²`, `u* = singularLevel`,
-`c_S = r_max - d - m / k`, `c_R(u) = r_max e^{-g u} - d - m / (k + b u)`, `c_SS = r_max / K`,
-`c_RR(u) = r_max e^{-g u} / K` and `D = α_SS α_RR - α_SR α_RS`. Then:
-
-1. at every state `x = (x_S, x_R, u_R)` with `ẋ_R = 0`, `x_R > 0` and `u_R ≥ 0`, such as an
-   equilibrium of `field` with `x_R > 0` and `u_R ≥ 0`, `G(u_R, x) = 0`, and the condition
-   `∂_v G(u_R, x) = 0` holds if and only if `Ξ(u_R) = 0`;
-2. (Lemma 1) for every `u ≥ 0`, `Ξ(u) (k + b u)² = -g b (u - u*) (d (2 k + b u + b u*) + m)`,
-   so `Ξ(u) > 0` if `u < u*` and `Ξ(u) < 0` if `u > u*`;
-3. `u* > 0` if and only if `k² d g + k m g < m b`;
-4. `k + b u* < 2 b / g`;
-5. every interior equilibrium `x`, an equilibrium with `x_S > 0`, `x_R > 0` and `u_R ≥ 0`, has
-   `u_R = u*` and, whatever the sign of `D`, `c_S > 0`; if `D ≠ 0`, it has
-   `x_R = (α_SS c_R(u*) / c_RR(u*) - α_RS c_S / c_SS) / D` and
-   `x_S = (α_RR c_S / c_SS - α_SR c_R(u*) / c_RR(u*)) / D`;
-6. (the Jacobian (7) and equations (11)–(16), with `μ₃ < 0` from the proof of Theorem 1) at such
-   an `x`, let `T = c_RR(u*) α_RR x_R + c_SS α_SS x_S`, `P = c_SS c_RR(u*) x_S x_R D` and
-   `μ₃ = σ b m (g (k + b u*) - 2 b) / (k + b u*)³`; the field has a Fréchet derivative at `x` given
-   by a Jacobian matrix `J`, whose complex eigenvalues are exactly `(-T + s) / 2`, `(-T - s) / 2`
-   and `μ₃` for either complex square root `s` of `T² - 4 P`, and `μ₃ < 0`;
-7. if moreover `D > 0`, then `x` is locally stable: `J` is Hurwitz, all its eigenvalues having
-   negative real part;
-8. (proof of Theorem 1) if instead `D < 0`, then one of the eigenvalues of `J` is positive, so `x`
-   is unstable in the source's sense.
-
-The source calls an equilibrium locally stable when all eigenvalues of the Jacobian there have
-negative real part, and unstable when at least one has positive real part (Section 3, by
-Lyapunov's indirect method), which are items 7 and 8. For `D > 0` the
-equilibrium is moreover locally exponentially stable, with solutions from nearby states for all
-`t ≥ 0` (`interior_equilibrium_exponentially_stable`); for `D < 0` it is a saddle, with two real
-eigenvalues of opposite signs and the negative `μ₃` (`interior_equilibrium_saddle`). -/
-theorem interior_equilibrium_spec (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M.d)
-    (hg : 0 < M.g) (hb : 0 < M.b) (hk : 1 ≤ M.k) (hm : 0 ≤ M.m) (hσ : 0 < M.σ)
-    (hSS : 0 < M.αSS) (hSR : 0 < M.αSR) (hRS : 0 < M.αRS) (hRR : 0 < M.αRR) :
-    let Ξ : ℝ → ℝ := fun u ↦
-      -(M.g * M.d) - M.g * M.m / (M.k + M.b * u) + M.b * M.m / (M.k + M.b * u) ^ 2
-    let uStar := M.singularLevel
-    let cS := M.rmax - M.d - M.m / M.k
-    let cR : ℝ → ℝ := fun u ↦ M.rmax * exp (-(M.g * u)) - M.d - M.m / (M.k + M.b * u)
-    let cSS := M.rmax / M.K
-    let cRR : ℝ → ℝ := fun u ↦ M.rmax * exp (-(M.g * u)) / M.K
-    let D := M.αSS * M.αRR - M.αSR * M.αRS
-    (∀ x : Fin 3 → ℝ, M.field x 1 = 0 → 0 < x 1 → 0 ≤ x 2 →
-      M.fitness (x 2) (x 0) (x 1) = 0 ∧
-        (deriv (fun v ↦ M.fitness v (x 0) (x 1)) (x 2) = 0 ↔ Ξ (x 2) = 0)) ∧
-    (∀ u, 0 ≤ u → Ξ u * (M.k + M.b * u) ^ 2 =
-        -(M.g * M.b * (u - uStar) * (M.d * (2 * M.k + M.b * u + M.b * uStar) + M.m)) ∧
-      (u < uStar → 0 < Ξ u) ∧ (uStar < u → Ξ u < 0)) ∧
-    (0 < uStar ↔ M.k ^ 2 * M.d * M.g + M.k * M.m * M.g < M.m * M.b) ∧
-    M.k + M.b * uStar < 2 * M.b / M.g ∧
-    ∀ x : Fin 3 → ℝ, M.field x = 0 → 0 < x 0 → 0 < x 1 → 0 ≤ x 2 →
-      x 2 = uStar ∧ 0 < cS ∧
-      (D ≠ 0 → x 1 = (M.αSS * cR uStar / cRR uStar - M.αRS * cS / cSS) / D ∧
-        x 0 = (M.αRR * cS / cSS - M.αSR * cR uStar / cRR uStar) / D) ∧
-      let T := cRR uStar * M.αRR * x 1 + cSS * M.αSS * x 0
-      let P := cSS * cRR uStar * x 0 * x 1 * D
-      let μ₃ : ℝ := M.σ * M.b * M.m * (M.g * (M.k + M.b * uStar) - 2 * M.b) /
-        (M.k + M.b * uStar) ^ 3
-      ∃ J : Matrix (Fin 3) (Fin 3) ℝ,
-        HasFDerivAt M.field (Matrix.toLin' J).toContinuousLinearMap x ∧
-        (∀ s : ℂ, s ^ 2 = ((T ^ 2 - 4 * P : ℝ) : ℂ) → ∀ z : ℂ,
-          z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔
-            z = (-(T : ℂ) + s) / 2 ∨ z = (-(T : ℂ) - s) / 2 ∨ z = (μ₃ : ℂ)) ∧
-        μ₃ < 0 ∧
-        (0 < D → J.IsHurwitz) ∧
-        (D < 0 → ∃ r : ℝ, 0 < r ∧ (r : ℂ) ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ))) := by
-  intro Ξ uStar cS cR cSS cRR D
-  obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ :=
-    M.interior_equilibrium_core hr hK hd hg hb hk hm hσ hSS hSR hRS hRR
-  refine ⟨h₁, h₂, h₃, h₄, fun x hx hx₀ hx₁ hx₂ ↦ ?_⟩
-  obtain ⟨hu, hcS, hpop, h⟩ := h₅ x hx hx₀ hx₁ hx₂
-  refine ⟨hu, hcS, hpop, ?_⟩
-  intro T P μ₃
-  obtain ⟨J, hJ, hspec, hμ₃, hH, hsad⟩ := h
-  refine ⟨J, hJ, hspec, hμ₃, hH, fun hD ↦ ?_⟩
-  obtain ⟨-, hsp, -, hpos⟩ := hsad hD
-  exact ⟨_, hpos, (hsp _).2 (Or.inl rfl)⟩
+    obtain ⟨-, hsp, -, hpos⟩ := saddle_spectrum hP hroots
+    exact ⟨_, hpos, (hsp _).2 (Or.inl rfl)⟩
 
 /-- **The interior equilibrium of sensitive–resistant Darwinian dynamics is a saddle when
 `D < 0`.** Let `r_max, K, d, g, b, σ > 0`, `k ≥ 1`, `m ≥ 0` and `α_SS, α_SR, α_RS, α_RR > 0`, with
@@ -829,9 +702,10 @@ theorem interior_equilibrium_saddle (hr : 0 < M.rmax) (hK : 0 < M.K) (hd : 0 < M
       (-T - √(T ^ 2 - 4 * P)) / 2 < 0 ∧ 0 < (-T + √(T ^ 2 - 4 * P)) / 2 ∧ μ₃ < 0 := by
   intro T P μ₃
   obtain ⟨-, -, -, -, h₅⟩ :=
-    M.interior_equilibrium_core hr hK hd hg hb hk hm hσ hSS hSR hRS hRR
-  obtain ⟨-, -, -, J, hJ, -, hμ₃, -, hsad⟩ := h₅ x hx h₀ h₁ h₂
-  obtain ⟨hΔ, hsp, hneg, hpos⟩ := hsad hD
+    M.interior_equilibrium_spec hr hK hd hg hb hk hm hσ hSS hSR hRS hRR
+  obtain ⟨-, -, -, J, hJ, hroots, hμ₃, -, -⟩ := h₅ x hx h₀ h₁ h₂
+  have hP : P < 0 := mul_neg_of_pos_of_neg (by positivity) hD
+  obtain ⟨hΔ, hsp, hneg, hpos⟩ := saddle_spectrum hP hroots
   exact ⟨J, hJ, hΔ, hsp, hneg, hpos, hμ₃⟩
 
 /-- **Local exponential stability of the interior equilibrium of sensitive–resistant Darwinian
@@ -858,11 +732,16 @@ theorem interior_equilibrium_exponentially_stable (hr : 0 < M.rmax) (hK : 0 < M.
       ∀ y : ℝ → Fin 3 → ℝ, y 0 = y₀ → (∀ t, 0 ≤ t → HasDerivAt y (M.field (y t)) t) →
         ∀ t, 0 ≤ t → ‖y t - x‖ ≤ C * exp (-(α * t)) * ‖y₀ - x‖ := by
   obtain ⟨-, -, -, -, hint⟩ :=
-    M.interior_equilibrium_core hr hK hd hg hb hk hm hσ hSS hSR hRS hRR
+    M.interior_equilibrium_spec hr hK hd hg hb hk hm hσ hSS hSR hRS hRR
   obtain ⟨-, -, -, J, hJ, -, -, hH, -⟩ := hint x hx h₀ h₁ h₂
-  have hy : 0 < M.k + M.b * x 2 := by linarith [mul_nonneg hb.le h₂]
+  have hy := k_add_b_mul_pos hb hk h₂
   have hC1 := (M.contDiffAt_fieldExplicit hy.ne').congr_of_eventuallyEq (M.field_eventuallyEq hy)
-  exact local_exponential_stability hx hJ hC1 (hH hD)
+  obtain ⟨δ, C, α, hδ, hC, hα, hsol⟩ :=
+    MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt
+      hx hJ (hH hD) hC1
+  refine ⟨δ, C, α, hδ, hC, hα, fun y₀ hy₀ ↦ ?_⟩
+  obtain ⟨hex, hdecay⟩ := hsol y₀ hy₀
+  exact ⟨hex, fun y hy0 hy ↦ hdecay y hy hy0⟩
 
 end Model
 

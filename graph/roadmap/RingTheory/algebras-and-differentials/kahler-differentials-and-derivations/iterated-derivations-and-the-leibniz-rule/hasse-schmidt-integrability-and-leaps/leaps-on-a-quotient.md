@@ -15,13 +15,19 @@ Both logarithmic modules on the right concern first components on $R$.
 
 ## Proof depends on
 
-- [Lifting higher derivations through a polynomial presentation](sequences-on-a-quotient.md)
-- [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md)
+- [Lifting higher derivations through a polynomial presentation](sequences-on-a-quotient.md), for surjectivity on first components at each length.
+- [Scaling, truncating and spacing the coefficient maps](changes-of-parameter.md), for truncation.
+- [Series maps and the group law for higher derivations](composition.md), for addition of first components.
+- [Polynomial algebras in arbitrarily many variables are formally smooth](../../../smooth-and-formally-smooth-algebras/formal-smoothness-and-nilpotent-lifting/polynomial-algebras.md)
+- [Extending higher derivations with coefficients in ideal powers](ideal-power-integrals.md), for integrals of $I$-valued derivations.
 - [Kernel of a homomorphism from a group](../../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
+- [First isomorphism theorem for groups](../../../../../GroupTheory/group-basics/first-isomorphism-groups.md)
+- [Correspondence theorem for groups](../../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md), for inclusion among subgroups containing the kernel.
 
 ## Expansion
 
-Compare the two first-component maps to the quotient at successive lengths. For reflection of strict inclusion one needs the behavior of ideal-valued derivations in the reduction kernel; surjectivity at the two lengths alone does not imply the equivalence.
+- Compatibility of reduction on first components at lengths $s-1$ and $s$.
+- The identification of the kernel at each length with the set of all $k$-derivations $R\to R$ taking values in $I$.
 
 ## Sources
 

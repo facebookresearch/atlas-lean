@@ -534,54 +534,16 @@ private theorem sum_range_eq_head_add_double_sum {m : ℕ} (hm : 0 < m) (f : ℕ
     (hreflect : ∀ k ≤ m, f (m - k) = f k)
     (hmid : ∀ k, 0 < k → m = 2 * k → f k = 0) :
     ∑ k ∈ range m, f k = f 0 + 2 * ∑ k ∈ Icc 1 ((m - 1) / 2), f k := by
-  let lo := Icc 1 ((m - 1) / 2)
-  let hi := Icc (m / 2 + 1) (m - 1)
-  let mid := (Ico 1 m).filter fun k => k = m - k
-  have hparts : Ico 1 m = lo ∪ hi ∪ mid := by
-    ext k
-    simp only [lo, hi, mid, mem_Ico, mem_Icc, mem_union, mem_filter]
-    omega
-  have hlohi : Disjoint lo hi := by
-    rw [disjoint_left]
-    intro k hl hh
-    obtain ⟨_, hl⟩ := mem_Icc.mp hl
-    obtain ⟨hh, _⟩ := mem_Icc.mp hh
-    omega
-  have hnoMid : Disjoint (lo ∪ hi) mid := by
-    rw [disjoint_left]
-    intro k hk hkm
-    have he := (mem_filter.mp hkm).2
-    rcases mem_union.mp hk with hl | hh
-    · obtain ⟨_, hl⟩ := mem_Icc.mp hl
-      omega
-    · obtain ⟨hh, _⟩ := mem_Icc.mp hh
-      omega
-  have hhi : ∑ k ∈ hi, f k = ∑ k ∈ lo, f k := by
-    refine sum_nbij (m - ·) ?_ ?_ ?_ ?_
-    · intro k hk
-      obtain ⟨hl, hu⟩ := mem_Icc.mp hk
-      exact mem_Icc.mpr ⟨by omega, by omega⟩
-    · intro a ha b hb hab
-      change m - a = m - b at hab
-      have ha' := (mem_Icc.mp ha).2
-      have hb' := (mem_Icc.mp hb).2
-      omega
-    · intro k hk
-      obtain ⟨hl, hu⟩ := mem_Icc.mp hk
-      exact ⟨m - k, mem_Icc.mpr ⟨by omega, by omega⟩, by change m - (m - k) = k; omega⟩
-    · intro k hk
-      exact (hreflect k (by have := (mem_Icc.mp hk).2; omega)).symm
-  have hmidSum : ∑ k ∈ mid, f k = 0 := by
-    refine sum_eq_zero fun k hk => ?_
-    obtain ⟨hmk, he⟩ := mem_filter.mp hk
-    obtain ⟨hlo, hhi⟩ := mem_Ico.mp hmk
-    exact hmid k hlo (by omega)
-  have hsplit : range m = insert 0 (Ico 1 m) := by
-    ext k
-    simp only [mem_range, mem_insert, mem_Ico]
-    omega
-  rw [hsplit, sum_insert (by simp), hparts, sum_union hnoMid, sum_union hlohi, hmidSum,
-    add_zero, hhi, two_mul]
+  have hhi : ∑ k ∈ Ico (m / 2 + 1) m, f k = ∑ k ∈ Ico 1 ((m - 1) / 2 + 1), f k := by
+    rw [show Ico (m / 2 + 1) m = Ico (m + 1 - ((m - 1) / 2 + 1)) (m + 1 - 1) by congr 1; omega,
+      ← sum_Ico_reflect f 1 (by omega)]
+    exact sum_congr rfl fun k hk => hreflect k (by have := mem_Ico.mp hk; omega)
+  have hmidSum : ∑ k ∈ Ico ((m - 1) / 2 + 1) (m / 2 + 1), f k = 0 :=
+    sum_eq_zero fun k hk => by have := mem_Ico.mp hk; exact hmid k (by omega) (by omega)
+  rw [← Ico_add_one_right_eq_Icc, sum_range_eq_add_Ico f hm,
+    ← sum_Ico_consecutive f (n := m / 2 + 1) (by omega) (by omega),
+    ← sum_Ico_consecutive f (n := (m - 1) / 2 + 1) (by omega) (by omega), hmidSum, hhi,
+    add_zero, two_mul]
 
 /-- Theorem 10 (linear compositions):
 `b(ℕ, m, q; n) = 2^{n-1}/m + (2/m)∑_{k=1}^{⌊(m-1)/2⌋} (2 cos(πk/m))^{n-1} cos(πk(n+1-2q)/m)`

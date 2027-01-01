@@ -309,6 +309,12 @@ private lemma gaussianFunction_inv {E : Type*} [NormedAddCommGroup E] (t : ℝ) 
   rw [gaussianFunction, sub_zero, one_div, inv_pow, div_inv_eq_mul]
 
 open scoped Classical in
+private lemma summable_off_zero {E : Type*} [NormedAddCommGroup E] {M : Submodule ℤ E}
+    {f : M → ℝ} (hf : Summable f) :
+    Summable fun y : M => if (y : E) = 0 then 0 else f y := by
+  simpa using (hasSum_ite_sub_hasSum hf.hasSum 0).summable
+
+open scoped Classical in
 private lemma gaussianMass_diff_zero_eq {E : Type*} [NormedAddCommGroup E] (M : Submodule ℤ E)
     (σ : ℝ) (hsum : Summable fun y : M => gaussianFunction σ 0 (y : E)) :
     gaussianMass σ 0 ((M : Set E) \ {0}) =
@@ -317,12 +323,7 @@ private lemma gaussianMass_diff_zero_eq {E : Type*} [NormedAddCommGroup E] (M : 
     split_ifs
     · exact le_rfl
     · exact (gaussianFunction_pos _ _ _).le
-  have hsum' : Summable fun y : M => if (y : E) = 0 then 0 else gaussianFunction σ 0 (y : E) :=
-    hsum.of_nonneg_of_le hnn fun y => by
-      split_ifs
-      · exact (gaussianFunction_pos _ _ _).le
-      · exact le_rfl
-  rw [ENNReal.ofReal_tsum_of_nonneg hnn hsum', gaussianMass,
+  rw [ENNReal.ofReal_tsum_of_nonneg hnn (summable_off_zero hsum), gaussianMass,
     tsum_subtype ((M : Set E) \ {0}) (fun x => ENNReal.ofReal (gaussianFunction σ 0 x))]
   have h2 := tsum_subtype (M : Set E)
     (fun x => ENNReal.ofReal (if x = 0 then 0 else gaussianFunction σ 0 x))
@@ -331,14 +332,15 @@ private lemma gaussianMass_diff_zero_eq {E : Type*} [NormedAddCommGroup E] (M : 
   ext x
   by_cases hx : x ∈ M <;> by_cases h0 : x = 0 <;> simp [Set.indicator, hx, h0]
 
+private lemma gaussianFunction_inv_anti {E : Type*} [NormedAddCommGroup E] (y : E) {t t' : ℝ}
+    (ht' : 0 < t') (h : t' ≤ t) : gaussianFunction (1 / t) 0 y ≤ gaussianFunction (1 / t') 0 y := by
+  rw [gaussianFunction_inv, gaussianFunction_inv, Real.exp_le_exp]
+  exact mul_le_mul_of_nonpos_left (pow_le_pow_left₀ ht'.le h 2)
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr Real.pi_pos.le) (sq_nonneg _))
+
 private lemma gaussianMass_inv_anti {E : Type*} [NormedAddCommGroup E] (A : Set E) {t t' : ℝ}
     (ht' : 0 < t') (h : t' ≤ t) : gaussianMass (1 / t) 0 A ≤ gaussianMass (1 / t') 0 A := by
-  refine tsum_le_tsum fun y => ENNReal.ofReal_le_ofReal ?_
-  rw [gaussianFunction_inv, gaussianFunction_inv]
-  have h2 : t' ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ ht'.le h 2
-  have h3 : Real.pi * ‖(y : E)‖ ^ 2 * t' ^ 2 ≤ Real.pi * ‖(y : E)‖ ^ 2 * t ^ 2 :=
-    mul_le_mul_of_nonneg_left h2 (by positivity)
-  exact Real.exp_le_exp.mpr (by linarith)
+  exact tsum_le_tsum fun y => ENNReal.ofReal_le_ofReal (gaussianFunction_inv_anti (y : E) ht' h)
 
 private lemma gaussianMass_le_of_forall_gt {E : Type*} [NormedAddCommGroup E] (A : Set E)
     (r : ℝ) (a : ENNReal) (h : ∀ t, r < t → gaussianMass (1 / t) 0 A ≤ a) :
@@ -385,12 +387,8 @@ private lemma exists_gaussianMass_dual_le {E : Type*} [NormedAddCommGroup E]
     · filter_upwards [eventually_ge_atTop 1] with t ht y
       by_cases hy : (y : E) = 0
       · simp [hy, (gaussianFunction_pos _ _ _).le]
-      · simp only [hy, ite_false, Real.norm_eq_abs, gaussianFunction_inv,
-          abs_of_pos (Real.exp_pos _)]
-        refine Real.exp_le_exp.mpr ?_
-        have h1 : (1 : ℝ) ^ 2 ≤ t ^ 2 := by nlinarith
-        have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ Real.pi * ‖(y : E)‖ ^ 2)
-        linarith
+      · rw [ite_eq_right hy, Real.norm_eq_abs, abs_of_pos (gaussianFunction_pos _ _ _)]
+        exact gaussianFunction_inv_anti (y : E) one_pos ht
   obtain ⟨t, ht⟩ := ((hlim.eventually (gt_mem_nhds hε)).and (eventually_gt_atTop 0)).exists
   refine ⟨t, ht.2, ?_⟩
   rw [gaussianMass_diff_zero_eq (dualLattice L) (1 / t)
@@ -847,72 +845,42 @@ private lemma directional_bounds {E : Type*} [NormedAddCommGroup E] [InnerProduc
   -- the punctured dual masses
   set ε₂ := ∑' y : dualLattice L, if (y : E) = 0 then 0 else v y with hε₂def
   set ε₁ := ∑' y : dualLattice L, if (y : E) = 0 then 0 else w y with hε₁def
-  have hite_nn : ∀ y : dualLattice L, 0 ≤ if (y : E) = 0 then 0 else v y := fun y => by
-    split_ifs
-    · exact le_rfl
-    · exact (gaussianFunction_pos _ _ _).le
-  have hite_s : Summable fun y : dualLattice L => if (y : E) = 0 then 0 else v y :=
-    hvs.of_nonneg_of_le hite_nn fun y => by
-      split_ifs
-      · exact (gaussianFunction_pos _ _ _).le
-      · exact le_rfl
+  have hite_v := summable_off_zero hvs
+  have hite_w := summable_off_zero hws
   have hε₂ : ε₂ ≤ ε := by
     have h1 := gaussianMass_dual_le_of_smoothing L ε hε_pos s hsmoothing
     rw [gaussianMass_diff_zero_eq (dualLattice L) (2 / s) hvs] at h1
     exact (ENNReal.ofReal_le_ofReal_iff hε_pos.le).mp h1
-  have hwv : ∀ y : dualLattice L, w y ≤ v y := fun y => by
-    simp only [hw, hv, gaussianFunction_inv, show (2 : ℝ) / s = 1 / (s / 2) from
-      (one_div_div s 2).symm]
-    refine Real.exp_le_exp.mpr ?_
-    have h1 : (s / 2) ^ 2 ≤ s ^ 2 := by nlinarith
-    have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ Real.pi * ‖(y : E)‖ ^ 2)
-    linarith
   have hε₁ : ε₁ ≤ ε₂ := by
-    refine Summable.tsum_le_tsum (fun y => ?_) (hite_s.of_nonneg_of_le (fun y => by
-      split_ifs
-      · exact le_rfl
-      · exact hw0 y) fun y => by
-        split_ifs
-        · exact le_rfl
-        · exact hwv y) hite_s
+    refine hite_w.tsum_le_tsum (fun y => ?_) hite_v
     split_ifs
     · exact le_rfl
-    · exact hwv y
+    · rw [hw, hv, ← one_div_div s 2]
+      exact gaussianFunction_inv_anti (y : E) (half_pos hs) (half_le_self hs.le)
   -- dual moment bounds
-  have hwb_le : ∀ y, w y * |b y| ≤ 2 * Real.pi / s * (if (y : E) = 0 then 0 else v y) := by
-    intro y
-    by_cases hy : (y : E) = 0
-    · simp [hb, hy]
-    · simp only [hy, ite_false]
-      have h := (dual_gaussian_bounds s hs u hu (y : E)).1
-      have e : w y * |b y| = 2 * Real.pi / s * (s * |inner ℝ (y : E) u| * w y) := by
-        simp only [hb, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi)]
-        field_simp
-      rw [e]
-      exact mul_le_mul_of_nonneg_left h (by positivity)
-  have hwb2_le : ∀ y, w y * b y ^ 2 ≤
-      4 * Real.pi ^ 2 / s ^ 2 * (if (y : E) = 0 then 0 else v y) := by
-    intro y
-    by_cases hy : (y : E) = 0
-    · simp [hb, hy]
-    · simp only [hy, ite_false]
-      have h := (dual_gaussian_bounds s hs u hu (y : E)).2
-      have e : w y * b y ^ 2 = 4 * Real.pi ^ 2 / s ^ 2 * (s ^ 2 * inner ℝ (y : E) u ^ 2 * w y) := by
-        simp only [hb]
-        field_simp
-        ring
-      rw [e]
-      exact mul_le_mul_of_nonneg_left h (by positivity)
-  have hwb : Summable fun y => w y * |b y| :=
-    (hite_s.mul_left _).of_nonneg_of_le (fun y => mul_nonneg (hw0 y) (abs_nonneg _)) hwb_le
-  have hwb2 : Summable fun y => w y * b y ^ 2 :=
-    (hite_s.mul_left _).of_nonneg_of_le (fun y => mul_nonneg (hw0 y) (sq_nonneg _)) hwb2_le
-  have hT1 : ∑' y, w y * |b y| ≤ 2 * Real.pi / s * ε₂ := by
+  have hdual (f : dualLattice L → ℝ) (B : ℝ) (hf : ∀ y, 0 ≤ f y) (hf0 : f 0 = 0)
+      (hle : ∀ y, f y ≤ B * v y) : Summable f ∧ ∑' y, f y ≤ B * ε₂ := by
+    have h : ∀ y, f y ≤ B * (if (y : E) = 0 then 0 else v y) := by
+      intro y
+      split_ifs with hy
+      · rw [show y = 0 by simpa using hy, hf0, mul_zero]
+      · exact hle y
+    have hsum := (hite_v.mul_left B).of_nonneg_of_le hf h
     rw [hε₂def, ← tsum_mul_left]
-    exact hwb.tsum_le_tsum hwb_le (hite_s.mul_left _)
-  have hT2 : ∑' y, w y * b y ^ 2 ≤ 4 * Real.pi ^ 2 / s ^ 2 * ε₂ := by
-    rw [hε₂def, ← tsum_mul_left]
-    exact hwb2.tsum_le_tsum hwb2_le (hite_s.mul_left _)
+    exact ⟨hsum, hsum.tsum_le_tsum h (hite_v.mul_left B)⟩
+  obtain ⟨hwb, hT1⟩ := hdual (fun y => w y * |b y|) (2 * Real.pi / s)
+    (fun y => mul_nonneg (hw0 y) (abs_nonneg _)) (by simp [hb]) fun y => by
+      calc w y * |b y| = 2 * Real.pi / s * (s * |inner ℝ (y : E) u| * w y) := by
+              simp only [hb, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi)]
+              field_simp
+        _ ≤ _ := mul_le_mul_of_nonneg_left (dual_gaussian_bounds s hs u hu y).1 (by positivity)
+  obtain ⟨hwb2, hT2⟩ := hdual (fun y => w y * b y ^ 2) (4 * Real.pi ^ 2 / s ^ 2)
+    (fun y => mul_nonneg (hw0 y) (sq_nonneg _)) (by simp [hb]) fun y => by
+      calc w y * b y ^ 2 = 4 * Real.pi ^ 2 / s ^ 2 * (s ^ 2 * inner ℝ (y : E) u ^ 2 * w y) := by
+              simp only [hb]
+              field_simp
+              ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left (dual_gaussian_bounds s hs u hu y).2 (by positivity)
   -- Poisson summation along the line `c + t u`
   have hP : ∀ t, P t = K * ∑' y, w y * Real.cos (θ y + t * b y) := fun t => by
     rw [hPdef]
@@ -949,17 +917,8 @@ private lemma directional_bounds {E : Type*} [NormedAddCommGroup E] [InnerProduc
         simp only [hy, hy', ite_false]
         have := Real.neg_one_le_cos (θ y + 0 * b y)
         nlinarith [hw0 y]
-    have hs1 : Summable fun y : dualLattice L => if (y : E) = 0 then 0 else w y :=
-      hws.of_nonneg_of_le (fun y => by split_ifs; exacts [le_rfl, hw0 y])
-        (fun y => by split_ifs; exacts [hw0 y, le_rfl])
-    have hs2 : Summable fun y : dualLattice L =>
-        if y = 0 then 0 else w y * Real.cos (θ y + 0 * b y) := by
-      refine hws.of_norm_bounded fun y => ?_
-      split_ifs
-      · simpa using hw0 y
-      · rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hw0 y)]
-        exact mul_le_of_le_one_right (hw0 y) (Real.abs_cos_le_one _)
-    have := hs1.neg.tsum_le_tsum hle hs2
+    have hs2 := (hasSum_ite_sub_hasSum hcs.hasSum 0).summable
+    have := hite_w.neg.tsum_le_tsum hle hs2
     rw [tsum_neg] at this
     linarith
   have hZpos : 0 < Z := hρs.tsum_pos hρ0 0 (gaussianFunction_pos _ _ _)
@@ -1016,40 +975,27 @@ private lemma directional_bounds {E : Type*} [NormedAddCommGroup E] [InnerProduc
     rw [hZK]
     exact mul_le_mul_of_nonneg_left (by linarith) hKpos.le
   have hq : 0 ≤ ε / (1 - ε) := div_nonneg hε_pos.le (by linarith)
-  set S1 := ∑' x, ρ x * X x with hS1def
-  set S2 := ∑' x, ρ x * X x ^ 2 with hS2def
-  have hκ : 0 < 2 * Real.pi / s ^ 2 := by positivity
+  have hscale {a d M T : ℝ} (ha : 0 < a) (hd : 0 ≤ d) (hbound : |a * M| ≤ K * T)
+      (hT : T ≤ a * d * ε₂) : |M| ≤ ε / (1 - ε) * d * Z := by
+    rw [abs_mul, abs_of_pos ha] at hbound
+    have hscaled : a * |M| ≤ a * (K * d * ε₂) := by
+      calc a * |M| ≤ K * (a * d * ε₂) := hbound.trans (mul_le_mul_of_nonneg_left hT hKpos.le)
+        _ = a * (K * d * ε₂) := by ring
+    calc |M| ≤ K * d * ε₂ := le_of_mul_le_mul_left hscaled ha
+      _ ≤ K * d * ε := by gcongr
+      _ = ε / (1 - ε) * d * (K * (1 - ε)) := by field_simp [(sub_pos.mpr hε_lt_one).ne']
+      _ ≤ ε / (1 - ε) * d * Z := by gcongr
   constructor
-  · have hS1 : |S1| ≤ K * s * ε₂ := by
-      rw [abs_mul, abs_of_pos hκ] at hM
-      have h2 := mul_le_mul_of_nonneg_left hT1 hKpos.le
-      have h3 : 2 * Real.pi / s ^ 2 * |S1| ≤ 2 * Real.pi / s ^ 2 * (K * s * ε₂) := by
-        calc 2 * Real.pi / s ^ 2 * |S1| ≤ K * (2 * Real.pi / s * ε₂) := hM.trans h2
-          _ = 2 * Real.pi / s ^ 2 * (K * s * ε₂) := by field_simp
-      exact le_of_mul_le_mul_left h3 hκ
-    calc |S1| ≤ K * s * ε₂ := hS1
-      _ ≤ K * s * ε := by gcongr
-      _ = ε / (1 - ε) * s * (K * (1 - ε)) := by field_simp [(by linarith : (1 : ℝ) - ε ≠ 0)]
-      _ ≤ ε / (1 - ε) * s * Z := by gcongr
-  · have e : (2 * Real.pi / s ^ 2) ^ 2 * S2 - 2 * (Real.pi / s ^ 2) * Z =
+  · refine hscale (by positivity) hs.le hM ?_
+    exact hT1.trans_eq (by field_simp)
+  · set S2 := ∑' x, ρ x * X x ^ 2
+    have e : (2 * Real.pi / s ^ 2) ^ 2 * S2 - 2 * (Real.pi / s ^ 2) * Z =
         4 * Real.pi ^ 2 / s ^ 4 * (S2 - s ^ 2 / (2 * Real.pi) * Z) := by
       field_simp
       ring
-    have hκ2 : 0 < 4 * Real.pi ^ 2 / s ^ 4 := by positivity
-    have hS2 : |S2 - s ^ 2 / (2 * Real.pi) * Z| ≤ K * s ^ 2 * ε₂ := by
-      rw [e, abs_mul, abs_of_pos hκ2] at hV
-      have h2 := mul_le_mul_of_nonneg_left hT2 hKpos.le
-      have h3 : 4 * Real.pi ^ 2 / s ^ 4 * |S2 - s ^ 2 / (2 * Real.pi) * Z| ≤
-          4 * Real.pi ^ 2 / s ^ 4 * (K * s ^ 2 * ε₂) := by
-        calc 4 * Real.pi ^ 2 / s ^ 4 * |S2 - s ^ 2 / (2 * Real.pi) * Z| ≤
-            K * (4 * Real.pi ^ 2 / s ^ 2 * ε₂) := hV.trans h2
-          _ = 4 * Real.pi ^ 2 / s ^ 4 * (K * s ^ 2 * ε₂) := by field_simp
-      exact le_of_mul_le_mul_left h3 hκ2
-    calc |S2 - s ^ 2 / (2 * Real.pi) * Z| ≤ K * s ^ 2 * ε₂ := hS2
-      _ ≤ K * s ^ 2 * ε := by gcongr
-      _ = ε / (1 - ε) * s ^ 2 * (K * (1 - ε)) := by
-        field_simp [(by linarith : (1 : ℝ) - ε ≠ 0)]
-      _ ≤ ε / (1 - ε) * s ^ 2 * Z := by gcongr
+    rw [e] at hV
+    refine hscale (by positivity) (sq_nonneg s) hV ?_
+    exact hT2.trans_eq (by field_simp)
 
 /-- **Mean and second-moment bounds for discrete Gaussians above twice the smoothing
 parameter.** Let `L` be a discrete full-rank lattice in a finite-dimensional real
@@ -1107,12 +1053,8 @@ public theorem discreteGaussian_moment_bounds {E : Type*} [NormedAddCommGroup E]
     have := mul_le_mul_of_nonneg_left (hf x) (gaussianFunction_pos s c (x : E)).le
     linarith
   have hint1 : Integrable (fun x : L => (x : E) - c) D.toMeasure := by
-    refine integrable_pmf D _ (((hs0.add hs2).div_const Z).of_nonneg_of_le
-      (fun x => mul_nonneg ENNReal.toReal_nonneg (norm_nonneg _)) fun x => ?_)
-    rw [hDx, div_mul_eq_mul_div]
-    refine div_le_div_of_nonneg_right ?_ hZpos.le
-    have := mul_le_mul_of_nonneg_left (hle1 x) (gaussianFunction_pos s c (x : E)).le
-    linarith
+    apply (integrable_norm_iff AEStronglyMeasurable.of_discrete).mp
+    exact hint _ fun x => by rw [abs_of_nonneg (norm_nonneg _)]; exact hle1 x
   have hint2 : Integrable (fun x : L => ‖(x : E) - c‖ ^ 2) D.toMeasure :=
     hint _ fun x => by rw [abs_of_nonneg (sq_nonneg _)]; linarith
   have hintv : ∀ v : E, ‖v‖ = 1 →
@@ -1132,25 +1074,14 @@ public theorem discreteGaussian_moment_bounds {E : Type*} [NormedAddCommGroup E]
         ε / (1 - ε) * s ^ 2 := by
     intro v hv
     obtain ⟨h1, h2⟩ := directional_bounds L ε hε_pos hε_lt_one s hs hsmoothing c v hv
-    rw [PMF.integral_eq_tsum D _ (hintv v hv).1, PMF.integral_eq_tsum D _ (hintv v hv).2]
-    simp only [hDx, smul_eq_mul]
-    have e1 : ∑' x : L, gaussianFunction s c (x : E) / Z * inner ℝ ((x : E) - c) v =
-        (∑' x : L, gaussianFunction s c (x : E) * inner ℝ ((x : E) - c) v) / Z := by
-      rw [← tsum_div_const]
-      exact tsum_congr fun x => by ring
-    have e2 : ∑' x : L, gaussianFunction s c (x : E) / Z * inner ℝ ((x : E) - c) v ^ 2 =
-        (∑' x : L, gaussianFunction s c (x : E) * inner ℝ ((x : E) - c) v ^ 2) / Z := by
-      rw [← tsum_div_const]
-      exact tsum_congr fun x => by ring
-    rw [e1, e2]
-    constructor
-    · rw [abs_div, abs_of_pos hZpos, div_le_iff₀ hZpos]
-      exact h1
-    · rw [show (∑' x : L, gaussianFunction s c (x : E) * inner ℝ ((x : E) - c) v ^ 2) / Z -
-          s ^ 2 / (2 * Real.pi) = ((∑' x : L, gaussianFunction s c (x : E) *
-            inner ℝ ((x : E) - c) v ^ 2) - s ^ 2 / (2 * Real.pi) * Z) / Z by
-          field_simp, abs_div, abs_of_pos hZpos, div_le_iff₀ hZpos]
-      exact h2
+    have hintegral {f : L → ℝ} (hf : Integrable f D.toMeasure) :
+        (∫ x, f x ∂D.toMeasure) = (∑' x : L, gaussianFunction s c (x : E) * f x) / Z := by
+      rw [PMF.integral_eq_tsum D _ hf, ← tsum_div_const]
+      exact tsum_congr fun x => by rw [hDx, smul_eq_mul, div_mul_eq_mul_div]
+    rw [hintegral (hintv v hv).1, hintegral (hintv v hv).2, div_sub' hZpos.ne',
+      mul_comm Z (s ^ 2 / (2 * Real.pi))]
+    simp only [abs_div, abs_of_pos hZpos, div_le_iff₀ hZpos]
+    exact ⟨h1, h2⟩
   set e := stdOrthonormalBasis ℝ E
   have he : ∀ i, ‖e i‖ = 1 := fun i => e.orthonormal.1 i
   refine ⟨hint1, hint2, (hdir u hu).1, (hdir u hu).2, ?_, ?_⟩

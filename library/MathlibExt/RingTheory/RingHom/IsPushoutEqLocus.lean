@@ -46,9 +46,9 @@ import Mathlib.RingTheory.Finiteness.Descent
 import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 import Mathlib.RingTheory.Flat.Localization
+import Mathlib.RingTheory.Flat.LocallyFree
 import Mathlib.RingTheory.QuasiFinite.Basic
 import Mathlib.RingTheory.RingHom.Finite
-import Mathlib.RingTheory.RingHom.FinitePresentation
 import Mathlib.RingTheory.RingHom.Flat
 
 namespace FiniteLocallyFreeQuotient
@@ -283,12 +283,6 @@ private theorem exists_linearEquiv_P₂_P₁ : Nonempty (P₂ A B ≃ₗ[B] P₁
   rw [Algebra.smul_def, smul_P₁_def, map_mul, ← hθl]
   rfl
 
-private theorem rankAtStalk_P₁_eq [Module.Finite A B] [Module.Flat A B] (t : A →+* B)
-    (𝔯 : PrimeSpectrum (Tgt t)) :
-    Module.rankAtStalk (R := Tgt t) (P₁ t) 𝔯 =
-      Module.rankAtStalk (R := A) B (𝔯.comap (algebraMap A (Tgt t))) :=
-  Module.rankAtStalk_baseChange (R := A) (M := B) (S := Tgt t) 𝔯
-
 include hgen hequiv in
 private theorem rankAtStalk_comap_algebraMap_eq_rankAtStalk_comap [Module.Finite A B] [Module.Flat
   A B]
@@ -299,7 +293,8 @@ private theorem rankAtStalk_comap_algebraMap_eq_rankAtStalk_comap [Module.Finite
   have h₂ : Module.rankAtStalk (R := B) (P₂ A B) 𝔯 =
       Module.rankAtStalk (R := A) B (𝔯.comap (algebraMap A B)) :=
     Module.rankAtStalk_baseChange (R := A) (M := B) (S := B) 𝔯
-  have h₁ := rankAtStalk_P₁_eq (A := A) (B := B) t 𝔯
+  have h₁ := Module.rankAtStalk_baseChange (R := A) (M := B) (S := Tgt t)
+    (show PrimeSpectrum (Tgt t) from 𝔯)
   have h₃ : Module.rankAtStalk (R := B) (P₂ A B) 𝔯 = Module.rankAtStalk (R := B) (P₁ t) 𝔯 :=
     congrFun (Module.rankAtStalk_eq_of_equiv e) 𝔯
   rw [← h₂, h₃]
@@ -617,15 +612,6 @@ private scoped instance free_localization :
     Module.Free (Localization.AtPrime J) (Localization.AtPrime J ⊗[R] S) :=
   Module.free_of_flat_of_isLocalRing
 
-include hr in
-private theorem finrank_localization :
-    Module.finrank (Localization.AtPrime J) (Localization.AtPrime J ⊗[R] S) = r := by
-  have h := congrFun (Module.rankAtStalk_eq_finrank_of_free (R := Localization.AtPrime J)
-    (M := Localization.AtPrime J ⊗[R] S)) ⟨IsLocalRing.maximalIdeal _, inferInstance⟩
-  rw [Module.rankAtStalk_baseChange, hr] at h
-  simp only [Pi.natCast_apply, Nat.cast_id] at h
-  exact h.symm
-
 omit [Module.Finite R S] [Module.Projective R S] in
 private theorem free_ker_localization :
     Module.Free (Localization.AtPrime J)
@@ -640,7 +626,7 @@ private theorem n_eq_add_finrank_ker_localization :
       (LinearMap.ker (𝓔.baseChange (Localization.AtPrime J)).π) := by
   haveI := free_ker_localization 𝓔 J
   have h := n_eq_finrank_add (𝓔.baseChange (Localization.AtPrime J))
-  rw [finrank_localization r hr J] at h
+  rw [← Module.rankAtStalk_eq_finrank_tensorProduct ⟨J, inferInstance⟩, hr] at h
   exact h
 
 include hr in
@@ -809,12 +795,6 @@ private theorem L1_eq_linearMap_charpoly [Module.Free R S] (b : S) :
     Nat.sub_self, pow_zero, mul_one] at h
   exact h.symm
 
-private theorem L1_rankAtStalk_baseChange (R' : Type u) [CommRing R'] [Algebra R R']
-    (p : PrimeSpectrum R') :
-    Module.rankAtStalk (R := R') (TensorProduct R R' S) p =
-      Module.rankAtStalk (R := R) S (PrimeSpectrum.comap (algebraMap R R') p) :=
-  Module.rankAtStalk_baseChange p
-
 end L1
 open FiniteLocallyFreeQuotient.QuotFLF.Tgt FiniteLocallyFreeQuotient.QuotFLF.L1
 
@@ -879,21 +859,10 @@ section L3
 
 variable {A B C : Type u} [CommRing A] [CommRing B] [CommRing C] [Algebra C A] (s t : A →+* B)
 
-private theorem L3_exists_counit (hequiv : ∀ (T : Type u) [CommRing T],
-  _root_.Equivalence (Rel s t T)) :
-    ∃ e : B →+* A, e.comp s = RingHom.id A ∧ e.comp t = RingHom.id A :=
-  (hequiv A).refl (RingHom.id A)
-
 private theorem L3_t_injective (hequiv : ∀ (T : Type u) [CommRing T],
   _root_.Equivalence (Rel s t T)) :
     Function.Injective t := by
-  obtain ⟨e, -, he⟩ := L3_exists_counit s t hequiv
-  exact Function.LeftInverse.injective (g := e) fun a => RingHom.congr_fun he a
-
-private theorem L3_s_injective (hequiv : ∀ (T : Type u) [CommRing T],
-  _root_.Equivalence (Rel s t T)) :
-    Function.Injective s := by
-  obtain ⟨e, he, -⟩ := L3_exists_counit s t hequiv
+  obtain ⟨e, -, he⟩ := exists_counit hequiv
   exact Function.LeftInverse.injective (g := e) fun a => RingHom.congr_fun he a
 
 private theorem L3_isIntegral_of_charpoly_invariant
@@ -918,14 +887,6 @@ private theorem L3_isIntegral_of_charpoly_invariant
     apply L3_t_injective s t hequiv
     rw [map_zero, key, hP0]
   exact ⟨Q, hQm, h0⟩
-
-private theorem L3_isIntegral
-    (hequiv : ∀ (T : Type u) [CommRing T], _root_.Equivalence (Rel s t T))
-    (hinv : ∀ a : A, s a = t a ↔ a ∈ Set.range (algebraMap C A))
-    (hL2 : ∀ f : A, ∃ P : A[X], P.Monic ∧ (∀ i, s (P.coeff i) = t (P.coeff i)) ∧
-      aeval (t f) (P.map s) = 0) :
-    Algebra.IsIntegral C A :=
-  L3_isIntegral_of_charpoly_invariant s t hequiv hinv hL2
 
 end L3
 open FiniteLocallyFreeQuotient.QuotFLF.Tgt FiniteLocallyFreeQuotient.QuotFLF.L1
@@ -1002,12 +963,6 @@ private theorem vB_comp_s {c : B →+* P₁ t} (hcs : c.comp (algebraMap A B) = 
     show c (t (x i)) = inr₁ t (t (x i)) from RingHom.congr_fun hct (x i), inl₁_apply, inr₁_apply,
     Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
 
-include hequiv in
-omit [Algebra C A] in
-private theorem t_injective : Function.Injective t := by
-  obtain ⟨e, -, het⟩ := exists_counit hequiv
-  exact Function.LeftInverse.injective (g := e) fun a => RingHom.congr_fun het a
-
 include hequiv hinj hinv hx in
 private theorem vC_bijective : Function.Bijective fun w : Fin r → C => ∑ i,
   algebraMap C A (w i) * x i := by
@@ -1039,7 +994,7 @@ private theorem vC_bijective : Function.Bijective fun w : Fin r → C => ∑ i,
       rw [vB_comp_t, vB_comp_s x hcs hct, hα',
         show c (t a) = inr₁ t (t a) from RingHom.congr_fun hct a]
     choose w hw using fun i => (hst (α i)).1 (congrFun h3 i).symm
-    refine ⟨w, t_injective hequiv ?_⟩
+    refine ⟨w, L3_t_injective (algebraMap A B) t hequiv ?_⟩
     rw [hcomm]
     have : (fun i => algebraMap C A (w i)) = α := funext hw
     rw [this, hα']
@@ -1163,136 +1118,29 @@ private noncomputable def bc : C' ⊗[C] A →ₐ[C'] C' ⊗[C] B :=
 @[scoped simp] private theorem bc_tmul (c : C') (a : A) : bc C' u hu (c ⊗ₜ[C] a) = c ⊗ₜ[C] u a := by
   simp [bc]
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
+private theorem finite_bc (h : u.Finite) : (bc C' u hu).toRingHom.Finite :=
+  RingHom.Finite.tensorProductMap (f := AlgHom.id C C') (RingHom.Finite.id C')
+    (g := algHomOf u hu) h
 
-private theorem bc_eq_comp :
-    letI : Algebra A B := u.toAlgebra
-    haveI : IsScalarTower C A B :=
-      IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
-    (bc C' u hu).toRingHom =
-      (Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B).toRingEquiv.toRingHom.comp
-        (algebraMap (C' ⊗[C] A) ((C' ⊗[C] A) ⊗[A] B)) := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
-    IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
-  have key := Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor C A B C'
-  have hg : IsScalarTower.toAlgHom C A B = algHomOf u hu := AlgHom.ext fun _ => rfl
-  apply RingHom.ext
-  intro x
-  apply (Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B).symm.injective
-  have hx := AlgHom.congr_fun key x
-  rw [hg] at hx
-  refine hx.trans ?_
-  change _ = (Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B).symm
-    ((Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B)
-      (algebraMap (C' ⊗[C] A) ((C' ⊗[C] A) ⊗[A] B) x))
-  rw [AlgEquiv.symm_apply_apply]
-  rfl
+private theorem flat_bc (h : u.Flat) : (bc C' u hu).toRingHom.Flat :=
+  RingHom.Flat.lTensor (S := C') C' (f := algHomOf u hu) h
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-private theorem finite_bc (h : u.Finite) : (bc C' u hu).toRingHom.Finite := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
-    IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
-  have h1 := RingHom.finite_isStableUnderBaseChange.tensorProduct (R := A) (S := B) (C' ⊗[C] A) h
-  rw [bc_eq_comp]
-  refine RingHom.finite_respectsIso.1 _ _ ?_
-  convert h1
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-private theorem flat_bc (h : u.Flat) : (bc C' u hu).toRingHom.Flat := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
-    IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
-  have h1 := RingHom.Flat.isStableUnderBaseChange.tensorProduct (R := A) (S := B) (C' ⊗[C] A) h
-  rw [bc_eq_comp]
-  refine RingHom.Flat.respectsIso.1 _ _ ?_
-  convert h1
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-private theorem finitePresentation_bc (h : u.FinitePresentation) :
-    (bc C' u hu).toRingHom.FinitePresentation := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
-    IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
-  have h1 := RingHom.finitePresentation_isStableUnderBaseChange.tensorProduct (R := A) (S := B)
-    (C' ⊗[C] A) h
-  rw [bc_eq_comp]
-  refine RingHom.finitePresentation_respectsIso.1 _ _ ?_
-  convert h1
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-
 private theorem projective_bc (hproj : letI : Algebra A B := u.toAlgebra; Module.Projective A B) :
     letI : Algebra (C' ⊗[C] A) (C' ⊗[C] B) := (bc C' u hu).toRingHom.toAlgebra
     Module.Projective (C' ⊗[C] A) (C' ⊗[C] B) := by
-  letI : Algebra A B := u.toAlgebra
-  haveI : IsScalarTower C A B :=
+  let : Algebra A B := u.toAlgebra
+  have : IsScalarTower C A B :=
     IsScalarTower.of_algebraMap_eq fun c => (RingHom.congr_fun hu c).symm
-  letI : Algebra (C' ⊗[C] A) (C' ⊗[C] B) := (bc C' u hu).toRingHom.toAlgebra
-  haveI : Module.Projective A B := hproj
-  let e := Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B
-  have he : ∀ a', e (algebraMap (C' ⊗[C] A) ((C' ⊗[C] A) ⊗[A] B) a') =
-      algebraMap (C' ⊗[C] A) (C' ⊗[C] B) a' :=
-    fun a' => (RingHom.congr_fun (bc_eq_comp C' u hu) a').symm
-  let eL : ((C' ⊗[C] A) ⊗[A] B) ≃ₗ[C' ⊗[C] A] (C' ⊗[C] B) :=
-    { e.toRingEquiv.toAddEquiv with
-      map_smul' := fun a' x => by
-        change e (a' • x) = a' • e x
-        rw [Algebra.smul_def, ← he, ← map_mul]
-        congr 1
-        induction x using TensorProduct.induction_on with
-        | zero => rw [smul_zero, mul_zero]
-        | add x y hx hy => rw [smul_add, mul_add, hx, hy]
-        | tmul a₁ b =>
-          rw [TensorProduct.smul_tmul', smul_eq_mul, Algebra.TensorProduct.algebraMap_apply,
-            Algebra.algebraMap_self, RingHom.id_apply, Algebra.TensorProduct.tmul_mul_tmul,
-              one_mul] }
-  exact Module.Projective.of_equiv eL
+  let : Algebra (C' ⊗[C] A) (C' ⊗[C] B) := (bc C' u hu).toRingHom.toAlgebra
+  have : Module.Projective A B := hproj
+  let e := (Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B).symm
+  have he : ∀ x, e (bc C' u hu x) = algebraMap (C' ⊗[C] A) ((C' ⊗[C] A) ⊗[A] B) x :=
+    AlgHom.congr_fun (Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor C A B C')
+  exact Module.Projective.of_equiv (AlgEquiv.ofRingEquiv (f := e.toRingEquiv)
+    (R := C' ⊗[C] A) he).symm.toLinearEquiv
 
 end generic
-open FiniteLocallyFreeQuotient.QuotFLF.Tgt FiniteLocallyFreeQuotient.QuotFLF.L1
-  FiniteLocallyFreeQuotient.QuotFLF.L8
-
-section lift
-
-variable {C : Type u} [CommRing C] (C' : Type u) [CommRing C'] [Algebra C C']
-  {X : Type u} [CommRing X] [Algebra C X] {T : Type u} [CommRing T]
-
-private theorem ringHom_ext_tmul {f g : C' ⊗[C] X →+* T} (h : ∀ (c : C') (x : X),
-  f (c ⊗ₜ[C] x) = g (c ⊗ₜ[C] x)) :
-    f = g := by
-  apply RingHom.ext
-  intro z
-  induction z using TensorProduct.induction_on with
-  | zero => simp
-  | add z w hz hw => rw [map_add, map_add, hz, hw]
-  | tmul c x => exact h c x
-
-private noncomputable def liftPair (χ : C' →+* T) (φ : X →+* T)
-    (h : φ.comp (algebraMap C X) = χ.comp (algebraMap C C')) : C' ⊗[C] X →+* T :=
-  letI : Algebra C' T := χ.toAlgebra
-  letI : Algebra C T := (χ.comp (algebraMap C C')).toAlgebra
-  haveI : IsScalarTower C C' T := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  (Algebra.TensorProduct.lift (Algebra.ofId C' T)
-    ({ φ with commutes' := fun c => RingHom.congr_fun h c } : X →ₐ[C] T)
-    (fun _ _ => Commute.all _ _)).toRingHom
-
-@[scoped simp] private theorem liftPair_tmul (χ : C' →+* T) (φ : X →+* T)
-    (h : φ.comp (algebraMap C X) = χ.comp (algebraMap C C')) (c : C') (x : X) :
-    liftPair C' χ φ h (c ⊗ₜ[C] x) = χ c * φ x := by
-  letI : Algebra C' T := χ.toAlgebra
-  letI : Algebra C T := (χ.comp (algebraMap C C')).toAlgebra
-  haveI : IsScalarTower C C' T := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  change Algebra.TensorProduct.lift (Algebra.ofId C' T)
-    ({ φ with commutes' := fun c => RingHom.congr_fun h c } : X →ₐ[C] T)
-    (fun _ _ => Commute.all _ _) (c ⊗ₜ[C] x) = _
-  rw [Algebra.TensorProduct.lift_tmul]
-  rfl
-
-end lift
-open FiniteLocallyFreeQuotient.QuotFLF.Tgt FiniteLocallyFreeQuotient.QuotFLF.L1
-  FiniteLocallyFreeQuotient.QuotFLF.L8
 
 end L7
 open FiniteLocallyFreeQuotient.QuotFLF.Tgt FiniteLocallyFreeQuotient.QuotFLF.L1
@@ -1305,9 +1153,6 @@ open L7
 variable {A B C : Type u} [CommRing A] [CommRing B] [CommRing C] [Algebra A B] [Algebra C A]
   [Algebra C B] [IsScalarTower C A B]
   (t : A →+* B) (C' : Type u) [CommRing C'] [Algebra C C']
-
-private theorem s_comp_algebraMap : (algebraMap A B).comp (algebraMap C A) = algebraMap C B :=
-  RingHom.ext fun c => (IsScalarTower.algebraMap_apply C A B c).symm
 
 variable {t} in
 private theorem t_comp_algebraMap (hinv : ∀ a : A,
@@ -1331,15 +1176,6 @@ private scoped instance instIsScalarTowerPrimed : IsScalarTower C' (C' ⊗[C] A)
   change s' C' (c ⊗ₜ[C] a) = _
   simp [s']
 
-private theorem algebraMap_primed_eq_bc :
-    algebraMap (C' ⊗[C] A) (C' ⊗[C] B) = (bc C' (algebraMap A B) (s_comp_algebraMap)).toRingHom :=
-      by
-  have h : IsScalarTower.toAlgHom C A B = algHomOf (algebraMap A B) s_comp_algebraMap :=
-    AlgHom.ext fun _ => rfl
-  change (s' C').toRingHom = _
-  rw [s', h]
-  rfl
-
 omit [Algebra A B] [Algebra C B] [IsScalarTower C A B] in
 private theorem algebraMap_left_apply (x : C') : algebraMap C' (C' ⊗[C] A) x = x ⊗ₜ[C] 1 := rfl
 
@@ -1353,104 +1189,32 @@ omit [Algebra A B] [IsScalarTower C A B] in
     t' t C' ht (c ⊗ₜ[C] a) = c ⊗ₜ[C] t a :=
   bc_tmul C' t ht c a
 
-omit [Algebra A B] [IsScalarTower C A B] in
-private theorem t'_algebraMap (ht : t.comp (algebraMap C A) = algebraMap C B) (c : C') :
-    t' t C' ht (algebraMap C' (C' ⊗[C] A) c) = algebraMap C' (C' ⊗[C] B) c :=
-  (bc C' t ht).commutes c
-
-private theorem includeRight_comp_s :
-    (Algebra.TensorProduct.includeRight (R := C) (A := C') (B := B)).toRingHom.comp (algebraMap A
-      B) =
-      (algebraMap (C' ⊗[C] A) (C' ⊗[C] B)).comp
-        (Algebra.TensorProduct.includeRight (R := C) (A := C') (B := A)).toRingHom := by
-  apply RingHom.ext
-  intro a
-  simp
-
-omit [Algebra A B] [IsScalarTower C A B] in
-private theorem includeRight_comp_t (ht : t.comp (algebraMap C A) = algebraMap C B) :
-    (Algebra.TensorProduct.includeRight (R := C) (A := C') (B := B)).toRingHom.comp t =
-      (t' t C' ht).comp (Algebra.TensorProduct.includeRight (R := C) (A := C') (B := A)).toRingHom
-        := by
-  apply RingHom.ext
-  intro a
-  simp
-
-private theorem L7_finite_s (h : (algebraMap A B).Finite) : (algebraMap (C' ⊗[C] A) (C' ⊗[C]
-  B)).Finite :=
-  by
-  rw [algebraMap_primed_eq_bc]; exact finite_bc C' _ _ h
-
-private theorem L7_flat_s (h : (algebraMap A B).Flat) : (algebraMap (C' ⊗[C] A) (C' ⊗[C] B)).Flat
-  := by
-  rw [algebraMap_primed_eq_bc]; exact flat_bc C' _ _ h
-
-private theorem L7_finitePresentation_s (h : (algebraMap A B).FinitePresentation) :
-    (algebraMap (C' ⊗[C] A) (C' ⊗[C] B)).FinitePresentation := by
-  rw [algebraMap_primed_eq_bc]; exact finitePresentation_bc C' _ _ h
-
-omit [Algebra A B] [IsScalarTower C A B] in
-private theorem L7_finite_t (ht : t.comp (algebraMap C A) = algebraMap C B) (h : t.Finite) :
-    (t' t C' ht).Finite :=
-  finite_bc C' t ht h
-
-omit [Algebra A B] [IsScalarTower C A B] in
-private theorem L7_flat_t (ht : t.comp (algebraMap C A) = algebraMap C B) (h : t.Flat) :
-    (t' t C' ht).Flat :=
-  flat_bc C' t ht h
-
-omit [Algebra A B] [IsScalarTower C A B] in
-private theorem L7_finitePresentation_t (ht : t.comp (algebraMap C A) = algebraMap C B)
-    (h : t.FinitePresentation) : (t' t C' ht).FinitePresentation :=
-  finitePresentation_bc C' t ht h
-
 private scoped instance L7_moduleFinite [Module.Finite A B] : Module.Finite (C' ⊗[C] A) (C' ⊗[C] B)
   :=
-  RingHom.finite_algebraMap.mp (L7_finite_s C' (RingHom.finite_algebraMap.mpr inferInstance))
+  RingHom.finite_algebraMap.mp (finite_bc C' (algebraMap A B)
+    (IsScalarTower.algebraMap_eq C A B).symm (RingHom.finite_algebraMap.mpr inferInstance))
 
 private scoped instance L7_moduleFlat [Module.Flat A B] : Module.Flat (C' ⊗[C] A) (C' ⊗[C] B) :=
-  RingHom.flat_algebraMap_iff.mp (L7_flat_s C' (RingHom.flat_algebraMap_iff.mpr inferInstance))
+  RingHom.flat_algebraMap_iff.mp (flat_bc C' (algebraMap A B)
+    (IsScalarTower.algebraMap_eq C A B).symm (RingHom.flat_algebraMap_iff.mpr inferInstance))
 
-attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private scoped instance L7_moduleProjective [Module.Projective A B] :
     Module.Projective (C' ⊗[C] A) (C' ⊗[C] B) := by
-  let e := Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B
-  have key := Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor C A B C'
-  have he : ∀ a', e (algebraMap (C' ⊗[C] A) ((C' ⊗[C] A) ⊗[A] B) a') =
-      algebraMap (C' ⊗[C] A) (C' ⊗[C] B) a' := by
-    intro a'
-    have h1 := AlgHom.congr_fun key a'
-    have h2 := congrArg e h1
-    rw [AlgHom.comp_apply] at h2
-    change e (e.symm (s' C' a')) = e _ at h2
-    rw [AlgEquiv.apply_symm_apply] at h2
-    exact h2.symm
-  let eL : ((C' ⊗[C] A) ⊗[A] B) ≃ₗ[C' ⊗[C] A] (C' ⊗[C] B) :=
-    { e.toRingEquiv.toAddEquiv with
-      map_smul' := fun a' x => by
-        change e (a' • x) = a' • e x
-        rw [Algebra.smul_def, ← he, ← map_mul]
-        congr 1
-        induction x using TensorProduct.induction_on with
-        | zero => rw [smul_zero, mul_zero]
-        | add x y hx hy => rw [smul_add, mul_add, hx, hy]
-        | tmul a₁ b =>
-          rw [TensorProduct.smul_tmul', smul_eq_mul, Algebra.TensorProduct.algebraMap_apply,
-            Algebra.algebraMap_self, RingHom.id_apply, Algebra.TensorProduct.tmul_mul_tmul,
-              one_mul] }
-  exact Module.Projective.of_equiv eL
+  apply projective_bc C' (algebraMap A B) (IsScalarTower.algebraMap_eq C A B).symm
+  rw [toAlgebra_algebraMap]
+  infer_instance
 
 private scoped instance L7_finite_Tgt (ht : t.comp (algebraMap C A) = algebraMap C B) [h :
   Module.Finite A
   (Tgt t)] :
     Module.Finite (C' ⊗[C] A) (Tgt (t' t C' ht)) :=
-  L7_finite_t t C' ht h
+  finite_bc C' t ht h
 
 private scoped instance L7_flat_Tgt (ht : t.comp (algebraMap C A) = algebraMap C B) [h :
   Module.Flat A (Tgt
   t)] :
     Module.Flat (C' ⊗[C] A) (Tgt (t' t C' ht)) :=
-  L7_flat_t t C' ht h
+  flat_bc C' t ht h
 
 private scoped instance L7_projective_Tgt (ht : t.comp (algebraMap C A) = algebraMap C B)
     [h : Module.Projective A (Tgt t)] :
@@ -1537,13 +1301,6 @@ private theorem L7_invariants [Module.Flat C C']
   rw [← sub_eq_zero, ← e1, ← e2]
   exact hex' a'
 
-omit [Algebra A B] [Algebra C B] [IsScalarTower C A B] in
-private theorem one_tmul_algebraMap (c : C) :
-    (1 : C') ⊗ₜ[C] algebraMap C A c = algebraMap C' (C' ⊗[C] A) (algebraMap C C' c) := by
-  rw [← IsScalarTower.algebraMap_apply C C' (C' ⊗[C] A) c,
-    ← (Algebra.TensorProduct.includeRight (R := C) (A := C') (B := A)).commutes c]
-  rfl
-
 private theorem rel_primed_iff (ht : t.comp (algebraMap C A) = algebraMap C B) {T : Type u}
   [CommRing T]
     (x y : C' ⊗[C] A →+* T) :
@@ -1552,45 +1309,38 @@ private theorem rel_primed_iff (ht : t.comp (algebraMap C A) = algebraMap C B) {
       Rel (algebraMap A B) t T
         (x.comp (Algebra.TensorProduct.includeRight (R := C) (A := C') (B := A)).toRingHom)
         (y.comp (Algebra.TensorProduct.includeRight (R := C) (A := C') (B := A)).toRingHom) := by
+  have hs := (IsScalarTower.algebraMap_eq C' (C' ⊗[C] A) (C' ⊗[C] B)).symm
+  have ht' := (bc C' t ht).comp_algebraMap
+  have right (f : A →ₐ[C] B) := congrArg AlgHom.toRingHom
+    (Algebra.TensorProduct.map_restrictScalars_comp_includeRight (AlgHom.id C' C') f)
   constructor
   · rintro ⟨φ', rfl, rfl⟩
     refine ⟨?_, φ'.comp (Algebra.TensorProduct.includeRight (R := C) (A := C') (B := B)).toRingHom,
       ?_, ?_⟩
-    · apply RingHom.ext
-      intro c
-      simp only [RingHom.comp_apply]
-      rw [t'_algebraMap, ← IsScalarTower.algebraMap_apply]
-    · rw [RingHom.comp_assoc, includeRight_comp_s, ← RingHom.comp_assoc]
-    · rw [RingHom.comp_assoc, includeRight_comp_t, ← RingHom.comp_assoc]
+    · exact congrArg φ'.comp (hs.trans ht'.symm)
+    · exact congrArg φ'.comp (right (IsScalarTower.toAlgHom C A B)).symm
+    · exact congrArg φ'.comp (right (algHomOf t ht)).symm
   · rintro ⟨hχ, φ, hφs, hφt⟩
     have hcompat : φ.comp (algebraMap C B) = (x.comp (algebraMap C' (C' ⊗[C] A))).comp (algebraMap
       C C') := by
-      apply RingHom.ext
-      intro c
-      have := RingHom.congr_fun hφs (algebraMap C A c)
-      simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
-        Algebra.TensorProduct.includeRight_apply] at this ⊢
-      rw [← one_tmul_algebraMap, ← this, IsScalarTower.algebraMap_apply C A B c]
-    refine ⟨liftPair C' (x.comp (algebraMap C' (C' ⊗[C] A))) φ hcompat, ?_, ?_⟩
-    · apply ringHom_ext_tmul
-      intro c a
-      have h1 := RingHom.congr_fun hφs a
-      simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
-        Algebra.TensorProduct.includeRight_apply] at h1
-      rw [RingHom.comp_apply, algebraMap_primed_tmul, liftPair_tmul, h1, RingHom.comp_apply,
-        ← map_mul, Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self,
-          RingHom.id_apply,
-        Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
-    · apply ringHom_ext_tmul
-      intro c a
-      have h1 := RingHom.congr_fun hφt a
-      have h2 := RingHom.congr_fun hχ c
-      simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
-        Algebra.TensorProduct.includeRight_apply] at h1 h2
-      rw [RingHom.comp_apply, t'_tmul, liftPair_tmul, h1, RingHom.comp_apply, h2,
-        ← map_mul, Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self,
-          RingHom.id_apply,
-        Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+      rw [IsScalarTower.algebraMap_eq C A B, ← RingHom.comp_assoc, hφs]
+      exact congrArg x.comp (congrArg CommRingCat.Hom.hom
+        (CommRingCat.isPushout_tensorProduct C C' A).w.symm)
+    obtain ⟨ψ, hleft, hright⟩ := (CommRingCat.isPushout_tensorProduct C C' B).exists_desc
+      (CommRingCat.ofHom (x.comp (algebraMap C' (C' ⊗[C] A)))) (CommRingCat.ofHom φ)
+      (by rw [← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp, hcompat])
+    have hl : ψ.hom.comp (algebraMap C' (C' ⊗[C] B)) = x.comp (algebraMap C' (C' ⊗[C] A)) :=
+      congrArg CommRingCat.Hom.hom hleft
+    have hr : ψ.hom.comp Algebra.TensorProduct.includeRight.toRingHom = φ :=
+      congrArg CommRingCat.Hom.hom hright
+    refine ⟨ψ.hom, Algebra.TensorProduct.ringHom_ext ?_ ?_,
+      Algebra.TensorProduct.ringHom_ext ?_ ?_⟩
+    · exact (congrArg ψ.hom.comp hs).trans hl
+    · rw [← hφs, ← hr]
+      exact congrArg ψ.hom.comp (right (IsScalarTower.toAlgHom C A B))
+    · exact (congrArg ψ.hom.comp ht').trans (hl.trans hχ)
+    · rw [← hφt, ← hr]
+      exact congrArg ψ.hom.comp (right (algHomOf t ht))
 
 private theorem L7_hequiv (ht : t.comp (algebraMap C A) = algebraMap C B)
     (hequiv : ∀ (T : Type u) [CommRing T], _root_.Equivalence (Rel (algebraMap A B) t T))
@@ -1710,7 +1460,7 @@ private theorem coeff_zero_charpoly_notMem_iff (S : Type u) [CommRing S] [Algebr
     (charpoly A S r hr b).coeff 0 ∉ q ↔ IsUnit ((1 : A ⧸ q) ⊗ₜ[A] b : (A ⧸ q) ⊗[A] S) := by
   letI : Field (A ⧸ q) := Ideal.Quotient.field q
   have hrκ : ∀ p, Module.rankAtStalk (R := A ⧸ q) ((A ⧸ q) ⊗[A] S) p = r := fun p => by
-    rw [L1_rankAtStalk_baseChange]; exact hr _
+    rw [Module.rankAtStalk_baseChange]; exact hr _
   have h1 := L1_map_baseChange A S r hr (A ⧸ q) hrκ b
   have h2 := L1_eq_linearMap_charpoly (A ⧸ q) ((A ⧸ q) ⊗[A] S) r hrκ ((1 : A ⧸ q) ⊗ₜ[A] b)
   have h3 := LinearMap.det_eq_sign_charpoly_coeff (LinearMap.mulLeft (A ⧸ q) ((1 : A ⧸ q) ⊗ₜ[A] b))
@@ -2120,35 +1870,6 @@ private theorem range_linearCombination_eq_top (ℳ : Finset (Ideal A))
   have key := Submodule.sup_eq_sup_smul_of_le_smul_of_le_jacobson hfg hjac (step2 ℳ subset_rfl)
   rwa [sup_top_eq, Submodule.bot_smul, sup_bot_eq, eq_comm] at key
 
-omit [IsLocalRing C] [Algebra C A] in
-
-private theorem bijective_of_surjective_of_rankAtStalk_eq {r : ℕ}
-    (hr : ∀ p, Module.rankAtStalk (R := A) B p = r)
-    (Φ : (Fin r → A) →ₗ[A] B) (hΦ : Function.Surjective Φ) : Function.Bijective Φ := by
-  refine ⟨?_, hΦ⟩
-  rcases subsingleton_or_nontrivial A with hA | hA
-  · haveI : Subsingleton (Fin r → A) := inferInstance
-    exact Function.injective_of_subsingleton _
-  obtain ⟨σ, hσ⟩ := Module.projective_lifting_property Φ LinearMap.id hΦ
-  let 𝓔 : L1.Envelope A B := ⟨r, Φ, σ, hσ⟩
-  haveI := L1.finite_ker 𝓔
-  haveI := L1.flat_ker 𝓔
-  have hrk := Module.rankAtStalk_eq_of_equiv (L1.splitEquiv 𝓔)
-  rw [Module.rankAtStalk_prod, Module.rankAtStalk_eq_finrank_of_free, Module.finrank_fin_fun] at hrk
-  have h0 : Module.rankAtStalk (R := A) (LinearMap.ker Φ) = 0 := by
-    funext p
-    have := congrFun hrk p
-    simp only [Pi.add_apply, Pi.natCast_apply, Nat.cast_id] at this
-    change r = Module.rankAtStalk B p + Module.rankAtStalk (LinearMap.ker Φ) p at this
-    rw [hr] at this
-    simp only [Pi.zero_apply]
-    omega
-  rw [Module.rankAtStalk_eq_zero_iff_subsingleton] at h0
-  rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
-  intro v hv
-  have : (⟨v, hv⟩ : LinearMap.ker Φ) = 0 := Subsingleton.elim _ _
-  exact congrArg Subtype.val this
-
 variable [Module.Finite A (Tgt t)] [Module.Projective A (Tgt t)]
   (hgen : (algebraMap A B).range ⊔ t.range = ⊤)
   (hequiv : ∀ (T : Type u) [CommRing T], _root_.Equivalence (Rel (algebraMap A B) t T))
@@ -2183,7 +1904,9 @@ private theorem L5_exists_basis_of_isLocalRing [Infinite (IsLocalRing.ResidueFie
   refine ⟨x, ?_⟩
   have hsurj : Function.Surjective (Fintype.linearCombination A (fun j => t (x j))) :=
     LinearMap.range_eq_top.mp (range_linearCombination_eq_top (t := t) hinv ℳ hall x hspan)
-  have hbij := bijective_of_surjective_of_rankAtStalk_eq (B := B) hr _ hsurj
+  have hbij := Module.bijective_of_surjective_of_rankAtStalk_eq hsurj fun m _ => by
+    have : Nontrivial A := (Ideal.Quotient.mk_surjective (I := m)).nontrivial
+    simp [hr]
   convert hbij using 1
   ext a
   simp [Fintype.linearCombination_apply, Algebra.smul_def]
@@ -2500,7 +2223,8 @@ private theorem local_world (C' : Type u) [CommRing C'] [Algebra C C'] [Module.F
     hgen' hequiv' hinj' hinv'
 
   haveI : Algebra.IsIntegral C' (C' ⊗[C] A) := by
-    refine L3_isIntegral (algebraMap (C' ⊗[C] A) (C' ⊗[C] B)) (t' t C' (t_comp_algebraMap hinv))
+    refine L3_isIntegral_of_charpoly_invariant (algebraMap (C' ⊗[C] A) (C' ⊗[C] B))
+      (t' t C' (t_comp_algebraMap hinv))
       hequiv' hinv' fun f => ?_
     refine ⟨charpoly (C' ⊗[C] A) (C' ⊗[C] B) r hr (t' t C' (t_comp_algebraMap hinv) f),
       L1_monic _ _ r hr _, coeff_charpoly_invariant (t := t' t C' (t_comp_algebraMap hinv))

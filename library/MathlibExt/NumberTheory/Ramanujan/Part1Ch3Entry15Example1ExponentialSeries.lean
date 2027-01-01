@@ -122,17 +122,8 @@ private lemma expSeries_gchoose_eq_ring_choose (r : ℝ) (k : ℕ) :
   | succ j =>
     rw [gchoose_succ, Ring.choose_eq_smul]
     simp only [smul_eq_mul, inv_mul_eq_div]
-    have hprod : ∀ q : ℕ, (descPochhammer ℤ q).smeval r =
-        ∏ i ∈ Finset.range q, (r - (i : ℝ)) := by
-      intro q
-      induction q with
-      | zero => simp
-      | succ q ih =>
-        rw [descPochhammer_succ_right, Polynomial.smeval_mul, ih,
-          Finset.prod_range_succ]
-        simp only [Polynomial.smeval_sub, Polynomial.smeval_X,
-          Polynomial.smeval_natCast, pow_one, pow_zero, nsmul_one]
-    rw [hprod (j + 1)]
+    rw [← Polynomial.aeval_eq_smeval, Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map,
+      descPochhammer_map, descPochhammer_eval_eq_prod_range]
 
 private lemma expSeries_gchoose_succ_eq_mul (r : ℝ) (k : ℕ) :
     gchoose r (k + 1) = gchoose r k * (r - k) / (k + 1) := by
@@ -377,53 +368,17 @@ private lemma abelB_rec (m n : ℝ) (k : ℕ) :
     push_cast
     ring
 
-private lemma gchoose_pascal (r : ℝ) (t : ℕ) :
-    gchoose r (t + 1) = gchoose (r - 1) (t + 1) + gchoose (r - 1) t := by
-  cases t with
-  | zero =>
-    change gchoose r 1 = gchoose (r - 1) 1 + gchoose (r - 1) 0
-    simp only [gchoose_zero]
-    have h1 : gchoose r 1 = r := by
-      simp only [gchoose, zero_add, Finset.range_one, Finset.prod_singleton,
-        Nat.factorial_one, Nat.cast_one, Nat.cast_zero, div_one, sub_zero]
-    have h2 : gchoose (r - 1) 1 = r - 1 := by
-      simp only [gchoose, zero_add, Finset.range_one, Finset.prod_singleton,
-        Nat.factorial_one, Nat.cast_one, Nat.cast_zero, div_one, sub_zero]
-    rw [h1, h2]
-    ring
-  | succ s =>
-    have hQ0 : ∏ i ∈ Finset.range (s + 1 + 1), (r - (i : ℝ))
-        = r * ∏ i ∈ Finset.range (s + 1), (r - 1 - (i : ℝ)) := by
-      rw [Finset.prod_range_succ', mul_comm]
-      congr 1
-      · simp only [Nat.cast_zero, sub_zero]
-      · apply Finset.prod_congr rfl
-        intro i _
-        push_cast
-        ring
-    have hQ1 : ∏ i ∈ Finset.range (s + 1 + 1), (r - 1 - (i : ℝ))
-        = (∏ i ∈ Finset.range (s + 1), (r - 1 - (i : ℝ)))
-          * (r - 1 - ((s + 1 : ℕ) : ℝ)) := by
-      rw [Finset.prod_range_succ]
-    have hfact :
-        (Nat.factorial (s + 1 + 1) : ℝ)
-          = ((s + 1 + 1 : ℕ) : ℝ) * (Nat.factorial (s + 1) : ℝ) := by
-      have h := Nat.factorial_succ (s + 1)
-      have hc : ((Nat.factorial (s + 1 + 1) : ℕ) : ℝ)
-          = ((((s + 1 + 1 : ℕ))) : ℝ) * ((Nat.factorial (s + 1) : ℕ) : ℝ) := by
-        exact_mod_cast h
-      exact hc
-    have hne : (Nat.factorial (s + 1) : ℝ) ≠ 0 := by
-      exact_mod_cast Nat.factorial_ne_zero _
-    have hKne : (((s + 1 + 1 : ℕ)) : ℝ) ≠ 0 := by
-      exact_mod_cast Nat.succ_ne_zero (s + 1)
-    rw [gchoose_succ, gchoose_succ, gchoose_succ, hQ0, hQ1, hfact]
-    field_simp
-    push_cast
-    ring
-
 private lemma abelB_zero_succ (n : ℝ) (k : ℕ) : abelB 0 n (k + 1) = 0 := by
   simp only [abelB_succ, zero_mul, zero_div]
+
+/-- At degree `t + 1`, the zero-index term of the Hagen–Rothe sum is `gchoose (R - M) (t + 1)`. -/
+private lemma hagenRothe_split (M N R : ℝ) (t : ℕ) :
+    ∑ k ∈ Finset.range (t + 1 + 1), abelB M N k * gchoose (R - M - N * k) (t + 1 - k) =
+      (∑ j ∈ Finset.range (t + 1), abelB M N (j + 1) *
+        gchoose (R - M - N * ((j + 1 : ℕ) : ℝ)) (t - j)) + gchoose (R - M) (t + 1) := by
+  rw [Finset.sum_range_succ']
+  simp only [Nat.add_sub_add_right, abelB_zero, Nat.cast_zero, Nat.sub_zero, mul_zero,
+    sub_zero, one_mul]
 
 private lemma hagenRothe_nat (N T : ℕ) (R : ℝ) (M : ℕ) :
     ∑ k ∈ Finset.range (T + 1),
@@ -436,217 +391,46 @@ private lemma hagenRothe_nat (N T : ℕ) (R : ℝ) (M : ℕ) :
   | succ t ih_t =>
     induction M generalizing R with
     | zero =>
-      have h0 : abelB ((0 : ℕ) : ℝ) (N : ℝ) 0
-            * gchoose (R - ((0 : ℕ) : ℝ) - (N : ℝ) * ((0 : ℕ) : ℝ)) (t + 1 - 0)
-          = gchoose R (t + 1) := by
-        simp only [abelB_zero, Nat.cast_zero, Nat.sub_zero, mul_zero,
-          sub_zero, one_mul]
-      have hS : ∀ j ∈ Finset.range (t + 1),
-          abelB ((0 : ℕ) : ℝ) (N : ℝ) (j + 1)
-            * gchoose (R - ((0 : ℕ) : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-              (t + 1 - (j + 1)) = 0 := by
-        intro j _
-        simp only [Nat.cast_zero, abelB_zero_succ, zero_mul]
-      have hsplit : ∑ k ∈ Finset.range (t + 1 + 1),
-            abelB ((0 : ℕ) : ℝ) (N : ℝ) k
-              * gchoose (R - ((0 : ℕ) : ℝ) - (N : ℝ) * (k : ℝ)) (t + 1 - k)
-          = (∑ j ∈ Finset.range (t + 1),
-              abelB ((0 : ℕ) : ℝ) (N : ℝ) (j + 1)
-                * gchoose (R - ((0 : ℕ) : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                  (t + 1 - (j + 1)))
-            + abelB ((0 : ℕ) : ℝ) (N : ℝ) 0
-              * gchoose (R - ((0 : ℕ) : ℝ) - (N : ℝ) * ((0 : ℕ) : ℝ))
-                (t + 1 - 0) := by
-        rw [Finset.sum_range_succ']
-      rw [hsplit]
-      simp only [Finset.sum_eq_zero hS, zero_add]
-      exact h0
+      rw [hagenRothe_split]
+      simp [abelB_zero_succ]
     | succ m ih_m =>
-      have hM1 : (((m + 1 : ℕ)) : ℝ) = (m : ℝ) + 1 := by
-        push_cast
-        ring
-      have hMN : (((m + 1 : ℕ)) : ℝ) + (N : ℝ) - 1 = ((m + N : ℕ) : ℝ) := by
-        push_cast
-        ring
-      have hsplit : ∑ k ∈ Finset.range (t + 1 + 1),
-            abelB (((m + 1 : ℕ)) : ℝ) (N : ℝ) k
-              * gchoose (R - (((m + 1 : ℕ)) : ℝ) - (N : ℝ) * (k : ℝ))
-                (t + 1 - k)
-          = (∑ j ∈ Finset.range (t + 1),
-              abelB (((m + 1 : ℕ)) : ℝ) (N : ℝ) (j + 1)
-                * gchoose
-                  (R - (((m + 1 : ℕ)) : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                  (t + 1 - (j + 1)))
-            + abelB (((m + 1 : ℕ)) : ℝ) (N : ℝ) 0
-              * gchoose (R - (((m + 1 : ℕ)) : ℝ) - (N : ℝ) * ((0 : ℕ) : ℝ))
-                (t + 1 - 0) := by
-        rw [Finset.sum_range_succ']
-      have h0eq : abelB (((m + 1 : ℕ)) : ℝ) (N : ℝ) 0
-            * gchoose (R - (((m + 1 : ℕ)) : ℝ) - (N : ℝ) * ((0 : ℕ) : ℝ))
-              (t + 1 - 0)
-          = gchoose (R - 1 - (m : ℝ)) (t + 1) := by
-        simp only [abelB_zero, Nat.cast_zero, Nat.sub_zero, mul_zero,
-          sub_zero, one_mul]
-        congr 1
-        push_cast
-        ring
-      have h1eq : ∀ j ∈ Finset.range (t + 1),
-          abelB (((m + 1 : ℕ)) : ℝ) (N : ℝ) (j + 1)
-            * gchoose (R - (((m + 1 : ℕ)) : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-              (t + 1 - (j + 1))
-          = abelB (m : ℝ) (N : ℝ) (j + 1)
-              * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                (t - j)
-            + abelB ((m + N : ℕ) : ℝ) (N : ℝ) j
-              * gchoose (R - 1 - ((m + N : ℕ) : ℝ) - (N : ℝ) * (j : ℝ))
-                (t - j) := by
-        intro j _
-        have hrec := abelB_rec (((m + 1 : ℕ)) : ℝ) (N : ℝ) j
-        have hm1 : (((m + 1 : ℕ)) : ℝ) - 1 = (m : ℝ) := by
-          push_cast
-          ring
-        rw [hm1, hMN] at hrec
-        have hsub : t + 1 - (j + 1) = t - j := by
-          omega
-        have hr1 : R - (((m + 1 : ℕ)) : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ)
-            = R - 1 - (m : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ) := by
-          push_cast
-          ring
-        have hr2 : R - (((m + 1 : ℕ)) : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ)
-            = R - 1 - ((m + N : ℕ) : ℝ) - (N : ℝ) * (j : ℝ) := by
-          push_cast
-          ring
-        rw [hrec, add_mul]
-        congr 1
-        · rw [hr1, hsub]
-        · rw [hr2, hsub]
-      have hsum1 : ∑ j ∈ Finset.range (t + 1),
-            abelB (((m + 1 : ℕ)) : ℝ) (N : ℝ) (j + 1)
-              * gchoose (R - (((m + 1 : ℕ)) : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                (t + 1 - (j + 1))
-          = (∑ j ∈ Finset.range (t + 1),
-              abelB (m : ℝ) (N : ℝ) (j + 1)
-                * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                  (t - j))
-            + ∑ j ∈ Finset.range (t + 1),
-              abelB ((m + N : ℕ) : ℝ) (N : ℝ) j
-                * gchoose (R - 1 - ((m + N : ℕ) : ℝ) - (N : ℝ) * (j : ℝ))
-                  (t - j) := by
-        rw [← Finset.sum_add_distrib]
-        apply Finset.sum_congr rfl
-        intro j hj
-        exact h1eq j hj
-      have hB : ∑ j ∈ Finset.range (t + 1),
-            abelB ((m + N : ℕ) : ℝ) (N : ℝ) j
-              * gchoose (R - 1 - ((m + N : ℕ) : ℝ) - (N : ℝ) * (j : ℝ)) (t - j)
-          = gchoose (R - 1) t :=
-        ih_t (R - 1) (m + N)
-      have hA : (∑ j ∈ Finset.range (t + 1),
-              abelB (m : ℝ) (N : ℝ) (j + 1)
-                * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                  (t - j))
-            + gchoose (R - 1 - (m : ℝ)) (t + 1)
-          = gchoose (R - 1) (t + 1) := by
-        have hmR := ih_m (R - 1)
-        have hsplit2 : ∑ k ∈ Finset.range (t + 1 + 1),
-              abelB (m : ℝ) (N : ℝ) k
-                * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * (k : ℝ)) (t + 1 - k)
-            = (∑ j ∈ Finset.range (t + 1),
-                abelB (m : ℝ) (N : ℝ) (j + 1)
-                  * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                    (t + 1 - (j + 1)))
-              + abelB (m : ℝ) (N : ℝ) 0
-                * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * ((0 : ℕ) : ℝ))
-                  (t + 1 - 0) := by
-          rw [Finset.sum_range_succ']
-        have h0b : abelB (m : ℝ) (N : ℝ) 0
-              * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * ((0 : ℕ) : ℝ))
-                (t + 1 - 0)
-            = gchoose (R - 1 - (m : ℝ)) (t + 1) := by
-          simp only [abelB_zero, Nat.cast_zero, Nat.sub_zero, mul_zero,
-            sub_zero, one_mul]
-        have hsub2 : ∀ j ∈ Finset.range (t + 1),
-            abelB (m : ℝ) (N : ℝ) (j + 1)
-              * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                (t + 1 - (j + 1))
-            = abelB (m : ℝ) (N : ℝ) (j + 1)
-              * gchoose (R - 1 - (m : ℝ) - (N : ℝ) * ((j + 1 : ℕ) : ℝ))
-                (t - j) := by
-          intro j _
-          have hsub : t + 1 - (j + 1) = t - j := by
-            omega
-          rw [hsub]
-        rw [hmR] at hsplit2
-        rw [Finset.sum_congr rfl hsub2] at hsplit2
-        rw [h0b] at hsplit2
-        linarith
-      rw [hsplit, hsum1, h0eq]
-      have hpas := gchoose_pascal R t
-      linarith [hA, hB, hpas]
+      have hm := ih_m (R - 1)
+      rw [hagenRothe_split] at hm ⊢
+      have hshift : R - ((m + 1 : ℕ) : ℝ) = R - 1 - m := by push_cast; ring
+      rw [hshift]
+      have hpascal : gchoose R (t + 1) = gchoose (R - 1) t + gchoose (R - 1) (t + 1) := by
+        simpa only [sub_add_cancel, ← expSeries_gchoose_eq_ring_choose] using
+          Ring.choose_succ_succ (R - 1) t
+      rw [hpascal, ← hm, ← ih_t (R - 1) (m + N), ← add_assoc, ← Finset.sum_add_distrib]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro j _
+      have harg : R - 1 - m - (N : ℝ) * ((j + 1 : ℕ) : ℝ) =
+          R - 1 - ((m + N : ℕ) : ℝ) - N * j := by push_cast; ring
+      rw [abelB_rec, Nat.cast_succ m, add_sub_cancel_right,
+        show (m : ℝ) + 1 + N - 1 = ((m + N : ℕ) : ℝ) by push_cast; ring,
+        add_mul, harg, add_comm]
+
+/-- The Abel coefficient with both parameters replaced by real polynomials. -/
+private noncomputable def abelBPoly (M N : Polynomial ℝ) : ℕ → Polynomial ℝ
+  | 0 => 1
+  | k + 1 =>
+    M * (∏ i ∈ Finset.range k, (M + Polynomial.C ((k + 1 : ℕ) : ℝ) * N - 1 - Polynomial.C (i : ℝ)))
+      * Polynomial.C (Nat.factorial (k + 1) : ℝ)⁻¹
+
+/-- Evaluating the Abel coefficient polynomial evaluates both parameter polynomials. -/
+private lemma eval_abelBPoly (M N : Polynomial ℝ) (k : ℕ) (x : ℝ) :
+    (abelBPoly M N k).eval x = abelB (M.eval x) (N.eval x) k := by
+  cases k <;> simp only [abelBPoly, abelB_zero, abelB_succ, Polynomial.eval_mul,
+    Polynomial.eval_prod, Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_one,
+    Polynomial.eval_C, div_eq_mul_inv]
 
 private noncomputable def expSeries_Bpoly (n : ℝ) (k : ℕ) : Polynomial ℝ :=
-  match k with
-  | 0 => 1
-  | j + 1 =>
-    Polynomial.X * (∏ i ∈ Finset.range j,
-      (Polynomial.X + Polynomial.C (((j + 1 : ℕ) : ℝ) * n - 1 - (i : ℝ))))
-      * Polynomial.C (((Nat.factorial (j + 1) : ℝ))⁻¹)
+  abelBPoly Polynomial.X (Polynomial.C n) k
 
 private lemma expSeries_Bpoly_eval (m n : ℝ) (k : ℕ) :
     Polynomial.eval m (expSeries_Bpoly n k) = abelB m n k := by
-  cases k with
-  | zero => simp [expSeries_Bpoly, abelB_zero]
-  | succ j =>
-    simp only [expSeries_Bpoly, abelB_succ, Polynomial.eval_mul, Polynomial.eval_X,
-      Polynomial.eval_prod, Polynomial.eval_add, Polynomial.eval_C, div_eq_mul_inv]
-    congr 1
-    congr 1
-    apply Finset.prod_congr rfl
-    intro i _
-    ring
-
-private noncomputable def BpolyM (N k : ℕ) : Polynomial ℝ :=
-  match k with
-  | 0 => 1
-  | j + 1 =>
-    Polynomial.X * (∏ i ∈ Finset.range j,
-      (Polynomial.X + Polynomial.C (((j + 1 : ℕ) : ℝ) * (N : ℝ) - 1 - (i : ℝ))))
-      * Polynomial.C (((Nat.factorial (j + 1) : ℝ))⁻¹)
-
-private lemma BpolyM_eval (N k : ℕ) (M : ℝ) :
-    Polynomial.eval M (BpolyM N k) = abelB M (N : ℝ) k := by
-  cases k with
-  | zero => exact expSeries_Bpoly_eval M (N : ℝ) 0
-  | succ j => exact expSeries_Bpoly_eval M (N : ℝ) (j + 1)
-
-private noncomputable def GpolyM (N T : ℕ) (R : ℝ) (k : ℕ) :
-    Polynomial ℝ :=
-  (∏ i ∈ Finset.range (T - k),
-    (Polynomial.C (R - (N : ℝ) * (k : ℝ) - (i : ℝ)) - Polynomial.X))
-    * Polynomial.C (((Nat.factorial (T - k) : ℝ))⁻¹)
-
-private lemma GpolyM_eval (N T : ℕ) (R M : ℝ) (k : ℕ) :
-    Polynomial.eval M (GpolyM N T R k)
-      = gchoose (R - M - (N : ℝ) * (k : ℝ)) (T - k) := by
-  cases hTK : T - k with
-  | zero =>
-    simp only [GpolyM, hTK, Finset.range_zero, Finset.prod_empty,
-      Nat.factorial_zero, Nat.cast_one, inv_one, Polynomial.eval_mul,
-      Polynomial.eval_one, Polynomial.eval_C, mul_one, gchoose_zero]
-  | succ j =>
-    have hg : gchoose (R - M - (N : ℝ) * (k : ℝ)) (j + 1)
-        = (∏ i ∈ Finset.range (j + 1), (R - M - (N : ℝ) * (k : ℝ) - (i : ℝ)))
-          / (Nat.factorial (j + 1) : ℝ) := by
-      have h := gchoose_succ (R - M - (N : ℝ) * (k : ℝ)) j
-      exact h
-    simp only [GpolyM]
-    rw [hTK]
-    simp only [Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_sub,
-      Polynomial.eval_C, Polynomial.eval_X, div_eq_mul_inv, hg]
-    congr 1
-    apply Finset.prod_congr rfl
-    intro i _
-    ring
+  rw [expSeries_Bpoly, eval_abelBPoly, Polynomial.eval_X, Polynomial.eval_C]
 
 /-- Two real polynomials that agree at every natural number `N ≥ 1` agree at every real `x`. -/
 private lemma poly_eval_eq_of_nat (P Q : Polynomial ℝ)
@@ -661,210 +445,85 @@ private lemma poly_eval_eq_of_nat (P Q : Polynomial ℝ)
     fun N => h (N + 1) (by omega)
   rw [Polynomial.eq_of_infinite_eval_eq P Q (Set.infinite_of_injective_forall_mem hinj hmem)]
 
+open Polynomial in
+/-- For polynomial parameters `M` and `N`, if the Hagen–Rothe identity holds at every
+natural number, it holds at every real number. -/
+private lemma hagenRothe_poly (M N : Polynomial ℝ) (T : ℕ) (R : ℝ)
+    (h : ∀ i : ℕ, ∑ k ∈ Finset.range (T + 1), abelB (M.eval (i : ℝ)) (N.eval (i : ℝ)) k *
+      gchoose (R - M.eval (i : ℝ) - N.eval (i : ℝ) * k) (T - k) = gchoose R T) (x : ℝ) :
+    ∑ k ∈ Finset.range (T + 1), abelB (M.eval x) (N.eval x) k *
+      gchoose (R - M.eval x - N.eval x * k) (T - k) = gchoose R T := by
+  let P := ∑ k ∈ Finset.range (T + 1),
+    abelBPoly M N k * Ring.choose (C R - M - N * C (k : ℝ)) (T - k)
+  have hchoose (y : ℝ) (p : Polynomial ℝ) (j : ℕ) :
+      (Ring.choose p j).eval y = gchoose (p.eval y) j := by
+    rw [expSeries_gchoose_eq_ring_choose]
+    exact Ring.map_choose (evalRingHom y) p j
+  have heval (y : ℝ) : P.eval y = ∑ k ∈ Finset.range (T + 1),
+      abelB (M.eval y) (N.eval y) k * gchoose (R - M.eval y - N.eval y * k) (T - k) := by
+    simp only [P, eval_finsetSum, eval_mul, eval_abelBPoly, hchoose, eval_sub, eval_C]
+  rw [← heval, ← eval_C (x := x) (a := gchoose R T)]
+  apply poly_eval_eq_of_nat
+  intro i _
+  rw [heval, eval_C]
+  exact h i
+
 private lemma hagenRothe_realM (N T : ℕ) (R M : ℝ) :
     ∑ k ∈ Finset.range (T + 1),
         abelB M (N : ℝ) k * gchoose (R - M - (N : ℝ) * (k : ℝ)) (T - k)
       = gchoose R T := by
-  set P : Polynomial ℝ :=
-    ∑ k ∈ Finset.range (T + 1), BpolyM N k * GpolyM N T R k with hP
-  have hPeval : ∀ x : ℝ, Polynomial.eval x P
-      = ∑ k ∈ Finset.range (T + 1),
-        abelB x (N : ℝ) k * gchoose (R - x - (N : ℝ) * (k : ℝ)) (T - k) := by
-    intro x
-    rw [hP]
-    simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
-      BpolyM_eval, GpolyM_eval]
-  have heval := poly_eval_eq_of_nat P (Polynomial.C (gchoose R T))
-    (fun Mn _ => by
-      rw [hPeval, Polynomial.eval_C]
-      exact hagenRothe_nat N T R Mn) M
-  rw [hPeval, Polynomial.eval_C] at heval
-  exact heval
-
-private noncomputable def BpolyN (M : ℝ) (k : ℕ) : Polynomial ℝ :=
-  match k with
-  | 0 => 1
-  | j + 1 =>
-    Polynomial.C M
-      * (∏ i ∈ Finset.range j,
-        (Polynomial.C (((j + 1 : ℕ)) : ℝ) * Polynomial.X
-          + Polynomial.C (M - 1 - (i : ℝ))))
-      * Polynomial.C (((Nat.factorial (j + 1) : ℝ))⁻¹)
-
-private lemma BpolyN_eval (M : ℝ) (k : ℕ) (N : ℝ) :
-    Polynomial.eval N (BpolyN M k) = abelB M N k := by
-  cases k with
-  | zero =>
-    simp only [BpolyN, abelB_zero, Polynomial.eval_one]
-  | succ j =>
-    simp only [BpolyN, abelB_succ, Polynomial.eval_mul, Polynomial.eval_X,
-      Polynomial.eval_prod, Polynomial.eval_add, Polynomial.eval_C,
-      div_eq_mul_inv]
-    congr 1
-    congr 1
-    apply Finset.prod_congr rfl
-    intro i _
-    ring
-
-private noncomputable def GpolyN (M : ℝ) (T : ℕ) (R : ℝ) (k : ℕ) :
-    Polynomial ℝ :=
-  (∏ i ∈ Finset.range (T - k),
-    (Polynomial.C (R - M - (i : ℝ)) - Polynomial.X * Polynomial.C (k : ℝ)))
-    * Polynomial.C (((Nat.factorial (T - k) : ℝ))⁻¹)
-
-private lemma GpolyN_eval (M : ℝ) (T : ℕ) (R N : ℝ) (k : ℕ) :
-    Polynomial.eval N (GpolyN M T R k)
-      = gchoose (R - M - N * (k : ℝ)) (T - k) := by
-  cases hTK : T - k with
-  | zero =>
-    simp only [GpolyN, hTK, Finset.range_zero, Finset.prod_empty,
-      Nat.factorial_zero, Nat.cast_one, inv_one, Polynomial.eval_mul,
-      Polynomial.eval_one, Polynomial.eval_C, mul_one, gchoose_zero]
-  | succ j =>
-    have hg : gchoose (R - M - N * (k : ℝ)) (j + 1)
-        = (∏ i ∈ Finset.range (j + 1), (R - M - N * (k : ℝ) - (i : ℝ)))
-          / (Nat.factorial (j + 1) : ℝ) := by
-      have h := gchoose_succ (R - M - N * (k : ℝ)) j
-      exact h
-    simp only [GpolyN]
-    rw [hTK]
-    simp only [Polynomial.eval_mul, Polynomial.eval_prod, Polynomial.eval_sub,
-      Polynomial.eval_C, Polynomial.eval_X, div_eq_mul_inv, hg]
-    congr 1
-    apply Finset.prod_congr rfl
-    intro i _
-    ring
+  simpa only [Polynomial.eval_X, Polynomial.eval_C] using
+    hagenRothe_poly Polynomial.X (Polynomial.C (N : ℝ)) T R
+      (by simpa only [Polynomial.eval_X, Polynomial.eval_C] using hagenRothe_nat N T R) M
 
 private lemma hagenRothe_realMN (T : ℕ) (R M N : ℝ) :
     ∑ k ∈ Finset.range (T + 1),
         abelB M N k * gchoose (R - M - N * (k : ℝ)) (T - k)
       = gchoose R T := by
-  set P : Polynomial ℝ :=
-    ∑ k ∈ Finset.range (T + 1), BpolyN M k * GpolyN M T R k with hP
-  have hPeval : ∀ x : ℝ, Polynomial.eval x P
-      = ∑ k ∈ Finset.range (T + 1),
-        abelB M x k * gchoose (R - M - x * (k : ℝ)) (T - k) := by
-    intro x
-    rw [hP]
-    simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
-      BpolyN_eval, GpolyN_eval]
-  have heval := poly_eval_eq_of_nat P (Polynomial.C (gchoose R T))
-    (fun Nn _ => by
-      rw [hPeval, Polynomial.eval_C]
-      exact hagenRothe_realM Nn T R M) N
-  rw [hPeval, Polynomial.eval_C] at heval
-  exact heval
+  simpa only [Polynomial.eval_X, Polynomial.eval_C] using
+    hagenRothe_poly (Polynomial.C M) Polynomial.X T R
+      (by simpa only [Polynomial.eval_X, Polynomial.eval_C] using
+        fun i => hagenRothe_realM i T R M) N
+
+/-- Weighting the second Abel coefficient by `b + n * (T - k)` reduces the convolution
+of degree `T` to `b` times a single generalized binomial coefficient. -/
+private lemma weighted_abelB_conv (a b n : ℝ) (T : ℕ) :
+    ∑ k ∈ Finset.range (T + 1),
+        abelB a n k * ((b + n * ((T - k : ℕ) : ℝ)) * abelB b n (T - k)) =
+      b * gchoose (a + b + n * T) T := by
+  rw [← hagenRothe_realMN T (a + b + n * T) a n, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have harg : a + b + n * T - a - n * k = b + n * ((T - k : ℕ) : ℝ) := by
+    rw [Nat.cast_sub (Finset.mem_range_succ_iff.mp hk)]
+    ring
+  rw [harg, expSeries_mul_abelB_eq_mul_gchoose, mul_left_comm]
 
 private lemma expSeries_abelB_conv_nat (M L : ℕ) (hM : 1 ≤ M) (hL : 1 ≤ L)
     (n : ℝ) (hn : 0 < n) (T : ℕ) :
     ∑ k ∈ Finset.range (T + 1),
         abelB (M : ℝ) n k * abelB (L : ℝ) n (T - k) =
       abelB ((M + L : ℕ) : ℝ) n T := by
-  let R : ℝ := (M : ℝ) + (L : ℝ) + n * (T : ℝ)
-  let G : ℝ := gchoose R T
-  have hargM : ∀ k ∈ Finset.range (T + 1),
-      R - (M : ℝ) - n * (k : ℝ) = (L : ℝ) + n * ((T - k : ℕ) : ℝ) := by
-    intro k hk
-    have hkT : k ≤ T := by
-      have := Finset.mem_range.mp hk
-      omega
-    rw [Nat.cast_sub hkT]
-    simp only [R]
-    ring
-  have hargL : ∀ k ∈ Finset.range (T + 1),
-      R - (L : ℝ) - n * (((T - k : ℕ)) : ℝ) = (M : ℝ) + n * (k : ℝ) := by
-    intro k hk
-    have hkT : k ≤ T := by
-      have := Finset.mem_range.mp hk
-      omega
-    rw [Nat.cast_sub hkT]
-    simp only [R]
-    ring
-  have hleft : ∑ k ∈ Finset.range (T + 1),
-        abelB (M : ℝ) n k *
-          (((L : ℝ) + n * ((T - k : ℕ) : ℝ)) * abelB (L : ℝ) n (T - k))
-      = (L : ℝ) * G := by
-    have hHR := hagenRothe_realMN T R (M : ℝ) n
-    simp only [G]
-    rw [← hHR, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [hargM k hk]
-    have hb := expSeries_mul_abelB_eq_mul_gchoose (L : ℝ) n (T - k)
-    rw [hb]
-    ring
-  have hright : ∑ k ∈ Finset.range (T + 1),
-        (((M : ℝ) + n * (k : ℝ)) * abelB (M : ℝ) n k) *
-          abelB (L : ℝ) n (T - k) = (M : ℝ) * G := by
-    have hHR := hagenRothe_realMN T R (L : ℝ) n
-    have href := Finset.sum_range_reflect
-      (fun q => abelB (L : ℝ) n q *
-        gchoose (R - (L : ℝ) - n * (q : ℝ)) (T - q)) (T + 1)
-    have hrev : ∑ k ∈ Finset.range (T + 1),
-          abelB (L : ℝ) n (T - k) *
-            gchoose (R - (L : ℝ) - n * (((T - k : ℕ)) : ℝ)) k = G := by
-      rw [show T + 1 - 1 = T by omega] at href
-      calc
-        _ = ∑ k ∈ Finset.range (T + 1),
-              abelB (L : ℝ) n (T - k) *
-                gchoose (R - (L : ℝ) - n * (((T - k : ℕ)) : ℝ))
-                  (T - (T - k)) := by
-            apply Finset.sum_congr rfl
-            intro k hk
-            have hkT : k ≤ T := by
-              have := Finset.mem_range.mp hk
-              omega
-            have hsub : T - (T - k) = k := by omega
-            rw [hsub]
-        _ = ∑ k ∈ Finset.range (T + 1),
-              abelB (L : ℝ) n k *
-                gchoose (R - (L : ℝ) - n * (k : ℝ)) (T - k) := href
-        _ = G := by simpa only [G] using hHR
-    rw [← hrev, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [hargL k hk]
-    have hb := expSeries_mul_abelB_eq_mul_gchoose (M : ℝ) n k
-    rw [hb]
-    ring
-  have hweighted : R * (∑ k ∈ Finset.range (T + 1),
-        abelB (M : ℝ) n k * abelB (L : ℝ) n (T - k)) =
-      ((M : ℝ) + (L : ℝ)) * G := by
-    rw [Finset.mul_sum]
-    calc
-      _ = ∑ k ∈ Finset.range (T + 1),
-          (abelB (M : ℝ) n k *
-              (((L : ℝ) + n * ((T - k : ℕ) : ℝ)) * abelB (L : ℝ) n (T - k)) +
-            (((M : ℝ) + n * (k : ℝ)) * abelB (M : ℝ) n k) *
-              abelB (L : ℝ) n (T - k)) := by
-            apply Finset.sum_congr rfl
-            intro k hk
-            have hkT : k ≤ T := by
-              have := Finset.mem_range.mp hk
-              omega
-            rw [Nat.cast_sub hkT]
-            simp only [R]
-            ring
-      _ = (∑ k ∈ Finset.range (T + 1),
-            abelB (M : ℝ) n k *
-              (((L : ℝ) + n * ((T - k : ℕ) : ℝ)) * abelB (L : ℝ) n (T - k))) +
-          ∑ k ∈ Finset.range (T + 1),
-            (((M : ℝ) + n * (k : ℝ)) * abelB (M : ℝ) n k) *
-              abelB (L : ℝ) n (T - k) := by rw [Finset.sum_add_distrib]
-      _ = (L : ℝ) * G + (M : ℝ) * G := by rw [hleft, hright]
-      _ = ((M : ℝ) + (L : ℝ)) * G := by ring
-  have htotal := expSeries_mul_abelB_eq_mul_gchoose
-    (((M + L : ℕ) : ℝ)) n T
-  have hRpos : 0 < R := by
-    simp only [R]
-    have hMc : (1 : ℝ) ≤ M := by exact_mod_cast hM
-    have hLc : (1 : ℝ) ≤ L := by exact_mod_cast hL
-    have hT : 0 ≤ n * (T : ℝ) := mul_nonneg (le_of_lt hn) (Nat.cast_nonneg T)
-    linarith
-  have hcast : (((M + L : ℕ) : ℝ)) = (M : ℝ) + (L : ℝ) := by push_cast; ring
-  rw [hcast] at htotal ⊢
-  simp only [R, G] at hweighted
-  nlinarith
+  let R := (M : ℝ) + L + n * T
+  have hR : 0 < R := by
+    have hM' : 0 < M := hM
+    have hL' : 0 < L := hL
+    unfold R
+    positivity
+  have hleft := weighted_abelB_conv M L n T
+  have hright := weighted_abelB_conv L M n T
+  rw [add_comm (L : ℝ) (M : ℝ), ← Finset.sum_range_reflect, Nat.add_sub_cancel] at hright
+  rw [Nat.cast_add]
+  apply mul_left_cancel₀ hR.ne'
+  change R * _ = ((M : ℝ) + L + n * T) * abelB _ _ _
+  rw [expSeries_mul_abelB_eq_mul_gchoose, add_mul (M : ℝ) (L : ℝ), ← hright, ← hleft,
+    ← Finset.sum_add_distrib, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hkT := Finset.mem_range_succ_iff.mp hk
+  rw [Nat.sub_sub_self hkT, Nat.cast_sub hkT]
+  unfold R
+  ring
 
 private lemma expSeries_abelB_conv_of_posNat (m n : ℝ) (T : ℕ)
     (h : ∀ N : ℕ, 1 ≤ N →
@@ -935,6 +594,10 @@ private lemma expSeries_abelB_conv (a b n : ℝ) (hn : 0 < n) (T : ℕ) :
     exact step1 N hN b
   exact expSeries_abelB_conv_of_posNat b n T step2 a
 
+/-- For `1 ≤ n`, the ceiling of `n * k` is at least the natural number `k`. -/
+private lemma nat_le_ceil_mul {n : ℝ} (hn : 1 ≤ n) (k : ℕ) : k ≤ ⌈n * (k : ℝ)⌉₊ := by
+  simpa only [Nat.ceil_natCast] using Nat.ceil_mono (le_mul_of_one_le_left (Nat.cast_nonneg k) hn)
+
 private lemma expSeries_abs_abelB_le_choose (m n : ℝ) (M k : ℕ)
     (hM : |m| ≤ (M : ℝ)) (hn : 1 < n) :
     |abelB m n k| ≤ ((M + ⌈n * (k : ℝ)⌉₊).choose k : ℕ) := by
@@ -942,20 +605,8 @@ private lemma expSeries_abs_abelB_le_choose (m n : ℝ) (M k : ℕ)
   | zero => simp [abelB_zero]
   | succ j =>
     let N : ℕ := M + ⌈n * (((j + 1 : ℕ)) : ℝ)⌉₊
-    have hjN : j + 1 ≤ N := by
-      have hceil : (((j + 1 : ℕ)) : ℝ) <
-          (⌈n * (((j + 1 : ℕ)) : ℝ)⌉₊ : ℝ) := by
-        have hjpos : (0 : ℝ) < ((j + 1 : ℕ) : ℝ) := by positivity
-        have hlt : (((j + 1 : ℕ)) : ℝ) < n * (((j + 1 : ℕ)) : ℝ) := by nlinarith
-        exact lt_of_lt_of_le hlt (Nat.le_ceil _)
-      have : j + 1 < ⌈n * (((j + 1 : ℕ)) : ℝ)⌉₊ := by exact_mod_cast hceil
-      simp only [N]
-      omega
-    have hjceil : j + 1 ≤ ⌈n * (((j + 1 : ℕ)) : ℝ)⌉₊ := by
-      have hjpos : (0 : ℝ) < ((j + 1 : ℕ) : ℝ) := by positivity
-      have hlt : (((j + 1 : ℕ)) : ℝ) < n * (((j + 1 : ℕ)) : ℝ) := by nlinarith
-      have := lt_of_lt_of_le hlt (Nat.le_ceil (n * (((j + 1 : ℕ)) : ℝ)))
-      exact_mod_cast (le_of_lt this)
+    have hjceil := nat_le_ceil_mul hn.le (j + 1)
+    have hjN : j + 1 ≤ N := hjceil.trans (Nat.le_add_left _ _)
     have hfactor : ∀ i ∈ Finset.range j,
         |m + (((j + 1 : ℕ)) : ℝ) * n - 1 - (i : ℝ)| ≤ ((N - i : ℕ) : ℝ) := by
       intro i hi
@@ -1192,14 +843,7 @@ private lemma expSeries_summable_norm_high (m n x : ℝ)
     apply hmajor.of_norm_bounded
     intro k
     let N : ℕ := M + ⌈n * (k : ℝ)⌉₊
-    have hkceil : k ≤ ⌈n * (k : ℝ)⌉₊ := by
-      have hkreal : (k : ℝ) ≤ n * (k : ℝ) := by
-        have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-        nlinarith
-      have hcast : (k : ℝ) ≤ (⌈n * (k : ℝ)⌉₊ : ℝ) :=
-        hkreal.trans (Nat.le_ceil _)
-      exact_mod_cast hcast
-    have hkN : k ≤ N := by simp only [N]; omega
+    have hkN : k ≤ N := (nat_le_ceil_mul hn1.le k).trans (Nat.le_add_left _ _)
     have hN : (N - k : ℝ) ≤ (M : ℝ) + 1 + (n - 1) * (k : ℝ) := by
       simp only [N]
       push_cast
@@ -1422,10 +1066,7 @@ private lemma expSeries_phi_strictMonoOn (n c : ℝ)
       (ne_of_gt (Real.rpow_pos_of_pos hy0 _))
   rw [hderiv.deriv]
   have hpow : y ^ n = y ^ (n - 1) * y := by
-    calc
-      y ^ n = y ^ ((n - 1) + 1) := by congr 1; ring
-      _ = y ^ (n - 1) * y ^ (1 : ℝ) := by rw [Real.rpow_add hy0]
-      _ = _ := by rw [Real.rpow_one]
+    rw [← Real.rpow_add_one hy0.ne', sub_add_cancel]
   rw [hpow]
   have hnum :
       1 * (y ^ (n - 1) * y) - (y - 1) * (n * y ^ (n - 1)) =
@@ -1498,11 +1139,7 @@ private lemma expSeries_critical_fixed_point (n : ℝ) (hn1 : 1 < n) :
   rw [hcval, Real.inv_rpow (by positivity)]
   have hpow : ((n - 1) / n) ^ n =
       ((n - 1) / n) ^ (n - 1) * ((n - 1) / n) := by
-    calc
-      _ = ((n - 1) / n) ^ ((n - 1) + 1) := by congr 1; ring
-      _ = ((n - 1) / n) ^ (n - 1) * ((n - 1) / n) ^ (1 : ℝ) := by
-        rw [Real.rpow_add (by positivity)]
-      _ = _ := by rw [Real.rpow_one]
+    rw [← Real.rpow_add_one (by positivity), sub_add_cancel]
   rw [hpow]
   have hA : ((n - 1) / n) ^ (n - 1) ≠ 0 :=
     ne_of_gt (Real.rpow_pos_of_pos (by positivity) _)

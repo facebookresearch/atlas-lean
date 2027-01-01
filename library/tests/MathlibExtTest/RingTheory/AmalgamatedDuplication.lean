@@ -20,6 +20,8 @@ import Mathlib.RingTheory.Ideal.Span
   it is all of $R \times R$.
 * The algebra map is the diagonal map $r \mapsto (r, r)$.
 * Over $\mathbb{Z}$ along $(2)$: $(1, 3)$ lies in $\mathbb{Z} \bowtie (2)$ and $(1, 2)$ does not.
+* The coordinate maps are Mathlib's projections of the pullback. The first one is bijective along the
+  zero ideal, and the kernel of the second one is $R \times 0$ along the unit ideal.
 -/
 
 namespace MathlibExtTest.RingTheory.AmalgamatedDuplication
@@ -62,5 +64,25 @@ example : ((1, 3) : ℤ × ℤ) ∈ amalgamatedDuplication (Ideal.span {(2 : ℤ
 example : ((1, 2) : ℤ × ℤ) ∉ amalgamatedDuplication (Ideal.span {(2 : ℤ)}) := by
   rw [mem_amalgamatedDuplication, Ideal.mem_span_singleton]
   decide
+
+/-- The two coordinate maps are Mathlib's projections of the pullback. -/
+example (I : Ideal R) : (AlgHom.fst R R R).comp (amalgamatedDuplication I).val =
+      AlgHom.pullbackFst (Quotient.mkₐ R I) (Quotient.mkₐ R I) ∧
+    (AlgHom.snd R R R).comp (amalgamatedDuplication I).val =
+      AlgHom.pullbackSnd (Quotient.mkₐ R I) (Quotient.mkₐ R I) :=
+  ⟨rfl, rfl⟩
+
+/-- Along the zero ideal, the first projection is bijective. -/
+example : Function.Bijective
+    ((AlgHom.fst R R R).comp (amalgamatedDuplication (⊥ : Ideal R)).val) := by
+  obtain ⟨h, -, hk, -⟩ := amalgamatedDuplication_projections (⊥ : Ideal R)
+  refine ⟨(injective_iff_map_eq_zero _).mpr fun z hz ↦ Subtype.ext ?_, h⟩
+  obtain ⟨h1, h2⟩ := hk.subset ⟨z, hz, rfl⟩
+  exact Prod.ext h1 h2
+
+/-- Along the unit ideal, the kernel of the second projection is `R × 0`. -/
+example : (↑) '' (RingHom.ker ((AlgHom.snd R R R).comp (amalgamatedDuplication (⊤ : Ideal R)).val) :
+    Set (amalgamatedDuplication (⊤ : Ideal R))) = (Set.univ ×ˢ {0} : Set (R × R)) :=
+  (amalgamatedDuplication_projections (⊤ : Ideal R)).2.2.2.1
 
 end MathlibExtTest.RingTheory.AmalgamatedDuplication

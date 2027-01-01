@@ -8,7 +8,12 @@ Then for every number of voters $n$ that is a positive multiple of $m - 1$ there
 
 ## Depends on
 
-- [Distortion of a voting rule](distortion-of-a-voting-rule.md)
+- [Cardinal profile](cardinal-profile.md)
+- [Total utility of a candidate](total-utility.md)
+- [Ranking profile derived from utilities](derived-ranking-profile.md)
+- [Positional scoring rule](positional-scoring-rule.md)
+- [Distortion of a voting rule](cardinal-voting-distortion.md)
+- [Unbounded distortion](unbounded-distortion.md)
 
 ## Proof depends on
 

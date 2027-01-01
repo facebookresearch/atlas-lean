@@ -9,10 +9,12 @@ Let $C(z, \omega)$, $z \in [0, 1]^2$, be continuously differentiable in $z$ for 
 ## Proof depends on
 
 - [The one-step utility maximization setting](one-step-utility-maximization-setting.md)
+- [Measurability of a random field in the continuously differentiable norm](measurability-of-a-random-field-in-the-continuously-differentiable-norm.md)
 
 ## Expansion
 
-A proof regards $C$ as a random element of the separable Banach space $C^1([0, 1]^2)$ and needs conditional expectation of Banach-valued random variables (Neveu, *Discrete Parameter Martingales*, Proposition V-2-5). That result needs its own page, linked here. Until it is in place, this page is not ready.
+
+The proof first regards the field as a Borel-measurable random element of $C^1([0,1]^2)$ with integrable norm. The remaining ingredient is the Banach-valued conditional expectation result invoked in the proof of Lemma A.3 as Proposition V-2-5 of Neveu’s *Discrete Parameter Martingales*.
 
 ## Sources
 

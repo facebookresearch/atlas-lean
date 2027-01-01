@@ -56,71 +56,23 @@ theorem pointedGHConverges_iff_exists_measurable
     obtain ⟨u, ι, hu0, hιmeas, hι0, hclose⟩ := Metric.exists_measurable_index_dist_lt
       (⟨p n, Metric.mem_ball_self hR⟩ : ↥(Metric.ball (p n) R)) hε4
     have hfu : Measurable (f ∘ u) := measurable_from_nat
-    have hgmeas :
-        Measurable (fun x : ↥(Metric.ball (p n) R) => f (u (ι x))) :=
-      hfu.comp hιmeas
-    have hbase_g : f (u (ι ⟨p n, Metric.mem_ball_self hR⟩)) = q := by
-      rw [hι0, hu0, hbase]
-    have hdist_g : ∀ x y : ↥(Metric.ball (p n) R),
-      |dist (f (u (ι x))) (f (u (ι y))) - dist (x : X n) (y : X n)| ≤ ε := by
-      intro x y
-      have hx : dist (x : X n) (u (ι x) : X n) < ε / 4 := by
-        have h := hclose x
-        rwa [Subtype.dist_eq] at h
-      have hy : dist (y : X n) (u (ι y) : X n) < ε / 4 := by
-        have h := hclose y
-        rwa [Subtype.dist_eq] at h
-      have hfab : |dist (f (u (ι x))) (f (u (ι y))) -
-        dist (u (ι x) : X n) (u (ι y) : X n)| ≤ ε / 4 := hdist _ _
-      have tri1 : dist (u (ι x) : X n) (u (ι y) : X n) ≤
-        dist (u (ι x) : X n) (x : X n) + dist (x : X n) (u (ι y) : X n) :=
-        dist_triangle _ _ _
-      have tri2 : dist (x : X n) (u (ι y) : X n) ≤
-        dist (x : X n) (y : X n) + dist (y : X n) (u (ι y) : X n) :=
-        dist_triangle _ _ _
-      have tri3 : dist (x : X n) (y : X n) ≤
-        dist (x : X n) (u (ι x) : X n) + dist (u (ι x) : X n) (y : X n) :=
-        dist_triangle _ _ _
-      have tri4 : dist (u (ι x) : X n) (y : X n) ≤
-        dist (u (ι x) : X n) (u (ι y) : X n) + dist (u (ι y) : X n) (y : X n) :=
-        dist_triangle _ _ _
-      have c1 : dist (u (ι x) : X n) (x : X n) =
-        dist (x : X n) (u (ι x) : X n) := dist_comm _ _
-      have c2 : dist (u (ι y) : X n) (y : X n) =
-        dist (y : X n) (u (ι y) : X n) := dist_comm _ _
-      have hab : |dist (u (ι x) : X n) (u (ι y) : X n) -
-        dist (x : X n) (y : X n)| ≤ dist (x : X n) (u (ι x) : X n) +
-        dist (y : X n) (u (ι y) : X n) := by
-        refine abs_le.mpr ⟨?_, ?_⟩ <;> linarith
-      have heq : dist (f (u (ι x))) (f (u (ι y))) - dist (x : X n) (y : X n) =
-        (dist (f (u (ι x))) (f (u (ι y))) - dist (u (ι x) : X n) (u (ι y) : X n)) +
-        (dist (u (ι x) : X n) (u (ι y) : X n) - dist (x : X n) (y : X n)) :=
-        (sub_add_sub_cancel _ _ _).symm
-      rw [heq]
-      refine le_trans (abs_add_le _ _) ?_
-      linarith
-    have hcover_g : Metric.ball q (R - ε) ⊆
-      Metric.thickening ε (Set.range (fun x : ↥(Metric.ball (p n) R) => f (u (ι x)))) := by
-      intro y hy
+    have hsum : ε / 4 + (ε / 4 + ε / 4) ≤ ε := by linarith
+    refine ⟨fun x => f (u (ι x)), hfu.comp hιmeas, ?_, ?_, ?_⟩
+    · simp only [hι0, hu0, hbase]
+    · intro x y
+      have hnet := (dist_dist_dist_le x y (u (ι x)) (u (ι y))).trans
+        (add_le_add (hclose x).le (hclose y).le)
+      rw [← Real.dist_eq]
+      refine (dist_triangle_right _ _ (dist (u (ι x)) (u (ι y)))).trans (le_trans ?_ hsum)
+      exact add_le_add (hdist _ _) hnet
+    · intro y hy
       have hle : R - ε ≤ R - ε / 4 := by linarith
-      have hy4 : y ∈ Metric.ball q (R - ε / 4) :=
-        Metric.ball_subset_ball hle hy
-      have hmem := hcover hy4
-      rw [Metric.mem_thickening_iff] at hmem
-      obtain ⟨z, ⟨x, rfl⟩, hlt⟩ := hmem
-      have hx : dist (x : X n) (u (ι x) : X n) < ε / 4 := by
-        have h := hclose x
-        rwa [Subtype.dist_eq] at h
-      have hfab : |dist (f x) (f (u (ι x))) -
-        dist (x : X n) (u (ι x) : X n)| ≤ ε / 4 := hdist _ _
-      have hfa : dist (f x) (f (u (ι x))) < ε / 2 := by
-        have h2 := (abs_le.mp hfab).2
-        linarith
-      have tri : dist y (f (u (ι x))) ≤ dist y (f x) + dist (f x) (f (u (ι x))) :=
-        dist_triangle _ _ _
-      have hlt' : dist y (f (u (ι x))) < ε := by linarith
-      exact Metric.mem_thickening_iff.mpr ⟨_, ⟨x, rfl⟩, hlt'⟩
-    exact ⟨_, hgmeas, hbase_g, hdist_g, hcover_g⟩
+      obtain ⟨_, ⟨x, rfl⟩, hlt⟩ := Metric.mem_thickening_iff.mp
+        (hcover (Metric.ball_subset_ball hle hy))
+      refine Metric.mem_thickening_iff.mpr ⟨_, ⟨x, rfl⟩, ?_⟩
+      have hx := sub_le_iff_le_add.mp (abs_le.mp (hdist x (u (ι x)))).2
+      refine (dist_triangle _ (f x) _).trans_lt (lt_of_lt_of_le ?_ hsum)
+      exact add_lt_add_of_lt_of_le hlt (hx.trans (add_le_add le_rfl (hclose x).le))
   · intro h R hR ε hε
     have hev := h R hR ε hε
     refine Filter.Eventually.mono hev (fun n hn => ?_)

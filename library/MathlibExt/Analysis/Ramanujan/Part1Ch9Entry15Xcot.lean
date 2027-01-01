@@ -118,31 +118,6 @@ private lemma xcot_A_int (n : ℕ) (a b : ℝ) (ha0 : 0 < a) (ha : a < Real.pi)
     apply IntervalIntegrable.const_mul
     exact xcot_pow_integrable k a b ha0 ha hb0 hb)
 
--- Helper: integrability of `(π - 2 * u) ^ n * cot u` between points of `(0, π)`.
-private lemma xcot_B_int (n : ℕ) (a b : ℝ) (ha0 : 0 < a) (ha : a < Real.pi)
-    (hb0 : 0 < b) (hb : b < Real.pi) :
-    IntervalIntegrable
-      (fun u : ℝ => (Real.pi - 2 * u) ^ n * (Real.cos u / Real.sin u))
-      MeasureTheory.volume a b := by
-  have hfun : (fun u : ℝ => (Real.pi - 2 * u) ^ n * (Real.cos u / Real.sin u)) =
-      (∑ k ∈ range (n + 1), fun u : ℝ =>
-        ((-1 : ℝ) ^ k * (n.choose k : ℝ) * Real.pi ^ (n - k)) *
-          ((2 * u) ^ k * (Real.cos u / Real.sin u))) := by
-    funext u
-    rw [Finset.sum_apply]
-    exact xcot_binom_mul n (2 * u) (Real.cos u / Real.sin u)
-  rw [hfun]
-  exact IntervalIntegrable.sum (range (n + 1)) (fun k _ => by
-    apply IntervalIntegrable.const_mul
-    have heq : (fun u : ℝ => (2 * u) ^ k * (Real.cos u / Real.sin u)) =
-        (fun u : ℝ => (2 : ℝ) ^ k * (u ^ k * (Real.cos u / Real.sin u))) := by
-      funext u
-      rw [mul_pow]
-      ring
-    rw [heq]
-    apply IntervalIntegrable.const_mul
-    exact xcot_pow_integrable k a b ha0 ha hb0 hb)
-
 /-- For `0 < w < π`, the half-angle sine `sin (w / 2)` does not vanish. -/
 private lemma xcot_sin_half_ne {w : ℝ} (hw : w ∈ Set.Ioo 0 Real.pi) :
     Real.sin (w / 2) ≠ 0 :=

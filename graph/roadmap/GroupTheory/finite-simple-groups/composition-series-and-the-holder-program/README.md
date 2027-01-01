@@ -15,7 +15,7 @@ Finite groups as built from simple groups: existence of composition series, the 
 - [Jordan–Hölder theorem for groups with operators](jordan-holder-theorem-for-groups-with-operators.md)
 - [Indecomposable group](indecomposable-group.md)
 - [Krull–Schmidt theorem for finite groups](krull-schmidt-theorem.md)
-- [Krull–Schmidt theorem for groups with operators](krull-schmidt-theorem-for-groups-with-operators.md)
+- [Krull–Schmidt theorem for groups with operators](direct-decompositions-with-operators/README.md)
 - [The alternating group is the only subgroup of index two of the symmetric group](the-alternating-group-is-the-only-subgroup-of-index-two.md)
 - [A simple group of order 60 is isomorphic to A₅](a-simple-group-of-order-sixty-is-isomorphic-to-a5.md)
 - [Classification of finite simple groups](classification-of-finite-simple-groups.md)

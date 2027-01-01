@@ -18,14 +18,18 @@ Uniform super McDuffness means the property defined in Goldbring, Jekel, Kunnawa
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Uniform super McDuffness](uniform-super-mcduffness.md)
 
 ## Proof depends on
 
 No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+- [Super McDuffness implies uniform super McDuffness](super-mcduff-implies-uniform-super-mcduff.md)
+- [Elementary equivalence preserves super McDuffness for separable preduals](super-mcduffness-under-elementary-equivalence.md)
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+Cao, Yao and Zhou, Theorems 1.1 and 1.2, rule out a super McDuff factor that is not uniformly super McDuff under their classical and finitary conventions, and prove preservation under elementary equivalence for factors with separable predual. The expansion records the quantitative definition and the finite step that turns qualitative conjugacy into a three-unitary test. A full proof expansion still needs the projection-perturbation argument (Lemmas 2.6–2.9), the passage to factors without separable predual (Lemma 2.11 and Section 3), and the model-theoretic transfer cited before Theorem 1.2.
 
 ## Sources
 

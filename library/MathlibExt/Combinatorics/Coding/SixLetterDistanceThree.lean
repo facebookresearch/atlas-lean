@@ -140,7 +140,7 @@ theorem six_letters (h : ℕ) : let N := (7 ^ h - 1) / 6
   refine ⟨C, hd, ?_, ?_⟩
   · simpa only [Fintype.card_fin, Fintype.card_eq_nat_card (α := V), hV, hp] using hs
   · have H := MathlibExt.Combinatorics.Coding.HammingSpherePacking.hamming_sphere_packing_bound
-      (t := 1) C (by decide) hd
+      (t := 1) C hd
     simpa [sum_range_succ, Nat.mul_comm, Nat.add_comm, Nat.mul_left_comm] using H
 
 end Cslib.CodingTheory.RestrictedHamming

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/commutator-of-lie-derivatives.md"}], "id": "af_dcefb0d34329d0ace1e0fc0f", "extensions": {"org.atlas-wiki": {"kind": "lemma", "counterpart": [{"mathlib": "VectorField.fderivWithin_apply_lieBracket", "relation": "stronger"}]}}}

@@ -6,14 +6,11 @@ Let $S = S_{g, n, b}$ be a connected orientable surface of finite type with genu
 
 **Definition (Mapping class group — Farb–Margalit, Section 2.1).**
 
-1. Let $\operatorname{Homeo}^+(S, \partial S)$ denote the group of orientation-preserving homeomorphisms $f : S \to S$ restricting to the identity on $\partial S$ (preserving the set of punctures as a set), equipped with the compact-open topology, and let $\operatorname{Homeo}_0(S, \partial S)$ be the connected component of the identity (homeomorphisms isotopic to $\mathrm{id}_S$ through homeomorphisms fixing $\partial S$ pointwise). The **mapping class group** of $S$ is the quotient group
+Let $\operatorname{Homeo}^+(S, \partial S)$ denote the group of orientation-preserving homeomorphisms $f : S \to S$ restricting to the identity on $\partial S$ (preserving the set of punctures as a set), equipped with the compact-open topology, and let $\operatorname{Homeo}_0(S, \partial S)$ be the connected component of the identity (homeomorphisms isotopic to $\mathrm{id}_S$ through homeomorphisms fixing $\partial S$ pointwise). The **mapping class group** of $S$ is the quotient group
 
-    $$
-    \mathrm{Mod}(S) = \pi_0\bigl(\operatorname{Homeo}^+(S, \partial S)\bigr) = \operatorname{Homeo}^+(S, \partial S) / \operatorname{Homeo}_0(S, \partial S).
-    $$
-
-2. The **extended mapping class group** $\mathrm{Mod}^{\pm}(S)$ allows orientation-reversing homeomorphisms (containing $\mathrm{Mod}(S)$ as an index-$2$ subgroup when $\partial S = \emptyset$).
-3. The **pure mapping class group** $\mathrm{PMod}(S) \trianglelefteq \mathrm{Mod}(S)$ is the finite-index subgroup fixing each puncture individually (fitting into $1 \to \mathrm{PMod}(S) \to \mathrm{Mod}(S) \to S_n \to 1$).
+$$
+\mathrm{Mod}(S) = \pi_0\bigl(\operatorname{Homeo}^+(S, \partial S)\bigr) = \operatorname{Homeo}^+(S, \partial S) / \operatorname{Homeo}_0(S, \partial S).
+$$
 
 By the Baer–Epstein theorem (Farb–Margalit, Section 1.4), for compact surfaces $\mathrm{Mod}(S)$ is equivalently defined using diffeomorphisms up to smooth isotopy, or (for closed surfaces $S_g$ with $g \ge 1$) homeomorphisms up to homotopy.
 
@@ -25,6 +22,11 @@ By the Baer–Epstein theorem (Farb–Margalit, Section 1.4), for compact surfac
 ## Proof depends on
 
 None.
+
+## Related results
+
+- [Extended mapping class group of an orientable surface](extended-mapping-class-group-of-a-surface.md)
+- [Pure mapping class group of an orientable surface](pure-mapping-class-group-of-a-surface.md)
 
 ## Sources
 

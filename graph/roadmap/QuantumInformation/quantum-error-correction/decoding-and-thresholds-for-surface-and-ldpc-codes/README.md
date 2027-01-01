@@ -9,6 +9,7 @@ Toric-code maximum-likelihood decoding and the Nishimori random-bond Ising mappi
 - [Linear-time adversarial decoding guarantee for quantum expander codes](linear-time-adversarial-decoding-threshold-for-quantum-expander-codes.md)
 - [Stochastic threshold and single-shot decoding of quantum expander codes](stochastic-threshold-and-single-shot-decoding-of-quantum-expander-codes.md)
 - [Belief propagation with ordered-statistics decoding (BP+OSD) for quantum LDPC codes](belief-propagation-and-ordered-statistics-decoding-for-qldpc.md)
+- [Preparing code states with concatenated codes](preparing-code-states-with-concatenated-codes.md)
 - [Constant-overhead fault-tolerant quantum computation with quantum LDPC codes](constant-overhead-fault-tolerant-quantum-computation.md)
 - [Flag-qubit fault-tolerant syndrome extraction](flag-qubit-fault-tolerant-syndrome-extraction.md)
 - [Triorthogonal matrices and Bravyi–Haah magic-state distillation codes](triorthogonal-matrices-and-bravyi-haah-distillation-codes.md)

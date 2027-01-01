@@ -2,7 +2,7 @@
 
 For a solution of the Schrödinger equation of a charged particle in given scalar and vector potentials, the probability density and the probability current satisfy the local continuity equation.
 
-**Theorem.** Let $U\subseteq\mathbb R^3$ be open and $I\subseteq\mathbb R$ an open interval, and let $m,\hbar>0$ and $q\in\mathbb R$. Let $\varphi:I\times U\to\mathbb R$ be continuous and $A:I\times U\to\mathbb R^3$ continuous with continuous first partial derivatives in the space variables. Let $\psi:I\times U\to\mathbb C$ have continuous partial derivatives $\partial_t\psi$, $\partial_j\psi$ and $\partial_j\partial_k\psi$, and satisfy
+**Theorem.** Let $U\subseteq\mathbb R^3$ and $I\subseteq\mathbb R$ be arbitrary sets, and let $m,\hbar>0$ and $q\in\mathbb R$. Let $\varphi:I\times U\to\mathbb R$ be any real-valued potential, let $A:I\times U\to\mathbb R^3$ have first spatial partial derivatives on $I\times U$, and let $\psi:I\times U\to\mathbb C$ have partial derivatives $\partial_t\psi$, $\partial_j\psi$, and $\partial_j\partial_k\psi$ on $I\times U$ (no openness, interval connectivity, or continuity assumptions are needed) satisfying
 
 $$
 i\hbar\,\partial_t\psi=\frac1{2m}\,(-i\hbar\nabla-qA)\cdot(-i\hbar\nabla-qA)\,\psi+q\varphi\,\psi

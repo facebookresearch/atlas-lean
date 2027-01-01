@@ -24,10 +24,13 @@ From a fixed source curve, isogenies with different kernels are different edges,
 
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
 - [Composition, sum and double-dual rules for dual isogenies](../isogenies-of-elliptic-curves/properties-of-the-dual-isogeny.md)
+- [Kernel of an isogeny after precomposition by an automorphism](kernel-of-isogeny-after-precomposition-by-automorphism.md)
 
 ## Expansion
 
-A definition. The equivalent form uses that separable isogenies with the same kernel differ by an isomorphism of the target, which is the uniqueness clause of the page on prescribed kernels. Charles, Goren and Lauter phrase backtracking in that form in the proof of their Proposition 1. The remark on reversing edges uses $\widehat{\varepsilon\circ\varphi}=\hat\varphi\circ\hat\varepsilon$ and $\hat\varepsilon=\varepsilon^{-1}$ for an automorphism; Sutherland and Galbraith discuss the resulting asymmetry of the graph at $j=0$ and $j=1728$.
+A definition. The equivalent form uses that separable isogenies with the same kernel differ by an isomorphism of the target, which is the uniqueness clause of the page on prescribed kernels. Charles, Goren and Lauter phrase backtracking in that form in the proof of their Proposition 1. The remark on reversing edges uses $\widehat{\varepsilon\circ\varphi}=\hat\varphi\circ\hat\varepsilon$ and $\hat\varepsilon=\varepsilon^{-1}$ for an automorphism; Sutherland and Galbraith discuss the resulting asymmetry of the graph at $j=0$ and $j=1728$. For a step $\varphi$ in the chain, its dual $\hat\varphi$ is separable because its degree $\ell$ is prime to $\operatorname{char}k$. Both $\hat\varphi$ and the automorphism $\varepsilon^{-1}$ are defined over the algebraically closed field $k$ of the chain. Applying the [kernel formula for precomposition](kernel-of-isogeny-after-precomposition-by-automorphism.md) to $\hat\varphi\circ\varepsilon^{-1}$ gives $\ker\widehat{\varepsilon\circ\varphi}=\varepsilon(\ker\hat\varphi)$. Thus the reverse kernel changes exactly when $\varepsilon$ does not preserve $\ker\hat\varphi$. As Galbraith notes in Remark 25.3.2 (p. 558), this ambiguity can arise only when the target of $\varphi$ has more than two automorphisms, at $j=0$ or $j=1728$.
+
+The example with $p=13$ and $\ell=2$ also requires a source-backed count showing that there is exactly one supersingular vertex.
 
 ## Sources
 

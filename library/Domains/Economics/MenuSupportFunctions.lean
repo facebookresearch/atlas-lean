@@ -49,57 +49,26 @@ variable {Z : Type*} [Fintype Z]
 
 private theorem support_eq_of_max {A : Set (Z → ℝ)} {u p : Z → ℝ} (hp : p ∈ A)
     (hmax : ∀ q ∈ A, (∑ z, u z * q z) ≤ ∑ z, u z * p z) :
-    supportFunction Z A u = ∑ z, u z * p z := by
-  have hmem : (∑ z, u z * p z) ∈ (fun q => ∑ z, u z * q z) '' A := ⟨p, hp, rfl⟩
-  have hbound : ∀ x ∈ (fun q => ∑ z, u z * q z) '' A, x ≤ ∑ z, u z * p z := by
-    rintro _ ⟨q, hq, rfl⟩
-    exact hmax q hq
-  exact le_antisymm (csSup_le ⟨_, hmem⟩ hbound) (le_csSup ⟨_, hbound⟩ hmem)
+    supportFunction Z A u = ∑ z, u z * p z :=
+  IsGreatest.csSup_eq ⟨⟨p, hp, rfl⟩, Set.forall_mem_image.mpr hmax⟩
+
+private theorem isCompact_menu {A : Set (Z → ℝ)} (hclosed : IsClosed A)
+    (hsub : A ⊆ lotterySimplex Z) : IsCompact A := by
+  refine IsCompact.of_isClosed_subset (s := Set.Icc 0 1) isCompact_Icc hclosed ?_
+  intro p hp
+  obtain ⟨hn, hs⟩ := hsub hp
+  exact ⟨hn, fun z => (Finset.single_le_sum (fun w _ => hn w) (Finset.mem_univ z)).trans_eq hs⟩
 
 private theorem exists_menu_max {A : Set (Z → ℝ)} (hne : A.Nonempty) (hclosed : IsClosed A)
     (hsub : A ⊆ lotterySimplex Z) (u : Z → ℝ) :
-    ∃ p ∈ A, ∀ q ∈ A, (∑ z, u z * q z) ≤ ∑ z, u z * p z := by
-  have hbox : A ⊆ Set.Icc (0 : Z → ℝ) 1 := by
-    intro p hp
-    have hp' := hsub hp
-    refine ⟨hp'.1, fun z => ?_⟩
-    have hle : p z ≤ ∑ w, p w :=
-      Finset.single_le_sum (fun w _ => hp'.1 w) (Finset.mem_univ z)
-    simpa only [hp'.2, Pi.one_apply] using hle
-  have hcompact := isCompact_Icc.of_isClosed_subset hclosed hbox
-  exact hcompact.exists_isMaxOn hne (f := fun p => ∑ z, u z * p z) (by fun_prop)
+    ∃ p ∈ A, ∀ q ∈ A, (∑ z, u z * q z) ≤ ∑ z, u z * p z :=
+  (isCompact_menu hclosed hsub).exists_isMaxOn hne
+    (f := fun p => ∑ z, u z * p z) (by fun_prop)
 
-private theorem dot_le_dot_add_dist {p : Z → ℝ} (hp : p ∈ lotterySimplex Z)
-    (u v : Z → ℝ) :
-    (∑ z, u z * p z) ≤ (∑ z, v z * p z) + dist u v := by
-  calc
-    (∑ z, u z * p z) ≤ ∑ z, (v z + dist u v) * p z := by
-      apply Finset.sum_le_sum
-      intro z _
-      have hz : u z - v z ≤ dist u v :=
-        (le_abs_self _).trans (by simpa only [Real.dist_eq] using dist_le_pi_dist u v z)
-      exact mul_le_mul_of_nonneg_right (by linarith) (hp.1 z)
-    _ = (∑ z, v z * p z) + dist u v := by
-      rw [show (∑ z, (v z + dist u v) * p z) =
-        ∑ z, (v z * p z + dist u v * p z) by simp only [add_mul]]
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, hp.2, mul_one]
-
-private theorem continuous_support {A : Set (Z → ℝ)} (hne : A.Nonempty)
-    (hclosed : IsClosed A) (hsub : A ⊆ lotterySimplex Z) :
-    Continuous (supportFunction Z A) := by
-  have hle (u v : Z → ℝ) : supportFunction Z A u ≤ supportFunction Z A v + dist u v := by
-    obtain ⟨p, hp, hpmax⟩ := exists_menu_max hne hclosed hsub u
-    obtain ⟨q, hq, hqmax⟩ := exists_menu_max hne hclosed hsub v
-    rw [support_eq_of_max hp hpmax, support_eq_of_max hq hqmax]
-    exact (dot_le_dot_add_dist (hsub hp) u v).trans (add_le_add (hqmax p hp) le_rfl)
-  rw [Metric.continuous_iff]
-  intro u eps heps
-  refine ⟨eps, heps, fun v hv => lt_of_le_of_lt ?_ hv⟩
-  rw [Real.dist_eq, abs_le]
-  have huv := hle u v
-  have hvu := hle v u
-  rw [dist_comm u v] at huv
-  constructor <;> linarith
+private theorem continuous_support {A : Set (Z → ℝ)} (hclosed : IsClosed A)
+    (hsub : A ⊆ lotterySimplex Z) : Continuous (supportFunction Z A) :=
+  (isCompact_menu hclosed hsub).continuous_sSup
+    (f := fun (u p : Z → ℝ) => ∑ z, u z * p z) (by fun_prop)
 
 private theorem support_singleton (u p : Z → ℝ) :
     supportFunction Z {p} u = ∑ z, u z * p z := by
@@ -205,8 +174,8 @@ public theorem menuSupportFunctions_mixture_union_singleton_ball
   have hsa := support_eq_of_max ha hamax
   have hsb := support_eq_of_max hb hbmax
   refine ⟨⟨a, ha, hsa⟩, ⟨b, hb, hsb⟩,
-    (continuous_support hA_nonempty hA_closed hA_sub).continuousOn,
-    (continuous_support hB_nonempty hB_closed hB_sub).continuousOn,
+    (continuous_support hA_closed hA_sub).continuousOn,
+    (continuous_support hB_closed hB_sub).continuousOn,
     ?_, ?_, fun p _ => support_singleton u p, ?_, support_ball hcard hu⟩
   · intro _ _
     have hmix (x y : Z → ℝ) :

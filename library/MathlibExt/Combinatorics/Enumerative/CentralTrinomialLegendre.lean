@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.Polynomial.ShiftedLegendre
 public import MathlibExt.NumberTheory.TrinomialCoefficient
+import Mathlib.Data.Nat.Choose.Central
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.Combinatorics.Enumerative.CentralTrinomialRecurrence
 
@@ -92,50 +93,6 @@ private lemma leg_scalar :
     _ = (-1) * 1 * (-1) := by rw [hI, hinv]
     _ = 1 := by ring
 
-/-- Binomial identity for the recurrence, case `n = 0`. -/
-private lemma bonnet_n0 (j : ℕ) :
-    ((0 + 1 : ℕ) : ℤ) * (((0 + 1).choose (j + 1) : ℕ) : ℤ)
-        * ((((0 + 1) + (j + 1)).choose (0 + 1) : ℕ) : ℤ)
-      = ((2 * 0 + 1 : ℕ) : ℤ)
-          * (((((0).choose (j + 1) : ℕ) : ℤ)
-              * (((0 + (j + 1)).choose 0 : ℕ) : ℤ))
-            + 2 * ((((0).choose j : ℕ) : ℤ) * (((0 + j).choose 0 : ℕ) : ℤ)))
-        - ((0 : ℕ) : ℤ) * ((((0 - 1).choose (j + 1) : ℕ) : ℤ)
-          * (((((0 - 1) + (j + 1)).choose (0 - 1)) : ℕ) : ℤ)) := by
-  cases j with
-  | zero => decide
-  | succ j =>
-    have e01 : (0 : ℕ) - 1 = 0 := by omega
-    rw [e01]
-    have w1 : ((((0 + 1).choose (j + 1 + 1)) : ℕ) : ℤ) = 0 := by
-      exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : 0 + 1 < j + 1 + 1)
-    have w2 : ((((0).choose (j + 1 + 1)) : ℕ) : ℤ) = 0 := by
-      exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : 0 < j + 1 + 1)
-    have w3 : ((((0).choose (j + 1)) : ℕ) : ℤ) = 0 := by
-      exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : 0 < j + 1)
-    rw [w1, w2, w3]
-    simp only [mul_zero, zero_mul, add_zero, sub_self]
-
-/-- Binomial identity for the recurrence, case `j + 1 > n + 1` (all zero). -/
-private lemma bonnet_key_d (n j : ℕ) (hgt : n + 1 < j + 1) :
-    ((n + 1 : ℕ) : ℤ) * (((n + 1).choose (j + 1) : ℕ) : ℤ)
-        * ((((n + 1) + (j + 1)).choose (n + 1) : ℕ) : ℤ)
-      = ((2 * n + 1 : ℕ) : ℤ)
-          * ((((n.choose (j + 1) : ℕ) : ℤ) * (((n + (j + 1)).choose n : ℕ) : ℤ))
-            + 2 * ((((n.choose j : ℕ) : ℤ) * (((n + j).choose n : ℕ) : ℤ))))
-        - (n : ℤ) * ((((n - 1).choose (j + 1) : ℕ) : ℤ)
-          * (((((n - 1) + (j + 1)).choose (n - 1)) : ℕ) : ℤ)) := by
-  have w1 : ((((n + 1).choose (j + 1) : ℕ)) : ℤ) = 0 := by
-    exact_mod_cast Nat.choose_eq_zero_of_lt hgt
-  have w2 : (((n.choose (j + 1) : ℕ)) : ℤ) = 0 := by
-    exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : n < j + 1)
-  have w3 : (((n.choose j : ℕ)) : ℤ) = 0 := by
-    exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : n < j)
-  have w4 : ((((n - 1).choose (j + 1) : ℕ)) : ℤ) = 0 := by
-    exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : n - 1 < j + 1)
-  rw [w1, w2, w3, w4]
-  simp only [mul_zero, zero_mul, add_zero, sub_self]
-
 /-- Over `ℤ`, if `b = a + 1` and `b = k + d`, then `C(a, k) * b = C(b, k) * d`. -/
 private lemma choose_mul_succ_int (a b k d : ℕ) (hb : b = a + 1) (hd : b = k + d) :
     ((a.choose k : ℕ) : ℤ) * (b : ℤ) = ((b.choose k : ℕ) : ℤ) * (d : ℤ) := by
@@ -153,8 +110,8 @@ private lemma succ_mul_choose_int (a b l m : ℕ) (hb : b = a + 1) (hm : m = l +
     exact_mod_cast Nat.add_one_mul_choose_eq a l
   linear_combination h
 
-/-- Binomial identity for the recurrence, boundary case `j + 1 = n + 1`. -/
-private lemma bonnet_case_c (n j : ℕ) (h : j + 1 = n + 1) :
+/-- Binomial identity for the coefficient of degree `j + 1` in Bonnet's recurrence. -/
+private lemma bonnet_key (n j : ℕ) :
     ((n + 1 : ℕ) : ℤ) * (((n + 1).choose (j + 1) : ℕ) : ℤ)
         * ((((n + 1) + (j + 1)).choose (n + 1) : ℕ) : ℤ)
       = ((2 * n + 1 : ℕ) : ℤ)
@@ -162,49 +119,13 @@ private lemma bonnet_case_c (n j : ℕ) (h : j + 1 = n + 1) :
             + 2 * ((((n.choose j : ℕ) : ℤ) * (((n + j).choose n : ℕ) : ℤ))))
         - (n : ℤ) * ((((n - 1).choose (j + 1) : ℕ) : ℤ)
           * (((((n - 1) + (j + 1)).choose (n - 1)) : ℕ) : ℤ)) := by
-  have hjn : j = n := by omega
-  rw [hjn]
-  have z1 : (((n.choose (n + 1) : ℕ)) : ℤ) = 0 := by
-    exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : n < n + 1)
-  have z2 : ((((n - 1).choose (n + 1) : ℕ)) : ℤ) = 0 := by
-    exact_mod_cast Nat.choose_eq_zero_of_lt (by omega : n - 1 < n + 1)
-  have o1 : ((((n + 1).choose (n + 1) : ℕ)) : ℤ) = 1 := by
-    exact_mod_cast Nat.choose_self (n + 1)
-  have o2 : (((n.choose n : ℕ)) : ℤ) = 1 := by
-    exact_mod_cast Nat.choose_self n
-  have eidx1 : (n + 1) + (n + 1) = 2 * n + 2 := by omega
-  have eidx2 : n + n = 2 * n := by omega
-  rw [z1, z2, o1, o2, eidx1, eidx2]
-  simp only [mul_zero, zero_mul, mul_one, one_mul, zero_add, sub_zero]
-  have s1 : ((((2 * n + 1).choose (n + 1) : ℕ)) : ℤ) * ((2 * n + 2 : ℕ) : ℤ)
-      = ((((2 * n + 2).choose (n + 1) : ℕ)) : ℤ) * ((n + 1 : ℕ) : ℤ) :=
-    choose_mul_succ_int (2 * n + 1) (2 * n + 2) (n + 1) (n + 1) (by omega) (by omega)
-  have s2 : ((((2 * n).choose n : ℕ)) : ℤ) * ((2 * n + 1 : ℕ) : ℤ)
-      = ((((2 * n + 1).choose (n + 1) : ℕ)) : ℤ) * ((n + 1 : ℕ) : ℤ) :=
-    succ_mul_choose_int (2 * n) (2 * n + 1) n (n + 1) rfl rfl
-  have hkey : ((n + 1 : ℕ) : ℤ) * ((((2 * n + 2).choose (n + 1) : ℕ)) : ℤ)
-      = 2 * ((2 * n + 1 : ℕ) : ℤ) * ((((2 * n).choose n : ℕ)) : ℤ) := by
-    have hpos : 0 < n + 1 := by omega
-    have hM0 : (0 : ℤ) < ((n + 1 : ℕ) : ℤ) := by exact_mod_cast hpos
-    have key : ((n + 1 : ℕ) : ℤ)
-          * (((n + 1 : ℕ) : ℤ) * ((((2 * n + 2).choose (n + 1) : ℕ)) : ℤ))
-        = ((n + 1 : ℕ) : ℤ)
-          * (2 * ((2 * n + 1 : ℕ) : ℤ) * ((((2 * n).choose n : ℕ)) : ℤ)) := by
-      push_cast at s1 s2 ⊢
-      linear_combination (-((n : ℤ) + 1)) * s1 + (-(2 * (n : ℤ) + 2)) * s2
-    exact mul_left_cancel₀ (ne_of_gt hM0) key
-  linear_combination hkey
-
-/-- Main binomial identity for the recurrence, case `j + 1 ≤ n`. -/
-private lemma bonnet_key (n j v : ℕ) (hnav : n = j + 1 + v) :
-    ((n + 1 : ℕ) : ℤ) * (((n + 1).choose (j + 1) : ℕ) : ℤ)
-        * ((((n + 1) + (j + 1)).choose (n + 1) : ℕ) : ℤ)
-      = ((2 * n + 1 : ℕ) : ℤ)
-          * ((((n.choose (j + 1) : ℕ) : ℤ) * (((n + (j + 1)).choose n : ℕ) : ℤ))
-            + 2 * ((((n.choose j : ℕ) : ℤ) * (((n + j).choose n : ℕ) : ℤ))))
-        - (n : ℤ) * ((((n - 1).choose (j + 1) : ℕ) : ℤ)
-          * (((((n - 1) + (j + 1)).choose (n - 1)) : ℕ) : ℤ)) := by
-  subst hnav
+  rcases lt_trichotomy n j with h | h | h
+  · simp (disch := omega) [Nat.choose_eq_zero_of_lt]
+  · subst j
+    simpa [Nat.choose_eq_zero_of_lt (show n - 1 < n + 1 by omega), ← two_mul,
+      Nat.centralBinom, mul_assoc, mul_left_comm] using
+      congrArg (Nat.cast : ℕ → ℤ) (Nat.succ_mul_centralBinom_succ n)
+  obtain ⟨v, rfl⟩ := Nat.exists_eq_add_of_le (show j + 1 ≤ n from h)
   have e_nm1 : j + 1 + v - 1 = j + v := by omega
   rw [e_nm1]
   have h1Z : ((((j + 1 + v).choose (j + 1) : ℕ)) : ℤ) * ((j + 1 + v + 1 : ℕ) : ℤ)
@@ -293,8 +214,7 @@ private lemma bl_bonnet (n : ℕ) :
       = Polynomial.C ((2 * n + 1 : ℕ) : ℤ)
           * ((1 - 2 * Polynomial.X) * Polynomial.shiftedLegendre n)
         - Polynomial.C ((n : ℕ) : ℤ) * Polynomial.shiftedLegendre (n - 1) := by
-  apply Polynomial.ext
-  intro j
+  ext j
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_sub]
   have hexp : (1 - 2 * Polynomial.X) * Polynomial.shiftedLegendre n
       = Polynomial.shiftedLegendre n
@@ -315,21 +235,8 @@ private lemma bl_bonnet (n : ℕ) :
   | succ j =>
     rw [Polynomial.coeff_X_mul]
     simp only [Polynomial.coeff_shiftedLegendre]
-    have hp : ((-1 : ℤ) ^ (j + 1)) = (-1 : ℤ) ^ j * (-1) := pow_succ (-1 : ℤ) j
-    rw [hp]
-    by_cases hn0 : n = 0
-    · subst hn0
-      have hB := bonnet_n0 j
-      linear_combination ((-1 : ℤ) ^ j * -1) * hB
-    · rcases lt_trichotomy (j + 1) (n + 1) with hlt | heq | hgt
-      · have hle : j + 1 ≤ n := by omega
-        obtain ⟨v, hv⟩ := Nat.exists_eq_add_of_le hle
-        have hB := bonnet_key n j v hv
-        linear_combination ((-1 : ℤ) ^ j * -1) * hB
-      · have hB := bonnet_case_c n j heq
-        linear_combination ((-1 : ℤ) ^ j * -1) * hB
-      · have hB := bonnet_key_d n j hgt
-        linear_combination ((-1 : ℤ) ^ j * -1) * hB
+    rw [pow_succ (-1 : ℤ) j]
+    linear_combination ((-1 : ℤ) ^ j * -1) * bonnet_key n j
 
 /-- Evaluated three-term recurrence for `legVal`. -/
 private lemma bl_bonnet_eval (n : ℕ) :

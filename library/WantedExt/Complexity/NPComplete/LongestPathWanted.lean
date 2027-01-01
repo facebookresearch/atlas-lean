@@ -43,13 +43,4 @@ checkable in polynomial time. -/
 public theorem_wanted longestPath_mem_NP :
     longestPathDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to LONGEST PATH.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), LONGEST PATH. -/
-public theorem_wanted satDec_polyManyOneRed_longestPath :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec longestPathDec
-
 end MetaMathlibExt.Complexity.NPComplete.LongestPath

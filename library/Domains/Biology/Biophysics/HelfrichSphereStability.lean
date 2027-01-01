@@ -24,11 +24,10 @@ At radius $R > 0$, substituting $H = -1/R$, $K = 1/R^2$ and $\nabla^2 H = 0$
 into the Helfrich shape equation gives the sphere condition
 $pR^2 + 2\lambda R - k_c c_0(2-c_0 R) = 0$.
 
-For bending modulus $k_c > 0$, radius $R > 0$, spontaneous curvature $c_0 \in \mathbb{R}$
-and pressure difference $p \in \mathbb{R}$, the $l = 0$ coefficient in the spherical
-second-variation formula is $q_0(p) = R(p + 2k_c c_0/R^2)$. It is nonnegative exactly
-when $p \ge p_c - 12k_c/R^3$, where $p_c = 2k_c(6-c_0 R)/R^3$. The algebra uses only
-$R > 0$; the statement retains $k_c > 0$ from the vesicle model.
+For any real bending modulus $k_c \in \mathbb{R}$, radius $R > 0$, spontaneous curvature
+$c_0 \in \mathbb{R}$ and pressure difference $p \in \mathbb{R}$, the $l = 0$ coefficient in the
+spherical second-variation formula is $q_0(p) = R(p + 2k_c c_0/R^2)$. It is nonnegative exactly
+when $p \ge p_c - 12k_c/R^3$, where $p_c = 2k_c(6-c_0 R)/R^3$ (the algebra uses only $R > 0$).
 
 The lower bound for the zero mode is separate from the upper bound $p \le p_c$ for
 simultaneous nonnegativity of all modes $l \ge 2$. The upper bound alone therefore does
@@ -107,15 +106,14 @@ noncomputable def modeCoeff (kc c₀ R p : ℝ) (l : ℕ) : ℝ :=
 noncomputable def criticalPressure (kc c₀ R : ℝ) : ℝ :=
   2 * kc * (6 - c₀ * R) / R ^ 3
 
-/-- **The `l = 0` mode** (Tu and Ou-Yang 2008, clarified): for `k_c > 0` and `R > 0`,
-`q_0(p) = R(p + 2k_c c₀/R²)`, and `q_0(p) ≥ 0` iff `p ≥ p_c - 12k_c/R³`.
+/-- **The `l = 0` mode** (Tu and Ou-Yang 2008, clarified): for any real `k_c` and `R > 0`
+(no `k_c > 0` assumption is needed), `q_0(p) = R(p + 2k_c c₀/R²)`, and `q_0(p) ≥ 0` iff
+`p ≥ p_c - 12k_c/R³`.
 
 Source: Tu and Ou-Yang (2008), second variation on the sphere. -/
-theorem modeCoeff_zero (kc c₀ R p : ℝ) (hkc : 0 < kc) (hR : 0 < R) :
+theorem modeCoeff_zero (kc c₀ R p : ℝ) (hR : 0 < R) :
     modeCoeff kc c₀ R p 0 = R * (p + 2 * kc * c₀ / R ^ 2) ∧
       (0 ≤ modeCoeff kc c₀ R p 0 ↔ criticalPressure kc c₀ R - 12 * kc / R ^ 3 ≤ p) := by
-  -- Keep the vesicle model's positive bending modulus; the algebra needs only `hR`.
-  have _ := hkc
   have hmode : modeCoeff kc c₀ R p 0 = R * (p + 2 * kc * c₀ / R ^ 2) := by
     simp only [modeCoeff, Nat.cast_zero, zero_mul, zero_sub]
     field_simp [hR.ne']

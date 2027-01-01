@@ -12,19 +12,11 @@ $$
 
 where $N_G(v)$ is the neighborhood of $v$ and $k_v = |N_G(v)|$. Isolated vertices ($k_v = 0$) never activate unless they belong to $A_0$.
 
-Equivalently, setting edge weights $w_{uv} = 1$ for $\{u, v\} \in E$ and absolute vertex thresholds $\theta_v = \varphi_v k_v$ (with $\theta_v = 1$ if $k_v = 0$), the Watts cascade is an irreversible monotone threshold activation process, so $A_0 \subseteq A_1 \subseteq \cdots$ terminates in at most $|V|$ steps at a unique final active set $A_\infty$. A vertex $v$ with $k_v \ge 1$ is called **vulnerable** if a single active neighbor suffices to activate it, i.e., if
+Equivalently, setting edge weights $w_{uv} = 1$ for $\{u, v\} \in E$ and absolute vertex thresholds $\theta_v = \varphi_v k_v$ (with $\theta_v = 1$ if $k_v = 0$), the Watts cascade is an [irreversible monotone threshold activation process](../termination-of-threshold-activation-processes.md), so $A_0 \subseteq A_1 \subseteq \cdots$ terminates in at most $|V|$ steps at a unique final active set $A_\infty$. A vertex $v$ with $k_v \ge 1$ is called **vulnerable** if a single active neighbor suffices to activate it, i.e., if
 
 $$
 \frac{1}{k_v} \ge \varphi_v \iff k_v \le \left\lfloor \frac{1}{\varphi_v} \right\rfloor.
 $$
-
-## Depends on
-
-- [Monotonicity and termination of irreversible threshold processes](../termination-of-threshold-activation-processes.md)
-
-## Proof depends on
-
-- [Monotonicity and termination of irreversible threshold processes](../termination-of-threshold-activation-processes.md)
 
 ## Sources
 

@@ -23,6 +23,8 @@ is functorial and additive.
 If `S` is a `k`-algebra and the `k` and `S` actions on `Q` form a scalar
 tower, restriction of scalars identifies this functor with the ground-linear
 balanced tensor functor. The comparison is the identity on balanced classes.
+The tower already makes the `S` and `k` actions commute, so this comparison
+needs no separate compatibility assumption between them.
 -/
 
 @[expose] public section
@@ -39,7 +41,10 @@ namespace ModuleCat.BalancedTensor.Left
 variable (k : Type u) (R : Type v) (S : Type v') (Q : Type w)
   [CommRing k] [Ring R] [Ring S] [Algebra k R]
   [AddCommGroup Q] [Module k Q] [Module Rᵐᵒᵖ Q] [Module S Q]
-  [SMulCommClass S k Q] [SMulCommClass S Rᵐᵒᵖ Q]
+
+section
+
+variable [SMulCommClass S k Q] [SMulCommClass S Rᵐᵒᵖ Q]
 
 /-- The original quotient, bundled with its computed outer module. -/
 def obj (N : ModuleCat.{z} R) : ModuleCat.{max w z} S :=
@@ -190,46 +195,90 @@ theorem additive : (functor k R S Q : ModuleCat.{z} R ⥤ ModuleCat.{max w z} S)
         (map_mk k R S Q g q n).symm (map_mk k R S Q h q n).symm
     exact h₀.trans (h₁.trans (h₂.trans h₃))
 
-variable [Algebra k S] [hSQ : IsScalarTower k S Q]
+end
+
+variable [SMulCommClass S Rᵐᵒᵖ Q] [Algebra k S] [hSQ : IsScalarTower k S Q]
 
 include hSQ in
-/-- Restriction of the outer scalar action identifies the two functors by the identity on balanced classes. -/
+private def groundComponent (N : ModuleCat.{z} R) :
+    (ModuleCat.restrictScalars (algebraMap k S)).obj (obj k R S Q N) ≅
+      ModuleCat.BalancedTensor.obj k R Q N := by
+  letI : Module k N.carrier := Module.compHom N.carrier (algebraMap k R)
+  let T := TensorProduct.Balanced k R Q N.carrier
+  let ground : Module k T := inferInstance
+  letI : Module S T := TensorProduct.Balanced.leftModule k R S Q N.carrier
+  let restricted : Module k T := Module.compHom T (algebraMap k S)
+  let e := @AddEquiv.toLinearEquiv k T T _ _ _ restricted ground (AddEquiv.refl T) (by
+    intro c x
+    have tower : IsScalarTower k S T :=
+      TensorProduct.Balanced.leftScalarTower k R S Q N.carrier
+    change (algebraMap k S c) • x = c • x
+    exact @algebraMap_smul k _ S _ _ T _ _ ground tower c x)
+  exact LinearEquiv.toModuleIso (X₁ := T) (X₂ := T) (m₁ := restricted) (m₂ := ground) e
+
+private theorem groundComponent_hom_apply (N : ModuleCat.{z} R)
+    (x : (ModuleCat.restrictScalars (algebraMap k S)).obj (obj k R S Q N)) :
+    (groundComponent k R S Q N).hom x = x :=
+  rfl
+
+include hSQ in
+private theorem groundComponent_naturality {N N' : ModuleCat.{z} R} (g : N ⟶ N') :
+    (ModuleCat.restrictScalars (algebraMap k S)).map (map k R S Q g) ≫
+        (groundComponent k R S Q N').hom =
+      (groundComponent k R S Q N).hom ≫ ModuleCat.BalancedTensor.map k R Q g := by
+  let : Module k N.carrier := Module.compHom N.carrier (algebraMap k R)
+  let : Module k N'.carrier := Module.compHom N'.carrier (algebraMap k R)
+  apply ModuleCat.hom_ext
+  apply LinearMap.toAddMonoidHom_injective
+  apply TensorProduct.Balanced.addHom_ext k R Q N.carrier
+  intro q n
+  let x : TensorProduct.Balanced k R Q N.carrier :=
+    TensorProduct.Balanced.mk k R Q N.carrier q n
+  let leftMap := map k R S Q g
+  let rightMap := ModuleCat.BalancedTensor.map k R Q g
+  let restrictedMap := (ModuleCat.restrictScalars (algebraMap k S)).map leftMap
+  let chart := (groundComponent k R S Q N).hom
+  let chart' := (groundComponent k R S Q N').hom
+  let Y := TensorProduct.Balanced k R Q N'.carrier
+  have leftComp : @Eq Y ((restrictedMap ≫ chart').hom x) (chart'.hom (restrictedMap.hom x)) :=
+    ModuleCat.comp_apply restrictedMap chart' x
+  have targetChart : @Eq Y (chart'.hom (restrictedMap.hom x)) (restrictedMap.hom x) :=
+    groundComponent_hom_apply k R S Q N' (restrictedMap.hom x)
+  have restriction : @Eq Y (restrictedMap.hom x) (leftMap.hom x) := rfl
+  have atGenerator : @Eq Y (leftMap.hom x) (rightMap.hom x) :=
+    Eq.trans (map_mk k R S Q g q n) (ModuleCat.BalancedTensor.map_mk k R Q g q n).symm
+  have sourceChart : chart.hom x = x :=
+    groundComponent_hom_apply k R S Q N x
+  have rightChart : @Eq Y (rightMap.hom (chart.hom x)) (rightMap.hom x) :=
+    congrArg (fun y : TensorProduct.Balanced k R Q N.carrier => (rightMap.hom y : Y))
+      sourceChart
+  have rightComp : @Eq Y ((chart ≫ rightMap).hom x) (rightMap.hom (chart.hom x)) :=
+    ModuleCat.comp_apply chart rightMap x
+  have leftReadout : @Eq Y ((restrictedMap ≫ chart').hom x) (rightMap.hom x) :=
+    Eq.trans leftComp (Eq.trans targetChart (Eq.trans restriction atGenerator))
+  have rightReadout : @Eq Y ((chart ≫ rightMap).hom x) (rightMap.hom x) :=
+    Eq.trans rightComp rightChart
+  change @Eq Y ((restrictedMap ≫ chart').hom x) ((chart ≫ rightMap).hom x)
+  exact Eq.trans leftReadout rightReadout.symm
+
+include hSQ in
+/-- Restriction of the outer scalar action identifies the two functors by the identity on
+balanced classes. Only the scalar tower `k → S → Q` is assumed: it already makes the `S` and `k`
+actions on `Q` commute. -/
+@[no_expose]
 def groundIso :
     functor k R S Q ⋙ ModuleCat.restrictScalars (algebraMap k S) ≅
       ModuleCat.BalancedTensor.functor k R Q := by
-  let F : ModuleCat.{z} R ⥤ ModuleCat.{max w z} k :=
-    functor k R S Q ⋙ ModuleCat.restrictScalars (algebraMap k S)
-  let G : ModuleCat.{z} R ⥤ ModuleCat.{max w z} k :=
-    ModuleCat.BalancedTensor.functor k R Q
-  refine (show F ≅ G from NatIso.ofComponents (fun N => ?_) ?_)
-  · letI : Module k N.carrier := Module.compHom N.carrier (algebraMap k R)
-    let A : ModuleCat.{max w z} k := F.obj N
-    let B : ModuleCat.{max w z} k := G.obj N
-    let e : A ≃ₗ[k] B :=
-      { toFun := fun x => x
-        invFun := fun x => x
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl
-        map_add' := fun _ _ => rfl
-        map_smul' := by
-          intro c x
-          rw [RingHom.id_apply]
-          exact DFunLike.congr_fun
-            (TensorProduct.Balanced.leftAction_algebraMap k R S Q N.carrier c)
-            (show TensorProduct.Balanced k R Q N.carrier from x) }
-    exact (show A ≅ B from e.toModuleIso
-      (g₁ := A.isAddCommGroup) (g₂ := B.isAddCommGroup)
-      (m₁ := A.isModule) (m₂ := B.isModule))
-  · intro N N' g
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro x
-    rfl
+  exact NatIso.ofComponents
+    (F := functor k R S Q ⋙ ModuleCat.restrictScalars (algebraMap k S))
+    (G := ModuleCat.BalancedTensor.functor k R Q)
+    (groundComponent k R S Q) (fun g => groundComponent_naturality k R S Q g)
 
 @[simp, nolint simpNF] -- stated with Iso.app for rw; Iso.app_hom simplifies LHS
 theorem groundIso_hom_apply (N : ModuleCat.{z} R)
     (x : (ModuleCat.restrictScalars (algebraMap k S)).obj (obj k R S Q N)) :
-    ((groundIso k R S Q).app N).hom.hom x = x :=
-  rfl
+    ((groundIso k R S Q).app N).hom.hom x = x := by
+  change (groundComponent k R S Q N).hom x = x
+  exact groundComponent_hom_apply k R S Q N x
 
 end ModuleCat.BalancedTensor.Left

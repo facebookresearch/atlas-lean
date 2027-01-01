@@ -16,10 +16,16 @@ Since $\mathbf{ACT}_\omega$ is $\Pi^0_1$-complete (Buszkowski and Palka), the hy
 
 - [Logics between action logic and infinitary action logic are undecidable](logics-between-act-and-act-omega-are-undecidable.md)
 - [Myhill's characterization of creative sets](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/myhill-s-characterization-of-creative-sets.md)
+- [Effectively inseparable sets](commutative-action-logic/effectively-inseparable-sets.md): the definition for sets of natural numbers, with recursively enumerable supersets indexed by 3-counter machines.
+- [Completeness of recursively enumerable separators](commutative-action-logic/re-set-between-effectively-inseparable-sets-is-sigma-0-1-complete.md): many-one completeness of every recursively enumerable separator of two recursively enumerable, effectively inseparable sets.
 
 ## Expansion
 
-The proof strengthens the recursive inseparability used for undecidability to effective inseparability: the set $\mathcal{C}$ of machine-input pairs that trivially cycle and the set $\mathcal{H}$ of pairs that halt are effectively inseparable (Proposition 3 of the source, by diagonalization). With $S(M, x)$ the sequent from the undecidability proof, the set $A = \{(M, x) : S(M, x) \in \mathcal{L}\}$ contains $\mathcal{C}$ and is disjoint from $\mathcal{H}$, so $A$ and $\mathcal{H}$ are effectively inseparable; if $\mathcal{L}$ is recursively enumerable then so is $A$, and two recursively enumerable effectively inseparable sets are creative, hence $\Sigma^0_1$-complete by Myhill's theorem. As $A$ many-one reduces to $\mathcal{L}$ via $(M, x) \mapsto S(M, x)$, the set $\mathcal{L}$ is $\Sigma^0_1$-complete. A good expansion links pages for the effective inseparability of $\mathcal{C}$ and $\mathcal{H}$ (Proposition 3 of the source) and for the creativity of recursively enumerable effectively inseparable sets.
+A good expansion still needs the following results:
+
+- Recursive enumerability and effective inseparability of two sets of codes of deterministic Turing machine–input pairs: $\mathcal{C}$ for entry into the fixed trivial cycle and $\mathcal{H}$ for halting.
+- Existence of a total computable map $S$ from $\mathbb{N}$ to sequents with $S(\mathcal{C}) \subseteq \mathbf{ACT}$ and $S(\mathcal{H}) \cap \mathbf{ACT}_\omega = \varnothing$.
+- Recursive enumerability of $\mathbf{ACT}$.
 
 ## Sources
 

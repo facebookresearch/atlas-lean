@@ -13,45 +13,55 @@ $O$ at infinity, and let $\bar K$ be an algebraic closure of $K$.
 2. The line bundle $L = \mathcal{O}_E((O))$ of the $K$-rational divisor $(O)$ is ample, and the homomorphism
    $\varphi_L \colon E \to E^\vee$ to the [dual abelian variety](../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md),
    $P \mapsto t_P^* L \otimes L^{-1}$, is an isomorphism of abelian varieties over $K$: a principal
-   [polarization](../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md) of $E$, coming from a line bundle on $E$ over $K$. On points,
-   since $t_P^* \mathcal{O}_E((O)) = \mathcal{O}_E((-P))$, $\varphi_L(P)$ is the class of $(-P) - (O)$ in
+   [polarization](../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md) of $E$, coming from a line bundle on $E$ over $K$. For $P \in E(\bar K)$,
+   $t_P^* \mathcal{O}_E((O)) = \mathcal{O}_E((-P))$ and $\varphi_L(P)$ is the class of $(-P) - (O)$ in
    $\operatorname{Pic}^0(E_{\bar K}) = E^\vee(\bar K)$.
 
 Consequently $\varphi_L$ induces isomorphisms of $\operatorname{Gal}(\bar K/K)$-modules $E(\bar K) \to E^\vee(\bar K)$, of
 groups $H^1(K, E) \to H^1(K, E^\vee)$ and, for a number field $K$, $\text{Ш}(K, E) \to \text{Ш}(K, E^\vee)$; and it
 carries the Weil pairing $e_n$ on $E[n] \times E^\vee[n]$ to a pairing on $E[n]$.
 
-That $\varphi_L$ is an isomorphism is proved by its degree, not on points: in characteristic $p$ a homomorphism that
-is bijective on $\bar K$-points need not be an isomorphism (the relative Frobenius of $E$ has degree $p$). By
-Mumford's Riemann–Roch theorem, $\deg \varphi_L = \chi(L)^2$ and $\chi(L) = (D^g)/g!$ for $L = \mathcal{O}(D)$; here
-$g = 1$ and $D = (O)$, so $\chi(L) = \deg (O) = 1$ and $\varphi_L$ is an isogeny of degree $1$, hence an isomorphism.
-
 ## Expansion
 
-A good expansion has pages for:
+The remaining results are:
 
-- the group law of a Weierstrass cubic as a morphism defined over $K$, which makes $E$ a group variety and so, being
-  a smooth projective geometrically connected curve, an abelian variety (item 1; Milne, *Abelian Varieties*,
-  Introduction, pp. 1–2, over an algebraically closed field, where the group structure transported from
-  $\operatorname{Pic}^0(E)$ by $P \mapsto [P] - [O]$ "agrees with the structure defined by chords and tangents, and hence
-  is defined by polynomials");
-- the ampleness of $(O)$: the functions $1$, $x$, $y$, whose only pole is at $O$, of order at most $3$, give the
-  Weierstrass embedding, so $3(O)$ is very ample and $(O)$ is ample (Milne, *Abelian Varieties*, Example I.6.5,
-  p. 30);
-- the degree argument above, with the vanishing of $\deg \varphi_L$ exactly when $\varphi_L$ is not an isogeny, as
-  in the convention of the page on line bundles on abelian varieties.
+- smoothness over $K$ of the projective Weierstrass cubic of nonzero discriminant;
+- the group scheme structure over $K$ with identity $O$ whose addition and inverse on points over every
+  extension field agree with the chord-and-tangent law (item 1; Milne, *Abelian Varieties*,
+  Introduction, pp. 1–2, over an algebraically closed field);
+- the degree and pullback formulas for point divisors on smooth projective curves: a rational point has
+  degree $1$, and an isomorphism pulls its associated line bundle back to that of the inverse image point;
+- the identification of $\mathcal{O}_E(3(O))$ with the hyperplane bundle of the Weierstrass embedding
+  (Milne, *Abelian Varieties*, Example I.6.5, p. 30);
+- the ampleness of a line bundle on a projective curve over a field if some positive tensor power is very ample
+  (for $(O)$, Milne, *Abelian Varieties*, Example I.6.5, p. 30);
+- positivity of the degree of every isogeny of abelian varieties over a field.
 
 ## Depends on
 
+- [The projective Weierstrass curve](weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/projective-scheme.md), for the plane cubic
+- [The zero section of the projective Weierstrass scheme](weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/zero-section.md), for the point at infinity
+- [Is Ample Line](../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md), for ampleness on a Noetherian scheme
 - [Abelian scheme](../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties
 - [Dual abelian variety](../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $E^\vee$, $E^\vee(\bar K) = \operatorname{Pic}^0(E_{\bar K})$ and $\varphi_L$ (its items 1 and 2)
 - [Polarization](../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md), for principal polarizations
+- [Cohomology of a profinite group with discrete coefficients](../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for the first cohomology group of a Galois module
+- [The Shafarevich–Tate and Selmer groups of an abelian variety](../../NumberTheory/arithmetic-geometry/cassels-tate-pairing/selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for the kernels of localization over a number field (item 3)
+- [Finite locally free group schemes and Cartier duality](../abelian-varieties/deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md), for the evaluation pairing with the Cartier dual (item 2)
 
 ## Proof depends on
 
-- [Line bundles on abelian varieties](../abelian-varieties/rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for Mumford's Riemann–Roch theorem $\chi(\mathcal{O}(D)) = (D^g)/g!$ and $\deg \varphi_L = \chi(L)^2$ (its item 2)
-- [Dual abelian variety](../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\varphi_L$ being an isogeny when $L$ is ample (its item 2)
-- [Isogenies of abelian schemes](../abelian-varieties/isogenies-of-abelian-schemes.md), for the degree of an isogeny as the rank of $f_* \mathcal{O}$ (its item 1), so that an isogeny of degree $1$ is an isomorphism
+- [A Weierstrass cubic over a field is an integral proper curve](weierstrass-equations-and-coordinates/weierstrass-curves/a-weierstrass-cubic-over-a-field-is-an-integral/is-integral-is-proper-dim-one-dense-affi.md), for properness and dimension one
+- [Geometric irreducibility](weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/geometrically-irreducible-projective-sch.md), for irreducibility after field extension
+- [Nonsingular of Δ ne zero](weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubics/nonsingular-of-ne-zero.md), for nonsingularity of the projective points when the discriminant is nonzero
+- [Over a field, the affine chart is the complement of the point at infinity](weierstrass-equations-and-coordinates/elliptic-curves-in-projective-coordinates/range-zero-section-eq-compl-basic-open.md), for the support of the hyperplane section at infinity
+- [`ord_O w = 3`](weierstrass-equations-and-coordinates/invariant-differential-at-infinity-proof/add-val-w-at-infinity.md), for the vanishing order of the local equation of the line at infinity
+- [Functions with a pole of order at most three at infinity](weierstrass-equations-and-coordinates/weierstrass-curves/functions-with-a-pole-of-order-at-most-three-at/valuation-at-infinity-le-exp-three-iff.md), for the functions with pole order at most three at infinity
+- [Line bundles on abelian varieties](../abelian-varieties/rigidity-line-bundles-and-duality/line-bundles-on-abelian-varieties.md), for Mumford's Riemann–Roch theorem $\chi(\mathcal{O}(D)) = (D^g)/g!$ and $\deg \varphi_L = \chi(L)^2$ (item 2), and the degree-zero convention for non-isogenies (item 4)
+- [Dual abelian variety](../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $\varphi_L$ being an isogeny when $L$ is ample and for the Cartier duality of $E[n]$ and $E^\vee[n]$ (items 2 and 3)
+- [Isogenies of abelian schemes](../abelian-varieties/isogenies-of-abelian-schemes.md), for flatness of an isogeny $f$ and its degree as the rank of $f_* \mathcal{O}$ (item 1)
+- [The rank-one criterion for finite flat morphisms](../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphisms-and-their-rank/is-iso-iff-finrank-eq.md), for the equivalence between rank one everywhere and being an isomorphism
+- [Continuous cohomology](../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for the maps induced by changes of group and coefficients
 
 ## Sources
 

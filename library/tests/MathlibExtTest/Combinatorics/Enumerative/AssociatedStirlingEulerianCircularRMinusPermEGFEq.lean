@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
+import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularEulerianEqEulerian
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -88,5 +89,21 @@ example (x : ℚ) :
       (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ 1) x 1 = PowerSeries.X := by
   rw [circularRMinusPermEGF_eq x 1 (by decide)]
   simp
+
+-- The excedance sum over the permutations of two points, grouped by excedance count.
+example (x : ℚ) :
+    ∑ σ : Equiv.Perm (Fin 2), x ^ excedanceCount 2 σ =
+      ∑ m ∈ Finset.range (2 + 1),
+        ((Finset.univ.filter fun σ : Equiv.Perm (Fin 2) => excedanceCount 2 σ = m).card : ℚ) *
+          x ^ m :=
+  sum_pow_excedanceCount_eq_sum_card_mul_pow 2 Finset.univ x
+
+-- The circular permutations of three points against all permutations of two points.
+example (x : ℚ) :
+    ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin 3) => 0 < 3 ∧ ∀ i j, σ.SameCycle i j),
+        x ^ excedanceCount 3 σ =
+      x * ∑ σ : Equiv.Perm (Fin (3 - 1)), x ^ excedanceCount (3 - 1) σ :=
+  sum_circular_pow_excedanceCount_eq_mul_of_polynomial 3 (by decide) x
+    (circularEulerian_eq_eulerian.2.2 3 (by decide))
 
 end MathlibExtTest.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq

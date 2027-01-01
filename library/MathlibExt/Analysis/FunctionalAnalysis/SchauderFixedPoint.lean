@@ -25,10 +25,9 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.GeometricWanted
 
 section Net
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {E : Type*} [PseudoMetricSpace E]
 variable {K : Set E}
 
-omit [NormedSpace ℝ E] in
 /-- Finite `δ`-net in `K` covering `K` (Schauder step B1). -/
 private theorem schauderNet (hK_nonempty : K.Nonempty) (hK_compact : IsCompact K)
     {δ : ℝ} (hδ : 0 < δ) :
@@ -57,7 +56,7 @@ end Net
 
 section Weights
 
-variable {E : Type*} [NormedAddCommGroup E]
+variable {E : Type*} [PseudoMetricSpace E]
 variable {m : ℕ} (y : Fin m → E) (δ : ℝ)
 
 /-- Partition-of-unity bump at `y i` (Schauder step B2). -/
@@ -94,10 +93,9 @@ private theorem schauderPhi_pos (i : Fin m) (x : E) :
 private theorem schauderSum_cont : Continuous (schauderSum y δ) :=
   continuous_finsetSum _ (fun i _ => schauderPhi_cont y δ i)
 
-private theorem schauderSum_pos {K : Set E}
-    (hcover : K ⊆ ⋃ i, Metric.ball (y i) δ) {x : E} (hx : x ∈ K) :
+private theorem schauderSum_pos {x : E} (hx : x ∈ ⋃ i, Metric.ball (y i) δ) :
     0 < schauderSum y δ x := by
-  obtain ⟨j, hjx⟩ := Set.mem_iUnion.mp (hcover hx)
+  obtain ⟨j, hjx⟩ := Set.mem_iUnion.mp hx
   apply Finset.sum_pos' (fun i _ => schauderPhi_nonneg y δ i _)
   exact ⟨j, Finset.mem_univ j, (schauderPhi_pos y δ j x).mpr (Metric.mem_ball.mp hjx)⟩
 
@@ -106,11 +104,10 @@ private theorem schauderW_nonneg (i : Fin m) (x : E) :
   div_nonneg (schauderPhi_nonneg y δ i x)
     (Finset.sum_nonneg (fun i _ => schauderPhi_nonneg y δ i x))
 
-private theorem schauderW_sum {K : Set E}
-    (hcover : K ⊆ ⋃ i, Metric.ball (y i) δ) {x : E} (hx : x ∈ K) :
+private theorem schauderW_sum {x : E} (hx : x ∈ ⋃ i, Metric.ball (y i) δ) :
     ∑ i, schauderW y δ i x = 1 := by
   have hsne : schauderSum y δ x ≠ 0 :=
-    ne_of_gt (schauderSum_pos y δ hcover hx)
+    ne_of_gt (schauderSum_pos y δ hx)
   have e : (∑ i, schauderPhi y δ i x) / schauderSum y δ x = 1 := div_self hsne
   rw [Finset.sum_div] at e
   exact e
@@ -122,7 +119,7 @@ private theorem schauderW_cont_on {K : Set E}
   · exact (schauderPhi_cont y δ i).continuousOn
   · exact (schauderSum_cont y δ).continuousOn
   · intro x hx
-    exact ne_of_gt (schauderSum_pos y δ hcover hx)
+    exact ne_of_gt (schauderSum_pos y δ (hcover hx))
 
 end Weights
 
@@ -250,7 +247,7 @@ private theorem schauderMap_maps {K : Set E} (hK_convex : Convex ℝ K)
     rw [schauderMap_coord]
     exact schauderW_nonneg y δ i _
   · simp_rw [schauderMap_coord]
-    exact schauderW_sum y δ hcover hfvK
+    exact schauderW_sum y δ (hcover hfvK)
 
 private theorem schauderMap_cont_on {K : Set E} (hK_convex : Convex ℝ K)
     (hymem : ∀ i, y i ∈ K) (hcover : K ⊆ ⋃ i, Metric.ball (y i) δ)
@@ -293,16 +290,15 @@ private theorem schauderFixedCoord (hK_convex : Convex ℝ K)
 
 /-- Approximate fixed point for every `δ > 0` (Schauder step B5). -/
 private theorem schauderApprox (hK_convex : Convex ℝ K)
-    (hymem : ∀ i, y i ∈ K) (hcover : K ⊆ ⋃ i, Metric.ball (y i) δ)
-    (hf_maps : Set.MapsTo f K K)
+    (hymem : ∀ i, y i ∈ K)
     {v : EuclideanSpace ℝ (Fin m)} (hvS : v ∈ schauderSimplex m)
     (hcoord : ∀ i, schauderW y δ i (f (schauderCenter y v)) = v i) :
     ∃ x ∈ K, ‖f x - x‖ ≤ δ := by
   have hcenterK : schauderCenter y v ∈ K :=
     schauderCenter_maps y hK_convex hymem hvS
-  have hfcenterK : f (schauderCenter y v) ∈ K := hf_maps hcenterK
-  have hsumW : ∑ i, schauderW y δ i (f (schauderCenter y v)) = 1 :=
-    schauderW_sum y δ hcover hfcenterK
+  have hsumW : ∑ i, schauderW y δ i (f (schauderCenter y v)) = 1 := by
+    rw [Finset.sum_congr rfl (fun i _ => hcoord i)]
+    exact hvS.2
   have hx_eq : schauderCenter y v
       = ∑ i, schauderW y δ i (f (schauderCenter y v)) • y i :=
     calc schauderCenter y v = ∑ i, v i • y i := rfl
@@ -337,8 +333,11 @@ private theorem schauderApprox (hK_convex : Convex ℝ K)
         · rw [hi, zero_mul, zero_mul]
         · have hpos : 0 < schauderW y δ i (f (schauderCenter y v)) :=
             lt_of_le_of_ne' (schauderW_nonneg y δ i _) hi
-          have hspos : 0 < schauderSum y δ (f (schauderCenter y v)) :=
-            schauderSum_pos y δ hcover hfcenterK
+          have hspos : 0 < schauderSum y δ (f (schauderCenter y v)) := by
+            refine lt_of_le_of_ne
+              (Finset.sum_nonneg fun j _ => schauderPhi_nonneg y δ j _) (fun h0 => hi ?_)
+            change schauderPhi y δ i _ / schauderSum y δ _ = 0
+            rw [← h0, div_zero]
           have hφ : 0 < schauderPhi y δ i (f (schauderCenter y v)) := by
             have e : schauderW y δ i (f (schauderCenter y v))
                   * schauderSum y δ (f (schauderCenter y v))
@@ -407,7 +406,7 @@ theorem schauder_fixedPoint
   obtain ⟨v, hvS, hcoord⟩ := schauderFixedCoord y (1 / ((k : ℝ) + 1)) f hK_convex
     hymem hcover hf_cont hf_maps hm
   obtain ⟨x, hxK, hxe⟩ := schauderApprox y (1 / ((k : ℝ) + 1)) f hK_convex hymem
-    hcover hf_maps hvS hcoord
+    hvS hcoord
   exact ⟨x, hxK, hxe⟩
 
 end MathlibExt.Analysis.FunctionalAnalysis.GeometricWanted

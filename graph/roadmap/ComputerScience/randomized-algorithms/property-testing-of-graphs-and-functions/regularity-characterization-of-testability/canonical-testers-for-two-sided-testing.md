@@ -1,10 +1,25 @@
 # Canonical testers for two-sided testing in the dense graph model
 
-A tester in the dense graph model is *canonical* if it chooses a set of vertices uniformly at random, queries all pairs inside it, and decides from the isomorphism class of the induced subgraph on the sample, from the proximity parameter $\varepsilon$ and from the number $n$ of vertices; it is then non-adaptive. This node covers the passage from an arbitrary tester of a graph property on $n$-vertex graphs, with two-sided error as on the linked testability page, to a canonical tester for the same property, with a sample whose size depends only on the number of queries of the original tester. The set of sample graphs that a canonical tester accepts may depend on $\varepsilon$ and $n$, and need not be the set of sample graphs that satisfy the property.
+Fix an integer $n\ge 1$, a real $\varepsilon>0$ and an isomorphism-invariant property
+$\mathcal P$ of simple graphs. A tester knows $n$ and $\varepsilon$. It must accept each
+$n$-vertex graph in $\mathcal P$ with probability at least $2/3$ and reject with probability
+at least $2/3$ each graph requiring at least $\varepsilon n^2$ edge changes to reach
+$\mathcal P$. If there is no such graph in $\mathcal P$ of order $n$, every input is far.
+There is no requirement on intermediate inputs.
 
-## Expansion
+Suppose such a tester makes at most $q$ adjacency queries per run, possibly adaptively,
+where $q\ge 0$ is an integer. Then there is a tester with the same two guarantees that
+samples a uniform set of
 
-Settle the exact form of the canonical tester for two-sided error before stating it as a theorem: the number of sample vertices, whether the decision on the sample is deterministic or randomized, and the error probabilities that the canonical tester keeps. The source below states, as its Lemma 4.2, a form with $2q$ sample vertices, hence $\binom{2q}{2}$ queries, a deterministic decision, and the same guarantee as the original tester making $q = q(\varepsilon, n)$ queries; it quotes the result from Goldreich and Trevisan. That form is to be checked against Goldreich and Trevisan's paper (not read; unverified), listed below, or another settling source. The proof that testable properties are regular-reducible, on its own page in this folder, uses the deterministic decision to define the set of accepted sample graphs, and is to be checked against the form settled here.
+$$
+s=\min\{n,18q\}
+$$
+
+vertices, queries all $\binom{s}{2}$ pairs in it and accepts exactly when the induced
+subgraph belongs to a fixed set of isomorphism classes on $s$ vertices. The set may depend
+on $n,\varepsilon$ and the tester. It need not consist of graphs satisfying $\mathcal P$.
+Only the sample is random. No uniform algorithm for computing the acceptance set is required.
+For $q=0$ the sample is empty. The bound is sufficient, not claimed optimal.
 
 ## Depends on
 
@@ -13,7 +28,15 @@ Settle the exact form of the canonical tester for two-sided error before stating
 
 ## Proof depends on
 
-None.
+- [Randomized simulation on an induced sample](randomized-simulation-on-an-induced-sample.md)
+- The binomial probability of at least five failures in nine independent trials.
+
+## Expansion
+
+Compare the exact constants and treatment of internal randomness in Goldreich and Trevisan
+with Lemma 4.2 in the authors’ version of Alon and coauthors. Distinguish the randomized
+$2q$ simulation from a deterministic decision at that size; see the
+[one-query separation](two-vertices-do-not-suffice-for-edgelessness.md).
 
 ## Related topics
 
@@ -21,6 +44,10 @@ None.
 
 ## Sources
 
-- N. Alon, E. Fischer, I. Newman and A. Shapira, "A combinatorial characterization of the testable graph properties: it's all about regularity", *SIAM Journal on Computing* 39(1):143–167, 2009, <https://doi.org/10.1137/060667177>, read in the authors' copy of the full version, <https://www.math.tau.ac.il/~asafico/charac.pdf>, which predates the journal version (its references list Fischer and Newman's SIAM paper as to appear); these locators follow that copy's numbering, and the journal version, whose numbering may differ, was not read: Lemma 4.2, which that paper attributes to Goldreich and Trevisan, extending Alon, Fischer, Krivelevich and Szegedy, and the paragraph after it with footnote 6 (the accepted sample graphs may depend on $\varepsilon$ and $n$ and differ from the property).
-- O. Goldreich and L. Trevisan, "Three theorems regarding testing graph properties", *Random Structures & Algorithms* 23(1):23–57, 2003, <https://doi.org/10.1002/rsa.10078> (not read; unverified).
-- N. Alon, E. Fischer, M. Krivelevich and M. Szegedy, "Efficient testing of large graphs", *Combinatorica* 20(4):451–476, 2000, <https://doi.org/10.1007/s004930070001> (not read; unverified).
+The $18q$ bound is derived here by amplification. For the testing model and comparison:
+
+- N. Alon, E. Fischer, I. Newman and A. Shapira, *A combinatorial characterization of the
+  testable graph properties: it's all about regularity*, DOI 10.1137/060667177, authors’ full
+  version, §1.1 and Lemma 4.2, for the testing model and the canonicalization question.
+- O. Goldreich and L. Trevisan, *Three theorems regarding testing graph properties*, Random Structures & Algorithms 23(1) (2003), 23–57, DOI 10.1002/rsa.10078.
+- N. Alon, E. Fischer, M. Krivelevich and M. Szegedy, *Efficient testing of large graphs*, Combinatorica 20(4) (2000), 451–476, DOI 10.1007/s004930070001.

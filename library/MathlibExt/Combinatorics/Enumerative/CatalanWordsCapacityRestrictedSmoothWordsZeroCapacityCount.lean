@@ -145,75 +145,8 @@ private theorem eval_one_eq_eval_two (n : ℕ) :
       (restrictedSmoothCapacityDist (n + 1) 2).eval 0 :=
   congrArg (fun p : ℤ[X] => p.eval 0) (dist_one n)
 
--- `raise_mem_iff`, `dry_two`, `hcap_raise` and `reduce_two` adapt the proof of
--- `restrictedSmoothCapacityDist_eval_zero` in
+-- `reduce_two` adapts the proof of `restrictedSmoothCapacityDist_eval_zero` in
 -- `MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero` to last letter `2`.
-private theorem raise_mem_iff {m : ℕ} {w : Fin (m + 1) → ℕ} (hp : ∀ j, 1 ≤ w j) :
-    (Fin.cons 1 fun j => w j + 1) ∈ restrictedSmoothWords (m + 2) ↔
-      w ∈ smoothWords (m + 1) := by
-  rw [mem_restrictedSmoothWords_iff, mem_smoothWords_iff]
-  constructor
-  · rintro ⟨_, _, hs⟩
-    have hz : w 0 = 1 := by
-      have h := hs 0 (0 : Fin (m + 1)).succ rfl
-      simp only [Fin.cons_zero, Fin.cons_succ] at h
-      have := hp 0
-      omega
-    refine ⟨hp, fun j hj => by rw [show j = 0 from Fin.ext hj, hz], fun a b hab => ?_⟩
-    have h := hs a.succ b.succ (by simp [hab])
-    simp only [Fin.cons_succ] at h
-    omega
-  · rintro ⟨_, h0, hs⟩
-    refine ⟨fun j => Fin.cases (by simp [Fin.cons_zero]) (fun v => by simp [Fin.cons_succ]) j,
-      fun j hj => by rw [show j = 0 from Fin.ext hj]; rfl, ?_⟩
-    intro a b hab
-    have hb : b ≠ 0 := by intro h; subst h; simp at hab
-    obtain ⟨b, rfl⟩ := Fin.exists_succ_eq_of_ne_zero hb
-    refine Fin.cases ?_ (fun a => ?_) a hab
-    · intro hab
-      have : b = 0 := Fin.ext (by simpa using hab)
-      simp [Fin.cons_zero, this, h0 0 rfl]
-    · intro hab
-      have h := hs a b (by simpa using hab)
-      have := hp a
-      simp only [Fin.cons_succ]
-      omega
-
-/-- A return to 1 would hold water between the forced second letter 2 and the final letter 2. -/
-private theorem dry_two {m : ℕ} {w : Fin (m + 2) → ℕ}
-    (hw : w ∈ restrictedSmoothWords (m + 2)) (he : w (Fin.last (m + 1)) = 2)
-    (hd : wordCapacity w = 0) (j : Fin (m + 1)) : 2 ≤ w j.succ := by
-  obtain ⟨hpos, hfirst, hstep⟩ := (mem_restrictedSmoothWords_iff _).mp hw
-  have hzero := hfirst 0 rfl
-  let one : Fin (m + 2) := (0 : Fin (m + 1)).succ
-  have htwo : w one = 2 := by
-    have := hstep 0 one rfl
-    have := hpos one
-    omega
-  by_contra! h
-  have hwj : w j.succ = 1 := by have := hpos j.succ; omega
-  have hj : one < j.succ := by
-    apply Fin.succ_lt_succ_iff.mpr
-    apply lt_of_le_of_ne (Fin.zero_le j)
-    intro e
-    have hh : w one = w j.succ := congrArg (fun k : Fin (m + 1) => w k.succ) e
-    omega
-  have hj' : j.succ < Fin.last (m + 1) := by
-    apply lt_of_le_of_ne (Fin.le_last j.succ)
-    intro e
-    have := congrArg w e
-    omega
-  have leftBound : w one ≤ (univ.filter (· < j.succ)).sup w :=
-    le_sup (mem_filter.mpr ⟨mem_univ _, hj⟩)
-  have rightBound : w (Fin.last (m + 1)) ≤ (univ.filter (j.succ < ·)).sup w :=
-    le_sup (mem_filter.mpr ⟨mem_univ _, hj'⟩)
-  rw [wordCapacity] at hd
-  have hterm := sum_eq_zero_iff.mp hd _ (mem_univ j.succ)
-  change min ((univ.filter (· < j.succ)).sup w) ((univ.filter (j.succ < ·)).sup w) - w j.succ = 0
-    at hterm
-  have hmin : 2 ≤ min ((univ.filter (· < j.succ)).sup w) ((univ.filter (j.succ < ·)).sup w) :=
-    le_min (by omega) (by omega)
-  omega
 
 /-- For a finite set `S` of words of length `k`, the capacity distribution of `S` evaluated at
 `0` is the number of words of `S` with capacity zero. -/
@@ -222,65 +155,24 @@ private theorem eval_capacityDist_zero {k : ℕ} (S : Finset (Fin k → ℕ)) :
   rw [capacityDist_eq_sum, Polynomial.eval_finsetSum]
   simp [zero_pow_eq]
 
+open RestrictedSmoothCapacityZero in
 private theorem reduce_two (m : ℕ) :
     (restrictedSmoothCapacityDist (m + 2) 2).eval 0 =
       (smoothCapacityDist (m + 1) 1).eval 0 := by
   let s := (wordsEndingIn (restrictedSmoothWords (m + 2)) 2)
   let t := (wordsEndingIn (smoothWords (m + 1)) 1)
   let dry (n : ℕ) (u : Fin n → ℕ) := wordCapacity u = 0
-  -- Prefixing `1` to the raised word adds no water: lowering both bounding maxima by one
-  -- gives the original maxima, including an empty maximum.
-  have hcap_raise : ∀ {k : ℕ} (w : Fin (k + 1) → ℕ),
-      wordCapacity (Fin.cons 1 fun j => w j + 1) = wordCapacity w := by
-    intro k w
-    have hsup (u : Finset (Fin (k + 2))) :
-        u.sup (Fin.cons 1 fun j => w j + 1) - 1 =
-          u.sup (fun x => (Fin.cons 1 fun j => w j + 1) x - 1) :=
-      apply_sup_eq_sup_comp_of_linearOrder (fun x : ℕ => x - 1)
-        (fun _ _ h => Nat.sub_le_sub_right h _) rfl
-    have hmap (u : Finset (Fin (k + 1))) :
-        (u.map (Fin.succEmb _)).sup (fun x => (Fin.cons 1 fun j => w j + 1) x - 1) =
-          u.sup w := by
-      rw [sup_map]
-      simp [Function.comp_def, Fin.cons_succ]
-    have hleft (j : Fin (k + 1)) :
-        univ.filter (· < j.succ) = insert 0 ((univ.filter (· < j)).map (Fin.succEmb _)) := by
-      ext x
-      refine Fin.cases ?_ (fun a => ?_) x
-      · simp
-      · simp [Fin.succ_lt_succ_iff]
-    have hright (j : Fin (k + 1)) :
-        univ.filter (j.succ < ·) = (univ.filter (j < ·)).map (Fin.succEmb _) := by
-      ext x
-      refine Fin.cases ?_ (fun a => ?_) x
-      · simp
-      · simp [Fin.succ_lt_succ_iff]
-    rw [wordCapacity, wordCapacity, Fin.sum_univ_succ]
-    have hempty : (univ.filter (· < (0 : Fin (k + 2)))) = ∅ := by simp
-    rw [hempty, sup_empty]
-    simp only [Nat.bot_eq_zero, zero_min, Nat.zero_sub, zero_add]
-    refine sum_congr rfl fun j _ => ?_
-    have hl : (univ.filter (· < j.succ)).sup (Fin.cons 1 fun j => w j + 1) - 1 =
-        (univ.filter (· < j)).sup w := by
-      rw [hsup, hleft, sup_insert, hmap]
-      simp [Fin.cons_zero]
-    have hr : (univ.filter (j.succ < ·)).sup (Fin.cons 1 fun j => w j + 1) - 1 =
-        (univ.filter (j < ·)).sup w := by
-      rw [hsup, hright, hmap]
-    change min ((univ.filter (· < j.succ)).sup (Fin.cons 1 fun j => w j + 1))
-      ((univ.filter (j.succ < ·)).sup (Fin.cons 1 fun j => w j + 1)) - (w j + 1) = _
-    omega
   have liftMem (w : Fin (m + 1) → ℕ) (hp : ∀ j, 1 ≤ w j) :
       (Fin.cons 1 fun j => w j + 1) ∈ s.filter (dry _) ↔ w ∈ t.filter (dry _) := by
-    simp only [s, t, dry, mem_filter, wordsEndingIn_eq_filter, hcap_raise, raise_mem_iff hp,
-      ← Fin.succ_last, Fin.cons_succ, Nat.reduceEqDiff]
+    simp only [s, t, dry, mem_filter, wordsEndingIn_eq_filter, capacity_raiseWord,
+      raise_mem_iff hp, ← Fin.succ_last, Fin.cons_succ, Nat.reduceEqDiff]
   have det (u : Fin (m + 2) → ℕ) (hu : u ∈ s.filter (dry _)) :
       (∀ j : Fin (m + 1), 1 ≤ u j.succ - 1) ∧
         (Fin.cons 1 fun j => u j.succ - 1 + 1) = u := by
     obtain ⟨hu', hd⟩ := mem_filter.mp hu
     simp only [s, wordsEndingIn_eq_filter, mem_filter] at hu'
     obtain ⟨hmem, hend⟩ := hu'
-    have ht := dry_two hmem hend hd
+    have ht := RestrictedSmoothCapacityZero.dry_tail_ge_two hmem hend.ge hd
     refine ⟨fun k => by have := ht k; omega, ?_⟩
     have h0 := ((mem_restrictedSmoothWords_iff _).mp hmem).2.1 0 rfl
     refine funext (Fin.cases (by simpa [Fin.cons_zero] using h0.symm) (fun k => ?_))

@@ -12,7 +12,15 @@ constant size through $D$.
 
 ## Depends on
 
+- [Number of segregating sites under infinite-sites mutation](seg-sites.md)
+- [Mean number of pairwise differences](../segregating-sites-and-pairwise-differences/mean-pair-diff.md)
+- [Tajima's constant $a_1$](../segregating-sites-and-pairwise-differences/tajima-a1.md)
 - [Tajima's D](../../../detecting-selection/tajima-s-d/tajima-d.md)
+
+## Proof depends on
+
+- [Tajima's $c_1$ vanishes for three genes](../../../detecting-selection/tajima-s-d/tajima-c1-three.md)
+- [Tajima's $c_2$ vanishes for three genes](../../../detecting-selection/tajima-s-d/tajima-c2-three.md)
 
 ## Expansion
 

@@ -12,7 +12,7 @@ $$
 C_k^{xy} = \frac{1}{J - 1}\sum_{j=1}^J \bigl(x_k^{f,(j)} - \bar{x}_k^f\bigr)\bigl(H_k(x_k^{f,(j)}) - \bar{y}_k^f\bigr)^{\top}, \qquad C_k^{yy} = \frac{1}{J - 1}\sum_{j=1}^J \bigl(H_k(x_k^{f,(j)}) - \bar{y}_k^f\bigr)\bigl(H_k(x_k^{f,(j)}) - \bar{y}_k^f\bigr)^{\top}.
 $$
 
-With empirical Kalman gain $K_k = C_k^{xy}(C_k^{yy} + R_k)^{-1}$ (well-defined because $C_k^{yy} \succeq 0$ and $R_k \succ 0$) and i.i.d. perturbations $\eta_k^{(j)} \sim \mathcal{N}(0, R_k)$, update each member by the [ensemble Kalman step](../../../Probability/bayesian-statistics/ensemble-kalman-inversion/eki-step.md)
+With empirical Kalman gain $K_k = C_k^{xy}(C_k^{yy} + R_k)^{-1}$ (well-defined because $C_k^{yy} \succeq 0$ and $R_k \succ 0$) and i.i.d. perturbations $\eta_k^{(j)} \sim \mathcal{N}(0, R_k)$, update each member by the [ensemble Kalman step](../../../Probability/bayesian-statistics/ensemble-kalman-inversion/eki-step.md) with covariance $\frac{J-1}{J}R_k$ and datum $y_k+\eta_k^{(j)}$ for member $j$. The covariance factor compensates for the linked step’s $1/J$ normalization, giving
 
 $$
 x_k^{a,(j)} = x_k^{f,(j)} + K_k\bigl(y_k + \eta_k^{(j)} - H_k(x_k^{f,(j)})\bigr),
@@ -22,15 +22,13 @@ generalizing the exact linear-Gaussian [Kalman filter update](../../../ComputerS
 
 **Forecast to step $k + 1$.** Propagate each analysis member forward through the forecast model: $x_{k+1}^{f,(j)} = \mathcal{M}_k(x_k^{a,(j)}) + \xi_k^{(j)}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ensemble mean](../../../Probability/bayesian-statistics/ensemble-kalman-inversion/ensemble-mean.md)
 - [One step of ensemble Kalman inversion](../../../Probability/bayesian-statistics/ensemble-kalman-inversion/eki-step.md)
 - [Kalman filter update](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

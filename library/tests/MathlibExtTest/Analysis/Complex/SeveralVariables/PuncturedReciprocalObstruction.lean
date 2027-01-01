@@ -22,7 +22,8 @@ namespace MathlibExtTest.Analysis.Complex.SeveralVariables.PuncturedReciprocalOb
 -- In particular no entire function takes these values on the punctured axis.
 example : ¬ ∃ g : EuclideanSpace ℂ (Fin 2) → ℂ,
     Differentiable ℂ g ∧ ∀ w : ℂ, w ≠ 0 → g !₂[0, w] = -1 / w :=
-  fun ⟨g, hg, hgw⟩ ↦ not_exists_differentiableAt_eq_neg_inv ⟨g, fun p _ ↦ hg p, hgw⟩
+  fun ⟨g, hg, hgw⟩ ↦ not_exists_differentiableAt_eq_neg_inv
+    ⟨g, fun p _ ↦ hg p, (eventually_nhdsWithin_of_forall fun w hw ↦ hgw w hw).frequently⟩
 
 -- Off the hyperplane `w = 0` the function `-1 / w` is holomorphic and has these values, so what
 -- fails is holomorphy at the points `(z, 0)` with `z ≠ 0`.

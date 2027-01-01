@@ -23,4 +23,4 @@ case $\alpha = 0$ included). Then $u = v$ on $\Omega$.
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), Corollary 2.11, §2.2, p. 25, [author's copy](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf).
+- J. K. Hunter, *Notes on Partial Differential Equations*, lecture notes, University of California, Davis (revised 2014), Corollary 2.11, §2.2, p. 25.

@@ -2192,6 +2192,21 @@ private lemma grow (k : K) (i : I k) (x : G)
   rcases e with z|⟨a,ha,ea⟩
   · exact Or.inl (member.mpr z)
   · exact Or.inr ⟨a,inList.mp ha,ea⟩
+
+/-- Suppose `okay` and all `advance` checks pass on the block of `width` indices starting
+at `start` modulo `num k`, and also at `i : I k` if `start + width ≤ i.val`. Then these
+checks pass at `i` whenever `start ≤ i.val`. -/
+private lemma growBlock {k : K} {i : I k} {start width : ℕ}
+    (block : letI : NeZero (num k) := ⟨Nat.ne_zero_of_lt i.isLt⟩
+      ∀ q : Fin width, let j := Fin.ofNat (num k) (start + q.val)
+        okay k j = true ∧ ∀ x : G, advance k j x = true)
+    (tail : start + width ≤ i.val → okay k i = true ∧ ∀ x : G, advance k i x = true)
+    (lo : start ≤ i.val) : okay k i = true ∧ ∀ x : G, advance k i x = true := by
+  rcases lt_or_ge i.val (start + width) with hi | hi
+  · have h := block ⟨i.val - start, Nat.sub_lt_left_of_lt_add lo hi⟩
+    simpa only [Nat.add_sub_of_le lo, Fin.ofNat_val_eq_self] using h
+  · exact tail hi
+
 private lemma grow0at0 : ∀ q:Fin 8,let i:=Fin.ofNat 169 (0+q.val)
 okay 0 i=true ∧ ∀ x:G,advance 0 i x=true := by decide +kernel
 private lemma grow0at8 : ∀ q:Fin 8,let i:=Fin.ofNat 169 (8+q.val)
@@ -2237,94 +2252,29 @@ okay 0 i=true ∧ ∀ x:G,advance 0 i x=true := by decide +kernel
 private lemma grow0at168 : ∀ q:Fin 1,let i:=Fin.ofNat 169 (168+q.val)
 okay 0 i=true ∧ ∀ x:G,advance 0 i x=true := by decide +kernel
 private lemma gd0 (i : I 0) : okay 0 i=true ∧ ∀ x:G,advance 0 i x=true := by
-  have hi : i.val<169 := i.isLt
-  by_cases le0:i.val<8
-  · let q:Fin 8:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 169 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at0 q
-  by_cases le8:i.val<16
-  · let q:Fin 8:=⟨i.val-8,by omega⟩
-    have e:Fin.ofNat 169 (8+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at8 q
-  by_cases le16:i.val<24
-  · let q:Fin 8:=⟨i.val-16,by omega⟩
-    have e:Fin.ofNat 169 (16+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at16 q
-  by_cases le24:i.val<32
-  · let q:Fin 8:=⟨i.val-24,by omega⟩
-    have e:Fin.ofNat 169 (24+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at24 q
-  by_cases le32:i.val<40
-  · let q:Fin 8:=⟨i.val-32,by omega⟩
-    have e:Fin.ofNat 169 (32+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at32 q
-  by_cases le40:i.val<48
-  · let q:Fin 8:=⟨i.val-40,by omega⟩
-    have e:Fin.ofNat 169 (40+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at40 q
-  by_cases le48:i.val<56
-  · let q:Fin 8:=⟨i.val-48,by omega⟩
-    have e:Fin.ofNat 169 (48+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at48 q
-  by_cases le56:i.val<64
-  · let q:Fin 8:=⟨i.val-56,by omega⟩
-    have e:Fin.ofNat 169 (56+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at56 q
-  by_cases le64:i.val<72
-  · let q:Fin 8:=⟨i.val-64,by omega⟩
-    have e:Fin.ofNat 169 (64+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at64 q
-  by_cases le72:i.val<80
-  · let q:Fin 8:=⟨i.val-72,by omega⟩
-    have e:Fin.ofNat 169 (72+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at72 q
-  by_cases le80:i.val<88
-  · let q:Fin 8:=⟨i.val-80,by omega⟩
-    have e:Fin.ofNat 169 (80+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at80 q
-  by_cases le88:i.val<96
-  · let q:Fin 8:=⟨i.val-88,by omega⟩
-    have e:Fin.ofNat 169 (88+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at88 q
-  by_cases le96:i.val<104
-  · let q:Fin 8:=⟨i.val-96,by omega⟩
-    have e:Fin.ofNat 169 (96+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at96 q
-  by_cases le104:i.val<112
-  · let q:Fin 8:=⟨i.val-104,by omega⟩
-    have e:Fin.ofNat 169 (104+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at104 q
-  by_cases le112:i.val<120
-  · let q:Fin 8:=⟨i.val-112,by omega⟩
-    have e:Fin.ofNat 169 (112+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at112 q
-  by_cases le120:i.val<128
-  · let q:Fin 8:=⟨i.val-120,by omega⟩
-    have e:Fin.ofNat 169 (120+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at120 q
-  by_cases le128:i.val<136
-  · let q:Fin 8:=⟨i.val-128,by omega⟩
-    have e:Fin.ofNat 169 (128+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at128 q
-  by_cases le136:i.val<144
-  · let q:Fin 8:=⟨i.val-136,by omega⟩
-    have e:Fin.ofNat 169 (136+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at136 q
-  by_cases le144:i.val<152
-  · let q:Fin 8:=⟨i.val-144,by omega⟩
-    have e:Fin.ofNat 169 (144+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at144 q
-  by_cases le152:i.val<160
-  · let q:Fin 8:=⟨i.val-152,by omega⟩
-    have e:Fin.ofNat 169 (152+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at152 q
-  by_cases le160:i.val<168
-  · let q:Fin 8:=⟨i.val-160,by omega⟩
-    have e:Fin.ofNat 169 (160+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow0at160 q
-  let q:Fin 1:=⟨i.val-168,by omega⟩
-  have e:Fin.ofNat 169 (168+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow0at168 q
+  refine growBlock grow0at0 ?_ (Nat.zero_le _)
+  refine growBlock grow0at8 ?_
+  refine growBlock grow0at16 ?_
+  refine growBlock grow0at24 ?_
+  refine growBlock grow0at32 ?_
+  refine growBlock grow0at40 ?_
+  refine growBlock grow0at48 ?_
+  refine growBlock grow0at56 ?_
+  refine growBlock grow0at64 ?_
+  refine growBlock grow0at72 ?_
+  refine growBlock grow0at80 ?_
+  refine growBlock grow0at88 ?_
+  refine growBlock grow0at96 ?_
+  refine growBlock grow0at104 ?_
+  refine growBlock grow0at112 ?_
+  refine growBlock grow0at120 ?_
+  refine growBlock grow0at128 ?_
+  refine growBlock grow0at136 ?_
+  refine growBlock grow0at144 ?_
+  refine growBlock grow0at152 ?_
+  refine growBlock grow0at160 ?_
+  refine growBlock grow0at168 ?_
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma grow1at0 : ∀ q:Fin 8,let i:=Fin.ofNat 249 (0+q.val)
 okay 1 i=true ∧ ∀ x:G,advance 1 i x=true := by decide +kernel
 private lemma grow1at8 : ∀ q:Fin 8,let i:=Fin.ofNat 249 (8+q.val)
@@ -2390,134 +2340,39 @@ okay 1 i=true ∧ ∀ x:G,advance 1 i x=true := by decide +kernel
 private lemma grow1at248 : ∀ q:Fin 1,let i:=Fin.ofNat 249 (248+q.val)
 okay 1 i=true ∧ ∀ x:G,advance 1 i x=true := by decide +kernel
 private lemma gd1 (i : I 1) : okay 1 i=true ∧ ∀ x:G,advance 1 i x=true := by
-  have hi : i.val<249 := i.isLt
-  by_cases le0:i.val<8
-  · let q:Fin 8:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 249 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at0 q
-  by_cases le8:i.val<16
-  · let q:Fin 8:=⟨i.val-8,by omega⟩
-    have e:Fin.ofNat 249 (8+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at8 q
-  by_cases le16:i.val<24
-  · let q:Fin 8:=⟨i.val-16,by omega⟩
-    have e:Fin.ofNat 249 (16+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at16 q
-  by_cases le24:i.val<32
-  · let q:Fin 8:=⟨i.val-24,by omega⟩
-    have e:Fin.ofNat 249 (24+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at24 q
-  by_cases le32:i.val<40
-  · let q:Fin 8:=⟨i.val-32,by omega⟩
-    have e:Fin.ofNat 249 (32+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at32 q
-  by_cases le40:i.val<48
-  · let q:Fin 8:=⟨i.val-40,by omega⟩
-    have e:Fin.ofNat 249 (40+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at40 q
-  by_cases le48:i.val<56
-  · let q:Fin 8:=⟨i.val-48,by omega⟩
-    have e:Fin.ofNat 249 (48+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at48 q
-  by_cases le56:i.val<64
-  · let q:Fin 8:=⟨i.val-56,by omega⟩
-    have e:Fin.ofNat 249 (56+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at56 q
-  by_cases le64:i.val<72
-  · let q:Fin 8:=⟨i.val-64,by omega⟩
-    have e:Fin.ofNat 249 (64+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at64 q
-  by_cases le72:i.val<80
-  · let q:Fin 8:=⟨i.val-72,by omega⟩
-    have e:Fin.ofNat 249 (72+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at72 q
-  by_cases le80:i.val<88
-  · let q:Fin 8:=⟨i.val-80,by omega⟩
-    have e:Fin.ofNat 249 (80+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at80 q
-  by_cases le88:i.val<96
-  · let q:Fin 8:=⟨i.val-88,by omega⟩
-    have e:Fin.ofNat 249 (88+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at88 q
-  by_cases le96:i.val<104
-  · let q:Fin 8:=⟨i.val-96,by omega⟩
-    have e:Fin.ofNat 249 (96+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at96 q
-  by_cases le104:i.val<112
-  · let q:Fin 8:=⟨i.val-104,by omega⟩
-    have e:Fin.ofNat 249 (104+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at104 q
-  by_cases le112:i.val<120
-  · let q:Fin 8:=⟨i.val-112,by omega⟩
-    have e:Fin.ofNat 249 (112+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at112 q
-  by_cases le120:i.val<128
-  · let q:Fin 8:=⟨i.val-120,by omega⟩
-    have e:Fin.ofNat 249 (120+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at120 q
-  by_cases le128:i.val<136
-  · let q:Fin 8:=⟨i.val-128,by omega⟩
-    have e:Fin.ofNat 249 (128+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at128 q
-  by_cases le136:i.val<144
-  · let q:Fin 8:=⟨i.val-136,by omega⟩
-    have e:Fin.ofNat 249 (136+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at136 q
-  by_cases le144:i.val<152
-  · let q:Fin 8:=⟨i.val-144,by omega⟩
-    have e:Fin.ofNat 249 (144+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at144 q
-  by_cases le152:i.val<160
-  · let q:Fin 8:=⟨i.val-152,by omega⟩
-    have e:Fin.ofNat 249 (152+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at152 q
-  by_cases le160:i.val<168
-  · let q:Fin 8:=⟨i.val-160,by omega⟩
-    have e:Fin.ofNat 249 (160+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at160 q
-  by_cases le168:i.val<176
-  · let q:Fin 8:=⟨i.val-168,by omega⟩
-    have e:Fin.ofNat 249 (168+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at168 q
-  by_cases le176:i.val<184
-  · let q:Fin 8:=⟨i.val-176,by omega⟩
-    have e:Fin.ofNat 249 (176+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at176 q
-  by_cases le184:i.val<192
-  · let q:Fin 8:=⟨i.val-184,by omega⟩
-    have e:Fin.ofNat 249 (184+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at184 q
-  by_cases le192:i.val<200
-  · let q:Fin 8:=⟨i.val-192,by omega⟩
-    have e:Fin.ofNat 249 (192+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at192 q
-  by_cases le200:i.val<208
-  · let q:Fin 8:=⟨i.val-200,by omega⟩
-    have e:Fin.ofNat 249 (200+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at200 q
-  by_cases le208:i.val<216
-  · let q:Fin 8:=⟨i.val-208,by omega⟩
-    have e:Fin.ofNat 249 (208+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at208 q
-  by_cases le216:i.val<224
-  · let q:Fin 8:=⟨i.val-216,by omega⟩
-    have e:Fin.ofNat 249 (216+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at216 q
-  by_cases le224:i.val<232
-  · let q:Fin 8:=⟨i.val-224,by omega⟩
-    have e:Fin.ofNat 249 (224+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at224 q
-  by_cases le232:i.val<240
-  · let q:Fin 8:=⟨i.val-232,by omega⟩
-    have e:Fin.ofNat 249 (232+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at232 q
-  by_cases le240:i.val<248
-  · let q:Fin 8:=⟨i.val-240,by omega⟩
-    have e:Fin.ofNat 249 (240+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow1at240 q
-  let q:Fin 1:=⟨i.val-248,by omega⟩
-  have e:Fin.ofNat 249 (248+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow1at248 q
+  refine growBlock grow1at0 ?_ (Nat.zero_le _)
+  refine growBlock grow1at8 ?_
+  refine growBlock grow1at16 ?_
+  refine growBlock grow1at24 ?_
+  refine growBlock grow1at32 ?_
+  refine growBlock grow1at40 ?_
+  refine growBlock grow1at48 ?_
+  refine growBlock grow1at56 ?_
+  refine growBlock grow1at64 ?_
+  refine growBlock grow1at72 ?_
+  refine growBlock grow1at80 ?_
+  refine growBlock grow1at88 ?_
+  refine growBlock grow1at96 ?_
+  refine growBlock grow1at104 ?_
+  refine growBlock grow1at112 ?_
+  refine growBlock grow1at120 ?_
+  refine growBlock grow1at128 ?_
+  refine growBlock grow1at136 ?_
+  refine growBlock grow1at144 ?_
+  refine growBlock grow1at152 ?_
+  refine growBlock grow1at160 ?_
+  refine growBlock grow1at168 ?_
+  refine growBlock grow1at176 ?_
+  refine growBlock grow1at184 ?_
+  refine growBlock grow1at192 ?_
+  refine growBlock grow1at200 ?_
+  refine growBlock grow1at208 ?_
+  refine growBlock grow1at216 ?_
+  refine growBlock grow1at224 ?_
+  refine growBlock grow1at232 ?_
+  refine growBlock grow1at240 ?_
+  refine growBlock grow1at248 ?_
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma grow2at0 : ∀ q:Fin 8,let i:=Fin.ofNat 49 (0+q.val)
 okay 2 i=true ∧ ∀ x:G,advance 2 i x=true := by decide +kernel
 private lemma grow2at8 : ∀ q:Fin 8,let i:=Fin.ofNat 49 (8+q.val)
@@ -2533,34 +2388,14 @@ okay 2 i=true ∧ ∀ x:G,advance 2 i x=true := by decide +kernel
 private lemma grow2at48 : ∀ q:Fin 1,let i:=Fin.ofNat 49 (48+q.val)
 okay 2 i=true ∧ ∀ x:G,advance 2 i x=true := by decide +kernel
 private lemma gd2 (i : I 2) : okay 2 i=true ∧ ∀ x:G,advance 2 i x=true := by
-  have hi : i.val<49 := i.isLt
-  by_cases le0:i.val<8
-  · let q:Fin 8:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 49 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow2at0 q
-  by_cases le8:i.val<16
-  · let q:Fin 8:=⟨i.val-8,by omega⟩
-    have e:Fin.ofNat 49 (8+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow2at8 q
-  by_cases le16:i.val<24
-  · let q:Fin 8:=⟨i.val-16,by omega⟩
-    have e:Fin.ofNat 49 (16+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow2at16 q
-  by_cases le24:i.val<32
-  · let q:Fin 8:=⟨i.val-24,by omega⟩
-    have e:Fin.ofNat 49 (24+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow2at24 q
-  by_cases le32:i.val<40
-  · let q:Fin 8:=⟨i.val-32,by omega⟩
-    have e:Fin.ofNat 49 (32+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow2at32 q
-  by_cases le40:i.val<48
-  · let q:Fin 8:=⟨i.val-40,by omega⟩
-    have e:Fin.ofNat 49 (40+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow2at40 q
-  let q:Fin 1:=⟨i.val-48,by omega⟩
-  have e:Fin.ofNat 49 (48+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow2at48 q
+  refine growBlock grow2at0 ?_ (Nat.zero_le _)
+  refine growBlock grow2at8 ?_
+  refine growBlock grow2at16 ?_
+  refine growBlock grow2at24 ?_
+  refine growBlock grow2at32 ?_
+  refine growBlock grow2at40 ?_
+  refine growBlock grow2at48 ?_
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma grow3at0 : ∀ q:Fin 8,let i:=Fin.ofNat 81 (0+q.val)
 okay 3 i=true ∧ ∀ x:G,advance 3 i x=true := by decide +kernel
 private lemma grow3at8 : ∀ q:Fin 8,let i:=Fin.ofNat 81 (8+q.val)
@@ -2584,50 +2419,18 @@ okay 3 i=true ∧ ∀ x:G,advance 3 i x=true := by decide +kernel
 private lemma grow3at80 : ∀ q:Fin 1,let i:=Fin.ofNat 81 (80+q.val)
 okay 3 i=true ∧ ∀ x:G,advance 3 i x=true := by decide +kernel
 private lemma gd3 (i : I 3) : okay 3 i=true ∧ ∀ x:G,advance 3 i x=true := by
-  have hi : i.val<81 := i.isLt
-  by_cases le0:i.val<8
-  · let q:Fin 8:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 81 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at0 q
-  by_cases le8:i.val<16
-  · let q:Fin 8:=⟨i.val-8,by omega⟩
-    have e:Fin.ofNat 81 (8+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at8 q
-  by_cases le16:i.val<24
-  · let q:Fin 8:=⟨i.val-16,by omega⟩
-    have e:Fin.ofNat 81 (16+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at16 q
-  by_cases le24:i.val<32
-  · let q:Fin 8:=⟨i.val-24,by omega⟩
-    have e:Fin.ofNat 81 (24+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at24 q
-  by_cases le32:i.val<40
-  · let q:Fin 8:=⟨i.val-32,by omega⟩
-    have e:Fin.ofNat 81 (32+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at32 q
-  by_cases le40:i.val<48
-  · let q:Fin 8:=⟨i.val-40,by omega⟩
-    have e:Fin.ofNat 81 (40+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at40 q
-  by_cases le48:i.val<56
-  · let q:Fin 8:=⟨i.val-48,by omega⟩
-    have e:Fin.ofNat 81 (48+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at48 q
-  by_cases le56:i.val<64
-  · let q:Fin 8:=⟨i.val-56,by omega⟩
-    have e:Fin.ofNat 81 (56+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at56 q
-  by_cases le64:i.val<72
-  · let q:Fin 8:=⟨i.val-64,by omega⟩
-    have e:Fin.ofNat 81 (64+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at64 q
-  by_cases le72:i.val<80
-  · let q:Fin 8:=⟨i.val-72,by omega⟩
-    have e:Fin.ofNat 81 (72+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow3at72 q
-  let q:Fin 1:=⟨i.val-80,by omega⟩
-  have e:Fin.ofNat 81 (80+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow3at80 q
+  refine growBlock grow3at0 ?_ (Nat.zero_le _)
+  refine growBlock grow3at8 ?_
+  refine growBlock grow3at16 ?_
+  refine growBlock grow3at24 ?_
+  refine growBlock grow3at32 ?_
+  refine growBlock grow3at40 ?_
+  refine growBlock grow3at48 ?_
+  refine growBlock grow3at56 ?_
+  refine growBlock grow3at64 ?_
+  refine growBlock grow3at72 ?_
+  refine growBlock grow3at80 ?_
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma grow4at0 : ∀ q:Fin 8,let i:=Fin.ofNat 17 (0+q.val)
 okay 4 i=true ∧ ∀ x:G,advance 4 i x=true := by decide +kernel
 private lemma grow4at8 : ∀ q:Fin 8,let i:=Fin.ofNat 17 (8+q.val)
@@ -2635,18 +2438,10 @@ okay 4 i=true ∧ ∀ x:G,advance 4 i x=true := by decide +kernel
 private lemma grow4at16 : ∀ q:Fin 1,let i:=Fin.ofNat 17 (16+q.val)
 okay 4 i=true ∧ ∀ x:G,advance 4 i x=true := by decide +kernel
 private lemma gd4 (i : I 4) : okay 4 i=true ∧ ∀ x:G,advance 4 i x=true := by
-  have hi : i.val<17 := i.isLt
-  by_cases le0:i.val<8
-  · let q:Fin 8:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 17 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow4at0 q
-  by_cases le8:i.val<16
-  · let q:Fin 8:=⟨i.val-8,by omega⟩
-    have e:Fin.ofNat 17 (8+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow4at8 q
-  let q:Fin 1:=⟨i.val-16,by omega⟩
-  have e:Fin.ofNat 17 (16+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow4at16 q
+  refine growBlock grow4at0 ?_ (Nat.zero_le _)
+  refine growBlock grow4at8 ?_
+  refine growBlock grow4at16 ?_
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma grow5at0 : ∀ q:Fin 8,let i:=Fin.ofNat 129 (0+q.val)
 okay 5 i=true ∧ ∀ x:G,advance 5 i x=true := by decide +kernel
 private lemma grow5at8 : ∀ q:Fin 8,let i:=Fin.ofNat 129 (8+q.val)
@@ -2682,74 +2477,24 @@ okay 5 i=true ∧ ∀ x:G,advance 5 i x=true := by decide +kernel
 private lemma grow5at128 : ∀ q:Fin 1,let i:=Fin.ofNat 129 (128+q.val)
 okay 5 i=true ∧ ∀ x:G,advance 5 i x=true := by decide +kernel
 private lemma gd5 (i : I 5) : okay 5 i=true ∧ ∀ x:G,advance 5 i x=true := by
-  have hi : i.val<129 := i.isLt
-  by_cases le0:i.val<8
-  · let q:Fin 8:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 129 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at0 q
-  by_cases le8:i.val<16
-  · let q:Fin 8:=⟨i.val-8,by omega⟩
-    have e:Fin.ofNat 129 (8+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at8 q
-  by_cases le16:i.val<24
-  · let q:Fin 8:=⟨i.val-16,by omega⟩
-    have e:Fin.ofNat 129 (16+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at16 q
-  by_cases le24:i.val<32
-  · let q:Fin 8:=⟨i.val-24,by omega⟩
-    have e:Fin.ofNat 129 (24+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at24 q
-  by_cases le32:i.val<40
-  · let q:Fin 8:=⟨i.val-32,by omega⟩
-    have e:Fin.ofNat 129 (32+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at32 q
-  by_cases le40:i.val<48
-  · let q:Fin 8:=⟨i.val-40,by omega⟩
-    have e:Fin.ofNat 129 (40+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at40 q
-  by_cases le48:i.val<56
-  · let q:Fin 8:=⟨i.val-48,by omega⟩
-    have e:Fin.ofNat 129 (48+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at48 q
-  by_cases le56:i.val<64
-  · let q:Fin 8:=⟨i.val-56,by omega⟩
-    have e:Fin.ofNat 129 (56+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at56 q
-  by_cases le64:i.val<72
-  · let q:Fin 8:=⟨i.val-64,by omega⟩
-    have e:Fin.ofNat 129 (64+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at64 q
-  by_cases le72:i.val<80
-  · let q:Fin 8:=⟨i.val-72,by omega⟩
-    have e:Fin.ofNat 129 (72+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at72 q
-  by_cases le80:i.val<88
-  · let q:Fin 8:=⟨i.val-80,by omega⟩
-    have e:Fin.ofNat 129 (80+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at80 q
-  by_cases le88:i.val<96
-  · let q:Fin 8:=⟨i.val-88,by omega⟩
-    have e:Fin.ofNat 129 (88+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at88 q
-  by_cases le96:i.val<104
-  · let q:Fin 8:=⟨i.val-96,by omega⟩
-    have e:Fin.ofNat 129 (96+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at96 q
-  by_cases le104:i.val<112
-  · let q:Fin 8:=⟨i.val-104,by omega⟩
-    have e:Fin.ofNat 129 (104+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at104 q
-  by_cases le112:i.val<120
-  · let q:Fin 8:=⟨i.val-112,by omega⟩
-    have e:Fin.ofNat 129 (112+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at112 q
-  by_cases le120:i.val<128
-  · let q:Fin 8:=⟨i.val-120,by omega⟩
-    have e:Fin.ofNat 129 (120+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow5at120 q
-  let q:Fin 1:=⟨i.val-128,by omega⟩
-  have e:Fin.ofNat 129 (128+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow5at128 q
+  refine growBlock grow5at0 ?_ (Nat.zero_le _)
+  refine growBlock grow5at8 ?_
+  refine growBlock grow5at16 ?_
+  refine growBlock grow5at24 ?_
+  refine growBlock grow5at32 ?_
+  refine growBlock grow5at40 ?_
+  refine growBlock grow5at48 ?_
+  refine growBlock grow5at56 ?_
+  refine growBlock grow5at64 ?_
+  refine growBlock grow5at72 ?_
+  refine growBlock grow5at80 ?_
+  refine growBlock grow5at88 ?_
+  refine growBlock grow5at96 ?_
+  refine growBlock grow5at104 ?_
+  refine growBlock grow5at112 ?_
+  refine growBlock grow5at120 ?_
+  refine growBlock grow5at128 ?_
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma grow6at0 : ∀ q:Fin 8,let i:=Fin.ofNat 29 (0+q.val)
 okay 6 i=true ∧ ∀ x:G,advance 6 i x=true := by decide +kernel
 private lemma grow6at8 : ∀ q:Fin 8,let i:=Fin.ofNat 29 (8+q.val)
@@ -2759,22 +2504,11 @@ okay 6 i=true ∧ ∀ x:G,advance 6 i x=true := by decide +kernel
 private lemma grow6at24 : ∀ q:Fin 5,let i:=Fin.ofNat 29 (24+q.val)
 okay 6 i=true ∧ ∀ x:G,advance 6 i x=true := by decide +kernel
 private lemma gd6 (i : I 6) : okay 6 i=true ∧ ∀ x:G,advance 6 i x=true := by
-  have hi : i.val<29 := i.isLt
-  by_cases le0:i.val<8
-  · let q:Fin 8:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 29 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow6at0 q
-  by_cases le8:i.val<16
-  · let q:Fin 8:=⟨i.val-8,by omega⟩
-    have e:Fin.ofNat 29 (8+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow6at8 q
-  by_cases le16:i.val<24
-  · let q:Fin 8:=⟨i.val-16,by omega⟩
-    have e:Fin.ofNat 29 (16+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow6at16 q
-  let q:Fin 5:=⟨i.val-24,by omega⟩
-  have e:Fin.ofNat 29 (24+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow6at24 q
+  refine growBlock grow6at0 ?_ (Nat.zero_le _)
+  refine growBlock grow6at8 ?_
+  refine growBlock grow6at16 ?_
+  refine growBlock grow6at24 ?_
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma grow7at0 : ∀ q:Fin 8,let i:=Fin.ofNat 37 (0+q.val)
 okay 7 i=true ∧ ∀ x:G,advance 7 i x=true := by decide +kernel
 private lemma grow7at8 : ∀ q:Fin 8,let i:=Fin.ofNat 37 (8+q.val)
@@ -2786,33 +2520,17 @@ okay 7 i=true ∧ ∀ x:G,advance 7 i x=true := by decide +kernel
 private lemma grow7at32 : ∀ q:Fin 5,let i:=Fin.ofNat 37 (32+q.val)
 okay 7 i=true ∧ ∀ x:G,advance 7 i x=true := by decide +kernel
 private lemma gd7 (i : I 7) : okay 7 i=true ∧ ∀ x:G,advance 7 i x=true := by
-  have hi : i.val<37 := i.isLt
-  by_cases le0:i.val<8
-  · let q:Fin 8:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 37 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow7at0 q
-  by_cases le8:i.val<16
-  · let q:Fin 8:=⟨i.val-8,by omega⟩
-    have e:Fin.ofNat 37 (8+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow7at8 q
-  by_cases le16:i.val<24
-  · let q:Fin 8:=⟨i.val-16,by omega⟩
-    have e:Fin.ofNat 37 (16+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow7at16 q
-  by_cases le24:i.val<32
-  · let q:Fin 8:=⟨i.val-24,by omega⟩
-    have e:Fin.ofNat 37 (24+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-    exact e ▸ grow7at24 q
-  let q:Fin 5:=⟨i.val-32,by omega⟩
-  have e:Fin.ofNat 37 (32+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow7at32 q
+  refine growBlock grow7at0 ?_ (Nat.zero_le _)
+  refine growBlock grow7at8 ?_
+  refine growBlock grow7at16 ?_
+  refine growBlock grow7at24 ?_
+  refine growBlock grow7at32 ?_
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma grow8at0 : ∀ q:Fin 7,let i:=Fin.ofNat 7 (0+q.val)
 okay 8 i=true ∧ ∀ x:G,advance 8 i x=true := by decide +kernel
 private lemma gd8 (i : I 8) : okay 8 i=true ∧ ∀ x:G,advance 8 i x=true := by
-  have hi : i.val<7 := i.isLt
-  let q:Fin 7:=⟨i.val-0,by omega⟩
-  have e:Fin.ofNat 7 (0+q.val)=i := by apply Fin.ext; dsimp [q,Fin.ofNat]; omega
-  exact e ▸ grow8at0 q
+  refine growBlock grow8at0 ?_ (Nat.zero_le _)
+  exact fun h => (Nat.not_le_of_gt i.isLt h).elim
 private lemma gd (k : K) (i : I k) : okay k i=true ∧ ∀ x:G,advance k i x=true := by
   fin_cases k
   · exact gd0 i

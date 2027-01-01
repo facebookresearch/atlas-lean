@@ -6,6 +6,14 @@ $$\operatorname{Res}_{z=a}\left(h(z)\frac{f'(z)}{f(z)}\right)=m\,h(a).$$
 
 The singular part is $m h(a)/(z-a)$; it may vanish when $h(a)=0$.
 
+Indeed, taking the logarithmic derivative of $f(z)=(z-a)^mF(z)$ gives, for $z\ne a$ near $a$,
+
+$$h(z)\frac{f'(z)}{f(z)}=\frac{m\,h(a)}{z-a}+m\,\frac{h(z)-h(a)}{z-a}+h(z)\frac{F'(z)}{F(z)}.$$
+
+The second term extends holomorphically to $a$, with the value $m\,h'(a)$, and so does the third, because $F$ has no zero near $a$. If $h(a)=0$, the first term is zero and the singularity is removable.
+
+In several variables this is used on a slice: let $f$ now be holomorphic near $(z'_0,a)$ in $\mathbb C^n\times\mathbb C$, and let the slice $g(w)=f(z'_0,w)$ have a zero of multiplicity $r\ge1$ at $a$. Then $h g'/g$ has at most a simple pole at $a$, with residue $r\,h(a)$.
+
 ## Depends on
 
 - [Holomorphic function](../../../cauchy-riemann-equations/holomorphic-function.md)

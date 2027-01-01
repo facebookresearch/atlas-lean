@@ -191,9 +191,9 @@ of this statement: if moreover `-d` is a fundamental discriminant with `d > 4`, 
 `d = 4` the leading term of `x² + y²` and the pair `(0, 1)` both count in `b₁`, so `b₁ = 2`, while
 the coefficient of `ζ_K(s)/ζ(2s)` at `1` is `1`.
 
-Source: recomputed; Oesterlé expands `φ` in J. Oesterlé, *Nombres de classes des corps
-quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque 121–122 (1985), 309–323,
-§3.4 (p. 317), using his (1.3.1)–(1.3.2) (p. 312). -/
+Source: recomputed; Oesterlé expands `φ` in [J. Oesterlé, *Nombres de classes des corps
+quadratiques imaginaires* (§3.4, p. 317)][oesterle1985nombres], using his (1.3.1)–(1.3.2)
+(p. 312). -/
 theorem LSeries_oesterleDominatingSeries_eq (R : Finset (ℤ × ℤ × ℤ))
     (hR : ∀ q ∈ R, 0 < q.1 ∧ q.2.1 ^ 2 - 4 * q.1 * q.2.2 < 0) (U : ℝ) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (fun n => (zetaTwoSqCoeffs n : ℂ)) s ∧

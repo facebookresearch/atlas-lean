@@ -28,6 +28,11 @@ Atlas TCS canon roadmap, built on the Le Cam two-point bound.
 
 Source: Tsybakov, Introduction to Nonparametric Estimation
 (2009), Section 2.3.
+
+`fano_list_finite` extends the bound to list estimators, which answer with a set of at most `k`
+hypotheses: their average probability of missing the true hypothesis is at least
+`1 - (β + log 2) / log (M / k)`, for `1 ≤ k < M`. Its proof reuses the mutual-information identity
+and bound of `fano_finite`; only the bound on the conditional entropy changes.
 -/
 
 open Finset
@@ -599,3 +604,136 @@ theorem fano_finite {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq ι]
     rw [le_div_iff₀ hlogM]
     linarith [hcomb]
   linarith [hdiv]
+
+-- Grouping a sum of `negMulLog` values: `∑ η(xᵢ) ≤ c log |s| + η(c)` with `c = ∑ xᵢ`, by Jensen's
+-- inequality for the concave function `η = negMulLog` with uniform weights.
+private theorem sum_negMulLog_le {ι : Type*} (s : Finset ι) (x : ι → ℝ)
+    (h0 : ∀ i ∈ s, 0 ≤ x i) :
+    ∑ i ∈ s, Real.negMulLog (x i) ≤
+      (∑ i ∈ s, x i) * Real.log s.card + Real.negMulLog (∑ i ∈ s, x i) := by
+  rcases s.eq_empty_or_nonempty with rfl | hs
+  · simp
+  set n : ℝ := (s.card : ℝ)
+  set c := ∑ i ∈ s, x i
+  have hn : 0 < n := Nat.cast_pos.2 hs.card_pos
+  have hJ := Real.concaveOn_negMulLog.le_map_sum (t := s) (w := fun _ => n⁻¹) (p := x)
+    (fun _ _ => inv_nonneg.2 hn.le) (by simp [n, hn.ne']) (fun i hi => Set.mem_Ici.2 (h0 i hi))
+  simp only [smul_eq_mul, ← Finset.mul_sum] at hJ
+  have hinv : Real.negMulLog n⁻¹ = n⁻¹ * Real.log n := by
+    change -n⁻¹ * Real.log n⁻¹ = _
+    rw [Real.log_inv]
+    ring
+  have hval : n * Real.negMulLog (n⁻¹ * c) = c * Real.log n + Real.negMulLog c := by
+    rw [mul_comm n⁻¹ c, Real.negMulLog_mul, hinv]
+    field_simp
+    ring
+  have h := mul_le_mul_of_nonneg_left hJ hn.le
+  rw [← mul_assoc, mul_inv_cancel₀ hn.ne', one_mul, hval] at h
+  exact h
+
+-- The conditional entropy at one observation, for a list estimator.
+private theorem cond_entropy_le_list {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq ι]
+    (P : ι → PMF α) (L : α → Finset ι) (k : ℕ) (hk : 1 ≤ k) (hL : ∀ a, (L a).card ≤ k)
+    (hM : 1 ≤ Fintype.card ι) (a : α) :
+    ∑ i, Real.negMulLog (fanJ P i a) - Real.negMulLog (fanQ P a) ≤
+      fanQ P a * Real.log 2 +
+        (∑ i ∈ univ.filter (fun i => i ∉ L a), fanJ P i a) * Real.log (Fintype.card ι) +
+        (fanQ P a - ∑ i ∈ univ.filter (fun i => i ∉ L a), fanJ P i a) * Real.log k := by
+  have hJ0 : ∀ i, 0 ≤ fanJ P i a := fun i => div_nonneg ENNReal.toReal_nonneg (Nat.cast_nonneg _)
+  set sIn := univ.filter (fun i => i ∈ L a)
+  set sOut := univ.filter (fun i => i ∉ L a)
+  set S := ∑ i ∈ sIn, fanJ P i a
+  set E := ∑ i ∈ sOut, fanJ P i a
+  have hQ : fanQ P a = S + E := by
+    rw [Finset.sum_filter_add_sum_filter_not, fanQ, Finset.sum_div]
+    rfl
+  have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => hJ0 i
+  have hE0 : 0 ≤ E := Finset.sum_nonneg fun i _ => hJ0 i
+  -- the log of a cardinality at most `m`, with `1 ≤ m`, is at most `log m`
+  have hlog : ∀ {s : Finset ι} {m : ℕ}, 1 ≤ m → s.card ≤ m →
+      Real.log s.card ≤ Real.log m := fun {s m} hm hsm => by
+    rcases Nat.eq_zero_or_pos s.card with h | h
+    · rw [h, Nat.cast_zero, Real.log_zero]
+      exact Real.log_nonneg (by exact_mod_cast hm)
+    · exact Real.log_le_log (by exact_mod_cast h) (by exact_mod_cast hsm)
+  have hIn := sum_negMulLog_le sIn (fun i => fanJ P i a) fun i _ => hJ0 i
+  have hOut := sum_negMulLog_le sOut (fun i => fanJ P i a) fun i _ => hJ0 i
+  have hTwo := sum_negMulLog_le (univ : Finset Bool) (fun b => if b then S else E)
+    fun b _ => by cases b <;> simp [hS0, hE0]
+  simp only [Fintype.sum_bool, ↓reduceIte, Bool.false_eq_true, card_univ, Fintype.card_bool,
+    Nat.cast_ofNat] at hTwo
+  have hInLog : S * Real.log sIn.card ≤ S * Real.log k :=
+    mul_le_mul_of_nonneg_left (hlog hk ((card_le_card fun i hi =>
+      (mem_filter.1 hi).2).trans (hL a))) hS0
+  have hOutLog : E * Real.log sOut.card ≤ E * Real.log (Fintype.card ι) :=
+    mul_le_mul_of_nonneg_left (hlog hM (card_le_univ _)) hE0
+  rw [← Finset.sum_filter_add_sum_filter_not univ (fun i => i ∈ L a), hQ]
+  rw [show S + E - E = S by ring]
+  linarith
+
+-- The conditional entropy summed over the observations, for a list estimator.
+private theorem cond_entropy_sum_le_list {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq ι]
+    (P : ι → PMF α) (L : α → Finset ι) (k : ℕ) (hk : 1 ≤ k) (hL : ∀ a, (L a).card ≤ k)
+    (hM : 1 ≤ Fintype.card ι) :
+    ∑ a, (∑ i, Real.negMulLog (fanJ P i a) - Real.negMulLog (fanQ P a)) ≤
+      Real.log 2 +
+        (∑ i, ∑ a ∈ univ.filter (fun a => i ∉ L a), (P i a).toReal) / Fintype.card ι *
+          Real.log (Fintype.card ι) +
+        (1 - (∑ i, ∑ a ∈ univ.filter (fun a => i ∉ L a), (P i a).toReal) / Fintype.card ι) *
+          Real.log k := by
+  have hM0 : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  -- the mixture `fanQ P` sums to `1`
+  have hQ : ∑ a, fanQ P a = 1 := by
+    have h1 : ∀ i, ∑ a, (P i a).toReal = 1 := fun i => by
+      have h := (P i).tsum_coe
+      rw [tsum_fintype] at h
+      rw [← ENNReal.toReal_sum fun a _ => PMF.apply_ne_top _ a, h, ENNReal.toReal_one]
+    simp only [fanQ]
+    rw [← Finset.sum_div, Finset.sum_comm]
+    simp [h1, hM0]
+  -- the mass outside the lists is the average error probability
+  have hE : ∑ a, ∑ i ∈ univ.filter (fun i => i ∉ L a), fanJ P i a =
+      (∑ i, ∑ a ∈ univ.filter (fun a => i ∉ L a), (P i a).toReal) / Fintype.card ι := by
+    rw [Finset.sum_comm' (t' := univ) (s' := fun i => univ.filter (fun a => i ∉ L a))
+      (fun a i => by simp)]
+    simp only [fanJ, ← Finset.sum_div]
+  refine (Finset.sum_le_sum fun a _ => cond_entropy_le_list P L k hk hL hM a).trans_eq ?_
+  simp only [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_sub_distrib, hQ, hE]
+  ring
+
+/-- **Fano's inequality for list estimators.** Let $P_1, \dots, P_M$ be probability distributions
+on a finite set, all with the same support, whose pairwise Kullback–Leibler divergences (in nats)
+are at most $\beta$. Let $1 \le k < M$, and let a list estimator assign to each observation $a$ a
+set $L(a)$ of at most $k$ hypotheses. Then its average probability of missing the true hypothesis
+satisfies
+$$\frac1M \sum_{i=1}^M P_i(\{a : i \notin L(a)\}) \ge 1 - \frac{\beta + \log 2}{\log(M/k)}.$$
+
+Source: derived here, except for $k = 1$, which is Fano's inequality as in Tsybakov, Introduction
+to Nonparametric Estimation (2009), Section 2.3 (not read; unverified). -/
+theorem fano_list_finite {ι α : Type*} [Fintype ι] [Fintype α] [DecidableEq ι]
+    [MeasurableSpace α] [MeasurableSingletonClass α]
+    (P : ι → PMF α) (L : α → Finset ι) (k : ℕ) (hk : 1 ≤ k) (hkM : k < Fintype.card ι)
+    (hL : ∀ a, (L a).card ≤ k)
+    (hsupp : ∀ i j a, (P j a) = 0 → (P i a) = 0)
+    (β : ℝ)
+    (hkl : ∀ i j,
+      (InformationTheory.klDiv (P i).toMeasure (P j).toMeasure).toReal ≤ β) :
+    1 - (β + Real.log 2) / Real.log ((Fintype.card ι : ℝ) / k) ≤
+      (∑ i, ∑ a ∈ univ.filter (fun a => i ∉ L a), (P i a).toReal) / Fintype.card ι := by
+  have hM : 2 ≤ Fintype.card ι := by omega
+  set pe := (∑ i, ∑ a ∈ univ.filter (fun a => i ∉ L a), (P i a).toReal) / Fintype.card ι
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  have hkM' : (k : ℝ) < Fintype.card ι := by exact_mod_cast hkM
+  have hlog : Real.log ((Fintype.card ι : ℝ) / k) = Real.log (Fintype.card ι) - Real.log k :=
+    Real.log_div (by positivity) hk0.ne'
+  have hlogpos : 0 < Real.log ((Fintype.card ι : ℝ) / k) :=
+    Real.log_pos ((one_lt_div hk0).2 hkM')
+  have hMI := MI_eq P hM
+  have hMIle := MI_le P hsupp β hkl hM
+  have hH := cond_entropy_sum_le_list P L k hk hL (by omega)
+  have hcomb : (1 - pe) * Real.log ((Fintype.card ι : ℝ) / k) ≤ β + Real.log 2 := by
+    rw [hlog]
+    nlinarith [hMI, hMIle, hH]
+  have hdiv : 1 - pe ≤ (β + Real.log 2) / Real.log ((Fintype.card ι : ℝ) / k) :=
+    (le_div_iff₀ hlogpos).2 hcomb
+  linarith

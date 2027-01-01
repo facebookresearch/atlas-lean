@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/extensions-and-cohomology/continuous-bounded-cohomology/map-continuous-vectors.md"}], "id": "af_a839a501c982c2cca09f54c4", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "BanachGModule.mapContinuousVectors"}}]}

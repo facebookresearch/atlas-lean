@@ -28,11 +28,15 @@ The suprema are over energies other than the eigenvalues, with the upper-half-pl
 
 ## Proof depends on
 
-None.
+
+- [Bulk asymptotics of the one-cut logarithmic covariance kernel](one-cut-bulk-log-covariance-kernel.md)
+- [Uniform bound on the one-cut log-transform shift](one-cut-bulk-log-transform-shift.md)
+- [Deterministic lift of the real log maximum to height one over N](bulk-real-log-microscopic-lift.md)
+- [Upper-half-plane Poisson formula for a logarithmic factor](poisson-formula-logarithmic-factor.md)
 
 ## Expansion
 
-Add the mesoscopic exponential-moment estimates of Theorem B.1 and Lemma B.2. Separate the near-real-axis local-law and smoothing estimates (Theorem 2.4 and §3.1) from the multiplicative-chaos lower-bound input (Proposition 3.1 and §§3.2–3.3). Include the conditional local-law and Laplace-transform estimates for the law with particles confined to a fixed interval under (A2)(ii), as used before §3.1 and in Appendix B.6, and the probability bound for removing the confinement.
+Add the joint mesoscopic exponential-moment estimate of Theorem B.1 and its loop-equation and tilted-measure inputs. The covariance-kernel and shift bounds of Lemma B.2 are separate inputs. For the upper bound, separate the unconditional near-real-axis local law under (A2)(i) in Theorem 2.4 from the mesh and vertical smoothing estimates of §3.1, and record the use of Theorem B.1 in the smoothed tail bound. The deterministic real-part lift (3.1) is a separate input; the imaginary-part smoothing and upper bound in §3.2 require their own estimates. For the lower bound, record the rigidity estimates that control the off-bulk Poisson integral and transfer the smoothed maximum back to the real axis, separately from the subcritical multiplicative-chaos convergence of Proposition 3.1 and its high-point implication in §3.3 for both components. Under (A2)(ii), add the Stieltjes-transform moment bound conditional on all particles lying in the fixed interval $[A-\delta,B+\delta]$, the conditional Laplace-transform estimate with its cutoff agreeing on $[A-\delta/2,B+\delta/2]$, and the unconditional $o(1)$ bound for a particle leaving the smaller interval that permits removal of the confinement, as described before §3.1 and in §B.6.
 
 ## Remarks
 
@@ -40,4 +44,7 @@ The [unordered one-dimensional log-gas](../../beta-ensembles-and-coulomb-gases/g
 
 ## Sources
 
+
 - P. Bourgade, P. Lopatto, and O. Zeitouni, *Optimal rigidity and maximum of the characteristic polynomial of Wigner matrices*, Geom. Funct. Anal. 35 (2025), 161–253, [DOI](https://doi.org/10.1007/s00039-025-00701-5), (1.9)–(1.11), assumptions (A1)–(A4), and Theorem 1.9, pp. 166–167; Theorem 2.4, p. 176; §§3.1–3.3, pp. 177–183; Theorem B.1, p. 235.
+- P. Bourgade, P. Lopatto, and O. Zeitouni, Optimal rigidity and maximum of the characteristic polynomial of Wigner matrices, Geom. Funct. Anal. 35 (2025), 161–253, doi:10.1007/s00039-025-00701-5; arXiv:2312.13335v2, Lemma B.2.
+

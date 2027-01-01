@@ -1,3 +1,3 @@
 # Space Weak Equivalences
 
-The literal space weak-equivalence localization for affine normalization.
+The class of weak equivalences of spaces, at which affine normalization localizes.

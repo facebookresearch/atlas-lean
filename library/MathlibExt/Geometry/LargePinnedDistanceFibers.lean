@@ -49,7 +49,9 @@ points of $P$ other than $x$ at the distance of $y$ from $x$. For distinct $x, y
 includes $y$ itself.
 
 Source: OpenAI, "The weak pinned planar distance theorem", preprint, 23 September 2026, Section 1,
-for points of a finite planar set; an unrefereed preprint. -/
+for points of a finite planar set; an unrefereed preprint.
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, "The weak pinned planar distance theorem", 23 September 2026), which we have not read; we have not checked the statement against a source. -/
 noncomputable def pinnedFiberCard {X : Type*} [MetricSpace X] (P : Finset X) (x y : X) : ℕ :=
   #((P.erase x).filter fun z => dist z x = dist y x)
 
@@ -64,7 +66,9 @@ $n \ge 2$ each quotient lies in $[0, 1]$. For $n < 2$ the denominator $n(n-1)$ i
 convention $a / 0 = 0$ makes $F_n(s) = 0$.
 
 Source: OpenAI, "The weak pinned planar distance theorem", preprint, 23 September 2026, Section 1,
-for $n \ge 2$ and $s > 0$; an unrefereed preprint. -/
+for $n \ge 2$ and $s > 0$; an unrefereed preprint.
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, "The weak pinned planar distance theorem", 23 September 2026), which we have not read; we have not checked the statement against a source. -/
 noncomputable def largeFiberPairDensity (n : ℕ) (s : ℝ) : ℝ :=
   ⨆ P : {P : Finset (EuclideanSpace ℝ (Fin 2)) // #P = n},
     (#(P.1.offDiag.filter fun p => (n : ℝ) ^ s ≤ pinnedFiberCard P.1 p.1 p.2) : ℝ) /
@@ -80,7 +84,9 @@ $n \to \infty$ for every fixed $s > 0$; the uniform rarity question for large pi
 fibers asks whether it holds.
 
 Source: introduced here, in the terms of the definitions of OpenAI, "The weak pinned planar
-distance theorem", preprint, 23 September 2026, Section 1 (an unrefereed preprint). -/
+distance theorem", preprint, 23 September 2026, Section 1 (an unrefereed preprint).
+
+Sources: The only source given for this statement is OpenAI's published material (OpenAI, "The weak pinned planar distance theorem", 23 September 2026), which we have not read; we have not checked the statement against a source. -/
 def UniformRarityOfLargePinnedFibers : Prop :=
   ∀ s : ℝ, 0 < s → Tendsto (fun n : ℕ => largeFiberPairDensity n s) atTop (𝓝 0)
 

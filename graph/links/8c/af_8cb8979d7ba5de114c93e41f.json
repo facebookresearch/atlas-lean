@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/covering-points-by-lines/real-pt.md"}], "id": "af_8cb8979d7ba5de114c93e41f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.CoveringPointsByLines.realPt"}}]}

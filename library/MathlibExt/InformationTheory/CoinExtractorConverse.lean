@@ -104,28 +104,6 @@ theorem expect_length_le_shannonEntropy [MeasurableSpace α] [MeasurableSingleto
   simp only [Real.negMulLog_def, mul_assoc, neg_mul]
   nlinarith [mul_le_mul_of_nonneg_left hlog (ENNReal.toReal_nonneg (a := p x))]
 
-private theorem real_mass_sum (p : PMF α) : ∑ x, (p x).toReal = 1 := by
-  have h : ∑ x, p x = 1 := by simpa only [tsum_fintype] using p.tsum_coe
-  rw [← ENNReal.toReal_sum (fun x _ ↦ p.apply_ne_top x), h, ENNReal.toReal_one]
-
-/-- Entropy in bits is additive for finite independent identically distributed samples. -/
-private theorem shannonEntropy_iidTuple (p : PMF α) (n : ℕ) :
-    shannonEntropy (p.iidTuple n) = n * shannonEntropy p := by
-  induction n with
-  | zero => simp [shannonEntropy]
-  | succ n ih =>
-    have split (x : α) (y : Fin n → α) : p.iidTuple (n + 1) (Fin.cons x y) =
-        p x * p.iidTuple n y := by
-      simp [Fin.prod_univ_succ]
-    have step : shannonEntropy (p.iidTuple (n + 1)) =
-        shannonEntropy p + shannonEntropy (p.iidTuple n) := by
-      simp only [shannonEntropy, ← add_div]
-      congr 1
-      rw [← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ α)).sum_comp, Fintype.sum_prod_type]
-      simp only [Fin.consEquiv_apply, split, ENNReal.toReal_mul, Real.negMulLog_mul,
-        Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, real_mass_sum, one_mul]
-    rw [step, ih, Nat.cast_succ]; ring
-
 /-- In particular a `PMF Bool` (a possibly biased coin) yields at most `n H(p)` fair bits. -/
 private theorem expect_length_iid_le [MeasurableSpace α] [MeasurableSingletonClass α]
     (p : PMF α) (n : ℕ)

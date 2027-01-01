@@ -21,7 +21,7 @@ example :
     (∑ k ∈ range 1, (1 : ℕ).choose k * (fubiniNumber k : ℤ) *
         ∑ ν ∈ range 3, (2 : ℕ).choose ν * (alternatingStirling (1 - k) ν : ℤ)) +
       (2 ^ (1 + 1) - 1) * fubiniNumber 1 = (-1 : ℤ) := by
-  have h := sum_fubiniNumber_mul_sum_alternatingStirling (n := 1) (hn := by decide)
+  have h := sum_fubiniNumber_mul_sum_alternatingStirling (n := 1)
     alternatingStirling (hA := fun _ _ => rfl)
   exact h.trans (by decide)
 
@@ -30,6 +30,6 @@ example :
     (∑ k ∈ range 3, (3 : ℕ).choose k * (fubiniNumber k : ℤ) *
         ∑ ν ∈ range 5, (4 : ℕ).choose ν * (alternatingStirling (3 - k) ν : ℤ)) +
       (2 ^ (3 + 1) - 1) * fubiniNumber 3 = (19 : ℤ) := by
-  have h := sum_fubiniNumber_mul_sum_alternatingStirling (n := 3) (hn := by decide)
+  have h := sum_fubiniNumber_mul_sum_alternatingStirling (n := 3)
     alternatingStirling (hA := fun _ _ => rfl)
   exact h.trans (by decide)

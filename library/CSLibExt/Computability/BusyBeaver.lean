@@ -43,8 +43,12 @@ here is `S(0) = 0`, `S(1) = 1`, `Σ(1) = 1`, monotonicity of both
 functions, the bound `Σ(n) ≤ S(n)`, attainability of both maxima,
 downward closure of theory-decidability under explicit proof-transport
 hypotheses, and decidability through five states for any
-`ZFCPresentation`. The numerical catalogue bounds are registered as
-proof requests in the wanted file, with the model gap.
+`ZFCPresentation`. The values `S(n)` and `Σ(n)` for `n = 3, 4, 5`, the
+finite content of the catalogue's lower bound 6, are proved in the modules
+`BusyBeaverStepsThree`, `BusyBeaverOnesThree` and so on. The catalogue's
+upper bounds, 7910, 1919, 748, 745 and 432, are numbers of states of
+concrete machines that check proofs in ZFC. No such machine is formalized:
+`not_decides_of_consistency_machine` takes one as a hypothesis.
 
 Source: Optimization Problems, constants/14a.md, frozen at
 teorth/optimizationproblems commit

@@ -27,8 +27,10 @@ None.
 
 ## Expansion
 
-A theorem page should take one of the source's specified boundary-value problems (Section 6, uniaxial creep with fixed in-plane stretch) and prove the short-time $\sqrt t$ penetration and the long-time approach to the new equilibrium, linking to the heat-equation pages, with the dry limit excluded or treated separately. The linearization about a swollen state, giving a diffusion equation with an effective coefficient, needs its own derivation.
+[Penetration depth and relaxation rate in a gel layer](penetration-depth-and-relaxation-rate-in-a-gel-layer.md) gives the linearization about a swollen state, short-time $\sqrt t$ penetration bounds and the long-time relaxation rate for a layer with fixed in-plane stretches, one exposed face and one sealed face. It assumes a classical solution in a uniformly diffusive range away from the dry limit.
+
+For the uniaxial creep problem in Section 6, the remaining questions are existence, confinement to such a concentration range and the applicability of these bounds to the specified loading and bath data. The dry limit requires a separate result.
 
 ## Sources
 
-- W. Hong, X. Zhao, J. Zhou and Z. Suo, "A theory of coupled diffusion and large deformation in polymeric gels", Journal of the Mechanics and Physics of Solids 56, 1779–1793 (2008), <https://doi.org/10.1016/j.jmps.2007.11.010>; author-hosted copy read at <https://suo.seas.harvard.edu/sites/g/files/omnuum4271/files/suo/files/200.pdf>: Section 2: Eqs. (4) and (6) (force balance with body force and conservation with pump injection, both set to zero here); Section 3: Eqs. (16)–(18); Section 4: kinetic law Eq. (25), its nominal form and the remark on Tanaka and Fillmore (1979); Section 5: boundary conditions, normalization by $L^2/D$ and the Stokes–Einstein estimate; Section 6: uniaxial creep example
+- W. Hong, X. Zhao, J. Zhou and Z. Suo, "A theory of coupled diffusion and large deformation in polymeric gels", Journal of the Mechanics and Physics of Solids 56, 1779–1793 (2008), <https://doi.org/10.1016/j.jmps.2007.11.010>; read in the author-hosted copy: Section 2: Eqs. (4) and (6) (force balance with body force and conservation with pump injection, both set to zero here); Section 3: Eqs. (16)–(18); Section 4: kinetic law Eq. (25), its nominal form and the remark on Tanaka and Fillmore (1979); Section 5: boundary conditions, normalization by $L^2/D$ and the Stokes–Einstein estimate; Section 6: uniaxial creep example

@@ -23,8 +23,9 @@ The operator has its original dense complex submodule as domain and an
 actual complex-linear map from that domain to the independent codomain.
 The domain is stable under the given right actions, and the partial map
 intertwines them; coefficient module laws and a coefficient unit are not imposed.
-This carrier uses only normed additive groups, complex modules and right actions.
-The adjoint construction supplies the original normed C-star-module context.
+This carrier uses only additive groups, complex modules, a topology on the source
+(for density) and right actions; no norm is needed. The adjoint construction supplies
+the normed C-star-module context, where these structures are the ones induced by the norms.
 -/
 
 @[expose] public section
@@ -41,18 +42,19 @@ universe uB uE uF
 
 /-- **Dense partial map intertwining two right actions.**
 
-For a coefficient type B and complex modules E,F with normed additive groups, a
-complex-linear partial map T has a dense domain D⊆E stable under the given right action.
+For a coefficient type B, complex modules E,F and a topology on E (no norms are
+required; normed E,F are the special case), a complex-linear partial map T has a
+dense domain D⊆E stable under the given right action.
 It satisfies T(x<•b)=T(x)<•b for x∈D and b∈B. The two given actions are not required
 by this carrier to satisfy coefficient module laws.
 -/
 structure DenselyDefinedRightPartialOperator
     (B : Type uB) (E : Type uE) (F : Type uF)
-    [NormedAddCommGroup E] [Module ℂ E] [SMul Bᵐᵒᵖ E]
-    [NormedAddCommGroup F] [Module ℂ F] [SMul Bᵐᵒᵖ F] where
+    [AddCommGroup E] [TopologicalSpace E] [Module ℂ E] [SMul Bᵐᵒᵖ E]
+    [AddCommGroup F] [Module ℂ F] [SMul Bᵐᵒᵖ F] where
   /-- The original rectangular complex-linear partial map. -/
   toPartial : E →ₗ.[ℂ] F
-  /-- Its actual domain is dense in the original source norm topology. -/
+  /-- Its actual domain is dense in the given source topology. -/
   dense_domain : Dense (toPartial.domain : Set E)
   /-- The domain is stable under the original right coefficient action. -/
   domain_right_smul : ∀ (x : E), x ∈ toPartial.domain → ∀ b : B,
@@ -65,8 +67,8 @@ structure DenselyDefinedRightPartialOperator
 namespace DenselyDefinedRightPartialOperator
 
 variable {B : Type uB} {E : Type uE} {F : Type uF}
-variable [NormedAddCommGroup E] [Module ℂ E] [SMul Bᵐᵒᵖ E]
-variable [NormedAddCommGroup F] [Module ℂ F] [SMul Bᵐᵒᵖ F]
+variable [AddCommGroup E] [TopologicalSpace E] [Module ℂ E] [SMul Bᵐᵒᵖ E]
+variable [AddCommGroup F] [Module ℂ F] [SMul Bᵐᵒᵖ F]
 
 /-- Dense right-linear operators are determined by their genuine partial maps. -/
 @[ext]

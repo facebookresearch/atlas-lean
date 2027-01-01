@@ -273,9 +273,9 @@ the input that the paper draws from Raynaud's estimate for the Faltings height o
 abelian variety. The paper also uses Bost's lower bound $h \ge -\frac32 g$ to drop the maximum;
 the statement here needs no lower bound on $h$.
 
-Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
-2057–2108, Lemme 9.4 and its proof, pp. 2100–2101, with $P$ defined on p. 2098 and $\kappa(A)$
-on p. 2058, <https://doi.org/10.1215/00127094-2782528>. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (Lemme 9.4 and its proof,
+pp. 2100–2101, with $P$ defined on p. 2098 and $\kappa(A)$
+on p. 2058)][gaudronremond2014polarisations]. -/
 theorem pow_mul_boundP_pow_le (g : ℕ) (hg : 1 ≤ g) {D h M : ℝ} (hD : 1 ≤ D) (hM : 1 ≤ M)
     (hMQ : M ≤ max (h + log ((9 * g : ℝ) ^ (96 * g ^ 4) * boundP g D M ^ (2 ^ 10 * g ^ 3)) / 2)
       1) :

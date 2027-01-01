@@ -8,6 +8,8 @@ height.
 - [Theta height](theta-height.md)
 - [Period matrices of principally polarized complex abelian varieties](period-matrices.md)
 - [Siegel's reduction theorem](siegel-reduction-theorem.md)
+- [A highest point of a Siegel orbit](highest-point-of-a-siegel-orbit.md)
+- [Minkowski reduction with adjacent signs](minkowski-reduction-with-adjacent-signs.md)
 - [Moret-Bailly models](moret-bailly-models/README.md)
 - [Proof of Pazuki's comparison](pazuki-comparison/README.md)
 - [Pazuki's comparison of the theta height and the Faltings height](pazuki-height-comparison.md)

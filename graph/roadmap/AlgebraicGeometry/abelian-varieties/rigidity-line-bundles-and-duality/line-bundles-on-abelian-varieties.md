@@ -76,6 +76,11 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
   for the unique nonvanishing cohomology degree in 3
 - [Multiplication by n factors through an isogeny whose kernel it kills](../gaudron-r-mond-isogeny-estimate/complete-reducibility/multiplication-by-n-factors-through-an-isogeny.md),
   for the factorization with $n = \deg(f)$ in the isogeny-kernel case of 5 (its item 2)
+- [Degree of the isogeny associated to a line bundle](isogenies-over-a-field/degree-of-the-isogeny-associated-to-a-line-bundle.md), for the degree identity in item 2
+
+## Expansion
+
+The [degree formula for a line-bundle isogeny](isogenies-over-a-field/degree-of-the-isogeny-associated-to-a-line-bundle.md) isolates the second identity in item 2. The [Tate-module criterion for descending a Néron–Severi class](isogenies-over-a-field/tate-module-criterion-for-descending-a-neron-severi-class.md) treats descent over an algebraically closed field along isogenies of invertible degree; it does not replace the scheme-theoretic criterion in item 4. The intersection-number formula, the index theorem and its ampleness consequences, the scheme-valued pairings and general polarization descent, the integral-matrix formulas, and the annihilation of finite subgroup schemes still need separate steps.
 
 ## Sources
 

@@ -63,47 +63,38 @@ theorem ystep_cases (w : Fin 4) :
     ((w = 0 ∨ w = 2) ∧ (stepOf w).2 = 0) := by
   fin_cases w <;> simp [stepOf]
 
+/-- If a coordinate changes from `a` to `b` by `f w` (`hstep`), then `w ≠ v` whenever
+`hbound` gives either `b ≤ a` and `0 < f v`, or `a ≤ b` and `f v < 0`. -/
+private lemma direction_ne_of_step (f : Fin 4 → ℤ) {w v : Fin 4} {a b : ℤ}
+    (hstep : b = a + f w) (hbound : b ≤ a ∧ 0 < f v ∨ a ≤ b ∧ f v < 0) : w ≠ v := by
+  rintro rfl
+  omega
+
 /-- No east step leaves a vertex of maximal `x`-coordinate. -/
 theorem maxx_no_E_out (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin n)
     (hmax : ∀ j : Fin n, (pos d j).1 ≤ (pos d k).1) : d k ≠ 0 := by
-  intro hE
-  have hs := xco_succ d hclosed k
-  have hx1 : (stepOf (d k)).1 = 1 := by rw [hE]; rfl
-  rw [hx1] at hs
-  have := hmax (k + 1)
-  omega
+  exact direction_ne_of_step (fun w => (stepOf w).1) (xco_succ d hclosed k)
+    (.inl ⟨hmax (k + 1), by decide⟩)
 
 /-- No west step arrives at a vertex of maximal `x`-coordinate. -/
 theorem maxx_no_W_in (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin n)
     (hmax : ∀ j : Fin n, (pos d j).1 ≤ (pos d k).1) : d (k - 1) ≠ 2 := by
-  intro hW
   have hs := xco_succ d hclosed (k - 1)
   rw [sub_add_cancel] at hs
-  have hx1 : (stepOf (d (k - 1))).1 = -1 := by rw [hW]; rfl
-  rw [hx1] at hs
-  have := hmax (k - 1)
-  omega
+  exact direction_ne_of_step (fun w => (stepOf w).1) hs (.inr ⟨hmax (k - 1), by decide⟩)
 
 /-- No south step leaves a vertex of minimal `y`-coordinate. -/
 theorem miny_no_S_out (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin n)
     (hmin : ∀ j : Fin n, (pos d k).2 ≤ (pos d j).2) : d k ≠ 3 := by
-  intro hS
-  have hs := yco_succ d hclosed k
-  have hy1 : (stepOf (d k)).2 = -1 := by rw [hS]; rfl
-  rw [hy1] at hs
-  have := hmin (k + 1)
-  omega
+  exact direction_ne_of_step (fun w => (stepOf w).2) (yco_succ d hclosed k)
+    (.inr ⟨hmin (k + 1), by decide⟩)
 
 /-- No north step arrives at a vertex of minimal `y`-coordinate. -/
 theorem miny_no_N_in (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin n)
     (hmin : ∀ j : Fin n, (pos d k).2 ≤ (pos d j).2) : d (k - 1) ≠ 1 := by
-  intro hN
   have hs := yco_succ d hclosed (k - 1)
   rw [sub_add_cancel] at hs
-  have hy1 : (stepOf (d (k - 1))).2 = 1 := by rw [hN]; rfl
-  rw [hy1] at hs
-  have := hmin (k - 1)
-  omega
+  exact direction_ne_of_step (fun w => (stepOf w).2) hs (.inl ⟨hmin (k - 1), by decide⟩)
 
 /-- The number of left turns of `d` from direction `c` to direction `c + 1`. -/
 def tcount (d : Fin n → Fin 4) (c : Fin 4) : ℕ :=
@@ -122,49 +113,27 @@ theorem card_filter_shift (d : Fin n → Fin 4) (P : Fin 4 → Prop) [DecidableP
 theorem dcount_out (d : Fin n → Fin 4)
     (hreflexfree : ∀ i : Fin n, d (i + 1) - d i = 0 ∨ d (i + 1) - d i = 1) (c : Fin 4) :
     (Finset.univ.filter (fun i : Fin n => d i = c)).card = tcount d c + scount d c := by
-  have hunion : Finset.univ.filter (fun i : Fin n => d i = c)
-      = Finset.univ.filter (fun i : Fin n => d i = c ∧ d (i + 1) = c + 1)
-        ∪ Finset.univ.filter (fun i : Fin n => d i = c ∧ d (i + 1) = c) := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    constructor
-    · intro hc
-      rcases hreflexfree i with h | h
-      · exact Or.inr ⟨hc, by rw [sub_eq_zero] at h; rw [h, hc]⟩
-      · refine Or.inl ⟨hc, ?_⟩
-        rw [sub_eq_iff_eq_add] at h; rw [h, hc, add_comm]
-    · rintro (⟨hc, _⟩ | ⟨hc, _⟩) <;> exact hc
-  have hdisj : Disjoint (Finset.univ.filter (fun i : Fin n => d i = c ∧ d (i + 1) = c + 1))
-      (Finset.univ.filter (fun i : Fin n => d i = c ∧ d (i + 1) = c)) := by
-    rw [Finset.disjoint_filter]
-    intro i _ h1 h2
-    exact add_ne_left.mpr one_ne_zero (h1.2.symm.trans h2.2)
-  rw [hunion, Finset.card_union_of_disjoint hdisj, tcount, scount]
+  rw [tcount, scount, ← Finset.card_union_of_disjoint, ← Finset.filter_or]
+  · refine congrArg Finset.card (Finset.filter_congr fun i _ => ?_)
+    have hi := hreflexfree i
+    generalize d i = a, d (i + 1) = b at hi ⊢
+    revert a b c
+    decide
+  · exact Finset.disjoint_filter.mpr fun _ _ h₁ h₂ =>
+      add_ne_left.mpr one_ne_zero (h₁.2.symm.trans h₂.2)
 
 theorem dcount_in (d : Fin n → Fin 4)
     (hreflexfree : ∀ i : Fin n, d (i + 1) - d i = 0 ∨ d (i + 1) - d i = 1) (c : Fin 4) :
     (Finset.univ.filter (fun i : Fin n => d (i + 1) = c + 1)).card
       = tcount d c + scount d (c + 1) := by
-  have hunion : Finset.univ.filter (fun i : Fin n => d (i + 1) = c + 1)
-      = Finset.univ.filter (fun i : Fin n => d i = c ∧ d (i + 1) = c + 1)
-        ∪ Finset.univ.filter (fun i : Fin n => d i = c + 1 ∧ d (i + 1) = c + 1) := by
-    ext i
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    constructor
-    · intro hc
-      rcases hreflexfree i with h | h
-      · refine Or.inr ⟨?_, hc⟩; rw [sub_eq_zero] at h; exact h.symm.trans hc
-      · refine Or.inl ⟨?_, hc⟩
-        rw [sub_eq_iff_eq_add] at h
-        have : d i + 1 = c + 1 := by rw [← hc, h, add_comm]
-        exact add_right_cancel this
-    · rintro (⟨_, hc⟩ | ⟨_, hc⟩) <;> exact hc
-  have hdisj : Disjoint (Finset.univ.filter (fun i : Fin n => d i = c ∧ d (i + 1) = c + 1))
-      (Finset.univ.filter (fun i : Fin n => d i = c + 1 ∧ d (i + 1) = c + 1)) := by
-    rw [Finset.disjoint_filter]
-    intro i _ h1 h2
-    exact add_ne_left.mpr one_ne_zero (h2.1.symm.trans h1.1)
-  rw [hunion, Finset.card_union_of_disjoint hdisj, tcount, scount]
+  rw [tcount, scount, ← Finset.card_union_of_disjoint, ← Finset.filter_or]
+  · refine congrArg Finset.card (Finset.filter_congr fun i _ => ?_)
+    have hi := hreflexfree i
+    generalize d i = a, d (i + 1) = b at hi ⊢
+    revert a b c
+    decide
+  · exact Finset.disjoint_filter.mpr fun _ _ h₁ h₂ =>
+      add_ne_left.mpr one_ne_zero (h₂.1.symm.trans h₁.1)
 
 /-- In a direction sequence without right turns, every direction is left by the same number of left
   turns. -/
@@ -179,26 +148,13 @@ theorem tcount_shift (d : Fin n → Fin 4)
 
 theorem cc_eq_sum_tcount (d : Fin n → Fin 4) :
     cc d = ∑ c : Fin 4, tcount d c := by
-  have hfib := Finset.card_eq_sum_card_fiberwise
-    (s := Finset.univ.filter (fun i : Fin n => d (i + 1) - d i = 1))
-    (t := (Finset.univ : Finset (Fin 4))) (f := fun i => d i)
-    (fun x _ => Finset.mem_univ _)
-  rw [cc]
-  rw [hfib]
-  apply Finset.sum_congr rfl
-  intro c _
-  rw [tcount]
-  congr 1
-  ext i
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨hturn, hc⟩
-    refine ⟨hc, ?_⟩
-    rw [sub_eq_iff_eq_add] at hturn
-    rw [hturn, hc, add_comm]
-  · rintro ⟨hc, hnext⟩
-    refine ⟨?_, hc⟩
-    rw [hnext, hc, add_sub_cancel_left]
+  rw [cc, Finset.card_eq_sum_card_fiberwise (f := d) (t := Finset.univ)
+    (fun _ _ => Finset.mem_univ _)]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [tcount, Finset.filter_filter]
+  refine congrArg Finset.card (Finset.filter_congr fun i _ => ?_)
+  generalize d i = a, d (i + 1) = b
+  decide +revert
 
 /-- In a direction sequence without right turns, the number of left turns is four times the number
   of north-to-west turns. -/

@@ -20,3 +20,4 @@ Match the literal signed-word incidence graph to a CW model, check the height ma
 ## Sources
 
 - OpenAI Math, [`source_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EilenbergGanea.lean#L113-L119) (statement and local definitions).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

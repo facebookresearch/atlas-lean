@@ -58,6 +58,12 @@ without self-intersections; and the ampleness of $\omega_Y^{\otimes k} \otimes \
 
 - [Hodge bundle on toroidal compactifications of Siegel moduli schemes](hodge-bundle-on-siegel-toroidal-compactifications.md),
   for the polarized fan of its target, from which Alpöge's library deduces 1 from 2
+- [Representability of the integral PEL moduli problem](representability-of-the-integral-pel-moduli-problem.md),
+  for the moduli problem with CM endomorphisms at good primes, with the scheme assertion at neat
+  level, not an identification with $X^\circ$ for the given datum and level
+- [Logarithmic Kodaira–Spencer isomorphism on PEL toroidal compactifications](logarithmic-kodaira-spencer-isomorphism-on-pel-toroidal-compactifications.md),
+  for the isomorphism of sheaves up to the boundary in Lan's setting; the comparison with the
+  matrices of 1 on every affine open is still needed
 
 ## Sources
 

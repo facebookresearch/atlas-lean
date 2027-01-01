@@ -12,4 +12,4 @@ import MathlibExt.InformationTheory.CompressionFiniteBlocklength
 open InformationTheory
 
 -- Even a point mass on the threshold is treated with the textbook's non-strict upper tail.
-example (p : PMF Bool) := compression_finite_blocklength p 0 (by norm_num : (0 : ℝ) < 1)
+example (p : PMF Bool) := compression_finite_blocklength p 0 (1 : ℝ)

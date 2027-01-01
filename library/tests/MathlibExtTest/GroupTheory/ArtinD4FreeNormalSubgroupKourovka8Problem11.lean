@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GroupTheory.ArtinD4FreeNormalSubgroupKourovka8Problem11
+import Mathlib.GroupTheory.FreeGroup.Reduce
 import Mathlib.Tactic.Group
 
 open MathlibExt.GroupTheory.ArtinD4FreeNormalSubgroupKourovka8Problem11Wanted
@@ -44,3 +45,11 @@ example :
   simp [FreeGroup.lift_apply_of]
 
 example : ¬ subgroupNFreeOfCountableRank := subgroupNFreeOfCountableRank_refuted
+
+example : Nonempty (subgroupN ≃* FreeGroup (Fin 3)) := subgroupNFreeOfRankThree_holds
+
+-- The rank-three isomorphism rules out an abelian normal closure.
+example : ¬ IsMulCommutative subgroupN := by
+  obtain ⟨e⟩ := subgroupNFreeOfRankThree_holds
+  rw [e.isMulCommutative, FreeGroup.isMulCommutative_iff_subsingleton]
+  exact not_subsingleton_iff_nontrivial.mpr inferInstance

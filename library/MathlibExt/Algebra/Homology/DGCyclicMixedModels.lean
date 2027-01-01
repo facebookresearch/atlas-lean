@@ -8,24 +8,21 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.DGCyclicBarModels
+public import MathlibExt.Algebra.Homology.DGHochschildMixedModel.ConnesOperator
 public import MathlibExt.Algebra.Homology.GradedMixedCochainModels
 public import Mathlib.Algebra.DirectSum.Module
 
 /-!
 # Actual DG Hochschild and Connes totalizations
 
-The Hochschild total term in cohomological degree r is the direct sum
-of bar terms C_n in internal degree r+n. Its differential is
-(-1)^n d_internal plus the alternating multiplication faces.
-Connes' B is the transpose convention (1-t)sN, where
-t_n=(-1)^n τ_n and s inserts the unit in front. Every map is computed
-from the native bar generators and cochain tensor braiding.
+For a DG algebra `A` over a commutative ring `k`, `HochschildTotalModel A` identifies total
+degree `r` with the direct sum of the bar terms in internal degrees `r + n`. Its differential
+in column `n` is `(-1)^n d_internal` plus the alternating multiplication faces.
 
-A completed total or mixed model is constrained in every degree and
-on every differential. It is not an object freely named Hochschild
-homology. Negative cyclic uses the completed product [[u]] model in
-GradedMixedCochainModels; ordinary cyclic and its Hodge filtration use
-the separate direct-sum u^-1 model.
+`HochschildMixedModel A` has degree-`-1` operator `B = (1 - t)sN`, where `tₙ = (-1)^n τₙ`,
+`N` is the cyclic norm and `s` inserts the unit in front. It requires `B² = 0` and `dB + Bd = 0`.
+The constant-weight mixed object defines the completed negative cyclic product model; ordinary
+cyclic homology uses a separate direct-sum model.
 
 References: Kaledin, arXiv:math/0611623v4, §1.3;
 Loday, Cyclic homology, §1.1. The Connes convention agrees with the
@@ -90,7 +87,7 @@ def hochschildDifferential (A : DGAlgebra k) (r : ℤ) :
 /-- The signed cyclic rotation on the actual tensor-power term. -/
 def signedRotation (A : DGAlgebra k) (n : ℕ) :
     tensorPower A.X (n + 1) ⟶ tensorPower A.X (n + 1) :=
-  (-1 : ℤ) ^ n • (cyclicRotation A.X n).hom
+  DGHochschildMixedModel.signedMap n (cyclicRotation A.X n).hom
 
 /-- Iteration of the same actual signed rotation. -/
 def cyclicIterate (A : DGAlgebra k) (n : ℕ) : ℕ →
@@ -112,8 +109,8 @@ def extraDegeneracy (A : DGAlgebra k) (n : ℕ) :
 /-- The source-normalized chain Connes operator N, then s, then 1-t. -/
 def connesBar (A : DGAlgebra k) (n : ℕ) :
     tensorPower A.X (n + 1) ⟶ tensorPower A.X (n + 2) :=
-  cyclicNorm A n ≫ extraDegeneracy A n ≫
-    (𝟙 (tensorPower A.X (n + 2)) - signedRotation A (n + 1))
+  DGHochschildMixedModel.connesComposite (cyclicNorm A n) (extraDegeneracy A n)
+    (signedRotation A (n + 1))
 
 /-- The computed total Connes map, of cohomological degree -1. -/
 def connesDifferential (A : DGAlgebra k) (r : ℤ) :
@@ -125,8 +122,11 @@ def connesDifferential (A : DGAlgebra k) (r : ℤ) :
 
 /-- The actual cochain total, fixed in every term and differential. -/
 structure HochschildTotalModel (A : DGAlgebra k) where
+  /-- The cochain complex of the direct-sum totalization. -/
   complex : Cochains k
+  /-- In degree `r` the total is the sum of the bar columns in internal degrees `r + n`. -/
   termIso : ∀ r : ℤ, complex.X r ≅ ModuleCat.of k (HochschildValues A r)
+  /-- In these coordinates the differential is the signed internal differential plus the faces. -/
   differential_eq : ∀ r : ℤ,
     complex.d r (r + 1) ≫ (termIso (r + 1)).hom =
       (termIso r).hom ≫ ModuleCat.ofHom (hochschildDifferential A r)
@@ -134,12 +134,17 @@ structure HochschildTotalModel (A : DGAlgebra k) where
 /-- The completed mixed model has the actual Connes map, not an
 arbitrary square-zero endomorphism of a supplied cohomology object. -/
 structure HochschildMixedModel (A : DGAlgebra k) where
+  /-- The Hochschild total carrying the two operators. -/
   total : HochschildTotalModel A
+  /-- Connes' operator in cohomological degree `-1`. -/
   connes : Cochain total.complex total.complex (-1)
+  /-- In total coordinates the operator applies the prescribed Connes map on each column. -/
   connes_eq : ∀ r : ℤ,
     connes.v r (r - 1) (by omega) ≫ (total.termIso (r - 1)).hom =
       (total.termIso r).hom ≫ ModuleCat.ofHom (connesDifferential A r)
+  /-- The total differential anticommutes with Connes' operator. -/
   closed : δ (-1) 0 connes = 0
+  /-- Applying Connes' operator twice gives the zero cochain of degree `-2`. -/
   square : connes.comp connes (show (-1 : ℤ) + (-1) = -2 from rfl) = 0
 
 /-- The unweighted mixed complex as a constant-weight graded mixed

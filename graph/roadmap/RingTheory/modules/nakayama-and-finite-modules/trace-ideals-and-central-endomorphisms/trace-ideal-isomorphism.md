@@ -18,6 +18,7 @@ $$
 
 ## Depends on
 
+- [Trace ideal of a module](trace-ideal-of-a-module.md), for the ideal $I=\tau_M(R)$
 - [The submonoid of central elements](../../../../GroupTheory/semigroups-and-monoids/commutation-ideals-and-units/centres-of-unital-multiplicative-structures/the-submonoid-of-central-elements.md)
 - The base is a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) and $M$ is a [Finitely generated module](../../finitely-generated-module.md); faithfulness of $M$ is the [Faithful action](../../../../GroupTheory/permutation-groups/group-actions/faithful-action.md) condition for the scalar action of $R$ on $M$.
 - Use [Linear map](../../../../Algebra/modules/linear-map.md) for functionals, endomorphisms and the dual $M^*$.
@@ -40,7 +41,7 @@ $$
 A good expansion links these prerequisites:
 
 - Reflexive modules: the evaluation map into the double dual is bijective (Lindo, Definition 2.1, pp. 2–3; Mathlib has `Module.IsReflexive`; no page yet).
-- The trace ideal of a module and the trace pairing (Lindo, (2.0.1), pp. 2–3) (no page yet).
+- The trace pairing $M\otimes_RM^*\to R$, whose image is the [trace ideal](trace-ideal-of-a-module.md) (Lindo, (2.0.1), pp. 2–3) (the pairing has no page yet).
 - The injective $R$-algebra map $\sigma$ into the center (Lindo, (3.0.2), Lemma 3.1 and Proposition 3.2, pp. 6–8) (no page yet).
 - The inverse map for faithful torsionless modules (Lindo, Corollary 3.8, pp. 10–11) (no page yet).
 

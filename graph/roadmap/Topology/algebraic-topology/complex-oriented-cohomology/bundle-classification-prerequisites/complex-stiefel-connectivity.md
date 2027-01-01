@@ -5,12 +5,6 @@ of ordered orthonormal $r$-frames in $\mathbb C^{r+k}$ is
 $2k$-connected. In particular the assertion at $k=0$ is nonemptiness
 and path connectedness.
 
-## Expansion
-
-For $r>1$, establish that the map
-$V_r(\mathbb C^{r+k})\to V_{r-1}(\mathbb C^{r+k})$ that drops the last
-vector is a locally trivial fibre bundle with fibre $S^{2k+1}$.
-
 ## Depends on
 
 - [Complex Stiefel spaces in the Grassmannian model](tautological-complex-bundle.md)

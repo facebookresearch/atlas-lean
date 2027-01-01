@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Causality.AugmentedIPW.CrossFitting
+import MathlibExt.Probability.Statistics.Slutsky
 
 /-!
 # Double machine learning: rate conditions for cross-fitted AIPW
@@ -268,46 +269,6 @@ section Asymptotic
 variable {Ω 𝒲 : Type*} {mΩ : MeasurableSpace Ω} {m : MeasurableSpace 𝒲} [m𝒲 : MeasurableSpace 𝒲]
   {P : Measure Ω} {ν : Measure 𝒲} [IsProbabilityMeasure ν]
 
-/-- Eventual domination by a sequence tending to `0` in probability. -/
-private lemma tendstoInMeasure_zero_of_eventually_abs_le {f g : ℕ → Ω → ℝ}
-    (hg : TendstoInMeasure P g atTop 0) (hfg : ∀ᶠ n in atTop, ∀ ω, |f n ω| ≤ |g n ω|) :
-    TendstoInMeasure P f atTop 0 := by
-  rw [tendstoInMeasure_iff_norm] at hg ⊢
-  intro δ hδ
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (hg δ hδ)
-    (Eventually.of_forall fun _ => zero_le) ?_
-  filter_upwards [hfg] with n hn
-  refine measure_mono fun ω hω => ?_
-  simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs] at hω ⊢
-  exact hω.trans (hn ω)
-
-/-- A sum of two sequences tending to `0` in probability tends to `0` in probability. -/
-private lemma tendstoInMeasure_add_zero' {f g : ℕ → Ω → ℝ} (hf : TendstoInMeasure P f atTop 0)
-    (hg : TendstoInMeasure P g atTop 0) :
-    TendstoInMeasure P (fun n ω => f n ω + g n ω) atTop 0 := by
-  rw [tendstoInMeasure_iff_norm] at hf hg ⊢
-  intro δ hδ
-  have h2 := (hf (δ / 2) (by positivity)).add (hg (δ / 2) (by positivity))
-  rw [add_zero] at h2
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ => zero_le)
-    fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-  simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs, Set.mem_union]
-    at hω ⊢
-  rcases le_or_gt (δ / 2) |f n ω| with h | h
-  · exact Or.inl h
-  · exact Or.inr (by linarith [abs_add_le (f n ω) (g n ω)])
-
-/-- A constant multiple of a sequence tending to `0` in probability tends to `0`. -/
-private lemma tendstoInMeasure_const_mul_zero' (c : ℝ) {f : ℕ → Ω → ℝ}
-    (hf : TendstoInMeasure P f atTop 0) : TendstoInMeasure P (fun n ω => c * f n ω) atTop 0 := by
-  rw [tendstoInMeasure_iff_norm] at hf ⊢
-  intro δ hδ
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (hf (δ / (|c| + 1)) (by positivity)) (fun _ => zero_le) fun n => measure_mono fun ω hω => ?_
-  simp only [Set.mem_ofPred_eq, Pi.zero_apply, sub_zero, Real.norm_eq_abs, abs_mul] at hω ⊢
-  rw [div_le_iff₀ (by positivity)]
-  nlinarith [abs_nonneg (f n ω), abs_nonneg c]
-
 /-- **Nuisance consistency gives score consistency.** Under consistency, square integrable
 potential outcomes, strong overlap and bounded conditional outcome variances, if for each fold
 the fitted propensity and outcome regressions are `L²`-consistent in probability over the
@@ -337,10 +298,11 @@ theorem tendstoInMeasure_integral_sq_crossFit_aipw_sub {W : ℕ → Ω → 𝒲}
           (ĝ₁ n k (trainData W fold n k ω)) w -
         aipwScoreOfSigma T Y ν[T.indicator 1 | m] ν[Y₀ | m] ν[Y₁ | m] w) ^ 2 ∂ν) atTop 0 := by
   intro k
-  have hg := tendstoInMeasure_add_zero'
-    (tendstoInMeasure_const_mul_zero' (4 * (1 + ε⁻¹) ^ 2)
-      (tendstoInMeasure_add_zero' (hcon₁ k) (hcon₀ k)))
-    (tendstoInMeasure_const_mul_zero' (8 * C * (ε⁻¹ * ε₀⁻¹) ^ 2) (hconₑ k))
+  have herrors := (hconₑ k).prodMk ((hcon₁ k).prodMk (hcon₀ k))
+  have hg := herrors.comp_const_of_continuousAt (c := (0, 0, 0))
+    (f := fun (x, y₁, y₀) => 4 * (1 + ε⁻¹) ^ 2 * (y₁ + y₀) + 8 * C * (ε⁻¹ * ε₀⁻¹) ^ 2 * x)
+    (by fun_prop)
+  simp only [add_zero, mul_zero] at hg
   refine tendstoInMeasure_zero_of_eventually_abs_le hg (Eventually.of_forall fun n ω => ?_)
   set u := trainData W fold n k ω
   rw [abs_of_nonneg (integral_nonneg fun _ => sq_nonneg _)]
@@ -474,9 +436,11 @@ theorem tendstoInDistribution_crossFit_aipw_of_quarter_rates {Ω' : Type*}
   refine tendstoInDistribution_crossFit_aipw_of_rates hW hindep hident hν hm hT hY hcons hY₀ hY₁
     hex₁ hex₀ hε₀ hpos hvar₀ hvar₁ fold hêm hĝ₀m hĝ₁m hêσ hĝ₀σ hĝ₁σ hĝ₀2 hĝ₁2 hε hêε
     (fun k => hcon (hqₑ k)) (fun k => hcon (hq₀ k)) (fun k => hcon (hq₁ k)) (fun k => ?_) hZ
-  refine tendstoInMeasure_zero_of_eventually_abs_le
-    (tendstoInMeasure_add_zero' (tendstoInMeasure_add_zero' (hqₑ k) (hq₁ k)) (hq₀ k))
-    (Eventually.of_forall fun n ω => ?_)
+  have herrors := (hqₑ k).prodMk ((hq₁ k).prodMk (hq₀ k))
+  have hsum := herrors.comp_const_of_continuousAt (c := (0, 0, 0))
+    (f := fun (x, y₁, y₀) => x + y₁ + y₀) (by fun_prop)
+  simp only [add_zero] at hsum
+  refine tendstoInMeasure_zero_of_eventually_abs_le hsum (Eventually.of_forall fun n ω => ?_)
   set u := trainData W fold n k ω
   have ha : 0 ≤ ∫ w, (ν[T.indicator 1 | m] w - ê n k u w) ^ 2 ∂ν :=
     integral_nonneg fun _ => sq_nonneg _

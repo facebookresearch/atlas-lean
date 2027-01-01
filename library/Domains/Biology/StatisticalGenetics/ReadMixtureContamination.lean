@@ -210,10 +210,6 @@ theorem hwGenotype_two (G : PMF (Bool × Bool)) :
   simp [hwGenotype, PMF.map_apply, tsum_fintype, Fintype.sum_prod_type, altCount,
     HardyWeinberg.offspring_apply, sq]
 
-theorem hwGenotype_congr {G G' : PMF (Bool × Bool)}
-    (h : HardyWeinberg.gamete G = HardyWeinberg.gamete G') : hwGenotype G = hwGenotype G' := by
-  simp only [hwGenotype, HardyWeinberg.offspring, h]
-
 theorem sum_toReal_hwGenotype (G : PMF (Bool × Bool)) : ∑ g, (hwGenotype G g).toReal = 1 := by
   have h := (hwGenotype G).tsum_coe
   rw [tsum_fintype] at h

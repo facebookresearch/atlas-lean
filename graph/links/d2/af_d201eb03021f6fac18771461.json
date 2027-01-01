@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/t-joins-dijoins-and-network-flows/is-spanning-arborescence.md"}], "id": "af_d201eb03021f6fac18771461", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.GraphTheory.EdmondsDisjointArborescences.IsSpanningArborescence"}}]}

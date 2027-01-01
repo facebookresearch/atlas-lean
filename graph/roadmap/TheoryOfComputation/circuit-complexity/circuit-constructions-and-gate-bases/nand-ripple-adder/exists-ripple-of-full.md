@@ -9,4 +9,4 @@ extra input pin supplies a starting carry.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The width-linear gate bound from an arbitrary stage satisfying the stated specification is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The width-linear gate bound from an arbitrary stage satisfying the stated specification is proved here.

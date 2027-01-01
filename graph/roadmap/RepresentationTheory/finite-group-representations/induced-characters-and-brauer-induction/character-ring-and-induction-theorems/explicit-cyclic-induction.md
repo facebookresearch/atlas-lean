@@ -18,11 +18,19 @@ The sum uses the actual subgroups, not just representatives up to conjugacy; $\c
 
 ## Proof depends on
 
+- [Virtual representations and their characters](virtual-characters.md)
+- [Maschke's theorem](../../maschke-s-theorem/maschke-decomposition.md)
+- [Lifting compatible virtual characters from cyclic subgroups](compatible-cyclic-characters.md)
+- [Frobenius formula for induced class functions](../induced-apply.md)
+- [Cyclic groups](../../../../GroupTheory/group-basics/cyclic-groups/README.md), for closure under taking subgroups
+
+## Informally uses
+
 - [Philip Hall's theorem](../../../../Order/ordered-sets/incidence-algebras-and-the-m-bius-function/mu-eq-sum-chain-count.md)
 
 ## Expansion
 
-Attach the canonical induction formula for the cyclic family in Boltje, Theorem (3.2), pp. 52–53, used in Corollary (3.3), p. 54.
+- The canonical induction formula for the cyclic family in Boltje, Theorem (3.2), pp. 52–53, used in Corollary (3.3), p. 54.
 
 ## Sources
 

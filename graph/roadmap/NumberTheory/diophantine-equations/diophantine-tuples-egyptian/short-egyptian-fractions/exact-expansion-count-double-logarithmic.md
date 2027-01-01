@@ -24,3 +24,4 @@ Use the finite box bound for the upper side. Obtain sufficiently many distinct e
 
 - [EgyptianFractions.lean — `counting_double_log_order`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L71-L77)
 - [Source exact-one expansion and count](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L25-L33)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

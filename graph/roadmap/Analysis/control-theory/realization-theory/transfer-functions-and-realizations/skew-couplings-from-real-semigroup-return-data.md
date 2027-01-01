@@ -35,20 +35,26 @@ The invariants are realizable precisely when such a choice exists. All compatibl
 
 ## Proof depends on
 
-- [Laplace transform of the matrix exponential and of the state of a linear system](../laplace-transform-of-the-state-of-a-linear-system.md): the discounted exponential and its resolvent.
+- [Derivative of the exponential curve in a Banach algebra](../../../ordinary-differential-equations/one-parameter-groups-of-matrices/derivative-of-the-exponential-curve-in-a-banach-algebra.md): in the algebra of bounded operators on $H$, for $t\mapsto e^{tG}$ and $t\mapsto e^{-zt}e^{tG}$.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the discounted integral $\int_0^T e^{-zt}e^{tG}\,dt$ in operator norm, giving the resolvent $(zI-G)^{-1}$ for $z>0$.
+- [Real polarization using the norm of a sum](../../../hilbert-spaces/inner-product-spaces-and-their-completions/real-polarization-using-the-norm-of-a-sum.md): the signed returns $\langle x,Mx\rangle$ for all $x$ determine the symmetric part of $M$.
 - [Splitting the exponential series](../../../ordinary-differential-equations/one-parameter-groups-of-matrices/exp-smul-eq-sum-add.md): derivatives of the return operators.
-- [Positive elements are the squares of positive elements](../../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md): real Gram factors for the level operators.
-- [Polar decomposition of a closed densely defined operator](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/polar-decomposition-of-closed-operators.md): isometric factors on the closures of their square-root ranges.
+- [Vectors are recovered from their Cauchy sums at $r$ distinct real points away from $r$ distinct poles](recovering-vectors-from-cauchy-sums-at-distinct-points.md): with $X$ the bounded operators, poles $s_j$ and points the discounts $z_k>0$, for the $C_j$ from $R(z_k)^{-1}-z_kI+S$.
+- [Vectors are recovered from their first $r$ power moments at $r$ distinct real nodes](recovering-vectors-from-power-moments-at-distinct-nodes.md): with $X$ the bounded operators and nodes $s_j$, for the $C_j$ from return jets.
+- [Gram factorization of a positive operator through its square root by isometries](../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/gram-factorization-through-the-square-root.md): with $C=C_j$ and $B=P_jA$ viewed as an operator into $P_jH$, giving $P_jA=U_jC_j^{1/2}$.
+- [Harary's balance theorem](../../../../GraphTheory/social-networks/balance-of-signed-graphs/exists-side-iff-forall-is-cycle-even.md): with signs encoded as $+1\leftrightarrow$ false and $-1\leftrightarrow$ true (multiplication becomes exclusive or), applied to $\sigma_{ij}=-w_{ji}/w_{ij}$ on the coupling graph, for simple damping levels.
+- [Inducing assignments on a connected graph](../../../../GraphTheory/social-networks/balance-of-signed-graphs/eq-or-eq-not-of-forall-adj.md): on each connected component, the sign choices are unique up to one simultaneous reversal.
+
+## Related topics
+
+- [Laplace transform of the matrix exponential and of the state of a linear system](../laplace-transform-of-the-state-of-a-linear-system.md): the finite-dimensional complex analogue of the discounted resolvent identity.
 
 ## Expansion
 
-A good expansion links:
-
-- inversion of the Cauchy system for Gram operators from distinct discounts;
-- inversion of the Vandermonde system for Gram operators from return jets;
-- Gram factorization by isometries on the closures of the square-root ranges;
-- consistency of the edge signs around each cycle for simple damping levels.
+- Check the quadratic-form convention against [Gerald Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*][teschl2014mathematical], 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §2.2, (2.16)–(2.17), printed p. 67.
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=79), AMS Graduate Studies in Mathematics 157 (2014), §2.2, (2.16)–(2.17), printed p. 67, for the quadratic-form convention. The main result is derived here.
+
+[teschl2014mathematical]: https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf

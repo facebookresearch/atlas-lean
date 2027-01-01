@@ -1,6 +1,6 @@
 # CQ and rCQ entailment and inseparability between TBoxes
 
-Let $\mathcal{T}_1$ and $\mathcal{T}_2$ be [$\mathcal{ALC}$ TBoxes](el-concepts-and-tboxes.md), $\mathcal{Q}$ one of CQ and rCQ, and $\Theta = (\Sigma_1, \Sigma_2)$ a pair of [signatures](conjunctive-queries-and-certain-answers.md). Then $\mathcal{T}_1$ *$\Theta$-$\mathcal{Q}$ entails* $\mathcal{T}_2$ if, for every $\Sigma_1$-ABox $\mathcal{A}$ that is consistent with both $\mathcal{T}_1$ and $\mathcal{T}_2$, that is, such that the [KBs](knowledge-bases-and-their-models.md) $(\mathcal{T}_1, \mathcal{A})$ and $(\mathcal{T}_2, \mathcal{A})$ are consistent, the KB $(\mathcal{T}_1, \mathcal{A})$ [$\Sigma_2$-$\mathcal{Q}$ entails](query-entailment-between-knowledge-bases.md) the KB $(\mathcal{T}_2, \mathcal{A})$. The TBoxes $\mathcal{T}_1$ and $\mathcal{T}_2$ are *$\Theta$-$\mathcal{Q}$ inseparable* if each $\Theta$-$\mathcal{Q}$ entails the other. With $\Sigma_1$ replaced by the set $\mathsf{N_C} \cup \mathsf{N_R}$ of all concept and role names, $\mathcal{T}_1$ *full ABox signature $\Sigma_2$-$\mathcal{Q}$ entails* $\mathcal{T}_2$, and $\mathcal{T}_1$ and $\mathcal{T}_2$ are *full ABox signature $\Sigma_2$-$\mathcal{Q}$ inseparable*.
+Let $\mathcal{T}_1$ and $\mathcal{T}_2$ be [$\mathcal{ALC}$ TBoxes](../../alc-description-logic/tbox.md), $\mathcal{Q}$ one of CQ and rCQ, and $\Theta = (\Sigma_1, \Sigma_2)$ a pair of [signatures](conjunctive-queries-and-certain-answers.md). Then $\mathcal{T}_1$ *$\Theta$-$\mathcal{Q}$ entails* $\mathcal{T}_2$ if, for every $\Sigma_1$-ABox $\mathcal{A}$ that is consistent with both $\mathcal{T}_1$ and $\mathcal{T}_2$, that is, such that the [KBs](knowledge-bases-and-their-models.md) $(\mathcal{T}_1, \mathcal{A})$ and $(\mathcal{T}_2, \mathcal{A})$ are consistent, the KB $(\mathcal{T}_1, \mathcal{A})$ [$\Sigma_2$-$\mathcal{Q}$ entails](query-entailment-between-knowledge-bases.md) the KB $(\mathcal{T}_2, \mathcal{A})$. The TBoxes $\mathcal{T}_1$ and $\mathcal{T}_2$ are *$\Theta$-$\mathcal{Q}$ inseparable* if each $\Theta$-$\mathcal{Q}$ entails the other. With $\Sigma_1$ replaced by the set $\mathsf{N_C} \cup \mathsf{N_R}$ of all concept and role names, $\mathcal{T}_1$ *full ABox signature $\Sigma_2$-$\mathcal{Q}$ entails* $\mathcal{T}_2$, and $\mathcal{T}_1$ and $\mathcal{T}_2$ are *full ABox signature $\Sigma_2$-$\mathcal{Q}$ inseparable*.
 
 ## Remarks
 
@@ -8,7 +8,7 @@ Definition 40 of the source (p. 28) takes TBoxes $\mathcal{T}_1$, $\mathcal{T}_2
 
 ## Depends on
 
-- [EL concepts and TBoxes](el-concepts-and-tboxes.md)
+- [TBox](../../alc-description-logic/tbox.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between knowledge bases](query-entailment-between-knowledge-bases.md)

@@ -12,11 +12,19 @@ The source leaves implicit that two conductivities are the same when they agree 
 
 OpenAI, "Nonuniqueness for Bounded Measurable Scalar Conductivities in Three Dimensions" (September 23, 2026), Theorem 1.1. The source is an unrefereed preprint.
 
+## Depends on
+
+- [Sobolev boundary trace space as a quotient](sobolev-boundary-trace-quotient.md)
+- [Unique solvability of the scalar conductivity Dirichlet problem](scalar-conductivity-dirichlet-well-posedness.md)
+- [Weak Dirichlet-to-Neumann map for scalar conductivities](weak-scalar-conductivity-dirichlet-to-neumann-map.md)
+
 ## Expansion
 
-An expansion separates the statement's prerequisites, in the setting of Astala and Päivärinta's Section 1: the Sobolev space $H^1(\Omega)$, the trace space $H^{1/2}(\partial\Omega)$ and its dual $H^{-1/2}(\partial\Omega)$; unique solvability in $H^1(\Omega)$ of $\nabla\cdot\sigma\nabla u=0$ with $u=\varphi$ on $\partial\Omega$ for a measurable $\sigma$ bounded away from zero and infinity; and the Dirichlet-to-Neumann map $\Lambda_\sigma$, with $\sigma\,\partial u/\partial\nu\in H^{-1/2}(\partial\Omega)$ defined by $\langle\sigma\,\partial u/\partial\nu,\psi\rangle=\int_\Omega\sigma\nabla u\cdot\nabla\psi\,dm$ for $\psi\in H^1(\Omega)$ (their (1.3)).
+
+The Sobolev trace quotient specifies the boundary data, unique solvability gives the interior potential, and the weak flux pairing defines the Dirichlet-to-Neumann map with values in the continuous dual of the trace space. The remaining expansion is to give the three-dimensional construction on a common domain, verify the conductivity bounds and show that the two coefficients differ on a set of positive measure, and prove equality of the maps on the entire trace space.
 
 ## Sources
 
 - K. Astala and L. Päivärinta, "Calderón's inverse conductivity problem in the plane", Annals of Mathematics 163 (2006), no. 1, 265–299, Abstract and Section 1, <https://annals.math.princeton.edu/2006/163-1/p05>.
 - OpenAI, "Nonuniqueness for Bounded Measurable Scalar Conductivities in Three Dimensions" (preprint, unrefereed), September 23, 2026, Theorem 1.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Nonuniqueness-for-Bounded-Measurable-Scalar-Conductivities-in-Three-Dimensions-September-23-2026/paper.pdf>.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

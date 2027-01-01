@@ -46,7 +46,7 @@ private theorem twelve :
     IsLeast {x | 2 ^ 2 * 3 ∣ x ∧ x ∈ lucasAverageSet params} (2 ^ 2 * 3) ∧
     IsLeast {x | 2 ^ 2 * 3 ∣ x ∧ x ∈ lucasPeriodSet params} (2 ^ 2 * 3) ∧
     lucasAllAveragesIntegral params (2 ^ 2 * 3) := by
-  refine isLeast_lucasAverageSet_of_four_dvd params nondegenerate_twelve_thirteen 2 3 le_rfl
+  refine isLeast_lucasAverageSet_of_four_dvd params 2 3 le_rfl
     (by decide) (by decide) (by decide) fun ℓ hℓ hℓ3 => ?_
   rw [(Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).mp hℓ3]
   decide
@@ -65,7 +65,7 @@ example : (12 : ℤ) ∣ ∑ i ∈ Finset.Icc 1 12, lucasV params i :=
 
 -- `k = 2`, `n₁ = 9`: the odd part is a prime power, so `36` is in the average set.
 example : 36 ∈ lucasAverageSet params := by
-  refine (isLeast_lucasAverageSet_of_four_dvd params nondegenerate_twelve_thirteen 2 9 le_rfl
+  refine (isLeast_lucasAverageSet_of_four_dvd params 2 9 le_rfl
     (by decide) (by decide) (by decide) fun ℓ hℓ hℓ9 => ?_).1.1.2
   have hℓ3 : ℓ ∣ 3 := hℓ.dvd_of_dvd_pow (n := 2) hℓ9
   rw [(Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_three).mp hℓ3]
@@ -74,7 +74,7 @@ example : 36 ∈ lucasAverageSet params := by
 -- `k = 3`, `n₁ = 1`: the power of two exceeds `4`, and every recurrence has integral
 -- average at `8`.
 example : lucasAllAveragesIntegral params 8 :=
-  (isLeast_lucasAverageSet_of_four_dvd params nondegenerate_twelve_thirteen 3 1 (by decide)
+  (isLeast_lucasAverageSet_of_four_dvd params 3 1 (by decide)
     (by decide) (by decide) (by decide) fun _ hℓ hℓ1 => absurd hℓ1 hℓ.not_dvd_one).2.2
 
 -- The hypothesis `k ≥ 2` is needed: `2` is not in the average set, since `U_1 + U_2 = 13`.

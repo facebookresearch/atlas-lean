@@ -6,14 +6,13 @@ The [tiling problem with a fixed origin and an eventually constant left column](
 
 - [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md)
 - [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The tile set of a Turing machine with an end marker is computable from the machine](tile-set-of-a-turing-machine-is-computable.md), for the coding of finite tile sets by natural numbers
 
 ## Proof depends on
 
+- [Halting on the blank tape is $\Sigma^0_1$-hard for Turing machines with an end marker](blank-tape-halting-with-an-end-marker-is-sigma-0-1-hard.md)
 - [Halting reduces to tiling with an eventually constant left column](halting-reduces-to-tiling-with-an-eventually-constant-left-column.md)
-
-## Expansion
-
-- Prove that the set of Turing machines that halt on the blank tape is $\Sigma^0_1$-hard (used without proof in Rybakov, 2025, arXiv:2505.00531v2, Corollary 10.3).
+- [The tile set of a Turing machine with an end marker is computable from the machine](tile-set-of-a-turing-machine-is-computable.md)
 
 ## Sources
 

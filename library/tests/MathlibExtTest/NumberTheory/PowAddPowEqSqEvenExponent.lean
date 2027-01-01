@@ -15,9 +15,9 @@ import MathlibExt.NumberTheory.PowAddPowEqSqEvenExponent
 namespace MathlibExt.NumberTheory.PowAddPowEqSqWanted
 
 -- The residue 2 admits a solution with both exponents positive.
-example : Even 6 := even_of_pos_exp 2 3 6 2 17 (by decide) (Or.inl rfl) (by decide) rfl
+example : Even 6 := even_of_pos_exp 2 3 6 2 17 (Or.inl rfl) (by decide) rfl
 
 -- The residue 3 admits a solution at the endpoints x = 0 and y = 1.
-example : Even 0 := even_of_pos_exp 3 3 0 1 4 (by decide) (Or.inr rfl) (by decide) rfl
+example : Even 0 := even_of_pos_exp 3 3 0 1 4 (Or.inr rfl) (by decide) rfl
 
 end MathlibExt.NumberTheory.PowAddPowEqSqWanted

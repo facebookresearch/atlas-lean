@@ -10,14 +10,6 @@ Fix eligibility before checking follow-up. An encounter that supplies another ob
 
 In an invented period, 8 events among 80 known outcomes in 100 eligible episodes give 10% recorded events and 80% coverage. The ratio 8/100 counts **known** events per eligible episode. It is not the full event proportion unless every unresolved episode was in fact negative. If none are recorded, coverage is zero; the recorded event proportion is undefined, not zero.
 
-## Depends on
-
-- [Fixed-horizon event status](../fixed-horizon-event-status.md)
-
-## Proof depends on
-
-None. This is a definition.
-
 ## Sources
 
 - Institute for Healthcare Improvement, [*Measuring for Improvement*, Lesson 1, “Measurement Fundamentals”](https://www.ihi.org/sites/default/files/lms/legacy/education/IHIOpenSchool/Courses/Documents/SummaryDocuments/QI%20103%20SummaryFINAL.pdf), on specifying a measure, its collection plan and baseline.

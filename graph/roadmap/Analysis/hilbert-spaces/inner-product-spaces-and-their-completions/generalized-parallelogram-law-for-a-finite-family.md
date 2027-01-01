@@ -12,16 +12,20 @@ Every unordered pair is counted once, and the vectors need not be orthogonal. In
 
 ## Proof depends on
 
-- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md)
+- [Self-pairing as a squared seminorm](self-pairing-as-a-squared-seminorm.md): $\langle x,x\rangle=\|x\|^2$, so $\|x\|^2=\operatorname{Re}\langle x,x\rangle$.
+- The inner product is additive in each argument over finite sums (Mathlib, `sum_inner`, `inner_sum`), and the real part is additive, so the real part of a finite sum is the sum of the real parts (Mathlib, `RCLike.reLm`, `map_sum`).
+- $\operatorname{Re}\langle y,x\rangle=\operatorname{Re}\langle x,y\rangle$ (Mathlib, `inner_re_symm`), from conjugate symmetry (Mathlib, `inner_conj_symm`).
+- [Reindexing a finite sum by a bijection](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-nbij.md): reindexing a finite sum along a bijection, for transposing the pairs with $j>k$ onto those with $j<k$.
+- Each index lies in exactly $n-1$ unordered pairs: removing it from the index set leaves $n-1$ elements (Mathlib, `Finset.card_erase_of_mem`).
+- The squared norm of a difference, $\|x-y\|^2=\|x\|^2-2\operatorname{Re}\langle x,y\rangle+\|y\|^2$ (Mathlib, `norm_sub_sq`).
+- For the centroid, $\langle n m,m\rangle=n\langle m,m\rangle$ with $n$ real (Mathlib, `inner_smul_real_left`) and $\|n m\|=n\|m\|$ (Mathlib, `norm_smul`).
+- [Parallelogram law for a seminorm induced by a Hermitian form](parallelogram-law-for-induced-seminorms.md): the parallelogram identity for two vectors, the case $n=2$.
+- Squares of reals are nonnegative (Mathlib, `sq_nonneg`), and a finite sum of nonnegative reals vanishes only when every term does (Mathlib, `Finset.sum_eq_zero_iff_of_nonneg`).
+- [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md): definiteness of the norm: $\|x-y\|=0$ only for $x=y$.
 
 ## Expansion
 
-A good expansion links:
-
-- a page for the squared norm of a finite sum: $\|\sum_j y_j\|^2=\sum_j\|y_j\|^2+2\sum_{j<k}\operatorname{Re}\langle y_j,y_k\rangle$ in a real or complex inner product space;
-- a page for the squared norm of a difference: $\|x-y\|^2=\|x\|^2+\|y\|^2-2\operatorname{Re}\langle x,y\rangle$;
-- a page for the parallelogram identity for two vectors (Teschl, §0.3, (0.47), printed p. 23);
-- [Hilbert space](hilbert-space.md) and [Normed vector space](../../banach-spaces/normed-spaces/normed-space.md), for the norm given by the inner product and its definiteness.
+- Check the two-vector identity and the exercise against G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §0.3, (0.47) and Problem 0.19.
 
 ## Sources
 

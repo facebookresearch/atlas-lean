@@ -84,11 +84,13 @@ not justify replacing `U'` by `H'`.
 
 Source: James B. Rawlings and John G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*,
 2nd edition, paperback, 7th printing, §6.1, Eqs. (6.2)–(6.5), pp. 273–275, and §6.2,
-Eqs. (6.7)–(6.8), p. 276. The port sums extend the source's one-inlet/one-outlet equation;
-its work-on convention is converted to shaft work out, with boundary work set to zero. -/
+Eqs. (6.7)–(6.8), p. 276. The port sums extend the source's one-inlet/one-outlet equation (and
+allow arbitrary real port
+mass flows $\dot m_k$); its work-on convention is converted to shaft work out, with boundary work
+set to zero. -/
 public theorem open_first_law {ι ο : Type*} [Fintype ι] [Fintype ο]
     {mi ei pi ρi vi zi : ι → ℝ} {mo eo po ρo vo zo : ο → ℝ} {g Q w t : ℝ}
-    {U K Φ : ℝ → ℝ} (_hmi : ∀ i, 0 ≤ mi i) (_hmo : ∀ o, 0 ≤ mo o)
+    {U K Φ : ℝ → ℝ}
     (hρi : ∀ i, 0 < ρi i) (hρo : ∀ o, 0 < ρo o)
     (hbalance : HasDerivAt (fun τ => U τ + K τ + Φ τ)
       ((∑ i, portEnergyRate (ρi i) 1 (mi i / ρi i) (ei i) (pi i) g (zi i)

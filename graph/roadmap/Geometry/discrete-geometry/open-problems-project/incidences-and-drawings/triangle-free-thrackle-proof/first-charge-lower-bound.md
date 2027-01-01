@@ -23,4 +23,4 @@ Record the exclusion of two distinct $6$-cycles sharing a vertex, which the proc
 ## Sources
 
 - R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), GD 2017 proceedings, LNCS 10692 (2018), §3, first discharging step and paragraph before Proposition 2, p. 163; the preceding choice of parity embedding is on p. 162.
-- R. Fulek and J. Pach, [authors' copy of *A Computational Approach to Conway's Thrackle Conjecture*](https://archiveweb.epfl.ch/dcg.epfl.ch/wp-content/uploads/2018/10/thrckl.pdf), §1, p. 1, for the definition of dumbbells, and §4, Lemma 6, p. 9, for the computational exclusion of the specified dumbbells. The journal citation is [*Computational Geometry* 44 (2011), 345–355](https://doi.org/10.1016/j.comgeo.2011.02.001).
+- R. Fulek and J. Pach, authors' copy of *A Computational Approach to Conway's Thrackle Conjecture*, §1, p. 1, for the definition of dumbbells, and §4, Lemma 6, p. 9, for the computational exclusion of the specified dumbbells. The journal citation is [*Computational Geometry* 44 (2011), 345–355](https://doi.org/10.1016/j.comgeo.2011.02.001).

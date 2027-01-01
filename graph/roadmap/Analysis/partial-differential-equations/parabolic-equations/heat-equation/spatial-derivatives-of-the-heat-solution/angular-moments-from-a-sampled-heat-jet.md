@@ -30,6 +30,8 @@ On the sphere of radius $r(z)$, the allowed conditional laws are precisely the p
 
 ## Proof depends on
 
+- [The heat jet of a finite measure at the origin](heat-jet-of-a-finite-measure-at-the-origin.md), for the matrices $B_n$ as moments
+- [An orthonormal basis with zero diagonal for a traceless symmetric matrix](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/orthonormal-basis-with-zero-diagonal-for-a-traceless-matrix.md), for the realization on a sphere
 - [Hausdorff positivity criterion](../../../../harmonic-analysis/integral-transforms/hausdorff-moment-problem/hausdorff-positivity.md)
 - [Hausdorff moment determinacy on [0, 1]](../../../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/measure-eq-of-forall-integral-pow-eq.md)
 - [Spectral Pseudo Inverse](../../../../operator-theory/spectral-theory/hermitian-matrices-and-singular-values/spectral-pseudo-inverse.md)
@@ -39,12 +41,12 @@ On the sphere of radius $r(z)$, the allowed conditional laws are precisely the p
 
 A good expansion links these prerequisites:
 
-- The value, gradient and Hessian at the origin of the heat evolution of a finite measure, by differentiation under the integral sign.
+- The value, gradient and Hessian at the origin of the heat evolution of a finite measure, by differentiation under the integral sign; [it has a page](heat-jet-of-a-finite-measure-at-the-origin.md).
 - The matrix Hausdorff moment theorem on $[0,1]$: the matrix difference test gives exactly one finite matrix measure with $M(E)\succeq0$ and the given moments.
 - Absolute continuity of a positive semidefinite matrix measure with respect to a measure that dominates its diagonal entries.
 - Uniqueness of disintegrations: two probability kernels that integrate to the same measure agree almost everywhere.
 - Realization on a sphere: a positive semidefinite $D$ with $D_{00}=1$ and $\operatorname{tr}Q=r^2$ is the moment matrix of a law on the sphere of radius $r$ with $\operatorname{rank}D$ atoms, and of no law with fewer support points.
-- An orthonormal basis with zero diagonal for a traceless real symmetric matrix.
+- An orthonormal basis with zero diagonal for a traceless real symmetric matrix; [it has a page](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/orthonormal-basis-with-zero-diagonal-for-a-traceless-matrix.md).
 - Uniqueness of that law when $\operatorname{rank}D\le2$, and a second law when $\operatorname{rank}D\ge3$.
 - The Kuratowski–Ryll-Nardzewski measurable selection theorem, for Borel choices across radii.
 

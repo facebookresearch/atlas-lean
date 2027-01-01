@@ -355,7 +355,8 @@ private lemma pair_mass_conservation (w₁ w₂ : ℝ → ℝ → ℝ) (a b L T 
 
 /-- **Mass conservation in the hyperbolic leader–follower swarm model.**
 Let `p` be admissible parameters (`Admissible p`) and let `d` solve the hyperbolic
-leader–follower model on a ring of length `L > 0` over `[0,T]` with `T > 0`
+leader–follower model on a ring of length `L > 0` over `[0, T]` for any real `T`
+(vacuous for `T < 0` and trivial at `T = 0`)
 (`IsSolution p d L T`). Then the follower mass `∫₀ᴸ (u₊ + u₋) dx` and the leader mass
 `∫₀ᴸ (v₊ + v₋) dx` are separately constant on `[0,T]`. The turning rate
 `λ₁ + λ₂ (1/2 + 1/2 tanh(y − y₀))` is monotone in `y`. When `α₊ = α₋ = 1`,
@@ -375,7 +376,7 @@ allow leaders to steer a swarm?", Bulletin of Mathematical Biology (2021), Sect.
 (turning response), Sect. 2.1 (equal conspicuousness weights), Sect. 2.4 (conservation),
 Eqs. (1)–(6), (9)–(10) and Table 1. https://doi.org/10.1007/s11538-021-00901-8 -/
 public theorem leaderFollower_model_conservation (p : Parameters) (d : Densities) (L T : ℝ)
-    (hL : 0 < L) (hT : 0 < T) (hp : Admissible p) (hsolution : IsSolution p d L T) :
+    (hL : 0 < L) (hp : Admissible p) (hsolution : IsSolution p d L T) :
     (∀ s ∈ Set.Icc 0 T, ∀ t ∈ Set.Icc 0 T,
       followerMass d L t = followerMass d L s ∧ leaderMass d L t = leaderMass d L s) ∧
     Monotone (turningRate p) ∧
@@ -385,7 +386,6 @@ public theorem leaderFollower_model_conservation (p : Parameters) (d : Densities
           ((d.u σ.opposite (x + σ.sign * s) t + d.v σ.opposite (x + σ.sign * s) t) -
             (d.u σ (x - σ.sign * s) t + d.v σ (x - σ.sign * s) t)))
     := by
-  have _ := hT
   refine ⟨?_, turningRate_monotone p hp, ?_⟩
   · intro s hs t ht
     constructor

@@ -16,10 +16,9 @@ public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 /-!
 # 3-COLORABILITY on k-regular Hamiltonian graphs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.ThreeColorabilityRegularHamiltonianWanted` use, moved here so that
-their proofs can import them. The definitions take any `k`; `4 ≤ k` is a hypothesis of the wanted
-statements only.
+The definitions that both halves of the NP-completeness proof use: membership in NP, proved in
+`CSLibExt.Complexity.NPComplete.ThreeColorabilityRegularHamiltonianMemNP`, and the reduction from
+SAT. The definitions take any `k`; `4 ≤ k` is a hypothesis of the two theorems only.
 
 For each fixed `k ≥ 4`: INSTANCE: a finite simple undirected graph `G = (V, E)` that is
 `k`-regular (every vertex has degree `k`) and Hamiltonian (has a cycle through every vertex).

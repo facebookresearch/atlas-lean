@@ -12,7 +12,7 @@ with $x$ the susceptible and $y$ the infected part of the population. It is stud
 3. (Infinity) The infinite singular points are the origins of the four standard charts, all saddle-nodes, together with a diametrically opposite pair of nodes at infinity in the direction $x+y=0$ (the source lists it once: its Proposition 3.2 names the point $(-1,0)$ of the charts $U_1$ and $U_2$, which are the two opposite directions $(1,-1)$ and $(-1,1)$).
 4. (Global classification) Up to topological equivalence and reversal of time, the phase portrait on the Poincaré disc is one of exactly two: the generic portrait with one saddle and one node among $p,q$ (case 2, first two alternatives), and the degenerate portrait with a single saddle-node (case $m=bk-c$).
 
-For the biologically relevant case $m>0$, the condition $bk>m+c$, i.e. $\mathcal R_0=bk/(m+c)>1$, is exactly the condition under which the endemic state $p$ is the node and the disease-free state $q$ is a saddle; at $\mathcal R_0=1$ the two equilibria merge into a saddle-node (a transcritical exchange of stability).
+For the biologically relevant case $m>0$, item 2 says that $bk>m+c$ is exactly the condition under which $p$ is the node and the disease-free state $q$ is a saddle; when $bk=m+c$ the two equilibria merge into a saddle-node.
 
 ## Expansion
 

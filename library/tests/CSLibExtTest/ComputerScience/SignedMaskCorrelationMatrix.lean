@@ -38,7 +38,7 @@ private theorem statistics_of_entry (S : (Fin 2 → Bool) → (Fin 1 → Bool))
     (u : Fin 2 → Bool) (v : Fin 1 → Bool) (c : ℚ) (hc : correlationMatrix S u v = c) :
     statistics S u v = ((c : ℝ), (c : ℝ), ((c : ℝ) + 1) / 2, (c : ℝ) / 2) := by
   obtain ⟨hf, hcorr, hp, hbias, hdouble⟩ :=
-    signedMaskCorrelationMatrix_spec 2 1 (by decide) (by decide) S u v
+    signedMaskCorrelationMatrix_spec 2 1 S u v
   have hentry : (correlationMatrix S u v : ℝ) = (c : ℝ) :=
     congrArg (fun q : ℚ => (q : ℝ)) hc
   have hpval : (((Cslib.Probability.PMF.uniformOfFintype (Fin 2 → Bool)).map

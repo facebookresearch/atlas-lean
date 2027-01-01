@@ -23,10 +23,13 @@ Let $F$ be a field and let $R=F[X]/(X^2)$. Write $e$ for the residue class of $X
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 - [Ideal of a ring](../../ideal.md)
 - [Radical of an ideal](../radical-of-ideal.md)
+- [Euclidean division over a field](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/euclidean-division-over-a-field.md), for the remainder of degree less than two modulo $X^2$.
+- [Uniqueness of quotient and remainder for a monic divisor](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/monic-division-uniqueness.md), for uniqueness of this representative.
+- [Left ideals of the dual numbers over a division ring](dual-number-ideals.md), for the classification of ideals of the dual numbers over $F$.
 
 ## Expansion
 
-The missing local input is the description of the elements and nilpotent ideals of the square-zero polynomial quotient.
+The remaining result is that $a+be\mapsto(a,b)$, with $a,b\in F$, is a well-defined ring isomorphism from $R$ to the dual numbers over $F$.
 
 ## Sources
 

@@ -2,7 +2,15 @@
 
 Pomset automata read series-parallel pomsets by forking and joining runs; without structural restrictions their finite instances accept the context-free pomset languages, and equivalence and rationality become undecidable.
 
-- [Pomset automata and series-parallel rational languages](pomset-automata-and-series-parallel-rational-lan.md)
+- [Pomsets](pomsets.md)
+- [Series-parallel pomsets](series-parallel-pomsets.md)
+- [Pomset automaton data](pomset-automaton-data.md)
+- [Pomset automaton traces](pomset-automaton-traces.md)
+- [Language accepted at a state of a pomset automaton](pomset-automata-and-series-parallel-rational-lan.md)
+- [Series-parallel rational expressions](series-parallel-rational-expressions.md)
+- [Denotation of a series-parallel rational expression](expression-denotation.md)
+- [Series-parallel rational languages](series-parallel-rational-languages.md)
+- [Languages of context-free pomset grammars](context-free-pomset-grammar-languages.md)
 - [Equivalence and rationality of pomset automata are undecidable](equivalence-and-rationality-of-pomset-automata-a.md)
 - [Series Parallel](series-parallel.md)
 - [Series Parallel](series-parallel-2.md)

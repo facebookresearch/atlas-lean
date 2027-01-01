@@ -12,11 +12,12 @@ For a fixed test matrix $X$ the objective $2\operatorname{Re}\operatorname{Tr}(X
 
 ## Depends on
 
-- [Resolvent kernel of quantum relative entropy](relative-entropy-resolvent-kernel.md)
+- [Resolvent Kernel](resolvent-kernel.md)
 
 ## Proof depends on
 
-- [Resolvent kernel of quantum relative entropy](relative-entropy-resolvent-kernel.md)
+- [Resolvent Objective](resolvent-objective.md)
+- [Resolvent Kernel variational](relative-entropy-resolvent-kernel.md)
 
 ## Sources
 

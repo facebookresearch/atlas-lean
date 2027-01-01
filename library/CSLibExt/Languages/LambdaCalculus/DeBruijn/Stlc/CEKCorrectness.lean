@@ -148,9 +148,7 @@ theorem EnvRepresents.lookup {e : List CEK.Clos} {Γ : List (Ty Base)} {σ : Sub
   | succ x ih =>
     replace h : EnvRepresents e _ @σ := h
     cases h with
-    | cons _ he =>
-      obtain ⟨c, hx, hcx⟩ := ih he
-      exact ⟨c, by simpa [Var.toNat] using hx, hcx⟩
+    | cons _ he => exact ih he
 
 /-- For variables in two nonempty contexts and a proposition depending on the variables and a proof
 that their indices agree, it suffices to prove the proposition for two zero variables and for the
@@ -181,34 +179,25 @@ private theorem rename_toCEK_congr {Γ : List (Ty Base)} {A : Ty Base} (t : Tm �
   | var x =>
     intro Γ' Δ Δ' A' t' ρ ρ' hρ ht
     cases t' with
-    | var x' =>
-      simp only [Tm.toCEK_var, CEK.Tm.var.injEq] at ht
-      simp only [Tm.rename, Tm.toCEK_var, CEK.Tm.var.injEq]
-      exact hρ x x' ht
-    | app _ _ => simp at ht
-    | lam _ => simp at ht
+    | var x' => exact congrArg _ (hρ x x' (CEK.Tm.var.inj ht))
+    | _ => simp at ht
   | app f a ihf iha =>
     intro Γ' Δ Δ' A' t' ρ ρ' hρ ht
     cases t' with
-    | var _ => simp at ht
     | app f' a' =>
-      simp only [Tm.toCEK_app, CEK.Tm.app.injEq] at ht
-      simp only [Tm.rename, Tm.toCEK_app, CEK.Tm.app.injEq]
-      exact ⟨ihf f' ρ ρ' hρ ht.1, iha a' ρ ρ' hρ ht.2⟩
-    | lam _ => simp at ht
+      obtain ⟨hf, ha⟩ := CEK.Tm.app.inj ht
+      exact congrArg₂ _ (ihf f' ρ ρ' hρ hf) (iha a' ρ ρ' hρ ha)
+    | _ => simp at ht
   | lam b ih =>
     intro Γ' Δ Δ' A' t' ρ ρ' hρ ht
     cases t' with
-    | var _ => simp at ht
-    | app _ _ => simp at ht
     | lam b' =>
-      simp only [Tm.toCEK_lam, CEK.Tm.lam.injEq] at ht
-      simp only [Tm.rename, Tm.toCEK_lam, CEK.Tm.lam.injEq]
-      refine ih b' (Var.lift ρ) (Var.lift ρ') ?_ ht
+      refine congrArg _ (ih b' (Var.lift ρ) (Var.lift ρ') ?_ (CEK.Tm.lam.inj ht))
       intro B B' x x' hx
       induction x, x', hx using Var.toNat_eq_cases with
       | zero => rfl
       | succ y y' hy => simp only [Var.lift_succ, Var.toNat, hρ y y' hy]
+    | _ => simp at ht
 
 /-- Substitutions that agree on erasures act alike on erasures: if two terms have the same
 erasure and two substitutions send variables with equal indices to terms with equal erasures, the
@@ -222,37 +211,26 @@ private theorem subst_toCEK_congr {Γ : List (Ty Base)} {A : Ty Base} (t : Tm Γ
   | var x =>
     intro Γ' Δ Δ' A' t' σ σ' hσ ht
     cases t' with
-    | var x' =>
-      simp only [Tm.toCEK_var, CEK.Tm.var.injEq] at ht
-      exact hσ x x' ht
-    | app _ _ => simp at ht
-    | lam _ => simp at ht
+    | var x' => exact hσ x x' (CEK.Tm.var.inj ht)
+    | _ => simp at ht
   | app f a ihf iha =>
     intro Γ' Δ Δ' A' t' σ σ' hσ ht
     cases t' with
-    | var _ => simp at ht
     | app f' a' =>
-      simp only [Tm.toCEK_app, CEK.Tm.app.injEq] at ht
-      simp only [Tm.subst_app, Tm.toCEK_app, CEK.Tm.app.injEq]
-      exact ⟨ihf f' σ σ' hσ ht.1, iha a' σ σ' hσ ht.2⟩
-    | lam _ => simp at ht
+      obtain ⟨hf, ha⟩ := CEK.Tm.app.inj ht
+      exact congrArg₂ _ (ihf f' σ σ' hσ hf) (iha a' σ σ' hσ ha)
+    | _ => simp at ht
   | lam b ih =>
     intro Γ' Δ Δ' A' t' σ σ' hσ ht
     cases t' with
-    | var _ => simp at ht
-    | app _ _ => simp at ht
     | lam b' =>
-      simp only [Tm.toCEK_lam, CEK.Tm.lam.injEq] at ht
-      simp only [Tm.subst_lam, Tm.toCEK_lam, CEK.Tm.lam.injEq]
-      refine ih b' (Sub.lift σ) (Sub.lift σ') ?_ ht
+      refine congrArg _ (ih b' (Sub.lift σ) (Sub.lift σ') ?_ (CEK.Tm.lam.inj ht))
       intro B B' x x' hx
       induction x, x', hx using Var.toNat_eq_cases with
       | zero => rfl
       | succ y y' hy =>
-        simp only [Sub.lift_succ, Tm.weaken]
-        refine rename_toCEK_congr (σ y) (σ' y') _ _ ?_ (hσ y y' hy)
-        intro C C' z z' hz
-        simp only [Var.toNat, hz]
+        exact rename_toCEK_congr (σ y) (σ' y') _ _ (fun _ _ => congrArg _) (hσ y y' hy)
+    | _ => simp at ht
 
 mutual
 
@@ -378,115 +356,39 @@ theorem stateTy_inj {A : Ty Base} (t : Tm [] A) :
 type. -/
 private theorem envTy_lookup : ∀ {e : List CEK.Clos} {Γ : List (Ty Base)}, EnvTy e Γ →
     ∀ {A : Ty Base} (x : Var Γ A), ∃ c, e[x.toNat]? = some c ∧ ClosTy c A
-  | _, _, h, _, .zero => by
-    cases h with
-    | cons hc _ => exact ⟨_, rfl, hc⟩
-  | _, _, h, _, .succ x => by
-    cases h with
-    | cons _ he =>
-      obtain ⟨c, hx, hcx⟩ := envTy_lookup he x
-      exact ⟨c, by simpa [Var.toNat] using hx, hcx⟩
-
-/-- A term whose erasure is a variable is a variable with that index. -/
-private theorem toCEK_eq_var {Γ : List (Ty Base)} {A : Ty Base} {t : Tm Γ A} {n : Nat}
-    (h : t.toCEK = .var n) : ∃ x : Var Γ A, x.toNat = n := by
-  cases t with
-  | var x => exact ⟨x, by simpa using h⟩
-  | app _ _ => simp at h
-  | lam _ => simp at h
-
-/-- A term whose erasure is an application is an application of terms with those erasures. -/
-private theorem toCEK_eq_app {Γ : List (Ty Base)} {A : Ty Base} {t : Tm Γ A} {f a : CEK.Tm}
-    (h : t.toCEK = .app f a) :
-    ∃ (B : Ty Base) (f' : Tm Γ (B ⇒ A)) (a' : Tm Γ B), f'.toCEK = f ∧ a'.toCEK = a := by
-  cases t with
-  | var _ => simp at h
-  | app f' a' =>
-    simp only [Tm.toCEK_app, CEK.Tm.app.injEq] at h
-    exact ⟨_, f', a', h.1, h.2⟩
-  | lam _ => simp at h
-
-/-- A term whose erasure is an abstraction has an arrow type and a body with that erasure. -/
-private theorem toCEK_eq_lam {Γ : List (Ty Base)} {A : Ty Base} {t : Tm Γ A} {b : CEK.Tm}
-    (h : t.toCEK = .lam b) :
-    ∃ (A₁ B₁ : Ty Base) (_ : A = (A₁ ⇒ B₁)) (b' : Tm (A₁ :: Γ) B₁), b'.toCEK = b := by
-  cases t with
-  | var _ => simp at h
-  | app _ _ => simp at h
-  | lam b' =>
-    simp only [Tm.toCEK_lam, CEK.Tm.lam.injEq] at h
-    exact ⟨_, _, rfl, b', h⟩
+  | _, _, .cons hc _, _, .zero => ⟨_, rfl, hc⟩
+  | _, _, .cons _ he, _, .succ x => envTy_lookup he x
 
 /-- **Preservation.** A step of the machine preserves the type of a typed state. -/
 theorem StateTy.step {s s' : CEK.State} {R : Ty Base} (h : StateTy s R) (hs : CEK.Step s s') :
     StateTy s' R := by
-  cases hs with
-  | @app t u e k =>
-    generalize hst : CEK.State.eval (.app t u) e k = st at h
-    cases h with
-    | eval t₀ he hk =>
-      injection hst with ht he₁ hk₁
-      subst he₁ hk₁
-      obtain ⟨B, f, a, rfl, rfl⟩ := toCEK_eq_app ht.symm
-      exact .eval f he (.arg a he hk)
-    | ret _ _ => cases hst
-  | @lam t e k =>
-    generalize hst : CEK.State.eval (.lam t) e k = st at h
-    cases h with
-    | eval t₀ he hk =>
-      injection hst with ht he₁ hk₁
-      subst he₁ hk₁
-      obtain ⟨A₁, B₁, rfl, b, rfl⟩ := toCEK_eq_lam ht.symm
-      exact .ret (.mk b he) hk
-    | ret _ _ => cases hst
-  | @var n e v k hv =>
-    generalize hst : CEK.State.eval (.var n) e k = st at h
-    cases h with
-    | eval t₀ he hk =>
-      injection hst with ht he₁ hk₁
-      subst he₁ hk₁
-      obtain ⟨x, rfl⟩ := toCEK_eq_var ht.symm
+  cases h with
+  | eval t he hk =>
+    cases t with
+    | var x =>
       obtain ⟨c, hc, hcty⟩ := envTy_lookup he x
-      rw [hv] at hc
-      cases hc
-      exact .ret hcty hk
-    | ret _ _ => cases hst
-  | @arg v u e k =>
-    generalize hst : CEK.State.ret v (.arg u e k) = st at h
-    cases h with
-    | eval _ _ _ => cases hst
-    | ret hc hk =>
-      injection hst with hv hk₁
-      subst hv hk₁
-      generalize hkk : CEK.Kont.arg u e k = kk at hk
-      cases hk with
-      | mt => cases hkk
-      | fn _ _ => cases hkk
-      | arg a he hk₂ =>
-        injection hkk with hu he₂ hk₃
-        subst hu he₂ hk₃
-        exact .eval a he (.fn hc hk₂)
-  | @fn t e v k =>
-    generalize hst : CEK.State.ret v (.fn (.clos t e) k) = st at h
-    cases h with
-    | eval _ _ _ => cases hst
-    | ret hc hk =>
-      injection hst with hv hk₁
-      subst hv hk₁
-      generalize hkk : CEK.Kont.fn (.clos t e) k = kk at hk
-      cases hk with
-      | mt => cases hkk
-      | arg _ _ _ => cases hkk
-      | fn hcf hk₂ =>
-        injection hkk with hcl hk₃
-        subst hk₃
-        rw [← hcl] at hcf
-        generalize hcc : CEK.Clos.clos t e = cc at hcf
-        cases hcf with
-        | mk body he =>
-          injection hcc with htb heb
-          subst htb heb
-          exact .eval body (.cons hc he) hk₂
+      rw [Tm.toCEK_var] at hs
+      cases hs with
+      | var hv =>
+        cases hv.symm.trans hc
+        exact .ret hcty hk
+    | app f a =>
+      cases hs
+      exact .eval f he (.arg a he hk)
+    | lam b =>
+      cases hs
+      exact .ret (.mk b he) hk
+  | ret hc hk =>
+    cases hk with
+    | mt => cases hs
+    | arg a he hk =>
+      cases hs
+      exact .eval a he (.fn hc hk)
+    | fn hcf hk =>
+      cases hcf with
+      | mk body he =>
+        cases hs
+        exact .eval body (.cons hc he) hk
 
 /-- **Preservation along runs.** Every state reachable from a typed state has the same type. -/
 theorem StateTy.steps {s s' : CEK.State} {R : Ty Base} (h : StateTy s R)

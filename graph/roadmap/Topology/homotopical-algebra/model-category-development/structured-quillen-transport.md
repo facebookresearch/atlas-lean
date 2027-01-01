@@ -10,17 +10,22 @@ Lift monoidal Quillen adjunctions to operadic algebras and modules, retaining th
 - [Replacement preserving algebraic structure](structured-replacements.md)
 - [Positive models and rectification](positive-models-rectification.md)
 - [Relative tensor, Hom and change of scalars](relative-modules-scalars.md)
-- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+- [Quillen equivalences](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+- [Adjunction between functors](../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)
+- [Lax monoidal structures on functors](../../../CategoryTheory/monoidal-categories/monoidal-functors-and-transport/lax-monoidal-structures-on-functors/statement.md)
+- [The oplax monoidal structure on a left adjoint](../../../CategoryTheory/monoidal-categories/monoidal-functors-and-transport/lax-monoidal-structures-on-functors/oplax-monoidal-structure-on-a-left-adjoint.md): the unit and tensor comparisons in the weak monoidal hypotheses.
+- [Quillen adjunctions](../quillen-adjunctions-and-quillen-functors/is-quillen-adjunction.md)
+
+## Proof depends on
+
+- [Quillen adjunctions through the right adjoint](../quillen-adjunctions-and-quillen-functors/is-quillen-adjunction-iff.md): the criterion for full model categories.
 
 ## Expansion
 
-- **12.1** Construct the specified operad, algebra, monoid and module adjunctions, with the original units, counits and underlying comparisons.
-
-- **12.2** Prove lifted Quillen equivalences under the separate full-model and projectively Sigma-cofibrant semi-model hypotheses.
-
-- **12.3** Compare the underlying derived functors and weak scalar invariance using the stated unit, flatness and cell-retract conditions.
-
-Retain the derived identity and composition laws for the actual lifted Quillen functors. Treat strong commutative lifts and weak rectification zigzags separately, and require the appropriate point-set comparison data for scalar/base-change compatibility.
+- **12.1** The specified operad, algebra, monoid and module adjunctions, their units and counits, and the underlying comparison maps.
+- **12.2** Symmetry of the induced oplax structure and the weak equivalence conditions on the tensor and unit comparisons. Lifted Quillen equivalences for full models and, separately, for the projectively $\Sigma$-cofibrant semi-model case.
+- **12.3** Underlying derived comparisons and weak scalar invariance under the stated unit, flatness and cell-retract conditions. Derived identity and composition laws for the lifted functors and point-set comparison squares for scalar extension and base change.
+- Strict commutative transport: the strong monoidal lift and the weak monoidal rectification zigzag.
 
 ## Source-specific criteria
 
@@ -92,7 +97,7 @@ where the outside left Quillen functors are extension along the two augmentation
 
 ## References
 
-- Dmitri Pavlov and Jakob Scholbach, [*Admissibility and rectification of colored symmetric operads*](https://doi.org/10.1112/topo.12008), *Journal of Topology* **11** (2018), 559–601. Definition 2.1 and the tractability convention in §2; Proposition 6.3; Theorem 7.5; Definition 8.1, Theorem 8.10 and (8.11)–(8.16); Corollary 8.18; Proposition 9.1.1. [Published text](https://www.research.unipd.it/bitstream/11577/3440783/1/Pavlov%2c%20Scholbach.%20Admissibility%20and%20rectification%20of%20colored%20symmetric%20operads.pdf).
-- Stefan Schwede and Brooke Shipley, [*Equivalences of monoidal model categories*](https://doi.org/10.2140/agt.2003.3.287), *Algebraic & Geometric Topology* **3** (2003), 287–334. Definitions 3.1–3.2 and 3.6, §3.3, Definition 3.11, Theorem 3.12, Proposition 5.1 and the proof in §5.1. [Published text](https://www.maths.tcd.ie/EMIS/journals/UW/agt/ftp/main/2003/agt-3-11.pdf).
-- Stefan Schwede and Brooke E. Shipley, [*Algebras and modules in monoidal model categories*](https://doi.org/10.1112/S002461150001220X), *Proceedings of the London Mathematical Society* (3) **80** (2000), 491–511. Theorem 4.1 and Theorems 4.3–4.4. [Published text](https://www.math.uni-bonn.de/people/schwede/AlgebrasModules.pdf).
-- David White and Donald Yau, [*Homotopical Adjoint Lifting Theorem*](https://doi.org/10.1007/s10485-019-09560-2), *Applied Categorical Structures* **27** (2019), 385–426. Definitions 2.1.1, 2.2.1, 2.3.6 and 3.3.4; equations (3.3.5)–(3.3.8); Proposition 4.3.1 and Theorem 4.3.2. [Readable author version, v2](https://arxiv.org/pdf/1606.01803v2).
+- Dmitri Pavlov and Jakob Scholbach, [*Admissibility and rectification of colored symmetric operads*](https://doi.org/10.1112/topo.12008), *Journal of Topology* **11** (2018), 559–601. Definition 2.1 and the tractability convention in §2; Proposition 6.3; Theorem 7.5; Definition 8.1, Theorem 8.10 and (8.11)–(8.16); Corollary 8.18; Proposition 9.1.1 (not read; unverified).
+- Stefan Schwede and Brooke Shipley, [*Equivalences of monoidal model categories*](https://doi.org/10.2140/agt.2003.3.287), *Algebraic & Geometric Topology* **3** (2003), 287–334. Definitions 3.1–3.2 and 3.6, §3.3, Definition 3.11, Theorem 3.12, Proposition 5.1 and the proof in §5.1 (not read; unverified).
+- Stefan Schwede and Brooke E. Shipley, [*Algebras and modules in monoidal model categories*](https://doi.org/10.1112/S002461150001220X), *Proceedings of the London Mathematical Society* (3) **80** (2000), 491–511. Theorem 4.1 and Theorems 4.3–4.4 (not read; unverified).
+- David White and Donald Yau, [*Homotopical Adjoint Lifting Theorem*](https://doi.org/10.1007/s10485-019-09560-2), *Applied Categorical Structures* **27** (2019), 385–426. Definitions 2.1.1, 2.2.1, 2.3.6 and 3.3.4; equations (3.3.5)–(3.3.8); Proposition 4.3.1 and Theorem 4.3.2 (not read; unverified).

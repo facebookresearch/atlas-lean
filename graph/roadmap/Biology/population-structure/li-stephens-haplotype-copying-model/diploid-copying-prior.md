@@ -20,18 +20,6 @@ where $\tau_\rho(i,a)=(1-\rho)\mathbf 1_{i=a}+\rho/K$ is the
 of $P_\rho$ assign nonnegative weights of total mass one to $I^2$, with no
 multiplicity factor for distinct templates.
 
-## Depends on
-
-- [The Li–Stephens copying model](hmm.md)
-- [Li–Stephens copying transition probability](trans.md)
-- [Weight of an event under a finite weight](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/prob.md)
-
-## Proof depends on
-
-- [Uniform initial law over haplotypes sums to one](init-sum.md)
-- [Li–Stephens transition rows sum to one](trans-row-sum.md)
-- [Event weights of product events under a product weight](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/prob-prod.md)
-
 ## Sources
 
 - Y. Li, C. J. Willer, J. Ding, P. Scheet and G. R. Abecasis, [*MaCH: Using Sequence and Genotype Data to Estimate Haplotypes and Unobserved Genotypes*](https://pmc.ncbi.nlm.nih.gov/articles/PMC3175618/), Genetic Epidemiology 34 (2010), 816–834, PMC author manuscript, Appendix, “Hidden Markov Model” and “Parameter Estimation” (ordered templates, uniform initial choice and transition table, with the same crossover parameter at each interval here).

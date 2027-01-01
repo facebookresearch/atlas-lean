@@ -43,8 +43,8 @@ public theorem josephus_eq_self_iff (k np : ℕ) (hk : 2 ≤ k)
   · intro hfix
     exact (josephus_fixed_succ_cases k np hk hn hfix).1 (by omega)
   · intro hnext
-    obtain ⟨hpos, hle⟩ := MetaMathlibExt.josephus_range k np hk hn
-    rw [MetaMathlibExt.josephus_succ k np hk hn] at hnext
+    obtain ⟨hpos, hle⟩ := MetaMathlibExt.josephus_range k np hn
+    rw [MetaMathlibExt.josephus_succ k np] at hnext
     by_cases hlt : MetaMathlibExt.josephus k np + k - 1 < np + 1
     · rw [Nat.mod_eq_of_lt hlt] at hnext
       omega

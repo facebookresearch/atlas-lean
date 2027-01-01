@@ -2,7 +2,7 @@
 
 Let $1 \le k < d$ and $0 < \varepsilon < 1$. Let $f : \mathbb{R}^d \to \mathbb{R}^k$ be the random linear map that orthogonally projects onto a uniformly random $k$-dimensional subspace, expresses the result in an orthonormal basis of that subspace, and scales by $\sqrt{d/k}$.
 
-**Theorem.** For every fixed vector $v \in \mathbb{R}^d$:
+**Theorem.** For every fixed nonzero vector $v \in \mathbb{R}^d$:
 1. $\Pr\bigl[\|f(v)\|^2 \le (1 - \varepsilon)\|v\|^2\bigr] \le \exp(-k\varepsilon^2/4)$;
 2. $\Pr\bigl[\|f(v)\|^2 \ge (1 + \varepsilon)\|v\|^2\bigr] \le \exp\bigl(-\tfrac{k}{2}(\varepsilon^2/2 - \varepsilon^3/3)\bigr)$.
 

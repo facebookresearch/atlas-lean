@@ -231,27 +231,14 @@ Management 96:108–129, 2019, https://doi.org/10.1016/j.jeem.2019.04.003; Secti
 necessary conditions (12)–(15). -/
 public theorem cumulativeEmissions_firstOrderConditions
     (ε ζ γ φ ϕ n g ρ η δ : ℝ)
-    (hε : 0 < ε) (hζ : 0 < ζ) (hγ : 0 < γ) (hφ : 0 < φ) (hϕ : 0 < ϕ)
-    (hη : 0 < η) (hη1 : η ≠ 1)
+    (hη1 : η ≠ 1)
     (f : ℝ → ℝ)
     (hf : DifferentiableOn ℝ f (Set.Ioi 0))
-    (hfpos : ∀ k ∈ Set.Ioi 0, 0 < f k)
-    (a b : ℝ) (hab : a < b) (ha : 0 ≤ a)
+    (a b : ℝ)
     (chat E S T khat lamS lamT lamK : ℝ → ℝ)
     (hcpos : ∀ t ∈ Set.Ioo a b, 0 < chat t)
     (hkpos : ∀ t ∈ Set.Ioo a b, 0 < khat t)
     (hchat : DifferentiableOn ℝ chat (Set.Ioo a b))
-    (hE : DifferentiableOn ℝ E (Set.Ioo a b))
-    (hS : DifferentiableOn ℝ S (Set.Ioo a b))
-    (hT : DifferentiableOn ℝ T (Set.Ioo a b))
-    (hkhat : DifferentiableOn ℝ khat (Set.Ioo a b))
-    (hlamS : DifferentiableOn ℝ lamS (Set.Ioo a b))
-    (hlamT : DifferentiableOn ℝ lamT (Set.Ioo a b))
-    (hlamK : DifferentiableOn ℝ lamK (Set.Ioo a b))
-    (hSeq : ∀ t ∈ Set.Ioo a b, deriv S t = E t)
-    (hTeq : ∀ t ∈ Set.Ioo a b, deriv T t = ε * (ζ * S t - T t))
-    (hkEq : ∀ t ∈ Set.Ioo a b, deriv khat t
-      = outputPerWorker f γ φ ϕ (khat t) (E t) (T t) - chat t - (δ + n + g) * khat t)
     (hfoc : SatisfiesFirstOrderConditions f ε ζ γ φ ϕ n g ρ η δ a b
       chat E S T khat lamS lamT lamK) :
     ∀ t ∈ Set.Ioo a b,

@@ -51,26 +51,31 @@ private theorem avg_smul (γ : ℝ) (c : ℂ) (φ : ℝ → ℂ) (n : ℕ) :
     avg γ (fun x ↦ c * φ x) n = c * avg γ φ n := by
   simp only [avg, ← mul_sum]; ring
 
-private theorem mean_add {φ ψ : ℝ → ℂ} (hφ : Continuous φ) (hψ : Continuous ψ) :
+private theorem mean_add {φ ψ : ℝ → ℂ} (hφ : IntervalIntegrable φ volume 0 (2 * Real.pi))
+    (hψ : IntervalIntegrable ψ volume 0 (2 * Real.pi)) :
     mean (fun x ↦ φ x + ψ x) = mean φ + mean ψ := by
   simp only [mean]
-  rw [intervalIntegral.integral_add (hφ.intervalIntegrable _ _) (hψ.intervalIntegrable _ _),
+  rw [intervalIntegral.integral_add hφ hψ,
     mul_add]
 
 private theorem mean_smul (c : ℂ) (φ : ℝ → ℂ) : mean (fun x ↦ c * φ x) = c * mean φ := by
   simp only [mean, intervalIntegral.integral_const_mul]; ring
 
-/-- Averages of a geometric progression with unimodular ratio `z ≠ 1` tend to zero. -/
-private theorem tendsto_avg_geom {z : ℂ} (hz : ‖z‖ = 1) (h1 : z ≠ 1) :
+/-- Averages of a geometric progression with ratio `z ≠ 1`, `‖z‖ ≤ 1`, tend to zero. -/
+private theorem tendsto_avg_geom {z : ℂ} (hz : ‖z‖ ≤ 1) (h1 : z ≠ 1) :
     Tendsto (fun n : ℕ ↦ (n : ℂ)⁻¹ * ∑ j ∈ range n, z ^ (j + 1)) atTop (𝓝 0) := by
   have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr h1
   have hbound : ∀ n : ℕ, ‖∑ j ∈ range n, z ^ (j + 1)‖ ≤ 2 / ‖z - 1‖ := fun n ↦ by
     have hsum : ∑ j ∈ range n, z ^ (j + 1) = z * ((z ^ n - 1) / (z - 1)) := by
       simp only [pow_succ', ← mul_sum, geom_sum_eq h1]
-    rw [hsum, norm_mul, hz, one_mul, norm_div]
-    gcongr
-    calc ‖z ^ n - 1‖ ≤ ‖z ^ n‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
-      _ = 2 := by rw [norm_pow, hz, one_pow, norm_one]; norm_num
+    rw [hsum, norm_mul, norm_div]
+    have h2 : ‖z ^ n - 1‖ ≤ 2 := calc
+      ‖z ^ n - 1‖ ≤ ‖z ^ n‖ + ‖(1 : ℂ)‖ := norm_sub_le _ _
+      _ ≤ 2 := by
+        rw [norm_pow, norm_one]
+        linarith [pow_le_one₀ (n := n) (norm_nonneg z) hz]
+    calc ‖z‖ * (‖z ^ n - 1‖ / ‖z - 1‖) ≤ 1 * (2 / ‖z - 1‖) := by gcongr
+      _ = 2 / ‖z - 1‖ := one_mul _
   refine squeeze_zero_norm' (Eventually.of_forall fun n ↦ ?_)
     (tendsto_const_div_atTop_nhds_zero_nat (2 / ‖z - 1‖))
   rw [norm_mul, norm_inv, norm_natCast, inv_mul_eq_div]
@@ -119,7 +124,7 @@ private theorem tendsto_avg_exp {γ : ℝ} (hγ : Irrational (γ / (2 * Real.pi)
         simp
       rw [this, mul_zero]
     rw [hmean]
-    refine (tendsto_avg_geom hz h1).congr fun n ↦ ?_
+    refine (tendsto_avg_geom hz.le h1).congr fun n ↦ ?_
     simp only [avg]
     congr 1
     refine sum_congr rfl fun j _ ↦ ?_
@@ -154,7 +159,7 @@ private theorem tendsto_avg_span {γ : ℝ} (hγ : Irrational (γ / (2 * Real.pi
     simp [mean]
   | add P Q _ _ hP hQ =>
     simp only [ContinuousMap.add_apply]
-    rw [mean_add (hc P) (hc Q)]
+    rw [mean_add ((hc P).intervalIntegrable _ _) ((hc Q).intervalIntegrable _ _)]
     exact (hP.add hQ).congr fun n ↦ (avg_add γ _ _ n).symm
   | smul c P _ hP =>
     simp only [ContinuousMap.smul_apply, smul_eq_mul]

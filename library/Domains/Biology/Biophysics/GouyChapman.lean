@@ -14,13 +14,14 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-!
-# The Gouy–Chapman profile for nonpositive surface charge
+# The Gouy–Chapman branches for a charged surface
 
 At zero surface charge the reduced charge and profile vanish without any positivity assumptions.
 
-For a `1:1` electrolyte with `e, ε, k_B, T, C₀ > 0` and surface charge density `σ < 0`, use the
-SI Bjerrum length `ℓ_B = e² / (4π ε k_B T)` and Debye length `λ_D = √(ε k_B T / (2 e² C₀))`.
-Writing `h = 4π ℓ_B σ λ_D / e` and `a = e / (2π ℓ_B σ λ_D)`, the expression `-a + √(1 + a²)`
+For a `1:1` electrolyte with `e, ε, k_B, T, C₀ > 0` and surface charge density `σ ≠ 0`, use the
+SI Bjerrum length `ℓ_B = e² / (4π ε k_B T)` and Debye length `λ_D = √(ε k_B T / (2 e² C₀))`,
+and write `h = 4π ℓ_B σ λ_D / e` and `a = e / (2π ℓ_B σ λ_D)`. For `σ > 0`, `-a + √(1 + a²)`
+equals `h / (2 + √(4 + h²))` and lies in `(0, 1)`. For `σ < 0`, the expression `-a + √(1 + a²)`
 printed in the source exceeds `1`. The corrected branch equals `h / (2 + √(4 + h²))` and lies
 in `(-1, 0)`. This is a sign and normalization calculation, not a proof of the differential
 equation for the potential.
@@ -134,5 +135,27 @@ public theorem g_eq_corrected_of_neg (e ε kB T C₀ σ : ℝ) (he : 0 < e) (hε
   rw [hs_eq, h_eq]
   field_simp [ha.ne]
   nlinarith [hs_sq]
+
+/-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
+and `σ > 0`, with `h = 4π ℓ_B σ λ_D / e` and `a = x₀ / λ_D > 0`,
+`h / (2 + √(4 + h²)) = -a + √(1 + a²)`, and this value lies in `(0, 1)`.
+
+Source: Tokmakoff, Section 6.7. -/
+public theorem g_eq_printed_of_pos (e ε kB T C₀ σ : ℝ) (he : 0 < e) (hε : 0 < ε)
+    (hkB : 0 < kB) (hT : 0 < T) (hC : 0 < C₀) (hσ : 0 < σ) :
+    reducedCharge e ε kB T C₀ σ / (2 + Real.sqrt (4 + reducedCharge e ε kB T C₀ σ ^ 2)) =
+        -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∧
+      -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∈ Ioo 0 1 := by
+  -- Corollary of `g_eq_corrected_of_neg` at `-σ`: the reduced charge and the charge ratio
+  -- change sign there while their squares do not.
+  have hh : reducedCharge e ε kB T C₀ (-σ) = -reducedCharge e ε kB T C₀ σ := by
+    simp only [reducedCharge, mul_neg, neg_mul, neg_div]
+  have ha : chargeRatio e ε kB T C₀ (-σ) = -chargeRatio e ε kB T C₀ σ := by
+    simp only [chargeRatio, mul_neg, div_neg, neg_div]
+  obtain ⟨hg, hlo, hhi⟩ :=
+    (g_eq_corrected_of_neg e ε kB T C₀ (-σ) he hε hkB hT hC (neg_lt_zero.mpr hσ)).2
+  rw [hh, ha, neg_sq, neg_sq, neg_neg, neg_div] at hg
+  rw [ha, neg_sq, neg_neg] at hlo hhi
+  exact ⟨by linarith, by linarith, by linarith⟩
 
 end WantedExt.Biology.Biophysics.GouyChapmanWanted

@@ -18,13 +18,22 @@ disjuncts (matching signs at `0` and `1`, a zero sign at `2`). Both cases of
 `containsLoop_smul_and_sign_invariance` are exercised: positive scaling by `c = 2` keeps
 `x` a loop, and sign-vector invariance transfers `ContainsLoop` between `v` and
 `w = ![3, 5, 7]` in both directions.
+
+`IsSignCompatibleInternalCycle` and `IsLoopless` are tested on a network with two metabolites
+`A`, `B` and four reactions: the internal conversions `A → B` and `B → A`, an intake of `A` and
+an outtake of `B`. Running both conversions once, `k = ![1, 1, 0, 0]`, is a sign-compatible
+internal cycle of a flux whose two internal coordinates are positive; when they have opposite
+signs neither `k` nor `-k` is one; and a flux with `B → A` inactive is loopless. With every
+reaction internal, a flux fails to be loopless exactly when it satisfies `ContainsLoop`, for any
+matrix and flux.
 -/
 
 namespace DomainsTest.Biology.Dynamics.SignCompatibleInternalCycle
 
 open Matrix
 open WantedExt.Biology.LooplessFluxWanted (ContainsLoop)
-open WantedExt.Biology.SignCompatibleInternalCycleWanted (containsLoop_smul_and_sign_invariance)
+open WantedExt.Biology.SignCompatibleInternalCycleWanted (containsLoop_smul_and_sign_invariance
+  IsSignCompatibleInternalCycle IsLoopless)
 
 /-- The instance stoichiometric matrix: its kernel is the plane `x 0 = x 1`. -/
 private def A : Matrix (Fin 1) (Fin 3) ℝ := !![1, -1, 0]
@@ -106,5 +115,105 @@ example : ContainsLoop A w :=
 /-- `ContainsLoop` transfers back from `w` to `v`. -/
 example : ContainsLoop A v :=
   ((containsLoop_smul_and_sign_invariance A v).2 w hsigns).mpr ⟨x, hx0, hAx, hsign_w⟩
+
+/-- Two metabolites `A`, `B` (rows) and four reactions (columns): `A → B`, `B → A`, an intake of
+`A` and an outtake of `B`. -/
+private def S2 : Matrix (Fin 2) (Fin 4) ℝ := !![-1, 1, 1, 0; 1, -1, 0, -1]
+
+/-- The internal reactions: the two conversions. -/
+private def I2 : Set (Fin 4) := {0, 1}
+
+/-- Both conversions run once, the exchange reactions not at all. -/
+private def k2 : Fin 4 → ℝ := ![1, 1, 0, 0]
+
+/-- With both internal fluxes positive, `k2` is a sign-compatible internal cycle. -/
+example : IsSignCompatibleInternalCycle S2 I2 ![1, 1, 1, 1] k2 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro h
+    have := congrFun h 0
+    simp [k2] at this
+  · intro r hr
+    fin_cases r <;> simp_all [I2, k2]
+  · ext i
+    fin_cases i <;> simp [S2, k2, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+  · intro r hr _
+    fin_cases r <;> simp_all [I2, k2]
+
+/-- Hence that flux is not loopless. -/
+example : ¬ IsLoopless S2 I2 ![1, 1, 1, 1] := by
+  intro h
+  apply h
+  refine ⟨k2, ?_, ?_, ?_, ?_⟩
+  · intro h
+    have := congrFun h 0
+    simp [k2] at this
+  · intro r hr
+    fin_cases r <;> simp_all [I2, k2]
+  · ext i
+    fin_cases i <;> simp [S2, k2, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+  · intro r hr _
+    fin_cases r <;> simp_all [I2, k2]
+
+/-- With internal fluxes of opposite signs, `k2` is not a sign-compatible internal cycle. -/
+example : ¬ IsSignCompatibleInternalCycle S2 I2 ![1, -1, 1, 1] k2 := by
+  rintro ⟨-, -, -, h⟩
+  have := h 1 (by simp [I2]) (by simp [k2])
+  norm_num [k2] at this
+
+/-- Nor is `-k2`. -/
+example : ¬ IsSignCompatibleInternalCycle S2 I2 ![1, -1, 1, 1] (-k2) := by
+  rintro ⟨-, -, -, h⟩
+  have := h 0 (by simp [I2]) (by simp [k2])
+  norm_num [k2] at this
+
+/-- With `B → A` inactive, the flux is loopless: a cycle would vanish at `B → A` and on the
+exchange reactions, and the balance of `A` then forces it to vanish at `A → B` too. -/
+example : IsLoopless S2 I2 ![1, 0, 1, 1] := by
+  rintro ⟨k, hk0, hkE, hSk, hsign⟩
+  have h2 : k 2 = 0 := hkE 2 (by simp [I2])
+  have h3 : k 3 = 0 := hkE 3 (by simp [I2])
+  have h1 : k 1 = 0 := by
+    by_contra hne
+    have := (hsign 1 (by simp [I2]) hne).1
+    simp at this
+  have hrow : (S2 *ᵥ k) 0 = 0 := by rw [hSk]; rfl
+  have h0 : k 0 = 0 := by
+    simpa [S2, Matrix.mulVec, dotProduct, Fin.sum_univ_four, h1, h2, h3] using hrow
+  apply hk0
+  funext i
+  fin_cases i
+  · exact h0
+  · exact h1
+  · exact h2
+  · exact h3
+
+/-- The clause on an active internal reaction is the sign condition of `ContainsLoop`. -/
+private theorem active_iff_sign (a b : ℝ) :
+    (a ≠ 0 → b ≠ 0 ∧ 0 < a * b) ↔ (Real.sign a = Real.sign b ∨ Real.sign a = 0) := by
+  rcases lt_trichotomy a 0 with ha | rfl | ha <;> rcases lt_trichotomy b 0 with hb | rfl | hb
+  · norm_num [Real.sign_of_neg ha, Real.sign_of_neg hb, ha.ne, hb.ne, mul_pos_of_neg_of_neg ha hb]
+  · norm_num [Real.sign_of_neg ha, ha.ne]
+  · norm_num [Real.sign_of_neg ha, Real.sign_of_pos hb, ha.ne,
+      not_lt.mpr (mul_neg_of_neg_of_pos ha hb).le]
+  · norm_num
+  · norm_num
+  · norm_num
+  · norm_num [Real.sign_of_pos ha, Real.sign_of_neg hb, ha.ne',
+      not_lt.mpr (mul_neg_of_pos_of_neg ha hb).le]
+  · norm_num [Real.sign_of_pos ha, ha.ne']
+  · norm_num [Real.sign_of_pos ha, Real.sign_of_pos hb, ha.ne', hb.ne', mul_pos ha hb]
+
+/-- With every reaction internal, a flux fails to be loopless exactly when it contains a loop in
+the sense of `ContainsLoop`. -/
+example {m n : ℕ} (S : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ) :
+    ¬ IsLoopless S Set.univ v ↔ ContainsLoop S v := by
+  unfold IsLoopless IsSignCompatibleInternalCycle ContainsLoop
+  rw [not_not]
+  constructor
+  · rintro ⟨k, hk0, -, hSk, hk⟩
+    exact ⟨k, hk0, hSk, fun i => (active_iff_sign (k i) (v i)).mp (hk i (Set.mem_univ i))⟩
+  · rintro ⟨x, hx0, hAx, hx⟩
+    exact ⟨x, hx0, fun r hr => absurd (Set.mem_univ r) hr, hAx,
+      fun r _ => (active_iff_sign (x r) (v r)).mpr (hx r)⟩
 
 end DomainsTest.Biology.Dynamics.SignCompatibleInternalCycle

@@ -643,12 +643,6 @@ private theorem norm_apply_le_tsum_coeff (f : C(AddCircle T, ℂ)) (hf : InWiene
         intro n
         rw [norm_smul, hfn, mul_one]
 
-/-- A value of a Wiener function is bounded by its Wiener norm. -/
-private theorem norm_apply_le_wiener_norm (a : WienerAlgebra T) (x : AddCircle T) :
-    ‖a.toFun x‖ ≤ ‖a‖ := by
-  rw [wiener_norm_eq]
-  exact norm_apply_le_tsum_coeff a.toFun a.toSub.2 x
-
 /-- The coercion from the Wiener algebra to continuous functions is
 distance-nonincreasing. -/
 private theorem dist_coe_le (a b : WienerAlgebra T) :

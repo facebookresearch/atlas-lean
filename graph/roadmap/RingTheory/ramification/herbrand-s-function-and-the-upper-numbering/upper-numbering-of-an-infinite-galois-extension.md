@@ -28,7 +28,9 @@ trivial image in every finite quotient $\operatorname{Gal}(L'/K)$, and is theref
 
 - [The upper numbering is compatible with quotients](upper-numbering-and-quotients.md), for $\operatorname{Gal}(L''/K)^v \to \operatorname{Gal}(L'/K)^v$ onto, so that the image of $G^v$ in each $\operatorname{Gal}(L'/K)$ is $\operatorname{Gal}(L'/K)^v$
 - [Upper numbering of the ramification groups of a finite Galois extension](upper-numbering-of-a-finite-galois-extension.md), for $\operatorname{Gal}(L'/K)^{-1} = \operatorname{Gal}(L'/K)$ and $\operatorname{Gal}(L'/K)^v = 1$ for large $v$, which give $G^{-1} = G$ and $\bigcap_v G^v = 1$
-- [Properties of the Herbrand function](properties-of-the-herbrand-function.md), for $\psi_{L'/K}$ continuous and increasing, which with $G_u = G_i$ for the smallest integer $i \ge u$ makes each finite filtration left continuous
+- [`ψ` is continuous](continuous-herbrand-psi.md), for continuity of $\psi_{L'/K}$
+- [Strict Mono herbrand Psi](strict-mono-herbrand-psi.md), for strict monotonicity of $\psi_{L'/K}$
+- [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md), for the convention $G_u = G_{\lceil u\rceil}$
 - [Ramification groups form a decreasing filtration by normal subgroups](../ramification-groups-in-the-lower-numbering/ramification-groups-form-a-decreasing-filtration.md), for the normality of each $\operatorname{Gal}(L'/K)^v$
 
 ## Sources

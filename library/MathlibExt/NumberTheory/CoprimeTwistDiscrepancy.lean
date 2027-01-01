@@ -121,7 +121,7 @@ the proof does not use it.
 
 Source: K. S. Kedlaya, *The Bombieri-Vinogradov theorem (proof)*, revised 9 May 2007, §1,
 Lemma 1 and proof, pp. 1–2, MIT 18.785, <https://kskedlaya.org/18.785/bombieri2.pdf>. -/
-public theorem coprime_twist_discrepancy (x Δ : ℝ) (hx : 0 ≤ x) (hΔ : 0 < Δ) (_h₁ : Δ ≤ 1)
+public theorem coprime_twist_discrepancy (x Δ : ℝ) (hx : 0 ≤ x) (hΔ : 0 < Δ)
     (f : ℕ → ℂ) {r : ℕ} [NeZero r] (χ : DirichletCharacter ℂ r) (hc : χ ≠ 1)
     (s : ℕ) (hs : 0 < s) :
     let X := Finset.Ioc 0 ⌊x⌋₊

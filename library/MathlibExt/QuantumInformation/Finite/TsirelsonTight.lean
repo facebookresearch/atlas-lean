@@ -59,11 +59,6 @@ private theorem u_mul_s : u * s = 1 := by
   have h : Real.sqrt 2 * (Real.sqrt 2)⁻¹ = 1 := mul_inv_cancel₀ sqrt2_ne
   rw [h, Complex.ofReal_one]
 
-private theorem u_mul_self : u * u = 2 := by
-  unfold u
-  rw [← Complex.ofReal_mul, sqrt2_mul_self]
-  simp
-
 private theorem s_mul_self : s * s = 1 / 2 := by
   unfold s
   rw [← Complex.ofReal_mul]

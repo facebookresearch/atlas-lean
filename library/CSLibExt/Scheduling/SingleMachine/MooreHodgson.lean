@@ -131,6 +131,38 @@ private theorem _mh_completionTime_eq_sum_toFinset {J R : Type*}
       ∑ i ∈ (σ.take (σ.idxOf j + 1)).toFinset, p i :=
   (List.sum_toFinset p (hσ.sublist (List.take_sublist _ _))).symm
 
+/-- Let job equality be decidable, and let times take values in an additive commutative monoid
+with a preorder for which addition is monotone. Suppose no job of the finite set `T` has longer
+processing time than `m`. If `U ⊆ T` has fewer jobs than `T`, then some `U' ⊆ T.erase m` has as
+many jobs as `U` and total processing time at most that of `U`: when `m ∈ U`, exchange `m` for a
+job of `T` outside `U`. -/
+private theorem _mh_exists_subset_erase_longest {J R : Type*} [DecidableEq J]
+    [AddCommMonoid R] [Preorder R] [IsOrderedAddMonoid R] (p : J → R)
+    {T U : Finset J} {m : J} (hmax : ∀ x ∈ T, p x ≤ p m) (hUT : U ⊆ T)
+    (hcard : U.card < T.card) :
+    ∃ U' ⊆ T.erase m, U'.card = U.card ∧ ∑ i ∈ U', p i ≤ ∑ i ∈ U, p i := by
+  by_cases hmU : m ∈ U
+  · obtain ⟨z, hzT, hzU⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
+    have hz : z ∉ U.erase m := fun h => hzU (Finset.mem_of_mem_erase h)
+    refine ⟨insert z (U.erase m), Finset.insert_subset
+      (Finset.mem_erase.2 ⟨fun h => hzU (h ▸ hmU), hzT⟩) (Finset.erase_subset_erase m hUT), ?_, ?_⟩
+    · rw [Finset.card_insert_of_notMem hz, Finset.card_erase_add_one hmU]
+    · rw [Finset.sum_insert hz, ← Finset.add_sum_erase U p hmU]
+      exact add_le_add_left (hmax z hzT) _
+  · exact ⟨U, Finset.subset_erase.2 ⟨hUT, hmU⟩, rfl, le_rfl⟩
+
+/-- Let times take values in a linearly ordered additive commutative monoid. If the nonempty
+finite set `S` satisfies `∑_{i ∈ S, d i ≤ d k} p i ≤ d k` for every `k ∈ S`, and every job of `S`
+has due date at most `t`, then the total processing time of `S` is at most `t`. -/
+private theorem _mh_sum_le_of_D {J R : Type*} [AddCommMonoid R] [LinearOrder R]
+    (p d : J → R) {S : Finset J} {t : R} (hS : S.Nonempty) (hmax : ∀ i ∈ S, d i ≤ t)
+    (hD : ∀ k ∈ S, ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k) :
+    ∑ i ∈ S, p i ≤ t := by
+  obtain ⟨k, hkS, hkmax⟩ := S.exists_max_image d hS
+  have h := hD k hkS
+  rw [Finset.filter_true_of_mem hkmax] at h
+  exact h.trans (hmax k hkS)
+
 private theorem _mh_step_D {J R : Type*} [DecidableEq J]
     [Fintype J] [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R]
@@ -142,284 +174,37 @@ private theorem _mh_step_D {J R : Type*} [DecidableEq J]
     ∀ k ∈ mooreHodgsonStep p d S j,
       ∑ i ∈ (mooreHodgsonStep p d S j).filter
         (fun i => d i ≤ d k), p i ≤ d k := by
-  unfold mooreHodgsonStep
-  by_cases h : (∑ i ∈ insert j S, p i) ≤ d j
-  · simp only [ite_eq_left h]
-    constructor
-    · intro x hx
-      exact hx
-    · intro k hk
-      rw [Finset.mem_insert] at hk
-      cases hk with
-      | inl hk_eq =>
-        have hsymm := hk_eq.symm
-        subst hsymm
-        have hall : ∀ x ∈ insert j S, d x ≤ d j := by
-          intro x hx
-          rw [Finset.mem_insert] at hx
-          cases hx with
-          | inl heq =>
-            have hsymm := heq.symm
-            subst hsymm
-            exact le_rfl
-          | inr hxs =>
-            exact hmax x hxs
-        have hfil :
-            (insert j S).filter (fun i => d i ≤ d j) =
-              insert j S :=
-          Finset.filter_true_of_mem hall
-        rw [hfil]
-        exact h
-      | inr hkS =>
-        by_cases hd : d j ≤ d k
-        · have hkj : d k ≤ d j := hmax k hkS
-          have heq : d j = d k := le_antisymm hd hkj
-          have hfil :
-              (insert j S).filter (fun i => d i ≤ d k) =
-                insert j (S.filter (fun i => d i ≤ d k)) := by
-            simp [Finset.filter_insert, hd]
-          rw [hfil]
-          have hjf :
-              j ∉ S.filter (fun i => d i ≤ d k) := by
-            intro hmem
-            exact hjS (Finset.mem_filter.mp hmem).1
-          rw [Finset.sum_insert hjf]
-          have hsub :
-              S.filter (fun i => d i ≤ d k) ⊆ S :=
-            Finset.filter_subset _ _
-          have hle :
-              ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤
-                ∑ i ∈ S, p i :=
-            Finset.sum_le_sum_of_subset_of_nonneg hsub
-              fun i _ _ => hp i
-          have hadd :
-              p j + ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤
-                p j + ∑ i ∈ S, p i :=
-            add_le_add_right hle (p j)
-          have hsumT :
-              ∑ i ∈ insert j S, p i = p j + ∑ i ∈ S, p i :=
-            Finset.sum_insert hjS
-          calc p j + ∑ i ∈ S.filter (fun i => d i ≤ d k), p i
-              ≤ p j + ∑ i ∈ S, p i := hadd
-            _ = ∑ i ∈ insert j S, p i := hsumT.symm
-            _ ≤ d j := h
-            _ = d k := heq
-        · have hfil :
-              (insert j S).filter (fun i => d i ≤ d k) =
-                S.filter (fun i => d i ≤ d k) := by
-            simp [Finset.filter_insert, hd]
-          rw [hfil]
-          exact hD k hkS
-  · simp only [ite_eq_right h]
+  have hsub : mooreHodgsonStep p d S j ⊆ insert j S := by
+    unfold mooreHodgsonStep
+    split_ifs
+    exacts [Finset.Subset.rfl, Finset.erase_subset _ _]
+  refine ⟨hsub, fun k hk => ?_⟩
+  by_cases hd : d j ≤ d k
+  · -- The total of the whole step result is at most `d j`.
+    refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      fun i _ _ => hp i).trans (le_trans ?_ hd)
+    unfold mooreHodgsonStep at hk ⊢
+    split_ifs at hk ⊢ with h
+    · exact h
+    obtain ⟨hm, hmmax⟩ := Classical.choose_spec
+      ((insert j S).exists_max_image p ⟨j, Finset.mem_insert_self j S⟩)
     set m := Classical.choose
-      ((insert j S).exists_max_image p
-        ⟨j, Finset.mem_insert_self j S⟩) with hm_def
-    have hm_spec := Classical.choose_spec
-      ((insert j S).exists_max_image p
-        ⟨j, Finset.mem_insert_self j S⟩)
-    rw [←hm_def] at hm_spec
-    obtain ⟨hm_mem, hm_max⟩ := hm_spec
-    constructor
-    · exact Finset.erase_subset _ _
-    · intro k hk
-      rw [Finset.mem_erase] at hk
-      obtain ⟨hkm, hkT⟩ := hk
-      rw [Finset.mem_insert] at hkT
-      cases hkT with
-      | inl hk_eq =>
-        have hsymm := hk_eq.symm
-        subst hsymm
-        have hall :
-            ∀ x ∈ (insert j S).erase m, d x ≤ d j := by
-          intro x hx
-          have hxT : x ∈ insert j S :=
-            (Finset.mem_erase.mp hx).2
-          rw [Finset.mem_insert] at hxT
-          cases hxT with
-          | inl heq =>
-            have hsymm := heq.symm
-            subst hsymm
-            exact le_rfl
-          | inr hxs =>
-            exact hmax x hxs
-        have hfil :
-            ((insert j S).erase m).filter
-              (fun i => d i ≤ d j) =
-              (insert j S).erase m :=
-          Finset.filter_true_of_mem hall
-        rw [hfil]
-        have hSne : S.Nonempty := by
-          by_contra hcon
-          have hall' : ∀ x, x ∉ S :=
-            fun x hx => hcon ⟨x, hx⟩
-          have hmT := hm_mem
-          rw [Finset.mem_insert] at hmT
-          cases hmT with
-          | inl heq =>
-            exact hkm heq.symm
-          | inr hms =>
-            exact hall' m hms
-        obtain ⟨kmax, hkmem, hkmax⟩ :=
-          S.exists_max_image d hSne
-        have hfilS :
-            S.filter (fun i => d i ≤ d kmax) = S :=
-          Finset.filter_true_of_mem hkmax
-        have hDkmax :
-            ∑ i ∈ S.filter (fun i => d i ≤ d kmax), p i ≤
-              d kmax :=
-          hD kmax hkmem
-        rw [hfilS] at hDkmax
-        have hmaxk : d kmax ≤ d j := hmax kmax hkmem
-        have hsumS : ∑ i ∈ S, p i ≤ d j :=
-          le_trans hDkmax hmaxk
-        have hadd :
-            p m + ∑ i ∈ (insert j S).erase m, p i =
-              ∑ i ∈ insert j S, p i :=
-          Finset.add_sum_erase _ _ hm_mem
-        have hsumT :
-            ∑ i ∈ insert j S, p i = p j + ∑ i ∈ S, p i :=
-          Finset.sum_insert hjS
-        have hle : p j ≤ p m :=
-          hm_max j (Finset.mem_insert_self j S)
-        have h1 :
-            p m + ∑ i ∈ (insert j S).erase m, p i =
-              p j + ∑ i ∈ S, p i := by
-          rw [hadd, hsumT]
-        have h2 :
-            p j + ∑ i ∈ S, p i ≤ p m + ∑ i ∈ S, p i :=
-          add_le_add_left hle _
-        have h3 : p m + ∑ i ∈ S, p i ≤ p m + d j :=
-          add_le_add_right hsumS (p m)
-        have h4 :
-            p m + ∑ i ∈ (insert j S).erase m, p i ≤
-              p m + d j := by
-          calc p m + ∑ i ∈ (insert j S).erase m, p i
-              = p j + ∑ i ∈ S, p i := h1
-            _ ≤ p m + ∑ i ∈ S, p i := h2
-            _ ≤ p m + d j := h3
-        have h5 :
-            ∑ i ∈ (insert j S).erase m, p i ≤ d j :=
-          (add_le_add_iff_left (p m)).mp h4
-        exact h5
-      | inr hkS =>
-        by_cases hd : d j ≤ d k
-        · have hkj : d k ≤ d j := hmax k hkS
-          have heq : d j = d k := le_antisymm hd hkj
-          have hfilT :
-              (insert j S).filter (fun i => d i ≤ d k) =
-                insert j (S.filter (fun i => d i ≤ d k)) := by
-            simp [Finset.filter_insert, hd]
-          have hjf :
-              j ∉ S.filter (fun i => d i ≤ d k) := by
-            intro hmem
-            exact hjS (Finset.mem_filter.mp hmem).1
-          have hfilS' :
-              ((insert j S).erase m).filter
-                (fun i => d i ≤ d k) =
-                ((insert j S).filter
-                  (fun i => d i ≤ d k)).erase m :=
-            Finset.filter_erase _ _ _
-          rw [hfilS', hfilT]
-          have hmT :
-              m ∈
-                insert j
-                  (S.filter (fun i => d i ≤ d k)) := by
-            have hm_cases := Finset.mem_insert.mp hm_mem
-            cases hm_cases with
-            | inl heq2 =>
-              rw [heq2]
-              exact Finset.mem_insert_self j _
-            | inr hms =>
-              have hdm : d m ≤ d j := hmax m hms
-              have hdmk : d m ≤ d k :=
-                le_trans hdm (le_of_eq heq)
-              have hmfil :
-                  m ∈ S.filter (fun i => d i ≤ d k) :=
-                Finset.mem_filter.mpr ⟨hms, hdmk⟩
-              exact Finset.mem_insert_of_mem hmfil
-          have hadd :
-              p m +
-                ∑ i ∈ (insert j
-                  (S.filter
-                    (fun i => d i ≤ d k))).erase m, p i =
-                ∑ i ∈ insert j
-                  (S.filter (fun i => d i ≤ d k)), p i :=
-            Finset.add_sum_erase _ _ hmT
-          have hsumT :
-              ∑ i ∈ insert j
-                  (S.filter (fun i => d i ≤ d k)), p i =
-                p j +
-                  ∑ i ∈ S.filter (fun i => d i ≤ d k),
-                    p i :=
-            Finset.sum_insert hjf
-          have hle : p j ≤ p m :=
-            hm_max j (Finset.mem_insert_self j S)
-          have hDk :
-              ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤
-                d k :=
-            hD k hkS
-          have h1 :
-              p m +
-                ∑ i ∈ (insert j
-                  (S.filter
-                    (fun i => d i ≤ d k))).erase m, p i =
-                p j +
-                  ∑ i ∈ S.filter (fun i => d i ≤ d k),
-                    p i := by
-            rw [hadd, hsumT]
-          have h2 :
-              p j +
-                ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤
-                p m +
-                  ∑ i ∈ S.filter (fun i => d i ≤ d k),
-                    p i :=
-            add_le_add_left hle _
-          have h3 :
-              p m +
-                ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤
-                p m + d k :=
-            add_le_add_right hDk (p m)
-          have h4 :
-              p m +
-                ∑ i ∈ (insert j
-                  (S.filter
-                    (fun i => d i ≤ d k))).erase m, p i ≤
-                p m + d k := by
-            calc p m +
-                  ∑ i ∈ (insert j
-                    (S.filter
-                      (fun i => d i ≤ d k))).erase m, p i
-                = p j +
-                    ∑ i ∈ S.filter (fun i => d i ≤ d k),
-                      p i := h1
-              _ ≤ p m +
-                    ∑ i ∈ S.filter (fun i => d i ≤ d k),
-                      p i := h2
-              _ ≤ p m + d k := h3
-          exact (add_le_add_iff_left (p m)).mp h4
-        · have hfilT :
-              (insert j S).filter (fun i => d i ≤ d k) =
-                S.filter (fun i => d i ≤ d k) := by
-            simp [Finset.filter_insert, hd]
-          have hfilS' :
-              ((insert j S).erase m).filter
-                (fun i => d i ≤ d k) =
-                ((insert j S).filter
-                  (fun i => d i ≤ d k)).erase m :=
-            Finset.filter_erase _ _ _
-          rw [hfilS', hfilT]
-          have hsub :
-              (S.filter (fun i => d i ≤ d k)).erase m ⊆
-                S.filter (fun i => d i ≤ d k) :=
-            Finset.erase_subset _ _
-          have hle :
-              ∑ i ∈ (S.filter
-                (fun i => d i ≤ d k)).erase m, p i ≤
-                ∑ i ∈ S.filter (fun i => d i ≤ d k),
-                  p i :=
-            Finset.sum_le_sum_of_subset_of_nonneg hsub
-              fun i _ _ => hp i
-          exact le_trans hle (hD k hkS)
+      ((insert j S).exists_max_image p ⟨j, Finset.mem_insert_self j S⟩)
+    -- The distinct jobs `k` and `m` are both in `insert j S`, so one of them is in `S`.
+    obtain ⟨hkm, hkT⟩ := Finset.mem_erase.1 hk
+    have hS : S.Nonempty := (Finset.mem_insert.1 hkT).elim
+      (fun hkj => ⟨m, (Finset.mem_insert.1 hm).resolve_left fun hmj => hkm (hkj.trans hmj.symm)⟩)
+      fun hkS => ⟨k, hkS⟩
+    refine le_trans ?_ (_mh_sum_le_of_D p d hS hmax hD)
+    rw [← add_le_add_iff_left (p m), Finset.add_sum_erase _ p hm, Finset.sum_insert hjS]
+    exact add_le_add_left (hmmax j (Finset.mem_insert_self j S)) _
+  · -- As `k` is due before `j`, every job of the step result due no later than `k` is in `S`.
+    have hmem : ∀ i ∈ mooreHodgsonStep p d S j, d i ≤ d k → i ∈ S := fun i hi hik =>
+      (Finset.mem_insert.1 (hsub hi)).resolve_left fun h => hd (h ▸ hik)
+    refine (Finset.sum_le_sum_of_subset_of_nonneg (fun i hi => ?_) fun i _ _ => hp i).trans
+      (hD k (hmem k hk le_rfl))
+    obtain ⟨hi, hik⟩ := Finset.mem_filter.1 hi
+    exact Finset.mem_filter.2 ⟨hmem i hi hik, hik⟩
 
 /-- Let the job type be finite with decidable equality, and let times take values in a linearly
 ordered additive commutative group whose order is compatible with addition. For nonnegative
@@ -455,6 +240,16 @@ private theorem _mh_step_D_append {J R : Type*} [DecidableEq J]
     Finset.insert_subset (by simp) (hSsub.trans hdone)
   exact ⟨hjS, hsub1.trans hinsert, hD1⟩
 
+private theorem _mh_eddOrder_next {J R : Type*} [DecidableEq J] [Fintype J]
+    [AddCommGroup R] [LinearOrder R] {d : J → R} {done rest : List J} {j : J}
+    (heq : eddOrder d = done ++ j :: rest) :
+    j ∉ done ∧ (∀ x ∈ done.toFinset, d x ≤ d j) ∧ eddOrder d = (done ++ [j]) ++ rest := by
+  obtain ⟨⟨hnod, -⟩, hpair⟩ := eddOrder_spec d
+  rw [heq, List.nodup_append] at hnod
+  rw [heq, List.pairwise_append] at hpair
+  exact ⟨fun hj => hnod.2.2 j hj j List.mem_cons_self rfl,
+    fun x hx => hpair.2.2 x (List.mem_toFinset.mp hx) j List.mem_cons_self, by simp [heq]⟩
+
 private theorem _mh_fold_D {J R : Type*} [DecidableEq J]
     [Fintype J] [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] (p d : J → R)
@@ -480,26 +275,9 @@ private theorem _mh_fold_D {J R : Type*} [DecidableEq J]
     · exact hD
   | cons j rest ih =>
     simp only [List.foldl_cons]
-    have hnod : (eddOrder d).Nodup := (eddOrder_spec d).1.1
-    have hpair : (eddOrder d).Pairwise fun i j => d i ≤ d j :=
-      (eddOrder_spec d).2
-    rw [heq] at hnod hpair
-    rw [List.nodup_append] at hnod
-    obtain ⟨_, _, hdisj⟩ := hnod
-    rw [List.pairwise_append] at hpair
-    obtain ⟨_, _, hall⟩ := hpair
-    have hjrest : j ∈ j :: rest := List.mem_cons_self
-    have hjdone : j ∉ done := by
-      intro hmem
-      exact (hdisj j hmem j hjrest) rfl
-    have hle : ∀ x ∈ done.toFinset, d x ≤ d j := by
-      intro x hx
-      have hx3 : x ∈ done := List.mem_toFinset.mp hx
-      exact hall x hx3 j hjrest
+    obtain ⟨hjdone, hle, hdone1⟩ := _mh_eddOrder_next heq
     obtain ⟨-, hsub2, hD1⟩ :=
       _mh_step_D_append p d hp done S j hjdone hle hSsub hD
-    have hdone1 : eddOrder d = (done ++ [j]) ++ rest := by
-      simp [heq, List.append_assoc]
     exact ih (done ++ [j]) _ hdone1 hsub2 hD1
 
 private theorem _mh_D_implies_Feasible {J R : Type*}
@@ -640,19 +418,16 @@ private theorem _mh_Feasible_subset {J R : Type*}
   have hDT := _mh_D_subset p d hp hTS hD
   exact _mh_D_implies_Feasible p d hp T hDT
 
-private theorem _mh_sum_le_of_max {J R : Type*}
-    [DecidableEq J] [Fintype J] [AddCommGroup R]
-    [LinearOrder R] [IsOrderedAddMonoid R] (p d : J → R)
-    (hp : ∀ j, 0 ≤ p j) {F : Finset J} {j : J}
-    (hF : FeasibleSet p d F) (hjF : j ∈ F)
-    (hmax : ∀ x ∈ F, d x ≤ d j) :
-    ∑ i ∈ F, p i ≤ d j := by
-  have hD := _mh_Feasible_implies_D p d hp F hF
-  have hfil : F.filter (fun i => d i ≤ d j) = F :=
-    Finset.filter_true_of_mem hmax
-  have h := hD j hjF
-  rw [hfil] at h
-  exact h
+private theorem _mh_feasible_erase_last {J R : Type*} [DecidableEq J] [Fintype J]
+    [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] {p d : J → R}
+    (hp : ∀ j, 0 ≤ p j) {done : List J} {F : Finset J} {j : J}
+    (hF : FeasibleSet p d F) (hFsub : F ⊆ (done ++ [j]).toFinset) (hjF : j ∈ F) :
+    FeasibleSet p d (F.erase j) ∧ F.erase j ⊆ done.toFinset ∧
+    F.card = (F.erase j).card + 1 ∧ (∑ i ∈ F, p i) = p j + ∑ i ∈ F.erase j, p i := by
+  refine ⟨_mh_Feasible_subset p d hp (Finset.erase_subset j F) hF, ?_,
+    (Finset.card_erase_add_one hjF).symm, (Finset.add_sum_erase F p hjF).symm⟩
+  apply Finset.subset_insert_iff.mp
+  simpa using hFsub
 
 private theorem _mh_step_opt {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]
@@ -679,341 +454,43 @@ private theorem _mh_step_opt {J R : Type*}
           ∑ i ∈ S', p i ≤ ∑ i ∈ F, p i := by
   obtain ⟨hjS, hS1sub, hD1⟩ :=
     _mh_step_D_append p d hp done S j hjdone hle hSsub hD
-  refine ⟨hS1sub, hD1, ?_⟩
-  intro F hF hFsub
-  have hFsub_done_of_notMem : j ∉ F → F ⊆ done.toFinset := by
-    intro hjF x hx
-    have hx2 : x ∈ (done ++ [j]).toFinset := hFsub hx
-    have hx3 : x ∈ done ++ [j] := List.mem_toFinset.mp hx2
-    rw [List.mem_append] at hx3
-    cases hx3 with
-    | inl hxdone => exact List.mem_toFinset.mpr hxdone
-    | inr hxj =>
-      have heq : x = j := by simpa using hxj
-      subst heq
-      exact False.elim (hjF hx)
-  unfold mooreHodgsonStep
-  by_cases h : (∑ i ∈ insert j S, p i) ≤ d j
-  · simp only [ite_eq_left h]
-    have hcard : (insert j S).card = S.card + 1 :=
-      Finset.card_insert_of_notMem hjS
-    have hsumT : ∑ i ∈ insert j S, p i =
-        p j + ∑ i ∈ S, p i :=
-      Finset.sum_insert hjS
+  refine ⟨hS1sub, hD1, fun F hF hFsub => ?_⟩
+  have hFins : F ⊆ insert j done.toFinset := by simpa using hFsub
+  -- Before any job is dropped, `insert j S` has a subset at least as good as `F`.
+  obtain ⟨U, hUsub, hUcard, hUsum⟩ : ∃ U ⊆ insert j S, U.card = F.card ∧
+      ∑ i ∈ U, p i ≤ ∑ i ∈ F, p i := by
     by_cases hjF : j ∈ F
-    · set F0 := F.erase j with hF0def
-      have hjF0 : j ∉ F0 := Finset.notMem_erase j F
-      have hFeq : insert j F0 = F := Finset.insert_erase hjF
-      have hFcard : F.card = F0.card + 1 := by
-        have h1 : (insert j F0).card = F0.card + 1 :=
-          Finset.card_insert_of_notMem hjF0
-        rw [hFeq] at h1
-        omega
-      have hF0sub : F0 ⊆ done.toFinset := by
-        intro x hx
-        have hxne : x ≠ j := (Finset.mem_erase.mp hx).1
-        have hxF : x ∈ F := (Finset.mem_erase.mp hx).2
-        have hx2 : x ∈ (done ++ [j]).toFinset :=
-          hFsub hxF
-        have hx3 : x ∈ done ++ [j] :=
-          List.mem_toFinset.mp hx2
-        rw [List.mem_append] at hx3
-        cases hx3 with
-        | inl hxdone => exact List.mem_toFinset.mpr hxdone
-        | inr hxj =>
-          have heq : x = j := by simpa using hxj
-          exact False.elim (hxne heq)
-      have hF0feas : FeasibleSet p d F0 :=
-        _mh_Feasible_subset p d hp
-          (Finset.erase_subset j F) hF
-      obtain ⟨hle0, S', hsub', hcard', hleS'⟩ :=
-        hopt F0 hF0feas hF0sub
+    · obtain ⟨hF0feas, hF0sub, hFcard, hsumF⟩ := _mh_feasible_erase_last hp hF hFsub hjF
+      obtain ⟨-, S', hsub', hcard', hleS'⟩ := hopt _ hF0feas hF0sub
       have hjS' : j ∉ S' := fun h => hjS (hsub' h)
-      have hsumF : ∑ i ∈ F, p i =
-          p j + ∑ i ∈ F0, p i := by
-        rw [←hFeq]
-        exact Finset.sum_insert hjF0
-      constructor
-      · omega
-      · refine ⟨insert j S', ?_, ?_, ?_⟩
-        · intro x hx
-          rw [Finset.mem_insert] at hx ⊢
-          cases hx with
-          | inl heq => exact Or.inl heq
-          | inr hxs => exact Or.inr (hsub' hxs)
-        · rw [Finset.card_insert_of_notMem hjS']
-          omega
-        · rw [Finset.sum_insert hjS', hsumF]
-          exact add_le_add_right hleS' (p j)
-    · have hFsubd : F ⊆ done.toFinset :=
-        hFsub_done_of_notMem hjF
-      obtain ⟨hle1, S', hsub', hcard', hleS'⟩ :=
-        hopt F hF hFsubd
-      constructor
-      · omega
-      · exact ⟨S', fun x hx => Finset.mem_insert_of_mem (hsub' hx),
-          hcard', hleS'⟩
-  · simp only [ite_eq_right h]
-    set m := Classical.choose
-      ((insert j S).exists_max_image p
-        ⟨j, Finset.mem_insert_self j S⟩) with hm_def
-    have hm_spec := Classical.choose_spec
-      ((insert j S).exists_max_image p
-        ⟨j, Finset.mem_insert_self j S⟩)
-    rw [←hm_def] at hm_spec
-    obtain ⟨hm_mem, hm_max⟩ := hm_spec
-    have hTcard : (insert j S).card = S.card + 1 :=
-      Finset.card_insert_of_notMem hjS
-    have hS1card : ((insert j S).erase m).card =
-        S.card := by
-      have h1 : ((insert j S).erase m).card =
-          (insert j S).card - 1 :=
-        Finset.card_erase_of_mem hm_mem
-      omega
-    have hsumT : ∑ i ∈ insert j S, p i =
-        p j + ∑ i ∈ S, p i :=
-      Finset.sum_insert hjS
-    have hadd : p m + ∑ i ∈ (insert j S).erase m, p i =
-        ∑ i ∈ insert j S, p i :=
-      Finset.add_sum_erase _ _ hm_mem
-    have hle_jm : p j ≤ p m :=
-      hm_max j (Finset.mem_insert_self j S)
-    have hlt : d j < ∑ i ∈ insert j S, p i :=
-      not_le.mp h
-    by_cases hjF : j ∈ F
-    · set F0 := F.erase j with hF0def
-      have hjF0 : j ∉ F0 := Finset.notMem_erase j F
-      have hFeq : insert j F0 = F := Finset.insert_erase hjF
-      have hFcard : F.card = F0.card + 1 := by
-        have h1 : (insert j F0).card = F0.card + 1 :=
-          Finset.card_insert_of_notMem hjF0
-        rw [hFeq] at h1
-        omega
-      have hF0sub : F0 ⊆ done.toFinset := by
-        intro x hx
-        have hxne : x ≠ j := (Finset.mem_erase.mp hx).1
-        have hxF : x ∈ F := (Finset.mem_erase.mp hx).2
-        have hx2 : x ∈ (done ++ [j]).toFinset :=
-          hFsub hxF
-        have hx3 : x ∈ done ++ [j] :=
-          List.mem_toFinset.mp hx2
-        rw [List.mem_append] at hx3
-        cases hx3 with
-        | inl hxdone => exact List.mem_toFinset.mpr hxdone
-        | inr hxj =>
-          have heq : x = j := by simpa using hxj
-          exact False.elim (hxne heq)
-      have hF0feas : FeasibleSet p d F0 :=
-        _mh_Feasible_subset p d hp
-          (Finset.erase_subset j F) hF
-      obtain ⟨hle0, S', hsub', hcard', hleS'⟩ :=
-        hopt F0 hF0feas hF0sub
-      have hsumF : ∑ i ∈ F, p i =
-          p j + ∑ i ∈ F0, p i := by
-        rw [←hFeq]
-        exact Finset.sum_insert hjF0
-      have hall : ∀ x ∈ F, d x ≤ d j := by
-        intro x hx
-        have hx2 : x ∈ (done ++ [j]).toFinset :=
-          hFsub hx
-        have hx3 : x ∈ done ++ [j] :=
-          List.mem_toFinset.mp hx2
-        rw [List.mem_append] at hx3
-        cases hx3 with
-        | inl hxdone =>
-          exact hle x (List.mem_toFinset.mpr hxdone)
-        | inr hxj =>
-          have heq : x = j := by simpa using hxj
-          subst heq
-          exact le_rfl
-      have hcard_le : F.card ≤ ((insert j S).erase m).card := by
-        by_cases heq0 : F0.card = S.card
-        · exfalso
-          have hSeq : S' = S :=
-            Finset.eq_of_subset_of_card_le hsub' (by omega)
-          have hleS : ∑ i ∈ S, p i ≤ ∑ i ∈ F0, p i := by
-            rw [←hSeq]
-            exact hleS'
-          have hsumFle : ∑ i ∈ F, p i ≤ d j :=
-            _mh_sum_le_of_max p d hp hF hjF hall
-          have h1 : p j + ∑ i ∈ F0, p i ≤ d j := by
-            rw [←hsumF]
-            exact hsumFle
-          have h2 : d j < p j + ∑ i ∈ S, p i := by
-            rw [←hsumT]
-            exact hlt
-          have h3 : p j + ∑ i ∈ F0, p i <
-              p j + ∑ i ∈ S, p i :=
-            lt_of_le_of_lt h1 h2
-          have h4 : ∑ i ∈ F0, p i < ∑ i ∈ S, p i :=
-            (add_lt_add_iff_left (p j)).mp h3
-          have h5 : ∑ i ∈ S, p i < ∑ i ∈ S, p i :=
-            lt_of_le_of_lt hleS h4
-          exact absurd h5 (lt_irrefl _)
-        · have hlt0 : F0.card < S.card :=
-            lt_of_le_of_ne hle0 heq0
-          omega
-      refine ⟨hcard_le, ?_⟩
-      have hlt : S'.card < S.card := by omega
-      have hex : ∃ z, z ∈ S ∧ z ∉ S' := by
-        by_contra hcon
-        have hSS' : S ⊆ S' := by
-          intro z hz
-          by_contra hzS'
-          exact hcon ⟨z, hz, hzS'⟩
-        have heq : S = S' := Finset.Subset.antisymm hSS' hsub'
-        rw [heq] at hlt
-        exact absurd hlt (lt_irrefl _)
-      obtain ⟨z, hzS, hzS'⟩ := hex
-      have hzj : z ≠ j := fun heq2 => hjS (heq2 ▸ hzS)
-      have hm_cases := Finset.mem_insert.mp hm_mem
-      cases hm_cases with
-      | inl heq =>
-        have hcardz : (insert z S').card = F.card := by
-          rw [Finset.card_insert_of_notMem hzS']
-          omega
-        have hsubz : insert z S' ⊆ (insert j S).erase m := by
-          intro y hy
-          rw [Finset.mem_insert] at hy
-          rw [heq, Finset.mem_erase]
-          cases hy with
-          | inl heq2 =>
-            rw [heq2]
-            exact ⟨hzj, Finset.mem_insert_of_mem hzS⟩
-          | inr hyS' =>
-            exact ⟨fun heq2 => hjS (hsub' (heq2 ▸ hyS')),
-              Finset.mem_insert_of_mem (hsub' hyS')⟩
-        have hsumz : ∑ i ∈ insert z S', p i = p z + ∑ i ∈ S', p i :=
-          Finset.sum_insert hzS'
-        have hpzj : p z ≤ p j := by
-          have hzmax := hm_max z (Finset.mem_insert_of_mem hzS)
-          rwa [heq] at hzmax
-        have hlez : ∑ i ∈ insert z S', p i ≤ ∑ i ∈ F, p i := by
-          rw [hsumz, hsumF]
-          exact add_le_add hpzj hleS'
-        exact ⟨insert z S', hsubz, hcardz, hlez⟩
-      | inr hmS =>
-        have hjm : j ≠ m := fun heq2 => hjS (heq2.symm ▸ hmS)
-        by_cases hmS' : m ∈ S'
-        · have hzm : z ≠ m := fun heq2 => hzS' (heq2.symm ▸ hmS')
-          have hjSe : j ∉ S'.erase m :=
-            fun h => hjS (hsub' (Finset.mem_erase.mp h).2)
-          have hzE : z ∉ insert j (S'.erase m) := by
-            rw [Finset.mem_insert]
-            rintro (heq2 | hE)
-            · exact hzj heq2
-            · exact hzS' (Finset.mem_erase.mp hE).2
-          have hpos : 0 < S'.card := Finset.card_pos.mpr ⟨m, hmS'⟩
-          have hcardy : (insert z (insert j (S'.erase m))).card = F.card := by
-            rw [Finset.card_insert_of_notMem hzE,
-              Finset.card_insert_of_notMem hjSe,
-              Finset.card_erase_of_mem hmS']
-            omega
-          have hsuby : insert z (insert j (S'.erase m)) ⊆
-              (insert j S).erase m := by
-            intro y hy
-            rw [Finset.mem_insert] at hy
-            rw [Finset.mem_erase]
-            cases hy with
-            | inl heq2 =>
-              rw [heq2]
-              exact ⟨hzm, Finset.mem_insert_of_mem hzS⟩
-            | inr hyj =>
-              rw [Finset.mem_insert] at hyj
-              cases hyj with
-              | inl heq3 =>
-                rw [heq3]
-                exact ⟨hjm, Finset.mem_insert_self j S⟩
-              | inr hyE =>
-                obtain ⟨hne, hyS'⟩ := Finset.mem_erase.mp hyE
-                exact ⟨hne, Finset.mem_insert_of_mem (hsub' hyS')⟩
-          have hsumy : ∑ i ∈ insert z (insert j (S'.erase m)), p i =
-              p z + (p j + ∑ i ∈ S'.erase m, p i) := by
-            rw [Finset.sum_insert hzE, Finset.sum_insert hjSe]
-          have hadd' : p m + ∑ i ∈ S'.erase m, p i = ∑ i ∈ S', p i :=
-            Finset.add_sum_erase _ _ hmS'
-          have hzym : p z ≤ p m :=
-            hm_max z (Finset.mem_insert_of_mem hzS)
-          have hley : ∑ i ∈ insert z (insert j (S'.erase m)), p i ≤
-              ∑ i ∈ F, p i := by
-            rw [hsumy, hsumF]
-            have g1 : p z + ∑ i ∈ S'.erase m, p i ≤ ∑ i ∈ S', p i := by
-              have g2 : p z + ∑ i ∈ S'.erase m, p i ≤
-                  p m + ∑ i ∈ S'.erase m, p i :=
-                add_le_add_left hzym _
-              rw [hadd'] at g2
-              exact g2
-            have e1 : p z + (p j + ∑ i ∈ S'.erase m, p i) =
-                p j + (p z + ∑ i ∈ S'.erase m, p i) := by
-              ac_rfl
-            rw [e1]
-            exact add_le_add_right (le_trans g1 hleS') (p j)
-          exact ⟨insert z (insert j (S'.erase m)), hsuby, hcardy, hley⟩
-        · have hjS' : j ∉ S' := fun h => hjS (hsub' h)
-          have hcardj : (insert j S').card = F.card := by
-            rw [Finset.card_insert_of_notMem hjS']
-            omega
-          have hsubjj : insert j S' ⊆ (insert j S).erase m := by
-            intro y hy
-            rw [Finset.mem_insert] at hy
-            rw [Finset.mem_erase]
-            cases hy with
-            | inl heq2 =>
-              rw [heq2]
-              exact ⟨hjm, Finset.mem_insert_self j S⟩
-            | inr hyS' =>
-              exact ⟨fun heq2 => hmS' (heq2 ▸ hyS'),
-                Finset.mem_insert_of_mem (hsub' hyS')⟩
-          have hlej : ∑ i ∈ insert j S', p i ≤ ∑ i ∈ F, p i := by
-            rw [Finset.sum_insert hjS', hsumF]
-            exact add_le_add_right hleS' (p j)
-          exact ⟨insert j S', hsubjj, hcardj, hlej⟩
-    · have hFsubd : F ⊆ done.toFinset :=
-        hFsub_done_of_notMem hjF
-      obtain ⟨hle1, S', hsub', hcard', hleS'⟩ :=
-        hopt F hF hFsubd
-      constructor
-      · omega
-      · by_cases hmS' : m ∈ S'
-        · have hmS : m ∈ S := hsub' hmS'
-          have hjm : j ≠ m := fun heq2 => hjS (heq2.symm ▸ hmS)
-          have hjSe : j ∉ S'.erase m :=
-            fun h => hjS (hsub' (Finset.mem_erase.mp h).2)
-          have hpos : 0 < S'.card := Finset.card_pos.mpr ⟨m, hmS'⟩
-          have hcard'' : (insert j (S'.erase m)).card = F.card := by
-            rw [Finset.card_insert_of_notMem hjSe,
-              Finset.card_erase_of_mem hmS']
-            omega
-          have hsub'' : insert j (S'.erase m) ⊆
-              (insert j S).erase m := by
-            intro x hx
-            rw [Finset.mem_insert] at hx
-            rw [Finset.mem_erase]
-            cases hx with
-            | inl heq =>
-              rw [heq]
-              exact ⟨hjm, Finset.mem_insert_self j S⟩
-            | inr hxe =>
-              obtain ⟨hne, hxS'⟩ := Finset.mem_erase.mp hxe
-              exact ⟨hne, Finset.mem_insert_of_mem (hsub' hxS')⟩
-          have hsum'' : ∑ i ∈ insert j (S'.erase m), p i =
-              p j + ∑ i ∈ S'.erase m, p i :=
-            Finset.sum_insert hjSe
-          have hadd' : p m + ∑ i ∈ S'.erase m, p i = ∑ i ∈ S', p i :=
-            Finset.add_sum_erase _ _ hmS'
-          have hle'' : ∑ i ∈ insert j (S'.erase m), p i ≤ ∑ i ∈ F, p i := by
-            rw [hsum'']
-            have g1 : p j + ∑ i ∈ S'.erase m, p i ≤
-                p m + ∑ i ∈ S'.erase m, p i :=
-              add_le_add_left hle_jm _
-            rw [hadd'] at g1
-            exact le_trans g1 hleS'
-          exact ⟨insert j (S'.erase m), hsub'', hcard'', hle''⟩
-        · refine ⟨S', ?_, hcard', hleS'⟩
-          intro x hx
-          exact Finset.mem_erase.mpr
-            ⟨fun heq => hmS' (heq ▸ hx),
-              Finset.mem_insert_of_mem (hsub' hx)⟩
+      refine ⟨insert j S', Finset.insert_subset_insert j hsub', ?_, ?_⟩
+      · rw [Finset.card_insert_of_notMem hjS', hcard', hFcard]
+      · rw [Finset.sum_insert hjS', hsumF]
+        exact add_le_add_right hleS' (p j)
+    · obtain ⟨-, S', hsub', hcard', hleS'⟩ :=
+        hopt F hF ((Finset.subset_insert_iff_of_notMem hjF).1 hFins)
+      exact ⟨S', hsub'.trans (Finset.subset_insert j S), hcard', hleS'⟩
+  rw [← hUcard]
+  unfold mooreHodgsonStep
+  split_ifs with h
+  · exact ⟨Finset.card_le_card hUsub, U, hUsub, rfl, hUsum⟩
+  · have hmmax := (Classical.choose_spec
+      ((insert j S).exists_max_image p ⟨j, Finset.mem_insert_self j S⟩)).2
+    -- If `U` were all of `insert j S`, its total would be at most that of `F`, hence at most `d j`.
+    have hlt : U.card < (insert j S).card := by
+      by_contra hge
+      have hU := Finset.eq_of_subset_of_card_le hUsub (not_lt.1 hge)
+      have hFne : F.Nonempty := by
+        rw [← Finset.card_pos, ← hUcard, hU]
+        exact Finset.card_pos.2 ⟨j, Finset.mem_insert_self j S⟩
+      have hFmax : ∀ x ∈ F, d x ≤ d j := fun x hx =>
+        (Finset.mem_insert.1 (hFins hx)).elim (fun hxj => hxj ▸ le_rfl) (hle x)
+      rw [hU] at hUsum
+      exact h (hUsum.trans
+        (_mh_sum_le_of_D p d hFne hFmax (_mh_Feasible_implies_D p d hp F hF)))
+    obtain ⟨U', hU'sub, hU'card, hU'sum⟩ :=
+      _mh_exists_subset_erase_longest p hmmax hUsub hlt
+    exact ⟨hU'card ▸ Finset.card_le_card hU'sub, U', hU'sub, hU'card, hU'sum.trans hUsum⟩
 
 private theorem _mh_fold_opt {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]
@@ -1052,26 +529,9 @@ private theorem _mh_fold_opt {J R : Type*}
       exact hopt F hF hFsub
   | cons j rest ih =>
     simp only [List.foldl_cons]
-    have hnod : (eddOrder d).Nodup := (eddOrder_spec d).1.1
-    have hpair : (eddOrder d).Pairwise fun i j => d i ≤ d j :=
-      (eddOrder_spec d).2
-    rw [heq] at hnod hpair
-    rw [List.nodup_append] at hnod
-    obtain ⟨_, _, hdisj⟩ := hnod
-    rw [List.pairwise_append] at hpair
-    obtain ⟨_, _, hall⟩ := hpair
-    have hjrest : j ∈ j :: rest := List.mem_cons_self
-    have hjdone : j ∉ done := by
-      intro hmem
-      exact (hdisj j hmem j hjrest) rfl
-    have hle : ∀ x ∈ done.toFinset, d x ≤ d j := by
-      intro x hx
-      have hx3 : x ∈ done := List.mem_toFinset.mp hx
-      exact hall x hx3 j hjrest
+    obtain ⟨hjdone, hle, hdone1⟩ := _mh_eddOrder_next heq
     obtain ⟨hS1sub, hD1, hopt1⟩ :=
       _mh_step_opt p d hp done S j hjdone hle hSsub hD hopt
-    have hdone1 : eddOrder d = (done ++ [j]) ++ rest := by
-      simp [heq, List.append_assoc]
     exact ih (done ++ [j]) _ hdone1 hS1sub hD1 hopt1
 
 private theorem _mh_onTimeSet_feasible {J R : Type*}

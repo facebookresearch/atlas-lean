@@ -72,10 +72,6 @@ private theorem updateCLM_apply (k : Fin n) (q : (Fin n → ℂ) × ℂ) :
 private def pairWithCoordCLM (k : Fin n) : (Fin n → ℂ) →L[ℂ] (Fin n → ℂ) × ℂ :=
   (ContinuousLinearMap.id ℂ _).prod (ContinuousLinearMap.proj k)
 
-private theorem pairWithCoordCLM_apply (k : Fin n) (z : Fin n → ℂ) :
-    pairWithCoordCLM k z = (z, z k) :=
-  rfl
-
 private theorem norm_update_lt {S : ℝ} (hS : 0 < S) {z : Fin n → ℂ} (hz : ‖z‖ < S) (k : Fin n)
     {w : ℂ} (hw : ‖w‖ < S) : ‖Function.update z k w‖ < S := by
   rw [pi_norm_lt_iff hS]

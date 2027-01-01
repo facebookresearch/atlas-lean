@@ -17,14 +17,6 @@ Let $f\in U$ with $\mu(f)\ne0$ and $b^a\ne0$, and suppose there are $\lambda\in\
 3. The density multiplier is $\displaystyle\lambda=-\sum_jf_j\,\partial_j\mu=\frac{\mu^2}{b^a}\,f^{\mathsf T}Ef$.
 4. Consequently $(M^a_r-\mu\tau_r-\mu f^{\mathsf T}E_r)f_r=0$ for the ribosome, $(\tau_e+f^{\mathsf T}E_e)f_e=0$ for every enzymatic reaction, and $(\tau_s+f^{\mathsf T}E_s-f^{\mathsf T}Ef\,\gamma_s)f_s=0$ for every transport reaction.
 
-## Depends on
-
-- [Flux-fraction formulation of growth balance analysis](flux-fraction-formulation-of-growth-balance-analysis.md)
-
-## Proof depends on
-
-- [Flux-fraction formulation of growth balance analysis](flux-fraction-formulation-of-growth-balance-analysis.md)
-
 ## Expansion
 
 *Proof.* (1) $\partial_j(f^{\mathsf T}\tau)=\tau_j+f^{\mathsf T}E_j$ and $\partial_j(M^a_rf_r)=M^a_j$, so the quotient rule and $f^{\mathsf T}\tau=b^a/\mu$ give the formula. (2) Stationarity reads $\partial_j\mu+\lambda\gamma_j+\theta_j\tau_j+\sum_l\theta_lf_lE^l_j=0$. Complementary slackness with $\tau_l\ne0$ gives $\theta_lf_l=0$, so the last sum vanishes and $\theta_j\tau_j=-(\partial_j\mu+\lambda\gamma_j)$. The source's Eq. (51), $\theta_j=-(\partial_j\mu+\lambda\gamma_j)/\tau_j$, is this solved stationarity condition. Multiplying by $f_j$ and using $\theta_jf_j\tau_j=0$ gives the claim. (3) Summing (2) over $j$ and using $\gamma^{\mathsf T}f=1$ gives $\lambda=-\sum_jf_j\partial_j\mu$; by (1), $\sum_jf_j\partial_j\mu=(\mu/b^a)(b^a-\mu f^{\mathsf T}\tau-\mu f^{\mathsf T}Ef)=-(\mu^2/b^a)f^{\mathsf T}Ef$. (4) Insert (1) and (3) into (2) with $M^a_j=0$ for $j\ne r$, $\gamma_r=\gamma_e=0$, and divide by the nonzero factor $\mu^2/b^a$ (for $e$ and $s$) or $\mu/b^a$ (for $r$).

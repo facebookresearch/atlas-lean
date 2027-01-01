@@ -249,8 +249,23 @@ private theorem exists_sq_eq_of_r_eq_one {c : ℤ_[2]} (hc : r c = 1) : ∃ t : 
   refine lt_of_le_of_lt hc1 ?_
   norm_num
 
+/-- For `a, b : ℚ_[2]`, if `x, y : ℚ_[2]` are not both zero and `a*x^2 + b*y^2` equals a
+2-adic integer `c` congruent to `1` modulo `8`, the ternary form has a nontrivial zero. -/
+private theorem isotropic_of_r_eq_one {a b : ℚ_[2]} (x y : ℚ_[2]) {c : ℤ_[2]} (hc : r c = 1)
+    (hxy : x ≠ 0 ∨ y ≠ 0) (h : (c : ℚ_[2]) = a * x ^ 2 + b * y ^ 2) :
+    ∃ z x y : ℚ_[2], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧ z ^ 2 - a * x ^ 2 - b * y ^ 2 = 0 := by
+  obtain ⟨w, hw⟩ := exists_sq_eq_of_r_eq_one hc
+  refine ⟨w, x, y, fun ⟨_, hx, hy⟩ ↦ hxy.elim (· hx) (· hy), ?_⟩
+  rw [← PadicInt.coe_pow, hw, h, add_sub_cancel_left, sub_self]
+
 private theorem norm_coe_sub_one (B : ℤ_[2]) : ‖B - 1‖ = ‖(B : ℚ_[2]) - 1‖ := by
   rw [PadicInt.norm_def, PadicInt.coe_sub, PadicInt.coe_one]
+
+/-- For a 2-adic integer `A`, `2 * (A - 1)` vanishes modulo `8` exactly when the distance
+from `A` to `1` in `ℚ_[2]` is at most `2⁻²`. -/
+private theorem two_mul_residue_iff (A : ℤ_[2]) :
+    2 * (r A - 1) = 0 ↔ ‖(A : ℚ_[2]) - 1‖ ≤ (2 : ℝ) ^ (-2 : ℤ) := by
+  rw [← norm_coe_sub_one, ← r_two_mul_eq_zero_iff, map_mul, map_sub, map_one, map_ofNat]
 
 private theorem core_units : ∀ u v : ZMod 8, u * u = 1 → v * v = 1 →
     ∀ sz ∈ ({0, 1, 4} : Finset (ZMod 8)), ∀ sx ∈ ({0, 1, 4} : Finset (ZMod 8)),
@@ -269,29 +284,14 @@ private theorem isotropic_of_norm_sub_one_le (a b : ℚ_[2]) (ha : ‖a‖ = 1) 
   set A : ℤ_[2] := ⟨a, ha.le⟩ with hA
   set B : ℤ_[2] := ⟨b, hb.le⟩ with hB
   have hBn : ‖B‖ = 1 := hb
-  have hA1 : ‖A - 1‖ ≤ (2 : ℝ) ^ (-2 : ℤ) := by rw [norm_coe_sub_one]; exact h
-  have h2 : 2 * (r A - 1) = 0 := by
-    have := (r_two_mul_eq_zero_iff (A - 1)).mpr hA1
-    rwa [map_mul, map_sub, map_one, map_ofNat] at this
-  rcases two_mul_sub_one_eq_zero _ h2 with h1 | h5
-  ·
-    obtain ⟨w, hw⟩ := exists_sq_eq_of_r_eq_one h1
-    refine ⟨w, 1, 0, fun ⟨_, h1, _⟩ ↦ one_ne_zero h1, ?_⟩
-    have : (w : ℚ_[2]) ^ 2 = a := by
-      have := congrArg (fun s : ℤ_[2] ↦ (s : ℚ_[2])) hw
-      simpa [hA] using this
-    rw [this]; ring
-  ·
-    have hr : r (A + 4 * B) = 1 := by
+  rcases two_mul_sub_one_eq_zero _ ((two_mul_residue_iff A).mpr h) with h1 | h5
+  · exact isotropic_of_r_eq_one 1 0 h1 (by simp) (by simp [hA])
+  · have hr : r (A + 4 * B) = 1 := by
       rw [map_add, map_mul, map_ofNat, h5]
       exact five_add_four_mul _ (r_mul_self_of_norm_eq_one hBn)
-    obtain ⟨w, hw⟩ := exists_sq_eq_of_r_eq_one hr
-    refine ⟨w, 1, 2, fun ⟨_, h1, _⟩ ↦ one_ne_zero h1, ?_⟩
-    have : (w : ℚ_[2]) ^ 2 = a + 4 * b := by
-      have := congrArg (fun s : ℤ_[2] ↦ (s : ℚ_[2])) hw
-      simp [hA, hB] at this
-      exact this
-    rw [this]; ring
+    refine isotropic_of_r_eq_one 1 2 hr (by simp) ?_
+    change a + 4 * b = _
+    ring
 
 /-- If `z ^ 2 - C * x ^ 2 - B * y ^ 2` with `C B : ℤ_[2]` has a nontrivial zero over `ℚ_[2]`,
 then there are `sz sx sy ∈ {0, 1, 4}` (the squares in `ZMod 8`), at least one equal to `1`, with
@@ -328,15 +328,7 @@ private theorem units_iff (a b : ℚ_[2]) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) 
       exists_sq_residues_of_isotropic (C := A) (B := B) hne h
     have hcore := core_units (r A) (r B) (r_mul_self_of_norm_eq_one hAn)
       (r_mul_self_of_norm_eq_one hBn) sz hsz sx hsx sy hsy hprim hred
-    rcases hcore with h1 | h1
-    · left
-      have : r (2 * (A - 1)) = 0 := by rwa [map_mul, map_sub, map_one, map_ofNat]
-      have := (r_two_mul_eq_zero_iff _).mp this
-      rwa [norm_coe_sub_one] at this
-    · right
-      have : r (2 * (B - 1)) = 0 := by rwa [map_mul, map_sub, map_one, map_ofNat]
-      have := (r_two_mul_eq_zero_iff _).mp this
-      rwa [norm_coe_sub_one] at this
+    exact hcore.imp (two_mul_residue_iff A).mp (two_mul_residue_iff B).mp
   · rintro (h | h)
     · exact isotropic_of_norm_sub_one_le a b ha hb h
     · obtain ⟨z, x, y, hne, hz⟩ := isotropic_of_norm_sub_one_le b a hb ha h
@@ -367,6 +359,8 @@ private theorem two_mul_iff (a b : ℚ_[2]) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1
   have hnB : ‖B - 1‖ = ‖b - 1‖ := norm_coe_sub_one B
   have hnAB : ‖2 * A + B - 1‖ = ‖2 * a + b - 1‖ := by
     rw [PadicInt.norm_def]; push_cast [hA, hB]; rfl
+  rw [← hnB, ← hnAB, ← r_eq_zero_iff, ← r_eq_zero_iff, map_sub, map_sub, map_one,
+    sub_eq_zero, sub_eq_zero]
   constructor
   · rintro ⟨z, x, y, hne, h⟩
     obtain ⟨sz, hsz, sx, hsx, sy, hsy, hprim, hred⟩ :=
@@ -374,32 +368,11 @@ private theorem two_mul_iff (a b : ℚ_[2]) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1
     rw [map_mul, map_ofNat] at hred
     have hcore := core_two_mul (r A) (r B) (r_mul_self_of_norm_eq_one hAn)
       (r_mul_self_of_norm_eq_one hBn) sz hsz sx hsx sy hsy hprim hred
-    rcases hcore with h1 | h1
-    · left
-      have : r (B - 1) = 0 := by rw [map_sub, map_one, h1, sub_self]
-      rw [← hnB]; exact (r_eq_zero_iff _).mp this
-    · right
-      have : r (2 * A + B - 1) = 0 := by
-        rwa [map_sub, map_add, map_mul, map_one, map_ofNat]
-      rw [← hnAB]; exact (r_eq_zero_iff _).mp this
+    rw [map_add, map_mul, map_ofNat]
+    exact hcore.imp_right sub_eq_zero.mp
   · rintro (h | h)
-    · have h1 : r B = 1 := by
-        rw [← hnB, ← r_eq_zero_iff, map_sub, map_one, sub_eq_zero] at h; exact h
-      obtain ⟨w, hw⟩ := exists_sq_eq_of_r_eq_one h1
-      refine ⟨w, 0, 1, fun ⟨_, _, h1⟩ ↦ one_ne_zero h1, ?_⟩
-      have : (w : ℚ_[2]) ^ 2 = b := by
-        have := congrArg (fun s : ℤ_[2] ↦ (s : ℚ_[2])) hw
-        simpa [hB] using this
-      rw [this]; ring
-    · have h1 : r (2 * A + B) = 1 := by
-        rw [← hnAB, ← r_eq_zero_iff, map_sub, map_one, sub_eq_zero] at h; exact h
-      obtain ⟨w, hw⟩ := exists_sq_eq_of_r_eq_one h1
-      refine ⟨w, 1, 1, fun ⟨_, h1, _⟩ ↦ one_ne_zero h1, ?_⟩
-      have : (w : ℚ_[2]) ^ 2 = 2 * a + b := by
-        have := congrArg (fun s : ℤ_[2] ↦ (s : ℚ_[2])) hw
-        simp [hA, hB] at this
-        exact this
-      rw [this]; ring
+    · exact isotropic_of_r_eq_one 0 1 h (by simp) (by simp [hB])
+    · exact isotropic_of_r_eq_one 1 1 h (by simp) (by simp only [one_pow, mul_one]; rfl)
 
 end HilbertRecipDyadicTwoMulPort
 
@@ -705,20 +678,31 @@ private theorem χ₈_nat_isSign {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : IsSi
 
 private theorem cover_aux {p m n : ℕ} (hp : p.Prime) (hm : m = 1 ∨ m.Prime) (hn : n = 1 ∨ n.Prime)
     (h : p ∣ 2 * m * n) : p = 2 ∨ p = m ∨ p = n := by
-  rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-  · rcases (Nat.Prime.dvd_mul hp).mp h with h | h
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h)
-    · rcases hm with rfl | hm
-      · exact absurd (Nat.dvd_one.mp h) hp.ne_one
-      · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp hm).mp h))
-  · rcases hn with rfl | hn
-    · exact absurd (Nat.dvd_one.mp h) hp.ne_one
-    · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp hn).mp h))
+  have eq_of_dvd {k : ℕ} (hk : k = 1 ∨ k.Prime) (hd : p ∣ k) : p = k := by
+    rcases hk with rfl | hk
+    · exact (hp.not_dvd_one hd).elim
+    · exact (Nat.prime_dvd_prime_iff_eq hp hk).mp hd
+  rw [mul_assoc, hp.dvd_mul, hp.dvd_mul] at h
+  exact h.imp (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+    (Or.imp (eq_of_dvd hm) (eq_of_dvd hn))
 
 private theorem cover_int {p : ℕ} {x y : ℤ} (h : (p : ℤ) ∣ 2 * x * y) :
     p ∣ 2 * x.natAbs * y.natAbs := by
   have := Int.natCast_dvd.mp h
   simpa [Int.natAbs_mul] using this
+
+/-- If a finite set of primes contains `2` and each of `|a|, |b|` is either `1` or in the set,
+the product identity on that set implies the product formula for the integers `a, b`. -/
+private theorem pf_of_support {a b : ℤ} (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (h : 2 ∈ s ∧ (a.natAbs = 1 ∨ a.natAbs ∈ s) ∧ (b.natAbs = 1 ∨ b.natAbs ∈ s))
+    (hprod : ∏ p ∈ s, sym p a b = sgnInf a b) : PF a b := by
+  obtain ⟨h2, ha, hb⟩ := h
+  refine pf_of_one s hs (fun p hp hd ↦ ?_) hprod
+  rcases cover_aux hp (ha.imp_right (hs _)) (hb.imp_right (hs _)) (cover_int hd) with
+    rfl | rfl | rfl
+  · exact h2
+  · exact ha.resolve_left hp.ne_one
+  · exact hb.resolve_left hp.ne_one
 
 private theorem pf_one_left (b : ℤ) : PF 1 b := by
   intro s hs _
@@ -731,9 +715,7 @@ private theorem pf_one_left (b : ℤ) : PF 1 b := by
   simp [sgn4_one_left, jacobiSym.one_left]
 
 private theorem pf_neg_one_neg_one : PF (-1) (-1) := by
-  refine pf_of_one {2} (by simp [Nat.prime_two]) (fun p hp hd ↦ ?_) ?_
-  · have := cover_aux hp (Or.inl rfl) (Or.inl rfl) (by simpa using cover_int hd)
-    rcases this with rfl | rfl | rfl <;> first | exact absurd hp Nat.not_prime_one | simp
+  refine pf_of_support {2} (by simp [Nat.prime_two]) (by simp) ?_
   · rw [Finset.prod_singleton]
     unfold sym symTwo sgnInf
     rw [ite_eq_left rfl, (ou_neg_one Nat.prime_two).1, (ou_neg_one Nat.prime_two).2,
@@ -741,9 +723,7 @@ private theorem pf_neg_one_neg_one : PF (-1) (-1) := by
     simp
 
 private theorem pf_neg_one_two : PF (-1) 2 := by
-  refine pf_of_one {2} (by simp [Nat.prime_two]) (fun p hp hd ↦ ?_) ?_
-  · have := cover_aux hp (Or.inl rfl) (Or.inr Nat.prime_two) (by simpa using cover_int hd)
-    rcases this with rfl | rfl | rfl <;> first | exact absurd hp Nat.not_prime_one | simp
+  refine pf_of_support {2} (by simp [Nat.prime_two]) (by simp) ?_
   · rw [Finset.prod_singleton]
     unfold sym symTwo sgnInf
     have h2 := ou_self Nat.prime_two
@@ -754,10 +734,7 @@ private theorem pf_neg_one_two : PF (-1) 2 := by
 
 private theorem pf_neg_one_prime {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : PF (-1) q := by
   have hqodd := odd_of_prime_ne_two hq hq2
-  refine pf_of_one {2, q} ?_ (fun p hp hd ↦ ?_) ?_
-  · simp [Nat.prime_two, hq]
-  · have := cover_aux hp (Or.inl rfl) (Or.inr hq) (by simpa using cover_int hd)
-    rcases this with rfl | rfl | rfl <;> first | exact absurd hp Nat.not_prime_one | simp
+  refine pf_of_support {2, q} (by simp [Nat.prime_two, hq]) (by simp) ?_
   · rw [Finset.prod_pair (Ne.symm hq2)]
     unfold sym symTwo symOdd sgnInf
     rw [ite_eq_left rfl, ite_eq_right hq2, (ou_neg_one Nat.prime_two).1,
@@ -770,10 +747,7 @@ private theorem pf_neg_one_prime {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : PF (
     rcases χ₄_nat_isSign hq hq2 with h | h <;> rw [h] <;> norm_num
 
 private theorem pf_two_two : PF 2 2 := by
-  refine pf_of_one {2} (by simp [Nat.prime_two]) (fun p hp hd ↦ ?_) ?_
-  · have := cover_aux hp (Or.inr Nat.prime_two) (Or.inr Nat.prime_two)
-      (by simpa using cover_int hd)
-    rcases this with rfl | rfl | rfl <;> simp
+  refine pf_of_support {2} (by simp [Nat.prime_two]) (by simp) ?_
   · rw [Finset.prod_singleton]
     unfold sym symTwo sgnInf
     have h2 := ou_self Nat.prime_two
@@ -783,10 +757,7 @@ private theorem pf_two_two : PF 2 2 := by
 
 private theorem pf_prime_self {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : PF q q := by
   have hqodd := odd_of_prime_ne_two hq hq2
-  refine pf_of_one {2, q} ?_ (fun p hp hd ↦ ?_) ?_
-  · simp [Nat.prime_two, hq]
-  · have := cover_aux hp (Or.inr hq) (Or.inr hq) (by simpa using cover_int hd)
-    rcases this with rfl | rfl | rfl <;> first | exact absurd hp Nat.not_prime_one | simp
+  refine pf_of_support {2, q} (by simp [Nat.prime_two, hq]) (by simp) ?_
   · rw [Finset.prod_pair (Ne.symm hq2)]
     unfold sym symTwo symOdd sgnInf
     rw [ite_eq_left rfl, ite_eq_right hq2,
@@ -799,10 +770,7 @@ private theorem pf_prime_self {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : PF q q 
 
 private theorem pf_two_prime {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : PF 2 q := by
   have hqodd := odd_of_prime_ne_two hq hq2
-  refine pf_of_one {2, q} ?_ (fun p hp hd ↦ ?_) ?_
-  · simp [Nat.prime_two, hq]
-  · have := cover_aux hp (Or.inr Nat.prime_two) (Or.inr hq) (by simpa using cover_int hd)
-    rcases this with rfl | rfl | rfl <;> first | exact absurd hp Nat.not_prime_one | simp
+  refine pf_of_support {2, q} (by simp [Nat.prime_two, hq]) (by simp) ?_
   · rw [Finset.prod_pair (Ne.symm hq2)]
     unfold sym symTwo symOdd sgnInf
     have h2 := ou_self Nat.prime_two
@@ -822,10 +790,7 @@ private theorem pf_prime_prime {q q' : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hq' 
     (hqq : q ≠ q') : PF q q' := by
   have hqodd := odd_of_prime_ne_two hq hq2
   have hqodd' := odd_of_prime_ne_two hq' hq2'
-  refine pf_of_one {2, q, q'} ?_ (fun p hp hd ↦ ?_) ?_
-  · simp [Nat.prime_two, hq, hq']
-  · have := cover_aux hp (Or.inr hq) (Or.inr hq') (by simpa using cover_int hd)
-    rcases this with rfl | rfl | rfl <;> first | exact absurd hp Nat.not_prime_one | simp
+  refine pf_of_support {2, q, q'} (by simp [Nat.prime_two, hq, hq']) (by simp) ?_
   · rw [Finset.prod_insert (by simp [Ne.symm hq2, Ne.symm hq2']), Finset.prod_pair hqq]
     unfold sym symTwo symOdd sgnInf
     rw [ite_eq_left rfl, ite_eq_right hq2, ite_eq_right hq2',
@@ -865,26 +830,33 @@ private theorem int_prime_eq {p : ℤ} (hp : Prime p) :
   · exact Or.inl h
   · exact Or.inr (by rw [neg_one_mul]; exact h)
 
-private theorem pf_neg_one_all : ∀ b : ℤ, b ≠ 0 → PF (-1) b := by
-  intro b
+/-- For a fixed nonzero integer `a`, the product formula with second argument `-1` and with
+every positive prime implies the formula with every prime integer of either sign. -/
+private theorem pf_signed_prime {a : ℤ} (ha : a ≠ 0) (hneg : PF a (-1))
+    (hpr : ∀ q : ℕ, q.Prime → PF a q) (p : ℤ) (hp : Prime p) : PF a p := by
+  obtain ⟨q, hq, rfl | rfl⟩ := int_prime_eq hp
+  · exact hpr q hq
+  · exact pf_mul_right ha (by norm_num) (by exact_mod_cast hq.ne_zero) hneg (hpr q hq)
+
+/-- For a fixed nonzero integer `a`, the product formula with second argument `-1` and with
+every prime integer of either sign implies the formula with every nonzero second argument. -/
+private theorem pf_of_generators {a : ℤ} (ha : a ≠ 0) (hneg : PF a (-1))
+    (hpr : ∀ p : ℤ, Prime p → PF a p) (b : ℤ) : b ≠ 0 → PF a b := by
   refine UniqueFactorizationMonoid.induction_on_prime b (fun h ↦ absurd rfl h) ?_ ?_
   · intro x hx _
     rcases Int.isUnit_iff.mp hx with rfl | rfl
-    · exact pf_symm one_ne_zero (by norm_num) (pf_one_left (-1))
-    · exact pf_neg_one_neg_one
-  · intro a p ha hp ih _
-    have hp0 : p ≠ 0 := hp.ne_zero
-    have hgen : PF (-1) p := by
-      obtain ⟨q, hq, rfl | rfl⟩ := int_prime_eq hp
-      · by_cases hq2 : q = 2
-        · subst hq2; exact_mod_cast pf_neg_one_two
-        · exact pf_neg_one_prime hq hq2
-      · refine pf_mul_right (by norm_num) (by norm_num) (by exact_mod_cast hq.ne_zero)
-          pf_neg_one_neg_one ?_
-        by_cases hq2 : q = 2
-        · subst hq2; exact_mod_cast pf_neg_one_two
-        · exact pf_neg_one_prime hq hq2
-    exact pf_mul_right (by norm_num) hp0 ha hgen (ih ha)
+    · exact pf_symm one_ne_zero ha (pf_one_left a)
+    · exact hneg
+  · intro c p hc hp ih _
+    exact pf_mul_right ha hp.ne_zero hc (hpr p hp) (ih hc)
+
+private theorem pf_neg_one_all : ∀ b : ℤ, b ≠ 0 → PF (-1) b := by
+  have hneg : (-1 : ℤ) ≠ 0 := by norm_num
+  refine pf_of_generators hneg pf_neg_one_neg_one (pf_signed_prime hneg pf_neg_one_neg_one ?_)
+  intro q hq
+  by_cases hq2 : q = 2
+  · subst q; exact_mod_cast pf_neg_one_two
+  · exact pf_neg_one_prime hq hq2
 
 private theorem pf_natPrime_natPrime {q q' : ℕ} (hq : q.Prime) (hq' : q'.Prime) : PF q q' := by
   by_cases hqq : q = q'
@@ -902,34 +874,21 @@ private theorem pf_natPrime_natPrime {q q' : ℕ} (hq : q.Prime) (hq' : q'.Prime
 
 private theorem pf_natPrime_all {q : ℕ} (hq : q.Prime) : ∀ b : ℤ, b ≠ 0 → PF q b := by
   have hq0 : (q : ℤ) ≠ 0 := by exact_mod_cast hq.ne_zero
-  intro b
-  refine UniqueFactorizationMonoid.induction_on_prime b (fun h ↦ absurd rfl h) ?_ ?_
-  · intro x hx _
-    rcases Int.isUnit_iff.mp hx with rfl | rfl
-    · exact pf_symm one_ne_zero hq0 (pf_one_left q)
-    · exact pf_symm (by norm_num) hq0 (pf_neg_one_all q hq0)
-  · intro a p ha hp ih _
-    have hgen : PF q p := by
-      obtain ⟨q', hq', rfl | rfl⟩ := int_prime_eq hp
-      · exact pf_natPrime_natPrime hq hq'
-      · exact pf_mul_right hq0 (by norm_num) (by exact_mod_cast hq'.ne_zero)
-          (pf_symm (by norm_num) hq0 (pf_neg_one_all q hq0)) (pf_natPrime_natPrime hq hq')
-    exact pf_mul_right hq0 hp.ne_zero ha hgen (ih ha)
+  have hneg := pf_symm (by norm_num) hq0 (pf_neg_one_all q hq0)
+  exact pf_of_generators hq0 hneg
+    (pf_signed_prime hq0 hneg (fun _ hq' ↦ pf_natPrime_natPrime hq hq'))
 
 private theorem pf_intPrime_all {p : ℤ} (hp : Prime p) (b : ℤ) (hb : b ≠ 0) : PF p b := by
-  obtain ⟨q, hq, rfl | rfl⟩ := int_prime_eq hp
-  · exact pf_natPrime_all hq b hb
-  · exact pf_mul_left (by norm_num) (by exact_mod_cast hq.ne_zero) (pf_neg_one_all b hb)
-      (pf_natPrime_all hq b hb)
+  have hneg := pf_symm (by norm_num) hb (pf_neg_one_all b hb)
+  refine pf_symm hb hp.ne_zero (pf_signed_prime hb hneg ?_ p hp)
+  intro q hq
+  exact pf_symm (by exact_mod_cast hq.ne_zero) hb (pf_natPrime_all hq b hb)
 
 private theorem pf_all (a : ℤ) : a ≠ 0 → ∀ b : ℤ, b ≠ 0 → PF a b := by
-  refine UniqueFactorizationMonoid.induction_on_prime a (fun h ↦ absurd rfl h) ?_ ?_
-  · intro x hx _ b hb
-    rcases Int.isUnit_iff.mp hx with rfl | rfl
-    · exact pf_one_left b
-    · exact pf_neg_one_all b hb
-  · intro a p ha hp ih _ b hb
-    exact pf_mul_left hp.ne_zero ha (pf_intPrime_all hp b hb) (ih ha b hb)
+  intro ha
+  refine pf_of_generators ha (pf_symm (by norm_num) ha (pf_neg_one_all a ha)) ?_
+  intro p hp
+  exact pf_symm hp.ne_zero ha (pf_intPrime_all hp a ha)
 
 end HilbertRecipPort
 
@@ -975,56 +934,42 @@ private theorem isSquare_intCast_iff_jacobiSym (hp2 : p ≠ 2) {v : ℤ} (hv : �
     simp only [PadicInt.coe_pow, PadicInt.coe_intCast] at this
     rw [← this, sq]
 
+/-- For a prime `p` and integers `u, v` with `p ∤ u`, the form with coefficients `p*u, p*v`
+is isotropic over `ℚ_[p]` exactly when the one with coefficients `p*u, -(u*v)` is. -/
+private theorem iso_prime_mul_both {u : ℤ} (hu : ¬ (p : ℤ) ∣ u) (v : ℤ) :
+    Iso ((p : ℚ_[p]) * u) ((p : ℚ_[p]) * v) ↔ Iso ((p : ℚ_[p]) * u) ((-(u * v) : ℤ) : ℚ_[p]) := by
+  have hu0 : (u : ℚ_[p]) ≠ 0 := norm_ne_zero_iff.mp
+    ((norm_intCast_eq_one_of_not_dvd hu).trans_ne one_ne_zero)
+  rw [← iso_mul_sq_right (A := (p : ℚ_[p]) * u) hu0,
+    ← iso_neg_mul (B := ((-(u * v) : ℤ) : ℚ_[p])) (mul_ne_zero natCast_p_ne_zero hu0)]
+  push_cast
+  ring_nf
+
+/-- For an odd prime `p` and integers `u, v` both prime to `p`, the form with coefficients
+`p*u, v` is isotropic over `ℚ_[p]` exactly when the Jacobi symbol of `v` at `p` is `1`. -/
+private theorem iso_odd_prime_mul (hp2 : p ≠ 2) {u v : ℤ} (hu : ¬ (p : ℤ) ∣ u)
+    (hv : ¬ (p : ℤ) ∣ v) : Iso ((p : ℚ_[p]) * u) (v : ℚ_[p]) ↔ J(v | p) = 1 :=
+  (Padic.exists_ternary_isotropic_prime_mul_iff_isSquare_of_ne_two p hp2 _ _
+    (norm_intCast_eq_one_of_not_dvd hu) (norm_intCast_eq_one_of_not_dvd hv)).trans
+    (isSquare_intCast_iff_jacobiSym hp2 hv)
+
 private theorem local_odd (hp2 : p ≠ 2) {u v : ℤ} (hu : ¬ (p : ℤ) ∣ u) (hv : ¬ (p : ℤ) ∣ v)
     {i j : ℕ} (hi : i = 0 ∨ i = 1) (hj : j = 0 ∨ j = 1) :
     Iso ((p : ℚ_[p]) ^ i * u) ((p : ℚ_[p]) ^ j * v) ↔
       χ₄ (p : ℤ) ^ (i * j) * J(u | p) ^ j * J(v | p) ^ i = 1 := by
-  have hU : ‖(u : ℚ_[p])‖ = 1 := norm_intCast_eq_one_of_not_dvd hu
-  have hV : ‖(v : ℚ_[p])‖ = 1 := norm_intCast_eq_one_of_not_dvd hv
-  have hU0 : (u : ℚ_[p]) ≠ 0 := fun h ↦ by simp [h] at hU
-  have hP := natCast_p_ne_zero (p := p)
-  have hJu := jacobiSym_isSign hp.out hu
-  have hJv := jacobiSym_isSign hp.out hv
-  have hpodd : Odd p := hp.out.odd_of_ne_two hp2
   rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
-  ·
-    simp only [pow_zero, one_mul, mul_zero, mul_one, iff_true]
-    exact Padic.exists_ternary_isotropic_of_norm_eq_one_of_ne_two p hp2 _ _ hU hV
-  ·
-    simp only [pow_zero, one_mul, pow_one, mul_one]
-    rw [iso_comm]
-    change (∃ z x y : ℚ_[p], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧
-      z ^ 2 - ((p : ℚ_[p]) * v) * x ^ 2 - u * y ^ 2 = 0) ↔ _
-    rw [Padic.exists_ternary_isotropic_prime_mul_iff_isSquare_of_ne_two p hp2 _ _ hV hU,
-      isSquare_intCast_iff_jacobiSym hp2 hu]
-  ·
-    simp only [pow_zero, one_mul, pow_one, mul_zero, mul_one]
-    change (∃ z x y : ℚ_[p], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧
-      z ^ 2 - ((p : ℚ_[p]) * u) * x ^ 2 - v * y ^ 2 = 0) ↔ _
-    rw [Padic.exists_ternary_isotropic_prime_mul_iff_isSquare_of_ne_two p hp2 _ _ hU hV,
-      isSquare_intCast_iff_jacobiSym hp2 hv]
-  ·
+  · simp only [pow_zero, one_mul, mul_zero, mul_one, iff_true]
+    exact Padic.exists_ternary_isotropic_of_norm_eq_one_of_ne_two p hp2 _ _
+      (norm_intCast_eq_one_of_not_dvd hu) (norm_intCast_eq_one_of_not_dvd hv)
+  · simp only [pow_zero, one_mul, pow_one, mul_one]
+    exact iso_comm.trans (iso_odd_prime_mul hp2 hv hu)
+  · simp only [pow_zero, one_mul, pow_one, mul_zero, mul_one]
+    exact iso_odd_prime_mul hp2 hu hv
+  · have hnuv : ¬ (p : ℤ) ∣ -(u * v) :=
+      mt dvd_neg.mp ((Nat.prime_iff_prime_int.mp hp.out).not_dvd_mul hu hv)
     simp only [pow_one, mul_one]
-    have hnuv : ¬ (p : ℤ) ∣ -(u * v) := by
-      rw [dvd_neg]
-      intro h
-      rcases (Nat.prime_iff_prime_int.mp hp.out).dvd_or_dvd h with h | h
-      · exact hu h
-      · exact hv h
-    have hW : ‖((-(u * v) : ℤ) : ℚ_[p])‖ = 1 := norm_intCast_eq_one_of_not_dvd hnuv
-    have step1 : Iso ((p : ℚ_[p]) * u) ((p : ℚ_[p]) * v) ↔
-        Iso ((p : ℚ_[p]) * u) ((-(u * v) : ℤ) : ℚ_[p]) := by
-      rw [← iso_mul_sq_right (A := (p : ℚ_[p]) * u) hU0,
-        ← iso_neg_mul (B := ((-(u * v) : ℤ) : ℚ_[p])) (mul_ne_zero hP hU0)]
-      push_cast
-      ring_nf
-    rw [step1]
-    change (∃ z x y : ℚ_[p], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧
-      z ^ 2 - ((p : ℚ_[p]) * u) * x ^ 2 - ((-(u * v) : ℤ) : ℚ_[p]) * y ^ 2 = 0) ↔ _
-    rw [Padic.exists_ternary_isotropic_prime_mul_iff_isSquare_of_ne_two p hp2 _ _ hU hW,
-      isSquare_intCast_iff_jacobiSym hp2 hnuv, jacobiSym.neg _ hpodd, jacobiSym.mul_left]
-    have e : χ₄ ((p : ℤ) : ZMod 4) = χ₄ (p : ZMod 4) := by rw [Int.cast_natCast]
-    rw [e, mul_assoc]
+    rw [iso_prime_mul_both hu v, iso_odd_prime_mul hp2 hu hnuv,
+      jacobiSym.neg _ (hp.out.odd_of_ne_two hp2), jacobiSym.mul_left, Int.cast_natCast, mul_assoc]
 
 end Padic
 
@@ -1037,16 +982,10 @@ private theorem dvd4_iff (e : ℤ) : (2 : ℤ) ^ 2 ∣ e ↔ (ZMod.cast (e : ZMo
   rw [ZMod.cast_intCast (show 4 ∣ 8 by norm_num), ZMod.intCast_zmod_eq_zero_iff_dvd]; norm_num
 
 private theorem sq_zmod8 {u : ℤ} (hu : ¬ (2 : ℤ) ∣ u) : (u : ZMod 8) * (u : ZMod 8) = 1 := by
-  have h8 : (8 : ℤ) ∣ u * u - 1 := by
-    have : u % 8 = 1 ∨ u % 8 = 3 ∨ u % 8 = 5 ∨ u % 8 = 7 := by omega
-    rcases this with h | h | h | h <;>
-    · have := Int.emod_emod_of_dvd u (show (8 : ℤ) ∣ 8 by norm_num)
-      apply Int.dvd_of_emod_eq_zero
-      simp [Int.sub_emod, Int.mul_emod, h]
-  have : ((u * u - 1 : ℤ) : ZMod 8) = 0 := by
-    rw [ZMod.intCast_zmod_eq_zero_iff_dvd]; exact_mod_cast h8
-  push_cast at this
-  exact sub_eq_zero.mp this
+  have hodd : Odd u := Int.not_even_iff_odd.mp (mt even_iff_two_dvd.mp hu)
+  have h : ((u ^ 2 - 1 : ℤ) : ZMod 8) = 0 :=
+    (dvd8_iff _).mp (by norm_num; exact Int.eight_dvd_sq_sub_one_of_odd hodd)
+  simpa only [sq, Int.cast_sub, Int.cast_mul, Int.cast_one, sub_eq_zero] using h
 
 private theorem sgn4_eq (u v : ℤ) : sgn4 u v =
     if χ₄ (ZMod.cast (v : ZMod 8) : ZMod 4) = -1 then χ₄ (ZMod.cast (u : ZMod 8) : ZMod 4)
@@ -1101,65 +1040,37 @@ private theorem norm_intCast_le_three (k : ℤ) :
   have := Padic.norm_int_le_pow_iff_dvd (p := 2) k 3
   exact_mod_cast this
 
+/-- For odd integers `u, v`, the form with coefficients `2*u, v` is isotropic over `ℚ_[2]`
+exactly when `v` or `2*u + v` is congruent to `1` modulo `8`. -/
+private theorem iso_two_mul {u v : ℤ} (hu : ¬ (2 : ℤ) ∣ u) (hv : ¬ (2 : ℤ) ∣ v) :
+    Iso (2 * (u : ℚ_[2])) (v : ℚ_[2]) ↔ (2 : ℤ) ^ 3 ∣ v - 1 ∨ (2 : ℤ) ^ 3 ∣ 2 * u + v - 1 := by
+  rw [← norm_intCast_le_three, ← norm_intCast_le_three]
+  push_cast
+  exact HilbertRecipDyadicTwoMulPort.two_mul_iff _ _
+    (norm_intCast_eq_one_of_not_dvd (by exact_mod_cast hu))
+    (norm_intCast_eq_one_of_not_dvd (by exact_mod_cast hv))
+
 private theorem local_two {u v : ℤ} (hu : ¬ (2 : ℤ) ∣ u) (hv : ¬ (2 : ℤ) ∣ v)
     {i j : ℕ} (hi : i = 0 ∨ i = 1) (hj : j = 0 ∨ j = 1) :
     Iso ((2 : ℚ_[2]) ^ i * u) ((2 : ℚ_[2]) ^ j * v) ↔
       sgn4 u v * χ₈ u ^ j * χ₈ v ^ i = 1 := by
-  have hu' : ¬ ((2 : ℕ) : ℤ) ∣ u := by exact_mod_cast hu
-  have hv' : ¬ ((2 : ℕ) : ℤ) ∣ v := by exact_mod_cast hv
-  have hU : ‖(u : ℚ_[2])‖ = 1 := norm_intCast_eq_one_of_not_dvd hu'
-  have hV : ‖(v : ℚ_[2])‖ = 1 := norm_intCast_eq_one_of_not_dvd hv'
-  have hU0 : (u : ℚ_[2]) ≠ 0 := fun h ↦ by simp [h] at hU
-  have h20 : (2 : ℚ_[2]) ≠ 0 := by exact_mod_cast natCast_p_ne_zero (p := 2)
   rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
-  ·
-    simp only [pow_zero, one_mul, mul_one]
-    change (∃ z x y : ℚ_[2], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧
-      z ^ 2 - (u : ℚ_[2]) * x ^ 2 - v * y ^ 2 = 0) ↔ _
-    rw [HilbertRecipDyadicUnitsPort.units_iff _ _ hU hV, L00 hu hv,
-      show (u : ℚ_[2]) - 1 = ((u - 1 : ℤ) : ℚ_[2]) by push_cast; ring,
-      show (v : ℚ_[2]) - 1 = ((v - 1 : ℤ) : ℚ_[2]) by push_cast; ring,
-      norm_intCast_le_two, norm_intCast_le_two]
-  ·
-    simp only [pow_zero, one_mul, pow_one, mul_one]
-    rw [iso_comm]
-    change (∃ z x y : ℚ_[2], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧
-      z ^ 2 - (2 * (v : ℚ_[2])) * x ^ 2 - u * y ^ 2 = 0) ↔ _
-    rw [HilbertRecipDyadicTwoMulPort.two_mul_iff _ _ hV hU, L01 hu hv,
-      show (u : ℚ_[2]) - 1 = ((u - 1 : ℤ) : ℚ_[2]) by push_cast; ring,
-      show 2 * (v : ℚ_[2]) + u - 1 = ((2 * v + u - 1 : ℤ) : ℚ_[2]) by push_cast; ring,
-      norm_intCast_le_three, norm_intCast_le_three]
-  ·
-    simp only [pow_zero, pow_one, mul_one, one_mul]
-    change (∃ z x y : ℚ_[2], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧
-      z ^ 2 - (2 * (u : ℚ_[2])) * x ^ 2 - v * y ^ 2 = 0) ↔ _
-    rw [HilbertRecipDyadicTwoMulPort.two_mul_iff _ _ hU hV, L10 hu hv,
-      show (v : ℚ_[2]) - 1 = ((v - 1 : ℤ) : ℚ_[2]) by push_cast; ring,
-      show 2 * (u : ℚ_[2]) + v - 1 = ((2 * u + v - 1 : ℤ) : ℚ_[2]) by push_cast; ring,
-      norm_intCast_le_three, norm_intCast_le_three]
-  ·
+  · simp only [pow_zero, one_mul, mul_one]
+    rw [L00 hu hv, ← norm_intCast_le_two, ← norm_intCast_le_two]
+    push_cast
+    exact HilbertRecipDyadicUnitsPort.units_iff _ _
+      (norm_intCast_eq_one_of_not_dvd (by exact_mod_cast hu))
+      (norm_intCast_eq_one_of_not_dvd (by exact_mod_cast hv))
+  · simp only [pow_zero, one_mul, pow_one, mul_one]
+    rw [iso_comm, iso_two_mul hv hu, L01 hu hv]
+  · simp only [pow_zero, pow_one, mul_one, one_mul]
+    rw [iso_two_mul hu hv, L10 hu hv]
+  · have h2 : Prime (2 : ℤ) := by exact_mod_cast Nat.prime_iff_prime_int.mp Nat.prime_two
+    have hnuv : ¬ (2 : ℤ) ∣ -(u * v) := mt dvd_neg.mp (h2.not_dvd_mul hu hv)
+    have h := iso_prime_mul_both (p := 2) (u := u) (by exact_mod_cast hu) v
+    simp only [Nat.cast_ofNat] at h
     simp only [pow_one]
-    have hnuv : ¬ ((2 : ℕ) : ℤ) ∣ -(u * v) := by
-      rw [dvd_neg]
-      intro h
-      rcases (Nat.prime_iff_prime_int.mp Nat.prime_two).dvd_or_dvd h with h | h
-      · exact hu' h
-      · exact hv' h
-    have hW : ‖((-(u * v) : ℤ) : ℚ_[2])‖ = 1 := norm_intCast_eq_one_of_not_dvd hnuv
-    have step1 : Iso ((2 : ℚ_[2]) * u) ((2 : ℚ_[2]) * v) ↔
-        Iso ((2 : ℚ_[2]) * u) ((-(u * v) : ℤ) : ℚ_[2]) := by
-      rw [← iso_mul_sq_right (A := (2 : ℚ_[2]) * u) hU0,
-        ← iso_neg_mul (B := ((-(u * v) : ℤ) : ℚ_[2])) (mul_ne_zero h20 hU0)]
-      push_cast
-      ring_nf
-    rw [step1]
-    change (∃ z x y : ℚ_[2], ¬ (z = 0 ∧ x = 0 ∧ y = 0) ∧
-      z ^ 2 - (2 * (u : ℚ_[2])) * x ^ 2 - ((-(u * v) : ℤ) : ℚ_[2]) * y ^ 2 = 0) ↔ _
-    rw [HilbertRecipDyadicTwoMulPort.two_mul_iff _ _ hU hW, L11 hu hv,
-      show ((-(u * v) : ℤ) : ℚ_[2]) - 1 = ((-(u * v) - 1 : ℤ) : ℚ_[2]) by push_cast; ring,
-      show 2 * (u : ℚ_[2]) + ((-(u * v) : ℤ) : ℚ_[2]) - 1 = ((2 * u + -(u * v) - 1 : ℤ) : ℚ_[2])
-        by push_cast; ring,
-      norm_intCast_le_three, norm_intCast_le_three]
+    rw [h, iso_two_mul hu hnuv, L11 hu hv]
 
 end Two
 

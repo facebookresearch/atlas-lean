@@ -133,4 +133,58 @@ public theorem dirichlet_abel_series {q : ℕ} [NeZero q] (χ : DirichletCharact
   change HasSum B _; apply (hasSum_iff_tendsto_nat_of_summable_norm sumB).mpr
   simp_rw [finite]; simpa using hL.sub rem
 
+private lemma partial_interpolate {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
+    (hχ : χ ≠ 1) {u : ℝ} (hu : 0 < u) (hu₁ : u ≤ 1) {n : ℕ} (hn : 0 < n) :
+    ‖A χ n‖ ≤ (q : ℝ) ^ u * (n : ℝ) ^ (1 - u) := by
+  have hq : 0 < (q : ℝ) := Nat.cast_pos.mpr (NeZero.pos q)
+  have hn' : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
+  rcases le_total (q : ℝ) (n : ℝ) with h | h
+  · refine (bound hχ n).trans ?_
+    calc
+      _ = (q : ℝ) ^ u * (q : ℝ) ^ (1 - u) := by
+        rw [← Real.rpow_add hq, show u + (1 - u) = 1 by ring, Real.rpow_one]
+      _ ≤ _ := by gcongr
+  · have hsum : ‖A χ n‖ ≤ n := by
+      rw [partial_eq]
+      simpa using (norm_sum_le_of_le (range n) (f := fun j ↦ χ (j + 1 : ℕ))
+        (fun _ _ ↦ χ.norm_le_one _))
+    refine hsum.trans ?_
+    calc
+      _ = (n : ℝ) ^ u * (n : ℝ) ^ (1 - u) := by
+        rw [← Real.rpow_add hn', show u + (1 - u) = 1 by ring, Real.rpow_one]
+      _ ≤ _ := by gcongr
+
+/-- For every real $0 < u ≤ 1$, the $L$-function of any nonprincipal complex Dirichlet
+character modulo $q>0$ is bounded by $C q^u |s|$ on $\Re s ≥ 1-u/2$, for a positive
+constant $C$ depending only on $u$. -/
+public theorem norm_LFunction_le_rpow_mul {u : ℝ} (hu : 0 < u) (hu₁ : u ≤ 1) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q), χ ≠ 1 →
+      ∀ s : ℂ, 1 - u / 2 ≤ s.re → ‖χ.LFunction s‖ ≤ C * (q : ℝ) ^ u * ‖s‖ := by
+  let f (k : ℕ) := ((k + 1 : ℕ) : ℝ) ^ (-1 - u / 2)
+  have hf : Summable f := (summable_nat_add_iff 1).mpr
+    (Real.summable_nat_rpow.mpr (by linarith))
+  have hp : 0 < ∑' k, f k :=
+    hf.tsum_pos (fun k ↦ by unfold f; positivity) 0 (by simp [f])
+  refine ⟨_, hp, ?_⟩
+  intro q _ χ hχ s hs
+  have hs' : 0 < s.re := by linarith
+  apply (dirichlet_abel_series χ hχ s hs').norm_le_of_bounded
+    ((hf.hasSum.mul_right ((q : ℝ) ^ u)).mul_right ‖s‖)
+  intro k
+  have hk : (1 : ℝ) ≤ (k + 1 : ℕ) := by simp
+  have hgap : ‖((k+1 : ℕ) : ℂ) ^ (-s) - ((k+2 : ℕ) : ℂ) ^ (-s)‖ ≤
+      ‖s‖ * ((k+1 : ℕ) : ℝ) ^ (-s.re - 1) := by
+    simpa only [Nat.cast_add_one, Nat.cast_ofNat, add_assoc, one_add_one_eq_two] using
+      gap s hs' (k+1) (Nat.succ_pos _)
+  rw [norm_mul]
+  refine (mul_le_mul (partial_interpolate hχ hu hu₁ (Nat.succ_pos k)) hgap
+    (norm_nonneg _) (by positivity)).trans ?_
+  calc
+    _ = ((k+1 : ℕ) : ℝ) ^ (1 - u + (-s.re - 1)) * (q : ℝ) ^ u * ‖s‖ := by
+      rw [Real.rpow_add (by positivity)]; ring
+    _ ≤ _ := by
+      unfold f
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+        (Real.rpow_le_rpow_of_exponent_le hk (by linarith)) (by positivity)) (norm_nonneg _)
+
 end MathlibExt.NumberTheory

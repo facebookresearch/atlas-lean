@@ -367,4 +367,27 @@ theorem symmetric_zero_sum_real_value_eq_zero {n : ℕ} (hn : 0 < n)
   rw [← two_mul, mul_eq_zero] at h
   exact ⟨heq.trans (h.resolve_left two_ne_zero), h.resolve_left two_ne_zero⟩
 
+/-- A finite nonempty symmetric zero-sum game over a linearly ordered field has value zero,
+attained at a symmetric saddle point. Its solutions are precisely the mixed strategies `z`
+with `P *ᵥ z.weights ≥ 0` componentwise. `StdSimplex` supplies nonnegative weights summing to one.
+Symmetry means `Pᵀ = -P`; the row player pays the column player, so the row minimizes and the
+column maximizes the payoff. Each pure row facing a solution therefore pays at least zero.
+
+Source: Ilan Adler, "The equivalence of linear programs and zero-sum games",
+International Journal of Game Theory 42(1), 165–177 (2013), p. 166, equation (3), the preceding
+definition, and Theorem 1. The finite nonempty action set is explicit; the ordered-field
+formulation extends the real statement by expressing value through an attained saddle payoff. -/
+theorem symmetric_zero_sum_game_value_and_solutions
+    {K ι : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    [Fintype ι] [Nonempty ι] (P : Matrix ι ι K) (hP : Pᵀ = -P) :
+    (∀ z : StdSimplex K ι,
+      IsSymmetricZeroSumSolution P z ↔ ∀ i, 0 ≤ (P *ᵥ z.weights) i) ∧
+    ∃ z : StdSimplex K ι, IsSymmetricZeroSumSolution P z ∧
+      IsSaddlePointOn Set.univ Set.univ
+        (fun p q : StdSimplex K ι => p.weights ⬝ᵥ (P *ᵥ q.weights)) z z ∧
+      z.weights ⬝ᵥ (P *ᵥ z.weights) = 0 := by
+  obtain ⟨z, hz⟩ := exists_isSymmetricZeroSumSolution hP
+  exact ⟨fun _ => and_iff_right hP, z, hz, hz.isSaddlePointOn,
+    symmetric_zero_sum_saddle_payoff_eq_zero hP hz.isSaddlePointOn⟩
+
 end MathlibExt.GameTheory

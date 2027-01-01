@@ -8,14 +8,24 @@ LICENSE file in the root directory of this source tree.
 
 /-
 # Established thin-shell bounds
+
+Proved and moved to `MathlibExt.Probability.ThinShellBoundsKlartag2007aWidthBound`:
+`klartag2007a_width_bound`.
+
+Proved and moved to `MathlibExt.Probability.ThinShellBoundsKlartagLehec2025VarianceBound`:
+`klartagLehec2025_variance_bound`.
 -/
 module
 
+public import MathlibExt.Probability.ThinShellBoundsKlartag2007bWidthBound
 import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Geometry.ThinShellCubeBound
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.Distributions.Uniform
 public import MathlibExt.Probability.ThinShellBoundsUniformCubeIsotropicVariance
+public import MathlibExt.Probability.ThinShellBoundsKlartag2007aWidthBound
+public import MathlibExt.Probability.Geometry.ThinShellFleury2010
+public import MathlibExt.Probability.ThinShellBoundsKlartagLehec2025VarianceBound
 
 @[expose] public section
 
@@ -24,45 +34,8 @@ open scoped ENNReal
 
 namespace MathlibExt.Probability.ThinShell
 
-/-- **Klartag's first thin-shell bound.** There are a real $C > 0$ and a natural number
-$N \ge 3$ such that for every natural number $n \ge N$ the thin-shell width
-$\sigma_n \in [0, \infty]$ of dimension $n$ satisfies $\sigma_n \le C \sqrt{n / \log n}$.
-
-This is Klartag's first bound in the weaker form tabulated by the optimization catalogue.
-
-Source: Klartag, Invent. Math. 168 (2007), 91--131; catalogue `constants/20a.md`. -/
-public theorem_wanted klartag2007a_width_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      thinShellWidth n ≤ ENNReal.ofReal (C * Real.sqrt ((n : ℝ) / Real.log n))
-
-/-- **Klartag's power-law thin-shell bound.** For every $\varepsilon > 0$ there are a constant
-$C > 0$ and an integer $N \ge 3$ such that for every dimension $n \ge N$ the thin-shell width
-$\sigma_n \in [0, \infty]$ satisfies $\sigma_n \le C n^{2/5 + \varepsilon}$. Here $\sigma_n$ is
-the square root of the supremum of $\mathbb{E}\,(|X| - \sqrt{n})^2$ over isotropic log-concave
-random vectors $X$ in $\mathbb{R}^n$.
-
-Source: Klartag, J. Funct. Anal. 245 (2007), 284--310; catalogue `constants/20a.md`. -/
-public theorem_wanted klartag2007b_width_bound :
-    ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      thinShellWidth n ≤ ENNReal.ofReal (C * Real.rpow (n : ℝ) (2 / 5 + ε))
-
-/-- **Fleury's thin-shell bound.** There are a real $C > 0$ and a natural number $N \ge 3$ such
-that for every natural number $n \ge N$ the thin-shell width $\sigma_n \in [0, \infty]$ of
-dimension $n$ satisfies $\sigma_n \le C n^{3/8}$.
-
-Source: Fleury, J. Funct. Anal. 259 (2010), 832--841; catalogue `constants/20a.md`. -/
-public theorem_wanted fleury2010_width_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      thinShellWidth n ≤ ENNReal.ofReal (C * Real.rpow (n : ℝ) (3 / 8))
-
-/-- **Guédon–Milman thin-shell bound.** There are a real $C > 0$ and a natural number $N \ge 3$
-such that for every natural number $n \ge N$ the thin-shell width $\sigma_n \in [0, \infty]$ of
-dimension $n$ satisfies $\sigma_n \le C n^{1/3}$.
-
-Source: Guedon and Milman, GAFA 21 (2011), 1043--1068; catalogue `constants/20a.md`. -/
-public theorem_wanted guedonMilman2011_width_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      thinShellWidth n ≤ ENNReal.ofReal (C * Real.rpow (n : ℝ) (1 / 3))
+-- `fleury2010_width_bound` is proved in `MathlibExt.Probability.Geometry.ThinShellFleury2010`,
+-- which this module imports.
 
 /-- **Chen's thin-shell bound.** For every real $\varepsilon > 0$ there is a natural number
 $N \ge 3$ such that for every natural number $n \ge N$ the thin-shell width
@@ -76,15 +49,6 @@ public theorem_wanted chen2021_width_bound :
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
       thinShellWidth n ≤
         ENNReal.ofReal (Real.exp (Real.rpow (Real.log n) (1 / 2 + ε)))
-
-/-- **Klartag–Lehec polylogarithmic thin-shell bound.** There are a real $C > 0$ and a natural
-number $N \ge 3$ such that for every natural number $n \ge N$ the thin-shell width
-$\sigma_n \in [0, \infty]$ of dimension $n$ satisfies $\sigma_n \le C (\log n)^4$.
-
-Source: Klartag and Lehec, GAFA 32 (2022), 1134--1159; catalogue `constants/20a.md`. -/
-public theorem_wanted klartagLehec2022_width_bound :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      thinShellWidth n ≤ ENNReal.ofReal (C * Real.rpow (Real.log n) 4)
 
 /-- **Jambulapati–Lee–Vempala thin-shell bound.** Let
 $\alpha = \big(1 + 7\sqrt{2} + \sqrt{53 - 4\sqrt{2}}\big)/8$. There are a real $C > 0$ and a
@@ -121,16 +85,6 @@ Source: Guan, arXiv:2412.09075; catalogue `constants/20a.md`. -/
 public theorem_wanted guan2024_width_bound :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
       thinShellWidth n ≤ ENNReal.ofReal (C * Real.log (Real.log n))
-
-/-- **Klartag–Lehec thin-shell variance bound.** There is a real $C > 0$ such that for every
-natural number $n \ge 1$ and every isotropic log-concave measure $\mu$ on $\mathbb{R}^n$, the
-normalized radius variance $\frac{1}{n} \int (|x|^2 - n)^2 \, d\mu(x)$ is at most $C$.
-
-Source: arXiv:2507.15495v1, Theorem 1.1. The constant is not optimized or made explicit. -/
-public theorem_wanted klartagLehec2025_variance_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
-      ∀ μ : Measure (EuclideanSpace ℝ (Fin n)), IsIsotropicLogConcave μ →
-        normalizedRadiusVariance μ ≤ ENNReal.ofReal C
 
 /-- **Klartag–Lehec bounded thin-shell width.** There is a real $C > 0$ such that for every
 natural number $n \ge 1$ the thin-shell width $\sigma_n \in [0, \infty]$ of dimension $n$

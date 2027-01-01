@@ -152,18 +152,18 @@ public theorem chuFamilyKLT_add_supset_six_families {k l t : ℕ} (hk : 0 < k) (
     cases j with
     | zero => simpa using hzero
     | succ j =>
-      have h := chuFamilyKLT_mem_block_starts hk hl ht l j le_rfl (by omega)
+      have h := chuFamilyKLT_mem_block_starts (k := k) (l := l) (t := t) l j le_rfl (by omega)
       convert h using 1
       simp only [Nat.cast_add, Nat.cast_one]
       dsimp only [Q]
       ring
   have hfour (j : ℕ) (hj : j ≤ t) : Q * j + 4 ∈ chuFamilyKLT k l t := by
     by_cases h : j < t
-    · have hm := chuFamilyKLT_mem_block_starts hk hl ht 0 j (by omega) h
+    · have hm := chuFamilyKLT_mem_block_starts (k := k) (l := l) (t := t) 0 j (by omega) h
       simpa [Q, add_comm] using hm
     · have hjt : j = t := by omega
       subst j
-      have hm := (chuFamilyKLT_mem hk hl ht).2.2
+      have hm := (chuFamilyKLT_mem (k := k) (l := l) (t := t)).2.2
       convert hm using 1
       push_cast
       dsimp only [Q]
@@ -171,7 +171,7 @@ public theorem chuFamilyKLT_add_supset_six_families {k l t : ℕ} (hk : 0 < k) (
   have hstart (i j : ℕ) (hi : i ≤ l) (hj : j < t) :
       Q * j + (4 * k + 4) * i + 4 ∈ chuFamilyKLT k l t := by
     simpa [Q, add_comm, add_left_comm, add_assoc] using
-      chuFamilyKLT_mem_block_starts hk hl ht i j hi hj
+      chuFamilyKLT_mem_block_starts (k := k) (l := l) (t := t) i j hi hj
   have hfour₀ : (4 : ℤ) ∈ chuFamilyKLT k l t := by simpa using hfour 0 (by omega)
   have hsum {a b z : ℤ} (ha : a ∈ chuFamilyKLT k l t)
       (hb : b ∈ chuFamilyKLT k l t) (h : a + b = z) :

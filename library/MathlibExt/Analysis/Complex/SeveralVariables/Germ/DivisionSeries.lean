@@ -206,7 +206,7 @@ theorem coeff_truncZ1 (Φ : MvPowerSeries (Fin (n + 1)) ℂ) (k : ℕ) (m : Fin 
 
 theorem polyradiusWeight_cons (R : Fin (n + 1) → ℝ) (j : ℕ) (x : Fin n →₀ ℕ) :
     polyradiusWeight R (Finsupp.cons j x) = R 0 ^ j * polyradiusWeight (Fin.tail R) x := by
-  rw [polyradiusWeight_eq_prod, polyradiusWeight_eq_prod, Fin.prod_univ_succ]
+  simp only [polyradiusWeight, Finsupp.prod_fintype _ _ fun _ => pow_zero _, Fin.prod_univ_succ]
   simp [Fin.tail]
 
 theorem polyradiusWeight_eq_mul_tail (R : Fin (n + 1) → ℝ) (m : Fin (n + 1) →₀ ℕ) :
@@ -216,7 +216,7 @@ theorem polyradiusWeight_eq_mul_tail (R : Fin (n + 1) → ℝ) (m : Fin (n + 1) 
 
 theorem polyradiusWeight_mul_const (θ : ℝ) {p : ℕ} (r : Fin p → ℝ) (m : Fin p →₀ ℕ) :
     polyradiusWeight (fun i => θ * r i) m = θ ^ m.degree * polyradiusWeight r m := by
-  rw [polyradiusWeight_eq_prod, polyradiusWeight_eq_prod, Finsupp.degree_eq_sum,
+  simp only [polyradiusWeight, Finsupp.prod_fintype _ _ fun _ => pow_zero _, Finsupp.degree_eq_sum,
     ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
   simp [mul_pow]
 

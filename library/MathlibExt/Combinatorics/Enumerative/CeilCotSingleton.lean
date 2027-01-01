@@ -21,7 +21,7 @@ import MathlibExt.NumberTheory.WatsonCotangentDerivatives
 /-!
 # Singleton values of the cotangent ceiling sequence
 
-`MetaMathlibExt.ceil_cot_singleton_iff` characterizes, for positive integers $r$ and
+`MetaMathlibExt.ceil_cot_singleton_iff` characterizes, for $r \in \mathbb{N}$ and
 $m \ge 2$, when $m$ is the only positive integer whose cotangent ceiling is $r$.
 The ceilings of $\cot(\pi/(2m))$ for integers $m \ge 1$ have increments of zero or one,
 and each positive integer occurs once or twice. For the multiplicity bound, the mean
@@ -109,15 +109,16 @@ private theorem ceil_cot_monotoneOn :
     MonotoneOn (fun m : ℕ => ⌈Real.cot (Real.pi / (2 * m))⌉) (Set.Ici 1) :=
   monotoneOn_nat_Ici_of_le_succ fun n hn => (ceil_cot_step_bounds n hn).1
 
-set_option linter.unusedVariables false in
 /-- **Values taken once by the ceiling of $\cot(\pi/(2m))$.** For $m \ge 1$ let
-$g(m) = \lceil \cot(\pi/(2m)) \rceil$. Let $r \ge 1$ and $m \ge 2$ be integers. Then $m$ is the
-only integer $m' \ge 1$ with $g(m') = r$ if and only if $g(m-1) = r - 1$, $g(m) = r$ and
-$g(m+1) = r + 1$.
+$g(m) = \lceil \cot(\pi/(2m)) \rceil$. Let $r \in \mathbb{N}$ and $m \ge 2$ be natural numbers.
+Then $m$ is the only integer $m' \ge 1$ with $g(m') = r$ if and only if $g(m-1) = r - 1$,
+$g(m) = r$ and $g(m+1) = r + 1$.
 
 Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Lemma 11 (`jis-2026-26.1.8-lem-11`). -/
-public theorem ceil_cot_singleton_iff (r m : ℕ) (hr : 1 ≤ r) (hm : 2 ≤ m) :
+(2026), Article 26.1.8, Lemma 11 (`jis-2026-26.1.8-lem-11`).
+The source assumes $r \ge 1$; the case $r = 0$ (where both sides are false since $g(m) \ge 1$ for
+$m \ge 2$) is derived here. -/
+public theorem ceil_cot_singleton_iff (r m : ℕ) (hm : 2 ≤ m) :
     let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
     {m' : ℕ | 1 ≤ m' ∧ g m' = r} = {m} ↔
       g (m - 1) = (r : ℤ) - 1 ∧ g m = r ∧ g (m + 1) = (r : ℤ) + 1 := by
@@ -408,7 +409,7 @@ public theorem jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
   have hloc {r m : ℕ} (hr : 1 ≤ r) (h : fiber r = {m}) : B m ∧ g m = r := by
     have hm : m ∈ fiber r := by rw [h]; exact Set.mem_singleton _
     have hm₂ : 2 ≤ m := (ceil_cot_pos_iff hm.1).1 (show 0 < g m by have := hm.2; omega)
-    obtain ⟨hp, hgm, hs⟩ := (ceil_cot_singleton_iff r m hr hm₂).mp h
+    obtain ⟨hp, hgm, hs⟩ := (ceil_cot_singleton_iff r m hm₂).mp h
     change g (m - 1) = (r : ℤ) - 1 at hp
     change g m = (r : ℤ) at hgm
     change g (m + 1) = (r : ℤ) + 1 at hs
@@ -423,7 +424,7 @@ public theorem jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
     have hprev := hstep (m - 1) (by omega)
     have hnext := hstep m (by omega)
     rw [Nat.sub_add_cancel (show 1 ≤ m by omega)] at hprev
-    have hfiber : fiber (value m) = {m} := (ceil_cot_singleton_iff (value m) m hr hm₂).mpr <|
+    have hfiber : fiber (value m) = {m} := (ceil_cot_singleton_iff (value m) m hm₂).mpr <|
       show g (m - 1) = (value m : ℤ) - 1 ∧ g m = value m ∧
           g (m + 1) = (value m : ℤ) + 1 from
         ⟨by rw [hcast]; omega, hcast.symm, by rw [hcast]; omega⟩

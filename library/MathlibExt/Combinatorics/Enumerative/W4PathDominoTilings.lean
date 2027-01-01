@@ -138,12 +138,6 @@ private theorem W4_adj (a b : Fin 4) :
 private instance : DecidableRel W4.Adj := fun a b =>
   decidable_of_iff' _ (W4_adj a b)
 
-private theorem boxProd_adj_unfold (m : ℕ) (x y : Fin 4 × Fin m) :
-    (W4 □ SimpleGraph.pathGraph m).Adj x y ↔
-      (W4.Adj x.1 y.1 ∧ x.2 = y.2) ∨
-        ((SimpleGraph.pathGraph m).Adj x.2 y.2 ∧ x.1 = y.1) :=
-  boxProd_adj
-
 -- Horizontal matchings on `U ⊆ Fin 4`: fixed-point-free involutions using `W4`-edges.
 private def HorizPairing (U : Finset (Fin 4)) : Type :=
   { f : Fin 4 → Fin 4 //
@@ -273,65 +267,34 @@ private theorem Aval_succ (m : ℕ) :
     ite_eq_left hd4, ite_eq_left hd5, ite_eq_left hd6, hw0, hw1, hw2, hw3, hw4, hw5, hw6]
   ring
 
+/-- For hole sets `S` and `S'`, let the transfer weight from `S` to `S'` be
+`wHoriz (Finset.univ \ (S ∪ S'))` if `S` and `S'` are disjoint and `0` otherwise. If `s` is a
+finite set of hole sets such that this weight is `1` for every `S ∈ s` and `0` for every `S ∉ s`,
+then the number of tilings of `m + 1` layers with outgoing holes `S'` is the sum over `S ∈ s` of
+the number of tilings of `m` layers with outgoing holes `S`. -/
+private theorem Ncount_succ_eq_sum (m : ℕ) {S' : Finset (Fin 4)} (s : Finset (Finset (Fin 4)))
+    (h : ∀ S : Finset (Fin 4), (if Disjoint S S' then wHoriz (Finset.univ \ (S ∪ S')) else 0) =
+      if S ∈ s then 1 else 0) :
+    Ncount (m + 1) S' = ∑ S ∈ s, Ncount m S := by
+  rw [Ncount_succ, ← Finset.univ_inter s, ← Finset.sum_ite_mem]
+  refine Finset.sum_congr rfl fun S _ => ?_
+  rw [← mul_ite_zero, h S, mul_ite_zero, mul_one]
+
 private theorem mixed02_succ (m : ℕ) :
     Ncount (m + 1) {0, 2} = Ncount m ∅ + Ncount m {1, 3} := by
-  rw [Ncount_succ]
-  have hsup : ∀ S : Finset (Fin 4),
-      S ∉ ({∅, {1, 3}} : Finset (Finset (Fin 4))) →
-        (¬Disjoint S {0, 2} ∨ wHoriz (Finset.univ \ (S ∪ {0, 2})) = 0) := by decide
-  rw [sum_support m {0, 2} _ hsup]
-  have hd0 : Disjoint (∅ : Finset (Fin 4)) {0, 2} := by decide
-  have hd1 : Disjoint ({1, 3} : Finset (Fin 4)) {0, 2} := by decide
-  have hw0 : wHoriz (Finset.univ \ ((∅ : Finset (Fin 4)) ∪ {0, 2})) = 1 := by decide
-  have hw1 : wHoriz (Finset.univ \ (({1, 3} : Finset (Fin 4)) ∪ {0, 2})) = 1 := by decide
-  rw [Finset.sum_insert (by decide), Finset.sum_singleton]
-  simp only [ite_eq_left hd0, ite_eq_left hd1, hw0, hw1]
-  ring
+  rw [Ncount_succ_eq_sum m {∅, {1, 3}} (by decide), Finset.sum_pair (by decide)]
 
 private theorem mixed03_succ (m : ℕ) :
     Ncount (m + 1) {0, 3} = Ncount m ∅ + Ncount m {1, 2} := by
-  rw [Ncount_succ]
-  have hsup : ∀ S : Finset (Fin 4),
-      S ∉ ({∅, {1, 2}} : Finset (Finset (Fin 4))) →
-        (¬Disjoint S {0, 3} ∨ wHoriz (Finset.univ \ (S ∪ {0, 3})) = 0) := by decide
-  rw [sum_support m {0, 3} _ hsup]
-  have hd0 : Disjoint (∅ : Finset (Fin 4)) {0, 3} := by decide
-  have hd1 : Disjoint ({1, 2} : Finset (Fin 4)) {0, 3} := by decide
-  have hw0 : wHoriz (Finset.univ \ ((∅ : Finset (Fin 4)) ∪ {0, 3})) = 1 := by decide
-  have hw1 : wHoriz (Finset.univ \ (({1, 2} : Finset (Fin 4)) ∪ {0, 3})) = 1 := by decide
-  rw [Finset.sum_insert (by decide), Finset.sum_singleton]
-  simp only [ite_eq_left hd0, ite_eq_left hd1, hw0, hw1]
-  ring
+  rw [Ncount_succ_eq_sum m {∅, {1, 2}} (by decide), Finset.sum_pair (by decide)]
 
 private theorem mixed12_succ (m : ℕ) :
     Ncount (m + 1) {1, 2} = Ncount m ∅ + Ncount m {0, 3} := by
-  rw [Ncount_succ]
-  have hsup : ∀ S : Finset (Fin 4),
-      S ∉ ({∅, {0, 3}} : Finset (Finset (Fin 4))) →
-        (¬Disjoint S {1, 2} ∨ wHoriz (Finset.univ \ (S ∪ {1, 2})) = 0) := by decide
-  rw [sum_support m {1, 2} _ hsup]
-  have hd0 : Disjoint (∅ : Finset (Fin 4)) {1, 2} := by decide
-  have hd1 : Disjoint ({0, 3} : Finset (Fin 4)) {1, 2} := by decide
-  have hw0 : wHoriz (Finset.univ \ ((∅ : Finset (Fin 4)) ∪ {1, 2})) = 1 := by decide
-  have hw1 : wHoriz (Finset.univ \ (({0, 3} : Finset (Fin 4)) ∪ {1, 2})) = 1 := by decide
-  rw [Finset.sum_insert (by decide), Finset.sum_singleton]
-  simp only [ite_eq_left hd0, ite_eq_left hd1, hw0, hw1]
-  ring
+  rw [Ncount_succ_eq_sum m {∅, {0, 3}} (by decide), Finset.sum_pair (by decide)]
 
 private theorem mixed13_succ (m : ℕ) :
     Ncount (m + 1) {1, 3} = Ncount m ∅ + Ncount m {0, 2} := by
-  rw [Ncount_succ]
-  have hsup : ∀ S : Finset (Fin 4),
-      S ∉ ({∅, {0, 2}} : Finset (Finset (Fin 4))) →
-        (¬Disjoint S {1, 3} ∨ wHoriz (Finset.univ \ (S ∪ {1, 3})) = 0) := by decide
-  rw [sum_support m {1, 3} _ hsup]
-  have hd0 : Disjoint (∅ : Finset (Fin 4)) {1, 3} := by decide
-  have hd1 : Disjoint ({0, 2} : Finset (Fin 4)) {1, 3} := by decide
-  have hw0 : wHoriz (Finset.univ \ ((∅ : Finset (Fin 4)) ∪ {1, 3})) = 1 := by decide
-  have hw1 : wHoriz (Finset.univ \ (({0, 2} : Finset (Fin 4)) ∪ {1, 3})) = 1 := by decide
-  rw [Finset.sum_insert (by decide), Finset.sum_singleton]
-  simp only [ite_eq_left hd0, ite_eq_left hd1, hw0, hw1]
-  ring
+  rw [Ncount_succ_eq_sum m {∅, {0, 2}} (by decide), Finset.sum_pair (by decide)]
 
 private theorem Bval_succ (m : ℕ) : Bval (m + 1) = 4 * Aval m + Bval m := by
   unfold Bval Aval
@@ -340,43 +303,15 @@ private theorem Bval_succ (m : ℕ) : Bval (m + 1) = 4 * Aval m + Bval m := by
 
 private theorem Cval_succ (m : ℕ) : Cval (m + 1) = Dval m := by
   unfold Cval Dval
-  rw [Ncount_succ]
-  have hsup : ∀ S : Finset (Fin 4),
-      S ∉ ({{0, 1}} : Finset (Finset (Fin 4))) →
-        (¬Disjoint S {2, 3} ∨ wHoriz (Finset.univ \ (S ∪ {2, 3})) = 0) := by decide
-  rw [sum_support m {2, 3} _ hsup]
-  have hd0 : Disjoint ({0, 1} : Finset (Fin 4)) {2, 3} := by decide
-  have hw0 : wHoriz (Finset.univ \ (({0, 1} : Finset (Fin 4)) ∪ {2, 3})) = 1 := by decide
-  rw [Finset.sum_singleton]
-  simp only [ite_eq_left hd0, hw0, mul_one]
+  rw [Ncount_succ_eq_sum m {{0, 1}} (by decide), Finset.sum_singleton]
 
 private theorem Dval_succ (m : ℕ) : Dval (m + 1) = Aval m + Cval m := by
   unfold Dval Aval Cval
-  rw [Ncount_succ]
-  have hsup : ∀ S : Finset (Fin 4),
-      S ∉ ({∅, {2, 3}} : Finset (Finset (Fin 4))) →
-        (¬Disjoint S {0, 1} ∨ wHoriz (Finset.univ \ (S ∪ {0, 1})) = 0) := by decide
-  rw [sum_support m {0, 1} _ hsup]
-  have hd0 : Disjoint (∅ : Finset (Fin 4)) {0, 1} := by decide
-  have hd1 : Disjoint ({2, 3} : Finset (Fin 4)) {0, 1} := by decide
-  have hw0 : wHoriz (Finset.univ \ ((∅ : Finset (Fin 4)) ∪ {0, 1})) = 1 := by decide
-  have hw1 : wHoriz (Finset.univ \ (({2, 3} : Finset (Fin 4)) ∪ {0, 1})) = 1 := by decide
-  rw [Finset.sum_insert (by decide), Finset.sum_singleton]
-  simp only [ite_eq_left hd0, ite_eq_left hd1, hw0, hw1]
-  ring
+  rw [Ncount_succ_eq_sum m {∅, {2, 3}} (by decide), Finset.sum_pair (by decide)]
 
 private theorem Eval_succ (m : ℕ) : Eval (m + 1) = Aval m := by
   unfold Eval Aval
-  rw [Ncount_succ]
-  have hsup : ∀ S : Finset (Fin 4),
-      S ∉ ({∅} : Finset (Finset (Fin 4))) →
-        (¬Disjoint S Finset.univ ∨ wHoriz (Finset.univ \ (S ∪ Finset.univ)) = 0) := by
-    decide
-  rw [sum_support m Finset.univ _ hsup]
-  have hd0 : Disjoint (∅ : Finset (Fin 4)) Finset.univ := by decide
-  have hw0 : wHoriz (Finset.univ \ ((∅ : Finset (Fin 4)) ∪ Finset.univ)) = 1 := by decide
-  rw [Finset.sum_singleton]
-  simp only [ite_eq_left hd0, hw0, mul_one]
+  rw [Ncount_succ_eq_sum m {∅} (by decide), Finset.sum_singleton]
 
 private theorem Aval_zero : Aval 0 = 1 := by decide
 private theorem Bval_zero : Bval 0 = 0 := by decide
@@ -955,82 +890,6 @@ private theorem getS_pred_top_empty (m : ℕ) (t : Tiling m ∅) (hm : 0 < m) :
   rw [hsub]
   exact getS_top m' ∅ t
 
-private noncomputable def partnerT (m : ℕ) (t : Tiling m ∅) :
-    Fin 4 × Fin m → Fin 4 × Fin m :=
-  fun v =>
-    let a := v.1
-    let i := v.2
-    let j := i.val
-    let above := getS m ∅ t j
-    let below := if j = 0 then ∅ else getS m ∅ t (j - 1)
-    if h_up : a ∈ above then
-      have hj1 : j + 1 < m := by
-        have hjlt : j < m := i.isLt
-        by_cases hm0 : m = 0
-        · subst hm0
-          have hempty : above = ∅ := by
-            unfold above
-            have : getS 0 ∅ t j = ∅ := rfl
-            exact this
-          rw [hempty] at h_up
-          exact absurd h_up (Finset.notMem_empty a)
-        · by_contra hcon
-          have hle : m ≤ j + 1 := by omega
-          have heq : j + 1 = m := by omega
-          have hjpred : j = m - 1 := by omega
-          have hempty : above = ∅ := by
-            unfold above
-            rw [hjpred]
-            exact getS_pred_top_empty m t (by omega)
-          rw [hempty] at h_up
-          exact absurd h_up (Finset.notMem_empty a)
-      (a, ⟨j + 1, hj1⟩)
-    else if h_down : a ∈ below then
-      have hj0 : j ≠ 0 := by
-        intro hcon
-        have hbelow_eq : below = ∅ := by
-          unfold below
-          simp only [ite_eq_left hcon]
-        rw [hbelow_eq] at h_down
-        exact absurd h_down (Finset.notMem_empty a)
-      have hj1 : j - 1 < m := by
-        have : j < m := i.isLt
-        omega
-      (a, ⟨j - 1, hj1⟩)
-    else
-      (getF m ∅ t j a, i)
-
-private theorem partnerT_up (m : ℕ) (t : Tiling m ∅) (a : Fin 4) (i : Fin m)
-    (h : a ∈ getS m ∅ t i.val) :
-    (partnerT m t (a, i)).1 = a ∧ (partnerT m t (a, i)).2.val = i.val + 1 := by
-  have hup : a ∈ getS m ∅ t i.val := h
-  unfold partnerT
-  rw [dite_eq_left hup]
-  refine ⟨rfl, rfl⟩
-
-private theorem partnerT_down (m : ℕ) (t : Tiling m ∅) (a : Fin 4) (i : Fin m)
-    (h1 : a ∉ getS m ∅ t i.val)
-    (h2 : a ∈ (if i.val = 0 then ∅ else getS m ∅ t (i.val - 1))) :
-    (partnerT m t (a, i)).1 = a ∧ (partnerT m t (a, i)).2.val + 1 = i.val := by
-  unfold partnerT
-  rw [dite_eq_right h1, dite_eq_left h2]
-  have hj0 : i.val ≠ 0 := by
-    intro hcon
-    have hempty : (if i.val = 0 then ∅ else getS m ∅ t (i.val - 1)) = ∅ := by
-      simp only [ite_eq_left hcon]
-    rw [hempty] at h2
-    exact absurd h2 (Finset.notMem_empty a)
-  refine ⟨rfl, ?_⟩
-  change (i.val - 1) + 1 = i.val
-  omega
-
-private theorem partnerT_horiz (m : ℕ) (t : Tiling m ∅) (a : Fin 4) (i : Fin m)
-    (h1 : a ∉ getS m ∅ t i.val)
-    (h2 : a ∉ (if i.val = 0 then ∅ else getS m ∅ t (i.val - 1))) :
-    partnerT m t (a, i) = (getF m ∅ t i.val a, i) := by
-  unfold partnerT
-  rw [dite_eq_right h1, dite_eq_right h2]
-
 private theorem mem_above_up_lt (m : ℕ) (t : Tiling m ∅) (j : ℕ) (hj : j < m)
     (a : Fin 4) (h : a ∈ getS m ∅ t j) : j + 1 < m := by
   by_cases hm0 : m = 0
@@ -1052,6 +911,47 @@ private theorem mem_below_ne_zero (m : ℕ) (t : Tiling m ∅) (j : ℕ) (a : Fi
     simp only [ite_eq_left hcon]
   rw [hempty] at h
   exact absurd h (Finset.notMem_empty a)
+
+private noncomputable def partnerT (m : ℕ) (t : Tiling m ∅) :
+    Fin 4 × Fin m → Fin 4 × Fin m :=
+  fun v =>
+    let a := v.1
+    let i := v.2
+    let j := i.val
+    let above := getS m ∅ t j
+    let below := if j = 0 then ∅ else getS m ∅ t (j - 1)
+    if h_up : a ∈ above then
+      (a, ⟨j + 1, mem_above_up_lt m t j i.isLt a h_up⟩)
+    else if a ∈ below then
+      (a, ⟨j - 1, (Nat.sub_le j 1).trans_lt i.isLt⟩)
+    else
+      (getF m ∅ t j a, i)
+
+private theorem partnerT_up (m : ℕ) (t : Tiling m ∅) (a : Fin 4) (i : Fin m)
+    (h : a ∈ getS m ∅ t i.val) :
+    (partnerT m t (a, i)).1 = a ∧ (partnerT m t (a, i)).2.val = i.val + 1 := by
+  have hup : a ∈ getS m ∅ t i.val := h
+  unfold partnerT
+  rw [dite_eq_left hup]
+  refine ⟨rfl, rfl⟩
+
+private theorem partnerT_down (m : ℕ) (t : Tiling m ∅) (a : Fin 4) (i : Fin m)
+    (h1 : a ∉ getS m ∅ t i.val)
+    (h2 : a ∈ (if i.val = 0 then ∅ else getS m ∅ t (i.val - 1))) :
+    (partnerT m t (a, i)).1 = a ∧ (partnerT m t (a, i)).2.val + 1 = i.val := by
+  unfold partnerT
+  rw [dite_eq_right h1, ite_eq_left h2]
+  have hj0 : i.val ≠ 0 := mem_below_ne_zero m t i.val a h2
+  refine ⟨rfl, ?_⟩
+  change (i.val - 1) + 1 = i.val
+  omega
+
+private theorem partnerT_horiz (m : ℕ) (t : Tiling m ∅) (a : Fin 4) (i : Fin m)
+    (h1 : a ∉ getS m ∅ t i.val)
+    (h2 : a ∉ (if i.val = 0 then ∅ else getS m ∅ t (i.val - 1))) :
+    partnerT m t (a, i) = (getF m ∅ t i.val a, i) := by
+  unfold partnerT
+  rw [dite_eq_right h1, ite_eq_right h2]
 
 private theorem partnerT_involutive (m : ℕ) (t : Tiling m ∅) :
     Function.Involutive (partnerT m t) := by
@@ -1230,9 +1130,13 @@ private theorem partner_bwd_eq (m : ℕ) (t : Tiling m ∅) (v : Fin 4 × Fin m)
     (partnerT m t v) hAdj
   exact huniq.symm
 
-private theorem getS_build_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
+/-- Let `M` be a subgraph of `W4 □ pathGraph m` with perfect-matching proof `hM`. For `k ≤ m`
+and a layer `j < k`, the tiling `buildTiling m M hM k hk` has vertical boundary `vertSet m M hM j`
+above layer `j` and horizontal function `horizFunNat m M hM j` on layer `j`. -/
+private theorem getS_getF_build_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
     (hM : M.IsPerfectMatching) : ∀ (k : ℕ) (hk : k ≤ m) (j : ℕ) (_hj : j < k),
-    getS k (topHoles m M hM k) (buildTiling m M hM k hk) j = vertSet m M hM j := by
+    getS k (topHoles m M hM k) (buildTiling m M hM k hk) j = vertSet m M hM j ∧
+      getF k (topHoles m M hM k) (buildTiling m M hM k hk) j = horizFunNat m M hM j := by
   intro k
   induction k with
   | zero =>
@@ -1241,22 +1145,10 @@ private theorem getS_build_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
   | succ k ih =>
     intro hk j _hj
     by_cases hjm : j = k
-    · rw [hjm]
-      have htop : getS (k + 1) (topHoles m M hM (k + 1))
-          (buildTiling m M hM (k + 1) hk) k = topHoles m M hM (k + 1) := by
-        have := getS_top k (topHoles m M hM (k + 1)) (buildTiling m M hM (k + 1) hk)
-        exact this
-      rw [htop]
-      rfl
-    · have hjk : j < k := by omega
-      have hk' : k ≤ m := by omega
-      have hrec : getS (k + 1) (topHoles m M hM (k + 1))
-          (buildTiling m M hM (k + 1) hk) j =
-          getS k ((buildTiling m M hM (k + 1) hk).1)
-            ((buildTiling m M hM (k + 1) hk).2.2.1) j :=
-        getS_recurse k _ _ j hjm
-      rw [hrec]
-      exact ih hk' j hjk
+    · rw [hjm, getS_top, getF_top]
+      exact ⟨rfl, rfl⟩
+    · rw [getS_recurse k _ _ j hjm, getF_recurse k _ _ j hjm]
+      exact ih (by omega) j (by omega)
 
 private theorem vertSet_bwd_eq (m : ℕ) (t : Tiling m ∅) (j : ℕ) :
     vertSet m (bwdSubgraph m t) (bwdSubgraph_perfect m t) j = getS m ∅ t j := by
@@ -1303,34 +1195,6 @@ private theorem vertSet_bwd_eq (m : ℕ) (t : Tiling m ∅) (j : ℕ) :
     have h3 : (partnerT m t (a, ⟨j, hjlt⟩)).2 = (⟨j + 1, hj1⟩ : Fin m) := Fin.ext h2
     exact Prod.ext h1 h3
 
-private theorem getF_build_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
-    (hM : M.IsPerfectMatching) : ∀ (k : ℕ) (hk : k ≤ m) (j : ℕ) (_hj : j < k),
-    getF k (topHoles m M hM k) (buildTiling m M hM k hk) j = horizFunNat m M hM j := by
-  intro k
-  induction k with
-  | zero =>
-    intro hk j hj
-    exact absurd hj (Nat.not_lt_zero j)
-  | succ k ih =>
-    intro hk j _hj
-    by_cases hjm : j = k
-    · rw [hjm]
-      have htop : getF (k + 1) (topHoles m M hM (k + 1))
-          (buildTiling m M hM (k + 1) hk) k =
-          ((buildTiling m M hM (k + 1) hk).2.2.2).val :=
-        getF_top k _ _
-      rw [htop]
-      rfl
-    · have hjk : j < k := by omega
-      have hk' : k ≤ m := by omega
-      have hrec : getF (k + 1) (topHoles m M hM (k + 1))
-          (buildTiling m M hM (k + 1) hk) j =
-          getF k ((buildTiling m M hM (k + 1) hk).1)
-            ((buildTiling m M hM (k + 1) hk).2.2.1) j :=
-        getF_recurse k _ _ j hjm
-      rw [hrec]
-      exact ih hk' j hjk
-
 private theorem tiling_ext_of_getSF_eq (m : ℕ) (S' : Finset (Fin 4))
     (t1 t2 : Tiling m S')
     (hS : ∀ j, j < m → getS m S' t1 j = getS m S' t2 j)
@@ -1344,81 +1208,28 @@ private theorem tiling_ext_of_getSF_eq (m : ℕ) (S' : Finset (Fin 4))
   | succ m ih =>
     obtain ⟨S1, hd1, tm1, h1⟩ := t1
     obtain ⟨S2, hd2, tm2, h2⟩ := t2
-    cases m with
-    | zero =>
-      have e1 : S1 = ∅ := tm1.down
-      have e2 : S2 = ∅ := tm2.down
-      have hSeq : S1 = S2 := e1.trans e2.symm
-      subst hSeq
-      have htm : tm1 = tm2 := by
-        cases tm1
-        cases tm2
-        rfl
-      subst htm
-      have eF := hF 0 (by omega)
-      have g1 : getF (0 + 1) S' ⟨S1, hd1, tm1, h1⟩ 0 = h1.val :=
-        getF_top 0 S' _
-      have g2 : getF (0 + 1) S' ⟨S1, hd2, tm1, h2⟩ 0 = h2.val :=
-        getF_top 0 S' _
-      have hval : h1.val = h2.val := g1.symm.trans (eF.trans g2)
-      have hh : h1 = h2 := Subtype.ext hval
-      subst hh
-      have hhd : hd1 = hd2 := by
-        cases hd1
-        cases hd2
-        rfl
-      cases hhd
-      rfl
-    | succ m' =>
-      have eS := hS m' (by omega)
-      have r1 : getS ((m' + 1) + 1) S' ⟨S1, hd1, tm1, h1⟩ m' =
-          getS (m' + 1) S1 tm1 m' :=
-        getS_recurse (m' + 1) S' _ m' (by omega)
-      have r2 : getS ((m' + 1) + 1) S' ⟨S2, hd2, tm2, h2⟩ m' =
-          getS (m' + 1) S2 tm2 m' :=
-        getS_recurse (m' + 1) S' _ m' (by omega)
-      have t1 : getS (m' + 1) S1 tm1 m' = S1 := getS_top m' S1 tm1
-      have t2 : getS (m' + 1) S2 tm2 m' = S2 := getS_top m' S2 tm2
-      have hSeq : S1 = S2 := t1.symm.trans (r1.symm.trans (eS.trans (r2.trans t2)))
-      subst hSeq
-      have hS' : ∀ j, j < m' + 1 →
-          getS (m' + 1) S1 tm1 j = getS (m' + 1) S1 tm2 j := by
-        intro j hj
-        have e := hS j (by omega)
-        have rr1 : getS ((m' + 1) + 1) S' ⟨S1, hd1, tm1, h1⟩ j =
-            getS (m' + 1) S1 tm1 j :=
-          getS_recurse (m' + 1) S' _ j (by omega)
-        have rr2 : getS ((m' + 1) + 1) S' ⟨S1, hd2, tm2, h2⟩ j =
-            getS (m' + 1) S1 tm2 j :=
-          getS_recurse (m' + 1) S' _ j (by omega)
-        exact rr1.symm.trans (e.trans rr2)
-      have hF' : ∀ j, j < m' + 1 →
-          getF (m' + 1) S1 tm1 j = getF (m' + 1) S1 tm2 j := by
-        intro j hj
-        have e := hF j (by omega)
-        have rr1 : getF ((m' + 1) + 1) S' ⟨S1, hd1, tm1, h1⟩ j =
-            getF (m' + 1) S1 tm1 j :=
-          getF_recurse (m' + 1) S' _ j (by omega)
-        have rr2 : getF ((m' + 1) + 1) S' ⟨S1, hd2, tm2, h2⟩ j =
-            getF (m' + 1) S1 tm2 j :=
-          getF_recurse (m' + 1) S' _ j (by omega)
-        exact rr1.symm.trans (e.trans rr2)
-      have htm : tm1 = tm2 := ih S1 tm1 tm2 hS' hF'
-      subst htm
-      have eF := hF (m' + 1) (by omega)
-      have g1 : getF ((m' + 1) + 1) S' ⟨S1, hd1, tm1, h1⟩ (m' + 1) = h1.val :=
-        getF_top (m' + 1) S' _
-      have g2 : getF ((m' + 1) + 1) S' ⟨S1, hd2, tm1, h2⟩ (m' + 1) = h2.val :=
-        getF_top (m' + 1) S' _
-      have hval : h1.val = h2.val := g1.symm.trans (eF.trans g2)
-      have hh : h1 = h2 := Subtype.ext hval
-      subst hh
-      have hhd : hd1 = hd2 := by
-        cases hd1
-        cases hd2
-        rfl
-      cases hhd
-      rfl
+    have hSeq : S1 = S2 := by
+      cases m with
+      | zero => exact tm1.down.trans tm2.down.symm
+      | succ m' =>
+        have r1 := (getS_recurse (m' + 1) S' ⟨S1, hd1, tm1, h1⟩ m' (by omega)).trans
+          (getS_top m' S1 tm1)
+        have r2 := (getS_recurse (m' + 1) S' ⟨S2, hd2, tm2, h2⟩ m' (by omega)).trans
+          (getS_top m' S2 tm2)
+        exact r1.symm.trans ((hS m' (by omega)).trans r2)
+    subst hSeq
+    have htm : tm1 = tm2 := ih S1 tm1 tm2
+      (fun j hj => (getS_recurse m S' ⟨S1, hd1, tm1, h1⟩ j (by omega)).symm.trans
+        ((hS j (by omega)).trans (getS_recurse m S' ⟨S1, hd2, tm2, h2⟩ j (by omega))))
+      (fun j hj => (getF_recurse m S' ⟨S1, hd1, tm1, h1⟩ j (by omega)).symm.trans
+        ((hF j (by omega)).trans (getF_recurse m S' ⟨S1, hd2, tm2, h2⟩ j (by omega))))
+    subst htm
+    have hh : h1 = h2 := Subtype.ext ((getF_top m S' ⟨S1, hd1, tm1, h1⟩).symm.trans
+      ((hF m (by omega)).trans (getF_top m S' ⟨S1, hd2, tm1, h2⟩)))
+    subst hh
+    cases hd1
+    cases hd2
+    rfl
 
 private theorem horizFunNat_bwd_eq (m : ℕ) (t : Tiling m ∅) (j : ℕ) (hj : j < m)
     (a : Fin 4) :
@@ -1487,8 +1298,7 @@ private theorem getS_getF_fwd_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
     have hfwd : fwdTiling (m' + 1) M hM =
         htop.rec (buildTiling (m' + 1) M hM (m' + 1) (by omega)) := rfl
     rw [hfwd, getS_rec_eq, getF_rec_eq]
-    exact ⟨getS_build_eq (m' + 1) M hM (m' + 1) (by omega) j hj,
-      getF_build_eq (m' + 1) M hM (m' + 1) (by omega) j hj⟩
+    exact getS_getF_build_eq (m' + 1) M hM (m' + 1) (by omega) j hj
 
 private theorem fwd_bwd_eq (m : ℕ) (t : Tiling m ∅) :
     fwdTiling m (bwdSubgraph m t) (bwdSubgraph_perfect m t) = t := by

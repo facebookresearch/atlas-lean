@@ -11,3 +11,4 @@ Split the largest unmarked denominator $b$, using $1/b=1/(b+1)+1/[b(b+1)]$ unles
 ## Sources
 
 - [EgyptianFractions.lean — `exact_marker_padding`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L78-L84)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

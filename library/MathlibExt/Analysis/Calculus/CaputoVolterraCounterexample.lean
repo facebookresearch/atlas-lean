@@ -88,8 +88,19 @@ private theorem X_one_le (s : ℝ) : 1 ≤ X s := by
 
 private theorem X_pos (s : ℝ) : 0 < X s := zero_lt_one.trans_le (X_one_le s)
 
-private theorem X_deriv {s : ℝ} (hs : s ≠ 0) :
+private theorem X_deriv {s : ℝ} :
     deriv X s = 2 * s * (1 + sin (π / (2 * s ^ 2))) - π / s * cos (π / (2 * s ^ 2)) := by
+  rcases eq_or_ne s 0 with rfl | hs
+  · -- `X` is even, so `deriv X 0 = 0`; the right-hand side is `0` by `x / 0 = 0`.
+    have hneg (z : ℝ) : deriv X (-z) = -deriv X z := by
+      have he : X ∘ (fun z : ℝ => -z) = X := by funext z; simp [X, volterraOscillatoryPath]
+      have hh := ((X_diff (-z)).hasDerivAt.comp z (hasDerivAt_id z).neg).deriv
+      rw [he] at hh
+      linarith only [hh]
+    have h := hneg 0
+    simp only [neg_zero] at h
+    simp
+    linarith
   have hsq := (hasDerivAt_id s).pow 2
   have harg := (hasDerivAt_const s π).div (hsq.const_mul 2)
     (mul_ne_zero (by norm_num) (pow_ne_zero 2 hs))
@@ -109,8 +120,8 @@ private theorem X_deriv_not_integrable : ¬ IntervalIntegrable (deriv X) volume 
     apply ContinuousOn.congr (f := fun s : ℝ => 2 * s * (1 + sin (π / (2 * s ^ 2))) -
       π / s * cos (π / (2 * s ^ 2)))
     · fun_prop (disch := intro s hs; have := hs.1; positivity)
-    · intro s hs
-      exact X_deriv (zero_lt_one.trans_le hs.1).ne'
+    · intro s _
+      exact X_deriv
   have hpos := h₀.trans hfar
   have hreflect := (IntervalIntegrable.iff_comp_neg (f := deriv X) (a := 0) (b := B)).mp hpos
   have hneg (s : ℝ) : deriv X (-s) = -deriv X s := by
@@ -145,7 +156,25 @@ private theorem Y_deriv (s : ℝ) : HasDerivAt Y ((1 - 1 / X s) * deriv X s) s :
   convert (h.sub_const 1).sub (h.log (X_pos s).ne') using 1
   ring
 
-private theorem Y_bound {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) : ‖deriv Y s‖ ≤ 2 * (4 + π) := by
+private theorem Y_bound {s : ℝ} (hs : -1 ≤ s) (hs' : s ≤ 1) : ‖deriv Y s‖ ≤ 2 * (4 + π) := by
+  wlog hpos : 0 < s generalizing s
+  · -- `X` is even, so `deriv Y` is odd and vanishes at `0`; this reduces to `0 < s ≤ 1`.
+    have hXneg (z : ℝ) : deriv X (-z) = -deriv X z := by
+      have he : X ∘ (fun z : ℝ => -z) = X := by funext z; simp [X, volterraOscillatoryPath]
+      have hh := ((X_diff (-z)).hasDerivAt.comp z (hasDerivAt_id z).neg).deriv
+      rw [he] at hh
+      linarith only [hh]
+    have hYneg (z : ℝ) : deriv Y (-z) = -deriv Y z := by
+      rw [(Y_deriv (-z)).deriv, (Y_deriv z).deriv, hXneg]
+      have hXe : X (-z) = X z := by simp [X, volterraOscillatoryPath]
+      rw [hXe]; ring
+    rcases (not_lt.mp hpos).lt_or_eq with h | rfl
+    · have h' := this (s := -s) (by linarith) (by linarith) (neg_pos.mpr h)
+      rwa [hYneg, norm_neg] at h'
+    · have h0 := hYneg 0
+      simp only [neg_zero] at h0
+      have h0' : deriv Y 0 = 0 := by linarith
+      rw [h0', norm_zero]; positivity
   let A := 1 + sin (π / (2 * s ^ 2))
   let C := cos (π / (2 * s ^ 2))
   have he : X s = 1 + s ^ 2 * A := rfl
@@ -156,17 +185,17 @@ private theorem Y_bound {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) : ‖deriv Y s‖
     rw [abs_div, abs_of_pos (X_pos s), div_le_iff₀ (X_pos s)]
     linarith [X_one_le s]
   have hval : deriv Y s = A / X s * (2 * s ^ 3 * A - π * s * C) := by
-    rw [(Y_deriv s).deriv, X_deriv hs.ne']
+    rw [(Y_deriv s).deriv, X_deriv]
     change (1 - 1 / X s) * (2 * s * A - π / s * C) = _
-    field_simp [(X_pos s).ne', hs.ne']
+    field_simp [(X_pos s).ne', hpos.ne']
     rw [he]
     ring
   rw [hval, Real.norm_eq_abs, abs_mul]
   apply mul_le_mul hfrac _ (abs_nonneg _) (by norm_num)
   refine (abs_sub _ _).trans ?_
-  simp only [abs_mul, abs_pow, abs_of_pos hs, abs_of_pos pi_pos,
+  simp only [abs_mul, abs_pow, abs_of_pos hpos, abs_of_pos pi_pos,
     abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-  have h3 : s ^ 3 ≤ 1 := pow_le_one₀ hs.le hs'
+  have h3 : s ^ 3 ≤ 1 := pow_le_one₀ hpos.le hs'
   have hL : 2 * s ^ 3 * |A| ≤ 2 * 1 * 2 := by gcongr
   have hR : π * s * |C| ≤ π * 1 * 1 := by gcongr
   linarith
@@ -184,9 +213,9 @@ private theorem Y_weighted : IntervalIntegrable
     rw [uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hs
     have hk' : 0 ≤ k s := rpow_nonneg (sub_nonneg.mpr hs.2) _
     rw [norm_mul, Real.norm_eq_abs (k s), abs_of_nonneg hk']
-    exact mul_le_mul_of_nonneg_left (Y_bound hs.1 hs.2) hk'
+    exact mul_le_mul_of_nonneg_left (Y_bound (by linarith [hs.1]) hs.2) hk'
 
-private theorem Y_max {s : ℝ} (hs : s ∈ Icc 0 1) : Y s ≤ Y 1 := by
+private theorem Y_max {s : ℝ} (hs : s ∈ Icc (-1) 1) : Y s ≤ Y 1 := by
   have hM : MonotoneOn (fun z : ℝ => z - 1 - log z) (Ici 1) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ici _)
     · fun_prop (disch := intro z hz; exact (zero_lt_one.trans_le hz).ne')
@@ -202,7 +231,7 @@ private theorem Y_max {s : ℝ} (hs : s ∈ Icc 0 1) : Y s ≤ Y 1 := by
       rw [hd.deriv]
       exact sub_nonneg.mpr ((inv_le_one₀ hp).2 hz.le)
   apply hM (X_one_le _) (X_one_le _)
-  have hsq : s ^ 2 ≤ 1 := pow_le_one₀ hs.1 hs.2
+  have hsq : s ^ 2 ≤ 1 := by nlinarith [hs.1, hs.2]
   have hA : 1 + sin (π / (2 * s ^ 2)) ≤ 2 := by linarith [sin_le_one (π / (2 * s ^ 2))]
   have hle : s ^ 2 * (1 + sin (π / (2 * s ^ 2))) ≤ 1 * 2 :=
     mul_le_mul hsq hA (by linarith [neg_one_le_sin (π / (2 * s ^ 2))]) zero_le_one
@@ -252,9 +281,10 @@ theorem volterraOscillatoryPath_counterexample :
     exact ⟨by norm_num, by norm_num, fun s _ => (Y_deriv s).differentiableAt.differentiableWithinAt,
       Y_weighted, rfl⟩
   rw [intervalIntegral.integral_undef hI, mul_zero, mul_zero]
-  have h := caputoKernel_integral_ge_of_max (by norm_num : (0 : ℝ) < 1 / 2) zero_lt_one
+  have h := caputoKernel_integral_ge_of_max (by norm_num : (0 : ℝ) ≤ 1 / 2) zero_le_one
     (fun s _ => (Y_deriv s).continuousAt.continuousWithinAt)
-    (fun s _ => (Y_deriv s).differentiableAt.hasDerivAt) Y_weighted (fun _ hs => Y_max hs)
+    (fun s _ => (Y_deriv s).differentiableAt.hasDerivAt) Y_weighted
+    (fun _ hs => Y_max ⟨by linarith [hs.1], hs.2⟩)
   have hgap : 0 < Y 1 - Y 0 := by
     have hl := log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 3) (by norm_num)
     norm_num [Y, X, volterraOscillatoryPath, sin_pi_div_two] at hl ⊢

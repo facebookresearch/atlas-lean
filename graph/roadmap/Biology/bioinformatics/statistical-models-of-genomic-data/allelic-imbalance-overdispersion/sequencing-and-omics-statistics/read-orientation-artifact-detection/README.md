@@ -1,5 +1,6 @@
 # Read-orientation artifact detection
 
-Statistics that separate library-preparation artifacts from true low-allelic-fraction mutations in paired-end sequencing by exploiting the read in which a base change is observed, which is balanced for real variants and strongly biased for damage-induced artifacts such as 8-oxoguanine.
+Read orientation gives two ways to assess oxidative DNA damage in paired-end sequencing. FoxoG measures orientation bias among the reads supporting one variant. ArtQ measures excess errors across the sample.
 
-- [Read-orientation bias statistics for oxidative DNA damage (FoxoG and ArtQ)](read-orientation-bias-statistics-for-oxidative-damage.md)
+- [FoxoG: read-orientation bias at a candidate variant](read-orientation-bias-statistics-for-oxidative-damage.md)
+- [When the sample ArtQ score exceeds 30](../../sample-art-q-gt-thirty-iff.md)

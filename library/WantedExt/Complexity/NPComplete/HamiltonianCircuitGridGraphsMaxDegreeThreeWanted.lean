@@ -23,18 +23,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GridGraphHamiltonianCircuitWanted
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitGridGraphsMaxDegreeThreeMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitGridGraphsMaxDegreeThree
-
-open MetaMathlibExt.Complexity.NPComplete.GridGraphHamiltonianCircuit
-  (GridGraphHamiltonianCircuitInstance toHamiltonianInstance)
 
 /-!
 # HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3 is NP-complete
@@ -62,36 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianCircuitGridGraphsMaxDegreeThreeDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianCircuitGridGraphsMaxDegreeThreeDec` from SAT (`Cslib.CookLevin.satDec`), which is
-already proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of
-SAT turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
-membership into NP-completeness.
+Membership in NP is proved in `HamiltonianCircuitGridGraphsMaxDegreeThreeMemNP`. The remaining
+obligation is the polynomial-time many-one reduction from SAT.
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT IN GRID GRAPHS instance
-(pairwise distinct points) whose grid graph has every vertex of degree at most 3. -/
-def WellFormed (i : GridGraphHamiltonianCircuitInstance) : Prop :=
-  GridGraphHamiltonianCircuit.WellFormed i ∧
-    ∀ v, (HamiltonianCycleUndirected.Graph (toHamiltonianInstance i)).degree v ≤ 3
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3 as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitGridGraphsMaxDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GridGraphHamiltonianCircuitInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirected.HamiltonianCycleUndirectedFeasible
-      (toHamiltonianInstance i))
-  | none => false
-
-/-- **HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitGridGraphsMaxDegreeThree_mem_NP :
-    hamiltonianCircuitGridGraphsMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3.** The reduction is
 polynomial-time and preserves the decision on every bit string.

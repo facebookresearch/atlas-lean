@@ -25,4 +25,12 @@
 - [Computations inside a closed set lift to the restriction](derives-restrict-of-derives.md)
 - [Restricting the stack alphabet preserves the accepted language](accepts-restrict.md)
 - [Tree equivalence of higher-order recursion schemes](equivalence-of-higher-order-recursion-schemes.md)
+
+## Pushdown graphs and shortest paths
+
+- [Configuration graphs of deterministic real-time pushdown automata](pushdown-configuration-graphs.md)
+- [Rank of a pushdown configuration](rank-of-a-pushdown-configuration.md)
+- [Well-formed shortest-path markings](well-formed-shortest-path-markings.md)
+- [Monadic second-order theory of an edge-labelled graph](mso-theory-of-edge-labelled-graphs.md)
+- [MSO zero tests under arbitrary shortest-path markings](zero-tests-in-marked-pushdown-graphs.md)
 - [Marking shortest paths on a pushdown graph can make its monadic theory undecidable](marking-shortest-paths-on-a-pushdown-graph-can-m.md)

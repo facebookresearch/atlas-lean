@@ -157,29 +157,25 @@ lemma len_pos_of_adj {a b : T.V} (hab : T.G.Adj a b) : 0 < T.len s(a, b) :=
 /- The unique path between two vertices has the graph distance as its length. -/
 private lemma length_eq_dist {z v : T.V} (P : T.G.Walk z v) (hP : P.IsPath) :
     P.length = T.G.dist z v := by
-  obtain ⟨W, hW⟩ := T.isTree.connected.exists_walk_length_eq_dist z v
-  have hB := (T.isTree.existsUnique_path z v).unique hP W.bypass_isPath
-  refine le_antisymm ?_ (SimpleGraph.dist_le P)
-  rw [hB, ← hW]
-  exact W.length_bypass_le_length
+  obtain ⟨Q, hQ, hd⟩ := T.isTree.connected.exists_path_of_dist z v
+  rw [(T.isTree.existsUnique_path z v).unique hP hQ, hd]
+
+/- **Paths avoid farther vertices.** If a vertex `c` is farther from `z`, in the graph distance,
+than `d` is, then a path from `z` to `d` does not visit `c`. -/
+private lemma notMem_support_of_dist_lt {c d z : T.V} {P : T.G.Walk z d} (hP : P.IsPath)
+    (h : T.G.dist z d < T.G.dist z c) : c ∉ P.support := by
+  intro hc
+  have h1 := SimpleGraph.dist_le (P.takeUntil c hc)
+  have h2 := P.length_takeUntil_le_length hc
+  have h3 := T.length_eq_dist P hP
+  omega
 
 /- **Crossing an edge.** If a vertex `z` is closer, in the graph distance, to `d` than to its
 neighbour `c`, then the path from `z` to `c` runs through `d`. -/
 private lemma vdist_eq_add_of_dist_lt {c d z : T.V} (hcd : T.G.Adj c d)
     (h : T.G.dist z d < T.G.dist z c) : vdist T z c = vdist T z d + T.len s(c, d) := by
   obtain ⟨P, hP, -⟩ := T.isTree.existsUnique_path z d
-  have hc : c ∉ P.support := by
-    intro hc
-    have hspec := P.take_spec hc
-    have hlen : (P.takeUntil c hc).length + (P.dropUntil c hc).length = P.length := by
-      rw [← SimpleGraph.Walk.length_append, hspec]
-    have hdrop : (P.dropUntil c hc).length ≠ 0 := by
-      intro h0
-      exact hcd.ne (SimpleGraph.Walk.eq_of_length_eq_zero h0)
-    have h1 := SimpleGraph.dist_le (P.takeUntil c hc)
-    have h2 := T.length_eq_dist P hP
-    omega
-  have hQ := hP.concat hc hcd.symm
+  have hQ := hP.concat (T.notMem_support_of_dist_lt hP h) hcd.symm
   rw [T.vdist_eq _ hQ, T.vdist_eq P hP]
   simp [SimpleGraph.Walk.edges_concat, Sym2.eq_swap]
 
@@ -194,6 +190,12 @@ private lemma vdist_adj_cases {c d : T.V} (hcd : T.G.Adj c d) (z : T.V) :
   · right
     refine ⟨by omega, ?_⟩
     rw [T.vdist_eq_add_of_dist_lt hcd.symm (by omega), Sym2.eq_swap]
+
+/- For adjacent vertices `c` and `d`, a vertex `z` that is not closer to `d` than to `c`,
+in the graph distance, is closer to `c`. -/
+private lemma dist_lt_of_not_lt {c d z : T.V} (hcd : T.G.Adj c d)
+    (h : ¬ T.G.dist z d < T.G.dist z c) : T.G.dist z c < T.G.dist z d :=
+  (not_lt.mp h).lt_of_ne (T.isTree.dist_ne_of_adj z hcd)
 
 private lemma vdist_le_add_of_adj {c d : T.V} (hcd : T.G.Adj c d) (z : T.V) :
     vdist T z c ≤ vdist T z d + T.len s(c, d) := by
@@ -217,16 +219,9 @@ private lemma eq_of_dist_add_one {w z y₁ y₂ : T.V} (h₁ : T.G.Adj w y₁) (
       ∃ P : T.G.Walk y z, (SimpleGraph.Walk.cons hy P).IsPath := by
     intro y hy hd
     obtain ⟨P, hP, -⟩ := T.isTree.existsUnique_path y z
-    refine ⟨P, (SimpleGraph.Walk.cons_isPath_iff hy P).mpr ⟨hP, fun hw ↦ ?_⟩⟩
-    have hspec := P.take_spec hw
-    have hlen : (P.takeUntil w hw).length + (P.dropUntil w hw).length = P.length := by
-      rw [← SimpleGraph.Walk.length_append, hspec]
-    have htake : (P.takeUntil w hw).length ≠ 0 := by
-      intro h0
-      exact hy.ne (SimpleGraph.Walk.eq_of_length_eq_zero h0).symm
-    have h1 := SimpleGraph.dist_le (P.dropUntil w hw)
-    have h2 := T.length_eq_dist P hP
-    omega
+    have hw := T.notMem_support_of_dist_lt hP.reverse (c := w)
+      (by rw [SimpleGraph.dist_comm, SimpleGraph.dist_comm (u := z) (v := w)]; omega)
+    exact ⟨P, (SimpleGraph.Walk.cons_isPath_iff hy P).mpr ⟨hP, by simpa using hw⟩⟩
   obtain ⟨P₁, hP₁⟩ := key h₁ hd₁
   obtain ⟨P₂, hP₂⟩ := key h₂ hd₂
   have heq := (T.isTree.existsUnique_path w z).unique hP₁ hP₂
@@ -479,6 +474,19 @@ private lemma varOf_eq (f : L → ℝ) (hn : (Fintype.card L : ℝ) ≠ 0) :
   field_simp
   ring
 
+/- In a finite type `L`, the complement of a set `S` has `|L| - |S|` elements, as a real number. -/
+private lemma cast_card_compl [DecidableEq L] (S : Finset L) :
+    ((Sᶜ).card : ℝ) = Fintype.card L - S.card := by
+  rw [eq_sub_iff_add_eq']
+  exact_mod_cast S.card_add_card_compl
+
+/- Over a finite type, a sum of values given by `g` on a set `S` and by `h` off `S` is the sum of
+`g` over `S` plus the sum of `h` over its complement. -/
+private lemma sum_ite_mem_compl [DecidableEq L] (S : Finset L) (g h : L → ℝ) :
+    ∑ i, (if i ∈ S then g i else h i) = ∑ i ∈ S, g i + ∑ i ∈ Sᶜ, h i := by
+  rw [← Finset.sum_add_sum_compl S]
+  congr 1 <;> exact Finset.sum_congr rfl fun i hi ↦ by simp_all
+
 /- **The variance after moving along an edge.** If the values in `S` decrease by `t` and the
 others increase by `t`, the variance changes by a quadratic polynomial in `t`. -/
 private lemma varOf_shift [DecidableEq L] (f : L → ℝ) (S : Finset L) (t : ℝ)
@@ -488,40 +496,18 @@ private lemma varOf_shift [DecidableEq L] (f : L → ℝ) (S : Finset L) (t : �
         2 * (∑ i, f i) * (Fintype.card L - 2 * S.card) / (Fintype.card L) ^ 2) * t +
         (1 - ((Fintype.card L - 2 * S.card) / Fintype.card L) ^ 2) * t ^ 2 := by
   rw [varOf_eq _ hn, varOf_eq _ hn]
+  have hS := cast_card_compl S
   set n : ℝ := (Fintype.card L : ℝ)
-  have hS : ((Sᶜ).card : ℝ) = n - S.card := by
-    rw [Finset.card_compl]
-    have := S.card_le_univ
-    push_cast [this]
-    ring
   have h1 : ∑ i, (if i ∈ S then f i - t else f i + t) =
       (∑ i ∈ S, f i) - S.card * t + ((∑ i ∈ Sᶜ, f i) + (Sᶜ).card * t) := by
-    rw [← Finset.sum_add_sum_compl S]
-    congr 1
-    · have h : ∀ i ∈ S, (if i ∈ S then f i - t else f i + t) = f i - t := fun i hi ↦ by simp [hi]
-      rw [Finset.sum_congr rfl h, Finset.sum_sub_distrib]
-      simp
-    · have h : ∀ i ∈ Sᶜ, (if i ∈ S then f i - t else f i + t) = f i + t := fun i hi ↦ by
-        simp [Finset.mem_compl.mp hi]
-      rw [Finset.sum_congr rfl h, Finset.sum_add_distrib]
-      simp
+    rw [sum_ite_mem_compl, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    simp
   have h2 : ∑ i, (if i ∈ S then f i - t else f i + t) ^ 2 =
       (∑ i ∈ S, f i ^ 2) - 2 * t * (∑ i ∈ S, f i) + S.card * t ^ 2 +
         ((∑ i ∈ Sᶜ, f i ^ 2) + 2 * t * (∑ i ∈ Sᶜ, f i) + (Sᶜ).card * t ^ 2) := by
-    rw [← Finset.sum_add_sum_compl S]
-    congr 1
-    · have h : ∀ i ∈ S, (if i ∈ S then f i - t else f i + t) ^ 2 = (f i - t) ^ 2 :=
-        fun i hi ↦ by simp [hi]
-      rw [Finset.sum_congr rfl h]
-      simp only [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const,
-        nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul]
-      ring
-    · have h : ∀ i ∈ Sᶜ, (if i ∈ S then f i - t else f i + t) ^ 2 = (f i + t) ^ 2 :=
-        fun i hi ↦ by simp [Finset.mem_compl.mp hi]
-      rw [Finset.sum_congr rfl h]
-      simp only [add_sq, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
-        ← Finset.mul_sum, ← Finset.sum_mul]
-      ring
+    simp only [ite_pow, sum_ite_mem_compl, sub_sq, add_sq, Finset.sum_add_distrib,
+      Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul]
+    ring
   have h3 : ∑ i, f i = (∑ i ∈ S, f i) + ∑ i ∈ Sᶜ, f i := (Finset.sum_add_sum_compl S f).symm
   have h4 : ∑ i, f i ^ 2 = (∑ i ∈ S, f i ^ 2) + ∑ i ∈ Sᶜ, f i ^ 2 :=
     (Finset.sum_add_sum_compl S _).symm
@@ -540,11 +526,7 @@ private lemma shift_coeff_eq [DecidableEq L] (f : L → ℝ) (S : Finset L) (hS 
     exact_mod_cast Fintype.card_pos_iff.mpr ⟨hS.choose⟩
   have ha : (0 : ℝ) < S.card := by exact_mod_cast hS.card_pos
   have hb : (0 : ℝ) < (Sᶜ).card := by exact_mod_cast hSc.card_pos
-  have hc : ((Sᶜ).card : ℝ) = Fintype.card L - S.card := by
-    rw [Finset.card_compl]
-    have := S.card_le_univ
-    push_cast [this]
-    ring
+  have hc := cast_card_compl S
   have h3 : ∑ i, f i = (∑ i ∈ S, f i) + ∑ i ∈ Sᶜ, f i := (Finset.sum_add_sum_compl S f).symm
   rw [Finset.expect_eq_sum_div_card, Finset.expect_eq_sum_div_card, h3, hc]
   rw [hc] at hb
@@ -722,6 +704,31 @@ private lemma compl_side [DecidableEq L] {c d : T.V} (hcd : T.G.Adj c d) :
   rw [Cslib.Bioinformatics.Phylogenetics.NeighborJoining.side_swap T.isTree hcd.symm,
     Finset.compl_eq_univ_sdiff]
 
+/- For an edge `{c, d}`, the side of `d` holds at least one leaf, and not all of them. -/
+private lemma card_side_pos_and_lt {c d : T.V} (hcd : T.G.Adj c d) :
+    (0 : ℝ) < (leafSide T c d).card ∧ ((leafSide T c d).card : ℝ) < Fintype.card L := by
+  classical
+  have h : (0 : ℝ) < (leafSide T d c).card := by exact_mod_cast (T.side_nonempty hcd.symm).card_pos
+  rw [← T.compl_side hcd, cast_card_compl] at h
+  exact ⟨by exact_mod_cast (T.side_nonempty hcd).card_pos, by linarith⟩
+
+/- **The leaf distances along an edge.** For an edge `{c, d}` of length `w` and `0 ≤ s ≤ w`, the
+point at distance `s` from `c` is closer by `s` than `c` to the leaves on the side of `d`, and
+farther by `s` from the others. -/
+private lemma toPoint_leaf_eq_ite [DecidableEq L] {c d : T.V} (hcd : T.G.Adj c d) {s : ℝ}
+    (hs0 : 0 ≤ s) (hsl : s ≤ T.len s(c, d)) (i : L) :
+    T.toPoint (T.leaf i).1 c d s = if i ∈ leafSide T c d then vdist T (T.leaf i).1 c - s
+      else vdist T (T.leaf i).1 c + s := by
+  split_ifs with hi
+  · exact T.toPoint_eq_sub hcd ((T.mem_side hcd).mp hi) hs0
+  · exact T.toPoint_eq_add hcd (T.dist_lt_of_not_lt hcd (mt (T.mem_side hcd).mpr hi)) hsl
+
+/- A quantity equal to `k` at every leaf on the side of `d` of an edge `{c, d}` has mean `k` over
+that side. -/
+private lemma expect_side_eq {c d : T.V} (hcd : T.G.Adj c d) {f : L → ℝ} {k : ℝ}
+    (h : ∀ i ∈ leafSide T c d, f i = k) : 𝔼 i ∈ leafSide T c d, f i = k :=
+  (Finset.expect_congr rfl h).trans (Finset.expect_const (T.side_nonempty hcd) k)
+
 /-- The factor $4 k (n - k) / n^2$ of an edge $\{c, d\}$ of a tree with edge lengths and $n$ leaves,
 where $k$ is the number of leaves on the side of $d$.
 
@@ -730,19 +737,9 @@ private noncomputable def edgeFactor (c d : T.V) : ℝ :=
   4 * (leafSide T c d).card * (Fintype.card L - (leafSide T c d).card) / (Fintype.card L) ^ 2
 
 private lemma edgeFactor_pos {c d : T.V} (hcd : T.G.Adj c d) : 0 < T.edgeFactor c d := by
-  classical
-  have ha : (0 : ℝ) < (leafSide T c d).card := by exact_mod_cast (T.side_nonempty hcd).card_pos
-  have hb : (0 : ℝ) < (leafSide T d c).card := by exact_mod_cast (T.side_nonempty hcd.symm).card_pos
-  have hc : ((leafSide T d c).card : ℝ) = Fintype.card L - (leafSide T c d).card := by
-    rw [← T.compl_side hcd, Finset.card_compl]
-    have := (leafSide T c d).card_le_univ
-    push_cast [this]
-    ring
-  unfold edgeFactor
-  rw [hc] at hb
-  have hn : (0 : ℝ) < Fintype.card L := by
-    exact_mod_cast Fintype.card_pos_iff.mpr ⟨(T.side_nonempty hcd).choose⟩
-  exact div_pos (mul_pos (mul_pos (by norm_num) ha) hb) (by positivity)
+  obtain ⟨ha, hb⟩ := T.card_side_pos_and_lt hcd
+  have hn := ha.trans hb
+  exact div_pos (mul_pos (mul_pos (by norm_num) ha) (sub_pos.mpr hb)) (by positivity)
 
 /- **The variance along a direction.** Moving a distance `t` from a point `p` along a direction
 changes the variance by a quadratic polynomial whose linear coefficient is a positive multiple
@@ -757,25 +754,11 @@ private lemma varAlong_eq {p : Point T} {c d : T.V} {y : ℝ} (h : T.IsDirection
   have hfun : (fun i ↦ T.toPoint (T.leaf i).1 c d (y + t)) =
       fun i ↦ if i ∈ leafSide T c d then T.leafDist p i - t else T.leafDist p i + t := by
     funext i
-    rw [leafDist, ← hrep]
-    split_ifs with hi
-    · rw [T.mem_side hcd] at hi
-      rw [T.toPoint_eq_sub hcd hi (by linarith [ht.1]), T.toPoint_eq_sub hcd hi hy0]
-      ring
-    · rw [T.mem_side hcd, not_lt] at hi
-      have hlt : T.G.dist (T.leaf i).1 c < T.G.dist (T.leaf i).1 d := by
-        rcases T.dist_cases hcd (T.leaf i).1 with h' | h'
-        · rw [SimpleGraph.dist_comm (u := (T.leaf i).1) (v := c),
-            SimpleGraph.dist_comm (u := (T.leaf i).1) (v := d)] at hi
-          omega
-        · rw [SimpleGraph.dist_comm (u := (T.leaf i).1) (v := c),
-            SimpleGraph.dist_comm (u := (T.leaf i).1) (v := d)]
-          omega
-      rw [T.toPoint_eq_add hcd hlt (by linarith [ht.2]), T.toPoint_eq_add hcd hlt hyl.le]
-      ring
-  have hne : (Fintype.card L : ℝ) ≠ 0 := by
-    have : 0 < Fintype.card L := Fintype.card_pos_iff.mpr ⟨(T.side_nonempty hcd).choose⟩
-    positivity
+    rw [leafDist, ← hrep, T.toPoint_leaf_eq_ite hcd (by linarith [ht.1]) (by linarith [ht.2]),
+      T.toPoint_leaf_eq_ite hcd hy0 hyl.le]
+    split_ifs <;> ring
+  obtain ⟨ha, hb⟩ := T.card_side_pos_and_lt hcd
+  have hne := (ha.trans hb).ne'
   rw [varAlong_eq_varOf, var_eq_varOf, hfun, varOf_shift _ _ _ hne,
     shift_coeff_eq _ _ (T.side_nonempty hcd)
       (by rw [T.compl_side hcd]; exact T.side_nonempty hcd.symm),
@@ -792,6 +775,15 @@ private lemma deriv_varAlong {p : Point T} {c d : T.V} {y : ℝ} (h : T.IsDirect
         2 * T.edgeFactor c d :=
   derivWithin_of_eq_quadratic (sub_pos.mpr h.2.2.1) fun _ ht ↦ T.varAlong_eq h ht
 
+/- Along every direction at a local minimum-variance point, from `c` to `d`, the leaves on the two
+sides of the edge `{c, d}` have the same mean distance to the point. -/
+private lemma expect_eq_of_isLocalMV {p : Point T} (hp : T.IsLocalMV p) {c d : T.V} {y : ℝ}
+    (h : T.IsDirection p c d y) :
+    𝔼 i ∈ leafSide T c d, T.leafDist p i = 𝔼 i ∈ leafSide T d c, T.leafDist p i := by
+  have h0 := (hp c d y h).1
+  rw [(T.deriv_varAlong h).1] at h0
+  linarith [(mul_eq_zero.mp h0).resolve_left (T.edgeFactor_pos h.1).ne']
+
 /-- **Local minimum-variance points are the balance points.** In a tree with positive edge lengths,
 a point $p$ is a local MV (along every direction at $p$, the variance of the distances from the
 leaves has right derivative $0$ and a non-negative second right derivative) if and only if it is a
@@ -805,20 +797,10 @@ theorem isLocalMV_iff_isBalanced (p : Point T) : T.IsLocalMV p ↔ T.IsBalanced 
   constructor
   · intro hmv c d ⟨hcd, y, hy, hrep⟩
     rcases hy.2.lt_or_eq with hlt | heq
-    · have hdir : T.IsDirection p c d y := ⟨hcd, hy.1, hlt, hrep⟩
-      have h0 := (hmv c d y hdir).1
-      rw [(T.deriv_varAlong hdir).1] at h0
-      have := T.edgeFactor_pos hcd
-      have := (mul_eq_zero.mp h0).resolve_left this.ne'
-      linarith
-    · have hdir : T.IsDirection p d c 0 := by
-        refine ⟨hcd.symm, le_rfl, by rw [Sym2.eq_swap]; exact T.len_pos_of_adj hcd, fun z ↦ ?_⟩
-        rw [T.toPoint_zero hcd.symm, ← hrep z, heq, T.toPoint_len hcd]
-      have h0 := (hmv d c 0 hdir).1
-      rw [(T.deriv_varAlong hdir).1] at h0
-      have := T.edgeFactor_pos hcd.symm
-      have := (mul_eq_zero.mp h0).resolve_left this.ne'
-      linarith
+    · exact T.expect_eq_of_isLocalMV hmv ⟨hcd, hy.1, hlt, hrep⟩
+    · refine (T.expect_eq_of_isLocalMV hmv (y := 0) ⟨hcd.symm, le_rfl,
+        by rw [Sym2.eq_swap]; exact T.len_pos_of_adj hcd, fun z ↦ ?_⟩).symm
+      rw [T.toPoint_zero hcd.symm, ← hrep z, heq, T.toPoint_len hcd]
   · intro hbal c d y hdir
     rw [(T.deriv_varAlong hdir).1, (T.deriv_varAlong hdir).2,
       hbal c d ⟨hdir.1, y, ⟨hdir.2.1, hdir.2.2.1.le⟩, hdir.2.2.2⟩]
@@ -885,6 +867,11 @@ private lemma continuous_varAlong (c d : T.V) :
   simp only [Fintype.expect_eq_sum_div_card]
   fun_prop
 
+omit [Fintype L] in
+/- Every leaf has a neighbour. -/
+private lemma exists_adj_leaf (i : L) : ∃ c, T.G.Adj (T.leaf i).1 c :=
+  (SimpleGraph.degree_pos_iff_exists_adj _ _).mp (by rw [(T.leaf i).2]; exact one_pos)
+
 /-- **A global minimum-variance point exists.** Every tree with positive edge lengths and at least
 one leaf has a point $p_0$ with $\operatorname{var}(p_0) \le \operatorname{var}(p)$ for every point
 $p$, where $\operatorname{var}$ is the variance of the distances from the leaves.
@@ -903,11 +890,8 @@ lemma exists_isGlobalMV [Nonempty L] : ∃ p : Point T, T.IsGlobalMV p := by
   let E : Finset (T.V × T.V) := Finset.univ.filter fun e ↦ T.G.Adj e.1 e.2
   have hE : E.Nonempty := by
     obtain ⟨i⟩ := ‹Nonempty L›
-    have hdeg := (T.leaf i).2
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_one] at hdeg
-    obtain ⟨e, he⟩ := hdeg
-    have : e ∈ T.G.neighborFinset (T.leaf i).1 := by rw [he]; exact Finset.mem_singleton_self e
-    exact ⟨((T.leaf i).1, e), by simpa [E] using this⟩
+    obtain ⟨e, he⟩ := T.exists_adj_leaf i
+    exact ⟨((T.leaf i).1, e), by simpa [E] using he⟩
   obtain ⟨e, heE, hemin⟩ := E.exists_min_image (fun e ↦ F e.1 e.2 (sel e.1 e.2)) hE
   have he : T.G.Adj e.1 e.2 := by simpa [E] using heE
   refine ⟨⟨e.1, e.2, he, sel e.1 e.2, (hsel _ _ he).1, (hsel _ _ he).2⟩, fun q ↦ ?_⟩
@@ -942,11 +926,7 @@ private lemma mean_split [DecidableEq L] (f : L → ℝ) (S : Finset L) (hS : S.
       ((𝔼 i ∈ S, f i) = 𝔼 i ∈ Sᶜ, f i ↔ ∑ i ∈ S, f i = S.card * 𝔼 i, f i) := by
   have ha : (0 : ℝ) < S.card := by exact_mod_cast hS.card_pos
   have hb : (0 : ℝ) < (Sᶜ).card := by exact_mod_cast hSc.card_pos
-  have hn : (Fintype.card L : ℝ) = S.card + (Sᶜ).card := by
-    rw [Finset.card_compl]
-    have := S.card_le_univ
-    push_cast [this]
-    ring
+  have hn : (Fintype.card L : ℝ) = S.card + (Sᶜ).card := by linarith [cast_card_compl S]
   have h3 : ∑ i, f i = (∑ i ∈ S, f i) + ∑ i ∈ Sᶜ, f i := (Finset.sum_add_sum_compl S f).symm
   simp only [Finset.expect_eq_sum_div_card, Finset.card_univ]
   rw [h3, hn]
@@ -1010,10 +990,7 @@ private lemma balanced_at_vertex {p : Point T} (hp : T.IsGlobalMV p) {w : T.V}
       exact T.vdist_pos fun h ↦ hji (T.leaf.injective (Subtype.ext (h.trans hi₀.symm)))
     rw [hfilter, Finset.sum_erase_eq_sub (Finset.mem_univ _), hfi₀, sub_zero,
       Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ] at hsum
-    have hmean : (𝔼 i, f i) * Fintype.card L = ∑ i, f i := by
-      rw [Fintype.expect_eq_sum_div_card]
-      have : (0 : ℝ) < Fintype.card L := by exact_mod_cast Fintype.card_pos_iff.mpr ⟨j⟩
-      field_simp
+    have hmean := Fintype.card_mul_expect f
     have hpos : 0 < ∑ i, f i :=
       lt_of_lt_of_le hfj (Finset.single_le_sum (fun i _ ↦ hf0 i) (Finset.mem_univ j))
     have h1 : 1 ≤ Fintype.card L := Fintype.card_pos_iff.mpr ⟨j⟩
@@ -1025,16 +1002,10 @@ private lemma balanced_at_vertex {p : Point T} (hp : T.IsGlobalMV p) {w : T.V}
       simp [hleaf i]
     rw [hfilter] at hsum hcount
     -- equality throughout
-    have hmean : ((Finset.univ : Finset L).card : ℝ) * (𝔼 i, f i) = ∑ i, f i := by
-      rw [Fintype.expect_eq_sum_div_card]
-      obtain ⟨j, -⟩ := T.side_nonempty hwe
-      have : (0 : ℝ) < Fintype.card L := by exact_mod_cast Fintype.card_pos_iff.mpr ⟨j⟩
-      rw [Finset.card_univ]
-      field_simp
     have hsum' : ∑ e' ∈ T.G.neighborFinset w,
         ((leafSide T w e').card * (𝔼 i, f i) - ∑ i ∈ leafSide T w e', f i) = 0 := by
-      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hcount, T.sum_sides w f, hfilter, hmean]
-      ring
+      rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hcount, T.sum_sides w f, hfilter,
+        Finset.card_mul_expect, sub_self]
     have hzero := (Finset.sum_eq_zero_iff_of_nonneg fun e' he' ↦ sub_nonneg.mpr
       (hdir e' ((SimpleGraph.mem_neighborFinset _ _ _).mp he'))).mp hsum' e
       ((SimpleGraph.mem_neighborFinset _ _ _).mpr hwe)
@@ -1203,8 +1174,7 @@ private lemma pos_eq_zero_of_isBalanced {p r : Point T} (hp : T.IsBalanced p)
     rw [hpi]
     linarith [hr i i₀]
   have hbal := hp p.a p.b ⟨p.adj, p.pos, ⟨p.pos_nonneg, p.pos_le⟩, fun z ↦ rfl⟩
-  rw [(Finset.expect_congr rfl hfar).trans (Finset.expect_const (T.side_nonempty p.adj) _)]
-    at hbal
+  rw [T.expect_side_eq p.adj hfar] at hbal
   have := Finset.le_expect (T.side_nonempty p.adj.symm) hnear
   linarith [p.pos_nonneg]
 
@@ -1238,9 +1208,7 @@ private lemma same_of_isBalanced_of_same_edge {p r : Point T} (hp : T.IsBalanced
     rw [h1]
     linarith
   have hbal := hp p.a p.b ⟨p.adj, p.pos, ⟨p.pos_nonneg, p.pos_le⟩, fun z ↦ rfl⟩
-  rw [(Finset.expect_congr rfl hfar).trans (Finset.expect_const (T.side_nonempty p.adj) _),
-    (Finset.expect_congr rfl hnear).trans
-      (Finset.expect_const (T.side_nonempty p.adj.symm) _)] at hbal
+  rw [T.expect_side_eq p.adj hfar, T.expect_side_eq p.adj.symm hnear] at hbal
   have hpos : p.pos = r.pos := by linarith
   intro z
   simp only [dist, ha, hb, hpos]
@@ -1270,11 +1238,8 @@ theorem isBalanced_iff_same_of_ultrametric {r : Point T}
         by_cases ha : T.G.dist r.a p.a < T.G.dist r.a p.b
         · have h0 := T.pos_eq_zero_of_isBalanced hp hr ha (hside.mp ha)
           exact ⟨p.a, fun z ↦ by simp only [dist, h0, T.toPoint_zero p.adj]⟩
-        · have ha' : T.G.dist r.a p.b < T.G.dist r.a p.a := by
-            rcases T.isTree.dist_eq_dist_add_one_of_adj r.a p.adj with h | h <;> omega
-          have hb' : T.G.dist r.b p.b < T.G.dist r.b p.a := by
-            have := mt hside.mpr ha
-            rcases T.isTree.dist_eq_dist_add_one_of_adj r.b p.adj with h | h <;> omega
+        · have ha' := T.dist_lt_of_not_lt p.adj.symm ha
+          have hb' := T.dist_lt_of_not_lt p.adj.symm (mt hside.mpr ha)
           have hp' := (T.isBalanced_congr (T.same_flip p)).mpr hp
           have h0 := T.pos_eq_zero_of_isBalanced hp' hr ha' hb'
           refine ⟨p.b, fun z ↦ ?_⟩
@@ -1311,10 +1276,7 @@ theorem isBalanced_iff_same_of_ultrametric {r : Point T}
     refine (T.isBalanced_congr hpr).mpr fun c d hcd' ↦ ?_
     obtain ⟨hcd, -⟩ := hcd'
     obtain ⟨i₀, -⟩ := T.side_nonempty hcd
-    rw [(Finset.expect_congr rfl (fun i _ ↦ hr i i₀)).trans
-        (Finset.expect_const (T.side_nonempty hcd) _),
-      (Finset.expect_congr rfl (fun i _ ↦ hr i i₀)).trans
-        (Finset.expect_const (T.side_nonempty hcd.symm) _)]
+    rw [T.expect_side_eq hcd fun i _ ↦ hr i i₀, T.expect_side_eq hcd.symm fun i _ ↦ hr i i₀]
 
 /-! ### The variance along an edge -/
 
@@ -1391,20 +1353,11 @@ theorem var_eq_quadratic {u v : T.V} (huv : T.G.Adj u v) {x : ℝ} (hx0 : 0 ≤ 
       T.varAt u := by
   classical
   intro n k α β
-  have hne : (Fintype.card L : ℝ) ≠ 0 := by
-    have : 0 < Fintype.card L := Fintype.card_pos_iff.mpr ⟨(T.side_nonempty huv).choose⟩
-    positivity
+  obtain ⟨ha, hb⟩ := T.card_side_pos_and_lt huv
+  have hne := (ha.trans hb).ne'
   have hfun : T.leafDist ⟨u, v, huv, x, hx0, hxl⟩ =
       fun i ↦ if i ∈ leafSide T u v then vdist T (T.leaf i).1 u - x
-        else vdist T (T.leaf i).1 u + x := by
-    funext i
-    simp only [leafDist, dist]
-    split_ifs with hi
-    · exact T.toPoint_eq_sub huv ((T.mem_side huv).mp hi) hx0
-    · rw [T.mem_side huv, not_lt] at hi
-      have hlt : T.G.dist (T.leaf i).1 u < T.G.dist (T.leaf i).1 v := by
-        rcases T.isTree.dist_eq_dist_add_one_of_adj (T.leaf i).1 huv with h | h <;> omega
-      exact T.toPoint_eq_add huv hlt hxl
+        else vdist T (T.leaf i).1 u + x := funext fun i ↦ T.toPoint_leaf_eq_ite huv hx0 hxl i
   have hin : ∑ i ∈ leafSide T u v, vdist T (T.leaf i).1 u = T.sumIn u v + k * T.len s(u, v) := by
     unfold sumIn
     rw [show k * T.len s(u, v) = ∑ i ∈ leafSide T u v, T.len s(u, v) by simp [k],
@@ -1432,15 +1385,8 @@ implications for species tree reconstruction* (Materials and methods, The MV roo
 after Eq 6)][mai2017minimum]. -/
 lemma abs_beta_lt_one {u v : T.V} (huv : T.G.Adj u v) :
     |1 - 2 * ((leafSide T u v).card : ℝ) / Fintype.card L| < 1 := by
-  classical
-  have ha : (0 : ℝ) < (leafSide T u v).card := by exact_mod_cast (T.side_nonempty huv).card_pos
-  have hb : (0 : ℝ) < (leafSide T v u).card := by exact_mod_cast (T.side_nonempty huv.symm).card_pos
-  have hc : ((leafSide T v u).card : ℝ) = Fintype.card L - (leafSide T u v).card := by
-    rw [← T.compl_side huv, Finset.card_compl]
-    have := (leafSide T u v).card_le_univ
-    push_cast [this]
-    ring
-  have hn : (0 : ℝ) < Fintype.card L := by linarith
+  obtain ⟨ha, hb⟩ := T.card_side_pos_and_lt huv
+  have hn := ha.trans hb
   have h2 : 2 * ((leafSide T u v).card : ℝ) / Fintype.card L < 2 := by
     rw [div_lt_iff₀ hn]
     linarith
@@ -1459,23 +1405,14 @@ Eq 6)][mai2017minimum]. -/
 lemma sumAll_adj {u v : T.V} (huv : T.G.Adj u v) :
     T.sumAll v = T.sumAll u + (Fintype.card L - 2 * (leafSide T u v).card) * T.len s(u, v) := by
   classical
-  have h1 : ∀ i ∈ leafSide T u v, vdist T (T.leaf i).1 v = vdist T (T.leaf i).1 u - T.len s(u, v) :=
-    fun i hi ↦ by rw [T.vdist_eq_add_of_dist_lt huv ((T.mem_side huv).mp hi)]; ring
-  have h2 : ∀ i ∈ (leafSide T u v)ᶜ,
-      vdist T (T.leaf i).1 v = vdist T (T.leaf i).1 u + T.len s(u, v) := fun i hi ↦ by
-    rw [T.compl_side huv, T.mem_side huv.symm] at hi
-    rw [T.vdist_eq_add_of_dist_lt huv.symm hi, Sym2.eq_swap]
-  have hc : (((leafSide T u v)ᶜ).card : ℝ) = Fintype.card L - (leafSide T u v).card := by
-    rw [Finset.card_compl]
-    have := (leafSide T u v).card_le_univ
-    push_cast [this]
-    ring
-  unfold sumAll
-  rw [← Finset.sum_add_sum_compl (leafSide T u v), Finset.sum_congr rfl h1, Finset.sum_congr rfl h2,
+  have h : ∀ i, vdist T (T.leaf i).1 v = if i ∈ leafSide T u v then
+      vdist T (T.leaf i).1 u - T.len s(u, v) else vdist T (T.leaf i).1 u + T.len s(u, v) := by
+    intro i
+    rw [← T.toPoint_len huv, T.toPoint_leaf_eq_ite huv (T.len_pos_of_adj huv).le le_rfl]
+  rw [sumAll, sumAll, Finset.sum_congr rfl fun i _ ↦ h i, sum_ite_mem_compl,
     ← Finset.sum_add_sum_compl (leafSide T u v) (fun i ↦ vdist T (T.leaf i).1 u),
     Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  simp only [Finset.sum_const, nsmul_eq_mul]
-  rw [hc]
+  simp only [Finset.sum_const, nsmul_eq_mul, cast_card_compl]
   ring
 
 /-! ### Consequences for ultrametric trees -/
@@ -1489,15 +1426,10 @@ lemma var_nonneg (p : Point T) : 0 ≤ T.var p := by
 lemma var_eq_zero_of_ultrametric {r : Point T} (hr : ∀ i j, T.leafDist r i = T.leafDist r j) :
     T.var r = 0 := by
   obtain ⟨i₀, -⟩ := T.side_nonempty r.adj
-  have hn : (0 : ℝ) < Fintype.card L := by exact_mod_cast Fintype.card_pos_iff.mpr ⟨i₀⟩
-  have hmean : T.mean r = T.leafDist r i₀ := by
-    unfold mean
-    rw [Fintype.expect_eq_sum_div_card, Finset.sum_congr rfl fun i _ ↦ hr i i₀, Finset.sum_const,
-      Finset.card_univ, nsmul_eq_mul]
-    field_simp
-  unfold var
-  rw [hmean, Fintype.expect_eq_sum_div_card,
-    Finset.sum_eq_zero fun i _ ↦ by rw [hr i i₀, sub_self]; ring, zero_div]
+  have : Nonempty L := ⟨i₀⟩
+  have hd : T.leafDist r = fun _ ↦ T.leafDist r i₀ := funext fun i ↦ hr i i₀
+  rw [var, mean, hd]
+  simp
 
 /-- **In an ultrametric tree, the true root is the unique minimum-variance point.** Let $r$ be a
 point of a tree with positive edge lengths from which all leaves are at the same distance. Then a
@@ -1563,6 +1495,13 @@ theorem pos_eq_of_isLocalMV {u v : T.V} (huv : T.G.Adj u v) {x : ℝ} (hx0 : 0 <
 
 /-! ### The MinVar rooting algorithm -/
 
+omit [Fintype L] in
+/- A vertex `v` one edge farther from `r` than some vertex `u` is not `r`. -/
+private lemma ne_of_dist_eq_add_one {r u v : T.V} (h : T.G.dist r v = T.G.dist r u + 1) :
+    v ≠ r := by
+  rintro rfl
+  simp at h
+
 /-- **Parent towards a root.** Let $r$ be a vertex of a tree with edge lengths. The parent $p(v)$ of
 a vertex $v \ne r$ towards $r$ is the neighbour of $v$ on the path from $v$ to $r$; the parent of
 $r$ is $r$.
@@ -1619,6 +1558,17 @@ private lemma dist_parentTo_lt {r v : T.V} (hv : v ≠ r) :
   have := T.dist_parentTo hv
   omega
 
+omit [Fintype L] in
+/- **Induction from the root down.** A property that holds at `r`, and at every vertex `v ≠ r` whose
+parent towards `r` has it, holds at every vertex. -/
+private lemma root_induction {r : T.V} {P : T.V → Prop} (h0 : P r)
+    (step : ∀ v, v ≠ r → P (T.parentTo r v) → P v) (v : T.V) : P v := by
+  by_cases hv : v = r
+  · exact hv ▸ h0
+  · exact step v hv (root_induction h0 step _)
+termination_by T.G.dist r v
+decreasing_by exact T.dist_parentTo_lt hv
+
 /-- **Children towards a root.** For vertices $r$ and $u$ of a tree with edge lengths, the children
 of $u$ towards $r$ are the vertices $v \ne r$ whose parent $p(v)$ towards $r$ is $u$, where $p(v)$
 is the neighbour of $v$ on the path from $v$ to $r$.
@@ -1642,10 +1592,7 @@ lemma mem_childrenTo {r u v : T.V} :
   · rintro ⟨hv, rfl⟩
     exact ⟨(T.adj_parentTo hv).symm, (T.dist_parentTo hv).symm⟩
   · rintro ⟨hadj, hd⟩
-    have hv : v ≠ r := by
-      rintro rfl
-      rw [SimpleGraph.dist_self] at hd
-      omega
+    have hv := T.ne_of_dist_eq_add_one hd
     exact ⟨hv, T.parentTo_eq_of_adj hv hadj.symm hd.symm⟩
 
 omit [Fintype L] in
@@ -1677,11 +1624,8 @@ private lemma childrenTo_of_ne {r u : T.V} (hu : u ≠ r) :
 
 omit [Fintype L] in
 private lemma dist_lt_card (r v : T.V) : T.G.dist r v < Fintype.card T.V := by
-  obtain ⟨p, hp⟩ := T.isTree.connected.exists_walk_length_eq_dist r v
-  have h1 := p.bypass_isPath.length_lt
-  have h2 := p.length_bypass_le_length
-  have h3 := SimpleGraph.dist_le p.bypass
-  omega
+  obtain ⟨p, hp, hd⟩ := T.isTree.connected.exists_path_of_dist r v
+  exact hd ▸ hp.length_lt
 
 omit [Fintype L] in
 private lemma card_sub_dist_lt {r u v : T.V} (hv : v ∈ T.childrenTo r u) :
@@ -2062,29 +2006,17 @@ private lemma sumBelow_self (r : T.V) : T.sumBelow r r = T.sumAll r := by
 
 omit [Fintype L] in
 private lemma rootDist_eq (r v : T.V) : T.rootDist r v = vdist T v r := by
-  suffices h : ∀ n, ∀ v, T.G.dist r v = n → T.rootDist r v = vdist T v r from h _ v rfl
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro v hn
-    by_cases hv : v = r
-    · subst hv
-      rw [T.rootDist_self, cost_self]
-    · rw [T.rootDist_of_ne hv, ih _ (hn ▸ T.dist_parentTo_lt hv) _ rfl,
-        cost_comm _ _ _ (T.parentTo r v), cost_comm _ _ _ v,
-        T.vdist_eq_add_of_dist_lt (T.adj_parentTo hv) (T.dist_parentTo_lt hv), Sym2.eq_swap]
+  induction v using T.root_induction (r := r) with
+  | h0 => rw [T.rootDist_self, cost_self]
+  | step v hv ih =>
+    rw [T.rootDist_of_ne hv, ih, cost_comm _ _ _ (T.parentTo r v), cost_comm _ _ _ v,
+      T.vdist_eq_add_of_dist_lt (T.adj_parentTo hv) (T.dist_parentTo_lt hv), Sym2.eq_swap]
 
 private lemma sumToTips_eq (r v : T.V) : T.sumToTips r v = T.sumAll v := by
-  suffices h : ∀ n, ∀ v, T.G.dist r v = n → T.sumToTips r v = T.sumAll v from h _ v rfl
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro v hn
-    by_cases hv : v = r
-    · subst hv
-      rw [T.sumToTips_self, T.sumBelow_self]
-    · rw [T.sumToTips_of_ne hv, ih _ (hn ▸ T.dist_parentTo_lt hv) _ rfl,
-        (T.below_eq r v hv).1, T.sumAll_adj (T.adj_parentTo hv).symm]
+  induction v using T.root_induction (r := r) with
+  | h0 => rw [T.sumToTips_self, T.sumBelow_self]
+  | step v hv ih =>
+    rw [T.sumToTips_of_ne hv, ih, (T.below_eq r v hv).1, T.sumAll_adj (T.adj_parentTo hv).symm]
 
 /- The point at the end `v` of an edge from `u` has the variance at `v`. -/
 private lemma var_len_eq {u v : T.V} (huv : T.G.Adj u v) (h0 : 0 ≤ T.len s(u, v)) :
@@ -2101,21 +2033,15 @@ private lemma edgeVar_eq_var {r v : T.V} (hv : v ≠ r) {x : ℝ} (hx0 : 0 ≤ x
     T.sumToTips_eq, (T.below_eq r v hv).1, (T.below_eq r v hv).2]
 
 private lemma varTop_eq (r v : T.V) : T.varTop r v = T.varAt v := by
-  suffices h : ∀ n, ∀ v, T.G.dist r v = n → T.varTop r v = T.varAt v from h _ v rfl
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro v hn
-    by_cases hv : v = r
-    · subst hv
-      rw [T.varTop_self, rootVariance]
-      simp only [T.rootDist_eq, varAt]
-    · have hp := ih _ (hn ▸ T.dist_parentTo_lt hv) _ rfl
-      have h0 : 0 ≤ T.len s(T.parentTo r v, v) :=
-        (T.len_pos_of_adj (T.adj_parentTo hv).symm).le
-      have := T.edgeVar_eq_var hv h0 le_rfl hp
-      rw [edgeVar] at this
-      rw [T.varTop_of_ne hv, this, T.var_len_eq]
+  induction v using T.root_induction (r := r) with
+  | h0 =>
+    rw [T.varTop_self, rootVariance]
+    simp only [T.rootDist_eq, varAt]
+  | step v hv ih =>
+    have h0 := (T.len_pos_of_adj (T.adj_parentTo hv).symm).le
+    have := T.edgeVar_eq_var hv h0 le_rfl ih
+    rw [edgeVar] at this
+    rw [T.varTop_of_ne hv, this, T.var_len_eq]
 
 private lemma coeffA_pos {r v : T.V} (hv : v ≠ r) : 0 < T.coeffA r v := by
   have h := T.abs_beta_lt_one (T.adj_parentTo hv).symm
@@ -2201,10 +2127,7 @@ private lemma exists_same_edge (r : T.V) (q : Point T) :
       T.Same q ⟨T.parentTo r w, w, (T.adj_parentTo hw).symm, x, hx0, hxl⟩ := by
   obtain ⟨a, b, hab, s, hs0, hsl⟩ := q
   rcases T.isTree.dist_eq_dist_add_one_of_adj r hab with h | h
-  · have ha : a ≠ r := by
-      rintro rfl
-      rw [SimpleGraph.dist_self] at h
-      omega
+  · have ha := T.ne_of_dist_eq_add_one h
     have hp : T.parentTo r a = b := T.parentTo_eq_of_adj ha hab h.symm
     refine ⟨a, ha, T.len s(T.parentTo r a, a) - s, ?_, ?_, fun z ↦ ?_⟩
     · rw [hp, Sym2.eq_swap]
@@ -2212,10 +2135,7 @@ private lemma exists_same_edge (r : T.V) (q : Point T) :
     · linarith
     · change T.toPoint z a b s = T.toPoint z (T.parentTo r a) a (T.len s(T.parentTo r a, a) - s)
       rw [hp, Sym2.eq_swap (a := b), T.toPoint_swap]
-  · have hb : b ≠ r := by
-      rintro rfl
-      rw [SimpleGraph.dist_self] at h
-      omega
+  · have hb := T.ne_of_dist_eq_add_one h
     have hp : T.parentTo r b = a := T.parentTo_eq_of_adj hb hab.symm h.symm
     refine ⟨b, hb, s, hs0, by rw [hp]; exact hsl, fun z ↦ ?_⟩
     change T.toPoint z a b s = T.toPoint z (T.parentTo r b) b s
@@ -2247,8 +2167,7 @@ theorem minVarRoot_isGlobalMV [Nonempty L] (r : T.V) :
   constructor
   · have hne : (Finset.univ.erase r).Nonempty := by
       obtain ⟨i⟩ := ‹Nonempty L›
-      have hdeg : 0 < T.G.degree (T.leaf i).1 := by rw [(T.leaf i).2]; exact one_pos
-      obtain ⟨c, hc⟩ := (SimpleGraph.degree_pos_iff_exists_adj _ _).mp hdeg
+      obtain ⟨c, hc⟩ := T.exists_adj_leaf i
       by_cases hl : (T.leaf i).1 = r
       · exact ⟨c, Finset.mem_erase.mpr ⟨fun h ↦ hc.ne (hl.trans h.symm), Finset.mem_univ _⟩⟩
       · exact ⟨_, Finset.mem_erase.mpr ⟨hl, Finset.mem_univ _⟩⟩

@@ -10,14 +10,20 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ComparativeContainmentDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
+import CSLibExt.Complexity.KeyTheorems.FOTC.Internal.Encoding
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
@@ -63,17 +69,17 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 /-- The certificate: the set `Y` as a list, the mask bits of the members of `R` and of `S`, the
 total `t` and the slack `s`. -/
-private abbrev Certificate := List ℕ × List Bool × List Bool × ℕ × ℕ
+abbrev Certificate := List ℕ × List Bool × List Bool × ℕ × ℕ
 
 /-- Every element of `Y` is an element of `E`. -/
-private def covers (Y E : List ℕ) : Bool := Y.all fun y => E.any fun e => decide (y = e)
+def covers (Y E : List ℕ) : Bool := Y.all fun y => E.any fun e => decide (y = e)
 
 /-- A weighted subset of `Fin n`: distinct elements below `n` and a positive weight. -/
 private def memberOk (n : ℕ) (T : List ℕ × ℕ) : Bool :=
   decide T.1.Nodup && T.1.all (fun e => decide (e < n)) && decide (0 < T.2)
 
 /-- The mask `m` gives, member by member, whether the member of `C` contains `Y`. -/
-private def maskOk (Y : List ℕ) (C : List (List ℕ × ℕ)) (m : List Bool) : Bool :=
+def maskOk (Y : List ℕ) (C : List (List ℕ × ℕ)) (m : List Bool) : Bool :=
   decide (C.length = m.length) && (C.zip m).all fun p => p.2 == covers Y p.1.1
 
 /-- The check of a certificate against a decoded instance. -/
@@ -87,10 +93,10 @@ private theorem memberOk_iff {n : ℕ} {T : List ℕ × ℕ} :
     memberOk n T = true ↔ WeightedSubsetWellFormed n T := by
   simp [memberOk, WeightedSubsetWellFormed, and_assoc]
 
-private theorem covers_iff {Y E : List ℕ} : covers Y E = true ↔ ∀ y ∈ Y, y ∈ E := by
+theorem covers_iff {Y E : List ℕ} : covers Y E = true ↔ ∀ y ∈ Y, y ∈ E := by
   simp [covers]
 
-private theorem maskOk_iff {Y : List ℕ} {C : List (List ℕ × ℕ)} {m : List Bool} :
+theorem maskOk_iff {Y : List ℕ} {C : List (List ℕ × ℕ)} {m : List Bool} :
     maskOk Y C m = true ↔ m = C.map fun T => covers Y T.1 := by
   rw [@eq_comm _ m, ← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_iff_zip]
   simp only [maskOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq]
@@ -100,9 +106,9 @@ private theorem maskOk_iff {Y : List ℕ} {C : List (List ℕ × ℕ)} {m : List
   · rintro ⟨hl, h⟩
     exact ⟨hl, fun p hp => (h hp).symm⟩
 
-/-- For a list `Yl` with the same elements as `Y`, the weights that the containment mask of `Yl`
-selects sum to the containing weight of `Y`. -/
-private theorem sum_pick_covers {n : ℕ} (C : List (List ℕ × ℕ)) (Y : Finset (Fin n))
+-- For a list `Yl` with the same elements as `Y`, the weights that the containment mask of `Yl`
+-- selects sum to the containing weight of `Y`.
+theorem sum_pick_covers {n : ℕ} (C : List (List ℕ × ℕ)) (Y : Finset (Fin n))
     (Yl : List ℕ) (hY : ∀ y : ℕ, y ∈ Yl ↔ ∃ k ∈ Y, (k : ℕ) = y) :
     (pick (C.map (·.2)) (C.map fun T => covers Yl T.1)).sum = containingWeight C Y := by
   induction C with
@@ -127,15 +133,14 @@ private theorem sum_pick_covers {n : ℕ} (C : List (List ℕ × ℕ)) (Y : Fins
       rw [ite_eq_right h, h']
       simp
 
-/-- For a mask with one bit per number, appending a number to the list and the bit `true` to the
-mask adds that number to the selected sum. -/
-private theorem sum_pick_append_true :
+-- For a mask with one bit per number, appending a number to the list and the bit `true` to the
+-- mask adds that number to the selected sum. This is `ListChecks.sum_pick_append` on singletons.
+theorem sum_pick_append_true :
     ∀ (ws : List ℕ) (m : List Bool), m.length = ws.length → ∀ s : ℕ,
-      (pick (ws ++ [s]) (m ++ [true])).sum = (pick ws m).sum + s
-  | [], [], _, s => by simp [pick]
-  | w :: ws, b :: m, hm, s => by
-    have ih := sum_pick_append_true ws m (by simpa using hm) s
-    cases b <;> simp [pick, ih, Nat.add_assoc]
+      (pick (ws ++ [s]) (m ++ [true])).sum = (pick ws m).sum + s := by
+  intro ws m hm s
+  rw [ListChecks.sum_pick_append ws [s] [true] hm]
+  simp [pick]
 
 /-- **Soundness.** A passing certificate gives a well-formed feasible instance. -/
 private theorem check_sound {i : ComparativeContainmentInstance} {c : Certificate}
@@ -200,10 +205,10 @@ private theorem containingWeight_eq_zero {n : ℕ} {C : List (List ℕ × ℕ)} 
     have hT := h T List.mem_cons_self
     simp [hT]
 
-/-- **A short witness.** A feasible instance has a witness with at most `L + 1` elements, where
-`L` is the total number of elements of the members: a witness with an element outside every
-member is contained in no member, and so is that element alone. -/
-private theorem exists_short {i : ComparativeContainmentInstance}
+-- A feasible instance has a witness with at most `L + 1` elements, where `L` is the total
+-- number of elements of the members: a witness with an element outside every member is
+-- contained in no member, and so is that element alone.
+theorem exists_short {i : ComparativeContainmentInstance}
     (h : ComparativeContainmentFeasible i) :
     ∃ Y : Finset (Fin i.1), containingWeight i.2.2 Y ≤ containingWeight i.2.1 Y ∧
       Y.card ≤ ((i.2.1 ++ i.2.2).map fun T => T.1.length).sum + 1 := by
@@ -226,37 +231,12 @@ private theorem exists_short {i : ComparativeContainmentInstance}
 
 /-! ### Normalized frames -/
 
--- The scan that normalizes a binary payload (`normalizeNat`): it copies the bits and appends
--- `true` after a final `false`; the state is the last bit read. `KAnonymityMemNP` carries the
--- same private scan.
-private def normStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
-private def normFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
-private theorem scan_norm_aux (p : List Bool) (q : Option Bool) :
-    scan normStep normFinish q p = p ++ normFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, normStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
-private theorem scan_norm (p : List Bool) : scan normStep normFinish none p = normalizeNat p := by
-  rw [scan_norm_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [normFinish]
-  | some b => cases b <;> simp [normFinish]
-
-/-- The frames of a raw bit string, each payload normalized. -/
-private def normFrames : List Bool → List Bool := frameMap normStep normFinish none
-
-/-- A raw list of numbers, normalized frame by frame, is the canonical encoding of its decoding. -/
-private theorem normFrames_of_decode {r : List Bool} {E : List ℕ} (h : bitDecode r = some E) :
-    normFrames r = bitEncode E := by
+-- Apply `FrameHelpers.normFrames_frames` to the blocks given by `decode_list_nat`.
+theorem normFrames_of_decode {r : List Bool} {E : List ℕ} (h : bitDecode r = some E) :
+    FrameHelpers.normFrames r = bitEncode E := by
   rw [decode_list_nat] at h
   obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp h
-  rw [blocks_decode_sound hb, normFrames, frameMap_frames, encode_decoded_nat_blocks]
-  simp only [scan_norm]
+  rw [blocks_decode_sound hb, FrameHelpers.normFrames_frames, encode_decoded_nat_blocks]
 
 -- The scan of a member `delimit E ++ w` that skips the frame of `E` and normalizes `w`. The state
 -- is `inl true` when a payload bit of `E` is due, `inl false` when a marker bit of `E` is due, and
@@ -269,38 +249,28 @@ private def weightStep : Bool ⊕ Option Bool → Bool → (Bool ⊕ Option Bool
 
 private def weightFinish : Bool ⊕ Option Bool → List Bool
   | .inl _ => []
-  | .inr l => normFinish l
+  | .inr l => KAnonymity.natFinish l
 
 private theorem scan_weight_inr (w : List Bool) (l : Option Bool) :
-    scan weightStep weightFinish (.inr l) w = scan normStep normFinish l w := by
+    scan weightStep weightFinish (.inr l) w = scan KAnonymity.natStep KAnonymity.natFinish l w := by
   induction w generalizing l with
   | nil => rfl
-  | cons b w ih => simp [scan, weightStep, normStep, ih]
+  | cons b w ih => simp [scan, weightStep, KAnonymity.natStep, ih]
 
 private theorem scan_weight (E w : List Bool) :
     scan weightStep weightFinish (.inl false) (delimit E ++ w) = normalizeNat w := by
   induction E with
-  | nil => simp [delimit, scan, weightStep, scan_weight_inr, scan_norm]
+  | nil => simp [delimit, scan, weightStep, scan_weight_inr, KAnonymity.scan_nat]
   | cons b E ih => simpa [delimit, scan, weightStep] using ih
 
 /-- The weights of the members that a raw bit string lists, each normalized and framed. -/
 private def weightFrames : List Bool → List Bool := frameMap weightStep weightFinish (.inl false)
 
--- A decoded list is the concatenation of the frames of raw payloads, one per element, each
--- decoding to its element. Other membership proofs carry the same private glue.
-private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 /-- On a raw list of members, the weight frames are the canonical frames of the weights. -/
 private theorem weightFrames_of_decode {r : List Bool} {C : List (List ℕ × ℕ)}
     (h : bitDecode r = some C) :
     weightFrames r = (C.map (·.2)).flatMap fun a => delimit (encodeNat a) := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
+  obtain ⟨ps, rfl, hf⟩ := (KAnonymity.bitDecode_list_iff r C).mp h
   rw [weightFrames, frameMap_frames]
   clear h
   induction hf with
@@ -309,48 +279,22 @@ private theorem weightFrames_of_decode {r : List Bool} {C : List (List ℕ × �
     obtain ⟨E, w, rfl, -, hw⟩ := decoded_pair_parts hp
     simp [scan_weight, ih, normalizeNat_eq_encode_decode, Option.some.inj hw]
 
-/-- A raw list of Booleans, with its frames removed, is its decoding. -/
-private theorem unframeBits_of_decode {r : List Bool} {bs : List Bool}
+-- `FOTC.Internal.bitDecode_list_bool_eq_some_iff` makes the input canonical, so
+-- `StreamScan.unframeBits_encode` applies directly.
+theorem unframeBits_of_decode {r : List Bool} {bs : List Bool}
     (h : bitDecode r = some bs) : unframeBits r = bs := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts h
-  have hps : ps = bs.map fun b => [b] := by
-    clear h
-    induction hf with
-    | nil => rfl
-    | cons hb _ ih => rw [bool_eq_of_decode hb, ih]; rfl
-  subst hps
-  exact unframeBits_encode bs
-
-/-- On canonical frames, the multiplicity check with bound two is distinctness. -/
-private theorem countCheck_encode (E : List ℕ) :
-    FrameCount.countCheck false (bitEncode E) [true, true] = decide E.Nodup := by
-  have hinj : Function.Injective encodeNat := Function.LeftInverse.injective decode_encodeNat
-  change FrameCount.countCheck false ((E.map encodeNat).map delimit).flatten [true, true] = _
-  rw [FrameCount.countCheck, undelimitBlocks_flatten_delimit]
-  simp only [List.all_map, Function.comp_def, List.count_map_of_injective _ _ hinj]
-  rw [Bool.eq_iff_iff, List.all_eq_true, decide_eq_true_iff, List.nodup_iff_count_le_one]
-  constructor
-  · intro h a
-    by_cases ha : a ∈ E
-    · have := h a ha
-      simp only [List.length_cons, List.length_nil, beq_iff_eq, decide_eq_false_iff_not,
-        not_le] at this
-      omega
-    · simp [List.count_eq_zero_of_not_mem ha]
-  · intro h a _
-    have := h a
-    simp only [List.length_cons, List.length_nil, beq_iff_eq, decide_eq_false_iff_not, not_le]
-    omega
+  rw [(Cslib.Complexity.FOTC.Internal.bitDecode_list_bool_eq_some_iff r bs).mp h,
+    unframeBits_encode]
 
 /-! ### The check on raw bit strings -/
 
 /-- A number `e` below `N`, read on `delimit N ++ e`. -/
-private def ltRaw (N e : List Bool) : Bool := decide (decodeNat e < decodeNat N)
+def ltRaw (N e : List Bool) : Bool := decide (decodeNat e < decodeNat N)
 
 /-- A member `m = delimit E ++ w`, read on `delimit N ++ m`: the elements of `E`, normalized, are
 distinct and below `N`, and the weight `w` is nonempty. -/
 private def memberOkRaw (N m : List Bool) : Bool :=
-  FrameCount.countCheck false (normFrames (firstFrame m)) [true, true] &&
+  FrameCount.countCheck false (FrameHelpers.normFrames (firstFrame m)) [true, true] &&
     allF ltRaw N (firstFrame m) && !(afterFrame m).isEmpty
 
 /-- Equal numbers, read on `delimit y ++ e`. -/
@@ -391,7 +335,7 @@ private theorem memberOkRaw_eq (N m : List Bool) {T : List ℕ × ℕ} (hm : bit
     memberOkRaw N m = memberOk (decodeNat N) T := by
   obtain ⟨E, wv⟩ := T
   obtain ⟨hE, hw⟩ := decode_pair_fields hm
-  simp only [memberOkRaw, memberOk, normFrames_of_decode hE, countCheck_encode]
+  simp only [memberOkRaw, memberOk, normFrames_of_decode hE, FrameRows.countCheck_bitEncode]
   rw [allF_decode hE (Q := fun e => decide (e < decodeNat N))
     (fun e v he => by rw [ltRaw, Option.some.inj he])]
   congr 1
@@ -460,8 +404,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hLt : IsPolyTime fun s => ltRaw (firstFrame s) (afterFrame s) := polyNatLt hA hF
   have hMember : IsPolyTime fun s => memberOkRaw (firstFrame s) (afterFrame s) :=
     combine Bool.and (combine Bool.and
-      ((polyPair ((hA.comp hF).comp (polyFrameMap normStep normFinish none))
-        (polyConst [true, true])).comp
+      ((polyPair ((hA.comp hF).comp FrameHelpers.polyNormFrames) (polyConst [true, true])).comp
         (FrameCount.isPolyTime_countCheck false))
       (polyAllF hLt hF (hA.comp hF)))
       (polyNotB ((hA.comp hA).comp polyIsEmpty))

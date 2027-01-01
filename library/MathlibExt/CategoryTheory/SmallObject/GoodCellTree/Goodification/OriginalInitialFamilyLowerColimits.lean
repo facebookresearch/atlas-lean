@@ -72,6 +72,12 @@ variable {P I : Type w} [pOrder : PartialOrder P] [iOrder : Preorder I] [Nonempt
        (T j).diagram.map
          (homOfLE ((hRestrict i j hij a b ha hb).1 hab) :
            (⟨a, hMono hij ha⟩ : S j) ⟶ ⟨b, hMono hij hb⟩)))
+  (hFull :
+    let L := lower S orders hDirected hMono hRestrict hBelow hCover
+    let G := InitialOrderCellTreeReindex.tree S orders hDirected hMono hRestrict
+      hInitial hBelow hCover T
+    letI := order S orders hDirected hMono hRestrict hBelow hCover
+    InitialCellTreeFullCompatibility.Overlap L G)
   (Y : P ⥤ Under X)
   (beta : ∀ i : I,
     letI := orders i
@@ -137,66 +143,6 @@ def rawIsColimit (B : LowerSet P) :
     ls fs hCover ho hm f Y bs hb L ds hc hu
   rw [hUnion] at hUP
   exact hUP
-
-end CategoryTheory.SmallObject.OriginalInitialFamilyLowerColimits
-
-namespace CategoryTheory.SmallObject.OriginalInitialFamilyLowerColimits
-
-open Limits LowerSetColimits InitialOrderFamilyGlue OriginalRefiningLabelFunctors
-
-variable {P I : Type w} [pOrder : PartialOrder P] [iOrder : Preorder I] [Nonempty I]
-  (S : I → LowerSet P) (orders : ∀ i : I, PartialOrder (S i))
-  (hDirected : ∀ i j : I, ∃ k : I, i ≤ k ∧ j ≤ k)
-  (hMono : Monotone S)
-  (hRestrict : ∀ (i j : I) (hij : i ≤ j) (a b : P) (ha : a ∈ S i) (hb : b ∈ S i),
-    @LE.le (S i) (orders i).toLE ⟨a, ha⟩ ⟨b, hb⟩ ↔
-      @LE.le (S j) (orders j).toLE ⟨a, hMono hij ha⟩ ⟨b, hMono hij hb⟩)
-  (hInitial : ∀ (i j : I) (_ : i ≤ j) (a b : S j), b.1 ∈ S i →
-    @LE.le (S j) (orders j).toLE a b → a.1 ∈ S i)
-  (hBelow : ∀ (i : I) (a b : S i),
-    @LE.le (S i) (orders i).toLE a b → a.1 ≤ b.1)
-  (hCover : ∀ p : P, ∃ i : I, p ∈ S i)
-  {C : Type u} [cCategory : Category.{v} C] [HasColimitsOfSize.{w, w} C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (T : ∀ i : I, letI := orders i; CellTree s X (P := S i))
-  (hObjects : ∀ (i j : I) (_ : i ≤ j) (p : P) (hi : p ∈ S i) (hj : p ∈ S j),
-    (letI := orders i; (T i).vertex ⟨p, hi⟩) =
-      (letI := orders j; (T j).vertex ⟨p, hj⟩))
-  (hMaps : ∀ (i j : I) (hij : i ≤ j) (a b : P) (ha : a ∈ S i) (hb : b ∈ S i)
-    (hab : @LE.le (S i) (orders i).toLE ⟨a, ha⟩ ⟨b, hb⟩),
-    (letI := orders i
-     letI : Preorder (S i) := (orders i).toPreorder
-     (T i).diagram.map (homOfLE hab : (⟨a, ha⟩ : S i) ⟶ ⟨b, hb⟩)) ≍
-      (letI := orders j
-       letI : Preorder (S j) := (orders j).toPreorder
-       (T j).diagram.map
-         (homOfLE ((hRestrict i j hij a b ha hb).1 hab) :
-           (⟨a, hMono hij ha⟩ : S j) ⟶ ⟨b, hMono hij hb⟩)))
-  (hFull :
-    let L := lower S orders hDirected hMono hRestrict hBelow hCover
-    let G := InitialOrderCellTreeReindex.tree S orders hDirected hMono hRestrict
-      hInitial hBelow hCover T
-    letI := order S orders hDirected hMono hRestrict hBelow hCover
-    InitialCellTreeFullCompatibility.Overlap L G)
-  (Y : P ⥤ Under X)
-  (beta : ∀ i : I,
-    letI := orders i
-    letI : Preorder (S i) := (orders i).toPreorder
-    (T i).diagram ⟶ localOriginalDiagram S orders hBelow Y i)
-  (hBetas : ∀ (i j : I) (_ : i ≤ j) (p : P) (hi : p ∈ S i) (hj : p ∈ S j),
-    (letI := orders i
-     letI : Preorder (S i) := (orders i).toPreorder
-     (beta i).app ⟨p, hi⟩) ≍
-    (letI := orders j
-     letI : Preorder (S j) := (orders j).toPreorder
-     (beta j).app ⟨p, hj⟩))
-  (L : LowerSetColimitData Y)
-  (hLocal : ∀ (i : I) (D : LowerSet P), D ≤ S i →
-    letI := orders i
-    letI : Preorder (S i) := (orders i).toPreorder
-    IsColimit
-      (OriginalLowerComparisonCocone.cocone (localLabels S orders hBelow i)
-        (T i).diagram Y (beta i) L D))
 
 /-- Actual original stage lower-colimit UPs construct every whole original lower-colimit UP. -/
 def isColimit (B : LowerSet P) :

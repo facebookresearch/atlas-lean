@@ -23,7 +23,6 @@ doi:10.1016/j.dam.2021.05.021, Table 1.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitPerfectDefs
 
@@ -79,21 +78,14 @@ NP-completeness proof") describes: membership of `hamiltonianCircuitPerfectDec` 
 to `hamiltonianCircuitPerfectDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
 NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
-NP-completeness.
+NP-completeness. The reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.HamiltonianCircuitPerfectHardness`; this module retains the
+membership statement.
 -/
 
 /-- **HAMILTONIAN CIRCUIT for perfect graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted hamiltonianCircuitPerfect_mem_NP :
     hamiltonianCircuitPerfectDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HAMILTONIAN CIRCUIT for perfect graphs.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Akiyama, Nishizeki and
-Saito (1980); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
-public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitPerfect :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hamiltonianCircuitPerfectDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPerfect

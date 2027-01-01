@@ -18,13 +18,8 @@ planar graphs").
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.DefectiveColoringTwoOnePlanarDefs
 
 @[expose] public section
 
@@ -54,51 +49,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the remaining membership problem. The reduction from SAT is proved in
+`CSLibExt.Complexity.NPComplete.DefectiveColoringTwoOnePlanarHardness`.
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
-abbrev DefectiveColoringTwoOnePlanarInstance := ℕ × List (ℕ × ℕ)
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : DefectiveColoringTwoOnePlanarInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`, and the
-graph is planar. -/
-def WellFormed (i : DefectiveColoringTwoOnePlanarInstance) : Prop :=
-  (i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2) ∧
-    (Graph i).IsPlanar
-
-open Classical in
-/-- The graph is `(2, 1)`-colorable: some coloring `c` with `2` colors gives every vertex at
-most `1` neighbor of its own color. -/
-def DefectiveColoringTwoOnePlanarFeasible (i : DefectiveColoringTwoOnePlanarInstance) : Prop :=
-  ∃ c : Fin i.1 → Fin 2, ∀ v : Fin i.1,
-    (((Graph i).neighborFinset v).filter fun u => c u = c v).card ≤ 1
-
-open Classical in
-/-- (2,1)-DEFECTIVE COLORING of planar graphs as a decision problem over bitstrings. -/
-noncomputable def defectiveColoringTwoOnePlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DefectiveColoringTwoOnePlanarInstance) x with
-  | some i => decide (WellFormed i ∧ DefectiveColoringTwoOnePlanarFeasible i)
-  | none => false
 
 /-- **(2,1)-DEFECTIVE COLORING of planar graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted defectiveColoringTwoOnePlanar_mem_NP :
     defectiveColoringTwoOnePlanarDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to (2,1)-DEFECTIVE COLORING of planar graphs.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Cowen, Goddard and Jesurum (1997). -/
-public theorem_wanted satDec_polyManyOneRed_defectiveColoringTwoOnePlanar :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec defectiveColoringTwoOnePlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.DefectiveColoringTwoOnePlanar

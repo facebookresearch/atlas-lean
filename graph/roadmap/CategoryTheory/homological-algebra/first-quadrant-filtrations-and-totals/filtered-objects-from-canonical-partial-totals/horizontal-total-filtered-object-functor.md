@@ -1,3 +1,3 @@
 # Horizontal Total Filtered Object Functor
 
-Canonical partial-total filtrations are functorial in the bicomplex.
+In a preadditive category with finite coproducts, canonical partial-total filtrations are functorial in the bicomplex.

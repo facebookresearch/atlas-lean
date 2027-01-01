@@ -29,6 +29,23 @@ namespace CSLibExtTest.Logics.TreeAutomata
 
 open Cslib.Logic.S2S Cslib.Logic.TreeAutomata
 
+/-- Label the root `false` and every other node by the last direction taken. -/
+example : Tree.IsRegular (fun w => w.getLast?.getD false) := by
+  let B : DFA Bool Bool := { start := false, step := fun _ b => b, accept := ∅ }
+  refine ⟨Bool, inferInstance, B, id, fun w => ?_⟩
+  rcases List.eq_nil_or_concat' w with rfl | ⟨u, b, rfl⟩
+  · rfl
+  · simp [B]
+
+/-- Labelling each node by its depth requires infinitely many outputs. -/
+example : ¬ Tree.IsRegular (fun w => w.length) := by
+  rintro ⟨Q, hQ, B, output, h⟩
+  apply Infinite.not_finite (α := ℕ)
+  apply Finite.of_surjective output
+  intro n
+  refine ⟨B.eval (List.replicate n false), ?_⟩
+  simpa using (h (List.replicate n false)).symm
+
 /-- A one-pair chain `E₁ = {0} ⊂ F₁ = {0, 1}` on three states, with every transition allowed. -/
 def P : ParityTreeAutomaton (Fin 3) Unit where
   initial := 0

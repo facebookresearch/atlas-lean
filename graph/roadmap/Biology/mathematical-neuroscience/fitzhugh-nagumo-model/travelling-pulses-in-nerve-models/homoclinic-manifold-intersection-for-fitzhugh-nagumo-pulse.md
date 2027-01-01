@@ -19,20 +19,29 @@ Then for $c_0 - \varrho < c < c_0 + \varrho$, the eigenvalues of $DX(0)$ satisfy
 - [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Fréchet differentiability at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/differentiability-at-a-point.md)
+- [Integral curves of a vector field on an interval](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/integral-curves-of-time-dependent-vector-fields/an-integral-curve-on-a-set-of-times.md)
+- [Big-O along a filter](../../../../Analysis/asymptotic-analysis/big-o-along-a-filter/eventual-domination-by-one-constant.md)
+- [Real analyticity at each point of an open interval](../../../../Analysis/calculus-in-normed-spaces/analytic-maps/analytic-maps-on-normed-spaces/a-convergent-local-multilinear-expansion.md): local representation by a convergent power series with coefficients in $\mathcal{B}$ (used without definition in Arioli and Koch 2015, Section 2.2).
 
 ## Proof depends on
 
-None.
+- [Eigenvalues as roots of the characteristic polynomial](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md)
+- [Summability of a family with summable norms in a complete space](../../../../Analysis/sequences-and-series/convergence/convergence-tests/summable-norms-imply-summability/absolute-summability-in-a-complete-seminormed-gr.md)
+- [Analyticity of the sum of a power series inside its ball of convergence](../../../../Analysis/sequences-and-series/power-series/sum-analytic-on-ball-of-convergence.md)
+- [Analyticity of continuous linear maps](../../../../Analysis/calculus-in-normed-spaces/analytic-maps/analyticity-of-continuous-linear-maps/every-continuous-linear-map-is-analytic.md)
+- [Analyticity of a composition at a point](../../../../Analysis/calculus-in-normed-spaces/analytic-maps/composition-of-analytic-maps/substitution-preserves-local-analyticity.md)
+- [The Fréchet derivative given by the linear coefficient of a power series](../../../../Analysis/calculus-in-normed-spaces/analytic-maps/differentiating-an-analytic-expansion/the-linear-coefficient-gives-a-derivative.md)
 
 ## Expansion
 
-- Define a real-analytic function on an open interval with values in a Banach space $\mathcal{B}$ as a function locally represented by a convergent power series with coefficients in $\mathcal{B}$ (used without definition in Arioli and Koch 2015, Section 2.2).
-- Define the local one-dimensional stable invariant manifold $\mathcal{W}_c^s$ of the hyperbolic equilibrium $0$ as the curve parametrized by $\phi^s(c, y) = \ell^s(c, r) + Z^s(c, r)$ with $r = e^{\mu_0(c)y}$ and $Z^s(c, r) = \mathcal{O}(r^2)$ solving $(\partial_y - DX(0))Z^s = B(\ell_1^s + Z_1^s)$ (Arioli and Koch 2015, Section 2.2, Equations (2.17)–(2.19)).
-- Define the local two-dimensional unstable invariant manifold $\mathcal{W}_c^u$ of the hyperbolic equilibrium $0$ as the surface parametrized by $\Phi^u(c, s_1, s_2) = \ell^u(c, s_1, s_2) + Z^u(c, s_1, s_2)$ with zero constant and linear terms in $Z^u$ solving $(\partial_y - DX(0))Z^u = B(\ell_1^u + Z_1^u)$ (Arioli and Koch 2015, Section 2.2, Equations (2.20)–(2.22)).
-- Prove that for $|c - c_0| < 2^{-96}$ with $c_0 = 0.4703362702\ldots$, the eigenvalues of $DX(0)$ satisfy $\mu_0 = -0.6628889605\ldots$ and $\nu_0 = 0.1494298049\ldots - i\cdot 0.1605660907\ldots$ (Arioli and Koch 2015, Section 5.2).
-- Prove that the components $Z_j^u$ of the unique formal power-series solution of $(\partial_y - DX(0))Z^u = B(\ell_1^u + Z_1^u)$ belong to $\mathcal{A}_\rho^2$ with $\rho = 2^{-5}$ (Arioli and Koch 2015, Section 5.2).
-- Prove that $Z^s(c, r)$ converges on a disk containing $r = e^{\mu_0(c) y_0}$ ($y_0 = 5/2$) and that $y \mapsto \phi^s(\cdot, y)$ extends to a real-analytic function on $(-45, +\infty)$ with values in $\mathcal{B}$ (Arioli and Koch 2015, Section 5.2).
-- Prove that $\Upsilon(c, \sigma, \tau) = \Phi^u(c, \sigma + i\tau, \sigma - i\tau) - \phi^s(c, -43)$ has a unique zero in a cube inside $\{|c - c_0| < 2^{-96},\ |\sigma + i\tau| < 2^{-5}\}$ satisfying $|c - c_0| < 2^{-172}$ (Arioli and Koch 2015, Section 5.2).
+- The eigenvalue enclosures $\mu_0 = -0.6628889605\ldots$ and $\nu_0 = 0.1494298049\ldots - i\cdot 0.1605660907\ldots$ for $DX(0)$ throughout $|c - c_0| < 2^{-96}$, with $c_0 = 0.4703362702\ldots$ (Arioli and Koch 2015, Section 5.2).
+- The local invariant manifolds of the hyperbolic equilibrium $0$ and their convergence bounds:
+  the stable curve $\mathcal{W}_c^s$ parametrized by $\phi^s$ with $Z^s(c,r) = \mathcal{O}(r^2)$ (Arioli and Koch 2015, Section 2.2, Equations (2.17)–(2.19))
+  and the unstable surface $\mathcal{W}_c^u$ parametrized by $\Phi^u$ with zero constant and linear terms in $Z^u$ (Arioli and Koch 2015, Section 2.2, Equations (2.20)–(2.22)).
+  The stable bounds must give convergence of $Z^s$ on a disk containing $r = e^{\mu_0(c)y_0}$ at $y_0 = 5/2$ and a real-analytic extension of $y \mapsto \phi^s(\cdot,y)$ to $(-45,+\infty)$ with values in $\mathcal{B}$ (Arioli and Koch 2015, Section 5.2).
+  The unstable bounds must place each component of the unique formal power-series solution $Z^u$ of the unstable invariance equation in $\mathcal{A}_\rho^2$ with $\rho = 2^{-5}$ (Arioli and Koch 2015, Section 5.2).
+- Fréchet differentiability of $\Upsilon$ on $\{|c-c_0| < 2^{-96},\ |\sigma+i\tau| < 2^{-5}\}$. The intersection estimate is the existence of a cube in this domain on which $\Upsilon$ has a unique zero and $|c-c_0| < 2^{-172}$ holds throughout (Arioli and Koch 2015, Section 5.2).
 
 ## Sources
 

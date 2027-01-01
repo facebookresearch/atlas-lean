@@ -102,6 +102,6 @@ public theorem stabilization_hStar_add_monomial (q : List ℕ)
   rw [hsum, Finset.sum_range_succ, hlast]
   congr 1
   refine Finset.sum_congr rfl fun b hb => ?_
-  rw [stabilization_weightStatistic_eq q hrsn hell b (Nat.lt_succ_iff.1 (Finset.mem_range.1 hb))]
+  rw [stabilization_weightStatistic_eq q hrsn b (Nat.lt_succ_iff.1 (Finset.mem_range.1 hb))]
 
 end MetaMathlibExt

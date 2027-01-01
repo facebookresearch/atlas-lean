@@ -23,20 +23,11 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetRegularHamiltonianHardness
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetRegularHamiltonian
-
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet
-  (FeedbackVertexSetInstance Graph FeedbackVertexSetFeasible)
 
 /-!
 # FEEDBACK VERTEX SET on k-regular Hamiltonian graphs (k ≥ 4) is NP-complete
@@ -63,7 +54,7 @@ Cavallaro as Theorem 3.27; Corollary 3.28), so `4` is where hardness starts.
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), its well-formedness (a simple edge list) and the
 question (some `Finset` `S` with `|S| ≤ K` whose complement induces a subgraph satisfying Mathlib's
-`SimpleGraph.IsAcyclic`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`); this module
+`SimpleGraph.IsAcyclic`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetDefs`); the language
 adds the class to well-formedness: Mathlib's `SimpleGraph.IsRegularOfDegree k`, and a closed walk
 that is a Hamiltonian cycle in Mathlib's sense (`SimpleGraph.Walk.IsHamiltonianCycle`: a cycle
 visiting every vertex exactly once). In particular the graph with no vertices, which is vacuously
@@ -77,40 +68,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The polynomial-time many-one reduction from SAT is proved in the imported hardness module.
+Only the membership in `Cslib.Complexity.NP` remains wanted here.
 -/
-
-open Classical in
-/-- Well-formedness of an instance for a fixed `k`: a well-formed FEEDBACK VERTEX SET instance
-(a simple edge list on `Fin n`) whose graph is `k`-regular and has a Hamiltonian cycle. -/
-def WellFormed (k : ℕ) (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ (Graph i).IsRegularOfDegree k ∧
-    ∃ (a : Fin i.1) (p : (Graph i).Walk a a), p.IsHamiltonianCycle
-
-open Classical in
-/-- FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs as a decision problem over
-bitstrings. -/
-noncomputable def feedbackVertexSetRegularHamiltonianDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed k i ∧ FeedbackVertexSetFeasible i)
-  | none => false
 
 /-- **FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs belongs to NP for every fixed `k ≥
 4`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted feedbackVertexSetRegularHamiltonian_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
     feedbackVertexSetRegularHamiltonianDec k ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FEEDBACK VERTEX SET on `k`-regular Hamiltonian graphs for every fixed `k ≥
-4`.** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Cavallaro (2019) (unrefereed bachelor thesis), Theorem
-3.29. -/
-public theorem_wanted satDec_polyManyOneRed_feedbackVertexSetRegularHamiltonian (k : ℕ)
-    (_hk : 4 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (feedbackVertexSetRegularHamiltonianDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetRegularHamiltonian

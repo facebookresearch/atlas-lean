@@ -37,7 +37,7 @@ increasing cylinder events is proved for `q = 2` in `MonotoneWeakLimit` (wired) 
 
 ## ii. Key results
 
-- `wiredFkPMF` : the wired random-cluster measure on a finite graph.
+- `wiredFkPMF` : the ambient extension of the wired random-cluster measure on a finite graph.
 - `freeFiniteMeasure`, `wiredFiniteMeasure` : the free and wired box measures on `ℤ^d`.
 - `freeInfiniteVolume`, `wiredInfiniteVolume` : chosen weak subsequential limits, with
   `freeInfiniteVolume_isLimit` and `wiredInfiniteVolume_isLimit`.
@@ -115,7 +115,8 @@ lemma wiredFkProb_sum_eq_one {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
   rw [← Finset.sum_div]
   exact div_self (wiredFkZ_ne_zero G bdry hp hp1 hq)
 
-/-- The wired random-cluster measure on a finite graph, as a probability mass function. -/
+/-- The ambient extension of the wired random-cluster edge law as a `PMF` on all `Sym2 V`
+configurations, with independent uniform bits on loops and nonedges. -/
 noncomputable def wiredFkPMF {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     PMF (ConfigSpace (Sym2 V)) :=
   PMF.ofFintype (fun ω => ENNReal.ofReal (wiredFkProb G bdry p q ω)) <| by

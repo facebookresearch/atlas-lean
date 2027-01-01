@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/the-imp-language/liveness-and-dead-assignment-elimination-for-imp/gen-and-kill-analysis/kill.md"}], "id": "af_88f5e6738a12236dd0ac2374", "object": [{"location": {"declaration": "Cslib.IMP.Cmd.kill"}}]}

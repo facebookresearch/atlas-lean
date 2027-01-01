@@ -14,13 +14,19 @@ A decision problem is **graph isomorphism-complete** (GI-complete) if it is poly
 
 **Corollary 5.** For $|S| \ge 3$, isomorphism of TSTC networks with leaves *bijectively* labelled by $S$ is GI-complete.
 
+## Depends on
+
+- [Isomorphism of tree-sibling time-consistent networks](isomorphism-dec.md)
+- [Graph isomorphism](../../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/isomorphism-minors-and-subgraphs-with-a-property/simple-graph-iso-dec.md)
+- [Polynomial-time many-one reduction](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+
 ## Expansion
 
-Proposition 2: an injectively labelled rDAG reduces to an unlabelled one by replacing label $k$ with $k$ fresh leaf children; conversely an unlabelled rDAG becomes an $S$-rDAG by adding one new leaf labelled $1$ below every old leaf. Both blow-ups are polynomial and isomorphism-preserving, and rDAG isomorphism is itself GI-complete.
+The proof prerequisites for Proposition 2 and Theorem 3 are:
 
-Theorem 3 reduces $S$-rDAG isomorphism, with $S = \{1,\dots,n\}$, to TSTC isomorphism on $S \cup \{n+1, n+2\}$ (TSTC networks are a special case of $S$-rDAGs, giving the other direction). Starting from an $S$-rDAG $N$ that is not already a tree, (1) give every hybrid node a single new tree child that takes over its children; (2) subdivide every hybridization arc by a new node; (3) give every elementary node a new tree child $v'$; (4) subdivide the arc into the largest occurring label $m$ by a node $w_m$; (5) add two new nodes $a, b$ with arcs from every $v'$ and from $w_m$, so $a, b$ are hybrid; (6) hang new leaves $n+1$ under $a$ and $n+2$ under $b$. The result has no elementary nodes, every hybrid node now has a tree sibling (the child $v'$ of the subdivision node on any incoming arc, or $w_m$'s leaf $m$ for $a$ and $b$), and Proposition 1 shows time consistency. The construction is invertible in polynomial time, so $N_1 \cong N_2$ iff $\bar N_1 \cong \bar N_2$.
-
-Consequence: semibinary TSTC networks (all hybrid in-degrees $2$) admit polynomial-time metrics separating non-isomorphic networks, for example the $\mu$-distance, but a polynomial-time metric with the separation property on *all* TSTC networks would place graph isomorphism in P.
+- GI-completeness of isomorphism of unlabelled rooted DAGs.
+- Polynomial-time reductions in both directions between unlabelled rooted DAG isomorphism and $S$-rDAG isomorphism for every nonempty finite $S$.
+- A polynomial-time reduction from $S$-rDAG isomorphism to TSTC network isomorphism on $S \cup \{a,b\}$ for every nonempty finite $S$ and distinct labels $a,b \notin S$.
 
 ## Sources
 

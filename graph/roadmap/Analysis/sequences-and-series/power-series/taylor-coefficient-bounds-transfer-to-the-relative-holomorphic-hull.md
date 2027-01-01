@@ -10,24 +10,34 @@ Consequently the Taylor series of $f$ at $p$ defines a holomorphic function on a
 
 ## Depends on
 
-- [Taylor Coeff](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-coeff.md): translate the center to the origin; each component of the multi-index counts the derivatives in that coordinate.
-- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): the open polydisc is a product of open complex discs with the indicated radii.
-- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md): relative compactness refers to the closure in the ambient complex space being compact and contained in the domain.
-- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): membership in the relative hull compares the modulus of each holomorphic test at the point with its supremum on the original set.
-- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): all the holomorphic test functions are complex differentiable on the open domain.
+- [Taylor Coeff](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-coeff.md)
+- [Taylor Series](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-series.md)
+- [Polyradius Weight](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/polyradius-weight.md)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [Holomorphic functions of several variables are smooth](../../complex-analysis/several-complex-variables/regularity-of-holomorphic-functions-of-several-v/cont-diff-on-infty-of-differentiable-on.md): each mixed holomorphic partial of $f$ is holomorphic on $U$. Test the hull with this derivative: its bound on the centers $q\in K$ is therefore also a bound at $p$.
-- [Tail of a geometric series](../convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): on a smaller closed polydisc with radii $s_j<r_j$, the absolute value of the $\alpha$ term is at most $M\prod_j(s_j/r_j)^{\alpha_j}$. Summing the finite rectangular majorants factors them into one geometric sum in each coordinate, hence bounds the full nonnegative sum.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): sum the Taylor polynomials by total degree. The geometric majorant gives uniform convergence on each smaller closed polydisc.
-- [Weierstrass convergence theorem in several variables](../../complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md): the locally uniform sum of the polynomial partial sums is holomorphic throughout the translated open polydisc.
-- [Analytic At of differentiable On of mem nhds](../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-at-of-differentiable-on-of-mem.md): the original function is analytic in a neighborhood of the hull point.
-- [Eventually has Sum taylor Coeff](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): after translation, the Taylor expansion of the original function already agrees with it near the center; no claim of agreement on every other component of the overlap is needed.
+- [Holomorphic functions of several variables are smooth](../../complex-analysis/several-complex-variables/regularity-of-holomorphic-functions-of-several-v/cont-diff-on-infty-of-differentiable-on.md)
+- [Analytic At of differentiable On of mem nhds](../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-at-of-differentiable-on-of-mem.md)
+- [Iterated Fréchet derivatives of an analytic map are analytic](iterated-derivatives-of-an-analytic-map.md)
+- [Joint analyticity of multilinear evaluation](multilinear-evaluation.md)
+- [Substitution preserves local analyticity](../../calculus-in-normed-spaces/analytic-maps/composition-of-analytic-maps/substitution-preserves-local-analyticity.md)
+- [A function analytic at each point of a set is differentiable on it](../../calculus-in-normed-spaces/smooth-maps/analytic-on-nhd-differentiable-on.md)
+- [Iterated FDeriv comp add continuous Linear Map](../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/iterated-fderiv-comp-add-continuous-line.md)
+- [The iterated derivative as a sum over permutations](symmetrising-a-multilinear-coefficient.md)
+- [Tail of a geometric series](../convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md)
+- [The geometric series on the unit polydisc](the-geometric-series-on-the-unit-polydisc.md)
+- [The Weierstrass bound for an indexed family](../convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md)
+- [Weierstrass M-test: normal convergence implies uniform convergence](../convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
+- [Weierstrass convergence theorem in several variables](../../complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md)
+- [Eventually has Sum taylor Coeff](../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md)
 
 ## Expansion
 
-Attach the sharp multi-index Cauchy estimate of Proposition 1.2.2 (p. 22) at each $q\in K$, with bound $M/r^\alpha$ for the normalized coefficient on the polydisc of polyradius $r$.
+The sharp multi-index Cauchy estimate at the center of a polydisc (Proposition 1.2.2, p. 22): $|\partial^\alpha f(q)/\alpha!|\le M/r^\alpha$ for every $q\in K$ and every multi-index $\alpha$.
 
 ## Related topics
 

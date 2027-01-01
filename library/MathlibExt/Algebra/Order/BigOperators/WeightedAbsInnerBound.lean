@@ -15,11 +15,12 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # A Bombieri-type bound for sums of absolute inner products
 
-For nonnegative weights `w` on a finite type `κ`, vectors `a i : κ → ℝ` and a unit vector `φ` for
-the weighted inner product `⟨f, g⟩_w = ∑ x, w x * f x * g x`,
-`(∑ i, |⟨a i, φ⟩_w|) ^ 2 ≤ ∑ i, ∑ j, |⟨a i, a j⟩_w|`. Choosing signs `ε i` with
-`|⟨a i, φ⟩_w| = ε i ⟨a i, φ⟩_w`, the left side is `⟨∑ ε i a i, φ⟩_w ^ 2`, which Cauchy–Schwarz
-bounds by `‖∑ ε i a i‖_w ^ 2 ≤ ∑ i j |⟨a i, a j⟩_w|`.
+For nonnegative weights `w` on a finite type `κ`, vectors `a i : κ → ℝ` and a vector `φ` of norm at
+most `1` for the weighted inner product `⟨f, g⟩_w = ∑ x, w x * f x * g x` (that is,
+`∑ x, w x * φ x ^ 2 ≤ 1`), `(∑ i, |⟨a i, φ⟩_w|) ^ 2 ≤ ∑ i, ∑ j, |⟨a i, a j⟩_w|`. The usual
+statement for a unit vector `φ` (`∑ x, w x * φ x ^ 2 = 1`) is the special case. Choosing signs
+`ε i` with `|⟨a i, φ⟩_w| = ε i ⟨a i, φ⟩_w`, the left side is `⟨∑ ε i a i, φ⟩_w ^ 2`, which
+Cauchy–Schwarz bounds by `‖∑ ε i a i‖_w ^ 2 ‖φ‖_w ^ 2 ≤ ‖∑ ε i a i‖_w ^ 2 ≤ ∑ i j |⟨a i, a j⟩_w|`.
 
 ## Main results
 
@@ -30,13 +31,14 @@ bounds by `‖∑ ε i a i‖_w ^ 2 ≤ ∑ i j |⟨a i, a j⟩_w|`.
 
 namespace Finset
 
-/-- If `w ≥ 0` and `∑ x, w x * φ x ^ 2 = 1`, then
-`(∑ i, |∑ x, w x * a i x * φ x|) ^ 2 ≤ ∑ i, ∑ j, |∑ x, w x * a i x * a j x|`. -/
+/-- If `w ≥ 0` and `∑ x, w x * φ x ^ 2 ≤ 1`, then
+`(∑ i, |∑ x, w x * a i x * φ x|) ^ 2 ≤ ∑ i, ∑ j, |∑ x, w x * a i x * a j x|`. The unit-vector case
+`∑ x, w x * φ x ^ 2 = 1` is the special case. -/
 theorem sq_sum_abs_weighted_inner_le
     {ι κ : Type*} [Fintype ι] [Fintype κ]
     (w : κ → ℝ) (hw : ∀ x, 0 ≤ w x)
     (a : ι → κ → ℝ) (φ : κ → ℝ)
-    (hφ : ∑ x, w x * (φ x) ^ 2 = 1) :
+    (hφ : ∑ x, w x * (φ x) ^ 2 ≤ 1) :
     (∑ i, |∑ x, w x * a i x * φ x|) ^ 2 ≤
       ∑ i, ∑ j, |∑ x, w x * a i x * a j x| := by
   let b : ι → ℝ := fun i => ∑ x, w x * a i x * φ x
@@ -81,7 +83,7 @@ theorem sq_sum_abs_weighted_inner_le
     rw [Finset.mul_sum]
   have hexpand :
       (∑ x, w x * (g x - S * φ x) ^ 2) =
-        (∑ x, w x * (g x) ^ 2) - S ^ 2 := by
+        (∑ x, w x * (g x) ^ 2) - 2 * S * S + S ^ 2 * (∑ x, w x * (φ x) ^ 2) := by
     calc
       (∑ x, w x * (g x - S * φ x) ^ 2) =
           ∑ x, (w x * (g x) ^ 2 -
@@ -98,13 +100,12 @@ theorem sq_sum_abs_weighted_inner_le
             2 * S * (∑ x, w x * g x * φ x) +
             S ^ 2 * (∑ x, w x * (φ x) ^ 2) := by
         rw [hsum_const_mul, hsum_const_mul]
-      _ = (∑ x, w x * (g x) ^ 2) - S ^ 2 := by
-        rw [hinner, hφ]
-        ring
+      _ = (∑ x, w x * (g x) ^ 2) - 2 * S * S + S ^ 2 * (∑ x, w x * (φ x) ^ 2) := by
+        rw [hinner]
   have hCS : S ^ 2 ≤ ∑ x, w x * (g x) ^ 2 := by
     have h := hsquares
     rw [hexpand] at h
-    linarith
+    nlinarith [mul_nonneg (sq_nonneg S) (sub_nonneg.2 hφ)]
   have hg_sq (x : κ) :
       g x ^ 2 =
         ∑ i, ∑ j, (σ i * σ j) * (a i x * a j x) := by

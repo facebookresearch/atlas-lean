@@ -19,4 +19,5 @@
 
 - [Simulation-based calibration: conditional no-ties and randomized ranks](simulation-based-calibration-rank-uniformity-und.md)
 
-- [Bernstein–von Mises for the Beta–Binomial allele-frequency posterior](bernstein-von-mises-for-the-beta-binomial-allele.md)
+- [Scalar Bernstein–von Mises theorem with a quadratic expansion](scalar-bernstein-von-mises-quadratic-expansion.md)
+- [Bernstein–von Mises for the Beta–Binomial allele-frequency posterior](beta-binomial-posterior-normal-limit.md)

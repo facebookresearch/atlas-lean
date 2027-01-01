@@ -25,6 +25,10 @@ and report $\mathbb{P}\{\sigma^2\chi^2_{(\nu)} \ge \hat C\}$.
 ## Depends on
 
 - [Permutation moments of gene-level covariance statistics](permutation-moments-of-gene-level-covariance-statistics.md)
+- [Mean under permutation](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/expect-beta.md)
+- [Mixed second moment under permutation](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/expect-beta-mul.md)
+- [Covariance under permutation](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/covariance-beta.md)
+- [Covariance of the squared statistics](../../../../Probability/hypothesis-testing/rank-and-permutation-tests/permutation-tests/covariance-beta-sq.md)
 
 ## Expansion
 

@@ -7,9 +7,11 @@ If $L$ is a branch of the logarithm on a region $U$, then for each $z\in U$ ther
 - [Branch of the complex logarithm](branch-of-the-complex-logarithm.md)
 - [Principal logarithm](principal-logarithm.md)
 
-## Expansion
+## Proof depends on
 
-Attach the characterization of equal exponential values used in §3.5 between Definitions 3.5.1 and 3.5.2 (p. 51).
+- [Equality of complex exponential values](equality-of-complex-exponential-values.md)
+- [Exponential of the principal logarithm](exponential-of-the-principal-logarithm.md)
+- [Fibres of the complex exponential](../real-and-complex-exponential-functions/fibres-of-the-complex-exponential.md)
 
 ## Sources
 

@@ -85,12 +85,19 @@ def atomicAgenda {Atom : Type u} (Y : Agenda Atom) : Set Atom :=
 irrelevant alternatives, responsiveness, anonymity, systematicity, weak responsiveness and
 dictatorship; the record itself imposes no condition on them. -/
 structure AggregationPredicates where
+  /-- The proposition labelled atomic closure of the agenda. -/
   atomicallyClosed : Prop
+  /-- The proposition labelled independence of irrelevant alternatives. -/
   independent : Prop
+  /-- The proposition labelled responsiveness. -/
   responsive : Prop
+  /-- The proposition labelled anonymity. -/
   anonymous : Prop
+  /-- The proposition labelled systematicity. -/
   systematic : Prop
+  /-- The proposition labelled weak responsiveness. -/
   weaklyResponsive : Prop
+  /-- The proposition labelled dictatorship. -/
   dictatorship : Prop
 
 /-- **Valuation aggregation in Post's many-valued logic.** For a nonempty finite

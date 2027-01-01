@@ -15,9 +15,9 @@ public import Mathlib.Algebra.Order.Field.Rat
 /-!
 # CONTINUOUS MULTIPLE CHOICE KNAPSACK: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+Definitions for CONTINUOUS MULTIPLE CHOICE KNAPSACK, used by
+`CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackMemNP` and
+`CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackHardness`.
 `ContinuousMultipleChoiceKnapsackTwoElementBlocksDefs` builds on them.
 
 INSTANCE: a finite set `U`, for each `u ∈ U` a size `s(u) ∈ ℤ⁺` and a value `v(u) ∈ ℤ⁺`, a

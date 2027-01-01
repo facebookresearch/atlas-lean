@@ -963,14 +963,6 @@ private theorem numeralCode_eq_some_iff (n k : ℕ) : numeralCode n = some k ↔
     rw [hk]
     simp only [numeralCode, Nat.bodd_bit, Nat.div2_bit, Bool.cond_true]
 
-private def termToken (A : FiniteAlphabet L) (k : ℕ) (t : L.Term (Empty ⊕ Fin k)) : ℕ :=
-  letI := functionEncoding A
-  2 * Nat.pair k (Encodable.encode (t.listEncode.map Encodable.encode))
-
-private theorem termCodeScope_termToken (A : FiniteAlphabet L) (k : ℕ)
-    (t : L.Term (Empty ⊕ Fin k)) : A.termCodeScope (A.termToken k t) = some k :=
-  (A.termCodeScope_eq_some_iff _ k).mpr ⟨t, rfl⟩
-
 private def termCodesAtBy (scope : ℕ → Option ℕ) (k : ℕ) (xs : List ℕ) : Bool :=
   xs.all fun x => decide (scope x = some k)
 
@@ -979,9 +971,6 @@ private theorem primrec_termCodesAtBy {scope : ℕ → Option ℕ} (hs : Primrec
   (Primrec.list_all Primrec.snd
     ((Primrec.eq.comp (hs.comp Primrec.snd)
       (Primrec.option_some.comp (Primrec.fst.comp Primrec.fst))).decide).to₂).to₂
-
-private def termCodesAt (A : FiniteAlphabet L) : ℕ → List ℕ → Bool :=
-  termCodesAtBy A.termCodeScope
 
 private theorem termCodesAtBy_iff {scope : ℕ → Option ℕ} {k : ℕ} {β : Type*}
     (code : β → ℕ) (reader : ∀ n, scope n = some k ↔ ∃ t, code t = n) (xs : List ℕ) :
@@ -1001,18 +990,9 @@ private theorem termCodesAtBy_iff {scope : ℕ → Option ℕ} {k : ℕ} {β : T
     simp only [termCodesAtBy, List.all_map, Function.comp_def, readCode,
       decide_true, List.all_eq_true, implies_true]
 
-private theorem termCodesAt_iff (A : FiniteAlphabet L) (k : ℕ) (xs : List ℕ) :
-    A.termCodesAt k xs = true ↔ ∃ ts : List (L.Term (Empty ⊕ Fin k)),
-      ts.map (A.termToken k) = xs := by
-  refine termCodesAtBy_iff (A.termToken k) (fun n => ?_) xs
-  simpa only [termToken, eq_comm] using A.termCodeScope_eq_some_iff n k
-
 -- A relation label's arity bounds the block of following term tokens, all of the given scope.
 private def relationArgumentsOKBy (scope : ℕ → Option ℕ) (p : ℕ × ℕ) (xs : List ℕ) : Bool :=
   decide (p.2 ≤ xs.length) && termCodesAtBy scope p.1 (xs.take p.2)
-
-private def relationArgumentsOK (A : FiniteAlphabet L) (p : ℕ × ℕ) (xs : List ℕ) : Bool :=
-  decide (p.2 ≤ xs.length) && A.termCodesAt p.1 (xs.take p.2)
 
 private theorem primrec_relationArgumentsOKBy {scope : ℕ → Option ℕ} (hs : Primrec scope) :
     Primrec₂ (relationArgumentsOKBy scope) :=
@@ -1026,13 +1006,6 @@ private def readRelationBlockBy (readScope : ℕ → Option ℕ) (arity : ℕ) (
     Option (ℕ × List ℕ) := do
   let scope ← xs.head?.bind numeralCode
   bif relationArgumentsOKBy readScope (scope, arity) xs.tail then
-    some (scope + 2, xs.tail.drop arity)
-  else none
-
-private def readRelationBlock (A : FiniteAlphabet L) (arity : ℕ) (xs : List ℕ) :
-    Option (ℕ × List ℕ) := do
-  let scope ← xs.head?.bind numeralCode
-  bif A.relationArgumentsOK (scope, arity) xs.tail then
     some (scope + 2, xs.tail.drop arity)
   else none
 
@@ -1053,18 +1026,12 @@ private theorem primrec_readRelationBlockBy {readScope : ℕ → Option ℕ} (hs
     (Primrec.list_head?.comp Primrec.snd).option_bind (primrec_numeralCode.comp Primrec.snd).to₂
   exact (header.option_bind step).to₂
 
-private theorem primrec_readRelationBlock (A : FiniteAlphabet L) : Primrec₂ A.readRelationBlock :=
-  primrec_readRelationBlockBy A.primrec_termCodeScope
-
 -- The equality production is two adjacent scoped terms, with no extra equality tag.
 private def readEqualityBlockBy (readScope : ℕ → Option ℕ) (n : ℕ) (xs : List ℕ) :
     Option (ℕ × List ℕ) := do
   let scope ← readScope n
   let m ← xs.head?
   if readScope m = some scope then some (scope + 2, xs.tail) else none
-
-private def readEqualityBlock (A : FiniteAlphabet L) : ℕ → List ℕ → Option (ℕ × List ℕ) :=
-  readEqualityBlockBy A.termCodeScope
 
 private theorem primrec_readEqualityBlockBy {readScope : ℕ → Option ℕ} (hs : Primrec readScope) :
     Primrec₂ (readEqualityBlockBy readScope) := by
@@ -1088,11 +1055,6 @@ private def normalizeFormulaHeadBy (A : FiniteAlphabet L) (scope : ℕ → Optio
     (A.relationCodeDemand n).bind (readRelationBlockBy scope · xs)) <|>
       readEqualityBlockBy scope n xs
 
-private def normalizeFormulaHead (A : FiniteAlphabet L) (n : ℕ) (xs : List ℕ) :
-    Option (ℕ × List ℕ) :=
-  ((numeralCode n).map (·, xs) <|>
-    (A.relationCodeDemand n).bind (A.readRelationBlock · xs)) <|> A.readEqualityBlock n xs
-
 private theorem primrec_normalizeFormulaHeadBy (A : FiniteAlphabet L) {scope : ℕ → Option ℕ}
     (hs : Primrec scope) : Primrec₂ (A.normalizeFormulaHeadBy scope) := by
   let X := ℕ × List ℕ
@@ -1105,10 +1067,6 @@ private theorem primrec_normalizeFormulaHeadBy (A : FiniteAlphabet L) {scope : �
       ((primrec_readRelationBlockBy hs).comp Primrec.snd (Primrec.snd.comp Primrec.fst)).to₂
   exact (Primrec.option_orElse.comp (Primrec.option_orElse.comp a b)
     ((primrec_readEqualityBlockBy hs).comp Primrec.fst Primrec.snd)).to₂
-
-private theorem primrec_normalizeFormulaHead (A : FiniteAlphabet L) :
-    Primrec₂ A.normalizeFormulaHead :=
-  A.primrec_normalizeFormulaHeadBy A.primrec_termCodeScope
 
 -- A checked relation block reconstructs the exact typed argument vector, not just a scope.
 private theorem relationArgumentsOKBy_exact {scope : ℕ → Option ℕ} {k m : ℕ}
@@ -1131,13 +1089,6 @@ private theorem relationArgumentsOKBy_exact {scope : ℕ → Option ℕ} {k m : 
       simp [args]
   refine ⟨args, ?_⟩
   rw [← List.map_map, hargs, hts, List.take_append_drop]
-
-private theorem relationArgumentsOK_exact (A : FiniteAlphabet L) {k m : ℕ} {xs : List ℕ}
-    (h : A.relationArgumentsOK (k, m) xs = true) :
-    ∃ args : Fin m → L.Term (Empty ⊕ Fin k),
-      xs = ((List.finRange m).map (A.termToken k ∘ args)) ++ xs.drop m := by
-  refine relationArgumentsOKBy_exact (A.termToken k) (fun n => ?_) h
-  simpa only [termToken, eq_comm] using A.termCodeScope_eq_some_iff n k
 
 private theorem normalizeFormulaHeadBy_numeral (A : FiniteAlphabet L)
     (scope : ℕ → Option ℕ) (k : ℕ) (xs : List ℕ) :
@@ -1237,19 +1188,12 @@ private theorem normalizeFormulaHeadBy_length_le (A : FiniteAlphabet L)
           rw [← hdrop, List.length_drop, List.length_tail]
           omega
 
-private theorem normalizeFormulaHead_length_le (A : FiniteAlphabet L) {n k : ℕ}
-    {xs rest : List ℕ} (h : A.normalizeFormulaHead n xs = some (k, rest)) :
-    rest.length ≤ xs.length := A.normalizeFormulaHeadBy_length_le (reader := A.termCodeScope) h
-
 -- Accumulate normalized productions in reverse order so leaves are later read before parents.
 private def normalizeStepBy (head : ℕ → List ℕ → Option (ℕ × List ℕ))
     (p : List ℕ × List ℕ) : Option (List ℕ × List ℕ) :=
   match p.1 with
   | [] => some p
   | n :: xs => (head n xs).map fun q => (q.2, q.1 :: p.2)
-
-private def normalizeStep (A : FiniteAlphabet L) : List ℕ × List ℕ → Option (List ℕ × List ℕ) :=
-  normalizeStepBy A.normalizeFormulaHead
 
 private theorem primrec_normalizeStepBy {head : ℕ → List ℕ → Option (ℕ × List ℕ)}
     (hhead : Primrec₂ head) : Primrec (normalizeStepBy head) := by
@@ -1271,16 +1215,6 @@ private def normalizeRunBy (head : ℕ → List ℕ → Option (ℕ × List ℕ)
   | 0 => some (xs, [])
   | fuel + 1 => (normalizeRunBy head xs fuel).bind (normalizeStepBy head)
 
-private def normalizeRun (A : FiniteAlphabet L) (xs : List ℕ) : ℕ → Option (List ℕ × List ℕ)
-  | 0 => some (xs, [])
-  | fuel + 1 => (A.normalizeRun xs fuel).bind A.normalizeStep
-
-private theorem normalizeRun_eq_normalizeRunBy (A : FiniteAlphabet L) (xs : List ℕ) (fuel : ℕ) :
-    A.normalizeRun xs fuel = normalizeRunBy A.normalizeFormulaHead xs fuel := by
-  induction fuel with
-  | zero => rfl
-  | succ fuel ih => rw [normalizeRun, normalizeRunBy, ih]; rfl
-
 private theorem primrec_normalizeRunBy {head : ℕ → List ℕ → Option (ℕ × List ℕ)}
     (hhead : Primrec₂ head) : Primrec₂ (normalizeRunBy head) := by
   have hstep : Primrec (fun p : List ℕ × (ℕ × Option (List ℕ × List ℕ)) =>
@@ -1300,18 +1234,11 @@ private def normalizeTokensBy (head : ℕ → List ℕ → Option (ℕ × List �
     (xs : List ℕ) : Option (List ℕ) :=
   (normalizeRunBy head xs xs.length).bind fun p => if p.1 = [] then some p.2 else none
 
-private def normalizeTokens (A : FiniteAlphabet L) (xs : List ℕ) : Option (List ℕ) :=
-  (A.normalizeRun xs xs.length).bind fun p => if p.1 = [] then some p.2 else none
-
 private theorem primrec_normalizeTokensBy {head : ℕ → List ℕ → Option (ℕ × List ℕ)}
     (hhead : Primrec₂ head) : Primrec (normalizeTokensBy head) :=
   ((primrec_normalizeRunBy hhead).comp Primrec.id Primrec.list_length).option_bind
     (Primrec.ite (Primrec.eq.comp (Primrec.fst.comp Primrec.snd) (Primrec.const []))
       (Primrec.option_some.comp (Primrec.snd.comp Primrec.snd)) (Primrec.const none)).to₂
-
-private theorem primrec_normalizeTokens (A : FiniteAlphabet L) : Primrec A.normalizeTokens := by
-  refine (primrec_normalizeTokensBy A.primrec_normalizeFormulaHead).of_eq fun xs => ?_
-  simp only [normalizeTokens, normalizeTokensBy, A.normalizeRun_eq_normalizeRunBy]
 
 private abbrev FormulaHeadReader := ℕ → List ℕ → Option (ℕ × List ℕ)
 
@@ -1323,8 +1250,6 @@ private inductive LexesPrefixBy (readHead : FormulaHeadReader) :
       (read : readHead n tail = some (k, middle))
       (more : LexesPrefixBy readHead middle tags rest) :
         LexesPrefixBy readHead (n :: tail) (k :: tags) rest
-
-private abbrev LexesPrefix (A : FiniteAlphabet L) := LexesPrefixBy A.normalizeFormulaHead
 
 private theorem LexesPrefixBy.tags_length_le {readHead : FormulaHeadReader}
     (short : ∀ {n k : ℕ} {xs rs : List ℕ}, readHead n xs = some (k, rs) → rs.length ≤ xs.length)
@@ -1368,11 +1293,6 @@ private theorem normalizeTokensBy_of_lexes {readHead : FormulaHeadReader}
   have hf : advanceLexer readHead (some ([], tags.reverse)) = some ([], tags.reverse) := rfl
   rw [Function.iterate_fixed hf]
   rfl
-
-private theorem normalizeTokens_of_lexes {A : FiniteAlphabet L} {raw tags : List ℕ}
-    (h : LexesPrefix A raw tags []) : A.normalizeTokens raw = some tags.reverse := by
-  rw [normalizeTokens, A.normalizeRun_eq_normalizeRunBy, ← normalizeTokensBy]
-  exact normalizeTokensBy_of_lexes A.normalizeFormulaHead_length_le h
 
 private theorem LexesPrefixBy.trans {readHead : FormulaHeadReader}
     {raw tags middle next rest : List ℕ}
@@ -1418,11 +1338,6 @@ private theorem lexesPrefixBy_of_normalizeTokensBy {readHead : FormulaHeadReader
     subst rev
     exact lexesPrefixBy_of_normalizeRunBy hp
   · contradiction
-
-private theorem lexesPrefix_of_normalizeTokens {A : FiniteAlphabet L} {raw rev : List ℕ}
-    (h : A.normalizeTokens raw = some rev) : LexesPrefix A raw rev.reverse [] := by
-  rw [normalizeTokens, A.normalizeRun_eq_normalizeRunBy, ← normalizeTokensBy] at h
-  exact lexesPrefixBy_of_normalizeTokensBy h
 
 -- Implication takes two operands at the same scope. Keep their common scope.
 private def reduceImpScope (stack : List ℕ) : Option (List ℕ) := do
@@ -1477,17 +1392,6 @@ private theorem primrec_formulaScopes : Primrec formulaScopes := by
     Primrec.snd.comp (Primrec.snd.comp Primrec.fst)
   have step := state.option_bind (primrec_reduceFormulaScope.comp Primrec.snd tok).to₂
   exact Primrec.list_foldl Primrec.id (Primrec.const (some [])) step.to₂
-
--- Accept exactly a complete reduction to one scope-zero formula.
-private def parsesSentenceCode (A : FiniteAlphabet L) (n : ℕ) : Bool :=
-  decide (((Encodable.decode₂ (List ℕ) n).bind A.normalizeTokens).bind formulaScopes = some [0])
-
-private theorem primrec_parsesSentenceCode (A : FiniteAlphabet L) :
-    Primrec A.parsesSentenceCode := by
-  have normalized := (Primrec.decode₂ : Primrec (Encodable.decode₂ (List ℕ))).option_bind
-    (A.primrec_normalizeTokens.comp Primrec.snd).to₂
-  have closedScopes := normalized.option_bind (primrec_formulaScopes.comp Primrec.snd).to₂
-  exact (Primrec.eq.comp closedScopes (Primrec.const (some [0]))).decide
 
 -- Using the same alphabet coding for every scope and choice of free variables lets proof
 -- certificates compare formulas by their numeric codes, not by a caller-supplied equality.
@@ -1559,17 +1463,6 @@ private theorem encode_openTermLetter (A : FiniteAlphabet L) {k : ℕ}
     letI := relationEncoding A
     Encodable.encode (.inl ⟨k, t⟩ : FormulaLetter L ℕ) = A.openTermToken t :=
   A.encode_scopedTermLetter t
-
-private theorem encode_termLetter (A : FiniteAlphabet L) {k : ℕ}
-    (t : L.Term (Empty ⊕ Fin k)) :
-    letI := functionEncoding A
-    letI := relationEncoding A
-    Encodable.encode (.inl ⟨k, t⟩ : FormulaLetter L Empty) = A.termToken k t := by
-  let _ := functionEncoding A
-  let _ := relationEncoding A
-  change 2 * Nat.pair k (Encodable.encode t.listEncode) = A.termToken k t
-  rw [encode_list_map_codes]
-  rfl
 
 private theorem encode_relationLetter (A : FiniteAlphabet L) {α : Type*} [Encodable α]
     {m : ℕ} (r : L.Relations m) :
@@ -1807,11 +1700,6 @@ private theorem normalizeFormulaHeadBy_exact (A : FiniteAlphabet L) {α : Type*}
               hrn, hcode]
             exact congrArg (fun l => _ :: _ :: l) htail
 
-private theorem normalizeFormulaHead_exact (A : FiniteAlphabet L) {n tag : ℕ}
-    {xs rest : List ℕ} (h : A.normalizeFormulaHead n xs = some (tag, rest)) :
-    ∃ ts, n :: xs = ts ++ rest ∧ FormulaProduction A Empty tag ts :=
-  A.normalizeFormulaHeadBy_exact A.exactTermScope_closed h
-
 private theorem LexesPrefixBy.productions {A : FiniteAlphabet L} {α : Type*} [Encodable α]
     {readScope : ℕ → Option ℕ} (reader : A.ExactTermScope α readScope)
     {raw tags rest : List ℕ}
@@ -1830,12 +1718,6 @@ private theorem LexesPrefixBy.productions {A : FiniteAlphabet L} {α : Type*} [E
       rcases List.mem_cons.mp hp with rfl | hp
       · exact hkey
       · exact hps _ hp
-
-private theorem LexesPrefix.productions {A : FiniteAlphabet L} {raw tags rest : List ℕ}
-    (h : LexesPrefix A raw tags rest) :
-    ∃ ps : List (ℕ × List ℕ), ps.map Prod.fst = tags ∧
-      raw = ps.flatMap Prod.snd ++ rest ∧ ∀ p ∈ ps, FormulaProduction A Empty p.1 p.2 :=
-  LexesPrefixBy.productions A.exactTermScope_closed h
 
 private abbrev FormulaStack (L : Language.{u, v}) (α : Type*) :=
   List (Σ k, L.BoundedFormula α k)
@@ -1932,11 +1814,6 @@ private theorem LexesPrefixBy.prependFormula (A : FiniteAlphabet L) {α : Type*}
       List.cons_append, A.encode_numeralLetter] using
       LexesPrefixBy.cons (A.normalizeFormulaHeadBy_numeral scope 1 _) (ih h)
 
-private theorem LexesPrefix.prependFormula (A : FiniteAlphabet L) {k : ℕ}
-    (φ : L.BoundedFormula Empty k) {raw tags rest : List ℕ} (h : LexesPrefix A raw tags rest) :
-    LexesPrefix A (A.boundedFormulaTokens φ ++ raw) (prefixScopeTags φ ++ tags) rest :=
-  LexesPrefixBy.prependFormula A A.exactTermScope_closed φ h
-
 private def sentenceTokens (A : FiniteAlphabet L) (φ : L.Sentence) : List ℕ :=
   letI := functionEncoding A
   letI := relationEncoding A
@@ -1965,16 +1842,6 @@ private theorem foldl_scopeTags {α : Type*} {k : ℕ} (φ : L.BoundedFormula α
     simp only [prefixScopeTags, List.reverse_cons, List.foldl_append, ih, List.foldl_cons,
       List.foldl_nil, Option.bind_some]
     simp [reduceFormulaScope, reduceAllScope]
-
-private theorem parsesSentenceCode_codeSentence (A : FiniteAlphabet L) (φ : L.Sentence) :
-    A.parsesSentenceCode (A.codeSentence φ) = true := by
-  have h := LexesPrefix.prependFormula A φ (LexesPrefixBy.nil [])
-  simp only [List.append_nil] at h
-  have hn : A.normalizeTokens (sentenceTokens A φ) = some (prefixScopeTags φ).reverse :=
-    normalizeTokens_of_lexes h
-  have hs : formulaScopes (prefixScopeTags φ).reverse = some [0] := foldl_scopeTags φ []
-  rw [parsesSentenceCode, codeSentence_tokens, Encodable.encodek₂]
-  simp only [Option.bind_some, hn, hs, decide_true]
 
 private def formulaCodeScopesBy (head : FormulaHeadReader) (n : ℕ) : Option (List ℕ) :=
   ((Encodable.decode₂ (List ℕ) n).bind (normalizeTokensBy head)).bind formulaScopes
@@ -2036,41 +1903,20 @@ private theorem openFormulaCodeScopes_eq_some_iff (A : FiniteAlphabet L) (n k : 
   ⟨A.formulaCodeScopesBy_sound A.exactTermScope_open,
     by rintro ⟨φ, rfl⟩; exact A.formulaCodeScopesBy_complete A.exactTermScope_open φ⟩
 
-private theorem parsesSentenceCode_sound (A : FiniteAlphabet L) {n : ℕ}
-    (h : A.parsesSentenceCode n = true) : ∃ φ : L.Sentence, A.codeSentence φ = n := by
-  have h' := of_decide_eq_true h
-  obtain ⟨raw, hraw, hnorm⟩ := Option.bind_eq_some_iff.mp
-    (show (Encodable.decode₂ (List ℕ) n).bind
-      (fun xs => (A.normalizeTokens xs).bind formulaScopes) = some [0] by
-      simpa only [Option.bind_assoc] using h')
-  obtain ⟨rev, hrev, hscope⟩ := Option.bind_eq_some_iff.mp hnorm
-  obtain ⟨ps, htags, hbytes, hvalid⟩ := (lexesPrefix_of_normalizeTokens hrev).productions
-  have he : (ps.map Prod.fst).reverse = rev := by rw [htags, List.reverse_reverse]
-  rw [← he, formulaScopes, List.foldl_reverse] at hscope
-  obtain ⟨stack, hs, hb⟩ := A.foldr_formulaScope_exact ps hvalid hscope
-  rcases stack with _ | ⟨⟨k, φ⟩, _ | ⟨x, more⟩⟩
-  · simp [stackScopes] at hs
-  · have hk : k = 0 := by simpa [stackScopes] using hs
-    subst k
-    refine ⟨φ, ?_⟩
-    have ht : sentenceTokens A φ = raw := by
-      change A.boundedFormulaTokens φ = raw
-      simpa only [stackTokens, List.flatMap_cons, List.flatMap_nil, List.append_nil] using
-        hb.trans (by simpa only [List.append_nil] using hbytes.symm)
-    rw [A.codeSentence_tokens, ht]
-    exact Encodable.decode₂_eq_some.mp hraw
-  · simp [stackScopes] at hs
-
 /-- The range of the fixed structural sentence numbering is computable. -/
 theorem computablePred_range_codeSentence (A : FiniteAlphabet L) :
     ComputablePred (· ∈ Set.range A.codeSentence) := by
-  let b : ℕ → Prop := fun n => A.parsesSentenceCode n = true
-  let _ : DecidablePred b := fun _ => inferInstanceAs (Decidable (_ = true))
-  have hc : Computable (fun n => decide (b n)) :=
-    A.primrec_parsesSentenceCode.to_comp.of_eq (fun n => by
-      cases hb : A.parsesSentenceCode n <;> simp [b, hb])
-  refine hc.computablePred.of_eq (fun n => ?_)
-  exact ⟨A.parsesSentenceCode_sound, by rintro ⟨φ, rfl⟩; exact A.parsesSentenceCode_codeSentence φ⟩
+  -- With no free variables, accept exactly one formula at scope zero.
+  have scopes := primrec_formulaCodeScopesBy
+    (A.primrec_normalizeFormulaHeadBy A.primrec_termCodeScope)
+  refine (Primrec.eq.comp scopes (Primrec.const (some [0]))).computablePred.of_eq fun n => ?_
+  constructor
+  · intro h
+    obtain ⟨φ, hφ⟩ := A.formulaCodeScopesBy_sound A.exactTermScope_closed h
+    exact ⟨φ, (A.codeSentence_tokens φ).trans hφ⟩
+  · rintro ⟨φ, rfl⟩
+    rw [A.codeSentence_tokens]
+    exact A.formulaCodeScopesBy_complete A.exactTermScope_closed φ
 
 /-- Zero encodes the empty token list, which is not the code of a sentence. -/
 theorem codeSentence_ne_zero (A : FiniteAlphabet L) (φ : L.Sentence) : A.codeSentence φ ≠ 0 := by

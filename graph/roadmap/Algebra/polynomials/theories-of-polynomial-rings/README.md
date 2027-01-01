@@ -4,3 +4,6 @@ Undecidability of the first-order theories of polynomial rings over nonzero inde
 
 - [Polynomial rings over reduced indecomposable rings have undecidable theories](reduced-indecomposable-polynomial-rings-are-undecidable.md)
 - [Polynomial rings over indecomposable rings have undecidable theories](indecomposable-polynomial-rings-are-undecidable.md)
+- [Reduction modulo the nilradical commutes with forming polynomial rings](polynomial-ring-reduction.md)
+- [The nilradical of a polynomial ring is uniformly definable](uniform-polynomial-nilradical.md)
+- [A definable ideal yields a one-dimensional interpretation of its quotient](interpretation-of-definable-quotients.md)

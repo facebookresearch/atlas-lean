@@ -29,7 +29,11 @@ How does a physiological quantity become a number on a device, and what evidence
 Use the worked first-reading comparison to check your method: subject 1 gives (503, −18) L/min. For the **second-reading assessment**, submit a 17-point difference-versus-mean plot, the mean difference, the sample standard deviation and the estimated limits. Explain whether the plot supports constant bias and spread. Compare both endpoints with the tolerance you recorded, explain why a small mean difference is insufficient, and state why this illustrative convenience sample cannot certify a device for a patient population.
 - [Forced expiratory volumes from a volume–time trace](forced-expiratory-volumes.md)
 
+- [The reported FEV₁/FVC ratio of a spirometry session](session-spirometry-ratio.md)
+
 - [A difference-versus-mean plot for two clinical devices](paired-device-differences.md)
+
+- [Estimated limits of agreement for paired devices](device-agreement-limits.md)
 
 - [The reflectance vanishes exactly at an impedance match](intensity-reflectance-eq-zero-iff.md)
 

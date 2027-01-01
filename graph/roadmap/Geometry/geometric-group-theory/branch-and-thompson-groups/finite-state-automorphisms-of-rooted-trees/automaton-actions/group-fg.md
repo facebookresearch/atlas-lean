@@ -1,3 +1,4 @@
-# Group fg
+# Characterization of finitely generated subgroups via finite generating sets
 
-The finite range of the state action generates the automaton group.
+Let $G$ be a group and $P$ a subgroup of $G$. Then $P$ is finitely generated if and only if
+there exists a finite subset $S \subseteq G$ whose generated subgroup equals $P$.

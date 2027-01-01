@@ -5,15 +5,11 @@ Let $\theta \in \mathbb{R}$, let $\Lambda \subseteq a\mathbb{Z} + b$ for some $a
 ## Depends on
 
 - [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
+- [Holomorphic phase retrieval in Bargmann–Fock space](holomorphic-phase-retrieval-on-bargmann-fock-space.md), for phase-retrieval uniqueness sets
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Define phase-retrieval uniqueness set for a complex vector space of entire functions (Liehr 2024, Section 1).
-- Prove that the exponential functions $z \mapsto e^{\xi z}$ for distinct $\xi \in \mathbb{C}$ are linearly independent over $\mathbb{C}$ (Lang 2005, Chapter VI, Theorem 4.1).
+- [Dedekind's independence of characters](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/dedekind-independence-of-characters.md), for exponentials with distinct exponents
 
 ## Sources
 

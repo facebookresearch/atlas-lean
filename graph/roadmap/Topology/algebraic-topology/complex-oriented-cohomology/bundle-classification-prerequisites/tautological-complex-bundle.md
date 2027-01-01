@@ -24,8 +24,8 @@ for the tautological bundle.
 
 ## Depends on
 
-- [Numerable covers and fibre bundles](numerable-bundles.md)
-- [Isomorphism classes of complex vector bundles](complex-bundle-classes.md)
+- [Numerable trivializations of a fibre bundle](numerable-trivializations-of-a-fibre-bundle.md)
+- [Complex vector bundles of fixed rank](complex-vector-bundles.md)
 - [Unitary frames of a complex vector bundle](unitary-frames.md)
 - [Direct limit of topological spaces](../../../general-topology/direct-limits-of-topological-spaces/space.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)

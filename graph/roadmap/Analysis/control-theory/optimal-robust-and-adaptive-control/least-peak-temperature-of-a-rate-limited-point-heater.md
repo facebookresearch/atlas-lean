@@ -26,16 +26,30 @@ Among schedules of the same budget, convergence of the peaks to the minimum forc
 
 - [Fundamental solution of the heat equation](../../partial-differential-equations/parabolic-equations/heat-equation/heat-kernel.md)
 - [The beta integral in terms of the gamma function](../../special-functions/gamma-function/gamma-beta-relation.md)
+- [Point-source temperature on the line as a limit of concentrating Duhamel sources](../../partial-differential-equations/parabolic-equations/heat-kernel-duhamel-integral/point-source-temperature-as-a-limit-of-concentrating-duhamel-sources.md): the source temperature is $Y_j/\sqrt{4\pi\kappa}$ with $\beta=\tfrac12$, and the source point is the hottest point.
+- [Complementary Abel kernels integrate to a beta constant, and the mass identity](../../harmonic-analysis/real-variable-methods/fractional-integration-and-riesz-potentials/abel-kernels-on-a-half-line/complementary-abel-kernels-and-the-mass-identity.md): the mass identity at every $t\le T$.
+- [Abel inversion of a continuous nondecreasing response with zero initial value](../../harmonic-analysis/real-variable-methods/fractional-integration-and-riesz-potentials/abel-kernels-on-a-half-line/abel-inversion-of-a-continuous-nondecreasing-response.md): the optimal rate inverts $V_M$, the cap inverts $C$, and responses determine rates.
+- [Hölder continuity of Abel responses of bounded rates](../../harmonic-analysis/real-variable-methods/fractional-integration-and-riesz-potentials/abel-kernels-on-a-half-line/holder-continuity-of-abel-responses-of-bounded-rates.md): $Y_j$ and $C$ are continuous.
+- [Uniform bound on truncated oscillatory Abel integrals](../../harmonic-analysis/real-variable-methods/fractional-integration-and-riesz-potentials/abel-kernels-on-a-half-line/uniform-bound-on-truncated-oscillatory-abel-integrals.md): oscillating perturbations have uniformly small responses.
+- [The Borel measure induced by a monotone right-continuous function](../../../MeasureTheory/measures/regular-measures/the-measure-associated-to-a-stieltjes-function/the-borel-measure-induced-by-a-monotone-right-co.md): the measures $dC$ and $dV_M$.
+- [Continuous functions equal almost everywhere agree everywhere](../../../MeasureTheory/measures/regular-measures/supports-and-positivity-of-measures/equality-of-continuous-functions-almost-everywhere.md): two continuous responses equal almost everywhere on $(0,T)$ are equal.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): continuity of $M\mapsto Q_{\max}(M)$ and of the masses.
+- [Monotone functions on a closed interval with a continuous pointwise limit converge uniformly](../../sequences-and-series/convergence/uniform-convergence/monotone-and-tendsto-uniformly-of-monoto.md): pointwise convergence of the nondecreasing cumulative masses to a continuous limit is uniform.
+- [Rectangle uniqueness for measures on $\mathbb{R}^d$](../../../MeasureTheory/measures/uniqueness-of-measures-on-euclidean-space/eq-of-forall-ioc-eq.md): with $d=1$, after extending by zero: finite measures agreeing on half-open intervals are equal, for $\mu_{V_M}=\mu_C$ on $[0,a)$ and for $d\mu_C=Js^{-1/2}ds$.
+- [Inverting sine on its increasing half-period](../../special-functions/elementary-transcendental-functions/principal-real-arcsine/inverting-sine-on-its-increasing-half-period.md): the upper limit $\arcsin\sqrt{a/t}$ of the sine substitution.
+- [Continuous linear maps commute with interval integrals](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md): taking the imaginary part through the integral for the oscillating perturbations.
+- [Change of variables in the Lebesgue integral on the line](../../real-functions/integration/change-of-variables-on-an-interval.md): the substitution $s=t\sin^2\theta$ in the constant-cap formula.
+- [Complex derivative of sine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-derivative-of-sine.md): the derivative of $\sin$, for that substitution.
+- [Sum of squares of complex sine and cosine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/sum-of-squares-of-complex-sine-and-cosine.md): $\sin^2\theta+\cos^2\theta=1$, for that substitution.
+- [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): a weighted integral of a nonnegative difference that vanishes forces the difference to vanish almost everywhere.
+- [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): the ceiling $M$ with $Q_{\max}(M)=Q$ exists.
+- [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrals of powers, and $C(t)=2J\sqrt t$ for a constant cap.
+- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the signed substitutions $u=t-s$ and $r=t-s$.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): for a constant cap, $dC=Js^{-1/2}ds$ on $[0,T]$.
 
 ## Expansion
 
-A good expansion links:
-
-- the temperature of a point source on the line as the limit of Duhamel's integral for concentrating sources, $\int_0^tG_{t-s}(x)j(s)\,ds$ with the Gaussian kernel $G_s$;
-- the complementary Abel kernel identity $\int_u^t(t-s)^{-\beta}(s-u)^{\beta-1}ds=B_\beta$ and the resulting mass identity $\int_0^tj=B_\beta^{-1}\int_0^t(t-s)^{-\beta}Y_j(s)\,ds$;
-- the Abel inversion of a continuous nondecreasing response $V$ with $V(0)=0$ by the Stieltjes formula for $j_*$, and injectivity of $j\mapsto Y_j$ on integrable rates;
-- Hölder continuity of $Y_j$ for bounded $j$;
-- a uniform bound $\omega^{-\beta}$ on truncated oscillatory Abel integrals $\int_A^B r^{\beta-1}e^{i\omega r}dr$.
+- Check the setting against Victor Ivrii, *Partial Differential Equations*, §3.1.3, (3.1.18)–(3.1.20), printed pp. 104–105, and §3.2.1, (3.2.2)–(3.2.3), printed p. 106.
 
 ## Sources
 

@@ -11,3 +11,5 @@ Representations of collections with their invariants, operations and worst-case 
 - [Range-query and spatial structures](range-query-and-spatial-structures/README.md)
 - [Disjoint sets and dynamic trees](disjoint-sets-and-dynamic-trees/README.md)
 - [Amortized, kinetic, retroactive and lower-bound structures](amortized-persistent-and-concurrent-structures/README.md)
+- [Binary search tree combinatorics and optimality](binary-search-tree-combinatorics-and-optimality/README.md)
+- [Hash-function independence and space bounds](hash-function-independence-and-space-bounds/README.md)

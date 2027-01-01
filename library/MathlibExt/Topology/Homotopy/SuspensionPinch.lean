@@ -14,6 +14,7 @@ public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
 public import Mathlib.CategoryTheory.Preadditive.Biproducts
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 import MathlibExt.Topology.Convenient.QuotientProduct
+import Mathlib.CategoryTheory.Preadditive.Opposite
 
 /-!
 # Pinch addition on maps out of a suspension
@@ -272,18 +273,6 @@ private theorem add_cov {D : Type*} [Category* D] [Preadditive D] {A W K : D}
   calc c ≫ m = (c ≫ (q ≫ i + r ≫ j)) ≫ m := by rw [total, Category.comp_id]
        _ = _ := by simp [Preadditive.comp_add, Preadditive.add_comp, ← Category.assoc, cq, cr]
 
-private theorem add_contra {D : Type*} [Category* D] [Preadditive D] {A W K : D}
-    (i j : W ⟶ A) (q r : A ⟶ W) (c : W ⟶ A) (m : K ⟶ W)
-    (hw : IsLimit (BinaryFan.mk i j)) (iq : q ≫ i = 𝟙 _) (ir : r ≫ i = 0)
-    (jq : q ≫ j = 0) (jr : r ≫ j = 𝟙 _) (cq : q ≫ c = 𝟙 _) (cr : r ≫ c = 𝟙 _) :
-    m ≫ c = m ≫ i + m ≫ j := by
-  have total : i ≫ q + j ≫ r = 𝟙 W := by
-    apply BinaryFan.IsLimit.hom_ext hw
-    · change _ ≫ i = 𝟙 W ≫ i; simp [Preadditive.add_comp, Category.assoc, iq, ir]
-    · change _ ≫ j = 𝟙 W ≫ j; simp [Preadditive.add_comp, Category.assoc, jq, jr]
-  calc m ≫ c = m ≫ (i ≫ q + j ≫ r) ≫ c := by rw [total, Category.id_comp]
-       _ = _ := by simp [Preadditive.comp_add, Preadditive.add_comp, Category.assoc, cq, cr]
-
 private theorem constant_inclusions : constant (S x) (S x) ≫ (coprod.inl : S x ⟶ W x) =
     constant (S x) (S x) ≫ coprod.inr := by
   apply Under.UnderMorphism.ext; apply TopCat.ext; intro z
@@ -311,18 +300,6 @@ private theorem cov_zero (F : P.FullSubcategory ⥤ D)
   have dr : F.map inside(coprod.inr, hs, hw) ≫ d = 0 := BinaryCofan.IsColimit.inr_desc hW _ _
   have e := congrArg (fun k ↦ k ≫ d) h
   simpa only [Category.assoc, dl, dr, Category.comp_id, comp_zero] using e
-
-private theorem contra_zero (F : P.FullSubcategoryᵒᵖ ⥤ D)
-    (hW : IsLimit (BinaryFan.mk (F.map inside(coprod.inl, hs, hw).op)
-      (F.map inside(coprod.inr, hs, hw).op))) :
-    F.map inside(constant (S x) (S x), hs, hs).op = 0 := by
-  have h := congrArg (fun k ↦ F.map (Quiver.Hom.op k)) (pair_eq x P hs hw)
-  simp only [op_comp, F.map_comp] at h
-  let d := BinaryFan.IsLimit.lift hW (𝟙 _) 0
-  have dl : d ≫ F.map inside(coprod.inl, hs, hw).op = 𝟙 _ := BinaryFan.IsLimit.lift_fst hW _ _
-  have dr : d ≫ F.map inside(coprod.inr, hs, hw).op = 0 := BinaryFan.IsLimit.lift_snd hW _ _
-  have e := congrArg (fun k ↦ d ≫ k) h
-  simpa only [← Category.assoc, dl, dr, Category.id_comp, zero_comp] using e
 
 /-- **Covariant homotopy and wedge axioms make suspension addition additive.** Let a
 covariant functor on a full subcategory of based spaces have values in a preadditive
@@ -375,22 +352,9 @@ theorem comap_sum (F : P.FullSubcategoryᵒᵖ ⥤ D)
       {ReducedSuspension.point x} → F.map inside(f, hs, hs).op = F.map inside(g, hs, hs).op)
     (f g : suspension x ⟶ K) :
     F.map inside(sum x f g, hs, hk).op =
-      F.map inside(f, hs, hk).op + F.map inside(g, hs, hk).op := by
-  have comp {A B Z : PointedTopCat.{u}} (ha : P A) (hb : P B) (hz : P Z) (i : A ⟶ B) (j : B ⟶ Z) :
-      F.map inside(j, hb, hz).op ≫ F.map inside(i, ha, hb).op = F.map inside(i ≫ j, ha, hz).op :=
-    (F.map_comp _ _).symm
-  have zero : F.map inside(constant (S x) (S x), hs, hs).op = 0 := contra_zero x P hs hw F hW
-  have ident : F.map inside(𝟙 (S x), hs, hs).op = 𝟙 _ := F.map_id _
-  have h := add_contra (F.map inside(coprod.inl, hs, hw).op) (F.map inside(coprod.inr, hs, hw).op)
-    (F.map inside(leftProj x, hw, hs).op) (F.map inside(rightProj x, hw, hs).op)
-    (F.map inside(pinch x, hs, hw).op) (F.map inside(coprod.desc f g, hw, hk).op) hW
-    (by rw [comp, leftProj, coprod.inl_desc, ident])
-    (by rw [comp, rightProj, coprod.inl_desc, zero])
-    (by rw [comp, leftProj, coprod.inr_desc, zero])
-    (by rw [comp, rightProj, coprod.inr_desc, ident])
-    (by rw [comp, hH _ (𝟙 _) (counit_left x), ident])
-    (by rw [comp, hH _ (𝟙 _) (counit_right x), ident])
-  simpa only [comp, pinch_desc, coprod.inl_desc, coprod.inr_desc] using h
+      F.map inside(f, hs, hk).op + F.map inside(g, hs, hk).op :=
+  congrArg Quiver.Hom.unop (map_sum x P hs hw hk F.rightOp (BinaryFan.IsLimit.op hW)
+    (fun a b h ↦ congrArg Quiver.Hom.op (hH a b h)) f g)
 
 end Functor
 end Topology.SuspensionPinch

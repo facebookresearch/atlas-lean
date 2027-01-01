@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/asymptotically-good-quantum-ldpc-codes/dual-tensor-code-as-an-orthogonal-complement.md"}], "id": "af_3c6dbf1e16cca4edcb00b4fe", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.dualTensorCode_eq_dual"}}]}

@@ -394,11 +394,6 @@ private theorem diag_identity (s : ℝ → ℝ → ℝ) (xs : ℝ) (h : IsSingul
   rw [deriv2_diagSum_zero s xs h.contDiff] at heq
   linarith
 
-private theorem P2P2_eq_deriv (s : ℝ → ℝ → ℝ)
-    (h : ContDiff ℝ 2 fun p : ℝ × ℝ => s p.1 p.2) (p : ℝ × ℝ) :
-    (fderiv ℝ (PD2 s) p) (0, 1) = deriv (fun y => PD2 s (p.1, y)) p.2 :=
-  (hasDerivAt_slice2 _ ((PD2_contDiff s h).differentiable one_ne_zero) p).deriv.symm
-
 private theorem hasDerivAt_gradient (s : ℝ → ℝ → ℝ) (xs : ℝ) (h : IsSingular s xs) :
     HasDerivAt (fitnessGradient s) (sxy s xs xs + syy s xs xs) xs := by
   exact (diagonal_identity_and_hasDerivAt h).2

@@ -22,11 +22,13 @@ Powers are interpreted as monomials: an exponent zero gives the constant $1$, in
 - [Discrete generator and limiting seed-bank operator](discrete-generator-and-limiting-seed-bank-operator.md).
 - The block-counting process of [Seed-bank coalescent](seed-bank-coalescent-active-dormant-lineages.md).
 - The proof of Theorem 2.8 in Section 2.2 of the source.
-- Uniqueness in law of solutions of the seed-bank diffusion equations, which the source obtains from the result it cites as Ethier–Kurtz, Chapter 8, Proposition 2.4; see [Uniqueness for martingale problems by duality](../../../../Probability/markov-chains/martingale-problems/uniqueness-of-martingale-problems-by-duality.md).
-
-## Expansion
-
-Extract the generator calculation on $(x,y)\mapsto x^ny^m$ and the argument passing from generator duality to the moment identity from the proof of Theorem 2.8. State each proof step on its own dependency page, including the cases of zero exponents.
+- Uniqueness in law of solutions of the seed-bank diffusion equations, which the source obtains from the result it cites as Ethier–Kurtz, Chapter 8, Proposition 2.4; see [Uniqueness for martingale problems on a metric space by duality](../../../../Probability/markov-chains/martingale-problems/uniqueness-for-martingale-problems-on-a-metric-space-by-duality.md).
+- [Generator identity on seed-bank monomials](generator-identity-on-seed-bank-monomials.md).
+- [Multidimensional Itô formula and covariation](../../../../Probability/stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md).
+- [Martingale property of the Itô integral for progressive integrands](../../../../Probability/stochastic-calculus/it-integral/martingale-ito-integral-of-is-progressiv.md).
+- [Non-explosion of a finite chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ae-tendsto-ctmc-jump-time.md).
+- [Compensated-generator martingale of a finite chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/compensated-generator-martingale-of-finite-ctmc.md).
+- [The duality identity for two martingale problems with dual generators](../../../../Probability/markov-chains/martingale-problems/duality-identity-from-dual-generators.md).
 
 ## Sources
 

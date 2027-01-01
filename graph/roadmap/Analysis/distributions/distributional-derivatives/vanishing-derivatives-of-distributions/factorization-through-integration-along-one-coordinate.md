@@ -15,18 +15,17 @@ Fix an integer $n\ge1$. Let $T\in\mathcal D'(\mathbb R^n)$ be a distribution: a 
 - [Complex Distribution](../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md)
 - [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Mixed Partial](../../spaces-of-test-functions/mixed-partial.md)
-- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
+- [Lebesgue measure of a closed interval](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/closed-interval.md): $dz$ is Lebesgue measure on the line, which gives each interval its length.
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Compactly supported primitive after subtracting the coordinate integral](compactly-supported-primitive-of-a-corrected-test-function.md)
 - [Standard Friedrichs mollifier on Euclidean space](../../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): a test of integral one on the line.
-- [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md): continuity when adjoining the fixed test in the last coordinate.
-
-## Expansion
-
-Attach smoothness and compact support of the coordinate integral as a test function (Kunzinger, Corollary 3.6.6(i), p. 51); for the reverse direction the integral of a compactly supported first derivative on the line vanishes.
+- [Variable-order neighbourhoods in the space of test functions](../../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): the topology of the test space, the finest locally convex one for which every fixed-support inclusion is continuous.
+- [Smoothness of compactly supported parameter integrals](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/smoothness-of-parameter-integrals/cont-diff-integral-smul-comp-of-cont-dif.md): smoothness of the coordinate integral.
+- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): compactness of the projected support.
+- [Integral of the derivative on a ray for a compactly supported function](../../../harmonic-analysis/real-variable-methods/integral-of-the-derivative-on-a-ray-for-a-compactly-supported-function.md): the integral of a compactly supported first derivative.
 
 ## Sources
 

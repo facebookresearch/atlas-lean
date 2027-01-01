@@ -37,7 +37,8 @@ Given that characterized calculus, the rational category, effective Karoubi
 motives, linear Betti functor and projector-range functor are completed.
 The projector carrier is exactly the range of the constructed Betti action.
 The Künneth map is also the actual finite sum of tensor products of pulled
-classes and cup product; its bijectivity is requested separately.
+classes and cup product; its bijectivity is proved in
+`MathlibExt.AlgebraicGeometry.BettiKunneth`.
 
 References: Fulton, *Intersection Theory*, §16.1 and §19.1; Stacks Tags
 0FG0 and 0FHL. Tate inversion, mixed motives and arithmetic comparison are

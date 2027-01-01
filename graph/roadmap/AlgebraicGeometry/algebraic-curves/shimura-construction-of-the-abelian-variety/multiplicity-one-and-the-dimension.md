@@ -29,6 +29,9 @@ The hypotheses on $(A', \nu', \theta')$ are conditions (i) and (ii) of Shimura's
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md)
 - [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](cusp-forms-as-one-forms-on-the-modular-jacobian.md)
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md)
+- [The factorization $T_n=T_m T_q$ on cusp forms](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-t.md), with $q$ the largest divisor of $n$ prime to $N$ and $m=n/q$
+- [Period-one Fourier coefficients at infinity](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/q-coeff.md)
+- [Normalized common eigenfunctions of the $T_n$](../../../NumberTheory/modular-forms-q-series/hecke-operators/is-normalized-common-eigenfunction.md)
 - [Homomorphism of the Hecke algebra onto the field of an eigenform](homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md), for the finiteness of $K$
 - [Quotient of an abelian variety by an abelian subvariety](../../abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md)
 - [Holomorphic $1$-forms of an abelian variety over $\mathbb{Q}$ with an action of a number field](number-field-action-on-holomorphic-one-forms.md)
@@ -37,29 +40,36 @@ The hypotheses on $(A', \nu', \theta')$ are conditions (i) and (ii) of Shimura's
 
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the rationality of the $\xi_n$ over $\mathbb{Q}$
 - [Homomorphism of the Hecke algebra onto the field of an eigenform](homomorphism-of-the-hecke-algebra-onto-the-coefficient-field.md), for $K = \mathbb{Q}[a_n : n \ge 1]$
+- [Flatness of surjective homomorphisms onto smooth group schemes](../../abelian-varieties/flatness-and-etaleness-criteria-steps/surjective-homomorphisms-onto-reduced-groups-are-flat.md), for $\nu'$
+- [Multiplication by a positive integer is finite, flat and surjective](../../abelian-varieties/rigidity-line-bundles-and-duality/isogenies-over-a-field/multiplication-by-n-is-finite-flat-and-surjective.md)
+- [Universal effective epimorphisms for fpqc coverings](../../algebraic-stacks/flat-descent/fpqc-universal-effective-epimorphisms.md), for descent of morphisms
 - [Holomorphic $1$-forms of an abelian variety over $\mathbb{Q}$ with an action of a number field](number-field-action-on-holomorphic-one-forms.md)
 - [Hecke operators on cusp forms and Hecke endomorphisms of the Jacobian](hecke-operators-and-hecke-endomorphisms-under-mu.md), for $\mu \circ T_n = \delta\xi_n \circ \mu$
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for $\delta(\nu' \circ \xi_n) = \delta\xi_n \circ \delta\nu'$ and the injectivity of $\delta\nu'$
+- [Pullback under composition](pullback-and-composition.md), for $\delta(\nu' \circ \xi_n) = \delta\xi_n \circ \delta\nu'$
+- [Pullback along a surjection](surjections-and-pullback.md), for the injectivity of $\delta\nu'$
+- [Independence of the double coset representatives in $T_q$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/hecke-tq-apply-eq-sum.md)
+- [The double coset operator as a sum over right cosets](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/coe-double-coset-map-eq-sum.md)
+- [Lifts of units modulo $N$ to $\Gamma_0(N)$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/two-cusp-reduction-span/gamma-lift.md)
+- [Stability of $S_2(\Gamma_1(N))$ under slashing by $\Gamma_0(N)$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/two-cusp-reduction-span/exists-coe-eq-slash-of-mem-gamma0.md)
+- [Fourier coefficients of the upper triangular sum $U_d$ for any $d\ge 1$](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operator/q-coeff-hecke-u.md)
+- [Linearity of Fourier coefficients on $\Gamma_1(N)$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/q-coeff-lin.md)
+- [Fourier coefficients determine a modular form with strict period one](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/eq-of-forall-q-coeff-eq.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The following results still need separate statements and links:
 
-- item 1: $\theta'(1) = \mathrm{id}_{A'}$, from the case $n = 1$ and the surjectivity of $\nu'$; for $a \in K$ with $\theta'(a) \in \mathrm{End}(A')$, write $a$ as a polynomial over $\mathbb{Q}$ in the $a_n$; then
-  $\theta'(a) \circ \nu'$ is the corresponding polynomial in the $\xi_n$ composed with $\nu'$, which is defined over
-  $\mathbb{Q}$, and the surjectivity of $\nu'$ makes $\theta'(a)$ equal to its Galois conjugates;
-- item 2: $\delta\xi_n(\delta\nu'(w_{\sigma j})) = \delta\nu'(\delta\theta'(a_n)(w_{\sigma j})) = a_n^\sigma \delta\nu'(w_{\sigma j})$,
-  carried to $S_2(\Gamma)$ by $\mu \circ T_n = \delta\xi_n \circ \mu$;
-- item 3: the $f_{\sigma j}$, $1 \le j \le m$, are linearly independent because $\delta\nu'$ is injective, and $m \ge 1$
-  because $\theta'$ is injective, so $A' \neq 0$; it remains that the common eigenfunctions of all $T_n$ in $S_2(\Gamma)$
-  with given eigenvalues form a space of dimension at most one, where Shimura writes only "It follows that $m = 1$";
-- for that step, the action (3.6.1) of the Hecke operators $T_n$ on the $q$-expansions of forms in $M_k(\Gamma_1(N))$
-  with a Dirichlet character, and the resulting identity $a_1(T_n(f)) = a_n(f)$ for the first coefficient (Stein,
-  Lemma 3.22, p. 54);
-- the agreement of Shimura's $T_n$ on $S_2(\Gamma) \subset S_2(\Gamma_1(N))$ with those $T_n$, together with the
-  decomposition of $S_2(\Gamma_1(N))$ by characters; with the previous item it gives that a common eigenfunction $g$
-  with $g \mid T_n = b_n g$ for all $n$ is $a_1(g) \sum_n b_n e^{2 \pi i n z}$;
-- items 4 and 5 from item 3, scaling $f_{\sigma 1}$ to first coefficient $1$.
+- The identity $\theta'(1)=\mathrm{id}_{A'}$ and descent to $\mathbb{Q}$ of the endomorphisms in item 1.
+- The simultaneous eigenvalue equations for the pullbacks in item 2.
+- The right coset decompositions for both factors of $T_n$ and the first coefficient identity
+  $a_1(g\mid T_n)=a_n(g)$ for every $g\in S_2(\Gamma)$ and $n\ge 1$, where $a_r(g)$ denotes the coefficient
+  of $e^{2\pi i r z}$ in $g$. This includes composite indices and primes dividing $N$, with no character
+  hypothesis. The [prime-index formula on a character space](../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-operators-on-q-expansions/hecke-operators/has-nebentypus-hecke-t-and-q-coeff.md) concerns $\Gamma_1(N)$ and primes not dividing $N$.
+- Multiplicity one for the full family: for any complex sequence $(b_n)_{n\ge 1}$, the space of
+  $g\in S_2(\Gamma)$ satisfying $g\mid T_n=b_n g$ for every $n\ge 1$ has dimension at most one.
+  If nonzero, it has a basis consisting of the form with expansion $\sum_{n\ge 1} b_n e^{2\pi i n z}$.
+- The multiplicity and dimension in item 3 and the description of the pullback space by normalized
+  eigenforms in items 4 and 5.
 
 ## Sources
 
@@ -74,3 +84,7 @@ This node is still to be broken down. A good expansion states and links:
   Lemma 3.22, $a_1(T_n(f)) = a_n(f)$ for the operator (3.6.1)).
 - F. Diamond and J. Shurman, *A First Course in Modular Forms*, Springer, 2005: Proposition 5.3.1, as cited by Stein
   above (p. 54) for (3.6.1); not read for this page.
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.3, Definition 1.16 to
+  Proposition 1.17 (one-dimensional eigenspaces); §1.5, proof of Theorem 1.31 (conjugate systems of eigenvalues); §1.7,
+  Definition 1.44 and Lemma 1.46 (the dimension of $A_f$).

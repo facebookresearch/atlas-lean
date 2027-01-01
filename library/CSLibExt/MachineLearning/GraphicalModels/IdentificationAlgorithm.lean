@@ -340,9 +340,9 @@ theorem cComponentsIn_partition (D : Finset V) :
       show G.compIn D x ∈ D.image (G.compIn D)
       exact Finset.mem_image.mpr ⟨x, hxD, rfl⟩
 
-/-- F2: for `T ≠ ∅`, `T ∈ C(G[T]) ↔ C(G[T]) = {T}` (at `T = D \ X`: the line-4 guard is
-`k ≠ 1`). -/
-theorem line4_guard_iff {T : Finset V} (hT : T ≠ ∅) :
+/-- F2: for every `T : Finset V`, `T ∈ C(G[T]) ↔ C(G[T]) = {T}` (at `T = D \ X`: the line-4
+guard is `k ≠ 1`). -/
+theorem line4_guard_iff {T : Finset V} :
     T ∈ G.cComponentsIn T ↔ G.cComponentsIn T = {T} := by
   classical
   constructor
@@ -365,13 +365,12 @@ theorem line4_guard_iff {T : Finset V} (hT : T ≠ ∅) :
 /-- F3: for `D ≠ ∅`, `D ∈ C(G[D]) ↔ C(G[D]) = {D}` (line 5 is "C(G) = {G}"). -/
 theorem line5_guard_iff {D : Finset V} (hD : D ≠ ∅) :
     D ∈ G.cComponentsIn D ↔ G.cComponentsIn D = {D} :=
-  G.line4_guard_iff hD
+  G.line4_guard_iff
 
 theorem line7_compIn_eq {D X : Finset V} (h4 : D \ X ∈ G.cComponentsIn (D \ X))
     {s t : V} (hs : s ∈ D \ X) (ht : t ∈ D \ X) : G.compIn D t = G.compIn D s := by
   classical
-  have hDXne : D \ X ≠ ∅ := Finset.nonempty_iff_ne_empty.mp ⟨s, hs⟩
-  have hsing : G.cComponentsIn (D \ X) = {D \ X} := (G.line4_guard_iff hDXne).mp h4
+  have hsing : G.cComponentsIn (D \ X) = {D \ X} := G.line4_guard_iff.mp h4
   have hcomp : G.compIn (D \ X) t = D \ X := by
     have hmem : G.compIn (D \ X) t ∈ G.cComponentsIn (D \ X) := by
       show G.compIn (D \ X) t ∈ (D \ X).image (G.compIn (D \ X))

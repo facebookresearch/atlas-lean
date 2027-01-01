@@ -30,7 +30,7 @@ open _root_.CategoryTheory _root_.AlgebraicGeometry
 open GeometricPDCrystallineTests GeometricPDCrystallineSheaves
 open PDCrystallineExtSheafification
 
-variable (p : ℕ) [Fact p.Prime] (A : PDBase) (S : Over A.reduction)
+variable (p : ℕ) (A : PDBase) (S : Over A.reduction)
   {F G : CoefficientSheaves p A S} (f : F ⟶ G)
 
 /-- The map of local Ext module presheaves given by precomposition with `f` on every slice. -/

@@ -70,86 +70,40 @@ noncomputable def L3 : StdSimplex ℝ Prize :=
 noncomputable def L4 : StdSimplex ℝ Prize :=
   mix (11 / 100) (by norm_num) (by norm_num) riskyPart (StdSimplex.single 0)
 
-/-- Helper: weights of the risky component. -/
-private lemma risky_w0 : riskyPart.weights (0 : Prize) = (1 / 11 : ℝ) := by
-  unfold riskyPart
-  rw [StdSimplex.weights_duple]
-  simp
-
-private lemma risky_w1 : riskyPart.weights (1 : Prize) = (0 : ℝ) := by
-  unfold riskyPart
-  rw [StdSimplex.weights_duple]
-  simp
-
-private lemma risky_w2 : riskyPart.weights (2 : Prize) = (10 / 11 : ℝ) := by
-  unfold riskyPart
-  rw [StdSimplex.weights_duple]
-  simp
-
-private lemma single1_w0 :
-    ((StdSimplex.single 1 : StdSimplex ℝ Prize)).weights (0 : Prize) = (0 : ℝ) := by
-  rw [StdSimplex.weights_single]; simp
-
-private lemma single1_w1 :
-    ((StdSimplex.single 1 : StdSimplex ℝ Prize)).weights (1 : Prize) = (1 : ℝ) := by
-  rw [StdSimplex.weights_single]; simp
-
-private lemma single1_w2 :
-    ((StdSimplex.single 1 : StdSimplex ℝ Prize)).weights (2 : Prize) = (0 : ℝ) := by
-  rw [StdSimplex.weights_single]; simp
-
-private lemma single0_w0 :
-    ((StdSimplex.single 0 : StdSimplex ℝ Prize)).weights (0 : Prize) = (1 : ℝ) := by
-  rw [StdSimplex.weights_single]; simp
-
-private lemma single0_w1 :
-    ((StdSimplex.single 0 : StdSimplex ℝ Prize)).weights (1 : Prize) = (0 : ℝ) := by
-  rw [StdSimplex.weights_single]; simp
-
-private lemma single0_w2 :
-    ((StdSimplex.single 0 : StdSimplex ℝ Prize)).weights (2 : Prize) = (0 : ℝ) := by
-  rw [StdSimplex.weights_single]; simp
-
 private lemma weights_mix (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1) (p q : StdSimplex ℝ Prize) (i : Prize) :
     (mix α h0 h1 p q).weights i = α * p.weights i + (1 - α) * q.weights i := by
   rw [mix_weights]
   simp [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul]
 
-private lemma L1_w0 : L1.weights (0 : Prize) = (0 : ℝ) := by
-  unfold L1; rw [weights_mix, single1_w0]; norm_num
-
 private lemma L1_w1 : L1.weights (1 : Prize) = (1 : ℝ) := by
-  unfold L1; rw [weights_mix, single1_w1]; norm_num
+  norm_num [L1, weights_mix]
 
 private lemma L1_w2 : L1.weights (2 : Prize) = (0 : ℝ) := by
-  unfold L1; rw [weights_mix, single1_w2]; norm_num
+  norm_num [L1, weights_mix]
 
 lemma L2_w0 : L2.weights (0 : Prize) = (1 / 100 : ℝ) := by
-  unfold L2; rw [weights_mix, risky_w0, single1_w0]; norm_num
+  norm_num [L2, weights_mix, riskyPart, StdSimplex.weights_duple]
 
 lemma L2_w1 : L2.weights (1 : Prize) = (89 / 100 : ℝ) := by
-  unfold L2; rw [weights_mix, risky_w1, single1_w1]; norm_num
+  norm_num [L2, weights_mix, riskyPart, StdSimplex.weights_duple]
 
 lemma L2_w2 : L2.weights (2 : Prize) = (1 / 10 : ℝ) := by
-  unfold L2; rw [weights_mix, risky_w2, single1_w2]; norm_num
-
-private lemma L3_w0 : L3.weights (0 : Prize) = (89 / 100 : ℝ) := by
-  unfold L3; rw [weights_mix, single1_w0, single0_w0]; norm_num
+  norm_num [L2, weights_mix, riskyPart, StdSimplex.weights_duple]
 
 private lemma L3_w1 : L3.weights (1 : Prize) = (11 / 100 : ℝ) := by
-  unfold L3; rw [weights_mix, single1_w1, single0_w1]; norm_num
+  norm_num [L3, weights_mix]
 
 private lemma L3_w2 : L3.weights (2 : Prize) = (0 : ℝ) := by
-  unfold L3; rw [weights_mix, single1_w2, single0_w2]; norm_num
+  norm_num [L3, weights_mix]
 
 lemma L4_w0 : L4.weights (0 : Prize) = (9 / 10 : ℝ) := by
-  unfold L4; rw [weights_mix, risky_w0, single0_w0]; norm_num
+  norm_num [L4, weights_mix, riskyPart, StdSimplex.weights_duple]
 
 private lemma L4_w1 : L4.weights (1 : Prize) = (0 : ℝ) := by
-  unfold L4; rw [weights_mix, risky_w1, single0_w1]; norm_num
+  norm_num [L4, weights_mix, riskyPart, StdSimplex.weights_duple]
 
 lemma L4_w2 : L4.weights (2 : Prize) = (1 / 10 : ℝ) := by
-  unfold L4; rw [weights_mix, risky_w2, single0_w2]; norm_num
+  norm_num [L4, weights_mix, riskyPart, StdSimplex.weights_duple]
 
 /-- Nonlinear value function witnessing the Allais pattern. -/
 private noncomputable def V (p : StdSimplex ℝ Prize) : ℝ :=

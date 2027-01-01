@@ -16,6 +16,7 @@ Source: Mathlib, [`Equiv.Perm.centralizer_le_alternating_iff`](https://github.co
 - [Number of conjugacy classes inside a class contained in a normal subgroup](a-class-inside-a-normal-subgroup.md) — gives the general class-count formula for passage to a normal subgroup.
 - [The centralizer of an even permutation inside the alternating group](centralizer-of-an-even-permutation.md) — identifies the part of the symmetric-group centralizer that survives in the alternating group.
 - [When a symmetric-group class splits in the alternating group](when-a-symmetric-class-splits.md) — applies the parity test to decide whether an even permutation has one class or two after restriction.
+- [Number of even permutations of a given cycle type](even-permutations-of-a-given-cycle-type.md)
 - [Conjugacy classes of the alternating group on four letters](classes-in-a-four.md) — shows splitting for the 3-cycles on four letters.
 - [Conjugacy classes of the alternating group on five letters](classes-in-a-five.md) — illustrates the distinction between 3-cycles and 5-cycles on five letters.
 - [Conjugation transports the support](supports-under-conjugation.md) — tracks the moved points when the letters of a permutation are relabelled.

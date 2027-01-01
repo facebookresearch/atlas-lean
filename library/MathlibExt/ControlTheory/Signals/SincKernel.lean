@@ -22,8 +22,6 @@ bandlimited reconstruction: it is `1 / T` at `s = 0` and vanishes at
 has the equivalent unparametrized form `integral_exp_mul_I_eq_sinc`
 (`∫ t in -r..r, Complex.exp (t * Complex.I) = 2 * r * sinc r`); the statement
 here is the band/sample-period form consumers use.
-
-Roadmap leaf `SSC-U11.T07`, clauses `SSC-U11.c03`, `SSC-U11.c04`.
 -/
 
 open MeasureTheory intervalIntegral
@@ -32,8 +30,7 @@ open MeasureTheory intervalIntegral
 
 namespace ControlTheory
 
-/-- Shared sinc-kernel identity (roadmap leaf `SSC-U11.T07`, clauses
-`SSC-U11.c03`, `SSC-U11.c04`): for `T > 0` and real `s`, the integral of the
+/-- Shared sinc-kernel identity: for `T > 0` and real `s`, the integral of the
 complex exponential `e^{2πiνs}` over the band `[-1/(2T), 1/(2T)]` equals
 `T⁻¹ * Real.sinc (π s / T)`, where `Real.sinc x = sin x / x` (value `1` at
 `0`) has no factor of `π`, so the `π` here is explicit. -/

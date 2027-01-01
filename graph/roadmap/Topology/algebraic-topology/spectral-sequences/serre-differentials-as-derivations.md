@@ -10,7 +10,7 @@ Under $E_{r+1}\cong H(E_r,d_r)$ the product of classes represented by cycles $a,
 
 ## Depends on
 
-- [Products on the Serre pages and the sign on the second page](signed-product-on-the-serre-second-page.md)
+- [Filtered cup products on the cohomological Serre pages](filtered-cup-products-on-the-cohomological-serre-pages.md)
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md)
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md)
 

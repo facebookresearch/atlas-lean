@@ -117,7 +117,20 @@ private lemma rayBase_constant [NeZero g] (u : Cocycles g) (j : Fin g) :
     rw [show finRotate (n + 1) i.castSucc = i.succ from finRotate_of_lt i.isLt] at h
     exact h.trans ih
 
-private lemma periods_kernel [NeZero g] : (cochains g).abToCycles.range = (periods g).ker := by
+private lemma periods_kernel : (cochains g).abToCycles.range = (periods g).ker := by
+  rcases Nat.eq_zero_or_pos g with rfl | hg
+  · -- Genus `0`: there are no edges, so every cocycle is a coboundary and has no periods.
+    ext u
+    constructor
+    · rintro ⟨v, rfl⟩
+      apply Prod.ext <;> funext j <;> exact j.elim0
+    · intro _
+      refine ⟨0, Subtype.ext (funext fun e => ?_)⟩
+      cases e with
+      | a j => exact j.elim0
+      | b j => exact j.elim0
+      | ray j _ => exact j.elim0
+  have : NeZero g := ⟨hg.ne'⟩
   ext u
   constructor
   · rintro ⟨v, rfl⟩
@@ -138,19 +151,22 @@ private lemma periods_kernel [NeZero g] : (cochains g).abToCycles.range = (perio
       fin_cases k <;> simp_all
 
 /-- **Integral first cohomology of the orientable surface polygon.**
-For the coned commutator polygon of genus $g\geq1$, the values of a one-cocycle on the
+For the coned commutator polygon of genus $g$, the values of a one-cocycle on the
 oriented outer loops $a_j,b_j$ give an additive isomorphism from its first cohomology group
-to $\mathbb Z^g\oplus\mathbb Z^g$.
+to $\mathbb Z^g\oplus\mathbb Z^g$. No positivity assumption on $g$ is needed: for $g=0$ the
+model has no edges and both groups are trivial. The cited closed-surface computation is the
+special case $g\geq1$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, Example 2.36, p. 141, and §3.2, Example 3.7, pp. 207–208. -/
-def firstCoordinate [NeZero g] : HOne g ≃+ Periods g := by
+online edition, §2.2, Example 2.36, p. 141, and §3.2, Example 3.7, pp. 207–208 (the case
+$g\geq1$). -/
+def firstCoordinate : HOne g ≃+ Periods g := by
   let B : AddSubgroup (Cocycles g) := (cochains g).abToCycles.range
   have he : B = (periods g).ker := periods_kernel g
   exact (QuotientAddGroup.quotientAddEquivOfEq he).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective (periods g) fun p => ⟨normalized g p, rfl⟩)
 
-lemma firstCoordinate_class [NeZero g] (u : Cocycles g) :
+lemma firstCoordinate_class (u : Cocycles g) :
     firstCoordinate g (classOne g u) = (fun j => u.val (.a j), fun j => u.val (.b j)) := by rfl
 
 @[expose] def blockValue (w : Triangle g → ℤ) (j : Fin g) : ℤ :=
@@ -185,7 +201,7 @@ private lemma primitive {n : ℕ} (d : Fin (n + 1) → ℤ) (hd : ∑ j, d j = 0
     rw [Fin.partialSum_zero]
     omega
 
-private lemma total_kernel [NeZero g] : (edgeCoboundary g).range = (orientedTotal g).ker := by
+private lemma total_kernel : (edgeCoboundary g).range = (orientedTotal g).ker := by
   ext w
   constructor
   · rintro ⟨u, rfl⟩
@@ -198,7 +214,10 @@ private lemma total_kernel [NeZero g] : (edgeCoboundary g).range = (orientedTota
     rw [Finset.sum_sub_distrib, Equiv.sum_comp (finRotate g) (fun j => u (.ray j 0)), sub_self]
   · intro hw
     change (∑ j, blockValue g w j) = 0 at hw
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne g)
+    rcases Nat.eq_zero_or_pos g with rfl | hg
+    · -- Genus `0`: there are no triangles.
+      exact ⟨0, funext fun t => t.1.elim0⟩
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hg.ne'
     obtain ⟨c, hc⟩ := primitive (blockValue _ w) hw
     let u : Edge (n + 1) → ℤ := fun e => match e with
       | .a _ | .b _ => 0

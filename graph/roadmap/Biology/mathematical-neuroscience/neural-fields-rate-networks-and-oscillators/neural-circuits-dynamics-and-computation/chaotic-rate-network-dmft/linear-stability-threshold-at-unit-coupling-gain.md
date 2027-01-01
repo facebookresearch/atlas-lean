@@ -1,6 +1,6 @@
 # Circular-law instability threshold of the silent state at unit coupling gain
 
-By the circular law for i.i.d. Gaussian random matrices, the silent equilibrium of the Sompolinsky–Crisanti–Sommers rate network is asymptotically linearly stable for $g < 1$ and loses stability precisely at the critical coupling gain $g_c = 1$.
+By the circular law for i.i.d. Gaussian random matrices and a separate bound on the spectral radius, the limiting spectral abscissa at the silent equilibrium of the Sompolinsky–Crisanti–Sommers rate network crosses zero at the coupling gain $g = 1$. This limit alone gives no sign at $g = 1$ itself.
 
 **Theorem.** In the $N$-unit Sompolinsky–Crisanti–Sommers network with $J_{ij} \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, g^2/N)$ ($g > 0$) and $\phi(0) = 0, \phi'(0) = 1$, the Jacobian matrix at the silent equilibrium $x = 0$ is $A_N = -I_N + J$.
 
@@ -13,20 +13,24 @@ By the circular law for i.i.d. Gaussian random matrices, the silent equilibrium 
 
     almost surely: with probability tending to $1$, $x = 0$ is locally exponentially stable for $0 < g < 1$ and linearly unstable for $g > 1$.
 
-**Derivation.** Since $\phi'(0) = 1$, linearizing $\dot{x} = -x + J\phi(x)$ at $x = 0$ gives $\dot{\delta x} = (-I_N + J)\delta x$. Shifting the spectrum of $J$ by $-1$ translates the Ginibre circular disk of radius $g$ to the disk centered at $-1$ of radius $g$, whose rightmost point crosses the imaginary axis at $g_c = 1$. The almost-sure convergence of the spectral edge $\rho(J) \to g$ (Geman 1986; Tao–Vu 2010) excludes outlier eigenvalues outside the disk.
+**Derivation.** Since $\phi'(0) = 1$, linearizing $\dot{x} = -x + J\phi(x)$ at $x = 0$ gives $\dot{\delta x} = (-I_N + J)\delta x$. Shifting the spectrum of $J$ by $-1$ translates the Ginibre circular disk of radius $g$ to the disk centered at $-1$ of radius $g$, whose rightmost point crosses the imaginary axis at $g_c = 1$. The almost-sure convergence of the spectral edge $\rho(J) \to g$ (Geman 1986; Tao–Vu 2010) gives, for every $\varepsilon > 0$, that almost surely for all large $N$ no eigenvalue of $J$ has modulus above $g + \varepsilon$.
 
 ## Depends on
 
+
 - [Sompolinsky–Crisanti–Sommers random recurrent rate network](sompolinsky-crisanti-sommers-random-rate-network.md)
+- [Empirical spectral distribution of a complex matrix](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/complex-matrix-empirical-spectral-distribution.md)
 
 ## Proof depends on
 
+
 - [Sompolinsky–Crisanti–Sommers random recurrent rate network](sompolinsky-crisanti-sommers-random-rate-network.md)
+- [Circular law for non-Hermitian i.i.d. random matrices](../../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/circular-law/circular-law-for-iid-matrices.md)
 
 ## Expansion
 
-1. Formalize the Ginibre circular law for i.i.d. centered Gaussian matrices $J_{ij} \sim \mathcal{N}(0, g^2/N)$ (Tao–Vu 2010) and Geman's (1986) almost-sure spectral-radius convergence $\rho(J) \to g$.
-2. Deduce $\max_k \operatorname{Re}(\lambda_k(-I_N + J)) \to g - 1$ almost surely and apply Hartman–Grobman / linear-stability criteria to establish local exponential stability ($g < 1$) and instability ($g > 1$).
+1. For the Gaussian bulk limit, take the matrices $\sqrt{N}J_N/g$ for all $N$ as the upper left $N\times N$ blocks of one infinite array of independent standard real Gaussians, apply the circular law to them, and dilate the limiting measure by $g$. Establish separately Geman’s almost-sure spectral-radius limit $\rho(J_N)\to g$; convergence of the empirical spectral distributions alone does not exclude outlying eigenvalues.
+2. Deduce that the largest eigenvalue real part of $J_N$ tends almost surely to $g$: the bulk limit supplies the lower bound through positive mass near the right edge of the disk, and the spectral-radius limit supplies the upper bound. Use the eigenvalue shift by $-1$ to obtain the almost-sure spectral-abscissa limit $g-1$ for $-I_N+J_N$. Apply the linearization criteria to show that the silent equilibrium is locally exponentially stable with probability tending to one for $0<g<1$ and unstable with probability tending to one for $g>1$.
 
 ## Sources
 

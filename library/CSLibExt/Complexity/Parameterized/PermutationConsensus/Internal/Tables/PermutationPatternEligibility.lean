@@ -167,11 +167,8 @@ private theorem embCard (b : Bool) : Embeds cardEmb cardLabel ListCount.prog (pr
   | loop | block | bump | clear => exact .inl rfl
 
 private theorem embCount (b : Bool) :
-    Embeds countEmb countLabel PermutationMoveCount.prog (prog b) := by
-  intro l
-  cases l with
-  | done => exact .inr rfl
-  | init | restore | loop | orbit | bump | inc | incBack | clearKey => exact .inl rfl
+    Embeds countEmb countLabel PermutationMoveCount.prog (prog b) :=
+  PermutationMoveCount.embeds_redirect Lab.count (.cmp true .copyL) rfl (fun _ => rfl)
 
 private theorem embCmp (b r : Bool) :
     Embeds (cmpEmb r) (cmpLabel b r) UnaryBoundCheck.prog (prog b) := by
@@ -259,40 +256,6 @@ private theorem cardRun (xs : List Nat) (w : Bank) (b v : Bool) (hs : w .support
       (Frame.update (E := cardEmb) _ .count (unary xs.length))
   exact ClosestValidityTools.embed_to (embCard b) hr hw ht hf
 
-private theorem countAgree {k : ℕ} (a : Perm (Fin k)) (w : Bank)
-    (ha : w .row = table a) (hd : w .degree = unary k) :
-    Agree countEmb (PermutationMoveCount.boundary a (w .moves)) (st w) := by
-  intro j
-  cases j with
-  | clock | scratch => rfl
-  | output => exact (List.map_id _).symm
-  | orbit j => cases j with
-    | degree => simpa [countEmb, rekey, base, st, PermutationMoveCount.boundary,
-        PermutationMoveCount.layout, PermutationOrbitMinimum.layout] using hd
-    | lookup t => cases t <;> simp [countEmb, rekey, base, st, ha,
-        PermutationMoveCount.boundary, PermutationMoveCount.layout,
-        PermutationOrbitMinimum.layout, IndexedLookup.st]
-    | clock | temp | cursor => rfl
-    | order t =>
-      change [] = (Cslib.Complexity.DensestKSubgraph.Internal.KeepOrder.st [] [] [] [] t).map id
-      rw [List.map_id, keep_blank]
-
-private theorem countRun {k : ℕ} (a : Perm (Fin k)) (w : Bank) (b v : Bool)
-    (ha : w .row = table a) (hd : w .degree = unary k) :
-    RunLe (prog b) (PermutationMoveCount.time k (table a).length)
-      ⟨some (.count .init), v, st w⟩
-      ⟨some (.cmp true .copyL), false, st (update w .moves (unary (moveCount a) ++ w .moves))⟩ := by
-  let T := update w .moves (unary (moveCount a) ++ w .moves)
-  have ht : Agree countEmb
-      (PermutationMoveCount.boundary a (unary (moveCount a) ++ w .moves)) (st T) := by
-    have h := countAgree a T (by simp [T, ha]) (by simp [T, hd])
-    simpa [T] using h
-  have hf : Frame countEmb (st w) (st T) := by
-    rw [st_put]
-    exact Frame.update (E := countEmb) (st w) .output _
-  exact ClosestValidityTools.embed_to (embCount b) (PermutationMoveCount.run_append a _ v)
-    (countAgree a w ha hd) ht hf
-
 private theorem cmpRun (w : Bank) (b r : Bool) (l t : ℕ)
     (hl : w (cmpLeft r) = unary l) (ht : w (cmpRight r) = unary t) :
     RunLe (prog b) (UnaryBoundCheck.time l t) ⟨some (.cmp r .copyL), false, st w⟩
@@ -358,7 +321,7 @@ theorem run {k : ℕ} (a : Perm (Fin k)) (block : Bool) (rad : ℕ) (v : Bool) :
   let shapeBudget := if block then PermutationPatternShape.time k (table a).length else 0
   have hBits : (bitEncode xs).length ≤ B := support_bits_le a
   have hCount : xs.length ≤ k := support_length_le a
-  have hMoves : moveCount a ≤ k := by rw [← executableMoveCount_eq]; exact Nat.sub_le _ _
+  have hMoves := PermutationMoveCount.moveCount_le_degree a
   obtain ⟨u, h₁⟩ := supportRun a S block v rfl rfl
   simp only [show S .support = [] from rfl, List.append_nil] at h₁
   have h₂ := cardRun xs L block u rfl rfl
@@ -375,8 +338,12 @@ theorem run {k : ℕ} (a : Perm (Fin k)) (block : Bool) (rad : ℕ) (v : Bool) :
     omega
   by_cases hs : k ≤ xs.length
   · rw [show decide (k ≤ xs.length) = true by simp [hs]] at hPrefix
-    have h₄ := countRun a C block false rfl rfl
-    simp only [show C .moves = [] from rfl, List.append_nil] at h₄
+    have h₄ := PermutationMoveCount.run_wired (embCount block) a false (st C) (st T) rfl
+      (st_put C .moves (unary (moveCount a))) (by
+        intro j
+        simp only [PermutationMoveCount.boundary_apply, countEmb, rekey, base, apply_ite (st C),
+          Equiv.coe_refl, List.map_id]
+        rfl)
     have h₅ := cmpRun T block true (moveCount a) rad rfl rfl
     have hMiddle := (hPrefix.trans h₄).trans h₅
     by_cases hr : moveCount a ≤ rad

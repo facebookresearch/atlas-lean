@@ -14,13 +14,14 @@ The minima over tree paths that steps 2 and 3 need are evaluated on a forest tha
 
 - [Computing semidominators from edges and ancestors](computing-semidominators.md)
 - [Immediate dominators from semidominators](immediate-dominators-from-semidominators.md)
+- [LINK and EVAL for tree-path minima](link-and-eval-for-tree-path-minima.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once this prerequisite is stated:
-
-- Bounds for evaluating minima on paths in trees: $m$ operations $\mathrm{EVAL}$ and $n - 1$ operations $\mathrm{LINK}$ take time $O(m \log n)$ with path compression and $O(m\,\alpha(m, n))$ with path compression on balanced trees (proof prerequisite; Tarjan, "Applications of path compression on balanced trees", *Journal of the ACM* 26(4):690–715, 1979, as cited by Lengauer and Tarjan).
+- [Counting LINK and EVAL calls in the Lengauer–Tarjan algorithm](lengauer-tarjan-operation-count.md)
+- [Time bounds for path minima in the Lengauer–Tarjan algorithm](lengauer-tarjan-path-minimum-bounds.md)
 
 ## Sources
 
+- T. Lengauer and R. E. Tarjan, [*A Fast Algorithm for Finding Dominators in a Flowgraph*](https://www.cs.princeton.edu/courses/archive/spr03/cs423/download/dominators.pdf), *ACM Transactions on Programming Languages and Systems* 1(1):121–141, 1979, §3, pp. 128–129 (the $n-1$ links and the budget of $m+n-1$ evaluations), §4, pp. 131–132 (time for those calls in each implementation).
 - T. Lengauer and R. E. Tarjan, "A fast algorithm for finding dominators in a flowgraph", *ACM Transactions on Programming Languages and Systems* 1(1):121–141, 1979: the abstract and Section 1 (the $O(m \log n)$ and $O(m\,\alpha(m, n))$ bounds and the definition of $\alpha$), Section 3 (Steps 1–4 and the tree operations they use).

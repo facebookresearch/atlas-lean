@@ -2,6 +2,8 @@
 
 **Question as posed (TOPP 50).** Does every triangulation of a finite planar point set in general position contain, as a subgraph, a spanning tree in which every vertex is pointed? A vertex of a plane graph is pointed if some face incident to it has an angle greater than $\pi$ at that vertex.
 
+The points keep their given positions, and the edges are straight segments. Let $T$ be a spanning tree whose edges are edges of the triangulation. The *angles* of $T$ at a point $v$ are the angles between edges of $T$ that are consecutive in the circular order around $v$. They add up to $2\pi$. If $v$ has only one edge in $T$, its only angle is $2\pi$. The point $v$ is *pointed* in $T$ when one of these angles is greater than $\pi$. Equivalently, all edges of $T$ at $v$ lie, apart from $v$ itself, strictly on one side of some line through $v$. The edges of the triangulation that are not in $T$ do not count.
+
 **Published result.** Aichholzer, Huemer and Krasser constructed triangulations that contain no such tree.
 
 ## Depends on
@@ -13,10 +15,6 @@
 ## Proof depends on
 
 The question does not assume an answer.
-
-## Expansion
-
-Use the angles between tree edges at the given positions, not just the combinatorics of the abstract spanning tree.
 
 ## Sources
 

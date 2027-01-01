@@ -37,7 +37,7 @@ open NisnevichTransferModels EffectiveMotivicComplexModels MotivicTorusClassMode
 
 open CochainComplex.HomComplex
 
-private theorem coneBoundary_natural {C : Type*} [Category* C] [Abelian C]
+theorem coneBoundary_natural {C : Type*} [Category* C] [Abelian C]
     [HasDerivedCategory C]
     (s t : ShortComplex (CochainComplex C ℤ)) (a : s ⟶ t)
     (e₁ : DerivedCategory.Q.obj (CochainComplex.mappingCone s.f) ≅
@@ -67,7 +67,7 @@ private theorem coneBoundary_natural {C : Type*} [Category* C] [Abelian C]
   rw [← Category.assoc e₁.hom (DerivedCategory.Q.map a.τ₃), hc]
   simpa only [Category.assoc, Iso.hom_inv_id_assoc] using ht.symm
 
-private def sequenceComparison (ell : ℕ) : integralSequence ell ⟶ modSequence ell where
+def sequenceComparison (ell : ℕ) : integralSequence ell ⟶ modSequence ell where
   τ₁ := integralReduction ell
   τ₂ := integralReduction (ell * ell)
   τ₃ := 𝟙 _

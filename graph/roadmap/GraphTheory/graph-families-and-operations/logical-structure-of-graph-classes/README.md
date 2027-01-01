@@ -1,9 +1,11 @@
 # Logical structure of graph classes
 
 - [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
+- [Half-graphs transduce the disjoint unions of cliques](half-graphs-transduce-disjoint-unions-of-cliques.md)
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
 - [Nowhere density, stability and dependence](monotone-nowhere-dense-tameness/README.md)
 - [The Flipper game and monadic stability](flipper-game-stability/README.md)
+- [Infinite plays of the confining game](infinite-plays-of-the-confining-game/README.md)
 - [Flip-breakability and monadic dependence](flip-breakability-dependence/README.md)
 - [Partition flips of a graph](flip-width-partition-flips.md)
 - [Flip-width](flip-width.md)
@@ -12,8 +14,9 @@
 - [Flip-width is invariant under complementation](flip-width-complement.md)
 - [Flip-width does not increase on induced subgraphs](flip-width-induced-subgraphs.md)
 - [Classes of bounded expansion, clique-width or twin-width have bounded flip-width](bounded-flip-width-contains-bounded-expansion-and-twin-width.md)
+- [Merge-width](merge-width.md) — [Construction sequences and width equivalence](merge-width-construction/README.md)
 - [Flip-width containments](flip-width-containments/README.md)
 - [Flip-width under first-order interpretations and transductions](flip-width-transductions/README.md)
-- [Merge-width](merge-width.md)
 - [Bounded merge-width: bounded expansion and twin-width classes, and bounded flip-width](bounded-merge-width-contains-bounded-expansion-and-twin-width.md)
+- [Bounded merge-width relations](bounded-merge-width-relations/README.md)
 - [First-order model checking on bounded merge-width](merge-width-model-checking/README.md)

@@ -16,21 +16,25 @@ $$
 
 ## Expansion
 
-This is an umbrella theorem proved by a variational perturbation argument using Zhang's fundamental inequality. A formalizable expansion requires:
-
-- perturbing the metric of $\overline{L}$ by $e^{-\varepsilon f}$ for a smooth real test function $f \in C^\infty(X_\sigma(\mathbb{C}))$ and computing the first-order variation of the arithmetic self-intersection $h_{\overline{L}(\varepsilon f)}(X) = h_{\overline{L}}(X) + (d+1)\varepsilon \int f\,c_1(\overline{L})^d + O(\varepsilon^2)$;
-- applying Zhang's lower bound on $\mu^{\mathrm{ess}}_{\overline{L}(\varepsilon f)}(X)$ for both $\varepsilon > 0$ and $\varepsilon < 0$ (using that $\overline{L}(\varepsilon f)$ remains semipositive for $|\varepsilon|$ small when $c_1(\overline{L}) > 0$, or decomposing $f$ into differences of positive forms);
-- density of $C^\infty(X_\sigma(\mathbb{C}))$ in $C^0(X_\sigma(\mathbb{C}))$.
+The remaining inputs are the comparison of heights on a proper flat model
+with the projective model and place normalisation used in the variation
+formula, the change in point height in terms of the Galois-orbit average,
+and Zhang's lower bound for the essential minimum under sufficiently small
+conjugation-compatible perturbations of either sign.
 
 ## Depends on
 
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
 - [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
 - [Geometric degrees as integrals of first Chern forms](../../../arakelov-geometry/arithmetic-intersection-theory/geometric-degrees-as-integrals-of-chern-forms.md)
+- [Positivity of hermitian line bundles](../../../arakelov-geometry/arithmetic-positivity-and-volumes/positivity-of-hermitian-line-bundles.md)
+- [Height of a cycle](../../../arakelov-geometry/arithmetic-intersection-theory/height-of-a-cycle.md)
 
 ## Proof depends on
 
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
+- [Smooth tests for weak convergence at an archimedean place](smooth-tests-for-weak-convergence.md)
+- [First variation of an arithmetic self-intersection](first-variation-of-arithmetic-self-intersection.md)
 - [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
 - [Geometric degrees as integrals of first Chern forms](../../../arakelov-geometry/arithmetic-intersection-theory/geometric-degrees-as-integrals-of-chern-forms.md)
 

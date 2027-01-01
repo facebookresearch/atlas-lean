@@ -898,9 +898,6 @@ private def conjAction {G : Type*} [Group G] (S : Subgroup G) [S.Normal] :
       (⊤ : Subgroup G) ≤ Subgroup.normalizer (S : Set G)))
     |>.comp Subgroup.topEquiv.symm.toMonoidHom
 
-private theorem conjAction_apply {G : Type*} [Group G] (S : Subgroup G) [S.Normal]
-    (g : G) (s : S) : ((conjAction S g s : S) : G) = g * s * g⁻¹ := rfl
-
 private theorem conjAction_injective {G : Type*} [Group G] (S : Subgroup G) [S.Normal]
     (hcen : Subgroup.centralizer (S : Set G) = ⊥) : Function.Injective (conjAction S) := by
   apply (injective_iff_map_eq_one (conjAction S)).mpr

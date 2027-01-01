@@ -98,23 +98,21 @@ private theorem mem_points_int {B : Box n} {x : Fin n → ℤ} :
     x ∈ B.points ↔ ∀ j, B.lower j ≤ x j ∧ x j ≤ B.upper j := by
   simp [Box.points, Fintype.mem_piFinset]
 
-private theorem mem_splitLE {B : Box n} {x : Fin n → ℤ} {j : Fin n} {k : ℤ}
-    (hk : k ≤ B.upper j) :
-    x ∈ (B.splitLE j k).points ↔ x ∈ B.points ∧ x j ≤ k := by
-  have hpts : (B.splitLE j k).points = {y ∈ B.points | y j ∈ Finset.Icc (B.lower j) k} := by
-    simp only [Box.points, Box.splitLE, Function.apply_update (fun i ↦ Finset.Icc (B.lower i))]
-    exact Fintype.piFinset_update_eq_filter_piFinset_mem _ j (Finset.Icc_subset_Icc_right hk)
-  rw [hpts, Finset.mem_filter, Finset.mem_Icc]
-  exact and_congr_right fun hx ↦ and_iff_right (mem_points_int.mp hx j).1
+/-- If `k` is at most the upper endpoint of `B` at `j`, then the lattice points of the lower child
+at `k` are the lattice points of `B` whose coordinate `j` is at most `k`. -/
+private theorem points_splitLE {B : Box n} {j : Fin n} {k : ℤ} (hk : k ≤ B.upper j) :
+    (B.splitLE j k).points = {x ∈ B.points | x j ≤ k} := by
+  ext x
+  simp only [Finset.mem_filter, mem_points_int, Box.splitLE]
+  grind
 
-private theorem mem_splitGE {B : Box n} {x : Fin n → ℤ} {j : Fin n} {k : ℤ}
-    (hk : B.lower j ≤ k + 1) :
-    x ∈ (B.splitGE j k).points ↔ x ∈ B.points ∧ k + 1 ≤ x j := by
-  have hpts : (B.splitGE j k).points = {y ∈ B.points | y j ∈ Finset.Icc (k + 1) (B.upper j)} := by
-    simp only [Box.points, Box.splitGE, Function.apply_update (fun i a ↦ Finset.Icc a (B.upper i))]
-    exact Fintype.piFinset_update_eq_filter_piFinset_mem _ j (Finset.Icc_subset_Icc_left hk)
-  rw [hpts, Finset.mem_filter, Finset.mem_Icc]
-  exact and_congr_right fun hx ↦ and_iff_left (mem_points_int.mp hx j).2
+/-- If the lower endpoint of `B` at `j` is at most `k + 1`, then the lattice points of the upper
+child at `k` are the lattice points of `B` whose coordinate `j` is not at most `k`. -/
+private theorem points_splitGE {B : Box n} {j : Fin n} {k : ℤ} (hk : B.lower j ≤ k + 1) :
+    (B.splitGE j k).points = {x ∈ B.points | ¬ x j ≤ k} := by
+  ext x
+  simp only [Finset.mem_filter, mem_points_int, Box.splitGE]
+  grind
 
 private theorem floor_cut_bounds {B : Box n} {v : Fin n → ℝ} (hv : B.Contains v)
     {j : Fin n} (hf : (⌊v j⌋ : ℝ) ≠ v j) : B.lower j ≤ ⌊v j⌋ ∧ ⌊v j⌋ < B.upper j :=
@@ -131,35 +129,16 @@ theorem Box.split_fractional {B : Box n} {v : Fin n → ℝ} (hv : B.Contains v)
       L.points ⊂ B.points ∧ R.points ⊂ B.points := by
   dsimp only
   obtain ⟨hl, hu⟩ := floor_cut_bounds hv hf
-  have hL (x : Fin n → ℤ) : x ∈ (B.splitLE j ⌊v j⌋).points ↔
-      x ∈ B.points ∧ x j ≤ ⌊v j⌋ := mem_splitLE hu.le
-  have hR (x : Fin n → ℤ) : x ∈ (B.splitGE j ⌊v j⌋).points ↔
-      x ∈ B.points ∧ ⌊v j⌋ + 1 ≤ x j := mem_splitGE (by omega)
   have horder (i : Fin n) : B.lower i ≤ B.upper i :=
     Int.cast_le.mp ((hv i).1.trans (hv i).2)
-  have hlo : B.lower ∈ B.points := mem_points_int.mpr fun i ↦ ⟨le_rfl, horder i⟩
-  have hhi : B.upper ∈ B.points := mem_points_int.mpr fun i ↦ ⟨horder i, le_rfl⟩
-  refine ⟨le_antisymm (Int.ceil_le_floor_add_one _) ?_, Finset.disjoint_left.mpr ?_, ?_, ?_, ?_⟩
-  · have hlt := Int.lt_ceil.mpr (lt_of_le_of_ne (Int.floor_le _) hf)
-    omega
-  · intro x hxL hxR
-    have h₁ := (hL x).mp hxL |>.2
-    have h₂ := (hR x).mp hxR |>.2
-    omega
-  · ext x
-    rw [Finset.mem_union, hL x, hR x]
-    constructor
-    · rintro (⟨hx, _⟩ | ⟨hx, _⟩) <;> exact hx
-    · intro hx
-      by_cases hh : x j ≤ ⌊v j⌋
-      · exact Or.inl ⟨hx, hh⟩
-      · exact Or.inr ⟨hx, by omega⟩
-  · refine (Finset.ssubset_iff_of_subset fun x hx ↦ ((hL x).mp hx).1).mpr
-      ⟨B.upper, hhi, fun hx ↦ hu.not_ge ((hL B.upper).mp hx).2⟩
-  · refine (Finset.ssubset_iff_of_subset fun x hx ↦ ((hR x).mp hx).1).mpr
-      ⟨B.lower, hlo, fun hx ↦ ?_⟩
-    have hb := ((hR B.lower).mp hx).2
-    omega
+  rw [points_splitLE hu.le, points_splitGE (by omega)]
+  exact ⟨le_antisymm (Int.ceil_le_floor_add_one _)
+      (Int.add_one_le_iff.mpr (Int.lt_ceil.mpr (lt_of_le_of_ne (Int.floor_le _) hf))),
+    Finset.disjoint_filter_filter_not _ _ _, Finset.filter_union_filter_not_eq _ _,
+    Finset.filter_ssubset.mpr
+      ⟨B.upper, mem_points_int.mpr fun i ↦ ⟨horder i, le_rfl⟩, hu.not_ge⟩,
+    Finset.filter_ssubset.mpr
+      ⟨B.lower, mem_points_int.mpr fun i ↦ ⟨le_rfl, horder i⟩, not_not.mpr hl⟩⟩
 
 /-- A certificate for the maximization of `c · x` over `s` intersected with the real box `B`.
 The feasible constructor supplies a real maximizer, not an integer maximizer. -/
@@ -299,26 +278,12 @@ private def Valid (s : Set (Fin n → ℝ)) (c : Fin n → ℝ) (root : Box n) (
 private theorem valid_perm {root : Box n} {todo todo' : List (Box n)}
     {best : Option (Fin n → ℤ)} (h : Valid s c root ⟨todo, best⟩) (hp : todo'.Perm todo) :
     Valid s c root ⟨todo', best⟩ := by
-  refine ⟨h.1, fun D hD ↦ h.2.1 D (hp.mem_iff.mp hD), ?_⟩
-  intro x hx hs
-  rcases h.2.2 x hx hs with hd | ⟨D, hD, hxD⟩
-  · exact Or.inl hd
-  · exact Or.inr ⟨D, hp.mem_iff.mpr hD, hxD⟩
+  simpa only [Valid, hp.mem_iff] using h
 
 -- This is 2m - 1 for a box of m > 0 lattice points, and 1 for an empty box.
 private def weight (B : Box n) : ℕ := 2 * B.points.card - 2 + 1
 
-private def mass : List (Box n) → ℕ
-  | [] => 0
-  | B :: rest => weight B + mass rest
-
-private theorem mass_perm {todo todo' : List (Box n)} (h : todo.Perm todo') :
-    mass todo = mass todo' := by
-  induction h with
-  | nil => rfl
-  | cons _ _ ih => simp [mass, ih]
-  | swap => simp [mass, Nat.add_left_comm]
-  | trans _ _ h₁ h₂ => exact h₁.trans h₂
+private def mass (todo : List (Box n)) : ℕ := (todo.map weight).sum
 
 private theorem mass_split_lt (hv : B.Contains v) {j : Fin n}
     (hf : (⌊v j⌋ : ℝ) ≠ v j) (rest : List (Box n)) :
@@ -328,7 +293,7 @@ private theorem mass_split_lt (hv : B.Contains v) {j : Fin n}
   rw [hunion] at hsum
   have hLlt := Finset.card_lt_card hL
   have hRlt := Finset.card_lt_card hR
-  simp only [mass, weight]
+  simp only [mass, weight, List.map_cons, List.sum_cons]
   omega
 
 private theorem valid_replace {root B : Box n} {rest children : List (Box n)}
@@ -367,7 +332,7 @@ private theorem advance_spec (policy : Policy n) (root : Box n) {B : Box n}
       (Valid s c root ⟨B :: rest, best⟩ → Valid s c root next) := by
   dsimp only
   have hdrop : mass rest < mass (B :: rest) := by
-    simp only [mass, weight]
+    simp only [mass, weight, List.map_cons, List.sum_cons]
     omega
   cases r with
   | infeasible he =>
@@ -399,9 +364,7 @@ private theorem advance_spec (policy : Policy n) (root : Box n) {B : Box n}
             rcases hx with hx | hx
             · exact Or.inr ⟨_, by simp, hx⟩
             · exact Or.inr ⟨_, by simp, hx⟩
-        · have hi (i : Fin n) : (⌊v i⌋ : ℝ) = v i := by
-            by_contra hn
-            exact hfrac ⟨i, hn⟩
+        · have hi : ∀ i, (⌊v i⌋ : ℝ) = v i := not_exists_not.mp hfrac
           rw [advance_integral policy rest hprune hi]
           let y : Fin n → ℤ := fun i ↦ ⌊v i⌋
           have hy : toReal y = v := funext hi
@@ -432,7 +395,7 @@ private theorem step_spec (policy : Policy n) (oracle : ∀ B : Box n, Relaxatio
       let p := policy.selectNode B rest
       have hs := advance_spec policy root (oracle p.1.1) p.1.2 best
       cases (Option.some.inj h).symm
-      exact ⟨hs.1.trans_eq (mass_perm p.2), fun hinv ↦ hs.2 (valid_perm hinv p.2)⟩
+      exact ⟨hs.1.trans_eq (p.2.map weight).sum_eq, fun hinv ↦ hs.2 (valid_perm hinv p.2)⟩
 
 private theorem optimum_of_done {root : Box n} {best : Option (Fin n → ℤ)}
     (h : Valid s c root ⟨[], best⟩) : IsOptimum s c root best := by
@@ -517,11 +480,7 @@ theorem branchAndBound_correct (root : Box n) (policy : Policy n)
     IsOptimum s c root (branchAndBound root policy oracle).best := by
   rw [branchAndBound_start]
   apply runFrom_correct
-  refine ⟨by simp, ?_, fun x hx _ ↦ Or.inr ⟨root, by simp, hx⟩⟩
-  intro D hD
-  have hD' : D = root := by simpa using hD
-  subst D
-  exact fun _ hx ↦ hx
+  exact ⟨by simp, by simp, fun x hx _ ↦ Or.inr ⟨root, by simp, hx⟩⟩
 
 /-- **Chvátal–Gomory validity.** Suppose the real row inequalities `Aᵢ · x ≤ bᵢ` hold at the
 integer point `x`. If nonnegative weights `u` give integral aggregate coefficients `a`, then

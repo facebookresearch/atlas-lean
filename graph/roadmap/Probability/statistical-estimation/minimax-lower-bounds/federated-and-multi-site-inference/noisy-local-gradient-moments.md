@@ -7,14 +7,6 @@ $$
 \mathbb E[\|\widetilde H-\nabla F(Y)\|_2^2\mid Y]\le \frac{\varsigma^2}{m}+\frac{8C^2d\sigma_g^2}{m^2}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Noble, A. Bellet, and A. Dieuleveut, "Differentially Private Federated Learning on Heterogeneous Data," AISTATS (2022), PMLR 151, https://proceedings.mlr.press/v151/noble22a.html, Appendix C.1, Lemma C.1.

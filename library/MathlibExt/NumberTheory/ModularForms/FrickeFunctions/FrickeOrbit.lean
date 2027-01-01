@@ -34,6 +34,7 @@ public import Mathlib.NumberTheory.ModularForms.Discriminant
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.FrickeModularity
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.LevelOneHauptmodul
 import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPTorsionQExpansion
+import MathlibExt.NumberTheory.ModularForms.LevelNAlgebra
 
 /-!
 # Orbit polynomials of the Fricke functions
@@ -52,6 +53,11 @@ namespace FrickeFunctions.FrickeOrbit
 noncomputable section
 
 open Complex Real
+open WLight (periodPairOfTau)
+open WeierstrassPTorsionQExpansion.AuxR2 renaming periodPairOfTau_periods → hppT
+open FrickeModularity.Aux (wpNormZ frickeF FrickeIdx frickeF_hperm
+  mdifferentiable_frickeF)
+
 namespace Aux
 open Aux
 
@@ -66,21 +72,6 @@ open Real.Polynomial
 open Filter
 variable {N : ℕ}
 
-private def periodPairOfTau (τ : ℍ) : PeriodPair where
-  ω₁ := (τ : ℂ)
-  ω₂ := 1
-  indep := LinearIndependent.pair_iff.mpr fun s t hst ↦ by
-    have him : s * (τ : ℂ).im = 0 := by
-      have := congrArg Complex.im hst
-      simpa [Complex.add_im, Complex.smul_im, smul_eq_mul] using this
-    have hs : s = 0 :=
-      (mul_eq_zero.mp him).resolve_right (UpperHalfPlane.coe_im τ ▸ τ.im_ne_zero)
-    subst hs
-    simpa using hst
-
-@[scoped simp] private lemma periodPairOfTau_ω₁ (τ : ℍ) : (periodPairOfTau τ).ω₁ = (τ : ℂ) := rfl
-@[scoped simp] private lemma periodPairOfTau_ω₂ (τ : ℍ) : (periodPairOfTau τ).ω₂ = 1 := rfl
-
 private def zetaN (N : ℕ) : ℂ := cexp (2 * π * I / N)
 
 private def qN (N : ℕ) (τ : ℂ) : ℂ := cexp (2 * π * I * τ / N)
@@ -92,9 +83,6 @@ private def wpTail (N a₁ a₂ : ℕ) (p : ℕ+ × ℕ+) (τ : ℂ) : ℂ :=
     (zetaN N ^ (a₂ * (p.2 : ℕ)) * qN N τ ^ (((p.1 : ℕ) * N + a₁) * (p.2 : ℕ)) +
       (zetaN N)⁻¹ ^ (a₂ * (p.2 : ℕ)) * qN N τ ^ (((p.1 : ℕ) * N - a₁) * (p.2 : ℕ)) -
         2 * qN N τ ^ ((p.1 : ℕ) * N * (p.2 : ℕ)))
-
-private def wpTorsion (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ :=
-  PeriodPair.weierstrassP (periodPairOfTau τ) (((a₁ : ℂ) * τ + a₂) / N)
 
 private def wpTorsionSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
   (2 * π * I) ^ 2 *
@@ -123,22 +111,7 @@ private def wpNormSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
 private lemma wpTorsionSeries_eq (N a₁ a₂ : ℕ) (τ : ℂ) :
     wpTorsionSeries N a₁ a₂ τ = (2 * π * I) ^ 2 * wpNormSeries N a₁ a₂ τ := rfl
 
-private def wpNorm (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ := ((2 * π * I) ^ 2)⁻¹ * wpTorsion N a₁ a₂ τ
-
 private def j : ℍ → ℂ := fun z => E₄ z ^ 3 / ModularForm.discriminant z
-
-private def frickeTorsionPt (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ :=
-  (((a 0).val : ℂ) * (τ : ℂ) + ((a 1).val : ℂ)) / (N : ℂ)
-
-private def vecMulSL (N : ℕ) (a : Fin 2 → ZMod N) (γ : SL(2, ℤ)) : Fin 2 → ZMod N :=
-  Matrix.vecMul a ((γ : Matrix (Fin 2) (Fin 2) ℤ).map ((↑) : ℤ → ZMod N))
-
-private def wpNormZ (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ := wpNorm N (a 0).val (a 1).val τ
-
-private def frickeF (N : ℕ) (a : Fin 2 → ZMod N) (τ : ℍ) : ℂ :=
-  -(ModularForm.E₄ τ * ModularForm.E₆ τ / ModularForm.discriminant τ) / 2592 * wpNormZ N a τ
-
-private abbrev FrickeIdx (N : ℕ) : Type := {a : Fin 2 → ZMod N // a ≠ 0}
 
 private def KPoleAt (K : IntermediateField ℚ ℂ) (N m : ℕ) (f : ℍ → ℂ) : Prop :=
   Function.Periodic ((f * ⇑CuspForm.discriminant ^ m) ∘ ofComplex) N ∧
@@ -184,9 +157,6 @@ private lemma sl_smul_eq_self_iff (f : ℍ → ℂ) :
 private def levelGen (N : ℕ) : Set (ℍ → ℂ) :=
     insert j (Set.range fun i : FrickeIdx N ↦ frickeF N i.1)
 
-private lemma hppT : ∀ τ : ℍ, (periodPairOfTau τ).ω₁ = (τ : ℂ) ∧ (periodPairOfTau τ).ω₂ = 1 :=
-  fun τ => ⟨periodPairOfTau_ω₁ τ, periodPairOfTau_ω₂ τ⟩
-
 private lemma coe_cuspDisc : ⇑CuspForm.discriminant = ModularForm.discriminant := rfl
 
 private lemma hW_wpNormZ (N : ℕ) : ∀ (v : Fin 2 → ZMod N) (τ : ℍ),
@@ -218,60 +188,11 @@ private theorem kPole_invariant_eq_polynomial_j_mem {K : IntermediateField ℚ �
     ModularForm.levelOne_hauptmodul_package.2.1 K N (NeZero.ne N) m a hmd hinv hper hbd hcoef
   exact ⟨P, hcoefP, by simpa only [j] using heq⟩
 
-private theorem mdifferentiable_frickeF {N : ℕ} [NeZero N] (i : FrickeIdx N) :
-    MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (frickeF N i.1) :=
-  ModularForm.mdifferentiable_frickeFunction N periodPairOfTau hppT _ (hW_wpNormZ N) _
-    (hfricke_frickeF N) i.2
-
 private theorem isBoundedAtImInfty_frickeF_mul_discriminant {N : ℕ} [NeZero N] (i : FrickeIdx N) :
     IsBoundedAtImInfty (frickeF N i.1 * ⇑CuspForm.discriminant) := by
   rw [coe_cuspDisc]
   exact ModularForm.isBoundedAtImInfty_frickeFunction_mul_discriminant N periodPairOfTau hppT _
     (hW_wpNormZ N) _ (hfricke_frickeF N) i.2
-
-private lemma vecMulSL_mul (N : ℕ) (a : Fin 2 → ZMod N) (γ δ : SL(2, ℤ)) :
-    vecMulSL N (vecMulSL N a γ) δ = vecMulSL N a (γ * δ) := by
-  simp only [vecMulSL, Matrix.vecMul_vecMul]
-  congr 1
-  ext i k
-  simp [Matrix.map_apply, Matrix.mul_apply, Matrix.SpecialLinearGroup.coe_mul]
-
-private lemma vecMulSL_one (N : ℕ) (a : Fin 2 → ZMod N) : vecMulSL N a 1 = a := by
-  simp only [vecMulSL, Matrix.SpecialLinearGroup.coe_one,
-    Matrix.map_one ((↑) : ℤ → ZMod N) Int.cast_zero Int.cast_one, Matrix.vecMul_one]
-
-private lemma vecMulSL_zero (N : ℕ) (γ : SL(2, ℤ)) : vecMulSL N (0 : Fin 2 → ZMod N) γ = 0 := by
-  simp [vecMulSL]
-
-private lemma vecMulSL_ne_zero {N : ℕ} {a : Fin 2 → ZMod N} (ha : a ≠ 0) (γ : SL(2, ℤ)) :
-    vecMulSL N a γ ≠ 0 := by
-  intro h0
-  apply ha
-  have h1 : vecMulSL N (vecMulSL N a γ) γ⁻¹ = a := by
-    rw [vecMulSL_mul, mul_inv_cancel, vecMulSL_one]
-  rw [← h1, h0, vecMulSL_zero]
-
-private theorem frickeF_hperm {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) :
-    ∃ σ : Equiv.Perm (FrickeIdx N), ∀ (i : FrickeIdx N) (τ : ℍ),
-      frickeF N i.1 (γ • τ) = frickeF N (σ i).1 τ := by
-  refine ⟨⟨fun i => ⟨vecMulSL N i.1 γ, vecMulSL_ne_zero i.2 γ⟩,
-          fun i => ⟨vecMulSL N i.1 γ⁻¹, vecMulSL_ne_zero i.2 γ⁻¹⟩, ?_, ?_⟩, ?_⟩
-  · intro i
-    apply Subtype.ext
-    simp only [vecMulSL_mul, mul_inv_cancel, vecMulSL_one]
-  · intro i
-    apply Subtype.ext
-    simp only [vecMulSL_mul, inv_mul_cancel, vecMulSL_one]
-  · intro i τ
-    exact ModularForm.frickeFunction_smul N periodPairOfTau hppT _ (hW_wpNormZ N) _
-      (hfricke_frickeF N) i.1 γ τ
-
-private lemma smul_frickeF {N : ℕ} [NeZero N] (γ : SL(2, ℤ)) (a : Fin 2 → ZMod N) :
-    γ • frickeF N a = frickeF N (vecMulSL N a γ⁻¹) := by
-  funext τ
-  rw [sl_smul_apply]
-  exact ModularForm.frickeFunction_smul N periodPairOfTau hppT _ (hW_wpNormZ N) _
-    (hfricke_frickeF N) a γ⁻¹ τ
 
 private lemma smul_j (γ : SL(2, ℤ)) : γ • j = j := by
   refine (sl_smul_eq_self_iff j).mpr (fun δ τ => ?_) γ
@@ -567,7 +488,7 @@ private lemma coeff_X_sub_C_mul (a : ℂ) (p : Polynomial ℂ) (k : ℕ) :
   | succ k' => simp [Polynomial.coeff_X_mul]
 
 omit [Fintype I] in
-private lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDiff (h i)) (s : Finset I) (k : ℕ) :
+public lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDiff (h i)) (s : Finset I) (k : ℕ) :
     MDiff ((fun τ : ℍ => (∏ i ∈ s, (X - C (h i τ))).coeff k) : ℍ → ℂ) := by
   induction s using Finset.cons_induction generalizing k with
   | empty =>
@@ -588,7 +509,7 @@ private lemma mdiff_orbitCoeff_prod (hhol : ∀ i, MDiff (h i)) (s : Finset I) (
       exact (ih k').sub ((hhol a).mul (ih (k' + 1)))
 
 omit [Fintype I] in
-private lemma bounded_orbitCoeff_prod
+public lemma bounded_orbitCoeff_prod
     (hbd : ∀ i, IsBoundedAtImInfty (h i * ⇑CuspForm.discriminant ^ m)) (s : Finset I) (k : ℕ) :
     IsBoundedAtImInfty (fun τ =>
       (∏ i ∈ s, (X - C (h i τ))).coeff k * CuspForm.discriminant τ ^ ((s.card - k) * m)) := by
@@ -906,8 +827,12 @@ private theorem smul_mem_levelRingK {K : IntermediateField ℚ ℂ} [NeZero N] (
     rcases hg with rfl | ⟨i, rfl⟩
     · rw [smul_j]
       exact j_mem_levelRingK
-    · rw [smul_frickeF]
-      exact frickeF_mem_levelRingK ⟨vecMulSL N i.1 γ⁻¹, vecMulSL_ne_zero i.2 γ⁻¹⟩
+    · obtain ⟨σ, hσ⟩ := frickeF_hperm (N := N) γ⁻¹
+      have h : γ • frickeF N i.1 = frickeF N (σ i).1 := by
+        funext τ
+        rw [sl_smul_apply, hσ]
+      rw [h]
+      exact frickeF_mem_levelRingK (σ i)
   | algebraMap r =>
     have h : γ • (algebraMap ↥K (ℍ → ℂ) r) = algebraMap ↥K (ℍ → ℂ) r :=
       sl_smul_const γ (r : ℂ)
@@ -1004,19 +929,6 @@ private theorem frickeF_integral_over_j_mem_kN (N : ℕ) [NeZero N] :
 
 end B6InstanceK
 
-section R4bBridge
-
-open Aux
-open FrickeFunctions.FrickeOrbit.Aux
-open UpperHalfPlane hiding I
-open scoped Manifold MatrixGroups ModularForm
-
-private lemma periodPair_ext'' {L₁ L₂ : PeriodPair} (h₁ : L₁.ω₁ = L₂.ω₁)
-    (h₂ : L₁.ω₂ = L₂.ω₂) : L₁ = L₂ := by
-  cases L₁; cases L₂; simp_all
-
-end R4bBridge
-
 end Aux
 open scoped FrickeFunctions.FrickeOrbit.Aux
 
@@ -1048,14 +960,7 @@ public theorem _root_.ModularForm.frickeFunction_orbit_package
       ∀ v : Fin 2 → ZMod N, v ≠ 0 → ∀ τ : ℍ,
         fricke v τ ^ (N ^ 2 - 1) + ∑ k ∈ Finset.range (N ^ 2 - 1),
           (P k).eval (jf τ) * fricke v τ ^ k = 0) := by
-  have hLpp : ∀ τ : ℍ, L τ = periodPairOfTau τ := fun τ =>
-    periodPair_ext'' ((hL τ).1.trans (periodPairOfTau_ω₁ τ).symm)
-      ((hL τ).2.trans (periodPairOfTau_ω₂ τ).symm)
-  have hfr : ∀ v : Fin 2 → ZMod N, fricke v = frickeF N v := by
-    intro v
-    funext τ
-    rw [hfricke v τ, hW v τ, hLpp τ]
-    with_unfolding_all rfl
+  have hfr := FrickeModularity.fricke_eq_frickeF N L hL W hW fricke hfricke
   have hjeq : jf = j := by
     funext τ
     rw [hjf τ]
@@ -1080,7 +985,7 @@ public theorem _root_.ModularForm.frickeFunction_orbit_package
   · obtain ⟨P, hPmem, hPrel⟩ := frickeF_integral_over_j_mem_kN N
     refine ⟨P, fun k i => hPmem k i, fun v hv τ => ?_⟩
     have h := hPrel ⟨v, hv⟩ τ
-    rw [hfr v, hjeq, ← hcard]
+    rw [hfr, hjeq, ← hcard]
     exact h
 
 end

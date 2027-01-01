@@ -12,10 +12,16 @@ Figalli, Gallouët and Rifford (2015) give (MTW) and the convexity of all inject
 
 - [Riemannian volume](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 - [Convexity of tangent injectivity domains under weak MTW, as a statement](weak-mtw-implies-convex-tangent-injectivity-domains.md)
+- [Transport continuity for the quadratic geodesic cost](quadratic-geodesic-transport-continuity.md)
 
 ## Proof depends on
 
 - [Convexity of tangent injectivity domains under weak MTW, as a statement](weak-mtw-implies-convex-tangent-injectivity-domains.md)
+- [Existence and uniqueness for the quadratic geodesic Monge problem](quadratic-geodesic-monge-existence-uniqueness.md)
+
+## Expansion
+
+The quadratic Monge theorem supplies a measurable optimizer and uniqueness up to a source-null set. The [surface continuity criterion](transport-continuity-criterion-on-surfaces.md) gives continuity in dimension two under weak MTW and convexity of every tangent injectivity domain, without providing a quantitative modulus. The remaining proof must identify the prescribed endpoint with the Riemannian exponential, establish tangent injectivity-domain convexity without a nonfocality assumption, and obtain a homeomorphism with common Hölder bounds for the map and its inverse uniformly over the admissible density pairs.
 
 ## Sources
 
@@ -23,3 +29,4 @@ Figalli, Gallouët and Rifford (2015) give (MTW) and the convexity of all inject
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/360.md)
 - A. Figalli, Th. Gallouët and L. Rifford, *On the convexity of injectivity domains on nonfocal manifolds*, SIAM Journal on Mathematical Analysis 47 (2015), 969–1000, <https://doi.org/10.1137/140961821>: Section 1, Theorems 1.3, 1.4 and 1.7 and Villani's Conjecture, and Section 4; read in the author's copy, <https://people.math.ethz.ch/~afigalli/papers-pdf/On-the-convexity-of-injectivity-domains-on-nonfocal-manifolds.pdf>.
 - OpenAI, *Uniform Bi-Hölder Transport from Weak MTW* (25 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Uniform-Bi-Holder-Transport-from-Weak-MTW-September-25-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

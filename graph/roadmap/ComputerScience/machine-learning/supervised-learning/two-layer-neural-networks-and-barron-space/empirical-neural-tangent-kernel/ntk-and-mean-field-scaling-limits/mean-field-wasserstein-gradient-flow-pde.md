@@ -34,11 +34,17 @@ then their empirical measure $\mu_t = \frac{1}{m} \sum_{j=1}^m \delta_{\theta_j(
 
 - [Wasserstein distance of order $p$](../../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Mean-field representation of two-layer neural networks](mean-field-two-layer-network-representation.md)
+- [Mean Field Risk](mean-field-risk.md)
+- [Mean Field Potential](mean-field-potential.md)
+- [Mean Field Interaction](mean-field-interaction.md)
+- [Empirical law of the first n terms of a sequence](../../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-mean-clt/empirical-law.md)
 
 ## Proof depends on
 
 - [Wasserstein distance of order $p$](../../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Mean-field representation of two-layer neural networks](mean-field-two-layer-network-representation.md)
+- [Empirical law as an average of point masses](../../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-mean-clt/empirical-law-eq.md)
+- [Mean-field risk of two-layer networks](mean-field-representation.md)
 
 ## Sources
 

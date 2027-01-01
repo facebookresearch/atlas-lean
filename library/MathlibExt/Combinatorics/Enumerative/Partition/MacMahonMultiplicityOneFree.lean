@@ -205,17 +205,6 @@ private theorem euler_scaled_three :
         congr 1
         ring
 
-private theorem geometricSeries_ne_one (a : ℕ) (ha : 0 < a) :
-    (∑' j, (PowerSeries.X : PowerSeries ℤ) ^ (a * j)) ≠ 1 := by
-  have hgeom := PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero
-    (by simp [ha.ne'] : ((PowerSeries.X : PowerSeries ℤ) ^ a).constantCoeff = 0)
-  intro h
-  have h' : (∑' j, ((PowerSeries.X : PowerSeries ℤ) ^ a) ^ j) = 1 := by
-    simpa [pow_mul] using h
-  rw [h', one_mul] at hgeom
-  have hc := congrArg (PowerSeries.coeff a) hgeom
-  simp [PowerSeries.coeff_one, PowerSeries.coeff_X_pow, ha.ne'] at hc
-
 private theorem tprod_geometric_mul_index (k : ℕ) (hk : 0 < k) :
     (∏' i, ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ (k * (i + 1) * j)) =
     ∏' i, if k ∣ i + 1 then

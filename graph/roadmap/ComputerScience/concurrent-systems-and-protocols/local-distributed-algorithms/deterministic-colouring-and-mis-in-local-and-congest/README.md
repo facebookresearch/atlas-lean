@@ -2,6 +2,9 @@
 
 - [Defective colouring](defective-colouring.md)
 - [Deterministic (Delta+1)-colouring in O(log^2 Delta log n) rounds without network decomposition](deterministic-delta-plus-one-colouring-log-squared.md)
+- [Arboricity](arboricity.md)
+- [Is HPartition](is-hpartition.md)
+- [H Partition Orientation](h-partition-orientation.md)
 - [Arboricity and H-partitions](arboricity-and-h-partitions.md)
 - [Linial's colour reduction to O(Delta^2) colours in O(log* n) rounds](linial-colour-reduction.md)
 - [Graph shattering after a randomized pre-shattering phase](graph-shattering-lemma.md)

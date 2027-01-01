@@ -100,24 +100,27 @@ private lemma sum_eq_sum_parts_inter (P : Finpartition (Finset.univ : Finset Y))
   conv_lhs => rw [hA]
   exact Finset.sum_biUnion hdisj
 
+/-- For a finite type `Y` with decidable equality, a partition `P` of `Y`, any
+`D : Y → ℝ` and any `A ⊆ Y` that contains the block of `P` around each of its
+points, the `P`-coarsening of `D` and `D` itself have the same sum over `A`. -/
+private lemma sum_coarsen_of_part_subset (P : Finpartition (Finset.univ : Finset Y))
+    (D : Y → ℝ) {A : Finset Y} (hA : ∀ y ∈ A, P.part y ⊆ A) :
+    ∑ y ∈ A, coarsen P D y = ∑ y ∈ A, D y := by
+  rw [sum_eq_sum_parts_inter P A (coarsen P D), sum_eq_sum_parts_inter P A D]
+  refine Finset.sum_congr rfl fun t ht => ?_
+  rcases (t ∩ A).eq_empty_or_nonempty with h | ⟨y, hy⟩
+  · rw [h]
+    simp
+  have hyt := (Finset.mem_inter.1 hy).1
+  have htA : t ∩ A = t := Finset.inter_eq_left.2
+    (P.part_eq_of_mem ht hyt ▸ hA y (Finset.mem_inter.1 hy).2)
+  have hcard : (t.card : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Finset.card_ne_zero_of_mem hyt)
+  rw [htA, Finset.sum_congr rfl fun y hy => show coarsen P D y = (∑ z ∈ t, D z) / t.card by
+    rw [coarsen, P.part_eq_of_mem ht hy], Finset.sum_const, nsmul_eq_mul, mul_div_cancel₀ _ hcard]
+
 theorem sum_coarsen (P : Finpartition (Finset.univ : Finset Y)) (D : Y → ℝ) :
-    ∑ y, coarsen P D y = ∑ y, D y := by
-  rw [sum_eq_sum_parts_inter P Finset.univ (coarsen P D),
-    sum_eq_sum_parts_inter P Finset.univ D]
-  simp only [Finset.inter_univ]
-  apply Finset.sum_congr rfl
-  intro t ht
-  have hcard : (t.card : ℝ) ≠ 0 := by
-    have hne := P.nonempty_of_mem_parts ht
-    have hpos := Finset.card_pos.mpr hne
-    exact ne_of_gt (Nat.cast_pos.mpr hpos)
-  have hpart : ∀ y ∈ t, P.part y = t := fun y hy => P.part_eq_of_mem ht hy
-  have havg : ∑ y ∈ t, coarsen P D y = ∑ _y ∈ t, (∑ z ∈ t, D z) / t.card := by
-    apply Finset.sum_congr rfl
-    intro y hy
-    change (∑ z ∈ P.part y, D z) / (P.part y).card = _
-    rw [hpart y hy]
-  rw [havg, Finset.sum_const, nsmul_eq_mul, mul_comm, div_mul_cancel₀ _ hcard]
+    ∑ y, coarsen P D y = ∑ y, D y :=
+  sum_coarsen_of_part_subset P D fun _ _ => Finset.subset_univ _
 
 omit [DecidableEq Y] in
 /-- Two real-valued functions `μ` and `ν` on a finite type `Y` at total
@@ -136,101 +139,28 @@ this reads `Mis_∞(g, p) = 0`. -/
 theorem isCalibratedTo_iff_misInf_eq_zero {g p : Y → ℝ} :
     IsCalibratedTo g p ↔ misInf g p = 0 := by
   classical
-  constructor
-  · rintro ⟨P, hP⟩
-    have hconst : ∀ y z : Y, z ∈ P.part y → g z = g y := by
-      intro y z hz
-      have hz' : z ∈ (Finset.univ : Finset Y) := Finset.mem_univ z
-      have hy : y ∈ (Finset.univ : Finset Y) := Finset.mem_univ y
-      have hzy : P.part z = P.part y :=
-        (P.mem_part_iff_part_eq_part hz' hy).mp hz
-      rw [hP]
-      change (∑ w ∈ P.part z, p w) / (P.part z).card
-        = (∑ w ∈ P.part y, p w) / (P.part y).card
-      rw [hzy]
-    have hLmem : ∀ y z : Y, z ∈ (levelPartition g).part y ↔ g z = g y := by
-      intro y z
-      constructor
-      · intro h
-        have h2 := (Finpartition.mem_part_ofSetoid_iff_rel (a := y)
-          (b := z)).mp h
-        exact h2.symm
-      · intro h
-        have h2 : Setoid.ker g y z := h.symm
-        exact (Finpartition.mem_part_ofSetoid_iff_rel (a := y)
-          (b := z)).mpr h2
-    have hLpart : ∀ y : Y, (levelPartition g).part y
-        = Finset.univ.filter (fun z => g z = g y) := by
-      intro y
-      ext z
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact hLmem y z
-    have hblock : ∀ t ∈ P.parts, ∀ y : Y,
-        ∑ z ∈ t.filter (fun z => g z = g y), p z
-          = (t.filter (fun z => g z = g y)).card * g y := by
-      intro t ht y
-      obtain ⟨w, hw⟩ := P.nonempty_of_mem_parts ht
-      have hcardt : (t.card : ℝ) ≠ 0 := by
-        have hpos := Finset.card_pos.mpr (P.nonempty_of_mem_parts ht)
-        exact ne_of_gt (Nat.cast_pos.mpr hpos)
-      have hgw : g w = (∑ z ∈ t, p z) / t.card := by
-        have h1 : g w = coarsen P p w := by rw [hP]
-        have h2 : P.part w = t := P.part_eq_of_mem ht hw
-        rw [h1]
-        change (∑ z ∈ P.part w, p z) / (P.part w).card = _
-        rw [h2]
-      have hsumt : ∑ z ∈ t, p z = t.card * g w := by
-        rw [hgw, mul_div_cancel₀ _ hcardt]
-      have hmem : ∀ z ∈ t, z ∈ P.part w := by
-        intro z hz
-        have h2 : P.part w = t := P.part_eq_of_mem ht hw
-        rw [h2]
-        exact hz
-      by_cases hwy : g w = g y
-      · have hsub : ∀ z ∈ t, g z = g y := by
-          intro z hz
-          exact (hconst w z (hmem z hz)).trans hwy
-        have hfilter : t.filter (fun z => g z = g y) = t := by
-          ext z
-          simp only [Finset.mem_filter]
-          exact ⟨fun h => h.1, fun hz => ⟨hz, hsub z hz⟩⟩
-        rw [hfilter, hsumt, hwy]
-      · have hsub : ∀ z ∈ t, ¬g z = g y := by
-          intro z hz hcon
-          exact hwy ((hconst w z (hmem z hz)).symm.trans hcon)
-        have hfilter : t.filter (fun z => g z = g y) = ∅ := by
-          rw [Finset.eq_empty_iff_forall_notMem]
-          intro z
-          simp only [Finset.mem_filter, not_and]
-          intro hz hcon
-          exact hsub z hz hcon
-        rw [hfilter]
-        simp
-    have hmain : coarsen (levelPartition g) p = g := by
-      funext y
-      have hposL := Finset.card_pos.mpr
-        ((levelPartition g).part_nonempty.mpr (Finset.mem_univ y))
-      have hcardL : (((levelPartition g).part y).card : ℝ) ≠ 0 :=
-        ne_of_gt (Nat.cast_pos.mpr hposL)
-      have hsum : ∑ z ∈ (levelPartition g).part y, p z
-          = ((levelPartition g).part y).card * g y := by
-        rw [hLpart y, Finset.cast_card,
-          sum_eq_sum_parts_inter P (Finset.univ.filter (fun z => g z = g y)) p,
-          sum_eq_sum_parts_inter P (Finset.univ.filter (fun z => g z = g y))
-            (fun _ => (1 : ℝ)), Finset.sum_mul]
-        refine Finset.sum_congr rfl (fun t ht => ?_)
-        rw [Finset.inter_filter, Finset.inter_univ, hblock t ht y,
-          Finset.cast_card]
-      change (∑ z ∈ (levelPartition g).part y, p z)
-        / ((levelPartition g).part y).card = g y
-      rw [hsum, mul_div_cancel_left₀ _ hcardL]
-    have hfin : misInf g p = tvDist g g := by
-      change tvDist (coarsen (levelPartition g) p) g = _
-      rw [hmain]
-    rw [hfin]
-    exact MathlibExt.Probability.MarkovMixing.tvDist_self g
-  · intro h0
-    exact ⟨levelPartition g, (eq_of_tvDist_eq_zero h0).symm⟩
+  refine ⟨?_, fun h0 => ⟨levelPartition g, (eq_of_tvDist_eq_zero h0).symm⟩⟩
+  rintro ⟨P, hP⟩
+  have hLpart : ∀ y, (levelPartition g).part y = Finset.univ.filter fun z => g z = g y := by
+    intro y
+    ext z
+    rw [Finset.mem_filter, levelPartition, Finpartition.mem_part_ofSetoid_iff_rel]
+    exact ⟨fun h => ⟨Finset.mem_univ z, h.symm⟩, fun h => h.2.symm⟩
+  have hmain : coarsen (levelPartition g) p = g := by
+    funext y
+    have hne : ((Finset.univ.filter fun z => g z = g y).card : ℝ) ≠ 0 :=
+      Nat.cast_ne_zero.2 (Finset.card_ne_zero_of_mem (by simp : y ∈ _))
+    -- A level set of `g` is a union of blocks of `P`, on which `p` and `g` have the same sum.
+    rw [coarsen, hLpart, ← sum_coarsen_of_part_subset P p, ← hP,
+      Finset.sum_congr rfl fun z hz => (Finset.mem_filter.1 hz).2, Finset.sum_const,
+      nsmul_eq_mul, mul_div_cancel_left₀ _ hne]
+    intro z hz w hw
+    have hwz : P.part w = P.part z := P.part_eq_of_mem (P.part_mem.2 (Finset.mem_univ z)) hw
+    rw [Finset.mem_filter] at hz ⊢
+    refine ⟨Finset.mem_univ w, Eq.trans ?_ hz.2⟩
+    rw [hP, coarsen, coarsen, hwz]
+  rw [misInf, hmain]
+  exact MathlibExt.Probability.MarkovMixing.tvDist_self g
 
 end Coarsening
 
@@ -460,236 +390,54 @@ theorem expect_posPart_mass_sub_coarsen_le {ι : Type*} [Fintype ι]
     ∑ i, w i * max (∑ y ∈ S, p i y - ∑ y ∈ S, coarsen P (p i) y) 0
       ≤ (Finset.univ \ S).card *
         (S.image (fun y => ∑ i, w i * p i y)).max' (Finset.image_nonempty.mpr hS) := by
-  have hM_nonneg : 0 ≤ (S.image (fun y => ∑ i, w i * p i y)).max'
-      (Finset.image_nonempty.mpr hS) := by
-    have hmem := Finset.max'_mem (S.image (fun y => ∑ i, w i * p i y))
-      (Finset.image_nonempty.mpr hS)
-    obtain ⟨y₀, -, hy₀'⟩ := Finset.mem_image.mp hmem
-    have hy₀'' : (∑ i, w i * p i y₀)
-        = (S.image (fun y => ∑ i, w i * p i y)).max'
-          (Finset.image_nonempty.mpr hS) := hy₀'
-    rw [← hy₀'']
-    apply Finset.sum_nonneg
-    intro i _
-    exact mul_nonneg (hw.1 i) ((hp i).1 y₀)
-  have hM_ge : ∀ y ∈ S, (∑ i, w i * p i y)
-      ≤ (S.image (fun y => ∑ i, w i * p i y)).max'
-        (Finset.image_nonempty.mpr hS) := by
-    intro y hy
-    exact Finset.le_max' _ _
-      (Finset.mem_image_of_mem (fun y => ∑ i, w i * p i y) hy)
-  have hA : ∀ i, (∑ y ∈ S, p i y - ∑ y ∈ S, coarsen P (p i) y)
-      = ∑ t ∈ P.parts, ((∑ y ∈ t ∩ S, p i y)
-        - (∑ y ∈ t ∩ S, coarsen P (p i) y)) := by
-    intro i
-    rw [sum_eq_sum_parts_inter P S (p i),
-      sum_eq_sum_parts_inter P S (coarsen P (p i)), ← Finset.sum_sub_distrib]
-  have hblk : ∀ i, ∀ t ∈ P.parts,
-      max ((∑ y ∈ t ∩ S, p i y) - (∑ y ∈ t ∩ S, coarsen P (p i) y)) 0
-        ≤ ((t \ S).card : ℝ) * (∑ y ∈ t ∩ S, p i y) / (t.card : ℝ) := by
+  set M := (S.image fun y => ∑ i, w i * p i y).max' (Finset.image_nonempty.mpr hS)
+  have hM : ∀ y ∈ S, ∑ i, w i * p i y ≤ M := fun y hy =>
+    Finset.le_max' _ _ (Finset.mem_image_of_mem (fun y => ∑ i, w i * p i y) hy)
+  have hM0 : 0 ≤ M := (Finset.sum_nonneg fun i _ => mul_nonneg (hw.1 i) ((hp i).1 _)).trans
+    (hM _ hS.choose_spec)
+  have hcard : ∀ t : Finset Y, (t.card : ℝ) = (t ∩ S).card + (t \ S).card := fun t => by
+    exact_mod_cast (Finset.card_inter_add_card_sdiff t S).symm
+  have hblk : ∀ i, ∀ t ∈ P.parts, ∑ y ∈ t ∩ S, p i y - ∑ y ∈ t ∩ S, coarsen P (p i) y ≤
+      (t \ S).card / t.card * ∑ y ∈ t ∩ S, p i y := by
     intro i t ht
-    have hct : (0 : ℝ) < (t.card : ℝ) := by
-      have hpos := Finset.card_pos.mpr (P.nonempty_of_mem_parts ht)
-      exact Nat.cast_pos.mpr hpos
-    have he0 : (0 : ℝ) ≤ ((t ∩ S).card : ℝ) := Nat.cast_nonneg _
-    have hBp0 : (0 : ℝ) ≤ ∑ y ∈ t ∩ S, p i y := by
-      apply Finset.sum_nonneg
-      intro y _
-      exact (hp i).1 y
-    have hBq0 : (0 : ℝ) ≤ ∑ y ∈ t \ S, p i y := by
-      apply Finset.sum_nonneg
-      intro y _
-      exact (hp i).1 y
-    have hsplit : ∑ z ∈ t, p i z
-        = (∑ z ∈ t ∩ S, p i z) + (∑ z ∈ t \ S, p i z) := by
-      have h := Finset.sum_sdiff (s₁ := t ∩ S) (s₂ := t) (f := p i)
-        (Finset.inter_subset_left)
-      have heq : t \ (t ∩ S) = t \ S := by
-        ext z
-        simp only [Finset.mem_sdiff, Finset.mem_inter, not_and]
-        tauto
-      rw [heq, add_comm] at h
-      exact h.symm
-    have hBc : ∑ y ∈ t ∩ S, coarsen P (p i) y
-        = ((t ∩ S).card : ℝ) * (((∑ z ∈ t ∩ S, p i z)
-          + (∑ z ∈ t \ S, p i z)) / (t.card : ℝ)) := by
-      have hterm : ∀ y ∈ t ∩ S,
-          coarsen P (p i) y = (∑ z ∈ t, p i z) / (t.card : ℝ) := by
-        intro y hy
-        have hyt : y ∈ t := (Finset.mem_inter.mp hy).1
-        have hpy : P.part y = t := P.part_eq_of_mem ht hyt
-        change (∑ z ∈ P.part y, p i z) / (P.part y).card = _
-        rw [hpy]
-      have hsum : ∑ y ∈ t ∩ S, coarsen P (p i) y
-          = ∑ _y ∈ t ∩ S, ((∑ z ∈ t, p i z) / (t.card : ℝ)) :=
-        Finset.sum_congr rfl hterm
-      rw [hsum, Finset.sum_const, nsmul_eq_mul, hsplit]
-    have hcard : (t.card : ℝ)
-        = ((t ∩ S).card : ℝ) + ((t \ S).card : ℝ) := by
-      have h := Finset.card_sdiff_add_card_inter t S
-      have hn : t.card = (t ∩ S).card + (t \ S).card := by omega
-      exact_mod_cast hn
-    have havg_ge : (∑ z ∈ t ∩ S, p i z) / (t.card : ℝ)
-        ≤ ((∑ z ∈ t ∩ S, p i z) + (∑ z ∈ t \ S, p i z)) / (t.card : ℝ) := by
-      have hdiff : ((∑ z ∈ t ∩ S, p i z) + (∑ z ∈ t \ S, p i z)) / (t.card : ℝ)
-          - (∑ z ∈ t ∩ S, p i z) / (t.card : ℝ)
-          = (∑ z ∈ t \ S, p i z) / (t.card : ℝ) := by
-        rw [← sub_div]
-        congr 1
-        ring
-      have hnn : (0 : ℝ) ≤ (∑ z ∈ t \ S, p i z) / (t.card : ℝ) :=
-        div_nonneg hBq0 hct.le
-      linarith [hdiff, hnn]
-    have heq : (∑ y ∈ t ∩ S, p i y)
-        - ((t ∩ S).card : ℝ) * ((∑ z ∈ t ∩ S, p i z) / (t.card : ℝ))
-        = ((t \ S).card : ℝ) * (∑ y ∈ t ∩ S, p i y) / (t.card : ℝ) := by
-      rw [eq_div_iff hct.ne', sub_mul, ← mul_div_assoc,
-        div_mul_cancel₀ _ hct.ne', hcard]
-      ring
-    have hnn : (0 : ℝ)
-        ≤ ((t \ S).card : ℝ) * (∑ y ∈ t ∩ S, p i y) / (t.card : ℝ) :=
-      div_nonneg (mul_nonneg (Nat.cast_nonneg _) hBp0) hct.le
-    have h2 : (∑ y ∈ t ∩ S, p i y)
-        - ((t ∩ S).card : ℝ) * (((∑ z ∈ t ∩ S, p i z)
-          + (∑ z ∈ t \ S, p i z)) / (t.card : ℝ))
-        ≤ (∑ y ∈ t ∩ S, p i y)
-          - ((t ∩ S).card : ℝ) * ((∑ z ∈ t ∩ S, p i z) / (t.card : ℝ)) := by
-      have h1 : ((t ∩ S).card : ℝ) * ((∑ z ∈ t ∩ S, p i z) / (t.card : ℝ))
-          ≤ ((t ∩ S).card : ℝ) * (((∑ z ∈ t ∩ S, p i z)
-            + (∑ z ∈ t \ S, p i z)) / (t.card : ℝ)) :=
-        mul_le_mul_of_nonneg_left havg_ge he0
-      linarith [h1]
-    rw [hBc]
-    exact max_le_iff.mpr ⟨le_trans h2 (le_of_eq heq), hnn⟩
-  have hper : ∀ i, w i * max (∑ y ∈ S, p i y - ∑ y ∈ S, coarsen P (p i) y) 0
-      ≤ ∑ t ∈ P.parts, w i * ((((t \ S).card : ℝ)
-        * (∑ y ∈ t ∩ S, p i y)) / (t.card : ℝ)) := by
-    intro i
-    have hmax : max (∑ y ∈ S, p i y - ∑ y ∈ S, coarsen P (p i) y) 0
-        ≤ ∑ t ∈ P.parts, max ((∑ y ∈ t ∩ S, p i y)
-          - (∑ y ∈ t ∩ S, coarsen P (p i) y)) 0 := by
-      rw [hA i]
-      apply max_le_iff.mpr
-      constructor
-      · apply Finset.sum_le_sum
-        intro t _
-        exact le_max_left _ _
-      · apply Finset.sum_nonneg
-        intro t _
-        exact le_max_right _ _
-    have hwi : 0 ≤ w i := hw.1 i
-    calc w i * max (∑ y ∈ S, p i y - ∑ y ∈ S, coarsen P (p i) y) 0
-        ≤ w i * (∑ t ∈ P.parts, max ((∑ y ∈ t ∩ S, p i y)
-          - (∑ y ∈ t ∩ S, coarsen P (p i) y)) 0) :=
-          mul_le_mul_of_nonneg_left hmax hwi
-      _ = ∑ t ∈ P.parts, w i * max ((∑ y ∈ t ∩ S, p i y)
-          - (∑ y ∈ t ∩ S, coarsen P (p i) y)) 0 :=
-          Finset.mul_sum _ _ _
-      _ ≤ ∑ t ∈ P.parts, w i * ((((t \ S).card : ℝ)
-          * (∑ y ∈ t ∩ S, p i y)) / (t.card : ℝ)) := by
-          apply Finset.sum_le_sum
-          intro t ht
-          exact mul_le_mul_of_nonneg_left (hblk i t ht) hwi
-  have hT : ∀ t ∈ P.parts,
-      (∑ i, w i * ((((t \ S).card : ℝ) * (∑ y ∈ t ∩ S, p i y))
-        / (t.card : ℝ)))
-        ≤ ((t \ S).card : ℝ)
-          * (S.image (fun y => ∑ i, w i * p i y)).max'
-            (Finset.image_nonempty.mpr hS) := by
-    intro t ht
-    have hct : (0 : ℝ) < (t.card : ℝ) := by
-      have hpos := Finset.card_pos.mpr (P.nonempty_of_mem_parts ht)
-      exact Nat.cast_pos.mpr hpos
-    have hTt_eq : (∑ i, w i * ((((t \ S).card : ℝ)
-        * (∑ y ∈ t ∩ S, p i y)) / (t.card : ℝ)))
-        = (((t \ S).card : ℝ) / (t.card : ℝ))
-          * (∑ y ∈ t ∩ S, ∑ i, w i * p i y) := by
-      have hterm : ∀ i ∈ Finset.univ, w i * ((((t \ S).card : ℝ)
-          * (∑ y ∈ t ∩ S, p i y)) / (t.card : ℝ))
-          = (((t \ S).card : ℝ) / (t.card : ℝ))
-            * (w i * (∑ y ∈ t ∩ S, p i y)) := by
-        intro i _
-        ring
-      have hmix_eq : (∑ i, w i * (∑ y ∈ t ∩ S, p i y))
-          = ∑ y ∈ t ∩ S, ∑ i, w i * p i y := by
-        have h1 : ∀ i ∈ Finset.univ, w i * (∑ y ∈ t ∩ S, p i y)
-            = ∑ y ∈ t ∩ S, w i * p i y :=
-          fun i _ => Finset.mul_sum _ _ _
-        rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-      rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum, hmix_eq]
-    have hsum_le : (∑ y ∈ t ∩ S, ∑ i, w i * p i y)
-        ≤ ((t ∩ S).card : ℝ)
-          * (S.image (fun y => ∑ i, w i * p i y)).max'
-            (Finset.image_nonempty.mpr hS) := by
-      have h1 : (∑ y ∈ t ∩ S, ∑ i, w i * p i y)
-          ≤ ∑ _y ∈ t ∩ S, (S.image (fun y => ∑ i, w i * p i y)).max'
-            (Finset.image_nonempty.mpr hS) := by
-        apply Finset.sum_le_sum
-        intro y hy
-        exact hM_ge y (Finset.mem_inter.mp hy).2
-      rw [Finset.sum_const, nsmul_eq_mul] at h1
-      exact h1
-    have het : ((t ∩ S).card : ℝ) ≤ (t.card : ℝ) := by
-      exact_mod_cast Finset.card_le_card Finset.inter_subset_left
-    have hdiv1 : ((t ∩ S).card : ℝ) / (t.card : ℝ) ≤ 1 := by
-      rw [div_le_one hct]
-      exact het
-    have hfrac : ((t \ S).card : ℝ) / (t.card : ℝ) * ((t ∩ S).card : ℝ)
-        ≤ ((t \ S).card : ℝ) := by
-      have h1 : ((t \ S).card : ℝ) * (((t ∩ S).card : ℝ) / (t.card : ℝ))
-          ≤ ((t \ S).card : ℝ) * 1 :=
-        mul_le_mul_of_nonneg_left hdiv1 (Nat.cast_nonneg _)
-      rw [mul_one] at h1
-      have heq : ((t \ S).card : ℝ) / (t.card : ℝ) * ((t ∩ S).card : ℝ)
-          = ((t \ S).card : ℝ) * (((t ∩ S).card : ℝ) / (t.card : ℝ)) := by
-        ring
-      rw [heq]
-      exact h1
-    rw [hTt_eq]
-    have hstep : (((t \ S).card : ℝ) / (t.card : ℝ))
-        * (∑ y ∈ t ∩ S, ∑ i, w i * p i y)
-        ≤ (((t \ S).card : ℝ) / (t.card : ℝ)) * (((t ∩ S).card : ℝ)
-          * (S.image (fun y => ∑ i, w i * p i y)).max'
-            (Finset.image_nonempty.mpr hS)) :=
-      mul_le_mul_of_nonneg_left hsum_le
-        (div_nonneg (Nat.cast_nonneg _) hct.le)
-    have hfin : (((t \ S).card : ℝ) / (t.card : ℝ)) * (((t ∩ S).card : ℝ)
-        * (S.image (fun y => ∑ i, w i * p i y)).max'
-          (Finset.image_nonempty.mpr hS))
-        ≤ ((t \ S).card : ℝ)
-          * (S.image (fun y => ∑ i, w i * p i y)).max'
-            (Finset.image_nonempty.mpr hS) := by
-      have heq : (((t \ S).card : ℝ) / (t.card : ℝ)) * (((t ∩ S).card : ℝ)
-          * (S.image (fun y => ∑ i, w i * p i y)).max'
-            (Finset.image_nonempty.mpr hS))
-          = ((((t \ S).card : ℝ) / (t.card : ℝ)) * ((t ∩ S).card : ℝ))
-            * (S.image (fun y => ∑ i, w i * p i y)).max'
-              (Finset.image_nonempty.mpr hS) := by
-        ring
-      rw [heq]
-      exact mul_le_mul_of_nonneg_right hfrac hM_nonneg
-    exact le_trans hstep hfin
-  have hcardU : ∑ t ∈ P.parts, ((t \ S).card : ℝ)
-      = ((Finset.univ \ S).card : ℝ) := by
-    rw [Finset.cast_card,
-      sum_eq_sum_parts_inter P (Finset.univ \ S) (fun _ => (1 : ℝ))]
-    refine Finset.sum_congr rfl (fun t _ => ?_)
-    rw [← Finset.inter_sdiff_assoc, Finset.inter_univ, Finset.cast_card]
+    have hct : (0 : ℝ) < t.card := Nat.cast_pos.2 (Finset.card_pos.2 (P.nonempty_of_mem_parts ht))
+    have hle : ∑ y ∈ t ∩ S, p i y ≤ ∑ y ∈ t, p i y :=
+      Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_left fun y _ _ => (hp i).1 y
+    rw [Finset.sum_congr rfl fun y hy => show coarsen P (p i) y = (∑ z ∈ t, p i z) / t.card by
+      rw [coarsen, P.part_eq_of_mem ht (Finset.mem_inter.1 hy).1], Finset.sum_const, nsmul_eq_mul,
+      div_mul_eq_mul_div, le_div_iff₀ hct, sub_mul, mul_assoc, div_mul_cancel₀ _ hct.ne', hcard t]
+    nlinarith [mul_le_mul_of_nonneg_left hle (Nat.cast_nonneg (α := ℝ) (t ∩ S).card)]
   calc ∑ i, w i * max (∑ y ∈ S, p i y - ∑ y ∈ S, coarsen P (p i) y) 0
-      ≤ ∑ i, ∑ t ∈ P.parts, w i * ((((t \ S).card : ℝ)
-        * (∑ y ∈ t ∩ S, p i y)) / (t.card : ℝ)) :=
-        Finset.sum_le_sum (fun i _ => hper i)
-    _ = ∑ t ∈ P.parts, ∑ i, w i * ((((t \ S).card : ℝ)
-        * (∑ y ∈ t ∩ S, p i y)) / (t.card : ℝ)) := by
+      ≤ ∑ i, w i * ∑ t ∈ P.parts, (t \ S).card / t.card * ∑ y ∈ t ∩ S, p i y := by
+        refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (max_le ?_ ?_) (hw.1 i)
+        · rw [sum_eq_sum_parts_inter P S (p i), sum_eq_sum_parts_inter P S (coarsen P (p i)),
+            ← Finset.sum_sub_distrib]
+          exact Finset.sum_le_sum (hblk i)
+        · exact Finset.sum_nonneg fun t _ =>
+            mul_nonneg (by positivity) (Finset.sum_nonneg fun y _ => (hp i).1 y)
+    _ = ∑ t ∈ P.parts, (t \ S).card / t.card * ∑ y ∈ t ∩ S, ∑ i, w i * p i y := by
+        simp only [Finset.mul_sum]
         rw [Finset.sum_comm]
-    _ ≤ ∑ t ∈ P.parts, ((t \ S).card : ℝ)
-        * (S.image (fun y => ∑ i, w i * p i y)).max'
-          (Finset.image_nonempty.mpr hS) :=
-        Finset.sum_le_sum (fun t ht => hT t ht)
-    _ = (Finset.univ \ S).card *
-        (S.image (fun y => ∑ i, w i * p i y)).max'
-          (Finset.image_nonempty.mpr hS) := by
-        rw [← Finset.sum_mul, hcardU]
+        refine Finset.sum_congr rfl fun t _ => ?_
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun i _ => by ring
+    _ ≤ ∑ t ∈ P.parts, ((t \ S).card : ℝ) * M := by
+        refine Finset.sum_le_sum fun t ht => ?_
+        have hct : (0 : ℝ) < t.card :=
+          Nat.cast_pos.2 (Finset.card_pos.2 (P.nonempty_of_mem_parts ht))
+        have h := Finset.sum_le_card_nsmul (t ∩ S) _ M fun y hy => hM y (Finset.mem_inter.1 hy).2
+        rw [nsmul_eq_mul] at h
+        rw [div_mul_eq_mul_div, div_le_iff₀ hct, mul_assoc]
+        refine mul_le_mul_of_nonneg_left (h.trans ?_) (Nat.cast_nonneg _)
+        rw [mul_comm M]
+        exact mul_le_mul_of_nonneg_right
+          (Nat.cast_le.2 (Finset.card_le_card Finset.inter_subset_left)) hM0
+    _ = (Finset.univ \ S).card * M := by
+        rw [← Finset.sum_mul, Finset.cast_card (Finset.univ \ S),
+          sum_eq_sum_parts_inter P (Finset.univ \ S) fun _ => (1 : ℝ)]
+        congr 1
+        refine Finset.sum_congr rfl fun t _ => ?_
+        rw [← Finset.inter_sdiff_assoc, Finset.inter_univ, Finset.cast_card]
 
 /-- Theorem 1 for a finite mixture. Let `w` be a probability vector on a
 finite type `ι`, each `p i` and `g` probability vectors on `Y`, `P` a
@@ -716,176 +464,42 @@ theorem expect_hallucination_gap_le {ι : Type*} [Fintype ι]
           (Finset.image_nonempty.mpr hU)
         + O.card * ((Finset.univ \ O).image (fun y => ∑ i, w i * p i y)).max'
           (Finset.image_nonempty.mpr hU) := by
-  have hM1_nonneg : 0 ≤ ((Finset.univ \ O).image
-      (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-      (Finset.image_nonempty.mpr hU) := by
-    have hmem := Finset.max'_mem ((Finset.univ \ O).image
-      (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i))
-      (Finset.image_nonempty.mpr hU)
-    obtain ⟨y₀, -, hy₀'⟩ := Finset.mem_image.mp hmem
-    have hy₀'' : (∑ i ∈ Finset.univ.filter (fun i => y₀ ∈ F i), w i)
-        = ((Finset.univ \ O).image
-          (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-          (Finset.image_nonempty.mpr hU) := hy₀'
-    rw [← hy₀'']
-    apply Finset.sum_nonneg
-    intro i _
-    exact hw.1 i
-  have hPr_le : ∀ y ∈ Finset.univ \ O,
-      (∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)
-        ≤ ((Finset.univ \ O).image
-          (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-          (Finset.image_nonempty.mpr hU) := by
-    intro y hy
-    exact Finset.le_max' _ _
-      (Finset.mem_image_of_mem
-        (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i) hy)
-  have hmass : ∀ i, ∑ y, coarsen P (p i) y = ∑ y, g y := by
-    intro i
-    rw [sum_coarsen, (hp i).2, hg.2]
-  have hEq6 : ∀ i, (∑ y ∈ Finset.univ \ O, coarsen P (p i) y)
-      - (∑ y ∈ Finset.univ \ O, g y)
-      ≤ tvDist (coarsen P (p i)) g := by
-    intro i
-    exact sub_le_tvDist_of_sum_eq (hmass i) _
-  have hsplitG : ∀ i, (∑ y ∈ Finset.univ \ O, g y)
-      = (∑ y ∈ (Finset.univ \ O) ∩ F i, g y)
-        + (∑ y ∈ (Finset.univ \ O) \ F i, g y) := by
-    intro i
-    have h := Finset.sum_sdiff (s₁ := (Finset.univ \ O) ∩ F i)
-      (s₂ := Finset.univ \ O) (f := g) (Finset.inter_subset_left)
-    have heq : (Finset.univ \ O) \ ((Finset.univ \ O) ∩ F i)
-        = (Finset.univ \ O) \ F i := by
-      ext z
-      simp only [Finset.mem_sdiff, Finset.mem_inter, not_and]
-      tauto
-    rw [heq, add_comm] at h
-    exact h.symm
-  have hsubG : ∀ i, (∑ y ∈ (Finset.univ \ O) \ F i, g y)
-      ≤ ∑ y ∈ Finset.univ \ F i, g y := by
-    intro i
-    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun y _ _ => hg.1 y)
-    intro z hz
-    rw [Finset.mem_sdiff] at hz ⊢
-    exact ⟨Finset.mem_univ z, hz.2⟩
-  have hGA : ∀ i, (∑ y ∈ Finset.univ \ O, p i y
-      - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y)
-      ≤ ((∑ y ∈ Finset.univ \ O, p i y
-        - ∑ y ∈ Finset.univ \ O, coarsen P (p i) y)
-        + (∑ y ∈ (Finset.univ \ O) ∩ F i, g y)) := by
-    intro i
-    have h1 := hEq6 i
-    have h2 := hsplitG i
-    have h3 := hsubG i
-    linarith [h1, h2, h3]
-  have hmaxI : ∀ i, max (∑ y ∈ Finset.univ \ O, p i y
-      - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0
-      ≤ max ((∑ y ∈ Finset.univ \ O, p i y
-        - ∑ y ∈ Finset.univ \ O, coarsen P (p i) y)) 0
-        + (∑ y ∈ (Finset.univ \ O) ∩ F i, g y) := by
-    intro i
-    apply max_le_iff.mpr
-    constructor
-    · have hle : (∑ y ∈ Finset.univ \ O, p i y
-          - ∑ y ∈ Finset.univ \ O, coarsen P (p i) y)
-          ≤ max ((∑ y ∈ Finset.univ \ O, p i y
-            - ∑ y ∈ Finset.univ \ O, coarsen P (p i) y)) 0 :=
-          le_max_left _ _
-      linarith [hGA i, hle]
-    · have hB0 : (0 : ℝ) ≤ ∑ y ∈ (Finset.univ \ O) ∩ F i, g y := by
-        apply Finset.sum_nonneg
-        intro y _
-        exact hg.1 y
-      exact le_trans (le_max_right _ _) (le_add_of_nonneg_right hB0)
-  have hcomb : ∀ i, w i * max (∑ y ∈ Finset.univ \ O, p i y
-      - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0
-      ≤ w i * max ((∑ y ∈ Finset.univ \ O, p i y
-        - ∑ y ∈ Finset.univ \ O, coarsen P (p i) y)) 0
-        + w i * (∑ y ∈ (Finset.univ \ O) ∩ F i, g y) := by
-    intro i
-    rw [← mul_add]
-    exact mul_le_mul_of_nonneg_left (hmaxI i) (hw.1 i)
-  have hUU : Finset.univ \ (Finset.univ \ O) = O := by
-    ext z
-    simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, not_not]
-  have hL2 := expect_posPart_mass_sub_coarsen_le w hw p hp P
-    (Finset.univ \ O) hU
-  rw [hUU] at hL2
-  have hE : (∑ i, w i * (∑ y ∈ (Finset.univ \ O) ∩ F i, g y))
-      ≤ ((Finset.univ \ O).image
-        (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-        (Finset.image_nonempty.mpr hU) := by
-    have hinter : ∀ i, (Finset.univ \ O) ∩ F i
-        = (Finset.univ \ O).filter (fun y => y ∈ F i) := by
-      intro i
-      ext z
-      simp only [Finset.mem_inter, Finset.mem_filter]
-    have hswap : (∑ i, w i * (∑ y ∈ (Finset.univ \ O) ∩ F i, g y))
-        = ∑ y ∈ (Finset.univ \ O),
-          g y * (∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i) := by
-      have h1 : ∀ i ∈ Finset.univ, w i * (∑ y ∈ (Finset.univ \ O) ∩ F i, g y)
-          = ∑ y ∈ (Finset.univ \ O),
-            w i * (if y ∈ F i then g y else 0) := by
-        intro i _
-        rw [hinter i, Finset.sum_filter, Finset.mul_sum]
-      rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro y _
-      have h2 : ∀ i ∈ Finset.univ, w i * (if y ∈ F i then g y else 0)
-          = g y * (if y ∈ F i then w i else 0) := by
-        intro i _
-        by_cases hh : y ∈ F i <;> simp [hh, mul_comm]
-      rw [Finset.sum_congr rfl h2, ← Finset.mul_sum, Finset.sum_filter]
-    rw [hswap]
-    have hUg1 : (∑ y ∈ Finset.univ \ O, g y) ≤ 1 := by
-      have hle := Finset.sum_le_sum_of_subset_of_nonneg (s := Finset.univ \ O)
-        (t := Finset.univ) (f := g) Finset.sdiff_subset
-        (fun y _ _ => hg.1 y)
-      rw [hg.2] at hle
-      exact hle
-    calc ∑ y ∈ (Finset.univ \ O),
-          g y * (∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)
-        ≤ ∑ y ∈ (Finset.univ \ O), g y * (((Finset.univ \ O).image
-          (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-          (Finset.image_nonempty.mpr hU)) := by
-          apply Finset.sum_le_sum
-          intro y hy
-          exact mul_le_mul_of_nonneg_left (hPr_le y hy) (hg.1 y)
-      _ = (∑ y ∈ Finset.univ \ O, g y) * (((Finset.univ \ O).image
-          (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-          (Finset.image_nonempty.mpr hU)) :=
-          (Finset.sum_mul _ _ _).symm
-      _ ≤ 1 * (((Finset.univ \ O).image
-          (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-          (Finset.image_nonempty.mpr hU)) :=
-          mul_le_mul_of_nonneg_right hUg1 hM1_nonneg
-      _ = ((Finset.univ \ O).image
-          (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-          (Finset.image_nonempty.mpr hU) :=
-          one_mul _
-  calc ∑ i, w i * max (∑ y ∈ Finset.univ \ O, p i y
-      - tvDist (coarsen P (p i)) g - ∑ y ∈ Finset.univ \ F i, g y) 0
-      ≤ ∑ i, (w i * max ((∑ y ∈ Finset.univ \ O, p i y
-        - ∑ y ∈ Finset.univ \ O, coarsen P (p i) y)) 0
-        + w i * (∑ y ∈ (Finset.univ \ O) ∩ F i, g y)) :=
-        Finset.sum_le_sum (fun i _ => hcomb i)
-    _ = (∑ i, w i * max ((∑ y ∈ Finset.univ \ O, p i y
-        - ∑ y ∈ Finset.univ \ O, coarsen P (p i) y)) 0)
-        + (∑ i, w i * (∑ y ∈ (Finset.univ \ O) ∩ F i, g y)) :=
-        Finset.sum_add_distrib
-    _ ≤ ((O.card : ℝ) * ((Finset.univ \ O).image
-        (fun y => ∑ i, w i * p i y)).max' (Finset.image_nonempty.mpr hU))
-        + (((Finset.univ \ O).image
-        (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-        (Finset.image_nonempty.mpr hU)) :=
-        add_le_add hL2 hE
-    _ = ((Finset.univ \ O).image
-        (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i)).max'
-        (Finset.image_nonempty.mpr hU)
-        + O.card * ((Finset.univ \ O).image
-          (fun y => ∑ i, w i * p i y)).max'
-          (Finset.image_nonempty.mpr hU) := by
-        rw [add_comm]
+  set U := Finset.univ \ O
+  set M := (U.image fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i).max'
+    (Finset.image_nonempty.mpr hU)
+  have hM : ∀ y ∈ U, ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i ≤ M := fun y hy =>
+    Finset.le_max' _ _ (Finset.mem_image_of_mem
+      (fun y => ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i) hy)
+  have hM0 : 0 ≤ M := (Finset.sum_nonneg fun i _ => hw.1 i).trans (hM _ hU.choose_spec)
+  have hL2 := expect_posPart_mass_sub_coarsen_le w hw p hp P U hU
+  rw [show Finset.univ \ U = O from Finset.sdiff_sdiff_eq_self (Finset.subset_univ O)] at hL2
+  have hE : ∑ i, w i * ∑ y ∈ U ∩ F i, g y ≤ M := by
+    calc ∑ i, w i * ∑ y ∈ U ∩ F i, g y
+        = ∑ y ∈ U, g y * ∑ i ∈ Finset.univ.filter (fun i => y ∈ F i), w i := by
+          simp only [← Finset.filter_mem_eq_inter, Finset.sum_filter, Finset.mul_sum]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun i _ => ?_
+          split_ifs <;> ring
+      _ ≤ ∑ y ∈ U, g y * M :=
+          Finset.sum_le_sum fun y hy => mul_le_mul_of_nonneg_left (hM y hy) (hg.1 y)
+      _ ≤ 1 * M := by
+          rw [← Finset.sum_mul, ← hg.2]
+          exact mul_le_mul_of_nonneg_right (Finset.sum_le_sum_of_subset_of_nonneg
+            (Finset.subset_univ U) fun y _ _ => hg.1 y) hM0
+      _ = M := one_mul M
+  refine le_trans ?_ ((add_le_add hL2 hE).trans_eq (add_comm _ _))
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun i _ => ?_
+  rw [← mul_add]
+  refine mul_le_mul_of_nonneg_left (max_le ?_ ?_) (hw.1 i)
+  · have h1 := sub_le_tvDist_of_sum_eq
+      ((sum_coarsen P (p i)).trans ((hp i).2.trans hg.2.symm)) U
+    have h2 := Finset.sum_inter_add_sum_sdiff U (F i) g
+    have h3 : ∑ y ∈ U \ F i, g y ≤ ∑ y ∈ Finset.univ \ F i, g y :=
+      Finset.sum_le_sum_of_subset_of_nonneg
+        (Finset.sdiff_subset_sdiff (Finset.subset_univ U) subset_rfl) fun y _ _ => hg.1 y
+    linarith [le_max_left (∑ y ∈ U, p i y - ∑ y ∈ U, coarsen P (p i) y) 0]
+  · exact add_nonneg (le_max_right _ _) (Finset.sum_nonneg fun y _ => hg.1 y)
 
 /-- Boundary case of Theorem 1 with everything observed, `O = Y`, so that
 `U = ∅` and `p_i(U) = 0`. For any weights `w`, any functions `p i`, any fact

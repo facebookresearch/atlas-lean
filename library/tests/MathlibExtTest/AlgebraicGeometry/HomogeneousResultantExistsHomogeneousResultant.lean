@@ -35,7 +35,7 @@ example : ∃ P : UniversalResultant.{0} 1 quadratic,
       (fun a : CoefficientIndex 1 quadratic ↦ if a.1 = 1 then (1 : ℕ) else 0) 2 ∧
     eval (coefficients (d := quadratic) (fun i ↦ (X i : MvPolynomial (Fin 2) ℤ) ^ 2))
       P.polynomial = 1 := by
-  obtain ⟨P⟩ := exists_homogeneousResultant 1 quadratic quadratic_pos
+  obtain ⟨P⟩ := exists_homogeneousResultant 1 quadratic (fun _ ↦ quadratic_pos)
   refine ⟨P, P.irreducible, ?_, ?_, P.normalization⟩
   · have hs : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
     simpa [hs] using P.blockDegree 0
@@ -50,7 +50,7 @@ example (k : Type) [Field k] [IsAlgClosed k] :
       eval₂ (Int.castRingHom k)
         (coefficients (d := quadratic) (fun i ↦ (X i : MvPolynomial (Fin 2) k) ^ 2))
           P.polynomial ≠ 0 := by
-  obtain ⟨P⟩ := exists_homogeneousResultant 1 quadratic quadratic_pos
+  obtain ⟨P⟩ := exists_homogeneousResultant 1 quadratic (fun _ ↦ quadratic_pos)
   have hmixed : ∀ i, (![(X 0 : MvPolynomial (Fin 2) k) ^ 2, X 0 * X 1] i).IsWeightedHomogeneous
       (fun _ ↦ (1 : ℕ)) (quadratic i) := by
     intro i
@@ -76,7 +76,7 @@ example (k : Type) [Field k] [IsAlgClosed k] :
       eval₂ (Int.castRingHom k)
         (coefficients (d := fun _ ↦ 1) (fun i ↦ (X i : MvPolynomial (Fin 1) k)))
           P.polynomial ≠ 0 := by
-  obtain ⟨P⟩ := exists_homogeneousResultant 0 (fun _ ↦ 1) (fun _ ↦ one_pos)
+  obtain ⟨P⟩ := exists_homogeneousResultant 0 (fun _ ↦ 1) (fun _ _ ↦ one_pos)
   refine ⟨P, (P.vanishingCriterion k _ (fun _ ↦ isWeightedHomogeneous_zero _ _ _)).2
     ⟨fun _ ↦ 1, fun h ↦ one_ne_zero (congrFun h 0), by simp⟩, ?_⟩
   intro h

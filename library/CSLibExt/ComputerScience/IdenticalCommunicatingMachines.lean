@@ -143,21 +143,6 @@ private def StepsBounded {α : Type*} (r : α → α → Prop) : ℕ → α → 
   | 0, a => ∀ b, ¬r a b
   | n + 1, a => ∀ b, r a b → StepsBounded r n b
 
-private theorem length_le_of_stepsBounded {α : Type*} {r : α → α → Prop} {a : α}
-    {n : ℕ} (h : StepsBounded r n a) {l : List α} (hl : (a :: l).IsChain r) :
-    l.length ≤ n := by
-  induction n generalizing a l with
-  | zero =>
-    cases l with
-    | nil => simp
-    | cons b l => exact (h b (List.isChain_cons_cons.mp hl).1).elim
-  | succ n ih =>
-    cases l with
-    | nil => simp
-    | cons b l =>
-      obtain ⟨hab, htail⟩ := List.isChain_cons_cons.mp hl
-      exact Nat.succ_le_succ (ih (h b hab) htail)
-
 private theorem stepsBounded_of_terminal {α : Type*} {r : α → α → Prop}
     (det : ∀ a b c, r a b → r a c → b = c) {a b : α}
     (h : ReflTransGen r a b) (hb : ∀ c, ¬r b c) : ∃ n, StepsBounded r n a := by

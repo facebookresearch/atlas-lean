@@ -24,6 +24,9 @@ most `R / (ε T)`.
 ## Main results
 
 * `averageWeight_dominated_le_of_swapRegret_le`: the bound.
+* `averageWeight_strictlyDominated_le_of_swapRegret_le`: the same bound, with each dominated action
+  strictly dominated by a mixed strategy (`StrategicGame.IsStrictlyDominatedByMixed`) with
+  margin `ε`.
 
 The other declarations are helpers, each with a `--` comment: `sum_weights_mul_mixedLoss_add_le`
 (domination by a mixture survives averaging over the other players' mixed strategies) and
@@ -149,6 +152,7 @@ finite cost-minimization game played for $T > 0$ rounds with mixed profiles $p^1
 and suppose player $i$ has swap regret at most $R$ against its realized expected-cost vectors. If
 every action in a set $D \subseteq S_i$ is $\varepsilon$-strictly dominated by a mixed strategy,
 with $\varepsilon > 0$, then
+
 $$\frac{1}{T} \sum_{t=1}^{T} \sum_{a \in D} p^t_i(a) \le \frac{R}{\varepsilon T}.$$
 
 Here the costs are the negated payoffs of $G$. The expected-cost vector of player $i$ in round $t$
@@ -184,5 +188,43 @@ theorem averageWeight_dominated_le_of_swapRegret_le (G : StrategicGame ι S)
   calc (∑ t, ∑ a ∈ D, (p t i).weights a) * (ε * T)
       = (ε * ∑ t, ∑ a ∈ D, (p t i).weights a) * T := by ring
     _ ≤ R * T := mul_le_mul_of_nonneg_right h hT'.le
+
+/-- **Swap regret bounds the time-averaged weight on ε-strictly dominated actions.** Let $G$ be a
+finite cost-minimization game played for $T > 0$ rounds with mixed profiles $p^1, \dots, p^T$,
+and suppose player $i$ has swap regret at most $R$ against its realized expected-cost vectors. If
+every action in a set $D \subseteq S_i$ is $\varepsilon$-strictly dominated by a mixed strategy,
+with $\varepsilon > 0$, then
+
+$$\frac{1}{T} \sum_{t=1}^{T} \sum_{a \in D} p^t_i(a) \le \frac{R}{\varepsilon T}.$$
+
+Here an action $a$ is $\varepsilon$-strictly dominated by a mixed strategy $q$ when $q$ strictly
+dominates $a$ (`StrategicGame.IsStrictlyDominatedByMixed`) with margin $\varepsilon$: against
+every profile of the other players, the expected cost of $q$ plus $\varepsilon$ is at most the
+cost of $a$ (`StrategicGame.IsEpsilonStrictlyDominatedByMixed`). For $\varepsilon > 0$ the margin
+already gives the strict domination. The costs are the negated payoffs of $G$, and the
+expected-cost vector of player $i$ in round $t$ gives each action $a$ its expected cost
+$\ell^t(a)$ against the other players' mixed strategies $p^t_j$. The swap regret is
+$\sum_t \sum_a p^t_i(a)\, \ell^t(a)$ minus the least value of
+$\sum_t \sum_a p^t_i(a)\, \ell^t(\delta(a))$ over the maps $\delta : S_i \to S_i$.
+
+This is `averageWeight_dominated_le_of_swapRegret_le`, whose domination hypothesis is the margin
+alone.
+
+Source: as stated on the repository page
+`swap-regret-bounds-the-time-averaged-weight-on-strictly-dominated-actions.md` under
+`graph/roadmap/GameTheory/noncooperative-games/nash-s-theorem/dominance-and-iterated-deletion`,
+which credits Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and
+Equilibria", *Algorithmic Game Theory*, Cambridge University Press, 2007 (not read; unverified). -/
+theorem averageWeight_strictlyDominated_le_of_swapRegret_le (G : StrategicGame ι S)
+    (p : Fin T → ∀ j, StdSimplex ℝ (S j)) (i : ι) {R ε : ℝ} (D : Finset (S i)) (hT : 0 < T)
+    (hR : letI := G.strategy_nonempty i
+      swapRegret (fun t => (p t i).weights)
+        (mixedLoss (fun j s => -G.payoff j s) (fun t j => (p t j).weights) i) ≤ R)
+    (hε : 0 < ε)
+    (hD : ∀ a ∈ D, ∃ q : StdSimplex ℝ (S i),
+      G.IsStrictlyDominatedByMixed i a q ∧ G.IsEpsilonStrictlyDominatedByMixed i a q ε) :
+    1 / (T : ℝ) * ∑ t, ∑ a ∈ D, (p t i).weights a ≤ R / (ε * T) :=
+  averageWeight_dominated_le_of_swapRegret_le G p i D hT hR hε fun a ha =>
+    (hD a ha).imp fun _ hq => hq.2
 
 end MathlibExt.GameTheory.SwapRegretDominance

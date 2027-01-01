@@ -124,40 +124,6 @@ private noncomputable def rankFaces (A : P → Finset ι) (j : ℕ) : Finset (Fi
 private noncomputable def hEntry (R : P → Finset ι) (j : ℕ) : ℕ :=
   (univ.filter fun p => (R p).card = j).card
 
-omit [Fintype ι] in
-private theorem interval_count {U D : Finset ι} (h : D ⊆ U) (j : ℕ) :
-    ((U.powersetCard j).filter (D ⊆ ·)).card =
-      if D.card ≤ j then (U.card - D.card).choose (j - D.card) else 0 := by
-  classical
-  split_ifs with hj
-  · rw [← card_sdiff_of_subset h, ← card_powersetCard]
-    apply card_bij (fun T _ => T \ D)
-    · intro T hT
-      obtain ⟨hT, hDT⟩ := mem_filter.mp hT
-      obtain ⟨hTU, hc⟩ := mem_powersetCard.mp hT
-      refine mem_powersetCard.mpr ⟨fun _ hx => ?_, by rw [card_sdiff_of_subset hDT, hc]⟩
-      exact Finset.mem_sdiff.mpr ⟨hTU (Finset.mem_sdiff.mp hx).1, (Finset.mem_sdiff.mp hx).2⟩
-    · intro T hT S hS he
-      have hDT := (mem_filter.mp hT).2
-      have hDS := (mem_filter.mp hS).2
-      simpa only [Finset.sdiff_union_of_subset hDT, Finset.sdiff_union_of_subset hDS] using
-        congrArg (· ∪ D) he
-    · intro S hS
-      obtain ⟨hS, hc⟩ := mem_powersetCard.mp hS
-      have hd : Disjoint S D := disjoint_left.mpr fun i hi => (mem_sdiff.mp (hS hi)).2
-      refine ⟨S ∪ D, mem_filter.mpr ⟨mem_powersetCard.mpr ⟨union_subset
-        (hS.trans sdiff_subset) h, ?_⟩, subset_union_right⟩, ?_⟩
-      · rw [card_union_of_disjoint hd, hc]
-        omega
-      · ext i
-        simp only [Finset.mem_sdiff, Finset.mem_union]
-        exact ⟨fun h' => h'.1.resolve_right h'.2, fun h' => ⟨Or.inl h', disjoint_left.mp hd h'⟩⟩
-  · apply card_eq_zero.mpr
-    apply Finset.eq_empty_iff_forall_notMem.mpr
-    intro S hS
-    obtain ⟨hS, hDS⟩ := mem_filter.mp hS
-    exact hj ((Finset.card_le_card hDS).trans_eq (mem_powersetCard.mp hS).2)
-
 private theorem Intervals.transform {A R : P → Finset ι} (H : Intervals A R) {d : ℕ}
     (hd : ∀ p, (A p).card = d) (j : ℕ) :
     (rankFaces A j).card =
@@ -195,8 +161,11 @@ private theorem Intervals.transform {A R : P → Finset ι} (H : Intervals A R) 
         if (R p).card = i then (d - i).choose (j - i) else 0 := by
       apply sum_congr rfl
       intro p _
-      rw [interval_count (H.sub p), hd]
-      by_cases h : (R p).card ≤ j <;> simp [h]
+      by_cases h : (R p).card ≤ j
+      · simp [B, card_filter_powersetCard_subset _ _ _ (H.sub p) h, hd, h]
+      · have he : B p = ∅ := filter_eq_empty_iff.mpr fun T hT hR =>
+          h ((Finset.card_le_card hR).trans_eq (mem_powersetCard.mp hT).2)
+        simp [he, h]
     _ = _ := by
       rw [sum_comm]
       apply sum_congr rfl
@@ -249,18 +218,12 @@ section UpperEntries
 
 variable {ι P : Type*} [Fintype ι] [DecidableEq ι] [Fintype P]
 
-omit [Fintype ι] [DecidableEq ι] in
-private theorem entry_sum (R : P → Finset ι) (j : ℕ) :
-    hEntry R j = ∑ p, if (R p).card = j then 1 else 0 := by
-  classical
-  simp [hEntry]
-
 omit [Fintype ι] in
 private theorem link_entry_sum (A R : P → Finset ι) (i : ι) (j : ℕ) :
     hEntry (fun p : {p // i ∈ A p} => (R p).erase i) j =
       ∑ p, if i ∈ A p ∧ ((R p).erase i).card = j then 1 else 0 := by
   classical
-  rw [entry_sum, ← sum_subtype (univ.filter fun p => i ∈ A p) (by simp)
+  rw [hEntry, card_filter, ← sum_subtype (univ.filter fun p => i ∈ A p) (by simp)
     (fun p => if ((R p).erase i).card = j then 1 else 0), sum_filter]
   exact sum_congr rfl fun p _ => by split_ifs <;> simp_all
 
@@ -280,7 +243,7 @@ private theorem Intervals.recurrence {A R : P → Finset ι} (H : Intervals A R)
     have hc (p : {p // i ∈ A p}) : ((A p).erase i).card = d - 1 := by
       rw [card_erase_of_mem p.property, hd]
     dsimp only [L]
-    rw [(H.link i).invariant (H'.link i) hc, H.invariant H' hd, link_entry_sum, entry_sum]
+    rw [(H.link i).invariant (H'.link i) hc, H.invariant H' hd, link_entry_sum, hEntry, card_filter]
     apply sum_le_sum
     intro p _
     rw [erase_eq_of_notMem (hS p)]

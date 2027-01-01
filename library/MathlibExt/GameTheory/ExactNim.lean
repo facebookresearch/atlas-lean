@@ -12,6 +12,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.Find
+import Mathlib.Data.Finsupp.Weight
 import Mathlib.Tactic
 
 /-!
@@ -95,21 +96,10 @@ private theorem indicator_sum (S : Finset (Fin n)) : (∑ i, if i ∈ S then 1 e
 -- Fill to a prescribed total without exceeding any of the individual capacities.
 private theorem fill (S : Finset (Fin n)) (f : Fin n → ℕ) {d : ℕ} (h : d ≤ ∑ i ∈ S, f i) :
     ∃ z : Fin n → ℕ, z ≤ f ∧ (∑ i ∈ S, z i) = d := by
-  induction S using Finset.induction_on generalizing d with
-  | empty => exact ⟨f, le_rfl, h.antisymm' (by simp)⟩
-  | @insert i S hi ih =>
-    rw [sum_insert hi] at h
-    obtain ⟨z, hz, he⟩ := ih (d := d - f i) (by omega)
-    let a := min d (f i)
-    refine ⟨Function.update z i a, fun j => ?_, ?_⟩
-    · by_cases hji : j = i
-      · subst j; simp [a]
-      · simpa [Function.update_of_ne hji] using hz j
-    · rw [sum_insert hi, Function.update_self]
-      have hs : (∑ j ∈ S, Function.update z i a j) = d - f i := by
-        refine (sum_congr rfl fun (j : Fin n) (hj : j ∈ S) =>
-          Function.update_of_ne (show j ≠ i from fun e => hi (e ▸ hj)) a z).trans he
-      rw [hs]; dsimp [a]; omega
+  obtain ⟨g, hg, rfl⟩ := Finsupp.exists_le_degree_eq (∑ i ∈ S, .single i (f i)) d (by simpa)
+  have h (i) : g i ≤ if i ∈ S then f i else 0 := by
+    simpa [Finsupp.finsetSum_apply, Finsupp.single_apply] using hg i
+  exact ⟨g, fun i => by grind, (Finset.sum_subset (by grind) (by simp)).symm⟩
 
 private theorem extend_capacity {k g : ℕ} {x y : Fin n → ℕ} (hm : y ∈ moves k x) :
     capped y g + k ≤ capped x (g + 1) := by

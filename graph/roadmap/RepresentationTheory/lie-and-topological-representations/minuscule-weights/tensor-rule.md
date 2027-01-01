@@ -8,14 +8,16 @@ Fix positive roots of a finite-dimensional simple complex Lie algebra. For a dom
 - [Simple Lie algebra](../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
 - [Minuscule weights](minuscule-weight.md)
 - [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md)
+- [Tensor-product multiplicities for highest-weight modules](highest-weight-tensor-multiplicity.md)
 
 ## Proof depends on
 
 - [Weights and multiplicities of a minuscule representation](orbit-character.md)
+- [Weight-multiplicity identity for a tensor product](tensor-weight-multiplicity-identity.md)
 
 ## Expansion
 
-Still to attach: irreducible highest-weight modules, their tensor products and weight multiplicities.
+The irreducible direct-sum decomposition defines the tensor-product multiplicities. The [weight-multiplicity identity for a tensor product](tensor-weight-multiplicity-identity.md) relates these summand counts to weight-space dimensions for arbitrary dominant highest weights. The remaining dependencies are the highest-weight classification, the weight-space decomposition, and the argument that reduces the tensor-product multiplicity to the single weight multiplicity at $\nu-\lambda$ when $\omega$ is minuscule.
 
 ## Sources
 

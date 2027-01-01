@@ -24,10 +24,12 @@ It satisfies $u_t=a^2u_{xx}$ for $0<x<L$, $u(0,t)=u(L,t)=0$ for $t>0$, and $u(\c
 - [The sine Hilbert basis of $L^2([0, 1])$](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): rescale to the physical interval to obtain the coefficients and the square-sum identity.
 - [Second spatial derivative of a heat mode](../../../Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/iterated-deriv-two-heat-mode.md): rescale the spatial coordinate and diffusivity for each separated mode.
 - [Has Deriv At heat Mode time](../../../Analysis/ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/has-deriv-at-heat-mode-time.md): at diffusivity $a^2$ the time derivative of the $j$th rescaled mode is $-a^2(j\pi/L)^2$ times the mode.
+- [Absolute convergence of the cold-end heat series](absolute-convergence-of-the-cold-end-heat-series.md)
 
 ## Expansion
 
-Attach the positive-time termwise differentiation of the full Dirichlet sine series for arbitrary $L^2(0,L)$ data, needed in the separation argument assigned with Theorem 2.66 (p. 53); see also the convergence and verification discussion following (5.12), pp. 156–157.
+
+The absolute convergence estimate gives a summable majorant for the undifferentiated series at every positive time. Establish summable bounds for the first time derivative and the first two spatial derivatives of the terms on strips bounded away from $t=0$, then use those bounds to justify termwise differentiation in Theorem 2.66. Verify the initial trace in $L^2(0,L)$ using the eigenfunction expansion (5.12).
 
 ## Sources
 

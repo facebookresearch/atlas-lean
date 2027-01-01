@@ -15,7 +15,8 @@ Start from the empty allocation and apply three update rules while keeping EFX a
 ## Depends on
 
 - [Partial EFX allocation with an unallocated pool](partial-efx-allocation-with-pool.md)
-- [Envy graph and most envious agent of a partial allocation](envy-graph-most-envious-agent.md)
+- [Envy graph](../../../not-yet-classified/part-02/envy-graph/envy-graph.md)
+- [Most envious agent](../../../not-yet-classified/part-02/envy-graph/is-most-envious-agent.md)
 - [Nash Welfare](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/nash-welfare.md)
 - [Approximation ratio for the Nash social welfare objective](../nash-welfare-fairness-guarantees/nash-social-welfare-approximation-ratio.md)
 

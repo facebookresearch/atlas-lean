@@ -12,7 +12,8 @@ Vector Sobolev spaces $H(\operatorname{div}; \Omega)$ and $H(\operatorname{curl}
 - [Divergence-correcting operator built from interior tangential edge bubbles](divergence-correcting-operator-from-tangential-edge-bubbles.md)
 - [Fortin operator for the lowest-order Taylor–Hood element](fortin-operator-for-the-lowest-order-taylor-hood-element.md)
 - [Discrete inf-sup stability of the lowest-order Taylor–Hood element](inf-sup-stability-of-the-lowest-order-taylor-hood-element.md)
-- [Discrete inf-sup stability of higher-order Taylor–Hood elements](inf-sup-stability-of-higher-order-taylor-hood-elements.md)
+- [Edge-direction test of a weighted discrete pressure gradient](edge-direction-test-of-a-weighted-discrete-pressure-gradient.md)
+- [Removing the mesh-weighted defect in Taylor–Hood stability](removing-the-mesh-weighted-defect-in-taylorhood-stability.md)
 
 ## Sources
 

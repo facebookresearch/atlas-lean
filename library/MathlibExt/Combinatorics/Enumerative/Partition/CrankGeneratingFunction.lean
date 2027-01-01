@@ -79,24 +79,6 @@ private def crankAltSum (k M : ℕ) : ℤ :=
 
 /-! ## Basic crank bounds -/
 
-private theorem crk_lower {M : ℕ} (P : Nat.Partition M) :
-    -((Multiset.count 1 P.parts : ℕ) : ℤ) ≤ partitionCrank P := by
-  unfold partitionCrank
-  split
-  · next h => rw [h]; simp
-  · next h =>
-      have hnn : (0 : ℤ) ≤ (((P.parts.filter
-        (fun i => Multiset.count 1 P.parts < i)).card : ℕ) : ℤ) := by
-        exact_mod_cast Nat.zero_le _
-      omega
-
-private theorem crk_nonneg_of_count_eq_zero {M : ℕ} (P : Nat.Partition M)
-    (h : Multiset.count 1 P.parts = 0) : 0 ≤ partitionCrank P := by
-  unfold partitionCrank
-  split
-  · next _ => exact_mod_cast Nat.zero_le _
-  · next hne => exact absurd h hne
-
 private theorem crk_le_neg_impl {M k : ℕ} (P : Nat.Partition M) (hk : 1 ≤ k)
     (h : partitionCrank P ≤ -(k : ℤ)) :
     k ≤ Multiset.count 1 P.parts ∧ Multiset.count 1 P.parts ≠ 0 := by
@@ -396,74 +378,22 @@ private theorem crk_sorted_filter_spec (l : List ℕ) (hl : l.Pairwise (· ≥ �
     (l.filter (fun x => decide (t < x))).length ≤ l.length ∧
     (∀ x ∈ List.take (l.filter (fun x => decide (t < x))).length l, t < x) ∧
     (∀ x ∈ List.drop (l.filter (fun x => decide (t < x))).length l, x ≤ t) := by
-  have hempty_of_le : ∀ (hd : ℕ) (tl : List ℕ),
-      (∀ y ∈ tl, hd ≥ y) → hd ≤ t →
-      ((hd :: tl).filter (fun x => decide (t < x))) = [] := by
-    intro hd tl hhead hle
-    rw [List.filter_eq_nil_iff]
-    intro y hy hcon
-    have hlt : t < y := of_decide_eq_true hcon
-    rw [List.mem_cons] at hy
-    rcases hy with rfl | hy
-    · omega
-    · have hyhd := hhead y hy
-      omega
-  have htake : ∀ (l : List ℕ), l.Pairwise (· ≥ ·) →
-      ∀ x ∈ List.take (l.filter (fun x => decide (t < x))).length l, t < x := by
-    intro l
-    induction l with
-    | nil =>
-      intro _ x hx
-      simp at hx
-    | cons hd tl ih =>
-      intro hl x hx
-      rw [List.pairwise_cons] at hl
-      obtain ⟨hhead, htail⟩ := hl
-      by_cases hhd : t < hd
-      · have hfil : ((hd :: tl).filter (fun x => decide (t < x))).length =
-            (tl.filter (fun x => decide (t < x))).length + 1 := by
-          rw [List.filter_cons_of_pos (by simpa using hhd), List.length_cons]
-        rw [hfil, List.take_succ_cons, List.mem_cons] at hx
-        rcases hx with rfl | hx
-        · exact hhd
-        · exact ih htail x hx
-      · have hle : hd ≤ t := le_of_not_gt hhd
-        have hempty := hempty_of_le hd tl hhead hle
-        have hb0 : ((hd :: tl).filter (fun x => decide (t < x))).length = 0 :=
-          List.length_eq_zero_iff.mpr hempty
-        rw [hb0] at hx
-        simp at hx
-  have hdrop : ∀ (l : List ℕ), l.Pairwise (· ≥ ·) →
-      ∀ x ∈ List.drop (l.filter (fun x => decide (t < x))).length l, x ≤ t := by
-    intro l
-    induction l with
-    | nil =>
-      intro _ x hx
-      simp at hx
-    | cons hd tl ih =>
-      intro hl x hx
-      rw [List.pairwise_cons] at hl
-      obtain ⟨hhead, htail⟩ := hl
-      by_cases hhd : t < hd
-      · have hfil : ((hd :: tl).filter (fun x => decide (t < x))).length =
-            (tl.filter (fun x => decide (t < x))).length + 1 := by
-          rw [List.filter_cons_of_pos (by simpa using hhd), List.length_cons]
-        have hdrop : List.drop
-            ((tl.filter (fun x => decide (t < x))).length + 1) (hd :: tl) =
-            List.drop (tl.filter (fun x => decide (t < x))).length tl :=
-          rfl
-        rw [hfil, hdrop] at hx
-        exact ih htail x hx
-      · have hle : hd ≤ t := le_of_not_gt hhd
-        have hempty := hempty_of_le hd tl hhead hle
-        have hb0 : ((hd :: tl).filter (fun x => decide (t < x))).length = 0 :=
-          List.length_eq_zero_iff.mpr hempty
-        rw [hb0, List.drop_zero, List.mem_cons] at hx
-        rcases hx with rfl | hx
-        · exact hle
-        · have hle2 : x ≤ hd := hhead x hx
-          omega
-  exact ⟨List.length_filter_le _ _, htake l hl, hdrop l hl⟩
+  refine ⟨List.length_filter_le _ _, ?_⟩
+  induction l with
+  | nil => simp
+  | cons hd tl ih =>
+    obtain ⟨hhead, htail⟩ := List.pairwise_cons.mp hl
+    rcases lt_or_ge t hd with hlt | hle
+    · obtain ⟨htake, hdrop⟩ := ih htail
+      rw [List.filter_cons_of_pos (by simpa using hlt), List.length_cons,
+        List.take_succ_cons, List.drop_succ_cons, List.forall_mem_cons]
+      exact ⟨⟨hlt, htake⟩, hdrop⟩
+    · have hall : ∀ x ∈ hd :: tl, x ≤ t :=
+        List.forall_mem_cons.mpr ⟨hle, fun x hx => le_trans (hhead x hx) hle⟩
+      have hempty : (hd :: tl).filter (fun x => decide (t < x)) = [] := by
+        simpa only [List.filter_eq_nil_iff, decide_eq_true_eq, not_lt] using hall
+      rw [hempty, List.length_nil, List.take_zero, List.drop_zero]
+      exact ⟨by simp, hall⟩
 
 private theorem crk_mem_filter_iff (l : List ℕ) (hl : l.Pairwise (· ≥ ·)) (t n : ℕ)
     (h : n < l.length) :
@@ -921,11 +851,6 @@ private theorem crkPhiFun_mem (k L : ℕ) (hk : 1 ≤ k) (π : Nat.Partition L)
   rw [hcrank]
   omega
 
-private noncomputable def crkPhi (k L : ℕ) (hk : 1 ≤ k)
-    (π : { π : Nat.Partition L // highPartsCond k π }) :
-    { ν : Nat.Partition L // partitionCrank ν ≤ -(((k + 1 : ℕ) : ℕ) : ℤ) } :=
-  ⟨crkPhiFun k L hk π.1 π.2, crkPhiFun_mem k L hk π.1 π.2⟩
-
 private theorem crk_psi_index (k L : ℕ) (hk : 1 ≤ k) (ν : Nat.Partition L)
     (hν : partitionCrank ν ≤ -(((k + 1 : ℕ) : ℕ) : ℤ)) :
     Multiset.count 1 ν.parts ≠ 0 ∧
@@ -1013,28 +938,6 @@ private theorem crkPsiFun_mem (k L : ℕ) (hk : 1 ≤ k) (ν : Nat.Partition L)
     omega
   rw [crk_filter_threshold _ _ h1k, hnon]
   exact hiff.mpr hlt
-
-private noncomputable def crkPsi (k L : ℕ) (hk : 1 ≤ k)
-    (ν : { ν : Nat.Partition L // partitionCrank ν ≤ -(((k + 1 : ℕ) : ℕ) : ℤ) }) :
-    { π : Nat.Partition L // highPartsCond k π } :=
-  ⟨crkPsiFun k L hk ν.1 ν.2, crkPsiFun_mem k L hk ν.1 ν.2⟩
-
-private theorem crk_phi_mem (k L : ℕ) (hk : 1 ≤ k) (π : Nat.Partition L)
-    (hπ : highPartsCond k π) :
-    Multiset.count 1 π.parts < (nonOneParts π).length ∧
-    Multiset.count 1 π.parts + k <
-      phiPivot (Multiset.count 1 π.parts) (nonOneParts π) ∧
-    partitionCrank (crkPhi k L hk ⟨π, hπ⟩).1 ≤ -(((k + 1 : ℕ) : ℕ) : ℤ) := by
-  obtain ⟨hlen, hbig⟩ := crk_phi_index k L hk π hπ
-  exact ⟨hlen, hbig, crkPhiFun_mem k L hk π hπ⟩
-
-private theorem crk_psi_mem (k L : ℕ) (hk : 1 ≤ k) (ν : Nat.Partition L)
-    (hν : partitionCrank ν ≤ -(((k + 1 : ℕ) : ℕ) : ℤ)) :
-    let c := Multiset.count 1 ν.parts
-    let m := nonOneParts ν
-    c ≠ 0 ∧ psiCount c m + k + 1 ≤ c ∧ highPartsCond k (crkPsi k L hk ⟨ν, hν⟩).1 := by
-  obtain ⟨hne, hbig⟩ := crk_psi_index k L hk ν hν
-  exact ⟨hne, hbig, crkPsiFun_mem k L hk ν hν⟩
 
 /-! ## Card equality -/
 

@@ -226,6 +226,14 @@ private theorem S_lv (α : ℝ) (lab : ℕ) (T : PlaneTree ℕ) (h : ℕ → ℝ
     S_const]
   ring
 
+/-- If attaching a leaf turns the statistic `Ψ` into `h` of the number of leaves, plus `g`, plus a
+constant, then so does the edge sum. -/
+private theorem S_split (α : ℝ) (lab : ℕ) (T : PlaneTree ℕ) {Ψ : PlaneTree ℕ → ℝ} (h : ℕ → ℝ)
+    (g : PlaneTree ℕ → ℝ) (c : ℝ) (hΨ : ∀ p ∈ ext lab T, Ψ p.2 = h (lv p.2) + g p.2 + c) :
+    S α lab T Ψ = ((lv T : ℝ) - α) * h (lv T + 1) + S α lab T g + ((lv T : ℝ) - α) * c := by
+  rw [S_congr α lab T (Ψ₂ := fun T' => h (lv T') + g T' + c) hΨ, S_add, S_add, S_lv, S_const]
+  ring
+
 /-! ### The two identities: expected changes of the pitchfork and cherry counts -/
 
 private theorem A_node_nat (l r : PlaneTree ℕ) :
@@ -259,31 +267,32 @@ private theorem leaf_of_lv_two {l r : PlaneTree ℕ} (h : lv l + lv r = 2) :
   have := lv_pos r
   exact ⟨lv_eq_one (by omega), lv_eq_one (by omega)⟩
 
+/-- Exchanging the two subtrees at the root changes none of the three counts. -/
+private theorem node_comm (l r : PlaneTree ℕ) :
+    lv (.node l r) = lv (.node r l) ∧
+      pitchforkCount (.node l r) = pitchforkCount (.node r l) ∧
+      cherryCount (.node l r) = cherryCount (.node r l) := by
+  refine ⟨by rw [lv_node, lv_node, add_comm], ?_, ?_⟩
+  · rw [A_node_nat, A_node_nat, add_comm (lv l), add_right_comm]
+  · cases l <;> cases r <;> simp [cherryCount, add_comm]
+
+/-- A leaf attached above the root of a tree with at least two leaves creates no cherry. -/
+private theorem C_node_leaf (l r : PlaneTree ℕ) (lab : ℕ) :
+    cherryCount (.node (.node l r) (.leaf lab)) = cherryCount (.node l r) := by
+  simp [cherryCount]
+
 private theorem S_pitchfork_left (α : ℝ) (lab : ℕ) (l r : PlaneTree ℕ) :
     S α lab l (fun l' => (pitchforkCount (.node l' r) : ℝ)) =
       ((lv l : ℝ) - α) * (if lv l + 1 + lv r = 3 then 1 else 0) +
-        S α lab l (fun l' => (pitchforkCount l' : ℝ)) + ((lv l : ℝ) - α) * pitchforkCount r := by
-  have : (fun l' => (pitchforkCount (.node l' r) : ℝ)) = fun l' =>
-      (((fun x : ℕ => if x + lv r = 3 then (1 : ℝ) else 0) (lv l')) +
-        (pitchforkCount l' : ℝ)) + (pitchforkCount r : ℝ) := by
-    funext l'; rw [A_node]
-  rw [this, S_add, S_add,
-    S_lv α lab l (fun x : ℕ => if x + lv r = 3 then (1 : ℝ) else 0), S_const]
-  ring
+        S α lab l (fun l' => (pitchforkCount l' : ℝ)) + ((lv l : ℝ) - α) * pitchforkCount r :=
+  S_split α lab l (fun x => if x + lv r = 3 then 1 else 0) _ _ fun p _ => A_node p.2 r
 
 private theorem S_pitchfork_right (α : ℝ) (lab : ℕ) (l r : PlaneTree ℕ) :
     S α lab r (fun r' => (pitchforkCount (.node l r') : ℝ)) =
       ((lv r : ℝ) - α) * (if lv l + (lv r + 1) = 3 then 1 else 0) +
-        S α lab r (fun r' => (pitchforkCount r' : ℝ)) + ((lv r : ℝ) - α) * pitchforkCount l := by
-  have : (fun r' => (pitchforkCount (.node l r') : ℝ)) = fun r' =>
-      (((fun x : ℕ => if lv l + x = 3 then (1 : ℝ) else 0) (lv r')) +
-        (pitchforkCount r' : ℝ)) + (pitchforkCount l : ℝ) := by
-    funext r'
-    rw [A_node]
-    ring
-  rw [this, S_add, S_add,
-    S_lv α lab r (fun x : ℕ => if lv l + x = 3 then (1 : ℝ) else 0), S_const]
-  ring
+        S α lab r (fun r' => (pitchforkCount r' : ℝ)) + ((lv r : ℝ) - α) * pitchforkCount l :=
+  S_split α lab r (fun x => if lv l + x = 3 then 1 else 0) _ _ fun p _ => by
+    rw [A_node, add_right_comm]
 
 /-- The weighted sum `S` of the pitchfork counts after the attachment is
 `(2 - α) C(T) + (m + α - 3) A(T)`, where `m` is the number of leaves of `T`. Dividing by the total
@@ -329,32 +338,20 @@ private theorem S_pitchfork (α : ℝ) (lab : ℕ) (T : PlaneTree ℕ) :
 private theorem S_cherry_left (α : ℝ) (lab : ℕ) (l r : PlaneTree ℕ) :
     S α lab l (fun l' => (cherryCount (.node l' r) : ℝ)) =
       S α lab l (fun l' => (cherryCount l' : ℝ)) + ((lv l : ℝ) - α) * cherryCount r := by
-  have h : S α lab l (fun l' => (cherryCount (.node l' r) : ℝ)) =
-      S α lab l (fun l' => (cherryCount l' : ℝ) + (cherryCount r : ℝ)) := by
-    refine S_congr α lab l fun p hp => ?_
-    have h := lv_ext lab l p hp
-    have hr := lv_pos r
+  rw [S_split α lab l (fun _ => 0) (fun l' => (cherryCount l' : ℝ)) (cherryCount r) fun p hp => ?_]
+  · ring
+  · have hlv := lv_ext lab l p hp
     have hl := lv_pos l
+    have hr := lv_pos r
     rw [C_node_of_ne p.2 r (by omega)]
     push_cast
-    rfl
-  rw [h, S_add, S_const]
-  ring
+    ring
 
 private theorem S_cherry_right (α : ℝ) (lab : ℕ) (l r : PlaneTree ℕ) :
     S α lab r (fun r' => (cherryCount (.node l r') : ℝ)) =
       S α lab r (fun r' => (cherryCount r' : ℝ)) + ((lv r : ℝ) - α) * cherryCount l := by
-  have h : S α lab r (fun r' => (cherryCount (.node l r') : ℝ)) =
-      S α lab r (fun r' => (cherryCount r' : ℝ) + (cherryCount l : ℝ)) := by
-    refine S_congr α lab r fun p hp => ?_
-    have h := lv_ext lab r p hp
-    have hl := lv_pos l
-    have hr := lv_pos r
-    rw [C_node_of_ne l p.2 (by omega)]
-    push_cast
-    ring
-  rw [h, S_add, S_const]
-  ring
+  simp only [(node_comm l _).2.2]
+  exact S_cherry_left α lab r l
 
 /-- The weighted sum `S` of the cherry counts after the attachment is
 `(1 - α) (m - 2 C(T)) + (m - α) C(T)`, where `m` is the number of leaves of `T`. Dividing by the
@@ -367,13 +364,7 @@ private theorem S_cherry (α : ℝ) (lab : ℕ) (T : PlaneTree ℕ) :
     rw [S_leaf, lv_leaf]
     simp [cherryCount]
   | node l r hl hr =>
-    rw [S_node, S_cherry_left, S_cherry_right, hl, hr, lv_node]
-    have hl1 := lv_pos l
-    have hr1 := lv_pos r
-    have hCT : cherryCount (PlaneTree.node (.node l r) (.leaf lab)) = cherryCount (.node l r) := by
-      rw [C_node_of_ne _ _ (by rw [lv_node, lv_leaf]; omega)]
-      simp [cherryCount]
-    rw [hCT]
+    rw [S_node, S_cherry_left, S_cherry_right, hl, hr, lv_node, C_node_leaf]
     by_cases h2 : lv l + lv r = 2
     · obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := leaf_of_lv_two h2
       simp [cherryCount, lv_leaf]
@@ -384,81 +375,66 @@ private theorem S_cherry (α : ℝ) (lab : ℕ) (T : PlaneTree ℕ) :
 
 /-! ### Pointwise facts about one attachment -/
 
-private theorem ext_facts (lab : ℕ) (T : PlaneTree ℕ) : ∀ p ∈ ext lab T,
-    lv p.2 = lv T + 1 ∧
-    ((pitchforkCount p.2 : ℤ) - pitchforkCount T ≤ 1 ∧
-      -1 ≤ (pitchforkCount p.2 : ℤ) - pitchforkCount T) ∧
-    (lv T = 1 → pitchforkCount p.2 = pitchforkCount T ∧ cherryCount p.2 = 1) ∧
-    (lv T = 2 → pitchforkCount p.2 = pitchforkCount T + 1) ∧
-    (cherryCount T ≤ cherryCount p.2 ∧ cherryCount p.2 ≤ cherryCount T + 1) := by
+/-- How the counts of `T'` compare with those of `T` when `T'` is `T` with one more leaf. -/
+private def OneLeaf (T T' : PlaneTree ℕ) : Prop :=
+  lv T' = lv T + 1 ∧
+    ((pitchforkCount T' : ℤ) - pitchforkCount T ≤ 1 ∧
+      -1 ≤ (pitchforkCount T' : ℤ) - pitchforkCount T) ∧
+    (lv T = 1 → pitchforkCount T' = pitchforkCount T ∧ cherryCount T' = 1) ∧
+    (lv T = 2 → pitchforkCount T' = pitchforkCount T + 1) ∧
+    (cherryCount T ≤ cherryCount T' ∧ cherryCount T' ≤ cherryCount T + 1)
+
+private theorem OneLeaf.node_left {l l' : PlaneTree ℕ} (h : OneLeaf l l') (r : PlaneTree ℕ) :
+    OneLeaf (.node l r) (.node l' r) := by
+  obtain ⟨hlv, ⟨hA1, hA2⟩, h1, h2, hC1, hC2⟩ := h
+  have hl1 := lv_pos l
+  have hr1 := lv_pos r
+  have eA1 := A_node_nat l' r
+  have eA2 := A_node_nat l r
+  have eC1 : cherryCount (.node l' r) = cherryCount l' + cherryCount r :=
+    C_node_of_ne _ _ (by omega)
+  have eC2 : lv l + lv r = 2 → cherryCount (.node l r) = 1 ∧ cherryCount r = 0 := by
+    intro h
+    obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := leaf_of_lv_two h
+    exact ⟨C_cherry a b, rfl⟩
+  have eC3 : lv l + lv r ≠ 2 → cherryCount (.node l r) = cherryCount l + cherryCount r :=
+    C_node_of_ne l r
+  unfold OneLeaf
+  rw [lv_node l' r, lv_node l r]
+  split_ifs at eA1 eA2 <;> omega
+
+private theorem OneLeaf.node_right {r r' : PlaneTree ℕ} (h : OneLeaf r r') (l : PlaneTree ℕ) :
+    OneLeaf (.node l r) (.node l r') := by
+  have := h.node_left l
+  unfold OneLeaf at this ⊢
+  obtain ⟨e1, e2, e3⟩ := node_comm l r
+  obtain ⟨e1', e2', e3'⟩ := node_comm l r'
+  rwa [e1, e2, e3, e1', e2', e3']
+
+private theorem ext_facts (lab : ℕ) (T : PlaneTree ℕ) : ∀ p ∈ ext lab T, OneLeaf T p.2 := by
   induction T with
   | leaf a =>
     intro p hp
     simp only [ext, List.mem_singleton] at hp
     subst hp
-    simp [lv_leaf, lv_node, pitchforkCount, cherryCount, PlaneTree.leaves]
+    simp [OneLeaf, lv_leaf, lv_node, pitchforkCount, cherryCount, PlaneTree.leaves]
   | node l r hl hr =>
-    have hl1 := lv_pos l
-    have hr1 := lv_pos r
     intro p hp
     simp only [ext, List.mem_cons, List.mem_append, List.mem_map] at hp
     rcases hp with rfl | ⟨q, hq, rfl⟩ | ⟨q, hq, rfl⟩
     · -- the edge above `T`
-      have hCT : cherryCount (PlaneTree.node (.node l r) (.leaf lab)) =
-          cherryCount (.node l r) := by
-        rw [C_node_of_ne _ _ (by rw [lv_node, lv_leaf]; omega)]
-        simp [cherryCount]
-      have hA : pitchforkCount (PlaneTree.node (.node l r) (.leaf lab)) =
-          (if lv (.node l r) + 1 = 3 then 1 else 0) + pitchforkCount (.node l r) := by
-        rw [A_node_nat, lv_leaf]
-        simp [pitchforkCount]
-      have hlv : lv (PlaneTree.node (.node l r) (.leaf lab)) = lv (.node l r) + 1 := by
-        rw [lv_node, lv_leaf]
+      have hA := A_node_nat (.node l r) (.leaf lab)
+      have hA0 : pitchforkCount (.leaf lab) = 0 := rfl
       have hn := lv_node l r
+      have hl1 := lv_pos l
+      have hr1 := lv_pos r
+      unfold OneLeaf
+      rw [C_node_leaf, lv_node _ (.leaf lab), lv_leaf]
+      rw [lv_leaf] at hA
       dsimp only
       split_ifs at hA <;> omega
-    · dsimp only
-      obtain ⟨hlv, ⟨hA1, hA2⟩, h1, h2, hC1, hC2⟩ := hl q hq
-      have eA1 := A_node_nat q.2 r
-      have eA2 := A_node_nat l r
-      have eC1 : cherryCount (.node q.2 r) = cherryCount q.2 + cherryCount r :=
-        C_node_of_ne _ _ (by omega)
-      have eC2 : lv l + lv r = 2 → cherryCount (.node l r) = 1 := by
-        intro h
-        obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := leaf_of_lv_two h
-        exact C_cherry a b
-      have eC3 : lv l + lv r ≠ 2 → cherryCount (.node l r) = cherryCount l + cherryCount r :=
-        C_node_of_ne l r
-      have eC4 : lv l + lv r = 2 → cherryCount r = 0 := by
-        intro h
-        obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := leaf_of_lv_two h
-        rfl
-      have hn := lv_node q.2 r
-      have hn' := lv_node l r
-      rw [hn]
-      rw [hn'] at *
-      split_ifs at eA1 eA2 <;> omega
-    · dsimp only
-      obtain ⟨hlv, ⟨hA1, hA2⟩, h1, h2, hC1, hC2⟩ := hr q hq
-      have eA1 := A_node_nat l q.2
-      have eA2 := A_node_nat l r
-      have eC1 : cherryCount (.node l q.2) = cherryCount l + cherryCount q.2 :=
-        C_node_of_ne _ _ (by omega)
-      have eC2 : lv l + lv r = 2 → cherryCount (.node l r) = 1 := by
-        intro h
-        obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := leaf_of_lv_two h
-        exact C_cherry a b
-      have eC3 : lv l + lv r ≠ 2 → cherryCount (.node l r) = cherryCount l + cherryCount r :=
-        C_node_of_ne l r
-      have eC4 : lv l + lv r = 2 → cherryCount l = 0 := by
-        intro h
-        obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := leaf_of_lv_two h
-        rfl
-      have hn := lv_node l q.2
-      have hn' := lv_node l r
-      rw [hn]
-      rw [hn'] at *
-      split_ifs at eA1 eA2 <;> omega
+    · exact (hl q hq).node_left r
+    · exact (hr q hq).node_right l
 
 /-! ### The edge selection rule: integral over the threshold -/
 
@@ -468,7 +444,8 @@ private theorem selectFrom_cons_cons (w : ℝ) (e : EdgePos) (q : ℝ × EdgePos
       if c + w > t then e else selectFrom (q :: rest) (c + w) t := rfl
 
 open MeasureTheory in
-private theorem sel_measurable (g : EdgePos → ℝ) (L : List (ℝ × EdgePos)) :
+private theorem sel_measurable {β : Type*} [MeasurableSpace β] (g : EdgePos → β)
+    (L : List (ℝ × EdgePos)) :
     ∀ c : ℝ, Measurable (fun t : ℝ => g (selectFrom L c t)) := by
   induction L with
   | nil => intro c; simp only [selectFrom]; exact measurable_const
@@ -659,69 +636,34 @@ private theorem step_integral (α : ℝ) (hα : α ∈ Set.Icc (0 : ℝ) 1) (lab
 open MeasureTheory ProbabilityTheory
 
 @[instance_reducible] private def treeMeas : MeasurableSpace (PlaneTree ℕ) := ⊤
-@[instance_reducible] private def edgeMeas : MeasurableSpace EdgePos := ⊤
-attribute [local instance] treeMeas edgeMeas
+attribute [local instance] treeMeas
 
 private instance : DiscreteMeasurableSpace (PlaneTree ℕ) := ⟨fun _ => trivial⟩
 
-private theorem countable_trees : Countable (PlaneTree ℕ) := by
-  let S : ℕ → Set (PlaneTree ℕ) := fun k => Nat.rec ∅
-    (fun _ s => Set.range PlaneTree.leaf ∪ Set.image2 PlaneTree.node s s) k
-  have hS : ∀ k, (S k).Countable := by
-    intro k
-    induction k with
-    | zero => exact Set.countable_empty
-    | succ k ih => exact (Set.countable_range _).union (ih.image2 ih _)
-  have hmono : ∀ k, S k ⊆ S (k + 1) := by
-    intro k
-    induction k with
-    | zero => exact Set.empty_subset _
-    | succ k ih =>
-      intro T hT
-      rcases hT with ⟨a, rfl⟩ | ⟨l, hl, r, hr, rfl⟩
-      · exact Or.inl ⟨a, rfl⟩
-      · exact Or.inr ⟨l, ih hl, r, ih hr, rfl⟩
-  have hmono' : Monotone S := monotone_nat_of_le_succ hmono
-  have hall : ∀ T, ∃ k, T ∈ S k := by
-    intro T
-    induction T with
-    | leaf a => exact ⟨1, Or.inl ⟨a, rfl⟩⟩
-    | node l r hl hr =>
-      obtain ⟨k1, h1⟩ := hl
-      obtain ⟨k2, h2⟩ := hr
-      exact ⟨max k1 k2 + 1, Or.inr ⟨l, hmono' (le_max_left _ _) h1, r,
-        hmono' (le_max_right _ _) h2, rfl⟩⟩
-  have : (Set.univ : Set (PlaneTree ℕ)).Countable := by
-    have : (Set.univ : Set (PlaneTree ℕ)) ⊆ ⋃ k, S k := fun T _ => Set.mem_iUnion.2 (hall T)
-    exact (Set.countable_iUnion hS).mono this
-  exact Set.countable_univ_iff.1 this
+/-- An injective code of the trees by natural numbers. -/
+private def code : PlaneTree ℕ → ℕ
+  | .leaf a => 2 * a
+  | .node l r => 2 * Nat.pair (code l) (code r) + 1
+
+private theorem code_injective : Function.Injective code := by
+  intro T
+  induction T with
+  | leaf a => intro T' h; cases T' <;> simp only [code] at h <;> [(congr 1; omega); omega]
+  | node l r hl hr =>
+    intro T' h
+    cases T' with
+    | leaf a => simp only [code] at h; omega
+    | node l' r' =>
+      obtain ⟨h1, h2⟩ := Nat.pair_eq_pair.1 (by simpa [code] using h)
+      rw [hl h1, hr h2]
+
+private theorem countable_trees : Countable (PlaneTree ℕ) := code_injective.countable
 
 attribute [local instance] countable_trees
 
-private theorem selectFrom_measurable (L : List (ℝ × EdgePos)) :
-    ∀ c : ℝ, Measurable (fun t : ℝ => selectFrom L c t) := by
-  induction L with
-  | nil => intro c; simp only [selectFrom]; exact measurable_const
-  | cons p rest ih =>
-    intro c
-    obtain ⟨w, e⟩ := p
-    cases rest with
-    | nil => simp only [selectFrom]; exact measurable_const
-    | cons q rest' =>
-      have h := ih (c + w)
-      have : (fun t : ℝ => selectFrom ((w, e) :: q :: rest') c t) =
-          fun t => if t < c + w then e else selectFrom (q :: rest') (c + w) t := by
-        funext t
-        rw [selectFrom_cons_cons]
-      rw [this]
-      exact Measurable.ite (measurableSet_lt measurable_id measurable_const) measurable_const h
-
 private theorem stepTree_measurable_u (α : ℝ) (lab : ℕ) (T : PlaneTree ℕ) :
-    Measurable (fun u : ℝ => stepTree α lab T u) := by
-  have h1 : Measurable (fun u : ℝ => selectEdge T α u) := by
-    unfold selectEdge
-    exact (selectFrom_measurable _ _).comp (measurable_id.mul_const _)
-  exact (measurable_from_top (f := fun e => attach T e lab)).comp h1
+    Measurable (fun u : ℝ => stepTree α lab T u) :=
+  (sel_measurable (fun e => attach T e lab) _ 0).comp (measurable_id.mul_const _)
 
 private theorem stepTree_measurable (α : ℝ) (lab : ℕ) :
     Measurable (fun p : PlaneTree ℕ × unitInterval => stepTree α lab p.1 (p.2 : ℝ)) := by
@@ -772,16 +714,6 @@ private theorem lv_fordTreeAux (α : ℝ) (n : ℕ) (ω : Ω) : lv (fordTreeAux 
     have := (ext_facts (n + 3) _ _ hb).1
     dsimp only at this
     omega
-
-private theorem fordTreeAux_facts (α : ℝ) (n : ℕ) (ω : Ω) :
-    ((pitchforkCount (fordTreeAux α U (n + 1) ω) : ℤ) - pitchforkCount (fordTreeAux α U n ω) ≤ 1 ∧
-      -1 ≤ (pitchforkCount (fordTreeAux α U (n + 1) ω) : ℤ) -
-        pitchforkCount (fordTreeAux α U n ω)) ∧
-    (cherryCount (fordTreeAux α U n ω) ≤ cherryCount (fordTreeAux α U (n + 1) ω) ∧
-      cherryCount (fordTreeAux α U (n + 1) ω) ≤ cherryCount (fordTreeAux α U n ω) + 1) := by
-  obtain ⟨b, hb⟩ := fordTreeAux_step U α n ω
-  have := ext_facts (n + 3) _ _ hb
-  exact ⟨this.2.1, this.2.2.2.2⟩
 
 end Process
 
@@ -879,34 +811,112 @@ private theorem integral_indep_step {X : Ω → PlaneTree ℕ} {V : Ω → unitI
 
 end Prob2
 
-private theorem stepTree_intervalIntegrable (α : ℝ) (lab : ℕ) (l r : PlaneTree ℕ)
+private theorem stepTree_intervalIntegrable (α : ℝ) (lab : ℕ) (T : PlaneTree ℕ)
     (Ψ : PlaneTree ℕ → ℝ) :
-    IntervalIntegrable (fun u : ℝ => Ψ (stepTree α lab (.node l r) u)) volume 0 1 := by
-  have hm : Measurable (fun u : ℝ => Ψ (stepTree α lab (.node l r) u)) :=
-    (measurable_from_top (f := Ψ)).comp (stepTree_measurable_u α lab _)
-  set K : ℝ := ((ext lab (.node l r)).map (fun p => |Ψ p.2|)).sum with hK
-  refine (intervalIntegrable_const (c := K)).mono_fun' hm.aestronglyMeasurable
-    (Filter.Eventually.of_forall fun u => ?_)
-  obtain ⟨b, hb⟩ := stepTree_mem α lab l r u
-  have hnn : ∀ x ∈ (ext lab (.node l r)).map (fun p => |Ψ p.2|), 0 ≤ x := by
-    intro x hx
-    obtain ⟨p, _, rfl⟩ := List.mem_map.1 hx
-    exact abs_nonneg _
-  have := List.single_le_sum hnn (|Ψ (stepTree α lab (.node l r) u)|)
-    (List.mem_map.2 ⟨_, hb, rfl⟩)
-  simpa [hK] using this
+    IntervalIntegrable (fun u : ℝ => Ψ (stepTree α lab T u)) volume 0 1 := by
+  obtain ⟨K, hK⟩ := sel_bounded (fun e => Ψ (attach T e lab))
+    ((allEdges T).map (fun e => (edgeWeight (isPendant T e) α, e))) 0
+  exact (intervalIntegrable_const (c := K)).mono_fun'
+    ((measurable_from_top (f := Ψ)).comp (stepTree_measurable_u α lab T)).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun u => hK _)
+
+/-- `Y` is a tree statistic of at most linear growth, one attachment changes it by at most `1`, and
+`a` is its expected one-step change. -/
+private structure Drift (α : ℝ) (Y a : PlaneTree ℕ → ℝ) : Prop where
+  jump : ∀ lab l r, ∀ p ∈ ext lab (.node l r), |Y p.2 - Y (.node l r)| ≤ 1
+  mean : ∀ lab l r, a (.node l r) =
+    S α lab (.node l r) Y / ((lv (.node l r) : ℝ) - α) - Y (.node l r)
+  growth : ∀ T, |Y T| ≤ lv T
+
+private noncomputable def cC (T : PlaneTree ℕ) : ℝ := (cherryCount T : ℝ)
+private noncomputable def pA (T : PlaneTree ℕ) : ℝ := (pitchforkCount T : ℝ)
+
+/-- The expected one-step change of the cherry count, as a function of the tree. -/
+private noncomputable def aC (α : ℝ) (T : PlaneTree ℕ) : ℝ :=
+  (1 - α) * ((lv T : ℝ) - 2 * cC T) / ((lv T : ℝ) - α)
+
+/-- The expected one-step change of the pitchfork count, as a function of the tree. -/
+private noncomputable def aA (α : ℝ) (T : PlaneTree ℕ) : ℝ :=
+  ((2 - α) * cC T - (3 - 2 * α) * pA T) / ((lv T : ℝ) - α)
+
+private theorem lv_node_sub_ne {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (l r : PlaneTree ℕ) :
+    (lv (.node l r) : ℝ) - α ≠ 0 := by
+  have hl : (1 : ℝ) ≤ lv l := by exact_mod_cast lv_pos l
+  have hr : (1 : ℝ) ≤ lv r := by exact_mod_cast lv_pos r
+  rw [lv_node, Nat.cast_add]
+  linarith [hα.2]
+
+private theorem counts_lv (T : PlaneTree ℕ) :
+    2 * cherryCount T ≤ lv T ∧ 3 * pitchforkCount T ≤ lv T := by
+  induction T with
+  | leaf a => simp [lv_leaf, cherryCount, pitchforkCount]
+  | node l r hl hr =>
+    have hl1 := lv_pos l
+    have hr1 := lv_pos r
+    rw [lv_node, A_node_nat]
+    by_cases h2 : lv l + lv r = 2
+    · obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := leaf_of_lv_two h2
+      simp [cherryCount, pitchforkCount, lv_leaf]
+    · rw [C_node_of_ne l r h2]
+      split_ifs <;> omega
+
+private theorem drift_C {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) : Drift α cC (aC α) where
+  jump lab l r p hp := by
+    obtain ⟨h1, h2⟩ := (ext_facts lab _ p hp).2.2.2.2
+    have : |(cherryCount p.2 : ℤ) - cherryCount (.node l r)| ≤ 1 := by rw [abs_le]; omega
+    simpa [cC] using (Int.cast_le (R := ℝ)).2 this
+  mean lab l r := by
+    have hne := lv_node_sub_ne hα l r
+    rw [show S α lab (.node l r) cC = _ from S_cherry α lab _, aC, cC]
+    field_simp
+    ring
+  growth T := by
+    have := (counts_lv T).1
+    rw [cC, Nat.abs_cast]
+    exact_mod_cast (by omega : cherryCount T ≤ lv T)
+
+private theorem drift_A {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) : Drift α pA (aA α) where
+  jump lab l r p hp := by
+    have : |(pitchforkCount p.2 : ℤ) - pitchforkCount (.node l r)| ≤ 1 :=
+      abs_le.2 (ext_facts lab _ p hp).2.1.symm
+    simpa [pA] using (Int.cast_le (R := ℝ)).2 this
+  mean lab l r := by
+    have hne := lv_node_sub_ne hα l r
+    rw [show S α lab (.node l r) pA = _ from S_pitchfork α lab _, aA, cC, pA]
+    field_simp
+    ring
+  growth T := by
+    have := (counts_lv T).2
+    rw [pA, Nat.abs_cast]
+    exact_mod_cast (by omega : pitchforkCount T ≤ lv T)
+
+private theorem Drift.abs_mean_le {α : ℝ} {Y a : PlaneTree ℕ → ℝ} (h : Drift α Y a)
+    (hα : α ∈ Set.Icc (0 : ℝ) 1) (l r : PlaneTree ℕ) : |a (.node l r)| ≤ 1 := by
+  have h2 : a (.node l r) =
+      ∫ u in (0 : ℝ)..1, (Y (stepTree α 0 (.node l r) u) - Y (.node l r)) := by
+    rw [intervalIntegral.integral_sub (stepTree_intervalIntegrable α 0 _ Y)
+      intervalIntegrable_const, step_integral α hα 0 l r Y, h.mean 0]
+    simp
+  rw [h2]
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1) (C := 1)
+    (f := fun u => Y (stepTree α 0 (.node l r) u) - Y (.node l r)) (fun u _ => by
+      obtain ⟨b, hb⟩ := stepTree_mem α 0 l r u
+      simpa using h.jump 0 l r _ hb)
+  simpa using this
 
 section Prob3
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {U : ℕ → Ω → unitInterval}
+  {U : ℕ → Ω → unitInterval} {α : ℝ}
 
-private theorem step_expect (hUm : ∀ n, Measurable (U n)) (hU : iIndepFun U P)
-    (hlaw : ∀ n, P.map (U n) = volume) {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (n : ℕ)
-    (Y a : PlaneTree ℕ → ℝ)
-    (hY : ∀ l r, ∀ p ∈ ext (n + 3) (.node l r), |Y p.2 - Y (.node l r)| ≤ 1)
-    (ha : ∀ l r, lv (.node l r) = n + 2 →
-      a (.node l r) = S α (n + 3) (.node l r) Y / ((lv (.node l r) : ℝ) - α) - Y (.node l r))
+/-- The hypotheses on the noise and on the parameter `α`. -/
+private structure Good (P : Measure Ω) (U : ℕ → Ω → unitInterval) (α : ℝ) : Prop where
+  meas : ∀ n, Measurable (U n)
+  indep : iIndepFun U P
+  law : ∀ n, P.map (U n) = volume
+  hα : α ∈ Set.Icc (0 : ℝ) 1
+
+private theorem step_expect (G : Good P U α) (n : ℕ) {Y a : PlaneTree ℕ → ℝ} (h : Drift α Y a)
     (Θ : PlaneTree ℕ → ℝ) (K : ℝ) (hΘ : ∀ T, lv T = n + 2 → |Θ T| ≤ K) :
     ∫ ω, Θ (fordTreeAux α U n ω) *
         (Y (fordTreeAux α U (n + 1) ω) - Y (fordTreeAux α U n ω)) ∂P =
@@ -932,14 +942,14 @@ private theorem step_expect (hUm : ∀ n, Measurable (U n)) (hU : iIndepFun U P)
       | leaf a => simp [lv_leaf] at h2
       | node l r =>
         obtain ⟨b, hb⟩ := stepTree_mem α (n + 3) l r (u : ℝ)
-        have h1 := hY l r _ hb
+        have h1 := h.jump _ l r _ hb
         rw [abs_mul]
         calc |Θ (.node l r)| * |Y (stepTree α (n + 3) (.node l r) u) - Y (.node l r)|
             ≤ |Θ (.node l r)| * 1 := by gcongr
           _ ≤ max K 0 := by rw [mul_one]; exact (hΘ _ hT).trans (le_max_left _ _)
     · simp [hT]
-  have key := integral_indep_step (P := P) (measurable_aux hUm α n) (hUm (n + 2))
-    (indep_aux hUm hU α n) (hlaw (n + 2)) H hHm (max K 0) hbd
+  have key := integral_indep_step (P := P) (measurable_aux G.meas α n) (G.meas (n + 2))
+    (indep_aux G.meas G.indep α n) (G.law (n + 2)) H hHm (max K 0) hbd
   have hL : ∀ ω, H (fordTreeAux α U n ω) (U (n + 2) ω) =
       Θ (fordTreeAux α U n ω) * (Y (fordTreeAux α U (n + 1) ω) - Y (fordTreeAux α U n ω)) := by
     intro ω
@@ -954,8 +964,8 @@ private theorem step_expect (hUm : ∀ n, Measurable (U n)) (hU : iIndepFun U P)
     rw [integral_unitInterval (fun x => Θ (.node l r) * (Y (stepTree α (n + 3) (.node l r) x) -
       Y (.node l r)))]
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub
-      (stepTree_intervalIntegrable α (n + 3) l r Y) intervalIntegrable_const,
-      step_integral α hα (n + 3) l r Y, ha l r hlv]
+      (stepTree_intervalIntegrable α (n + 3) _ Y) intervalIntegrable_const,
+      step_integral α G.hα (n + 3) l r Y, h.mean (n + 3)]
     simp
   simp only [hL, hR] at key
   exact key
@@ -1009,179 +1019,98 @@ end Moments
 
 section Moments2
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {U : ℕ → Ω → unitInterval}
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
+  {U : ℕ → Ω → unitInterval} {α : ℝ} {Y a : PlaneTree ℕ → ℝ}
 
-/-- The hypotheses on the noise and on the parameter `α`. -/
-private structure Good (P : Measure Ω) (U : ℕ → Ω → unitInterval) (α : ℝ) : Prop where
-  meas : ∀ n, Measurable (U n)
-  indep : iIndepFun U P
-  law : ∀ n, P.map (U n) = volume
-  hα : α ∈ Set.Icc (0 : ℝ) 1
+private theorem Drift.bm (h : Drift α Y a) (G : Good P U α) (n : ℕ) :
+    BM (fun ω => Y (fordTreeAux α U n ω)) :=
+  BM.of_tree G.meas α n Y ((n + 2 : ℕ) : ℝ) fun T hT => hT ▸ h.growth T
 
-private noncomputable def cC (T : PlaneTree ℕ) : ℝ := (cherryCount T : ℝ)
-private noncomputable def pA (T : PlaneTree ℕ) : ℝ := (pitchforkCount T : ℝ)
+omit mΩ in
+private theorem Drift.abs_step_le (h : Drift α Y a) (n : ℕ) (ω : Ω) :
+    |Y (fordTreeAux α U (n + 1) ω) - Y (fordTreeAux α U n ω)| ≤ 1 := by
+  obtain ⟨l, r, hlr⟩ := fordTreeAux_node U α n ω
+  obtain ⟨b, hb⟩ := fordTreeAux_step U α n ω
+  rw [hlr] at hb ⊢
+  exact h.jump _ l r _ hb
 
-/-- The expected one-step change of the cherry count, as a function of the tree. -/
-private noncomputable def aC (α : ℝ) (T : PlaneTree ℕ) : ℝ :=
-  (1 - α) * ((lv T : ℝ) - 2 * cC T) / ((lv T : ℝ) - α)
+private theorem Drift.bm_mean (h : Drift α Y a) (G : Good P U α) (n : ℕ) :
+    BM (fun ω => a (fordTreeAux α U n ω)) :=
+  ⟨(Measurable.of_discrete (f := a)).comp (measurable_aux G.meas α n), 1, fun ω => by
+    obtain ⟨l, r, hlr⟩ := fordTreeAux_node U α n ω
+    simpa only [hlr] using h.abs_mean_le G.hα l r⟩
 
-/-- The expected one-step change of the pitchfork count, as a function of the tree. -/
-private noncomputable def aA (α : ℝ) (T : PlaneTree ℕ) : ℝ :=
-  ((2 - α) * cC T - (3 - 2 * α) * pA T) / ((lv T : ℝ) - α)
+variable [IsProbabilityMeasure P]
 
-private theorem lv_sub_pos {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) {T : PlaneTree ℕ} (h : 2 ≤ lv T) :
-    0 < (lv T : ℝ) - α := by
-  have : (2 : ℝ) ≤ lv T := by exact_mod_cast h
-  linarith [hα.2]
-
-private theorem aC_spec {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (lab : ℕ) (l r : PlaneTree ℕ) :
-    aC α (.node l r) = S α lab (.node l r) cC / ((lv (.node l r) : ℝ) - α) - cC (.node l r) := by
-  have hlv : 2 ≤ lv (.node l r) := by rw [lv_node]; have := lv_pos l; have := lv_pos r; omega
-  have hne := (lv_sub_pos hα hlv).ne'
-  have h : S α lab (.node l r) cC = (1 - α) * ((lv (.node l r) : ℝ) - 2 * cC (.node l r)) +
-      ((lv (.node l r) : ℝ) - α) * cC (.node l r) := S_cherry α lab (.node l r)
-  rw [h]
-  unfold aC
-  field_simp
-  ring
-
-private theorem aA_spec {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (lab : ℕ) (l r : PlaneTree ℕ) :
-    aA α (.node l r) = S α lab (.node l r) pA / ((lv (.node l r) : ℝ) - α) - pA (.node l r) := by
-  have hlv : 2 ≤ lv (.node l r) := by rw [lv_node]; have := lv_pos l; have := lv_pos r; omega
-  have hne := (lv_sub_pos hα hlv).ne'
-  have h : S α lab (.node l r) pA = (2 - α) * cC (.node l r) +
-      ((lv (.node l r) : ℝ) + α - 3) * pA (.node l r) := S_pitchfork α lab (.node l r)
-  rw [h]
-  unfold aA
-  field_simp
-  ring
-
-private theorem hY_C (lab : ℕ) (l r : PlaneTree ℕ) :
-    ∀ p ∈ ext lab (.node l r), |cC p.2 - cC (.node l r)| ≤ 1 := by
-  intro p hp
-  have h := (ext_facts lab _ p hp).2.2.2.2
-  have h1 : (cherryCount (PlaneTree.node l r) : ℝ) ≤ cherryCount p.2 := by exact_mod_cast h.1
-  have h2 : (cherryCount p.2 : ℝ) ≤ cherryCount (PlaneTree.node l r) + 1 := by exact_mod_cast h.2
-  simp only [cC]
-  rw [abs_le]
-  constructor <;> linarith
-
-private theorem hY_A (lab : ℕ) (l r : PlaneTree ℕ) :
-    ∀ p ∈ ext lab (.node l r), |pA p.2 - pA (.node l r)| ≤ 1 := by
-  intro p hp
-  obtain ⟨h1, h2⟩ := (ext_facts lab _ p hp).2.1
-  have h1' : (pitchforkCount p.2 : ℝ) - pitchforkCount (PlaneTree.node l r) ≤ 1 := by
-    exact_mod_cast h1
-  have h2' : (-1 : ℝ) ≤ (pitchforkCount p.2 : ℝ) - pitchforkCount (PlaneTree.node l r) := by
-    exact_mod_cast h2
-  simp only [pA]
-  rw [abs_le]
-  constructor <;> linarith
-
-end Moments2
-
-private theorem counts_lv (T : PlaneTree ℕ) :
-    2 * cherryCount T ≤ lv T ∧ 3 * pitchforkCount T ≤ lv T := by
-  induction T with
-  | leaf a => simp [lv_leaf, cherryCount, pitchforkCount]
-  | node l r hl hr =>
-    have hl1 := lv_pos l
-    have hr1 := lv_pos r
-    rw [lv_node, A_node_nat]
-    by_cases h2 : lv l + lv r = 2
-    · obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := leaf_of_lv_two h2
-      simp [cherryCount, pitchforkCount, lv_leaf]
-    · rw [C_node_of_ne l r h2]
-      split_ifs <;> omega
-
-private theorem a_abs_le {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (lab : ℕ) (l r : PlaneTree ℕ)
-    (Y a : PlaneTree ℕ → ℝ) (hY : ∀ p ∈ ext lab (.node l r), |Y p.2 - Y (.node l r)| ≤ 1)
-    (ha : a (.node l r) = S α lab (.node l r) Y / ((lv (.node l r) : ℝ) - α) - Y (.node l r)) :
-    |a (.node l r)| ≤ 1 := by
-  have h1 := step_integral α hα lab l r Y
-  have hi := stepTree_intervalIntegrable α lab l r Y
-  have h2 : a (.node l r) =
-      ∫ u in (0 : ℝ)..1, (Y (stepTree α lab (.node l r) u) - Y (.node l r)) := by
-    rw [intervalIntegral.integral_sub hi intervalIntegrable_const, h1, ha]
-    simp
-  rw [h2]
-  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1) (C := 1)
-    (f := fun u => Y (stepTree α lab (.node l r) u) - Y (.node l r)) (fun u _ => by
-      obtain ⟨b, hb⟩ := stepTree_mem α lab l r u
-      simpa using hY _ hb)
-  simpa using this
-
-section Moments3
-
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {U : ℕ → Ω → unitInterval} {α : ℝ}
-
-/-- The noise of step `n` is orthogonal to every function of the tree `Tₙ`: if `a` is the
-expected one-step change of `Y`, then `E[Θ(Tₙ) (Y(Tₙ₊₁) - Y(Tₙ) - a(Tₙ))] = 0`. -/
-private theorem orth (G : Good P U α) (n : ℕ) (Y a Θ : PlaneTree ℕ → ℝ)
-    (hY : ∀ l r, ∀ p ∈ ext (n + 3) (.node l r), |Y p.2 - Y (.node l r)| ≤ 1)
-    (ha : ∀ l r, a (.node l r) =
-      S α (n + 3) (.node l r) Y / ((lv (.node l r) : ℝ) - α) - Y (.node l r))
-    (cΘ cY : ℝ) (hΘ : ∀ T, |Θ T| ≤ cΘ * lv T) (hYb : ∀ T, |Y T| ≤ cY * lv T) :
+/-- The noise of step `n` is orthogonal to every function `Θ` of the tree `Tₙ` of at most linear
+growth. Assume that `P` is a probability measure, that the noise `U` is measurable, independent and
+uniform on `[0, 1]` with `0 ≤ α ≤ 1` (`Good P U α`), that `Y` has at most linear growth, changes by
+at most `1` in one attachment and has expected one-step change `a` (`Drift α Y a`), and that
+`|Θ T| ≤ cΘ * lv T` for every tree `T`, where `lv T` is its number of leaves. Then
+`E[Θ(Tₙ) (Y(Tₙ₊₁) - Y(Tₙ) - a(Tₙ))] = 0`. -/
+private theorem orth (G : Good P U α) (n : ℕ) (h : Drift α Y a) {Θ : PlaneTree ℕ → ℝ} {cΘ : ℝ}
+    (hΘ : ∀ T, |Θ T| ≤ cΘ * lv T) :
     ∫ ω, Θ (fordTreeAux α U n ω) *
       ((Y (fordTreeAux α U (n + 1) ω) - Y (fordTreeAux α U n ω)) - a (fordTreeAux α U n ω)) ∂P
         = 0 := by
-  have hK : ∀ T, lv T = n + 2 → |Θ T| ≤ |cΘ| * (n + 2) := by
-    intro T hT
-    refine (hΘ T).trans ?_
-    rw [hT]; push_cast
-    exact mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)
-  have key := step_expect G.meas G.indep G.law G.hα n Y a hY (fun l r _ => ha l r) Θ _ hK
-  have bΘ : BM (fun ω => Θ (fordTreeAux α U n ω)) :=
-    BM.of_tree G.meas α n Θ (|cΘ| * (n + 2)) hK
-  have bY1 : BM (fun ω => Y (fordTreeAux α U (n + 1) ω)) :=
-    BM.of_tree G.meas α (n + 1) Y (|cY| * (n + 1 + 2)) (fun T hT => by
-      refine (hYb T).trans ?_
-      rw [hT]; push_cast
-      exact mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
-  have bY0 : BM (fun ω => Y (fordTreeAux α U n ω)) :=
-    BM.of_tree G.meas α n Y (|cY| * (n + 2)) (fun T hT => by
-      refine (hYb T).trans ?_
-      rw [hT]; push_cast
-      exact mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
-  have ba : BM (fun ω => a (fordTreeAux α U n ω)) :=
-    BM.of_tree G.meas α n a 1 (fun T hT => by
-      have h2 : 2 ≤ lv T := by omega
-      cases T with
-      | leaf x => simp [lv_leaf] at h2
-      | node l r => exact a_abs_le G.hα (n + 3) l r Y a (hY l r) (ha l r))
-  have e : (fun ω => Θ (fordTreeAux α U n ω) *
-      ((Y (fordTreeAux α U (n + 1) ω) - Y (fordTreeAux α U n ω)) - a (fordTreeAux α U n ω))) =
-      fun ω => Θ (fordTreeAux α U n ω) *
-          (Y (fordTreeAux α U (n + 1) ω) - Y (fordTreeAux α U n ω)) -
-        Θ (fordTreeAux α U n ω) * a (fordTreeAux α U n ω) := by
-    funext ω; ring
-  rw [e, integral_sub (bΘ.mul (bY1.sub bY0)).integrable (bΘ.mul ba).integrable, key, sub_self]
+  have hK : ∀ T, lv T = n + 2 → |Θ T| ≤ cΘ * ((n + 2 : ℕ) : ℝ) := fun T hT => hT ▸ hΘ T
+  have bΘ := BM.of_tree G.meas α n Θ _ hK
+  simp only [mul_sub _ (_ - _) (a _)]
+  rw [integral_sub (bΘ.mul ((h.bm G (n + 1)).sub (h.bm G n))).integrable
+    (bΘ.mul (h.bm_mean G n)).integrable, step_expect G n h Θ _ hK, sub_self]
 
-end Moments3
-
-private theorem cC_abs_le (T : PlaneTree ℕ) : |cC T| ≤ 1 * (lv T : ℝ) := by
-  have := (counts_lv T).1
-  have h : (cherryCount T : ℝ) ≤ lv T := by exact_mod_cast (by omega : cherryCount T ≤ lv T)
-  simp only [cC]
-  rw [abs_of_nonneg (Nat.cast_nonneg _)]
+/-- One step of a second moment. Assume that `P` is a probability measure, that the noise `U` is
+measurable, independent and uniform on `[0, 1]` with `0 ≤ α ≤ 1` (`Good P U α`), that `Y` has at
+most linear growth, changes by at most `1` in one attachment and has expected one-step change `a`
+(`Drift α Y a`), and that `|Θ T| ≤ cΘ * lv T` for every tree `T`, where `lv T` is its number of
+leaves. If `Y(Tₙ) + a(Tₙ) - m = Θ(Tₙ)` for every outcome, then
+`E[(Y(Tₙ₊₁) - m)²] ≤ E[Θ(Tₙ)²] + 4`. -/
+private theorem second_moment_step (G : Good P U α) (n : ℕ) (h : Drift α Y a)
+    {Θ : PlaneTree ℕ → ℝ} {cΘ m : ℝ} (hΘ : ∀ T, |Θ T| ≤ cΘ * lv T)
+    (hm : ∀ ω, Y (fordTreeAux α U n ω) + a (fordTreeAux α U n ω) - m =
+      Θ (fordTreeAux α U n ω)) :
+    ∫ ω, (Y (fordTreeAux α U (n + 1) ω) - m) ^ 2 ∂P ≤
+      ∫ ω, Θ (fordTreeAux α U n ω) ^ 2 ∂P + 4 := by
+  have horth := orth G n h hΘ
+  have bΘ := BM.of_tree G.meas α n Θ (cΘ * ((n + 2 : ℕ) : ℝ)) fun T hT => hT ▸ hΘ T
+  have bξ := ((h.bm G (n + 1)).sub (h.bm G n)).sub (h.bm_mean G n)
+  obtain ⟨ξ, hξ⟩ : ∃ ξ : Ω → ℝ, ξ = fun ω => (Y (fordTreeAux α U (n + 1) ω) -
+    Y (fordTreeAux α U n ω)) - a (fordTreeAux α U n ω) := ⟨_, rfl⟩
+  rw [← hξ] at bξ
+  have hb : ∀ ω, ξ ω * ξ ω ≤ 4 := by
+    intro ω
+    obtain ⟨l, r, hlr⟩ := fordTreeAux_node U α n ω
+    have h1 := abs_le.1 (h.abs_step_le (U := U) n ω)
+    have h2 := abs_le.1 (hlr.symm ▸ h.abs_mean_le G.hα l r : |a (fordTreeAux α U n ω)| ≤ 1)
+    simp only [hξ]
+    nlinarith
+  have hξ2 : ∫ ω, ξ ω * ξ ω ∂P ≤ 4 := by
+    simpa using integral_mono (μ := P) (bξ.mul bξ).integrable (integrable_const 4) hb
+  have e : (fun ω => (Y (fordTreeAux α U (n + 1) ω) - m) ^ 2) = fun ω =>
+      Θ (fordTreeAux α U n ω) * Θ (fordTreeAux α U n ω) +
+        2 * (Θ (fordTreeAux α U n ω) * ξ ω) + ξ ω * ξ ω := by
+    funext ω
+    simp only [← hm ω, hξ]
+    ring
+  have i1 := (bΘ.mul bΘ).integrable (P := P)
+  have i2 := ((bΘ.mul bξ).const_mul 2).integrable (P := P)
+  have i12 : Integrable (fun ω => Θ (fordTreeAux α U n ω) * Θ (fordTreeAux α U n ω) +
+      2 * (Θ (fordTreeAux α U n ω) * ξ ω)) P := i1.add i2
+  have h0 : ∫ ω, Θ (fordTreeAux α U n ω) * ξ ω ∂P = 0 := by simpa only [hξ] using horth
+  rw [e, integral_add i12 (bξ.mul bξ).integrable, integral_add i1 i2, integral_const_mul,
+    h0]
+  simp only [sq]
   linarith
 
-private theorem pA_abs_le (T : PlaneTree ℕ) : |pA T| ≤ 1 * (lv T : ℝ) := by
-  have := (counts_lv T).2
-  have h : (pitchforkCount T : ℝ) ≤ lv T := by
-    exact_mod_cast (by omega : pitchforkCount T ≤ lv T)
-  simp only [pA]
-  rw [abs_of_nonneg (Nat.cast_nonneg _)]
-  linarith
+end Moments2
 
-private theorem abs_sub_const_le (f : PlaneTree ℕ → ℝ) (hf : ∀ T, |f T| ≤ 1 * (lv T : ℝ)) (c : ℝ)
-    (T : PlaneTree ℕ) : |f T - c| ≤ (1 + |c|) * (lv T : ℝ) := by
+private theorem abs_mul_sub_le {f : PlaneTree ℕ → ℝ} (hf : ∀ T, |f T| ≤ lv T) (φ c : ℝ)
+    (T : PlaneTree ℕ) : |φ * (f T - c)| ≤ |φ| * (1 + |c|) * (lv T : ℝ) := by
   have h1 : (1 : ℝ) ≤ lv T := by exact_mod_cast lv_pos T
+  rw [abs_mul, mul_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg φ)
   calc |f T - c| ≤ |f T| + |c| := abs_sub _ _
-    _ ≤ 1 * (lv T : ℝ) + |c| * (lv T : ℝ) := add_le_add (hf T) (by nlinarith [abs_nonneg c])
-    _ = (1 + |c|) * (lv T : ℝ) := by ring
+    _ ≤ (1 + |c|) * (lv T : ℝ) := by nlinarith [hf T, abs_nonneg c]
 
 private theorem integral_aff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {f : Ω → ℝ} (hf : Integrable f P) (a b : ℝ) :
@@ -1189,51 +1118,17 @@ private theorem integral_aff {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   rw [integral_add (integrable_const a) (hf.const_mul b), integral_const, integral_const_mul]
   simp
 
-section Moments4
-
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {U : ℕ → Ω → unitInterval} {α : ℝ}
-
-omit [IsProbabilityMeasure P] in
-private theorem bm_C (G : Good P U α) (n : ℕ) : BM (fun ω => cC (fordTreeAux α U n ω)) :=
-  BM.of_tree G.meas α n cC (1 * ((n : ℝ) + 2)) (fun T hT => by
-    refine (cC_abs_le T).trans ?_
-    rw [hT]; push_cast; exact le_rfl)
-
-omit [IsProbabilityMeasure P] in
-private theorem bm_A (G : Good P U α) (n : ℕ) : BM (fun ω => pA (fordTreeAux α U n ω)) :=
-  BM.of_tree G.meas α n pA (1 * ((n : ℝ) + 2)) (fun T hT => by
-    refine (pA_abs_le T).trans ?_
-    rw [hT]; push_cast; exact le_rfl)
-
-end Moments4
-
 section Moments5
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {U : ℕ → Ω → unitInterval} {α : ℝ}
 
-omit [IsProbabilityMeasure P] in
-private theorem bm_fn (G : Good P U α) (n : ℕ) (Y : PlaneTree ℕ → ℝ) (cY : ℝ)
-    (hYb : ∀ T, |Y T| ≤ cY * lv T) : BM (fun ω => Y (fordTreeAux α U n ω)) :=
-  BM.of_tree G.meas α n Y (|cY| * ((n : ℝ) + 2)) (fun T hT => by
-    refine (hYb T).trans ?_
-    rw [hT]; push_cast
-    exact mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity))
-
-private theorem mean_step (G : Good P U α) (n : ℕ) (Y a : PlaneTree ℕ → ℝ)
-    (hY : ∀ l r, ∀ p ∈ ext (n + 3) (.node l r), |Y p.2 - Y (.node l r)| ≤ 1)
-    (ha : ∀ l r, a (.node l r) =
-      S α (n + 3) (.node l r) Y / ((lv (.node l r) : ℝ) - α) - Y (.node l r))
-    (cY : ℝ) (hYb : ∀ T, |Y T| ≤ cY * lv T) :
+private theorem mean_step (G : Good P U α) (n : ℕ) {Y a : PlaneTree ℕ → ℝ} (h : Drift α Y a) :
     ∫ ω, Y (fordTreeAux α U (n + 1) ω) ∂P =
       ∫ ω, Y (fordTreeAux α U n ω) ∂P + ∫ ω, a (fordTreeAux α U n ω) ∂P := by
-  have key := step_expect G.meas G.indep G.law G.hα n Y a hY (fun l r _ => ha l r)
-    (fun _ => 1) 1 (fun _ _ => by simp)
+  have key := step_expect G n h (fun _ => 1) 1 (fun _ _ => by simp)
   simp only [one_mul] at key
-  have b1 := bm_fn G (n + 1) Y cY hYb
-  have b0 := bm_fn G n Y cY hYb
-  rw [integral_sub b1.integrable b0.integrable] at key
+  rw [integral_sub (h.bm G (n + 1)).integrable (h.bm G n).integrable] at key
   linarith
 
 omit [IsProbabilityMeasure P] in
@@ -1268,14 +1163,9 @@ private theorem aA_Tn (G : Good P U α) (n : ℕ) (ω : Ω) :
 private theorem mean_C (G : Good P U α) (n : ℕ) :
     ∫ ω, cC (fordTreeAux α U (n + 1) ω) ∂P = ∫ ω, cC (fordTreeAux α U n ω) ∂P +
       (1 - α) * (((n : ℝ) + 2) - 2 * ∫ ω, cC (fordTreeAux α U n ω) ∂P) / (((n : ℝ) + 2) - α) := by
-  rw [mean_step G n cC (aC α) (fun l r => hY_C (n + 3) l r)
-    (fun l r => aC_spec G.hα (n + 3) l r) 1 cC_abs_le]
   have hne := (lv_Tn_sub_pos G n).ne'
-  have h : (fun ω => aC α (fordTreeAux α U n ω)) = fun ω =>
-      ((1 - α) * ((n : ℝ) + 2) / (((n : ℝ) + 2) - α)) +
-        (-2 * (1 - α) / (((n : ℝ) + 2) - α)) * cC (fordTreeAux α U n ω) :=
-    funext (aC_Tn G n)
-  rw [h, integral_aff (bm_C G n).integrable]
+  simp only [mean_step G n (drift_C G.hα), aC_Tn G n]
+  rw [integral_aff ((drift_C G.hα).bm G n).integrable]
   field_simp
   ring
 
@@ -1284,15 +1174,10 @@ private theorem mean_A (G : Good P U α) (n : ℕ) :
     ∫ ω, pA (fordTreeAux α U (n + 1) ω) ∂P = ∫ ω, pA (fordTreeAux α U n ω) ∂P +
       ((2 - α) * ∫ ω, cC (fordTreeAux α U n ω) ∂P -
         (3 - 2 * α) * ∫ ω, pA (fordTreeAux α U n ω) ∂P) / (((n : ℝ) + 2) - α) := by
-  rw [mean_step G n pA (aA α) (fun l r => hY_A (n + 3) l r)
-    (fun l r => aA_spec G.hα (n + 3) l r) 1 pA_abs_le]
   have hne := (lv_Tn_sub_pos G n).ne'
-  have h : (fun ω => aA α (fordTreeAux α U n ω)) = fun ω =>
-      (((2 - α) / (((n : ℝ) + 2) - α)) * cC (fordTreeAux α U n ω)) +
-        (-(3 - 2 * α) / (((n : ℝ) + 2) - α)) * pA (fordTreeAux α U n ω) :=
-    funext (aA_Tn G n)
-  rw [h, integral_add ((bm_C G n).integrable.const_mul _) ((bm_A G n).integrable.const_mul _),
-    integral_const_mul, integral_const_mul]
+  simp only [mean_step G n (drift_A G.hα), aA_Tn G n]
+  rw [integral_add (((drift_C G.hα).bm G n).const_mul _).integrable
+    (((drift_A G.hα).bm G n).const_mul _).integrable, integral_const_mul, integral_const_mul]
   field_simp
   ring
 
@@ -1303,126 +1188,27 @@ section Variance
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {U : ℕ → Ω → unitInterval} {α : ℝ}
 
-omit [IsProbabilityMeasure P] in
-private theorem baC (G : Good P U α) (n : ℕ) : BM (fun ω => aC α (fordTreeAux α U n ω)) := by
-  rw [show (fun ω => aC α (fordTreeAux α U n ω)) = fun ω =>
-    ((1 - α) * ((n : ℝ) + 2) / (((n : ℝ) + 2) - α)) +
-      (-2 * (1 - α) / (((n : ℝ) + 2) - α)) * cC (fordTreeAux α U n ω) from funext (aC_Tn G n)]
-  exact (BM.const _).add ((BM.const _).mul (bm_C G n))
-
-omit [IsProbabilityMeasure P] in
-private theorem baA (G : Good P U α) (n : ℕ) : BM (fun ω => aA α (fordTreeAux α U n ω)) := by
-  rw [show (fun ω => aA α (fordTreeAux α U n ω)) = fun ω =>
-    (((2 - α) / (((n : ℝ) + 2) - α)) * cC (fordTreeAux α U n ω)) +
-      (-(3 - 2 * α) / (((n : ℝ) + 2) - α)) * pA (fordTreeAux α U n ω) from funext (aA_Tn G n)]
-  exact ((BM.const _).mul (bm_C G n)).add ((BM.const _).mul (bm_A G n))
-
-omit [IsProbabilityMeasure P] in
-private theorem abs_aC_le (G : Good P U α) (n : ℕ) (ω : Ω) : |aC α (fordTreeAux α U n ω)| ≤ 1 := by
-  obtain ⟨l, r, h⟩ := fordTreeAux_node U α n ω
-  rw [h]
-  exact a_abs_le G.hα (n + 3) l r cC (aC α) (hY_C _ l r) (aC_spec G.hα _ l r)
-
-omit [IsProbabilityMeasure P] in
-private theorem abs_aA_le (G : Good P U α) (n : ℕ) (ω : Ω) : |aA α (fordTreeAux α U n ω)| ≤ 1 := by
-  obtain ⟨l, r, h⟩ := fordTreeAux_node U α n ω
-  rw [h]
-  exact a_abs_le G.hα (n + 3) l r pA (aA α) (hY_A _ l r) (aA_spec G.hα _ l r)
-
-omit mΩ in
-private theorem abs_dC_le (n : ℕ) (ω : Ω) :
-    |cC (fordTreeAux α U (n + 1) ω) - cC (fordTreeAux α U n ω)| ≤ 1 := by
-  have h := (fordTreeAux_facts U α n ω).2
-  have h1 : (cherryCount (fordTreeAux α U n ω) : ℝ) ≤ cherryCount (fordTreeAux α U (n + 1) ω) := by
-    exact_mod_cast h.1
-  have h2 : (cherryCount (fordTreeAux α U (n + 1) ω) : ℝ) ≤
-      cherryCount (fordTreeAux α U n ω) + 1 := by
-    exact_mod_cast h.2
-  simp only [cC]
-  rw [abs_le]
-  constructor <;> linarith
-
-omit mΩ in
-private theorem abs_dA_le (n : ℕ) (ω : Ω) :
-    |pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)| ≤ 1 := by
-  obtain ⟨h1, h2⟩ := (fordTreeAux_facts U α n ω).1
-  have h1' : (pitchforkCount (fordTreeAux α U (n + 1) ω) : ℝ) -
-      pitchforkCount (fordTreeAux α U n ω) ≤ 1 := by exact_mod_cast h1
-  have h2' : (-1 : ℝ) ≤ (pitchforkCount (fordTreeAux α U (n + 1) ω) : ℝ) -
-      pitchforkCount (fordTreeAux α U n ω) := by exact_mod_cast h2
-  simp only [pA]
-  rw [abs_le]
-  constructor <;> linarith
-
 /-- `Var Cₙ₊₁ ≤ Var Cₙ + 4`. -/
 private theorem var_C_step (G : Good P U α) (n : ℕ) :
     ∫ ω, (cC (fordTreeAux α U (n + 1) ω) - ∫ ω', cC (fordTreeAux α U (n + 1) ω') ∂P) ^ 2 ∂P ≤
       ∫ ω, (cC (fordTreeAux α U n ω) - ∫ ω', cC (fordTreeAux α U n ω') ∂P) ^ 2 ∂P + 4 := by
   have hpos := lv_Tn_sub_pos G n
   have hne := hpos.ne'
-  have hmean := mean_C G n
   set c : ℝ := ∫ ω', cC (fordTreeAux α U n ω') ∂P with hc
-  set c' : ℝ := ∫ ω', cC (fordTreeAux α U (n + 1) ω') ∂P with hc'
   set φ : ℝ := 1 - 2 * (1 - α) / (((n : ℝ) + 2) - α) with hφ
-  set D : Ω → ℝ := fun ω => cC (fordTreeAux α U n ω) - c with hD
-  set ξ : Ω → ℝ := fun ω => (cC (fordTreeAux α U (n + 1) ω) - cC (fordTreeAux α U n ω)) -
-    aC α (fordTreeAux α U n ω) with hξ
-  have hid : ∀ ω, cC (fordTreeAux α U (n + 1) ω) - c' = φ * D ω + ξ ω := by
-    intro ω
-    simp only [hD, hξ, hφ]
-    rw [hmean, aC_Tn G n ω]
-    field_simp
-    ring
-  have bD : BM D := (bm_C G n).sub (BM.const c)
-  have bξ : BM ξ := ((bm_C G (n + 1)).sub (bm_C G n)).sub (baC G n)
-  have horth : ∫ ω, D ω * ξ ω ∂P = 0 :=
-    orth G n cC (aC α) (fun T => cC T - c) (fun l r => hY_C (n + 3) l r)
-      (fun l r => aC_spec G.hα (n + 3) l r) (1 + |c|) 1 (abs_sub_const_le cC cC_abs_le c)
-      cC_abs_le
-  have hexp : ∫ ω, (cC (fordTreeAux α U (n + 1) ω) - c') ^ 2 ∂P =
-      φ ^ 2 * ∫ ω, D ω * D ω ∂P + 2 * φ * ∫ ω, D ω * ξ ω ∂P + ∫ ω, ξ ω * ξ ω ∂P := by
-    have e : (fun ω => (cC (fordTreeAux α U (n + 1) ω) - c') ^ 2) =
-        fun ω => φ ^ 2 * (D ω * D ω) + (2 * φ) * (D ω * ξ ω) + ξ ω * ξ ω := by
-      funext ω; rw [hid ω]; ring
-    have i1 := ((bD.mul bD).const_mul (φ ^ 2)).integrable (P := P)
-    have i2 := ((bD.mul bξ).const_mul (2 * φ)).integrable (P := P)
-    have i12 : Integrable (fun ω => φ ^ 2 * (D ω * D ω) + (2 * φ) * (D ω * ξ ω)) P := i1.add i2
-    rw [e, integral_add i12 (bξ.mul bξ).integrable, integral_add i1 i2,
-      integral_const_mul, integral_const_mul]
-  have hξ2 : ∫ ω, ξ ω * ξ ω ∂P ≤ 4 := by
-    have hb : ∀ ω, ξ ω * ξ ω ≤ 4 := by
-      intro ω
-      have h1 := abs_dC_le (U := U) (α := α) n ω
-      have h2 := abs_aC_le G n ω
-      have : |ξ ω| ≤ 2 := by
-        simp only [hξ]
-        calc _ ≤ |cC (fordTreeAux α U (n + 1) ω) - cC (fordTreeAux α U n ω)| +
-            |aC α (fordTreeAux α U n ω)| := abs_sub _ _
-          _ ≤ 1 + 1 := add_le_add h1 h2
-          _ = 2 := by norm_num
-      nlinarith [abs_mul_abs_self (ξ ω), abs_nonneg (ξ ω)]
-    calc ∫ ω, ξ ω * ξ ω ∂P ≤ ∫ _ω, (4 : ℝ) ∂P :=
-          integral_mono (bξ.mul bξ).integrable (integrable_const _) hb
-      _ = 4 := by simp
+  have key := second_moment_step G n (drift_C G.hα)
+    (m := ∫ ω', cC (fordTreeAux α U (n + 1) ω') ∂P)
+    (abs_mul_sub_le (drift_C G.hα).growth φ c) fun ω => by
+      rw [mean_C G n, aC_Tn G n ω, hφ, ← hc]
+      field_simp
+      ring
+  simp only [mul_pow, integral_const_mul] at key
   have hφ0 : 0 ≤ φ := by
-    simp only [hφ]
-    have : 2 * (1 - α) / (((n : ℝ) + 2) - α) ≤ 1 := by
-      rw [div_le_one hpos]
-      have := G.hα.1
-      have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-      linarith
-    linarith
-  have hφ1 : φ ≤ 1 := by
-    simp only [hφ]
-    have : 0 ≤ 2 * (1 - α) / (((n : ℝ) + 2) - α) :=
-      div_nonneg (by linarith [G.hα.2]) hpos.le
-    linarith
-  have hD0 : 0 ≤ ∫ ω, D ω * D ω ∂P := integral_nonneg fun ω => mul_self_nonneg _
-  simp only [sq] at hexp ⊢
-  change _ ≤ ∫ ω, D ω * D ω ∂P + 4
-  rw [hexp, horth]
-  have hφφ : φ * φ ≤ 1 := by nlinarith
-  nlinarith [mul_nonneg (sub_nonneg.2 hφφ) hD0, hξ2]
+    rw [hφ, sub_nonneg, div_le_one hpos]
+    linarith [G.hα.1, Nat.cast_nonneg (α := ℝ) n]
+  have hφ1 : φ ≤ 1 := sub_le_self _ (div_nonneg (by linarith [G.hα.2]) hpos.le)
+  have hD0 : 0 ≤ ∫ ω, (cC (fordTreeAux α U n ω) - c) ^ 2 ∂P := integral_nonneg fun ω => sq_nonneg _
+  exact key.trans (add_le_add_left (mul_le_of_le_one_left hD0 (pow_le_one₀ hφ0 hφ1)) 4)
 
 end Variance
 
@@ -1466,46 +1252,24 @@ section Variance3
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- The second moment of `φ DA + ψ DC + ξ`, for `ξ` orthogonal to `φ DA + ψ DC`. -/
-private theorem var_core {DA DC ξ : Ω → ℝ} (bDA : BM DA) (bDC : BM DC) (bξ : BM ξ)
-    {φ ψ t : ℝ} (htpos : 0 < t)
-    (horth : ∫ ω, (φ * DA ω + ψ * DC ω) * ξ ω ∂P = 0) :
-    ∫ ω, ((φ * DA ω + ψ * DC ω) + ξ ω) * ((φ * DA ω + ψ * DC ω) + ξ ω) ∂P ≤
-      (1 + t) * φ ^ 2 * ∫ ω, DA ω * DA ω ∂P + (1 + 1 / t) * ψ ^ 2 * ∫ ω, DC ω * DC ω ∂P +
-        ∫ ω, ξ ω * ξ ω ∂P := by
-  have bE : BM (fun ω => φ * DA ω + ψ * DC ω) :=
-    ((BM.const φ).mul bDA).add ((BM.const ψ).mul bDC)
-  have hexp : ∫ ω, ((φ * DA ω + ψ * DC ω) + ξ ω) * ((φ * DA ω + ψ * DC ω) + ξ ω) ∂P =
-      ∫ ω, (φ * DA ω + ψ * DC ω) * (φ * DA ω + ψ * DC ω) ∂P +
-        2 * ∫ ω, (φ * DA ω + ψ * DC ω) * ξ ω ∂P + ∫ ω, ξ ω * ξ ω ∂P := by
-    have e : (fun ω => ((φ * DA ω + ψ * DC ω) + ξ ω) * ((φ * DA ω + ψ * DC ω) + ξ ω)) =
-        fun ω => (φ * DA ω + ψ * DC ω) * (φ * DA ω + ψ * DC ω) +
-          2 * ((φ * DA ω + ψ * DC ω) * ξ ω) + ξ ω * ξ ω := by
-      funext ω; ring
-    have i1 := (bE.mul bE).integrable (P := P)
-    have i2 := ((bE.mul bξ).const_mul 2).integrable (P := P)
-    have i12 : Integrable (fun ω => (φ * DA ω + ψ * DC ω) * (φ * DA ω + ψ * DC ω) +
-        2 * ((φ * DA ω + ψ * DC ω) * ξ ω)) P := i1.add i2
-    rw [e, integral_add i12 (bξ.mul bξ).integrable, integral_add i1 i2,
-      integral_const_mul]
-  have hb : ∀ ω, (φ * DA ω + ψ * DC ω) * (φ * DA ω + ψ * DC ω) ≤
-      (1 + t) * φ ^ 2 * (DA ω * DA ω) + (1 + 1 / t) * ψ ^ 2 * (DC ω * DC ω) := by
-    intro ω
-    have := young_aux (φ * DA ω) (ψ * DC ω) t htpos
-    nlinarith [this]
-  have hyoung : ∫ ω, (φ * DA ω + ψ * DC ω) * (φ * DA ω + ψ * DC ω) ∂P ≤
-      (1 + t) * φ ^ 2 * ∫ ω, DA ω * DA ω ∂P + (1 + 1 / t) * ψ ^ 2 * ∫ ω, DC ω * DC ω ∂P := by
-    calc _ ≤ ∫ ω, ((1 + t) * φ ^ 2 * (DA ω * DA ω) +
-          (1 + 1 / t) * ψ ^ 2 * (DC ω * DC ω)) ∂P :=
-          integral_mono (bE.mul bE).integrable
-            ((((bDA.mul bDA).const_mul _).add ((bDC.mul bDC).const_mul _)).integrable) hb
-      _ = _ := by
-        rw [integral_add ((bDA.mul bDA).const_mul _).integrable
-          ((bDC.mul bDC).const_mul _).integrable, integral_const_mul, integral_const_mul]
-  rw [hexp, horth]
-  linarith
+/-- Young's inequality for the second moment of `φ DA + ψ DC`: if `P` is a probability measure,
+`DA` and `DC` are bounded measurable real random variables (`BM DA` and `BM DC`) and `t > 0`, then
+`E[(φ DA + ψ DC)²] ≤ (1 + t) φ² E[DA²] + (1 + 1 / t) ψ² E[DC²]`. -/
+private theorem integral_young {DA DC : Ω → ℝ} (bDA : BM DA) (bDC : BM DC) (φ ψ : ℝ) {t : ℝ}
+    (ht : 0 < t) :
+    ∫ ω, (φ * DA ω + ψ * DC ω) ^ 2 ∂P ≤
+      (1 + t) * φ ^ 2 * ∫ ω, DA ω ^ 2 ∂P + (1 + 1 / t) * ψ ^ 2 * ∫ ω, DC ω ^ 2 ∂P := by
+  have bE := (bDA.const_mul φ).add (bDC.const_mul ψ)
+  have iA := ((bDA.mul bDA).const_mul ((1 + t) * φ ^ 2)).integrable (P := P)
+  have iC := ((bDC.mul bDC).const_mul ((1 + 1 / t) * ψ ^ 2)).integrable (P := P)
+  simp only [sq (DA _), sq (DC _), sq (_ + _)]
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_add iA iC]
+  refine integral_mono (bE.mul bE).integrable (iA.add iC) fun ω => ?_
+  linarith [young_aux (φ * DA ω) (ψ * DC ω) t ht]
 
-/-- The coefficients of the pitchfork variance recursion. -/
+/-- The coefficients of the pitchfork variance recursion: if `0 ≤ α ≤ 1`, `n` is a natural number,
+`0 ≤ IA` and `0 ≤ IC ≤ 4 n`, then with `M = n + 2 - α` and `t = (3 - 2 α) / M`,
+`(1 + t) (1 - t)² IA + (1 + 1 / t) ((2 - α) / M)² IC ≤ IA + 32`. -/
 private theorem var_coeffs {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) (IA IC : ℝ) (hIA : 0 ≤ IA)
     (hIC : 0 ≤ IC) (hIC4 : IC ≤ 4 * n) :
     (1 + (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) ^ 2 * IA +
@@ -1554,163 +1318,76 @@ private theorem var_A_step (G : Good P U α) (n : ℕ) :
       ∫ ω, (pA (fordTreeAux α U n ω) - ∫ ω', pA (fordTreeAux α U n ω') ∂P) ^ 2 ∂P + 36 := by
   have hpos := lv_Tn_sub_pos G n
   have hne := hpos.ne'
-  have hmeanA := mean_A G n
-  obtain ⟨cm, hcm⟩ : ∃ c : ℝ, c = ∫ ω', cC (fordTreeAux α U n ω') ∂P := ⟨_, rfl⟩
-  obtain ⟨am, ham⟩ : ∃ c : ℝ, c = ∫ ω', pA (fordTreeAux α U n ω') ∂P := ⟨_, rfl⟩
-  obtain ⟨a', ha'⟩ : ∃ c : ℝ, c = ∫ ω', pA (fordTreeAux α U (n + 1) ω') ∂P := ⟨_, rfl⟩
-  rw [← hcm, ← ham, ← ha'] at hmeanA
-  rw [← ha', ← ham]
-  have hid : ∀ ω, pA (fordTreeAux α U (n + 1) ω) - a' =
-      ((1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (pA (fordTreeAux α U n ω) - am) +
-        ((2 - α) / (((n : ℝ) + 2) - α)) * (cC (fordTreeAux α U n ω) - cm)) +
-      ((pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-        aA α (fordTreeAux α U n ω)) := by
-    intro ω
-    rw [hmeanA, aA_Tn G n ω]
-    field_simp
-    ring
-  have bDA : BM (fun ω => pA (fordTreeAux α U n ω) - am) := (bm_A G n).sub (BM.const am)
-  have bDC : BM (fun ω => cC (fordTreeAux α U n ω) - cm) := (bm_C G n).sub (BM.const cm)
-  have bξ : BM (fun ω => (pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-      aA α (fordTreeAux α U n ω)) := ((bm_A G (n + 1)).sub (bm_A G n)).sub (baA G n)
-  have horth : ∫ ω, ((1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (pA (fordTreeAux α U n ω) - am) +
-        ((2 - α) / (((n : ℝ) + 2) - α)) * (cC (fordTreeAux α U n ω) - cm)) *
-      ((pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-        aA α (fordTreeAux α U n ω)) ∂P = 0 := by
-    refine orth G n pA (aA α)
-      (fun T => (1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (pA T - am) +
-        ((2 - α) / (((n : ℝ) + 2) - α)) * (cC T - cm)) (fun l r => hY_A (n + 3) l r)
-      (fun l r => aA_spec G.hα (n + 3) l r)
-      (|1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)| * (1 + |am|) +
-        |(2 - α) / (((n : ℝ) + 2) - α)| * (1 + |cm|)) 1
-      (fun T => ?_) pA_abs_le
-    have h1 := abs_sub_const_le pA pA_abs_le am T
-    have h2 := abs_sub_const_le cC cC_abs_le cm T
-    calc _ ≤ |(1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (pA T - am)| +
-          |((2 - α) / (((n : ℝ) + 2) - α)) * (cC T - cm)| := abs_add_le _ _
-      _ = |1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)| * |pA T - am| +
-          |(2 - α) / (((n : ℝ) + 2) - α)| * |cC T - cm| := by rw [abs_mul, abs_mul]
-      _ ≤ |1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)| * ((1 + |am|) * lv T) +
-          |(2 - α) / (((n : ℝ) + 2) - α)| * ((1 + |cm|) * lv T) :=
-          add_le_add (mul_le_mul_of_nonneg_left h1 (abs_nonneg _))
-            (mul_le_mul_of_nonneg_left h2 (abs_nonneg _))
-      _ = _ := by ring
-  have htpos : 0 < (3 - 2 * α) / (((n : ℝ) + 2) - α) :=
-    div_pos (by linarith [G.hα.2]) hpos
-  have key := var_core (P := P) bDA bDC bξ htpos horth
-  have hξ2 : ∫ ω, ((pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-      aA α (fordTreeAux α U n ω)) * ((pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-      aA α (fordTreeAux α U n ω)) ∂P ≤ 4 := by
-    have hb : ∀ ω, ((pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-        aA α (fordTreeAux α U n ω)) * ((pA (fordTreeAux α U (n + 1) ω) -
-        pA (fordTreeAux α U n ω)) - aA α (fordTreeAux α U n ω)) ≤ 4 := by
-      intro ω
-      have h1 := abs_dA_le (U := U) (α := α) n ω
-      have h2 := abs_aA_le G n ω
-      have : |(pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-          aA α (fordTreeAux α U n ω)| ≤ 2 := by
-        calc _ ≤ |pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)| +
-            |aA α (fordTreeAux α U n ω)| := abs_sub _ _
-          _ ≤ 1 + 1 := add_le_add h1 h2
-          _ = 2 := by norm_num
-      nlinarith [abs_mul_abs_self ((pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-          aA α (fordTreeAux α U n ω)), abs_nonneg ((pA (fordTreeAux α U (n + 1) ω) -
-          pA (fordTreeAux α U n ω)) - aA α (fordTreeAux α U n ω))]
-    calc _ ≤ ∫ _ω, (4 : ℝ) ∂P := integral_mono (bξ.mul bξ).integrable (integrable_const _) hb
-      _ = 4 := by simp
-  have hIA : 0 ≤ ∫ ω, (pA (fordTreeAux α U n ω) - am) * (pA (fordTreeAux α U n ω) - am) ∂P :=
-    integral_nonneg fun ω => mul_self_nonneg _
-  have hIC : 0 ≤ ∫ ω, (cC (fordTreeAux α U n ω) - cm) * (cC (fordTreeAux α U n ω) - cm) ∂P :=
-    integral_nonneg fun ω => mul_self_nonneg _
-  have hIC4 : ∫ ω, (cC (fordTreeAux α U n ω) - cm) * (cC (fordTreeAux α U n ω) - cm) ∂P ≤
-      4 * n := by
-    have := var_C_le G n
-    rw [← hcm] at this
-    simpa [sq] using this
-  have hco := var_coeffs G.hα n _ _ hIA hIC hIC4
-  have e : (fun ω => (pA (fordTreeAux α U (n + 1) ω) - a') ^ 2) =
-      fun ω => (((1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (pA (fordTreeAux α U n ω) - am) +
-        ((2 - α) / (((n : ℝ) + 2) - α)) * (cC (fordTreeAux α U n ω) - cm)) +
-      ((pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-        aA α (fordTreeAux α U n ω))) * (((1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) *
-        (pA (fordTreeAux α U n ω) - am) +
-        ((2 - α) / (((n : ℝ) + 2) - α)) * (cC (fordTreeAux α U n ω) - cm)) +
-      ((pA (fordTreeAux α U (n + 1) ω) - pA (fordTreeAux α U n ω)) -
-        aA α (fordTreeAux α U n ω))) := by
-    funext ω; rw [← hid ω]; ring
-  rw [e]
-  have e2 : (fun ω => (pA (fordTreeAux α U n ω) - am) ^ 2) = fun ω =>
-      (pA (fordTreeAux α U n ω) - am) * (pA (fordTreeAux α U n ω) - am) := by
-    funext ω; ring
-  rw [e2]
+  have dC := drift_C G.hα
+  have dA := drift_A G.hα
+  have hC4 := var_C_le G n
+  set cm : ℝ := ∫ ω', cC (fordTreeAux α U n ω') ∂P with hcm
+  set am : ℝ := ∫ ω', pA (fordTreeAux α U n ω') ∂P with ham
+  have key := second_moment_step G n dA (m := ∫ ω', pA (fordTreeAux α U (n + 1) ω') ∂P)
+    (Θ := fun T => (1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (pA T - am) +
+      (2 - α) / (((n : ℝ) + 2) - α) * (cC T - cm))
+    (fun T => (abs_add_le _ _).trans ((add_le_add (abs_mul_sub_le dA.growth _ am T)
+      (abs_mul_sub_le dC.growth _ cm T)).trans_eq (add_mul _ _ _).symm)) fun ω => by
+      rw [mean_A G n, aA_Tn G n ω, ← hcm, ← ham]
+      field_simp
+      ring
+  have hY := integral_young (P := P) ((dA.bm G n).sub (BM.const am))
+    ((dC.bm G n).sub (BM.const cm)) (1 - (3 - 2 * α) / (((n : ℝ) + 2) - α))
+    ((2 - α) / (((n : ℝ) + 2) - α)) (div_pos (by linarith [G.hα.2] : 0 < 3 - 2 * α) hpos)
+  have hco := var_coeffs G.hα n (∫ ω, (pA (fordTreeAux α U n ω) - am) ^ 2 ∂P) _
+    (integral_nonneg fun ω => sq_nonneg _) (integral_nonneg fun ω => sq_nonneg _) hC4
   linarith
 
 end Variance4
 
 /-! ### The means: bounded distance from the linear asymptotics -/
 
-private theorem bound_rec (d t : ℕ → ℝ) (R : ℝ) (ht0 : ∀ n, 0 ≤ t n) (ht1 : ∀ n, t n ≤ 1)
-    (h : ∀ n, |d (n + 1)| ≤ (1 - t n) * |d n| + t n * R) :
-    ∀ n, |d n| ≤ max |d 0| R := by
-  intro n
-  induction n with
+/-- A sequence with `d (n + 1) = (1 - t n) d n + t n e n`, for weights `t n ≥ 0`, at most `1` from
+`n = 1` on, and bounded `e`, is bounded. -/
+private theorem bound_rec (d t e : ℕ → ℝ) (R : ℝ) (ht0 : ∀ n, 0 ≤ t n) (ht1 : ∀ n, t (n + 1) ≤ 1)
+    (he : ∀ n, |e n| ≤ R) (h : ∀ n, d (n + 1) = (1 - t n) * d n + t n * e n) :
+    ∃ B : ℝ, ∀ n, |d n| ≤ B := by
+  have key : ∀ n, |d (n + 1)| ≤ max |d 1| R := by
+    intro n
+    induction n with
+    | zero => exact le_max_left _ _
+    | succ n ih =>
+      have h1 := sub_nonneg.2 (ht1 n)
+      calc |d (n + 1 + 1)| ≤ (1 - t (n + 1)) * |d (n + 1)| + t (n + 1) * |e (n + 1)| := by
+            rw [h (n + 1)]
+            refine (abs_add_le _ _).trans_eq ?_
+            rw [abs_mul, abs_mul, abs_of_nonneg h1, abs_of_nonneg (ht0 _)]
+        _ ≤ (1 - t (n + 1)) * max |d 1| R + t (n + 1) * max |d 1| R :=
+            add_le_add (mul_le_mul_of_nonneg_left ih h1)
+              (mul_le_mul_of_nonneg_left ((he _).trans (le_max_right _ _)) (ht0 _))
+        _ = max |d 1| R := by ring
+  refine ⟨max |d 0| (max |d 1| R), fun n => ?_⟩
+  cases n with
   | zero => exact le_max_left _ _
-  | succ n ih =>
-    have hR : R ≤ max |d 0| R := le_max_right _ _
-    calc |d (n + 1)| ≤ (1 - t n) * |d n| + t n * R := h n
-      _ ≤ (1 - t n) * max |d 0| R + t n * max |d 0| R := by
-          have h1 := ht0 n
-          have h2 := ht1 n
-          nlinarith [mul_le_mul_of_nonneg_left ih (sub_nonneg.2 h2),
-            mul_le_mul_of_nonneg_left hR h1]
-      _ = max |d 0| R := by ring
+  | succ n => exact (key n).trans (le_max_right _ _)
 
 private theorem cm_bound {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (c : ℕ → ℝ)
     (hrec : ∀ n : ℕ, c (n + 1) = c n + (1 - α) * (((n : ℝ) + 2) - 2 * c n) / (((n : ℝ) + 2) - α)) :
     ∃ B : ℝ, ∀ n : ℕ, |c n - fordMu α * ((n : ℝ) + 2)| ≤ B := by
   have hα0 := hα.1
   have hα1 := hα.2
-  have hκ : 0 < 3 - 2 * α := by linarith
-  have key : ∀ n : ℕ, |c (n + 1) - fordMu α * (((n + 1 : ℕ) : ℝ) + 2)| ≤
-      (1 - 2 * (1 - α) / (((n : ℝ) + 2) - α)) * |c n - fordMu α * ((n : ℝ) + 2)| +
-        (2 * (1 - α) / (((n : ℝ) + 2) - α)) * (α / (2 * (3 - 2 * α))) := by
-    intro n
-    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    have hM : 0 < ((n : ℝ) + 2) - α := by linarith
-    have hne := hM.ne'
-    have hκne : 3 - 2 * α ≠ 0 := hκ.ne'
-    have hμ : (1 - α) * (1 - 2 * fordMu α) = fordMu α := by
-      have hμ0 : (1 - α) / (3 - 2 * α) * (3 - 2 * α) = 1 - α := div_mul_cancel₀ _ hκne
-      unfold fordMu
-      linear_combination (-1 : ℝ) * hμ0
-    have hs : fordMu α * α / (((n : ℝ) + 2) - α) =
-        (2 * (1 - α) / (((n : ℝ) + 2) - α)) * (α / (2 * (3 - 2 * α))) := by
-      unfold fordMu; field_simp
-    have e : c (n + 1) - fordMu α * (((n + 1 : ℕ) : ℝ) + 2) =
-        (1 - 2 * (1 - α) / (((n : ℝ) + 2) - α)) * (c n - fordMu α * ((n : ℝ) + 2)) +
-          (2 * (1 - α) / (((n : ℝ) + 2) - α)) * (α / (2 * (3 - 2 * α))) := by
-      rw [← hs, hrec n]
-      push_cast
-      field_simp
-      linear_combination (↑n + 2) * hμ
-    rw [e]
-    have ht0 : 0 ≤ 1 - 2 * (1 - α) / (((n : ℝ) + 2) - α) := by
-      rw [sub_nonneg, div_le_one hM]; linarith
-    calc _ ≤ |(1 - 2 * (1 - α) / (((n : ℝ) + 2) - α)) * (c n - fordMu α * ((n : ℝ) + 2))| +
-          |(2 * (1 - α) / (((n : ℝ) + 2) - α)) * (α / (2 * (3 - 2 * α)))| := abs_add_le _ _
-      _ = _ := by
-        rw [abs_mul, abs_mul, abs_of_nonneg ht0,
-          abs_of_nonneg (div_nonneg (by linarith) hM.le),
-          abs_of_nonneg (div_nonneg hα0 (by linarith))]
-  refine ⟨max |c 0 - fordMu α * ((0 : ℕ) + 2)| (α / (2 * (3 - 2 * α))), fun n => ?_⟩
-  have := bound_rec (fun n => c n - fordMu α * ((n : ℝ) + 2))
-    (fun n => 2 * (1 - α) / (((n : ℝ) + 2) - α)) (α / (2 * (3 - 2 * α)))
-    (fun n => div_nonneg (by linarith) (by have : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith))
-    (fun n => by
-      have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-      rw [div_le_one (by linarith)]; linarith)
-    key n
-  simpa using this
+  have hκne : 3 - 2 * α ≠ 0 := by linarith
+  have hM : ∀ n : ℕ, 0 < ((n : ℝ) + 2) - α := fun n => by linarith [Nat.cast_nonneg (α := ℝ) n]
+  refine bound_rec (fun n => c n - fordMu α * ((n : ℝ) + 2))
+    (fun n => 2 * (1 - α) / (((n : ℝ) + 2) - α)) (fun _ => α / (2 * (3 - 2 * α))) _
+    (fun n => div_nonneg (by linarith) (hM n).le)
+    (fun n => (div_le_one (hM _)).2 (by linarith [Nat.cast_nonneg (α := ℝ) (n + 1)]))
+    (fun _ => le_rfl) fun n => ?_
+  have hne := (hM n).ne'
+  have hμ : fordMu α * (3 - 2 * α) = 1 - α := div_mul_cancel₀ _ hκne
+  have hs : 2 * (1 - α) / (((n : ℝ) + 2) - α) * (α / (2 * (3 - 2 * α))) =
+      fordMu α * α / (((n : ℝ) + 2) - α) := by
+    unfold fordMu
+    field_simp
+  rw [hs, hrec n]
+  push_cast
+  field_simp
+  linear_combination (-(n : ℝ) - 2) * hμ
 
 private theorem am_bound {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (c a : ℕ → ℝ) (BC : ℝ)
     (hc : ∀ n : ℕ, |c n - fordMu α * ((n : ℝ) + 2)| ≤ BC)
@@ -1725,72 +1402,22 @@ private theorem am_bound {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (c a : �
     unfold fordMu fordNu
     field_simp
     ring
-  have hBC : 0 ≤ BC := (abs_nonneg _).trans (hc 0)
-  set R : ℝ := ((2 - α) * BC + fordNu α * α) / (3 - 2 * α) with hR
-  have eid : ∀ n : ℕ, a (n + 1) - fordNu α * (((n + 1 : ℕ) : ℝ) + 2) =
-      (1 - (3 - 2 * α) / (((n : ℝ) + 2) - α)) * (a n - fordNu α * ((n : ℝ) + 2)) +
-        ((2 - α) * (c n - fordMu α * ((n : ℝ) + 2)) + fordNu α * α) / (((n : ℝ) + 2) - α) := by
-    intro n
-    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    have hM : 0 < ((n : ℝ) + 2) - α := by linarith
-    have hne := hM.ne'
+  have hM : ∀ n : ℕ, 0 < ((n : ℝ) + 2) - α := fun n => by linarith [Nat.cast_nonneg (α := ℝ) n]
+  refine bound_rec (fun n => a n - fordNu α * ((n : ℝ) + 2))
+    (fun n => (3 - 2 * α) / (((n : ℝ) + 2) - α))
+    (fun n => ((2 - α) * (c n - fordMu α * ((n : ℝ) + 2)) + fordNu α * α) / (3 - 2 * α))
+    (((2 - α) * BC + |fordNu α * α|) / (3 - 2 * α)) (fun n => div_nonneg hκ.le (hM n).le)
+    (fun n => (div_le_one (hM _)).2 (by push_cast; linarith [Nat.cast_nonneg (α := ℝ) n]))
+    (fun n => ?_) fun n => ?_
+  · rw [abs_div, abs_of_pos hκ]
+    refine div_le_div_of_nonneg_right ((abs_add_le _ _).trans (add_le_add_left ?_ _)) hκ.le
+    rw [abs_mul, abs_of_nonneg (by linarith : (0 : ℝ) ≤ 2 - α)]
+    exact mul_le_mul_of_nonneg_left (hc n) (by linarith)
+  · have hne := (hM n).ne'
     rw [hrec n]
     push_cast
     field_simp
     linear_combination (↑n + 2) * hfix
-  have key : ∀ n : ℕ, |a (n + 1 + 1) - fordNu α * (((n + 1 + 1 : ℕ) : ℝ) + 2)| ≤
-      (1 - (3 - 2 * α) / ((((n + 1 : ℕ) : ℝ) + 2) - α)) *
-          |a (n + 1) - fordNu α * (((n + 1 : ℕ) : ℝ) + 2)| +
-        ((3 - 2 * α) / ((((n + 1 : ℕ) : ℝ) + 2) - α)) * R := by
-    intro n
-    have hn0 : (0 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
-    have hM : 0 < (((n + 1 : ℕ) : ℝ) + 2) - α := by linarith
-    have hne := hM.ne'
-    have ht0 : 0 ≤ 1 - (3 - 2 * α) / ((((n + 1 : ℕ) : ℝ) + 2) - α) := by
-      rw [sub_nonneg, div_le_one hM]
-      have : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos n
-      linarith
-    rw [eid (n + 1)]
-    have hd := hc (n + 1)
-    have hν0 : 0 ≤ fordNu α := by
-      unfold fordNu
-      exact div_nonneg (by linarith) (by linarith)
-    have hnum : |(2 - α) * (c (n + 1) - fordMu α * (((n + 1 : ℕ) : ℝ) + 2)) + fordNu α * α| ≤
-        (2 - α) * BC + fordNu α * α := by
-      calc _ ≤ |(2 - α) * (c (n + 1) - fordMu α * (((n + 1 : ℕ) : ℝ) + 2))| +
-            |fordNu α * α| := abs_add_le _ _
-        _ ≤ (2 - α) * BC + fordNu α * α := by
-          rw [abs_mul, abs_mul, abs_of_nonneg (by linarith : (0 : ℝ) ≤ 2 - α),
-            abs_of_nonneg hν0, abs_of_nonneg hα0]
-          exact add_le_add (mul_le_mul_of_nonneg_left hd (by linarith)) le_rfl
-    calc _ ≤ |(1 - (3 - 2 * α) / ((((n + 1 : ℕ) : ℝ) + 2) - α)) *
-          (a (n + 1) - fordNu α * (((n + 1 : ℕ) : ℝ) + 2))| +
-        |((2 - α) * (c (n + 1) - fordMu α * (((n + 1 : ℕ) : ℝ) + 2)) + fordNu α * α) /
-          ((((n + 1 : ℕ) : ℝ) + 2) - α)| := abs_add_le _ _
-      _ ≤ (1 - (3 - 2 * α) / ((((n + 1 : ℕ) : ℝ) + 2) - α)) *
-          |a (n + 1) - fordNu α * (((n + 1 : ℕ) : ℝ) + 2)| +
-          ((2 - α) * BC + fordNu α * α) / ((((n + 1 : ℕ) : ℝ) + 2) - α) := by
-        rw [abs_mul, abs_of_nonneg ht0, abs_div, abs_of_pos hM]
-        exact add_le_add le_rfl (div_le_div_of_nonneg_right hnum hM.le)
-      _ = _ := by
-        rw [hR]
-        field_simp
-  have hbd := bound_rec (fun n => a (n + 1) - fordNu α * (((n + 1 : ℕ) : ℝ) + 2))
-    (fun n => (3 - 2 * α) / ((((n + 1 : ℕ) : ℝ) + 2) - α)) R
-    (fun n => div_nonneg hκ.le (by
-      have : (0 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
-      linarith))
-    (fun n => by
-      have : (0 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
-      rw [div_le_one (by linarith)]
-      have : (1 : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos n
-      linarith)
-    (fun n => by simpa using key n)
-  refine ⟨max |a 0 - fordNu α * (((0 : ℕ) : ℝ) + 2)|
-    (max |a (0 + 1) - fordNu α * (((0 + 1 : ℕ) : ℝ) + 2)| R), fun n => ?_⟩
-  cases n with
-  | zero => exact le_max_left _ _
-  | succ n => exact (hbd n).trans (le_max_right _ _)
 
 /-! ### From the subsequence of squares to all indices -/
 
@@ -2018,14 +1645,16 @@ private theorem main_aux (G : Good P U α) :
   obtain ⟨BA, hBA⟩ := am_bound G.hα (fun n => ∫ ω, cC (fordTreeAux α U n ω) ∂P)
     (fun n => ∫ ω, pA (fordTreeAux α U n ω) ∂P) BC hBC (mean_A G)
   constructor
-  · have h := slln_squares (P := P) (fun n ω => cC (fordTreeAux α U n ω)) (bm_C G)
+  · have h := slln_squares (P := P) (fun n ω => cC (fordTreeAux α U n ω)) ((drift_C G.hα).bm G)
       (fordMu α) BC 4 hBC (fun n => by simpa using var_C_le G n)
     filter_upwards [h] with ω hω
-    exact interp_squares (fun n => cC (fordTreeAux α U n ω)) (fun n => abs_dC_le n ω) _ hω
-  · have h := slln_squares (P := P) (fun n ω => pA (fordTreeAux α U n ω)) (bm_A G)
+    exact interp_squares (fun n => cC (fordTreeAux α U n ω))
+      (fun n => (drift_C G.hα).abs_step_le n ω) _ hω
+  · have h := slln_squares (P := P) (fun n ω => pA (fordTreeAux α U n ω)) ((drift_A G.hα).bm G)
       (fordNu α) BA 36 hBA (fun n => var_A_le G n)
     filter_upwards [h] with ω hω
-    exact interp_squares (fun n => pA (fordTreeAux α U n ω)) (fun n => abs_dA_le n ω) _ hω
+    exact interp_squares (fun n => pA (fordTreeAux α U n ω))
+      (fun n => (drift_A G.hα).abs_step_le n ω) _ hω
 
 end Main
 

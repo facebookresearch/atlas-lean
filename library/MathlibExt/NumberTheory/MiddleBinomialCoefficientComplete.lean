@@ -13,6 +13,7 @@ public import MathlibExt.Data.Set.Density
 public import MathlibExt.NumberTheory.Padics.FactorialQuotient
 public import MathlibExt.NumberTheory.Padics.ShortRunValuationDensity
 public import MathlibExt.NumberTheory.Padics.ShortRunValuations
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Factorization.Basic
@@ -233,6 +234,12 @@ private lemma digit_carry_le_padicValNat_centralBinom {p m B : ℕ} (hp : p.Prim
   · intro a _ b _ hab
     dsimp only at hab
     omega
+
+private lemma digit_carry_le_valuation_real {p : ℕ} (hp : p.Prime) (m B : ℕ) :
+    (∑ j ∈ Finset.range B, if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0) ≤
+      (padicValNat p (centralBinom m) : ℝ) := by
+  simpa using (Nat.cast_le (α := ℝ)).mpr
+    (digit_carry_le_padicValNat_centralBinom (m := m) (B := B) hp)
 
 /-- For `p = 2` and `m < 2 ^ (B + 1)`, `padicValNat 2 (centralBinom m)` is at most
 the sum of the lowest `B` binary digits plus `1`. -/
@@ -655,6 +662,33 @@ private lemma card_Icc_le_div_log_isLittleO :
         linarith
       nlinarith [Nat.cast_nonneg (α := ℝ) x]
 
+private lemma two_le_of_div_log_le {x m : ℕ} (hx : 0 < Real.log (x : ℝ))
+    (hm : (x : ℝ) / Real.log x ≤ m) : 2 ≤ m := by
+  have hx' : 0 < (x : ℝ) := zero_lt_one.trans ((Real.log_pos_iff (Nat.cast_nonneg x)).mp hx)
+  have h := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (x : ℝ) / 2)
+  rw [Real.log_div hx'.ne' (by norm_num)] at h
+  have h2 : (2 : ℝ) ≤ x / Real.log x := by
+    rw [le_div_iff₀ hx]
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  exact_mod_cast h2.trans hm
+
+private lemma tendsto_exp_neg_sqrt_log_div (a : ℝ) {b : ℝ} (hb : 0 < b) :
+    Tendsto (fun x : ℕ => a * Real.exp (-Real.sqrt (Real.log x) / b)) atTop (𝓝 0) := by
+  have h := tendsto_neg_atTop_atBot.comp (tendsto_sqrt_log_nat.atTop_div_const hb)
+  simpa [Function.comp_def, neg_div] using (Real.tendsto_exp_atBot.comp h).const_mul a
+
+/-- The exponent scale `δ² B` when `B` counts full digits in base `exp b`. -/
+private lemma sqrt_le_digit_exponent {y b : ℝ} {B : ℕ} (hb : 0 < b) (hy : 2 * b ≤ y)
+    (hB : y / b - 1 < (B : ℝ)) :
+    Real.sqrt y / (8 * b) ≤ (1 / (2 * Real.sqrt (Real.sqrt y))) ^ 2 * B := by
+  have hy' : 0 < y := by linarith
+  have hhalf : y ≤ (B : ℝ) * (2 * b) := by
+    have h := (div_lt_iff₀ hb).mp (sub_lt_iff_lt_add.mp hB)
+    linarith
+  rw [div_pow, one_pow, mul_pow, Real.sq_sqrt (Real.sqrt_nonneg _), one_div_mul_eq_div,
+    div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith [Real.mul_self_sqrt hy'.le]
+
 /-- Pointwise splitting of the `p = 2` exceptional set on `[1, x]` into low `m` and two
 Chernoff tails. -/
 private lemma density_one_p2_split_bad {x B : ℕ} (hx100 : 100 ≤ x)
@@ -690,15 +724,7 @@ private lemma density_one_p2_split_bad {x B : ℕ} (hx100 : 100 ≤ x)
   · push Not at hml
     apply Finset.mem_union_right
     have hm_le_x : m ≤ x := (Finset.mem_Icc.mp hmI).2
-    have hm_ge2 : 2 ≤ m := by
-      have h1 : (2 : ℝ) ≤ (x : ℝ) / Real.log (x : ℝ) := by
-        rw [le_div_iff₀ hlog_pos]
-        have hlog_le_x : Real.log (x : ℝ) ≤ (x : ℝ) / 2 := by
-          have h2 := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (x : ℝ) / 2)
-          rw [Real.log_div (by exact_mod_cast (by omega : x ≠ 0)) (by norm_num)] at h2
-          linarith
-        linarith
-      exact_mod_cast (h1.trans hml)
+    have hm_ge2 := two_le_of_div_log_le hlog_pos hml
     have hlogm_le : Real.log (m : ℝ) ≤ Real.log (x : ℝ) :=
       Real.log_le_log (by exact_mod_cast (by omega : 0 < m)) (by exact_mod_cast hm_le_x)
     have hlogm_ge : Real.log (x : ℝ) - Real.log (Real.log (x : ℝ)) ≤ Real.log (m : ℝ) := by
@@ -718,12 +744,7 @@ private lemma density_one_p2_split_bad {x B : ℕ} (hx100 : 100 ≤ x)
     have hlogm_pos : Real.log (x : ℝ) / 2 ≤ Real.log (m : ℝ) := by linarith
     have hlogm_gt0 : 0 < Real.log (m : ℝ) := by linarith
     have hD_pos : 0 < Real.log (m : ℝ) / Real.log 2 := by positivity
-    have hS1_le : (∑ i ∈ Finset.range B, f1 ((m / 2 ^ i) % 2)) ≤
-        (padicValNat 2 (centralBinom m) : ℝ) := by
-      have h := digit_carry_le_padicValNat_centralBinom (p := 2) (m := m) (B := B) Nat.prime_two
-      have hR : ((∑ i ∈ Finset.range B, if 2 ≤ 2 * ((m / 2 ^ i) % 2) then 1 else 0 : ℕ) : ℝ) ≤
-          (padicValNat 2 (centralBinom m) : ℝ) := by exact_mod_cast h
-      convert hR using 1; simp [f1]
+    have hS1_le := digit_carry_le_valuation_real Nat.prime_two m B
     have hV_le : (padicValNat 2 (centralBinom m) : ℝ) ≤
         (∑ i ∈ Finset.range B, f1 ((m / 2 ^ i) % 2)) + 1 := by
       have h := padicValNat_two_centralBinom_le_digit_sum_add_one
@@ -850,14 +871,7 @@ private lemma density_one_p2 :
   intro c hc
   have hlow := Asymptotics.isLittleO_iff.mp card_Icc_le_div_log_isLittleO
     (show (0 : ℝ) < c / 3 by positivity)
-  have hexp_zero : Tendsto (fun x : ℕ =>
-      4 * Real.exp (-Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2))) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun x : ℕ => -Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2))
-        atTop atBot := by
-      have hpos : 0 < 16 * Real.log 2 := by positivity
-      have h2 := tendsto_neg_atTop_atBot.comp (tendsto_sqrt_log_nat.atTop_div_const hpos)
-      exact h2.congr fun x => by dsimp only [Function.comp_apply]; ring
-    simpa using (Real.tendsto_exp_atBot.comp h1).const_mul (4 : ℝ)
+  have hexp_zero := tendsto_exp_neg_sqrt_log_div 4 (by positivity : 0 < 16 * Real.log 2)
   filter_upwards [hlow, eventually_ge_atTop 100,
     tendsto_log_nat.eventually_ge_atTop 100,
     tendsto_fourth_root_log_nat.eventually_ge_atTop 16,
@@ -873,23 +887,10 @@ private lemma density_one_p2 :
   have hB_gt : Real.log (x : ℝ) / Real.log 2 - 1 < (B : ℝ) := by
     have := Nat.lt_floor_add_one (Real.log (x : ℝ) / Real.log 2)
     linarith
-  have h2B_le : 2 ^ B ≤ x := by
-    have hx_pos : (0 : ℝ) < (x : ℝ) := by exact_mod_cast (by omega : 0 < x)
-    have h1 : (2 : ℝ) ^ B ≤ (x : ℝ) := by
-      rw [← Real.exp_log (by positivity : (0 : ℝ) < 2 ^ B), ← Real.exp_log hx_pos]
-      apply Real.exp_le_exp.mpr
-      rw [Real.log_pow]
-      exact (le_div_iff₀ hlog2_pos).mp hB_le
-    exact_mod_cast h1
+  have hB : B = Nat.log 2 x := by simpa [Real.logb] using Real.natFloor_logb_natCast 2 x
+  have h2B_le : 2 ^ B ≤ x := hB ▸ Nat.pow_log_le_self 2 (by omega : x ≠ 0)
   have hx_lt_2B1 : x < 2 ^ (B + 1) := by
-    have hx_pos : (0 : ℝ) < (x : ℝ) := by exact_mod_cast (by omega : 0 < x)
-    have h1 : (x : ℝ) < (2 : ℝ) ^ (B + 1) := by
-      rw [← Real.exp_log hx_pos, ← Real.exp_log (by positivity : (0 : ℝ) < 2 ^ (B + 1))]
-      apply Real.exp_lt_exp.mpr
-      rw [Real.log_pow, Nat.cast_add, Nat.cast_one]
-      have := (div_lt_iff₀ hlog2_pos).mp (Nat.lt_floor_add_one (Real.log (x : ℝ) / Real.log 2))
-      linarith
-    exact_mod_cast h1
+    rw [hB]; exact Nat.lt_pow_succ_log_self (by decide : 1 < 2) x
   set δ : ℝ := 1 / (2 * Real.sqrt (Real.sqrt (Real.log (x : ℝ))))
   have hδ_pos : 0 < δ := by positivity
   let f1 : ℕ → ℝ := fun r => if 2 ≤ 2 * r then 1 else 0
@@ -923,56 +924,26 @@ private lemma density_one_p2 :
         rw [← Real.exp_add]; congr 1; dsimp [t]; ring
       _ ≤ Real.exp (-Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2)) := by
         apply Real.exp_le_exp.mpr
-        have hδsq : δ ^ 2 = 1 / (4 * Real.sqrt (Real.log (x : ℝ))) := by
-          dsimp [δ]
-          rw [div_pow, one_pow, mul_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
-          ring
-        have hB_half : Real.log (x : ℝ) / (2 * Real.log 2) ≤ (B : ℝ) := by
-          have h1 : 1 ≤ Real.log (x : ℝ) / (2 * Real.log 2) := by
-            rw [le_div_iff₀ (by positivity)]; linarith
-          have h2 : Real.log (x : ℝ) / Real.log 2 =
-              Real.log (x : ℝ) / (2 * Real.log 2) + Real.log (x : ℝ) / (2 * Real.log 2) := by ring
-          linarith
-        have hsq_sq : Real.sqrt (Real.log (x : ℝ)) * Real.sqrt (Real.log (x : ℝ)) =
-            Real.log (x : ℝ) := Real.mul_self_sqrt hlog_pos.le
-        rw [hδsq]
-        have hsq_pos : 0 < Real.sqrt (Real.log (x : ℝ)) := Real.sqrt_pos.mpr hlog_pos
-        have h1 : Real.log (x : ℝ) ≤ (B : ℝ) * (2 * Real.log 2) :=
-          (div_le_iff₀ (by positivity : (0 : ℝ) < 2 * Real.log 2)).mp hB_half
-        have hmul : Real.sqrt (Real.log (x : ℝ)) / (8 * Real.log 2) ≤
-            (1 / (4 * Real.sqrt (Real.log (x : ℝ)))) * (B : ℝ) := by
-          rw [one_div_mul_eq_div, div_le_div_iff₀ (by positivity) (by positivity)]
-          nlinarith [hsq_sq, h1]
-        have hpos_rhs : 0 ≤ Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2) := by positivity
-        have hhalf_eq : Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2) +
-            Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2) =
-            Real.sqrt (Real.log (x : ℝ)) / (8 * Real.log 2) := by ring
+        have hmul := sqrt_le_digit_exponent hlog2_pos (by linarith) hB_gt
+        have hle : Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2) ≤
+            Real.sqrt (Real.log (x : ℝ)) / (8 * Real.log 2) :=
+          div_le_div_of_nonneg_left (Real.sqrt_nonneg _) (by positivity) (by linarith)
         rw [neg_mul, neg_div]
-        linarith
+        exact neg_le_neg (hle.trans hmul)
   have hsum_f1 : ∑ r ∈ Finset.range 2, Real.exp (-t * f1 r) = 1 + Real.exp (-t) := by
     simp [Finset.sum_range_succ, f1]
   have hsum_f0 : ∑ r ∈ Finset.range 2, Real.exp (-t * f0 r) = 1 + Real.exp (-t) := by
     simp [Finset.sum_range_succ, f0, add_comm]
-  have hch1 := card_Icc_digit_sum_le_chernoff 2 B x (by omega) h2B_le f1 ht_nn ((1 / 2 - δ) * B)
-  have hch0 := card_Icc_digit_sum_le_chernoff 2 B x (by omega) h2B_le f0 ht_nn ((1 / 2 - δ) * B)
-  have hb1 : (((Finset.Icc 1 x).filter fun m =>
-      (∑ i ∈ Finset.range B, f1 ((m / 2 ^ i) % 2)) ≤ (1 / 2 - δ) * B).card : ℝ) ≤
+  have htail (f : ℕ → ℝ) (hsum : ∑ r ∈ Finset.range 2, Real.exp (-t * f r) =
+      1 + Real.exp (-t)) :
+      (((Finset.Icc 1 x).filter fun m =>
+        (∑ i ∈ Finset.range B, f ((m / 2 ^ i) % 2)) ≤ (1 / 2 - δ) * B).card : ℝ) ≤
       2 * (x : ℝ) * Real.exp (-Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2)) := by
-    calc
-      _ ≤ 2 * (x : ℝ) * (Real.exp (t * ((1 / 2 - δ) * B)) *
-            ((∑ r ∈ Finset.range 2, Real.exp (-t * f1 r)) / 2) ^ B) := by
-        simpa [mul_assoc] using hch1
-      _ ≤ 2 * (x : ℝ) * Real.exp (-Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2)) :=
-        mul_le_mul_of_nonneg_left (hmgf_bound f1 hsum_f1) (by positivity)
-  have hb0 : (((Finset.Icc 1 x).filter fun m =>
-      (∑ i ∈ Finset.range B, f0 ((m / 2 ^ i) % 2)) ≤ (1 / 2 - δ) * B).card : ℝ) ≤
-      2 * (x : ℝ) * Real.exp (-Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2)) := by
-    calc
-      _ ≤ 2 * (x : ℝ) * (Real.exp (t * ((1 / 2 - δ) * B)) *
-            ((∑ r ∈ Finset.range 2, Real.exp (-t * f0 r)) / 2) ^ B) := by
-        simpa [mul_assoc] using hch0
-      _ ≤ 2 * (x : ℝ) * Real.exp (-Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 2)) :=
-        mul_le_mul_of_nonneg_left (hmgf_bound f0 hsum_f0) (by positivity)
+    have hch := card_Icc_digit_sum_le_chernoff 2 B x (by decide) h2B_le f ht_nn ((1 / 2 - δ) * B)
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left (hmgf_bound f hsum) (by positivity))
+    simpa [mul_assoc] using hch
+  have hb1 := htail f1 hsum_f1
+  have hb0 := htail f0 hsum_f0
   have htot_card : (((Finset.Icc 1 x).filter fun m =>
       ¬ (2 ≤ m ∧ |(padicValNat 2 (centralBinom m) : ℝ) / (Real.log m / Real.log 2) - 1 / 2| ≤
           1 / Real.sqrt (Real.sqrt (Real.log m)))).card : ℝ) ≤
@@ -1006,14 +977,7 @@ private lemma density_one_p3 :
   intro c hc
   have hlow := Asymptotics.isLittleO_iff.mp card_Icc_le_div_log_isLittleO
     (show (0 : ℝ) < c / 2 by positivity)
-  have hexp_zero : Tendsto (fun x : ℕ =>
-      2 * Real.exp (-Real.sqrt (Real.log (x : ℝ)) / (100 * Real.log 27))) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun x : ℕ => -Real.sqrt (Real.log (x : ℝ)) / (100 * Real.log 27))
-        atTop atBot := by
-      have hpos : 0 < 100 * Real.log 27 := by positivity
-      have h2 := tendsto_neg_atTop_atBot.comp (tendsto_sqrt_log_nat.atTop_div_const hpos)
-      exact h2.congr fun x => by dsimp only [Function.comp_apply]; ring
-    simpa using (Real.tendsto_exp_atBot.comp h1).const_mul (2 : ℝ)
+  have hexp_zero := tendsto_exp_neg_sqrt_log_div 2 (by positivity : 0 < 100 * Real.log 27)
   filter_upwards [hlow, eventually_ge_atTop 100,
     tendsto_log_nat.eventually_ge_atTop 100,
     tendsto_fourth_root_log_nat.eventually_ge_atTop 16,
@@ -1040,13 +1004,8 @@ private lemma density_one_p3 :
     have := Nat.lt_floor_add_one (Real.log (x : ℝ) / Real.log 27)
     linarith
   have h27B_le : 27 ^ B ≤ x := by
-    have hx_pos : (0 : ℝ) < (x : ℝ) := by exact_mod_cast (by omega : 0 < x)
-    have h1 : (27 : ℝ) ^ B ≤ (x : ℝ) := by
-      rw [← Real.exp_log (by positivity : (0 : ℝ) < 27 ^ B), ← Real.exp_log hx_pos]
-      apply Real.exp_le_exp.mpr
-      rw [Real.log_pow]
-      exact (le_div_iff₀ hlog27_pos).mp hB_le
-    exact_mod_cast h1
+    have hB : B = Nat.log 27 x := by simpa [Real.logb] using Real.natFloor_logb_natCast 27 x
+    rw [hB]; exact Nat.pow_log_le_self 27 (by omega)
   set δ : ℝ := 1 / (2 * Real.sqrt (Real.sqrt (Real.log (x : ℝ))))
   have hδ_pos : 0 < δ := by positivity
   let f3 : ℕ → ℝ := fun r => (block3Carries r : ℝ)
@@ -1064,18 +1023,9 @@ private lemma density_one_p3 :
     · push Not at hml
       apply Finset.mem_union_right
       refine Finset.mem_filter.mpr ⟨hmI, ?_⟩
-      have hm_le_x : m ≤ x := (Finset.mem_Icc.mp hmI).2
-      have hm_ge2 : 2 ≤ m := by
-        have h1 : (2 : ℝ) ≤ (x : ℝ) / Real.log (x : ℝ) := by
-          rw [le_div_iff₀ hlog_pos]
-          have hlog_le_x : Real.log (x : ℝ) ≤ (x : ℝ) / 2 := by
-            have h2 := Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (x : ℝ) / 2)
-            rw [Real.log_div (by exact_mod_cast (by omega : x ≠ 0)) (by norm_num)] at h2
-            linarith [Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 2) (by norm_num)]
-          linarith
-        exact_mod_cast (h1.trans hml)
+      have hm_ge2 := two_le_of_div_log_le hlog_pos hml
       have hlogm_le : Real.log (m : ℝ) ≤ Real.log (x : ℝ) :=
-        Real.log_le_log (by exact_mod_cast (by omega : 0 < m)) (by exact_mod_cast hm_le_x)
+        Real.log_le_log (by positivity) (Nat.cast_le.mpr (Finset.mem_Icc.mp hmI).2)
       have hlogm_pos : 0 < Real.log (m : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < m))
       have hD_pos : 0 < Real.log (m : ℝ) / Real.log 3 := by positivity
       have hS3_le : (∑ i ∈ Finset.range B, f3 ((m / 27 ^ i) % 27)) ≤
@@ -1205,31 +1155,14 @@ private lemma density_one_p3 :
         rw [← Real.exp_add]; congr 1; dsimp [t]; ring
       _ ≤ Real.exp (-Real.sqrt (Real.log (x : ℝ)) / (100 * Real.log 27)) := by
         apply Real.exp_le_exp.mpr
-        have hδsq : δ ^ 2 = 1 / (4 * Real.sqrt (Real.log (x : ℝ))) := by
-          dsimp [δ]
-          rw [div_pow, one_pow, mul_pow, Real.sq_sqrt (Real.sqrt_nonneg _)]
-          ring
-        have hB_half : Real.log (x : ℝ) / (2 * Real.log 27) ≤ (B : ℝ) := by
-          have h1 : 1 ≤ Real.log (x : ℝ) / (2 * Real.log 27) := by
-            rw [le_div_iff₀ (by positivity)]; linarith
-          have h2 : Real.log (x : ℝ) / Real.log 27 =
-              Real.log (x : ℝ) / (2 * Real.log 27) + Real.log (x : ℝ) / (2 * Real.log 27) := by ring
-          linarith
-        have hsq_sq : Real.sqrt (Real.log (x : ℝ)) * Real.sqrt (Real.log (x : ℝ)) =
-            Real.log (x : ℝ) := Real.mul_self_sqrt hlog_pos.le
-        rw [hδsq]
-        have hsq_pos : 0 < Real.sqrt (Real.log (x : ℝ)) := Real.sqrt_pos.mpr hlog_pos
-        have hmul : Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 27) ≤
-            (1 / 2 * (1 / (4 * Real.sqrt (Real.log (x : ℝ))))) * (B : ℝ) := by
-          have h1 : Real.log (x : ℝ) ≤ (B : ℝ) * (2 * Real.log 27) := by
-            have := (div_le_iff₀ (by positivity : (0 : ℝ) < 2 * Real.log 27)).mp hB_half
-            linarith
-          field_simp [hsq_pos.ne', hlog27_pos.ne']
-          nlinarith [hsq_sq, h1]
+        have hmul := sqrt_le_digit_exponent hlog27_pos (by linarith) hB_gt
         have h16_100 : Real.sqrt (Real.log (x : ℝ)) / (100 * Real.log 27) ≤
             Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 27) :=
           div_le_div_of_nonneg_left (Real.sqrt_nonneg _) (by positivity) (by linarith)
         rw [neg_div, neg_mul, neg_mul]
+        have hhalf : Real.sqrt (Real.log (x : ℝ)) / (16 * Real.log 27) =
+            1 / 2 * (Real.sqrt (Real.log (x : ℝ)) / (8 * Real.log 27)) := by ring
+        dsimp [δ]
         linarith
   have hch := card_Icc_digit_sum_le_chernoff 27 B x (by omega) h27B_le f3 ht_nn
     ((34 / 27 - 3 * δ) * B)
@@ -1294,6 +1227,35 @@ private lemma sum_exp_odd_prime_digits {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) 
   field_simp [hp0]
   ring
 
+/-- Positive integers up to `x` for which at most a fraction `a` of the lowest
+`⌊log x / log p⌋` digits produce a carry when doubled on their own. -/
+private noncomputable def fewCarries (x : ℕ) (a : ℝ) (p : ℕ) : Finset ℕ :=
+  let B := ⌊Real.log (x : ℝ) / Real.log p⌋₊
+  (Finset.Icc 1 x).filter fun m =>
+    (∑ j ∈ Finset.range B, if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0) ≤ a * B
+
+/-- A bound on the exponential average of a single digit gives a geometric bound
+in the number of full digits, decaying when `r < 1`. -/
+private lemma card_fewCarries_le {x p : ℕ} (hx : x ≠ 0) (hp : 0 < p) {t a M r : ℝ}
+    (ht : 0 ≤ t)
+    (havg : (∑ d ∈ Finset.range p, Real.exp (-t * (if p ≤ 2 * d then 1 else 0))) / p ≤ M)
+    (hr : Real.exp (t * a) * M ≤ r) :
+    ((fewCarries x a p).card : ℝ) ≤ 2 * x * r ^ ⌊Real.log (x : ℝ) / Real.log p⌋₊ := by
+  let B := ⌊Real.log (x : ℝ) / Real.log p⌋₊
+  have hpow : p ^ B ≤ x := by
+    simpa only [← Real.natFloor_logb_natCast, Real.logb] using Nat.pow_log_le_self p hx
+  let f : ℕ → ℝ := fun d => if p ≤ 2 * d then 1 else 0
+  let A := (∑ d ∈ Finset.range p, Real.exp (-t * f d)) / p
+  have hstep : Real.exp (t * a) * A ≤ r :=
+    (mul_le_mul_of_nonneg_left havg (Real.exp_pos _).le).trans hr
+  calc
+    _ ≤ 2 * (x : ℝ) * Real.exp (t * (a * B)) * A ^ B :=
+      card_Icc_digit_sum_le_chernoff p B x hp hpow f ht (a * B)
+    _ = 2 * (x : ℝ) * (Real.exp (t * a) * A) ^ B := by
+      rw [mul_pow, ← Real.exp_nat_mul, mul_assoc]; congr 3; ring
+    _ ≤ 2 * (x : ℝ) * r ^ B :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by unfold A; positivity) hstep B) (by positivity)
+
 /-- Density 1 for the `3 < p < 2 log m` (`0.39`) condition in Lemma 1. -/
 private lemma density_one_p_gt3 :
     ({m : ℕ | ∀ p : ℕ, p.Prime → 3 < p → (p : ℝ) < 2 * Real.log m →
@@ -1317,11 +1279,7 @@ private lemma density_one_p_gt3 :
       rw [Real.exp_neg, one_div]
       exact inv_anti₀ (by norm_num) (by linarith)
     have hexp_pos : Real.exp (0.02 * 0.395 : ℝ) ≤ 1 / (1 - 0.02 * 0.395) := by
-      have h2 := Real.add_one_le_exp (-(0.02 * 0.395) : ℝ)
-      rw [Real.exp_neg] at h2
-      have h3 : 1 - 0.02 * 0.395 ≤ (Real.exp (0.02 * 0.395))⁻¹ := by linarith
-      rw [one_div]
-      simpa [inv_inv] using inv_anti₀ (by norm_num : (0 : ℝ) < 1 - 0.02 * 0.395) h3
+      exact Real.exp_bound_div_one_sub_of_interval (by norm_num) (by norm_num)
     have hmul := mul_le_mul hexp_pos
       (show 0.6 + 0.4 * Real.exp (-0.02) ≤ 0.6 + 0.4 * (1 / 1.0202) by linarith)
       (by positivity) (by positivity)
@@ -1391,11 +1349,7 @@ private lemma density_one_p_gt3 :
   have hsub : ((Finset.Icc 1 x).filter fun m : ℕ =>
       ¬ ∀ p : ℕ, p.Prime → 3 < p → (p : ℝ) < 2 * Real.log (m : ℝ) →
           (0.39 : ℝ) ≤ (padicValNat p (centralBinom m) : ℝ) / (Real.log (m : ℝ) / Real.log p)) ⊆
-      Pset.biUnion fun p =>
-        (Finset.Icc 1 x).filter fun m : ℕ =>
-          (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-            (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-          0.395 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ) := by
+      Pset.biUnion (fewCarries x 0.395) := by
     intro m hm
     obtain ⟨hmI, hfail⟩ := Finset.mem_filter.mp hm
     push Not at hfail
@@ -1409,7 +1363,7 @@ private lemma density_one_p_gt3 :
     refine ⟨p, ?_, ?_⟩
     · rw [Finset.mem_filter, Finset.mem_Icc]
       exact ⟨⟨by omega, Nat.le_floor hp_lt_x.le⟩, hp⟩
-    · rw [Finset.mem_filter]
+    · rw [fewCarries, Finset.mem_filter]
       refine ⟨hmI, ?_⟩
       set Bp := ⌊Real.log (x : ℝ) / Real.log (p : ℝ)⌋₊
       have hlogp_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
@@ -1429,14 +1383,7 @@ private lemma density_one_p_gt3 :
         have h1 : Real.log (m : ℝ) / Real.log (p : ℝ) ≤ Real.log (x : ℝ) / Real.log (p : ℝ) :=
           div_le_div_of_nonneg_right hlogm_le hlogp_pos.le
         linarith [Nat.lt_floor_add_one (Real.log (x : ℝ) / Real.log (p : ℝ))]
-      have hdig_le : (∑ j ∈ Finset.range Bp,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-          (padicValNat p (centralBinom m) : ℝ) := by
-        have h := digit_carry_le_padicValNat_centralBinom (p := p) (m := m) (B := Bp) hp
-        have hR : ((∑ j ∈ Finset.range Bp, if p ≤ 2 * ((m / p ^ j) % p) then 1 else 0 : ℕ) : ℝ) ≤
-            (padicValNat p (centralBinom m) : ℝ) := by exact_mod_cast h
-        convert hR using 1
-        simp
+      have hdig_le := digit_carry_le_valuation_real hp m Bp
       have hv_lt' : (padicValNat p (centralBinom m) : ℝ) <
           0.39 * (Real.log (m : ℝ) / Real.log (p : ℝ)) :=
         (div_lt_iff₀ (by positivity)).mp hv_lt
@@ -1446,17 +1393,11 @@ private lemma density_one_p_gt3 :
         ¬ ∀ p : ℕ, p.Prime → 3 < p → (p : ℝ) < 2 * Real.log (m : ℝ) →
             (0.39 : ℝ) ≤ (padicValNat p (centralBinom m) : ℝ) /
               (Real.log (m : ℝ) / Real.log p)).card : ℝ) ≤
-      ∑ p ∈ Pset, (((Finset.Icc 1 x).filter fun m : ℕ =>
-        (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-        0.395 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ)).card : ℝ) := by
+      ∑ p ∈ Pset, ((fewCarries x 0.395 p).card : ℝ) := by
     have h1 := (Finset.card_le_card hsub).trans Finset.card_biUnion_le
     exact_mod_cast h1
   have hterm : ∀ p ∈ Pset,
-      (((Finset.Icc 1 x).filter fun m =>
-        (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-        0.395 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ)).card : ℝ) ≤
+      ((fewCarries x 0.395 p).card : ℝ) ≤
       2 * (x : ℝ) * (0.99999 : ℝ) ^ ⌊Real.sqrt (Real.log (x : ℝ))⌋₊ := by
     intro p hp_mem
     obtain ⟨hpI, hp⟩ := Finset.mem_filter.mp hp_mem
@@ -1466,16 +1407,6 @@ private lemma density_one_p_gt3 :
       omega
     set Bp := ⌊Real.log (x : ℝ) / Real.log (p : ℝ)⌋₊
     have hlogp_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
-    have hpB_le : p ^ Bp ≤ x := by
-      have hx_pos : (0 : ℝ) < (x : ℝ) := by exact_mod_cast (by omega : 0 < x)
-      have h1 : (p : ℝ) ^ Bp ≤ (x : ℝ) := by
-        rw [← Real.exp_log (by positivity : (0 : ℝ) < (p : ℝ) ^ Bp), ← Real.exp_log hx_pos]
-        apply Real.exp_le_exp.mpr
-        rw [Real.log_pow]
-        exact (le_div_iff₀ hlogp_pos).mp (Nat.floor_le (by positivity))
-      exact_mod_cast h1
-    have hch := card_Icc_digit_sum_le_chernoff p Bp x hp.pos hpB_le
-      (fun r => if p ≤ 2 * r then 1 else 0) (by norm_num : (0 : ℝ) ≤ 0.02) (0.395 * Bp)
     have hmgf_p :
         (∑ r ∈ Finset.range p, Real.exp (-0.02 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ) ≤
         0.6 + 0.4 * Real.exp (-0.02) := by
@@ -1497,27 +1428,10 @@ private lemma density_one_p_gt3 :
       rw [le_div_iff₀ hlogp_pos]
       have hsq := Real.mul_self_sqrt hlog_pos.le
       nlinarith
-    have hpow_le : Real.exp (0.02 * (0.395 * (Bp : ℝ))) *
-        ((∑ r ∈ Finset.range p, Real.exp (-0.02 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ)) ^ Bp ≤
-        (0.99999 : ℝ) ^ ⌊Real.sqrt (Real.log (x : ℝ))⌋₊ := by
-      calc
-        _ = (Real.exp (0.02 * 0.395) *
-              ((∑ r ∈ Finset.range p,
-                Real.exp (-0.02 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ))) ^ Bp := by
-            rw [mul_pow, ← Real.exp_nat_mul]; congr 2; ring
-        _ ≤ (Real.exp (0.02 * 0.395) * (0.6 + 0.4 * Real.exp (-0.02))) ^ Bp :=
-            pow_le_pow_left₀ (by positivity)
-              (mul_le_mul_of_nonneg_left hmgf_p (Real.exp_pos _).le) Bp
-        _ ≤ (0.99999 : ℝ) ^ Bp := pow_le_pow_left₀ (by positivity) hchernoff_const Bp
-        _ ≤ (0.99999 : ℝ) ^ ⌊Real.sqrt (Real.log (x : ℝ))⌋₊ :=
-            pow_le_pow_of_le_one (by norm_num) (by norm_num) hBp_ge_fl
-    calc
-      _ ≤ 2 * (x : ℝ) * (Real.exp (0.02 * (0.395 * (Bp : ℝ))) *
-            ((∑ r ∈ Finset.range p,
-              Real.exp (-0.02 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ)) ^ Bp) := by
-        simpa [mul_assoc] using hch
-      _ ≤ 2 * (x : ℝ) * (0.99999 : ℝ) ^ ⌊Real.sqrt (Real.log (x : ℝ))⌋₊ :=
-        mul_le_mul_of_nonneg_left hpow_le (by positivity)
+    refine (card_fewCarries_le (x := x) (by omega) hp.pos (by norm_num)
+      hmgf_p hchernoff_const).trans ?_
+    exact mul_le_mul_of_nonneg_left
+      (pow_le_pow_of_le_one (by norm_num) (by norm_num) hBp_ge_fl) (by positivity)
   have hPcard : (Pset.card : ℝ) ≤ 2 * Real.log (x : ℝ) := by
     have h1 : Pset.card ≤ ⌊2 * Real.log (x : ℝ)⌋₊ :=
       (Finset.card_filter_le _ _).trans (by simp)
@@ -1834,6 +1748,22 @@ public theorem factorial_div_factorial_dvd_centralBinom_density_one (η : ℝ)
           linarith
     exact_mod_cast hgoalR
 
+/-- Even at the largest allowed prime, there are at least `1.23 √(log x)` full digits. -/
+private lemma digit_count_lower_bound {x p : ℕ} (hlog : 0 < Real.log (x : ℝ))
+    (hsqrt : 10000 ≤ Real.sqrt (Real.log (x : ℝ))) (hp : p.Prime)
+    (hpK : p ≤ 2 * ⌊Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ)))⌋₊) :
+    1.23 * Real.sqrt (Real.log (x : ℝ)) ≤ (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ) := by
+  have hp' : (p : ℝ) ≤ 2 * Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ))) := by
+    have h := Nat.cast_le (α := ℝ) |>.mpr hpK
+    push_cast at h
+    exact h.trans (mul_le_mul_of_nonneg_left (Nat.floor_le (Real.exp_pos _).le) (by norm_num))
+  have hlogp := Real.log_le_log (Nat.cast_pos.mpr hp.pos) hp'
+  rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp] at hlogp
+  have h : 1.24 * Real.sqrt (Real.log (x : ℝ)) ≤ Real.log (x : ℝ) / Real.log p := by
+    rw [le_div_iff₀ (Real.log_pos (by exact_mod_cast hp.one_lt))]
+    nlinarith [Real.mul_self_sqrt hlog.le, Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  linarith [Nat.lt_floor_add_one (Real.log (x : ℝ) / Real.log p)]
+
 /-- Pointwise reduction for `card_padicValNat_centralBinom_le_isLittleO`: if `p ≤ 2 K` has
 `v_p(centralBinom m) ≤ D_p / log D_p`, then the first `B_p` base-`p` carry indicators sum to at
 most `0.002 * B_p`. -/
@@ -1850,30 +1780,10 @@ private lemma card_padicValNat_centralBinom_le_pointwise {x m p : ℕ}
       (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
       0.002 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ) := by
   have hlog_pos : 0 < Real.log (x : ℝ) := by linarith
-  have hsq_sq : Real.sqrt (Real.log (x : ℝ)) * Real.sqrt (Real.log (x : ℝ)) =
-      Real.log (x : ℝ) := Real.mul_self_sqrt hlog_pos.le
-  have hp_pos : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.mpr hp.pos
   set Bp := ⌊Real.log (x : ℝ) / Real.log (p : ℝ)⌋₊
   set Dp := 1 + Bp
-  have hlogp_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
-  have hp_le_exp : (p : ℝ) ≤ 2 * Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ))) := by
-    have h1 : (p : ℝ) ≤ 2 * (⌊Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ)))⌋₊ : ℝ) := by
-      exact_mod_cast hpK
-    have h2 : (⌊Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ)))⌋₊ : ℝ) ≤
-        Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ))) :=
-      Nat.floor_le (Real.exp_pos _).le
-    linarith
-  have hlogp_le : Real.log (p : ℝ) ≤ Real.log 2 + 0.8 * Real.sqrt (Real.log (x : ℝ)) := by
-    have h1 := Real.log_le_log (by positivity) hp_le_exp
-    rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp] at h1
-    exact h1
-  have hlog2_lt1 : Real.log 2 < 1 := by
-    linarith [Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 2) (by norm_num)]
   have hBp_ge_sq : Real.sqrt (Real.log (x : ℝ)) ≤ (Bp : ℝ) := by
-    have h1 : 1.24 * Real.sqrt (Real.log (x : ℝ)) ≤ Real.log (x : ℝ) / Real.log (p : ℝ) := by
-      rw [le_div_iff₀ hlogp_pos]
-      nlinarith [hlogp_le, hlog2_lt1, hsq_sq, hsqrt10000]
-    linarith [Nat.lt_floor_add_one (Real.log (x : ℝ) / Real.log (p : ℝ))]
+    linarith [digit_count_lower_bound hlog_pos hsqrt10000 hp hpK]
   have hlogDp_ge : (1000 : ℝ) ≤ Real.log (Dp : ℝ) := by
     have h1 : 1 + (⌊Real.sqrt (Real.log (x : ℝ))⌋₊ : ℝ) ≤ (Dp : ℝ) := by
       have hfl : ⌊Real.sqrt (Real.log (x : ℝ))⌋₊ ≤ Bp :=
@@ -1885,14 +1795,7 @@ private lemma card_padicValNat_centralBinom_le_pointwise {x m p : ℕ}
     rw [div_le_iff₀ (by linarith)]
     have hDp_eq : (Dp : ℝ) = 1 + (Bp : ℝ) := by dsimp [Dp]; push_cast; ring
     nlinarith [hBp_ge_sq, hsqrt10000, hlogDp_ge]
-  have hdig_le : (∑ j ∈ Finset.range Bp,
-      (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-      (padicValNat p (centralBinom m) : ℝ) := by
-    have h := digit_carry_le_padicValNat_centralBinom (p := p) (m := m) (B := Bp) hp
-    have hR : ((∑ j ∈ Finset.range Bp, if p ≤ 2 * ((m / p ^ j) % p) then 1 else 0 : ℕ) : ℝ) ≤
-        (padicValNat p (centralBinom m) : ℝ) := by exact_mod_cast h
-    convert hR using 1; simp
-  linarith
+  exact (digit_carry_le_valuation_real hp m Bp).trans (hv_le.trans hDp_div_le)
 
 open scoped Classical in
 /-- **Small valuations of the middle binomial coefficient are rare.** For a natural number $x$
@@ -1926,35 +1829,30 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
     have hexp_neg : Real.exp (-1 : ℝ) ≤ 1 / 2 := by
       rw [Real.exp_neg, one_div]; exact inv_anti₀ (by norm_num) he1
     have hexp_pos : Real.exp (0.05 : ℝ) ≤ 1 / 0.95 := by
-      have h := Real.add_one_le_exp (-0.05 : ℝ)
-      rw [Real.exp_neg] at h
-      have h1 : (0.95 : ℝ) ≤ (Real.exp 0.05)⁻¹ := by linarith
-      rw [one_div]
-      simpa [inv_inv] using inv_anti₀ (by norm_num : (0 : ℝ) < 0.95) h1
+      convert Real.exp_bound_div_one_sub_of_interval (by norm_num : (0 : ℝ) ≤ 0.05)
+        (by norm_num) using 1; norm_num
     have hmul := mul_le_mul hexp_pos
       (by linarith : 2 / 3 + 1 / 3 * Real.exp (-1) ≤ 2 / 3 + 1 / 3 * (1 / 2))
       (by positivity) (by positivity)
     norm_num at hmul ⊢
     linarith
+  have hpow_exp (n : ℕ) : (2.7 : ℝ) ^ n ≤ Real.exp n := by
+    have h1 : (2.7 : ℝ) ≤ Real.exp 1 := by
+      have := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) 5
+      simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
+        Nat.factorial] at this
+      norm_num at this; linarith
+    simpa only [← Real.exp_nat_mul, mul_one] using pow_le_pow_left₀ (by norm_num) h1 n
   have hlarge_const : Real.exp (7 * 0.002) * (0.505 + 0.5 * Real.exp (-7)) ≤ 0.515 := by
     have he7 : (1000 : ℝ) ≤ Real.exp 7 := by
-      have h1 : (2.7 : ℝ) ≤ Real.exp 1 := by
-        have := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) 5
-        simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
-          Nat.factorial] at this
-        norm_num at this; linarith
-      calc
-        (1000 : ℝ) ≤ (2.7 : ℝ) ^ 7 := by norm_num
-        _ ≤ (Real.exp 1) ^ 7 := pow_le_pow_left₀ (by norm_num) h1 7
-        _ = Real.exp 7 := by rw [← Real.exp_nat_mul]; norm_num
+      have h := hpow_exp 7
+      norm_num at h
+      linarith
     have hexp_neg : Real.exp (-7 : ℝ) ≤ 1 / 1000 := by
       rw [Real.exp_neg, one_div]; exact inv_anti₀ (by norm_num) he7
     have hexp_pos : Real.exp (7 * 0.002 : ℝ) ≤ 1 / (1 - 0.014) := by
-      have h := Real.add_one_le_exp (-0.014 : ℝ)
-      rw [Real.exp_neg] at h
-      have h1 : (1 - 0.014 : ℝ) ≤ (Real.exp (7 * 0.002))⁻¹ := by norm_num at h ⊢; linarith
-      rw [one_div]
-      simpa [inv_inv] using inv_anti₀ (by norm_num : (0 : ℝ) < 1 - 0.014) h1
+      convert Real.exp_bound_div_one_sub_of_interval (by norm_num : (0 : ℝ) ≤ 7 * 0.002)
+        (by norm_num) using 1; norm_num
     have hmul := mul_le_mul hexp_pos
       (by linarith : 0.505 + 0.5 * Real.exp (-7) ≤ 0.505 + 0.5 * (1 / 1000))
       (by positivity) (by positivity)
@@ -1965,11 +1863,8 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
       rw [Real.log_lt_iff_lt_exp (by norm_num)]
       have h1 : Real.exp 0.66 < 1 / 0.515 := by
         have hstep : Real.exp (0.01 : ℝ) ≤ 1 / 0.99 := by
-          have h2 := Real.add_one_le_exp (-0.01 : ℝ)
-          rw [Real.exp_neg] at h2
-          have h3 : (0.99 : ℝ) ≤ (Real.exp 0.01)⁻¹ := by linarith
-          rw [one_div]
-          simpa [inv_inv] using inv_anti₀ (by norm_num : (0 : ℝ) < 0.99) h3
+          convert Real.exp_bound_div_one_sub_of_interval (by norm_num : (0 : ℝ) ≤ 0.01)
+            (by norm_num) using 1; norm_num
         calc
           Real.exp 0.66 = (Real.exp 0.01) ^ 66 := by rw [← Real.exp_nat_mul]; norm_num
           _ ≤ (1 / 0.99 : ℝ) ^ 66 := pow_le_pow_left₀ (Real.exp_pos _).le hstep 66
@@ -2010,8 +1905,6 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
     hlarge_decay.eventually_le_const (show (0 : ℝ) < c / 2 by positivity)]
     with x hx100 hlog100 hsqrt10000 hD1000 hsm_le hlg_le
   have hlog_pos : 0 < Real.log (x : ℝ) := by linarith
-  have hsq_sq : Real.sqrt (Real.log (x : ℝ)) * Real.sqrt (Real.log (x : ℝ)) =
-      Real.log (x : ℝ) := Real.mul_self_sqrt hlog_pos.le
   set K : ℕ := ⌊Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ)))⌋₊
   set Psmall := (Finset.Icc 2 100).filter Nat.Prime
   set Plarge := (Finset.Icc 101 (2 * K)).filter Nat.Prime
@@ -2019,19 +1912,10 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
       (padicValNat p (centralBinom m) : ℝ) ≤
         ((1 + ⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℕ) : ℝ) /
           Real.log ((1 + ⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℕ) : ℝ)) ⊆
-      (Psmall.biUnion fun p =>
-        (Finset.Icc 1 x).filter fun m =>
-          (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-            (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-          0.05 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ)) ∪
-      (Plarge.biUnion fun p =>
-        (Finset.Icc 1 x).filter fun m =>
-          (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-            (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-          0.002 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ)) := by
+      Psmall.biUnion (fewCarries x 0.05) ∪ Plarge.biUnion (fewCarries x 0.002) := by
     intro m hm
     simp only [Finset.mem_filter, Finset.mem_union, Finset.mem_biUnion, Finset.mem_Icc,
-      Psmall, Plarge] at hm ⊢
+      Psmall, Plarge, fewCarries] at hm ⊢
     obtain ⟨hmI, p, hp, hpK, hv_le⟩ := hm
     have hdig := card_padicValNat_centralBinom_le_pointwise hlog100 hsqrt10000 hD1000 hp hpK hv_le
     by_cases hp100 : p ≤ 100
@@ -2041,10 +1925,7 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
     · exact Or.inr ⟨p, ⟨⟨by omega, hpK⟩, hp⟩, hmI, hdig⟩
   -- Bound the small-prime union:
   have hsmall_term : ∀ p ∈ Psmall,
-      (((Finset.Icc 1 x).filter fun m =>
-        (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-        0.05 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ)).card : ℝ) ≤
+      ((fewCarries x 0.05 p).card : ℝ) ≤
       2 * (x : ℝ) * (11 / 12 : ℝ) ^ ⌊Real.log (x : ℝ) / 5⌋₊ := by
     intro p hp_mem
     obtain ⟨hpI, hp⟩ := Finset.mem_filter.mp hp_mem
@@ -2052,16 +1933,6 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
     have hp_pos : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.mpr hp.pos
     set Bp := ⌊Real.log (x : ℝ) / Real.log (p : ℝ)⌋₊
     have hlogp_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
-    have hpB_le : p ^ Bp ≤ x := by
-      have hx_pos : (0 : ℝ) < (x : ℝ) := by exact_mod_cast (by omega : 0 < x)
-      have h1 : (p : ℝ) ^ Bp ≤ (x : ℝ) := by
-        rw [← Real.exp_log (pow_pos hp_pos Bp), ← Real.exp_log hx_pos]
-        apply Real.exp_le_exp.mpr
-        rw [Real.log_pow]
-        exact (le_div_iff₀ hlogp_pos).mp (Nat.floor_le (by positivity))
-      exact_mod_cast h1
-    have hch := card_Icc_digit_sum_le_chernoff p Bp x hp.pos hpB_le
-      (fun r => if p ≤ 2 * r then 1 else 0) (by norm_num : (0 : ℝ) ≤ 1) (0.05 * Bp)
     have hmgf : (∑ r ∈ Finset.range p, Real.exp (-1 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ) ≤
         2 / 3 + 1 / 3 * Real.exp (-1) := by
       by_cases hp2 : p = 2
@@ -2082,64 +1953,24 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
       have hlogp_lt5 : Real.log (p : ℝ) ≤ 5 := by
         have h1 : (p : ℝ) ≤ 100 := by exact_mod_cast hpI.2
         have h2 : (100 : ℝ) ≤ Real.exp 5 := by
-          have he1 : (2.7 : ℝ) ≤ Real.exp 1 := by
-            have := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) 5
-            simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
-              Nat.factorial] at this
-            norm_num at this; linarith
-          calc
-            (100 : ℝ) ≤ (2.7 : ℝ) ^ 5 := by norm_num
-            _ ≤ (Real.exp 1) ^ 5 := pow_le_pow_left₀ (by norm_num) he1 5
-            _ = Real.exp 5 := by rw [← Real.exp_nat_mul]; norm_num
+          have h := hpow_exp 5
+          norm_num at h
+          linarith
         exact (Real.log_le_log hp_pos (h1.trans h2)).trans (by rw [Real.log_exp])
       exact div_le_div_of_nonneg_left hlog_pos.le hlogp_pos hlogp_lt5
-    have hsum_nn :
-        0 ≤ (∑ r ∈ Finset.range p, Real.exp (-1 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ) :=
-      div_nonneg (Finset.sum_nonneg fun _ _ => (Real.exp_pos _).le) hp_pos.le
-    have hpow : Real.exp (1 * (0.05 * (Bp : ℝ))) *
-        ((∑ r ∈ Finset.range p, Real.exp (-1 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ)) ^ Bp ≤
-        (11 / 12 : ℝ) ^ ⌊Real.log (x : ℝ) / 5⌋₊ := by
-      calc
-        _ = (Real.exp (1 * 0.05) *
-              ((∑ r ∈ Finset.range p,
-                Real.exp (-1 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ))) ^ Bp := by
-            rw [mul_pow, ← Real.exp_nat_mul]; congr 2; ring
-        _ ≤ (Real.exp (1 * 0.05) * (2 / 3 + 1 / 3 * Real.exp (-1))) ^ Bp :=
-            pow_le_pow_left₀ (mul_nonneg (Real.exp_pos _).le hsum_nn)
-              (mul_le_mul_of_nonneg_left hmgf (Real.exp_pos _).le) Bp
-        _ ≤ (11 / 12 : ℝ) ^ Bp := pow_le_pow_left₀ (by positivity) hsmall_const Bp
-        _ ≤ (11 / 12 : ℝ) ^ ⌊Real.log (x : ℝ) / 5⌋₊ :=
-            pow_le_pow_of_le_one (by norm_num) (by norm_num) hBp_ge
-    calc
-      _ ≤ 2 * (x : ℝ) * (Real.exp (1 * (0.05 * (Bp : ℝ))) *
-            ((∑ r ∈ Finset.range p,
-              Real.exp (-1 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ)) ^ Bp) := by
-        simpa [mul_assoc] using hch
-      _ ≤ 2 * (x : ℝ) * (11 / 12 : ℝ) ^ ⌊Real.log (x : ℝ) / 5⌋₊ :=
-        mul_le_mul_of_nonneg_left hpow (by positivity)
+    refine (card_fewCarries_le (x := x) (by omega) hp.pos (by norm_num)
+      hmgf hsmall_const).trans ?_
+    exact mul_le_mul_of_nonneg_left
+      (pow_le_pow_of_le_one (by norm_num) (by norm_num) hBp_ge) (by positivity)
   -- Bound the large-prime union:
   have hlarge_term : ∀ p ∈ Plarge,
-      (((Finset.Icc 1 x).filter fun m =>
-        (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-        0.002 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ)).card : ℝ) ≤
+      ((fewCarries x 0.002 p).card : ℝ) ≤
       2 * (x : ℝ) * Real.exp (-0.81 * Real.sqrt (Real.log (x : ℝ))) := by
     intro p hp_mem
     obtain ⟨hpI, hp⟩ := Finset.mem_filter.mp hp_mem
     rw [Finset.mem_Icc] at hpI
     have hp_pos : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.mpr hp.pos
     set Bp := ⌊Real.log (x : ℝ) / Real.log (p : ℝ)⌋₊
-    have hlogp_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
-    have hpB_le : p ^ Bp ≤ x := by
-      have hx_pos : (0 : ℝ) < (x : ℝ) := by exact_mod_cast (by omega : 0 < x)
-      have h1 : (p : ℝ) ^ Bp ≤ (x : ℝ) := by
-        rw [← Real.exp_log (pow_pos hp_pos Bp), ← Real.exp_log hx_pos]
-        apply Real.exp_le_exp.mpr
-        rw [Real.log_pow]
-        exact (le_div_iff₀ hlogp_pos).mp (Nat.floor_le (by positivity))
-      exact_mod_cast h1
-    have hch := card_Icc_digit_sum_le_chernoff p Bp x hp.pos hpB_le
-      (fun r => if p ≤ 2 * r then 1 else 0) (by norm_num : (0 : ℝ) ≤ 7) (0.002 * Bp)
     have hmgf : (∑ r ∈ Finset.range p, Real.exp (-7 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ) ≤
         0.505 + 0.5 * Real.exp (-7) := by
       rw [sum_exp_odd_prime_digits hp (by omega) 7]
@@ -2149,49 +1980,12 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
       have h2 : ((p : ℝ) - 1) / (2 * (p : ℝ)) ≤ 0.5 := by
         rw [div_le_iff₀ (by positivity)]; linarith
       nlinarith [Real.exp_pos (-7 : ℝ)]
-    have hp_le_exp : (p : ℝ) ≤ 2 * Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ))) := by
-      have h1 : (p : ℝ) ≤ 2 * (K : ℝ) := by exact_mod_cast hpI.2
-      have h2 : (K : ℝ) ≤ Real.exp (0.8 * Real.sqrt (Real.log (x : ℝ))) :=
-        Nat.floor_le (Real.exp_pos _).le
-      linarith
-    have hlogp_le : Real.log (p : ℝ) ≤ Real.log 2 + 0.8 * Real.sqrt (Real.log (x : ℝ)) := by
-      have h1 := Real.log_le_log hp_pos hp_le_exp
-      rw [Real.log_mul (by norm_num) (Real.exp_pos _).ne', Real.log_exp] at h1
-      exact h1
-    have hlog2_lt1 : Real.log 2 < 1 := by
-      linarith [Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 2) (by norm_num)]
-    have hBp_ge : 1.23 * Real.sqrt (Real.log (x : ℝ)) ≤ (Bp : ℝ) := by
-      have h1 : 1.24 * Real.sqrt (Real.log (x : ℝ)) ≤ Real.log (x : ℝ) / Real.log (p : ℝ) := by
-        rw [le_div_iff₀ hlogp_pos]
-        nlinarith [hlogp_le, hlog2_lt1, hsq_sq, hsqrt10000]
-      linarith [Nat.lt_floor_add_one (Real.log (x : ℝ) / Real.log (p : ℝ))]
-    have hsum_nn :
-        0 ≤ (∑ r ∈ Finset.range p, Real.exp (-7 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ) :=
-      div_nonneg (Finset.sum_nonneg fun _ _ => (Real.exp_pos _).le) hp_pos.le
-    have hpow : Real.exp (7 * (0.002 * (Bp : ℝ))) *
-        ((∑ r ∈ Finset.range p, Real.exp (-7 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ)) ^ Bp ≤
-        Real.exp (-0.81 * Real.sqrt (Real.log (x : ℝ))) := by
-      calc
-        _ = (Real.exp (7 * 0.002) *
-              ((∑ r ∈ Finset.range p,
-                Real.exp (-7 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ))) ^ Bp := by
-            rw [mul_pow, ← Real.exp_nat_mul]; congr 2; ring
-        _ ≤ (Real.exp (7 * 0.002) * (0.505 + 0.5 * Real.exp (-7))) ^ Bp :=
-            pow_le_pow_left₀ (mul_nonneg (Real.exp_pos _).le hsum_nn)
-              (mul_le_mul_of_nonneg_left hmgf (Real.exp_pos _).le) Bp
-        _ ≤ (0.515 : ℝ) ^ Bp := pow_le_pow_left₀ (by positivity) hlarge_const Bp
-        _ = Real.exp ((Bp : ℝ) * Real.log 0.515) := by
-            rw [← Real.exp_log (by positivity : (0 : ℝ) < 0.515 ^ Bp), Real.log_pow]
-        _ ≤ Real.exp (-0.81 * Real.sqrt (Real.log (x : ℝ))) := by
-            apply Real.exp_le_exp.mpr
-            nlinarith [hlog515, hBp_ge]
-    calc
-      _ ≤ 2 * (x : ℝ) * (Real.exp (7 * (0.002 * (Bp : ℝ))) *
-            ((∑ r ∈ Finset.range p,
-              Real.exp (-7 * (if p ≤ 2 * r then 1 else 0))) / (p : ℝ)) ^ Bp) := by
-        simpa [mul_assoc] using hch
-      _ ≤ 2 * (x : ℝ) * Real.exp (-0.81 * Real.sqrt (Real.log (x : ℝ))) :=
-        mul_le_mul_of_nonneg_left hpow (by positivity)
+    have hBp_ge := digit_count_lower_bound hlog_pos hsqrt10000 hp hpI.2
+    refine (card_fewCarries_le (x := x) (by omega) hp.pos (by norm_num)
+      hmgf hlarge_const).trans ?_
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    rw [← Real.exp_log (by positivity : (0 : ℝ) < 0.515 ^ Bp), Real.log_pow]
+    exact Real.exp_le_exp.mpr (by nlinarith [hlog515, hBp_ge])
   have hcard_tot : (((Finset.Icc 1 x).filter fun m => ∃ p : ℕ, p.Prime ∧ p ≤ 2 * K ∧
       (padicValNat p (centralBinom m) : ℝ) ≤
         ((1 + ⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℕ) : ℝ) /
@@ -2199,31 +1993,12 @@ public theorem card_padicValNat_centralBinom_le_isLittleO :
       (Psmall.card : ℝ) * (2 * (x : ℝ) * (11 / 12 : ℝ) ^ ⌊Real.log (x : ℝ) / 5⌋₊) +
       (Plarge.card : ℝ) * (2 * (x : ℝ) * Real.exp (-0.81 * Real.sqrt (Real.log (x : ℝ)))) := by
     have h1 := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
-    have h2 := Finset.card_biUnion_le (s := Psmall) (t := fun p =>
-      (Finset.Icc 1 x).filter fun m =>
-        (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-        0.05 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ))
-    have h3 := Finset.card_biUnion_le (s := Plarge) (t := fun p =>
-      (Finset.Icc 1 x).filter fun m =>
-        (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-        0.002 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ))
+    have h2 := Finset.card_biUnion_le (s := Psmall) (t := fewCarries x 0.05)
+    have h3 := Finset.card_biUnion_le (s := Plarge) (t := fewCarries x 0.002)
     have h4 := Nat.cast_le (α := ℝ).mpr (h1.trans (Nat.add_le_add h2 h3))
-    have h5 : (∑ p ∈ Psmall, (((Finset.Icc 1 x).filter fun m =>
-        (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-        0.05 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ)).card : ℝ)) ≤
-        (Psmall.card : ℝ) * (2 * (x : ℝ) * (11 / 12 : ℝ) ^ ⌊Real.log (x : ℝ) / 5⌋₊) := by
-      simpa using Finset.sum_le_sum hsmall_term
-    have h6 : (∑ p ∈ Plarge, (((Finset.Icc 1 x).filter fun m =>
-        (∑ j ∈ Finset.range ⌊Real.log (x : ℝ) / Real.log p⌋₊,
-          (if p ≤ 2 * ((m / p ^ j) % p) then (1 : ℝ) else 0)) ≤
-        0.002 * (⌊Real.log (x : ℝ) / Real.log p⌋₊ : ℝ)).card : ℝ)) ≤
-        (Plarge.card : ℝ) * (2 * (x : ℝ) * Real.exp (-0.81 * Real.sqrt (Real.log (x : ℝ)))) := by
-      simpa using Finset.sum_le_sum hlarge_term
     rw [Nat.cast_add, Nat.cast_sum, Nat.cast_sum] at h4
-    linarith
+    exact h4.trans (add_le_add (by simpa using Finset.sum_le_sum hsmall_term)
+      (by simpa using Finset.sum_le_sum hlarge_term))
   have hPsm : (Psmall.card : ℝ) ≤ 100 := by
     have : Psmall.card ≤ 100 := (Finset.card_filter_le _ _).trans (by simp)
     exact_mod_cast this

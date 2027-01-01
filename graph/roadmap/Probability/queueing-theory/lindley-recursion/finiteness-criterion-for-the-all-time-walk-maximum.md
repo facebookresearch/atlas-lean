@@ -9,14 +9,19 @@ In the separate case $\mathbb P(X_1=0)=1$, the definitions give $S_n=0$ for ever
 ## Depends on
 
 - [Running and all-time maxima of a walk](running-and-all-time-walk-maxima.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Equality in distribution](../../foundations/identically-distributed-random-variables/equality-in-distribution-on-possibly-different-m.md)
+- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The nonzero-input case needs the random-walk drift and oscillation classification: separate drift to either infinity from oscillation and identify which alternatives have unbounded upper excursions. The mean comparison also needs a negative-drift criterion covering an infinite mean for the subtracted input.
+- [Joint law of a finite independent family of random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Measurable functions of disjoint blocks preserve mutual independence](../../foundations/independence-and-zero-one-laws/i-indep-fun-block-functions.md)
+- [Random-walk dichotomy](../../random-walks/drift-and-oscillation-of-random-walks/random-walk-dichotomy-zero.md)
+- [A random walk is zero exactly when its steps are](../../random-walks/drift-and-oscillation-of-random-walks/zero-walk-iff-ae-forall-eq-zero.md)
+- [Monotone convergence theorem with suprema](../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
+- [Almost sure convergence of averages under pairwise independence](../../laws-of-large-numbers/the-strong-law-for-pairwise-independent-identica/almost-sure-convergence-of-averages-under-pairwi.md)
 
 ## Sources
 

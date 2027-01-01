@@ -1,7 +1,7 @@
 # Monotonicity of the deleterious F-based rate model
 
 Fix $u>0$ and a probability measure $\mu$ on $(-\infty,0]$, independent
-of $N$. With the [scaling function](../../molecular-evolution/substitution-rate-with-selection.md)
+of $N$. With the [scaling function](../../molecular-evolution/selected-origination-flux/weak-selection-rate.md)
 $F(0)=1$ and $F(-y)=y/(e^y-1)$ for $y>0$, **define**
 
 $$\frac{k_N}u=\int F(4Ns)\,\mu(ds),\qquad N>0.$$
@@ -16,7 +16,11 @@ of $k_N$ is not asserted.
 
 ## Depends on
 
-- [Selected scaling function and finite-size distinction](../../molecular-evolution/substitution-rate-with-selection.md)
+- [Weak-selection substitution rate](../../molecular-evolution/selected-origination-flux/weak-selection-rate.md)
+
+## Proof depends on
+
+- [Monotonicity and neutral slope of the fixation factor](../../molecular-evolution/selected-origination-flux/response-to-selection.md)
 
 ## Expansion
 
@@ -32,4 +36,5 @@ $u$; no atom at a literal infinite negative selection coefficient is needed.
 
 ## Sources
 
-- T. Ohta, "Slightly deleterious mutant substitutions in evolution", Nature 246 (1973), 96–98, <https://doi.org/10.1038/246096a0>. The monotonicity is derived above.
+- The monotonicity criterion and the limit for this rate model are derived here.
+- Historical context only: T. Ohta, “Slightly deleterious mutant substitutions in evolution”, Nature 246 (1973), 96–98 (not read; unverified).

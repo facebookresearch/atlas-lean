@@ -123,7 +123,7 @@ private lemma causeMixture_probability (Q₁ Q₂ : Measure (ℝ × ℝ))
   simp
 
 private lemma causeMixture_common (Q₁ Q₂ : Measure (ℝ × ℝ))
-    [IsProbabilityMeasure Q₁] [IsProbabilityMeasure Q₂]
+    [IsProbabilityMeasure Q₁]
     (p : ℝ) (hp : 0 ≤ p) : ((causeMixture Q₁ Q₂ p) {z | z.1 = true}).toReal = p := by
   have hs : MeasurableSet {z : Bool × (ℝ × ℝ) | z.1 = true} :=
     measurable_fst (MeasurableSet.singleton true)

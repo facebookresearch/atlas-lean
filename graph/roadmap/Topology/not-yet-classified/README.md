@@ -477,7 +477,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Splitting a persistence module into copies of a single interval](exists-interval-copies-iso.md)
 - [Compact nets detect compactness](compact-space-iff-exists-is-compact-thic.md)
 - [The acting group as a quotient of the fundamental group of the orbit space](exists-orbit-projection-quotient-equiv.md)
-- [Restricting a quotient map to an open or closed saturated set](image-factorization-of-saturated.md)
 - [Attaching Space Extension](attaching-space-extension/README.md)
 - [Complement](complement/README.md)
 - [Cone Contractible](cone-contractible/README.md)

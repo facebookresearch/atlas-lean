@@ -20,3 +20,4 @@ On every input, the original terminal tag is $(t,F_t)$ for some $0\le t\le T$. T
 
 - [Claimed proof of the forced execution and the terminal witness, `forcedRun` through `terminal_forced_witness`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Execution.lean#L33-L77)
 - [Claimed proof that the witness covers success by prefix events](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/GaussianRegression/Success.lean#L41-L69)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

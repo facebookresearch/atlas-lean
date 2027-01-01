@@ -146,48 +146,44 @@ private theorem tsum_odd_inv_pow_sub_nat_add {x : ℝ} (hx : 0 < x)
 
 end tsum_inv_pow_gibonacciPoly_sub_odd
 
--- The telescoping identity holds for every shift `k`; the oddness hypothesis `hk` is kept, under
--- its wanted name, for fidelity to the source's statement.
-set_option linter.unusedVariables false in
-/-- **Telescoping inverse-power series of gibonacci polynomials at odd indices, odd shift.**
+/-- **Telescoping inverse-power series of gibonacci polynomials at odd indices.**
 Let $x > 0$ be real, and let $g_n$ denote either the Fibonacci polynomials, given by $g_0 = 0$ and
 $g_1 = 1$, or the Lucas polynomials, given by $g_0 = 2$ and $g_1 = x$, both satisfying
-$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be an odd natural number and
+$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be any natural number and
 $\lambda$ a positive integer. Then
 $$\sum_{n=0}^{\infty} \left(\frac{1}{g_{2n+1}^{\lambda}} - \frac{1}{g_{2n+1+2k}^{\lambda}}\right) =
 \sum_{r=1}^{k} \frac{1}{g_{2r-1}^{\lambda}}.$$
 
 The source quotes this lemma from Koshy as the sum over $n \ge (k + 1)/2$ of
-$1/g_{2n-k}^{\lambda} - 1/g_{2n+k}^{\lambda}$; here the summation index is shifted to start at $0$.
+$1/g_{2n-k}^{\lambda} - 1/g_{2n+k}^{\lambda}$ for odd $k$; the shifted identity for every natural
+number $k$ is derived here.
 
 Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
 The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
 Lemma 2.2 (`fq-2024-linzhou02172024-lem-2.2`). -/
 public theorem tsum_inv_pow_gibonacciPoly_sub_odd {x : ℝ} (hx : 0 < x)
-    {g : ℕ → ℤ[X]} (hg : g = 𝔣 ∨ g = 𝔩) {k lam : ℕ} (hk : Odd k) (hlam : 0 < lam) :
+    {g : ℕ → ℤ[X]} (hg : g = 𝔣 ∨ g = 𝔩) {k lam : ℕ} (hlam : 0 < lam) :
     ∑' n : ℕ, (1 / aeval x (g (2 * n + 1)) ^ lam - 1 / aeval x (g (2 * n + 1 + 2 * k)) ^ lam) =
       ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (g (2 * r - 1)) ^ lam :=
   tsum_inv_pow_gibonacciPoly_sub_odd.tsum_odd_inv_pow_sub_nat_add hx hg k hlam
 
--- The evenness hypothesis matches the source's reindexing; telescoping does not need it.
-set_option linter.unusedVariables false in
-/-- **Telescoping inverse-power series of gibonacci polynomials at odd indices, even shift.**
+/-- **Telescoping inverse-power series of gibonacci polynomials at odd indices (shifted).**
 Let $x > 0$ be real, and let $g_n$ denote either the Fibonacci polynomials, given by $g_0 = 0$ and
 $g_1 = 1$, or the Lucas polynomials, given by $g_0 = 2$ and $g_1 = x$, both satisfying
-$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be an even natural number and
+$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be any natural number and
 $\lambda$ a positive integer. Then
 $$\sum_{n=0}^{\infty} \left(\frac{1}{g_{2n+1}^{\lambda}} - \frac{1}{g_{2n+1+2k}^{\lambda}}\right) =
 \sum_{r=1}^{k} \frac{1}{g_{2r-1}^{\lambda}}.$$
 
 The source quotes this lemma from Koshy as the sum over $n \ge k/2$ of
-$1/g_{2n+1-k}^{\lambda} - 1/g_{2n+1+k}^{\lambda}$; here the summation index is shifted to start
-at $0$.
+$1/g_{2n+1-k}^{\lambda} - 1/g_{2n+1+k}^{\lambda}$ for even $k$; the shifted identity for every
+natural number $k$ is derived here.
 
 Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
 The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
 Lemma 2.5 (`fq-2024-linzhou02172024-lem-2.5`). -/
 public theorem tsum_inv_pow_gibonacciPoly_succ_sub_even {x : ℝ} (hx : 0 < x)
-    {g : ℕ → ℤ[X]} (hg : g = 𝔣 ∨ g = 𝔩) {k lam : ℕ} (hk : Even k) (hlam : 0 < lam) :
+    {g : ℕ → ℤ[X]} (hg : g = 𝔣 ∨ g = 𝔩) {k lam : ℕ} (hlam : 0 < lam) :
     ∑' n : ℕ, (1 / aeval x (g (2 * n + 1)) ^ lam - 1 / aeval x (g (2 * n + 1 + 2 * k)) ^ lam) =
       ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (g (2 * r - 1)) ^ lam :=
   tsum_inv_pow_gibonacciPoly_sub_odd.tsum_odd_inv_pow_sub_nat_add hx hg k hlam
@@ -217,47 +213,44 @@ private theorem tsum_even_inv_pow_sub_nat_add {x : ℝ} (hx : 0 < x)
       rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
       simp only [Nat.add_sub_cancel, f, a, show ∀ n : ℕ, 2 * (1 + n) = 2 * n + 2 by omega]
 
--- The source's reindexing uses evenness. The shifted identity holds for every `k`.
-set_option linter.unusedVariables false in
-/-- **Telescoping inverse-power series of gibonacci polynomials at even indices, even shift.**
+/-- **Telescoping inverse-power series of gibonacci polynomials at even indices.**
 Let $x > 0$ be real, and let $g_n$ denote either the Fibonacci polynomials, given by $g_0 = 0$ and
 $g_1 = 1$, or the Lucas polynomials, given by $g_0 = 2$ and $g_1 = x$, both satisfying
-$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be an even natural number and
+$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be any natural number and
 $\lambda$ a positive integer. Then
 $$\sum_{n=0}^{\infty} \left(\frac{1}{g_{2n+2}^{\lambda}} - \frac{1}{g_{2n+2+2k}^{\lambda}}\right) =
 \sum_{r=1}^{k} \frac{1}{g_{2r}^{\lambda}}.$$
 
 The source quotes this lemma from Koshy as the sum over $n \ge k/2 + 1$ of
-$1/g_{2n-k}^{\lambda} - 1/g_{2n+k}^{\lambda}$; here the summation index is shifted to start at $0$.
+$1/g_{2n-k}^{\lambda} - 1/g_{2n+k}^{\lambda}$ for even $k$; the shifted identity for every natural
+number $k$ is derived here.
 
 Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
 The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
 Lemma 2.3 (`fq-2024-linzhou02172024-lem-2.3`). -/
 public theorem tsum_inv_pow_gibonacciPoly_sub_even {x : ℝ} (hx : 0 < x)
-    {g : ℕ → ℤ[X]} (hg : g = 𝔣 ∨ g = 𝔩) {k lam : ℕ} (hk : Even k) (hlam : 0 < lam) :
+    {g : ℕ → ℤ[X]} (hg : g = 𝔣 ∨ g = 𝔩) {k lam : ℕ} (hlam : 0 < lam) :
     ∑' n : ℕ, (1 / aeval x (g (2 * n + 2)) ^ lam - 1 / aeval x (g (2 * n + 2 + 2 * k)) ^ lam) =
       ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (g (2 * r)) ^ lam :=
   tsum_even_inv_pow_sub_nat_add hx hg k hlam
 
--- The source uses oddness in the reindexing; the reindexed telescoping argument works for any k.
-set_option linter.unusedVariables false in
-/-- **Telescoping inverse-power series of gibonacci polynomials at even indices, odd shift.**
+/-- **Telescoping inverse-power series of gibonacci polynomials at even indices (shifted).**
 Let $x > 0$ be real, and let $g_n$ denote either the Fibonacci polynomials, given by $g_0 = 0$ and
 $g_1 = 1$, or the Lucas polynomials, given by $g_0 = 2$ and $g_1 = x$, both satisfying
-$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be an odd natural number and
+$g_{n+2} = x g_{n+1} + g_n$ and evaluated at $x$. Let $k$ be any natural number and
 $\lambda$ a positive integer. Then
 $$\sum_{n=0}^{\infty} \left(\frac{1}{g_{2n+2}^{\lambda}} - \frac{1}{g_{2n+2+2k}^{\lambda}}\right) =
 \sum_{r=1}^{k} \frac{1}{g_{2r}^{\lambda}}.$$
 
 The source quotes this lemma from Koshy as the sum over $n \ge (k + 1)/2$ of
-$1/g_{2n+1-k}^{\lambda} - 1/g_{2n+1+k}^{\lambda}$; here the summation index is shifted to start
-at $0$.
+$1/g_{2n+1-k}^{\lambda} - 1/g_{2n+1+k}^{\lambda}$ for odd $k$; the shifted identity for every
+natural number $k$ is derived here.
 
 Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
 The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
 Lemma 2.4 (`fq-2024-linzhou02172024-lem-2.4`). -/
 public theorem tsum_inv_pow_gibonacciPoly_succ_sub_odd {x : ℝ} (hx : 0 < x)
-    {g : ℕ → ℤ[X]} (hg : g = 𝔣 ∨ g = 𝔩) {k lam : ℕ} (hk : Odd k) (hlam : 0 < lam) :
+    {g : ℕ → ℤ[X]} (hg : g = 𝔣 ∨ g = 𝔩) {k lam : ℕ} (hlam : 0 < lam) :
     ∑' n : ℕ, (1 / aeval x (g (2 * n + 2)) ^ lam - 1 / aeval x (g (2 * n + 2 + 2 * k)) ^ lam) =
       ∑ r ∈ Finset.Icc 1 k, 1 / aeval x (g (2 * r)) ^ lam :=
   tsum_even_inv_pow_sub_nat_add hx hg k hlam

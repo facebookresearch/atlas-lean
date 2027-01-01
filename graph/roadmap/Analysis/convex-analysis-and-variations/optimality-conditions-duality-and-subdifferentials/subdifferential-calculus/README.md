@@ -2,6 +2,7 @@
 
 - [Subdifferential of a convex function](convex-subdifferential.md)
 - [Membership in the convex subdifferential](mem-convex-subdifferential-iff.md)
+- [Differentiability and singleton subdifferentials](differentiability-and-singleton-subdifferentials.md)
 - [Fermat's rule for convex functions](fermat-s-rule-for-convex-functions.md)
 - [Moreau–Rockafellar sum rule](moreau-rockafellar-sum-rule.md)
 - [Time-slice norm](slice-norm.md)

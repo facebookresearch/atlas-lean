@@ -348,6 +348,23 @@ private theorem no_cut_member {L : List ℕ} {x : ℕ → ℕ} (hx : x ≠ 0)
     obtain ⟨p, hp, hip⟩ := cover i
     exact (hi p hp hip).elim
 
+/-- A nonzero sequence belongs to the collection if, starting at every index `b`, its digits
+match the maximal block from `b` up to a first strictly smaller digit. -/
+public theorem mem_lStarCollection_of_forall_tail {L : List ℕ} {x : ℕ → ℕ} (hx : x ≠ 0)
+    (h : ∀ b, ∃ k, b ≤ k ∧ x k < maxLStarBlock L b k ∧
+      ∀ i, b ≤ i → i < k → x i = maxLStarBlock L b i) : x ∈ lStarCollection L := by
+  apply no_cut_member hx
+  rintro ⟨b, _, _, _, hge⟩
+  obtain ⟨k, hbk, hk, hp⟩ := h b
+  apply lex_incompatible (x := fun i => if i < b then 0 else x i)
+    (y := maxLStarBlock L b) ?_ hge
+  refine ⟨k, by simpa [not_lt.mpr hbk] using hk, ?_⟩
+  intro i hik
+  dsimp only
+  split
+  · exact (maxLStarBlock_of_lt ‹i < b›).symm
+  · exact hp i (by omega) hik
+
 /-- **Decomposition along $L^*$-blocks (Corollary 1).** Let $L$ and $\tilde L$ be a periodic
 Zeckendorf pair, let $E^*$ and $\tilde E^*$ be the collections determined by $L$ and $\tilde L$,
 and let $\varepsilon \in \tilde E^*$. Index coefficient functions from $1$. For $b \ge 0$, let

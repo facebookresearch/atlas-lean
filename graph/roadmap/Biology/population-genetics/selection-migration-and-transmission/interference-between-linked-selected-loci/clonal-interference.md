@@ -10,14 +10,42 @@ clones when beneficial mutations are common. Felsenstein (1974) argues that reco
 evolutionary advantage because it breaks down the random linkage disequilibrium that causes such
 interference in finite populations.
 
+## Depends on
+
+- [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
+  for parent choice proportional to positive fitnesses.
+- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/multinomial-distribution/multinomial.md)
+  for the offspring counts by parent.
+- [Two-locus linkage disequilibrium](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md).
+- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md).
+- [Finite haploid Wright–Fisher chain](two-locus-finite-wright-fisher-with-selection-an.md)
+  for the two-locus comparison without mutation.
+
+## Proof depends on
+
+- [Multinomial law of the offspring counts](../../../../Probability/distributions/discrete/multinomial-laws-and-agreement-coupled-labellings/has-law-fin-histogram.md)
+  for independent choices of parent with the same law.
+- [Fixation exclusivity for alleles in repulsion](hill-robertson-deficit-definition-and-r-0-lemmas.md)
+  when the haplotype carrying both alleles is initially absent and there is neither recombination nor
+  mutation.
+- [Recombination recursion](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
+  for the frequency of the haplotype carrying both alleles before sampling.
+- [Change in linkage disequilibrium](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-recombine.md)
+  in the recombination step alone.
+
+## Related topics
+
+- [Successional and concurrent regimes of beneficial mutations](successional-and-concurrent-mutation-regimes.md).
+- [Speed of adaptation in the common-effect model](speed-of-adaptation-under-mutation-selection-balance.md).
+
 ## Expansion
 
-A sound expansion first defines an asexual Wright–Fisher model with beneficial mutations of given
-rate and distribution of fitness increments, and then states, as separate pages:
+The remaining targets are:
 
+- an asexual Wright–Fisher model with beneficial mutations of given rate and distribution of fitness
+  increments;
 - the exact statement that, without recombination, two beneficial mutations that arise in different
-  lineages cannot both be fixed unless a further mutation produces a genotype carrying both, since an
-  absent genotype can arise only by mutation in an existing lineage;
+  lineages cannot both be fixed unless a further mutation produces a genotype carrying both;
 - the quantities Gerrish and Lenski (1998) derive for their model of clonal interference: the fixation
   probability of a beneficial mutation, the expected substitution rate, the expected selection coefficient
   of realized substitutions, the expected rate of fitness increase, and the probabilities that a

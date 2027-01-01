@@ -931,34 +931,7 @@ private theorem Merges.eq_of_nil_left {bs cs : List (ℝ × ℝ)} (h : Merges []
 
 private theorem Merges.mem {as bs cs : List (ℝ × ℝ)} (h : Merges as bs cs) :
     ∀ c ∈ cs, c ∈ as ∨ c ∈ bs ∨ ∃ a ∈ as, ∃ b ∈ bs, CoDirected a b ∧ c = a + b := by
-  induction h with
-  | leftDone bs => exact fun c hc ↦ Or.inr (Or.inl hc)
-  | rightDone as => exact fun c hc ↦ Or.inl hc
-  | left h tail ih =>
-    intro c hc
-    rcases List.mem_cons.1 hc with rfl | hc
-    · exact Or.inl List.mem_cons_self
-    · rcases ih c hc with h1 | h1 | ⟨a', ha', b', hb', hab, rfl⟩
-      · exact Or.inl (List.mem_cons_of_mem _ h1)
-      · exact Or.inr (Or.inl h1)
-      · exact Or.inr (Or.inr ⟨a', List.mem_cons_of_mem _ ha', b', hb', hab, rfl⟩)
-  | right h tail ih =>
-    intro c hc
-    rcases List.mem_cons.1 hc with rfl | hc
-    · exact Or.inr (Or.inl List.mem_cons_self)
-    · rcases ih c hc with h1 | h1 | ⟨a', ha', b', hb', hab, rfl⟩
-      · exact Or.inl h1
-      · exact Or.inr (Or.inl (List.mem_cons_of_mem _ h1))
-      · exact Or.inr (Or.inr ⟨a', ha', b', List.mem_cons_of_mem _ hb', hab, rfl⟩)
-  | both h tail ih =>
-    intro c hc
-    rcases List.mem_cons.1 hc with rfl | hc
-    · exact Or.inr (Or.inr ⟨_, List.mem_cons_self, _, List.mem_cons_self, h, rfl⟩)
-    · rcases ih c hc with h1 | h1 | ⟨a', ha', b', hb', hab, rfl⟩
-      · exact Or.inl (List.mem_cons_of_mem _ h1)
-      · exact Or.inr (Or.inl (List.mem_cons_of_mem _ h1))
-      · exact Or.inr (Or.inr ⟨a', List.mem_cons_of_mem _ ha', b', List.mem_cons_of_mem _ hb',
-          hab, rfl⟩)
+  induction h <;> grind
 
 private theorem Merges.forall_earlier {as bs cs : List (ℝ × ℝ)} (h : Merges as bs cs) {x : ℝ × ℝ}
     (ha : ∀ a ∈ as, Earlier x a) (hb : ∀ b ∈ bs, Earlier x b) : ∀ c ∈ cs, Earlier x c := by
@@ -1057,37 +1030,54 @@ private theorem getElem_vertsFrom (z : ℝ × ℝ) (cs : List (ℝ × ℝ)) (j :
 private theorem walkMergedEdges_time (f : ℕ) :
     ∀ (z : ℝ × ℝ) (as bs : List (ℝ × ℝ)), (walkMergedEdges f z as bs).time ≤ 50 * f + 1 := by
   induction f with
-  | zero =>
-    intro z as bs
-    simp [walkMergedEdges]
+  | zero => simp [walkMergedEdges]
   | succ f ih =>
-    intro z as bs
-    rcases as with _ | ⟨a, as⟩ <;> rcases bs with _ | ⟨b, bs⟩
-    · simp [walkMergedEdges]
-    · simp only [walkMergedEdges, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure]
-      have := ih (z + b) [] bs
-      omega
-    · simp only [walkMergedEdges, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure]
-      have := ih (z + a) as []
-      omega
-    · by_cases h1 : Earlier a b
-      · simp only [walkMergedEdges, h1, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure,
-          ite_true]
-        have := ih (z + a) as (b :: bs)
-        omega
-      · by_cases h2 : Earlier b a
-        · simp only [walkMergedEdges, h1, h2, TimeM.time_bind, TimeM.time_tick,
-            TimeM.time_pure, ite_true, ite_false]
-          have := ih (z + b) (a :: as) bs
-          omega
-        · simp only [walkMergedEdges, h1, h2, TimeM.time_bind, TimeM.time_tick,
-            TimeM.time_pure, ite_false]
-          have := ih (z + (a + b)) as bs
-          omega
+    rintro z (_ | ⟨a, as⟩) (_ | ⟨b, bs⟩) <;>
+      simp only [walkMergedEdges, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure]
+    · omega
+    all_goals exact (Nat.add_le_add_left (ih _ _ _) _).trans (by omega)
 
 private theorem cross_split (c : ℝ × ℝ) (x y u v : ℝ × ℝ) :
     cross c (x + y - (u + v)) = cross c (x - u) + cross c (y - v) := by
   rw [show x + y - (u + v) = (x - u) + (y - v) by abel, cross_add_right]
+
+/-- Let `V` periodically list the `n ≥ 3` distinct vertices of a strictly convex polygon
+counterclockwise, starting with an edge of least polar angle. For `0 ≤ t ≤ n`, suppose `c`
+follows edge `t - 1` in angular order if `t > 0` and precedes edge `t` if `t < n`. Then every
+vertex lies weakly left of `c` based at `V t`. -/
+private theorem IsCCW.supports {n : ℕ} {V : ℕ → ℝ × ℝ} (h : IsCCW n V)
+    (hmin : ∀ σ, ¬Earlier (edgeAt V σ) (edgeAt V 0)) {t : ℕ} (ht : t ≤ n) {c : ℝ × ℝ}
+    (h1 : 1 ≤ t → Earlier (edgeAt V (t - 1)) c) (h2 : t < n → Earlier c (edgeAt V t)) (τ : ℕ) :
+    0 ≤ cross c (V τ - V t) := by
+  suffices 0 ≤ cross (edgeAt V (t + n - 1)) c ∧ 0 ≤ cross c (edgeAt V t) from
+    h.extreme t this.1 this.2 τ
+  have hturn := h.turn_in t
+  rw [h.edgeAt_prev] at hturn ⊢
+  rcases Nat.eq_zero_or_pos t with rfl | ht0
+  · rw [ite_eq_left rfl] at hturn ⊢
+    exact sandwich_wrap_in (h2 h.pos) (h.lower_last hmin) (h.upper_first hmin) hturn
+  · rw [ite_eq_right ht0.ne'] at hturn ⊢
+    rcases ht.lt_or_eq with htn | rfl
+    · exact sandwich_mid (h1 ht0) (h2 htn) hturn
+    · have hlast : edgeAt V t = edgeAt V 0 := by simpa using h.edgeAt_add_n 0
+      rw [hlast] at hturn ⊢
+      exact sandwich_wrap_out (h1 ht0) (h.lower_last hmin) (h.upper_first hmin) hturn
+
+/-- For vertex sequences `VP` and `VQ`, suppose `c` goes from `VP s + VQ t` to `VP s' + VQ t'`
+and leaves the sequences weakly to its left when based at `VP s` and `VQ t`, respectively.
+If each edge of the walk from `VP s' + VQ t'` leaves every sum of input vertices weakly to its
+left and each listed vertex is such a sum, prepending `c` preserves both properties. -/
+private theorem walk_step {VP VQ : ℕ → ℝ × ℝ} {s t s' t' : ℕ} {c : ℝ × ℝ} {cs : List (ℝ × ℝ)}
+    (hz : VP s + VQ t + c = VP s' + VQ t') (hP : ∀ a, 0 ≤ cross c (VP a - VP s))
+    (hQ : ∀ b, 0 ≤ cross c (VQ b - VQ t))
+    (h : (∀ x ∈ (vertsFrom (VP s' + VQ t') cs).zip cs, ∀ a b,
+        0 ≤ cross x.2 (VP a + VQ b - x.1)) ∧
+      (∀ x ∈ vertsFrom (VP s' + VQ t') cs, ∃ a b, x = VP a + VQ b)) :
+    (∀ x ∈ (vertsFrom (VP s + VQ t) (c :: cs)).zip (c :: cs), ∀ a b,
+        0 ≤ cross x.2 (VP a + VQ b - x.1)) ∧
+      (∀ x ∈ vertsFrom (VP s + VQ t) (c :: cs), ∃ a b, x = VP a + VQ b) := by
+  simp only [vertsFrom, hz, List.zip_cons_cons, List.forall_mem_cons]
+  exact ⟨⟨fun a b ↦ by rw [cross_split]; exact add_nonneg (hP a) (hQ b), h.1⟩, ⟨s, t, rfl⟩, h.2⟩
 
 /-- The merge walk from vertex `s` of the first boundary and vertex `t` of the second: it lists
 the running sums of a merge of the remaining edges, every listed edge supports both boundaries
@@ -1107,48 +1097,6 @@ private theorem walk_spec {n m : ℕ} {VP VQ : ℕ → ℝ × ℝ} (hP : IsCCW n
         (∀ x ∈ (vertsFrom (VP s + VQ t) cs).zip cs, ∀ a b,
           0 ≤ cross x.2 (VP a + VQ b - x.1)) ∧
         (∀ x ∈ vertsFrom (VP s + VQ t) cs, ∃ a b, x = VP a + VQ b) := by
-  have hn := hP.pos
-  have hm := hQ.pos
-  have hPturn0 : 0 < cross (edgeAt VP (n - 1)) (edgeAt VP 0) := by
-    simpa using hP.turn_in 0
-  have hQturn0 : 0 < cross (edgeAt VQ (m - 1)) (edgeAt VQ 0) := by
-    simpa using hQ.turn_in 0
-  have hPprev : ∀ s, 1 ≤ s → edgeAt VP (s + n - 1) = edgeAt VP (s - 1) := by
-    intro s hs
-    rw [hP.edgeAt_prev, ite_eq_right (by omega)]
-  have hQprev : ∀ t, 1 ≤ t → edgeAt VQ (t + m - 1) = edgeAt VQ (t - 1) := by
-    intro t ht
-    rw [hQ.edgeAt_prev, ite_eq_right (by omega)]
-  have hPturn : ∀ s, 1 ≤ s → 0 < cross (edgeAt VP (s - 1)) (edgeAt VP s) := by
-    intro s hs
-    have := hP.turn (s - 1)
-    rwa [Nat.sub_add_cancel hs] at this
-  have hQturn : ∀ t, 1 ≤ t → 0 < cross (edgeAt VQ (t - 1)) (edgeAt VQ t) := by
-    intro t ht
-    have := hQ.turn (t - 1)
-    rwa [Nat.sub_add_cancel ht] at this
-  -- An edge of the first boundary emitted before the edge at `t` supports the second boundary
-  -- at `VQ t`, and symmetrically.
-  have hQsupp : ∀ s t, s < n → t < m →
-      (1 ≤ t → s < n → Earlier (edgeAt VQ (t - 1)) (edgeAt VP s)) →
-      Earlier (edgeAt VP s) (edgeAt VQ t) → ∀ b, 0 ≤ cross (edgeAt VP s) (VQ b - VQ t) := by
-    intro s t hs ht hinv h b
-    rcases Nat.eq_zero_or_pos t with rfl | ht0
-    · obtain ⟨h1, h2⟩ := sandwich_wrap_in h (hQ.lower_last hQmin) (hQ.upper_first hQmin)
-        hQturn0
-      exact hQ.extreme 0 (by simpa using h1) h2 b
-    · obtain ⟨h1, h2⟩ := sandwich_mid (hinv ht0 hs) h (hQturn t ht0)
-      exact hQ.extreme t (by rwa [hQprev t ht0]) h2 b
-  have hPsupp : ∀ s t, s < n → t < m →
-      (1 ≤ s → t < m → Earlier (edgeAt VP (s - 1)) (edgeAt VQ t)) →
-      Earlier (edgeAt VQ t) (edgeAt VP s) → ∀ a, 0 ≤ cross (edgeAt VQ t) (VP a - VP s) := by
-    intro s t hs ht hinv h a
-    rcases Nat.eq_zero_or_pos s with rfl | hs0
-    · obtain ⟨h1, h2⟩ := sandwich_wrap_in h (hP.lower_last hPmin) (hP.upper_first hPmin)
-        hPturn0
-      exact hP.extreme 0 (by simpa using h1) h2 a
-    · obtain ⟨h1, h2⟩ := sandwich_mid (hinv hs0 ht) h (hPturn s hs0)
-      exact hP.extreme s (by rwa [hPprev s hs0]) h2 a
   have hPdrop : ∀ s (hs : s < n), ar.drop s = edgeAt VP s :: ar.drop (s + 1) := by
     intro s hs
     rw [List.drop_eq_getElem_cons (by omega), har']
@@ -1163,176 +1111,76 @@ private theorem walk_spec {n m : ℕ} {VP VQ : ℕ → ℝ × ℝ} (hP : IsCCW n
     intro s t
     unfold edgeAt
     abel
+  have hend : ∀ f, ∃ cs, (walkMergedEdges f (VP n + VQ m) (ar.drop n) (br.drop m)).ret =
+      vertsFrom (VP n + VQ m) cs ∧ Merges (ar.drop n) (br.drop m) cs ∧
+      (∀ x ∈ (vertsFrom (VP n + VQ m) cs).zip cs, ∀ a b,
+        0 ≤ cross x.2 (VP a + VQ b - x.1)) ∧
+      (∀ x ∈ vertsFrom (VP n + VQ m) cs, ∃ a b, x = VP a + VQ b) := by
+    intro f
+    rw [List.drop_eq_nil_of_le har.le, List.drop_eq_nil_of_le hbr.le]
+    exact ⟨[], by cases f <;> simp [walkMergedEdges, vertsFrom], .leftDone [], by simp [vertsFrom],
+      by simp [vertsFrom]⟩
   induction f with
   | zero =>
     intro s t hs ht hf _ _
-    have hs' : s = n := by omega
-    have ht' : t = m := by omega
-    subst hs' ht'
-    refine ⟨[], ?_, ?_, by simp [vertsFrom], by simp [vertsFrom]⟩
-    · simp [walkMergedEdges, vertsFrom]
-    · rw [List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
-      exact Merges.leftDone []
+    obtain ⟨rfl, rfl⟩ : s = n ∧ t = m := by omega
+    exact hend 0
   | succ f ih =>
     intro s t hs ht hf hinv1 hinv2
-    rcases Nat.lt_or_ge s n with hsn | hsn <;> rcases Nat.lt_or_ge t m with htm | htm
+    rcases hs.lt_or_eq with hsn | rfl <;> rcases ht.lt_or_eq with htm | rfl
     · -- both boundaries have edges left
-      rw [hPdrop s hsn, hQdrop t htm]
-      have ha0 := hP.edgeAt_ne s
-      have hb0 := hQ.edgeAt_ne t
+      rw [hPdrop s hsn, hQdrop t htm, walkMergedEdges]
       by_cases h1 : Earlier (edgeAt VP s) (edgeAt VQ t)
-      · obtain ⟨cs, hw, hM, hG, hV⟩ := ih (s + 1) t (by omega) ht (by omega)
-          (fun _ _ ↦ h1)
+      · obtain ⟨cs, hw, hM, hG⟩ := ih (s + 1) t (by omega) ht (by omega) (fun _ _ ↦ h1)
           (fun ht1 hs1 ↦ earlier_trans (hinv2 ht1 hsn) (hP.sorted hPmin (by omega) hs1))
-        refine ⟨edgeAt VP s :: cs, ?_, Merges.left h1 (by rwa [hQdrop t htm] at hM), ?_, ?_⟩
-        · simp only [walkMergedEdges, h1, TimeM.ret_bind, TimeM.ret_pure, ite_true, vertsFrom]
-          rw [hPstep, ← hQdrop t htm, hw]
-        · intro x hx a b
-          simp only [vertsFrom, List.zip_cons_cons, List.mem_cons] at hx
-          rcases hx with rfl | hx
-          · rw [cross_split]
-            exact add_nonneg (hP.weak s a) (hQsupp s t hsn htm hinv2 h1 b)
-          · rw [hPstep] at hx
-            exact hG x hx a b
-        · intro x hx
-          simp only [vertsFrom, List.mem_cons] at hx
-          rcases hx with rfl | hx
-          · exact ⟨s, t, rfl⟩
-          · rw [hPstep] at hx
-            exact hV x hx
-      · by_cases h2 : Earlier (edgeAt VQ t) (edgeAt VP s)
-        · obtain ⟨cs, hw, hM, hG, hV⟩ := ih s (t + 1) hs (by omega) (by omega)
-            (fun hs1 ht1 ↦ earlier_trans (hinv1 hs1 htm) (hQ.sorted hQmin (by omega) ht1))
-            (fun _ _ ↦ h2)
-          refine ⟨edgeAt VQ t :: cs, ?_, Merges.right h2 (by rwa [hPdrop s hsn] at hM), ?_, ?_⟩
-          · simp only [walkMergedEdges, h1, h2, TimeM.ret_bind, TimeM.ret_pure, ite_true,
-              ite_false, vertsFrom]
-            rw [hQstep, ← hPdrop s hsn, hw]
-          · intro x hx a b
-            simp only [vertsFrom, List.zip_cons_cons, List.mem_cons] at hx
-            rcases hx with rfl | hx
-            · rw [cross_split]
-              exact add_nonneg (hPsupp s t hsn htm hinv1 h2 a) (hQ.weak t b)
-            · rw [hQstep] at hx
-              exact hG x hx a b
-          · intro x hx
-            simp only [vertsFrom, List.mem_cons] at hx
-            rcases hx with rfl | hx
-            · exact ⟨s, t, rfl⟩
-            · rw [hQstep] at hx
-              exact hV x hx
-        · have hcd := coDirected_of_not_earlier ha0 hb0 h1 h2
-          obtain ⟨cs, hw, hM, hG, hV⟩ := ih (s + 1) (t + 1) (by omega) (by omega) (by omega)
-            (fun _ ht1 ↦ hcd.earlier_left_iff.2 (hQ.sorted hQmin (by omega) ht1))
-            (fun _ hs1 ↦ hcd.symm.earlier_left_iff.2 (hP.sorted hPmin (by omega) hs1))
-          have hz : VP s + VQ t + (edgeAt VP s + edgeAt VQ t) = VP (s + 1) + VQ (t + 1) := by
-            unfold edgeAt
-            abel
-          refine ⟨(edgeAt VP s + edgeAt VQ t) :: cs, ?_, Merges.both hcd hM, ?_, ?_⟩
-          · simp only [walkMergedEdges, h1, h2, TimeM.ret_bind, TimeM.ret_pure, ite_false,
-              vertsFrom]
-            rw [hz, hw]
-          · intro x hx a b
-            simp only [vertsFrom, List.zip_cons_cons, List.mem_cons] at hx
-            rcases hx with rfl | hx
-            · rw [cross_split]
-              obtain ⟨r, hr, he⟩ := hcd.add_eq
-              obtain ⟨r', hr', he'⟩ := (by
-                obtain ⟨r, hr, he⟩ := hcd.symm.add_eq
-                exact ⟨r, hr, by rw [add_comm]; exact he⟩ :
-                ∃ r : ℝ, 0 < r ∧ edgeAt VP s + edgeAt VQ t = r • edgeAt VQ t)
-              refine add_nonneg ?_ ?_
-              · rw [he, cross_smul_left]
-                exact mul_nonneg hr.le (hP.weak s a)
-              · rw [he', cross_smul_left]
-                exact mul_nonneg hr'.le (hQ.weak t b)
-            · rw [hz] at hx
-              exact hG x hx a b
-          · intro x hx
-            simp only [vertsFrom, List.mem_cons] at hx
-            rcases hx with rfl | hx
-            · exact ⟨s, t, rfl⟩
-            · rw [hz] at hx
-              exact hV x hx
+        rw [hQdrop t htm] at hM hw
+        refine ⟨_, ?_, .left h1 hM, walk_step (hPstep s t) (hP.weak s)
+          (hQ.supports hQmin ht (hinv2 · hsn) fun _ ↦ h1) hG⟩
+        simp only [h1, TimeM.ret_bind, TimeM.ret_pure, ite_true, vertsFrom, hPstep, hw]
+      by_cases h2 : Earlier (edgeAt VQ t) (edgeAt VP s)
+      · obtain ⟨cs, hw, hM, hG⟩ := ih s (t + 1) hs (by omega) (by omega)
+          (fun hs1 ht1 ↦ earlier_trans (hinv1 hs1 htm) (hQ.sorted hQmin (by omega) ht1))
+          (fun _ _ ↦ h2)
+        rw [hPdrop s hsn] at hM hw
+        refine ⟨_, ?_, .right h2 hM, walk_step (hQstep s t)
+          (hP.supports hPmin hs (hinv1 · htm) fun _ ↦ h2) (hQ.weak t) hG⟩
+        simp only [h1, h2, TimeM.ret_bind, TimeM.ret_pure, ite_true, ite_false, vertsFrom,
+          hQstep, hw]
+      · have hcd := coDirected_of_not_earlier (hP.edgeAt_ne s) (hQ.edgeAt_ne t) h1 h2
+        obtain ⟨cs, hw, hM, hG⟩ := ih (s + 1) (t + 1) (by omega) (by omega) (by omega)
+          (fun _ ht1 ↦ hcd.earlier_left_iff.2 (hQ.sorted hQmin (by omega) ht1))
+          (fun _ hs1 ↦ hcd.symm.earlier_left_iff.2 (hP.sorted hPmin (by omega) hs1))
+        have hz : VP s + VQ t + (edgeAt VP s + edgeAt VQ t) = VP (s + 1) + VQ (t + 1) := by
+          rw [← add_assoc, hPstep, hQstep]
+        obtain ⟨r, hr, he⟩ := hcd.add_eq
+        obtain ⟨r', hr', he'⟩ := hcd.symm.add_eq
+        refine ⟨_, ?_, .both hcd hM, walk_step hz (fun a ↦ ?_) (fun b ↦ ?_) hG⟩
+        · simp only [h1, h2, TimeM.ret_bind, TimeM.ret_pure, ite_false, vertsFrom, hz, hw]
+        · rw [he, cross_smul_left]
+          exact mul_nonneg hr.le (hP.weak s a)
+        · rw [add_comm, he', cross_smul_left]
+          exact mul_nonneg hr'.le (hQ.weak t b)
     · -- only the first boundary has edges left
-      have htm' : t = m := by omega
-      subst htm'
-      rw [hPdrop s hsn, List.drop_eq_nil_of_le (show br.length ≤ t by omega)]
-      obtain ⟨cs, hw, hM, hG, hV⟩ := ih (s + 1) t (by omega) le_rfl (by omega)
+      obtain ⟨cs, hw, hM, hG⟩ := ih (s + 1) t (by omega) le_rfl (by omega)
         (fun _ h ↦ absurd h (lt_irrefl _))
         (fun ht1 hs1 ↦ earlier_trans (hinv2 ht1 hsn) (hP.sorted hPmin (by omega) hs1))
-      rw [List.drop_eq_nil_of_le (show br.length ≤ t by omega)] at hM hw
-      have hcs := hM.eq_of_nil_right
-      refine ⟨edgeAt VP s :: cs, ?_, by rw [hcs]; exact Merges.rightDone _, ?_, ?_⟩
-      · simp only [walkMergedEdges, TimeM.ret_bind, TimeM.ret_pure, vertsFrom]
-        rw [hPstep, hw]
-      · intro x hx a b
-        simp only [vertsFrom, List.zip_cons_cons, List.mem_cons] at hx
-        rcases hx with rfl | hx
-        · rw [cross_split]
-          refine add_nonneg (hP.weak s a) ?_
-          obtain ⟨h1, h2⟩ := sandwich_wrap_out (hinv2 (by omega) hsn) (hQ.lower_last hQmin)
-            (hQ.upper_first hQmin) hQturn0
-          have h1' : 0 ≤ cross (edgeAt VQ (t + t - 1)) (edgeAt VP s) := by
-            rw [hQprev t (by omega)]
-            exact h1
-          have hQt : edgeAt VQ t = edgeAt VQ 0 := by simpa using hQ.edgeAt_add_n 0
-          have h2' : 0 ≤ cross (edgeAt VP s) (edgeAt VQ t) := by
-            rw [hQt]
-            exact h2
-          exact hQ.extreme t h1' h2' b
-        · rw [hPstep] at hx
-          exact hG x hx a b
-      · intro x hx
-        simp only [vertsFrom, List.mem_cons] at hx
-        rcases hx with rfl | hx
-        · exact ⟨s, t, rfl⟩
-        · rw [hPstep] at hx
-          exact hV x hx
+      rw [List.drop_eq_nil_of_le hbr.le] at hM hw ⊢
+      rw [hPdrop s hsn, walkMergedEdges]
+      rw [hM.eq_of_nil_right] at hw hG
+      refine ⟨_, ?_, .rightDone _, walk_step (hPstep s t) (hP.weak s)
+        (hQ.supports hQmin le_rfl (hinv2 · hsn) fun h ↦ absurd h (lt_irrefl _)) hG⟩
+      simp only [TimeM.ret_bind, TimeM.ret_pure, vertsFrom, hPstep, hw]
     · -- only the second boundary has edges left
-      have hsn' : s = n := by omega
-      subst hsn'
-      rw [hQdrop t htm, List.drop_eq_nil_of_le (show ar.length ≤ s by omega)]
-      obtain ⟨cs, hw, hM, hG, hV⟩ := ih s (t + 1) le_rfl (by omega) (by omega)
+      obtain ⟨cs, hw, hM, hG⟩ := ih s (t + 1) le_rfl (by omega) (by omega)
         (fun hs1 ht1 ↦ earlier_trans (hinv1 hs1 htm) (hQ.sorted hQmin (by omega) ht1))
         (fun _ h ↦ absurd h (lt_irrefl _))
-      rw [List.drop_eq_nil_of_le (show ar.length ≤ s by omega)] at hM hw
-      have hcs := hM.eq_of_nil_left
-      refine ⟨edgeAt VQ t :: cs, ?_, by rw [hcs]; exact Merges.leftDone _, ?_, ?_⟩
-      · simp only [walkMergedEdges, TimeM.ret_bind, TimeM.ret_pure, vertsFrom]
-        rw [hQstep, hw]
-      · intro x hx a b
-        simp only [vertsFrom, List.zip_cons_cons, List.mem_cons] at hx
-        rcases hx with rfl | hx
-        · rw [cross_split]
-          refine add_nonneg ?_ (hQ.weak t b)
-          obtain ⟨h1, h2⟩ := sandwich_wrap_out (hinv1 (by omega) htm) (hP.lower_last hPmin)
-            (hP.upper_first hPmin) hPturn0
-          have h1' : 0 ≤ cross (edgeAt VP (s + s - 1)) (edgeAt VQ t) := by
-            rw [hPprev s (by omega)]
-            exact h1
-          have hPs : edgeAt VP s = edgeAt VP 0 := by simpa using hP.edgeAt_add_n 0
-          have h2' : 0 ≤ cross (edgeAt VQ t) (edgeAt VP s) := by
-            rw [hPs]
-            exact h2
-          exact hP.extreme s h1' h2' a
-        · rw [hQstep] at hx
-          exact hG x hx a b
-      · intro x hx
-        simp only [vertsFrom, List.mem_cons] at hx
-        rcases hx with rfl | hx
-        · exact ⟨s, t, rfl⟩
-        · rw [hQstep] at hx
-          exact hV x hx
-    · -- both boundaries are exhausted
-      have hs' : s = n := by omega
-      have ht' : t = m := by omega
-      subst hs' ht'
-      refine ⟨[], ?_, ?_, by simp [vertsFrom], by simp [vertsFrom]⟩
-      · rw [List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
-        simp [walkMergedEdges, vertsFrom]
-      · rw [List.drop_eq_nil_of_le (by omega), List.drop_eq_nil_of_le (by omega)]
-        exact Merges.leftDone []
+      rw [List.drop_eq_nil_of_le har.le] at hM hw ⊢
+      rw [hQdrop t htm, walkMergedEdges]
+      rw [hM.eq_of_nil_left] at hw hG
+      refine ⟨_, ?_, .leftDone _, walk_step (hQstep s t)
+        (hP.supports hPmin le_rfl (hinv1 · htm) fun h ↦ absurd h (lt_irrefl _)) (hQ.weak t) hG⟩
+      simp only [TimeM.ret_bind, TimeM.ret_pure, vertsFrom, hQstep, hw]
+    · exact hend _
 
 /-! ### Angularly sorted closed edge sequences bound strictly convex polygons -/
 
@@ -1349,116 +1197,77 @@ private theorem sorted_cross_pos (c : ℕ → ℝ × ℝ) (k : ℕ)
   have htot : ∑ l ∈ Finset.range k, t l = 0 := by
     simp only [ht]
     rw [← cross_sum_right, hsum, cross_zero_right]
-  have hsplit : ∀ a b, a ≤ b →
-      ∑ l ∈ Finset.range b, t l = ∑ l ∈ Finset.range a, t l + ∑ l ∈ Finset.Ico a b, t l :=
-    fun a b hab ↦ (Finset.sum_range_add_sum_Ico t hab).symm
-  have hsplit' : ∀ a b, a < b →
-      ∑ l ∈ Finset.Ico a b, t l = t a + ∑ l ∈ Finset.Ico (a + 1) b, t l :=
-    fun a b hab ↦ Finset.sum_eq_sum_Ico_succ_bot hab t
-  have hj2 : i < j → i + 2 ≤ j := by
-    intro hij
-    rcases Nat.lt_or_ge (i + 1) k with h | h
-    · rw [Nat.mod_eq_of_lt h] at hjn
-      omega
-    · omega
-  by_cases hu : upper (c i)
-  · have S1' : ∀ l < i, t l < 0 := by
-      intro l hl
-      have he := hsort l i hl hi
-      have hpos := cross_pos_of_earlier he (iff_of_true (upper_of_earlier he hu) hu)
-      simp only [ht]
-      rw [cross_swap]
+  -- In cyclic order strictly after `i`, once a cross product is nonpositive,
+  -- all subsequent ones are negative until we return to `i`.
+  have neg_after : ∀ l₀ l, l₀ < k → l < k →
+      (i < l₀ ∧ (l₀ < l ∨ l < i) ∨ l₀ < l ∧ l < i) → t l₀ ≤ 0 → t l < 0 := by
+    intro l₀ l hl₀ hl hord htl
+    have neg_of_same_half (hli : l < i) (hu : upper (c l) ↔ upper (c i)) : t l < 0 := by
+      rw [show t l = -cross (c l) (c i) from cross_swap _ _]
+      exact neg_neg_of_pos (cross_pos_of_earlier (hsort l i hli hi) hu)
+    by_cases hu : upper (c i)
+    · by_cases hli : l < i
+      · exact neg_of_same_half hli (iff_of_true (upper_of_earlier (hsort l i hli hi) hu) hu)
+      · have hl₀_not : ¬upper (c l₀) := fun h ↦ (cross_pos_of_earlier
+          (hsort i l₀ (by omega) hl₀) (iff_of_true hu h)).not_ge htl
+        have he := hsort l₀ l (by omega) hl
+        have hl_not : ¬upper (c l) := fun h ↦ hl₀_not (upper_of_earlier he h)
+        exact cross_neg_of_upper_lower hu (upper_neg_of_not (hne l₀ hl₀) hl₀_not)
+          (upper_neg_of_not (hne l hl) hl_not)
+          (cross_pos_of_earlier he (iff_of_false hl₀_not hl_not)) htl
+    · by_cases hil : i < l₀
+      · have he := hsort i l₀ hil hl₀
+        exact absurd (cross_pos_of_earlier he
+          (iff_of_false hu fun h ↦ hu (upper_of_earlier he h))) htl.not_gt
+      · by_cases hlu : upper (c l)
+        · have he := hsort l₀ l (by omega) hl
+          have hl₀u := upper_of_earlier he hlu
+          have := cross_neg_of_upper_lower (u := -c i) (a := -c l₀) (b := -c l)
+            (upper_neg_of_not (hne i hi) hu) (by rwa [neg_neg]) (by rwa [neg_neg])
+            (by rw [cross_neg_neg]; exact cross_pos_of_earlier he (iff_of_true hl₀u hlu))
+            (by rwa [cross_neg_neg])
+          rwa [cross_neg_neg] at this
+        · exact neg_of_same_half (by omega) (iff_of_false hlu hu)
+  -- The sum over the cyclic interval [i, j) is the difference of the two prefix sums,
+  -- even when the interval wraps around, since the total is zero.
+  set T := (Finset.range k).filter fun l ↦ i ≤ l ∧ l < j ∨ j < i ∧ (i ≤ l ∨ l < j) with hT
+  have hmem : ∀ l, l ∈ T ↔ l < k ∧ (i ≤ l ∧ l < j ∨ j < i ∧ (i ≤ l ∨ l < j)) := by
+    simp [hT]
+  have hsub : T ⊆ Finset.range k := Finset.filter_subset _ _
+  have hcompl := Finset.sum_sdiff (f := t) hsub
+  rw [htot] at hcompl
+  have hgoal : ∑ l ∈ Finset.range j, t l - ∑ l ∈ Finset.range i, t l = ∑ l ∈ T, t l := by
+    rcases lt_or_ge i j with h | h
+    · rw [Finset.sum_range_sub_sum_range h.le]
+      exact Finset.sum_congr (by ext l; simp [hmem]; omega) fun _ _ ↦ rfl
+    · have : ∑ l ∈ Finset.range i, t l - ∑ l ∈ Finset.range j, t l =
+          ∑ l ∈ Finset.range k \ T, t l := by
+        rw [Finset.sum_range_sub_sum_range h]
+        exact Finset.sum_congr (by ext l; simp [hmem]; omega) fun _ _ ↦ rfl
       linarith
-    have S1 : ∀ l l', i < l → l < l' → l' < k → t l ≤ 0 → t l' < 0 := by
-      intro l l' hil hll' hl' htl
-      have he1 := hsort i l hil (by omega)
-      have hl_not : ¬upper (c l) := fun h ↦ by
-        have := cross_pos_of_earlier he1 (iff_of_true hu h)
-        simp only [ht] at htl
-        linarith
-      have he2 := hsort l l' hll' hl'
-      have hl'_not : ¬upper (c l') := fun h ↦ hl_not (upper_of_earlier he2 h)
-      exact cross_neg_of_upper_lower hu (upper_neg_of_not (hne l (by omega)) hl_not)
-        (upper_neg_of_not (hne l' hl') hl'_not)
-        (cross_pos_of_earlier he2 (iff_of_false hl_not hl'_not)) htl
-    rcases Nat.lt_or_gt_of_ne hji with hlt | hgt
-    · have e1 := hsplit j i hlt.le
-      have := Finset.sum_neg (fun l hl ↦ S1' l (Finset.mem_Ico.1 hl).2)
-        (Finset.nonempty_Ico.2 hlt)
-      linarith
-    · have hj2' := hj2 hgt
-      have e1 := hsplit i j hgt.le
-      have e2 := hsplit' i j hgt
-      by_cases hall : ∀ l ∈ Finset.Ico (i + 1) j, 0 < t l
-      · have := Finset.sum_pos hall (Finset.nonempty_Ico.2 (by omega))
-        linarith
-      · push Not at hall
-        obtain ⟨l₀, hl₀, htl₀⟩ := hall
-        have hl₀' := Finset.mem_Ico.1 hl₀
-        have hneg : ∑ l ∈ Finset.Ico j k, t l < 0 :=
-          Finset.sum_neg (fun l hl ↦ S1 l₀ l (by omega)
-            (by have := (Finset.mem_Ico.1 hl).1; omega) (Finset.mem_Ico.1 hl).2 htl₀)
-            (Finset.nonempty_Ico.2 hj)
-        have hpre : ∑ l ∈ Finset.range i, t l ≤ 0 :=
-          Finset.sum_nonpos (fun l hl ↦ (S1' l (Finset.mem_range.1 hl)).le)
-        have e3 := hsplit j k hj.le
-        linarith
-  · have hlow := upper_neg_of_not (hne i hi) hu
-    have S2' : ∀ l, i < l → l < k → 0 < t l := by
-      intro l hil hl
-      have he := hsort i l hil hl
-      have hl_not : ¬upper (c l) := fun h ↦ hu (upper_of_earlier he h)
-      exact cross_pos_of_earlier he (iff_of_false hu hl_not)
-    have S2 : ∀ l l', l < l' → l' < i → t l ≤ 0 → t l' < 0 := by
-      intro l l' hll' hl'i htl
-      have he := hsort l' i hl'i hi
-      by_cases hl'u : upper (c l')
-      · have he2 := hsort l l' hll' (by omega)
-        have hlu := upper_of_earlier he2 hl'u
-        have hcross := cross_pos_of_earlier he2 (iff_of_true hlu hl'u)
-        have := cross_neg_of_upper_lower (u := -c i) (a := -c l) (b := -c l') hlow
-          (by rwa [neg_neg]) (by rwa [neg_neg]) (by rwa [cross_neg_neg])
-          (by rw [cross_neg_neg]; exact htl)
-        rwa [cross_neg_neg] at this
-      · have := cross_pos_of_earlier he (iff_of_false hl'u hu)
-        simp only [ht]
-        rw [cross_swap]
-        linarith
-    rcases Nat.lt_or_gt_of_ne hji with hlt | hgt
-    · have e1 := hsplit j i hlt.le
-      by_cases hex : ∃ l₀ < j, t l₀ ≤ 0
-      · obtain ⟨l₀, hl₀, htl₀⟩ := hex
-        have := Finset.sum_neg (fun l hl ↦ S2 l₀ l (by have := (Finset.mem_Ico.1 hl).1; omega)
-          (Finset.mem_Ico.1 hl).2 htl₀) (Finset.nonempty_Ico.2 hlt)
-        linarith
-      · push Not at hex
-        have e2 := hsplit i k hi.le
-        have e3 := hsplit' i k hi
-        have hpost : 0 ≤ ∑ l ∈ Finset.Ico (i + 1) k, t l :=
-          Finset.sum_nonneg (fun l hl ↦ (S2' l (by have := (Finset.mem_Ico.1 hl).1; omega)
-            (Finset.mem_Ico.1 hl).2).le)
-        rcases Nat.eq_zero_or_pos j with hj0 | hj0
-        · have hik : i + 1 < k := by
-            by_contra h
-            have h' : i + 1 = k := by omega
-            rw [h', Nat.mod_self] at hjn
-            exact hjn hj0
-          have hpost' : 0 < ∑ l ∈ Finset.Ico (i + 1) k, t l :=
-            Finset.sum_pos (fun l hl ↦ S2' l (by have := (Finset.mem_Ico.1 hl).1; omega)
-              (Finset.mem_Ico.1 hl).2) (Finset.nonempty_Ico.2 hik)
-          subst hj0
-          simp only [Finset.range_zero, Finset.sum_empty] at e1 ⊢
-          linarith
-        · have hpre : 0 < ∑ l ∈ Finset.range j, t l :=
-            Finset.sum_pos (fun l hl ↦ hex l (Finset.mem_range.1 hl))
-              ⟨0, Finset.mem_range.2 hj0⟩
-          linarith
-    · have hj2' := hj2 hgt
-      have e1 := hsplit i j hgt.le
-      have e2 := hsplit' i j hgt
-      have := Finset.sum_pos (fun l hl ↦ S2' l (by have := (Finset.mem_Ico.1 hl).1; omega)
-        (by have := (Finset.mem_Ico.1 hl).2; omega)) (Finset.nonempty_Ico.2 (by omega : i + 1 < j))
-      linarith
+  rw [hgoal]
+  by_cases hex : ∃ l₀ ∈ T, l₀ ≠ i ∧ t l₀ ≤ 0
+  · -- The complementary interval contains `j`, and every term in it is negative.
+    obtain ⟨l₀, hl₀, hne₀, htl₀⟩ := hex
+    rw [hmem] at hl₀
+    have hneg : ∑ l ∈ Finset.range k \ T, t l < 0 := by
+      refine Finset.sum_neg (fun l hl ↦ ?_) ⟨j, by simp [hmem]; omega⟩
+      simp only [Finset.mem_sdiff, Finset.mem_range, hmem] at hl
+      exact neg_after l₀ l hl₀.1 hl.1 (by omega) htl₀
+    linarith
+  · -- Apart from `i` all terms are positive, and the next edge belongs to the interval.
+    push Not at hex
+    have hnext : (i + 1) % k ∈ T ∧ (i + 1) % k ≠ i := by
+      rw [hmem]
+      by_cases h : i + 1 < k
+      · rw [Nat.mod_eq_of_lt h] at hjn ⊢
+        omega
+      · rw [show i + 1 = k by omega, Nat.mod_self] at hjn ⊢
+        omega
+    refine Finset.sum_pos' (fun l hl ↦ ?_) ⟨_, hnext.1, hex _ hnext.1 hnext.2⟩
+    rcases eq_or_ne l i with rfl | h
+    · exact hti.ge
+    · exact (hex l hl h).le
 
 /-! ### A point left of every edge of a convex polygon lies in its hull -/
 

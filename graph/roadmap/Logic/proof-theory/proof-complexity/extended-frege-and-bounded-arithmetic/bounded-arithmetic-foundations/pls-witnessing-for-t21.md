@@ -10,12 +10,20 @@ A *Polynomial Local Search* ($\mathrm{PLS}$) problem is specified by polynomial-
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [Ordinary induction in bounded arithmetic (IND)](../bounded-arithmetic-correspondences/buss-ind.md)
+- [Buss's base theory $\mathrm{BASIC}$](../bounded-arithmetic-correspondences/buss-basic.md)
+- [The standard model of Buss's language](../bounded-arithmetic-correspondences/buss-standard-model.md)
 - [Buss's witnessing theorem](../bounded-arithmetic-correspondences/buss-witnessing-theorem.md)
 
 ## Proof depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's theory $T^i_2$](../bounded-arithmetic-correspondences/buss-t2i.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [Ordinary induction in bounded arithmetic (IND)](../bounded-arithmetic-correspondences/buss-ind.md)
+- [Buss's base theory $\mathrm{BASIC}$](../bounded-arithmetic-correspondences/buss-basic.md)
+- [The standard model of Buss's language](../bounded-arithmetic-correspondences/buss-standard-model.md)
 - [Buss's witnessing theorem](../bounded-arithmetic-correspondences/buss-witnessing-theorem.md)
 - [Parikh's theorem for bounded arithmetic](parikh-theorem-for-bounded-arithmetic.md)
 

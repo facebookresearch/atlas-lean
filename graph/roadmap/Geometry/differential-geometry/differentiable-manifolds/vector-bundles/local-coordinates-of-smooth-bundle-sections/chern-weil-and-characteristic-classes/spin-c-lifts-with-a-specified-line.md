@@ -14,16 +14,16 @@ no choice of determinant isomorphism included in the data of the lift.
 - [The spin-c group and its determinant](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/spinc-group-and-exact-sequences.md)
 - [Hermitian line bundles](chern-class-of-hermitian-lines.md)
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/pin-and-spin-double-cover-exact-sequences.md)
+- [Spin structure on an oriented Riemannian manifold](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/spin-manifolds-and-dirac-operators/spin-structure-on-oriented-riemannian-manifold.md), for spin structures, used here with the oriented orthonormal frames of $TM\oplus L_{\mathbb R}$
 
 ## Proof depends on
 
 - [Principal bundles](principal-bundle-and-connection-form.md)
 - [The spin-c central quotient](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/spinc-group-and-exact-sequences.md)
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/pin-and-spin-double-cover-exact-sequences.md)
-
-## Expansion
-
-Identify the inverse image of the block rotations in the spin cover, then compare extension of the structure group with restriction to frames respecting the splitting. Stabilize in dimension one.
+- [Pin, Spin, reduced Spin, and Spin-c groups](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/pin-spin-and-spinc-groups-definitions.md), for products of even Clifford elements of orthogonal subspaces
+- [The spin circle and the squaring map](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/spin-circle-and-squaring.md), for the double cover of the rotations of $L_{\mathbb R}$
+- [Spin in dimension one](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/pin-spin-and-spin-c-groups/spin-in-dimension-one.md), for the case $n=1$
 
 ## Sources
 

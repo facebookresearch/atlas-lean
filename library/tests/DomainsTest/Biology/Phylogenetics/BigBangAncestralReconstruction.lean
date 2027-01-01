@@ -101,3 +101,29 @@ example {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S] (P : S → Measu
   obtain ⟨_, _, _, a, b, c, hab, hc₁, hcut, hall, _⟩ :=
     T.exists_uniform_leaf_tv_bound_of_not_bigBang P Y hY hc halfStem_not_bigBang
   exact ⟨a, b, c, hab, hc₁, fun n ↦ (hall n).trans hcut⟩
+
+/-! # Truncation and restriction tests for the unit-edge fork -/
+
+@[expose] public section
+
+open Phylogenetics.AncestralReconstruction
+
+-- The first tree has one leaf; after three additions there are four tips but only two
+-- distinguishable at depth one. Truncating at depth two instead retains every tip.
+example : forkTips 0 = {[0]} := by decide
+example : (forkTips 3).card = 4 := by decide
+example : (forkTips 3).image (List.take 1) = {[0], [1]} := by decide
+example : (forkTips 3).image (List.take 2) = forkTips 3 := by decide
+
+-- Each of the original configurations is retained when a new leaf is added.
+example (n : ℕ) : forkTips n ⊆ forkTips (n + 1) := forkTips_geometry.1 (Nat.le_succ n)
+
+open ProbabilityTheory.RootReconstruction
+open Domains.Biology.Phylogenetics.BigBang (IsRegularDiscrete)
+
+-- With two candidate states and communication between every pair, disjointness fails.
+example {Q : Matrix (Fin 2) (Fin 2) ℝ} (h : IsRegularDiscrete Q) :
+    ¬ (Set.univ : Set (Fin 2)).PairwiseDisjoint (reachableStates Q) := by
+  intro hd
+  have hs := (pairwiseDisjoint_reachableStates_iff h.2.2 _).mp hd
+  exact (by decide : (0 : Fin 2) ≠ 1) (hs (Set.mem_univ 0) (Set.mem_univ 1))

@@ -22,7 +22,6 @@ import Mathlib.Tactic.LinearCombination
 
 namespace QuadraticAlgebra
 open scoped TensorProduct
-private abbrev QI := QuadraticAlgebra ℚ (-1) 0
 private abbrev Ext (S : Type*) [CommRing S] [Algebra ℚ S] :=
   QuadraticAlgebra S (algebraMap ℚ S (-1)) (algebraMap ℚ S 0)
 

@@ -52,17 +52,22 @@ Compactness then gives finiteness on the closed disc and hence on the open disc.
 namespace MathlibExt.Analysis.Complex.FiniteZerosInDiscOfHolomorphicWanted
 
 /-- **A holomorphic function not identically zero has finitely many zeros in a disc.** Let
-$P \in \mathbb{C}$ and $r > 0$, write $D(P,r)$ for the open disc and $\overline{D}(P,r)$ for the
-closed disc of center $P$ and radius $r$, and let $f : \mathbb{C} \to \mathbb{C}$ be holomorphic
-on some open set containing $\overline{D}(P,r)$. If $f$ does not vanish identically on $D(P,r)$,
-then $f$ has only finitely many zeros in $D(P,r)$.
+$P \in \mathbb{C}$ and $r \in \mathbb{R}$, write $D(P,r)$ for the open disc and
+$\overline{D}(P,r)$ for the closed disc of center $P$ and radius $r$, and let
+$f : \mathbb{C} \to \mathbb{C}$ be holomorphic on some open set containing $\overline{D}(P,r)$.
+If $f$ does not vanish identically on $D(P,r)$, then $f$ has only finitely many zeros in $D(P,r)$.
+No positivity assumption on $r$ is needed: the non-vanishing hypothesis provides a point of
+$D(P,r)$, which forces $r > 0$.
+
+The MA-ProofBench statement below assumes $r > 0$ in addition; it is the special case of this
+theorem.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Functions of a complex
 variable; General properties of functions of one complex variable),
 `benchmark/level1/ma_proofbench_l1_26.lean` at openbmb/ma-proofbench@31bab4c.
 -/
 public theorem finite_zeros_in_ball_of_not_identically_zero
-    (f : ℂ → ℂ) (P : ℂ) (r : ℝ) (hr : 0 < r)
+    (f : ℂ → ℂ) (P : ℂ) (r : ℝ)
     (hhol : ∃ U : Set ℂ, IsOpen U ∧ Metric.closedBall P r ⊆ U ∧ DifferentiableOn ℂ f U)
     (hnot : ¬ ∀ z ∈ Metric.ball P r, f z = 0) :
     (Set.Finite {z : ℂ | z ∈ Metric.ball P r ∧ f z = 0}) := by
@@ -71,7 +76,7 @@ public theorem finite_zeros_in_ball_of_not_identically_zero
   push Not at hnot
   obtain ⟨w, hw, hfw⟩ := hnot
   have hne := ha.preimage_zero_mem_codiscreteWithin hfw (Metric.ball_subset_closedBall hw)
-    (Metric.isConnected_closedBall hr.le)
+    (Metric.isConnected_closedBall (Metric.pos_of_mem_ball hw).le)
   apply ((isCompact_closedBall P r).finite_sdiff_of_mem_codiscreteWithin hne).subset
   rintro z ⟨hz, hfz⟩
   exact ⟨Metric.ball_subset_closedBall hz, fun h => h hfz⟩

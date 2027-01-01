@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesLineGraphTriangleFreeDefs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarDefs
 public import CSLibExt.Computability.CookLevin
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
@@ -18,11 +19,13 @@ import Mathlib.Data.List.Sigma
 # SAT reduces to PARTITION INTO CLIQUES on line graphs of triangle-free graphs
 
 The reduction uses the line graph of a twice-subdivided VERTEX COVER instance.
+The same reduction works for monopolar graphs: the middle edges are independent,
+and the outer edges form one clique per original endpoint.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesLineGraphTriangleFree
 
-open PartitionIntoCliques BitstringEncoding
+open PartitionIntoCliques PartitionIntoCliquesMonopolar BitstringEncoding
 open Cslib.Complexity.Karp Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.DensestKSubgraph.Internal.CliqueCorrect
 
@@ -306,6 +309,30 @@ private theorem adj_gadget {f : Port es.length → Fin n} (hf : Represents es f)
   simp only [Graph, gadget, edgeGraph, SimpleGraph.fromRel_adj, ne_eq, inj.eq_iff, mem, symm,
     ← or_and_right, ← ne_iff_lt_or_gt, val, and_self_left]
 
+private theorem monopolar {N : ℕ} {G : SimpleGraph (Fin N)} (e : Site m ≃ Fin N)
+    (f : Port m → Fin n) (adj : ∀ x y, G.Adj (e x) (e y) ↔ x ≠ y ∧ Contact f x y) :
+    IsMonopolar G := by
+  let A : Set (Fin N) := Set.range fun i => e (.inl i)
+  refine ⟨A, ?_, ?_⟩
+  · rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _ h
+    obtain ⟨hne, he⟩ := (adj (.inl i) (.inl j)).mp h
+    exact hne (congrArg Sum.inl (show i = j from he))
+  · have port (x : ↥Aᶜ) : ∃ p : Port m, e (.inr p) = x.val := by
+      obtain ⟨i | p, hx⟩ := e.surjective x.val
+      · exact (x.property ⟨i, hx⟩).elim
+      · exact ⟨p, hx⟩
+    choose p hp using port
+    have outer (x y : ↥Aᶜ) : (G.induce Aᶜ).Adj x y ↔ x ≠ y ∧ f (p x) = f (p y) := by
+      rw [SimpleGraph.induce_adj, ne_eq, ← Subtype.val_inj, ← hp x, ← hp y, adj,
+        e.injective.eq_iff]
+      rfl
+    rintro x y hxy ⟨w⟩
+    refine (outer x y).mpr ⟨hxy, ?_⟩
+    clear hxy
+    induction w with
+    | nil => rfl
+    | cons h _ ih => exact ((outer _ _).mp h).2.trans ih
+
 private theorem wellFormed {f : Port es.length → Fin n} (hf : Represents es f)
     (hne : ∀ i, f (i, false) ≠ f (i, true)) (hm : 0 < es.length) (k : ℕ) :
     LineGraphWellFormed (gadget es k) := by
@@ -369,13 +396,26 @@ private def convertInstance (p : DensestKSubgraphInstance) : PartitionIntoClique
   else if decide (p.2.1.length = 0) then gadget [(0, 1)] 1
   else gadget p.2.1 p.2.2.1
 
-private theorem edgelessYes : LineGraphWellFormed (gadget [(0, 1)] 1) ∧
-    PartitionIntoCliquesFeasible (gadget [(0, 1)] 1) := by
+private theorem edgelessYes :
+    (LineGraphWellFormed (gadget [(0, 1)] 1) ∧ PartitionIntoCliquesFeasible (gadget [(0, 1)] 1)) ∧
+      IsMonopolar (Graph (gadget [(0, 1)] 1)) := by
   let f : Port 1 → Fin 2 := fun p => if p.2 then 1 else 0
   have rep : Represents [(0, 1)] f := by intro i; fin_cases i; rfl
   have hne (i : Fin 1) : f (i, false) ≠ f (i, true) := by change (0 : Fin 2) ≠ 1; decide
+  refine ⟨?_, monopolar (numbering _) f (adj_gadget rep 1)⟩
   exact (gadget_iff rep hne (by decide) (by decide)).mpr
     ⟨{0}, rfl, fun _ => Or.inl (Finset.mem_singleton_self _)⟩
+
+private theorem represents_edgesOfBits (n : ℕ) (bits : List Bool) :
+    ∃ f : Port (edgesOfBits n bits).length → Fin n, Represents (edgesOfBits n bits) f ∧
+      ∀ i, f (i, false) < f (i, true) := by
+  let es := edgesOfBits n bits
+  have bounds (i : Fin es.length) : (es.get i).1 < (es.get i).2 ∧ (es.get i).2 < n :=
+    edge_increasing (List.get_mem es i)
+  let f : Port es.length → Fin n := fun (i, b) =>
+    if b then ⟨(es.get i).2, (bounds i).2⟩
+    else ⟨(es.get i).1, (bounds i).1.trans (bounds i).2⟩
+  exact ⟨f, fun _ => rfl, fun i => (bounds i).1⟩
 
 private theorem convert_correct {k : ℕ} {bits : List Bool} (hb : bits.length = (pairs n).length) :
     vertexCoverDec (encodeKG k n bits) = partitionIntoCliquesLineGraphTriangleFreeDec
@@ -390,20 +430,14 @@ private theorem convert_correct {k : ℕ} {bits : List Bool} (hb : bits.length =
     rintro ⟨s, hs, -⟩
     exact hk.not_ge (by simpa [hs] using Finset.card_le_univ s)
   rw [ite_eq_right hk]
-  let es := edgesOfBits n bits
-  have bounds (i : Fin es.length) : (es.get i).1 < (es.get i).2 ∧ (es.get i).2 < n :=
-    edge_increasing (List.get_mem es i)
-  let f : Port es.length → Fin n := fun (i, b) =>
-    if b then ⟨(es.get i).2, (bounds i).2⟩
-    else ⟨(es.get i).1, (bounds i).1.trans (bounds i).2⟩
-  have rep : Represents es f := fun _ => rfl
-  have lt (i : Fin es.length) : f (i, false) < f (i, true) := (bounds i).1
+  obtain ⟨f, rep, lt⟩ := represents_edgesOfBits n bits
   have cover (s : Finset (Fin n)) : KGVerify.SetOk .cover n bits s ↔
       ∀ i, f (i, false) ∈ s ∨ f (i, true) ∈ s := by
     constructor
     · intro h i
-      have he := (mem_edges hb (bounds i).1 (bounds i).2).mp (List.get_mem es i)
-      have ha : adjBits n bits (f (i, false)) (f (i, true)) = true := he
+      have he := List.get_mem (edgesOfBits n bits) i
+      rw [rep i] at he
+      have ha := (mem_edges hb (lt i) (f (i, true)).isLt).mp he
       simpa [KGVerify.Mode.ok, ha] using h _ _ (lt i)
     · intro h u v huv
       cases ha : adjBits n bits u v
@@ -414,7 +448,7 @@ private theorem convert_correct {k : ℕ} {bits : List Bool} (hb : bits.length =
   simp_rw [cover]
   split
   · rename_i hz
-    rw [iff_true_intro edgelessYes, iff_true]
+    rw [iff_true_intro edgelessYes.1, iff_true]
     obtain ⟨s, -, hs⟩ := Finset.exists_superset_card_eq (s := (∅ : Finset (Fin n)))
       (n := k) (by simp) (by simpa using Nat.le_of_not_lt hk)
     refine ⟨s, hs, fun i => ?_⟩
@@ -481,15 +515,21 @@ private theorem polyConvert : PolyRaw convertInstance := by
 open Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction (isPolyTime_cliqueToDensest)
 open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyIte polyIsEmpty)
 
-private theorem fromCover : Cslib.Complexity.PolyManyOneRed vertexCoverDec
-    partitionIntoCliquesLineGraphTriangleFreeDec := by
+-- Only the empty string and encoded converter outputs reach the target decision problem.
+private theorem fromSat {D : Cslib.Complexity.DecisionProblem} (empty : D [] = false)
+    (agree : ∀ n bits k,
+      let y := bitEncode (convertInstance (n, edgesOfBits n bits, k, k.choose 2))
+      partitionIntoCliquesLineGraphTriangleFreeDec y = D y) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec D := by
+  refine satDec_polyManyOneRed_cliqueDec.trans (cliqueDec_polyManyOneRed_indSetDec.trans
+    (indSetDec_polyManyOneRed_vertexCoverDec.trans ?_))
   obtain ⟨F, hF, spec⟩ := polyConvert
   -- The parser's failure output is empty. Never pass it to a raw map, which
   -- promises correctness only on genuine encodings.
   let run (x : List Bool) := if x.isEmpty then x else F x
   refine ⟨run ∘ cliqueToDensest,
     isPolyTime_cliqueToDensest.comp (polyIte polyIsEmpty polyId hF), fun x => ?_⟩
-  have bad : partitionIntoCliquesLineGraphTriangleFreeDec (run []) = false := rfl
+  have bad : D (run []) = false := empty
   simp only [Function.comp_apply, cliqueToDensest]
   cases hx : decodeKG x with
   | none => exact (kgDec_of_decodeKG_eq_none hx).trans bad.symm
@@ -505,7 +545,7 @@ private theorem fromCover : Cslib.Complexity.PolyManyOneRed vertexCoverDec
           cases bitEncode p.1 <;> rfl
         simp only [run, hne, Bool.false_eq_true, ↓reduceIte, spec]
       simp only [hb, ↓reduceIte, ok]
-      exact convert_correct hb
+      exact (convert_correct hb).trans (agree n bits k)
     · apply Bool.eq_iff_iff.mpr
       simp [hb, bad, vertexCoverDec, kgDec_encodeKG_eq_true]
 
@@ -519,7 +559,36 @@ class `gc_708`. -/
 public theorem satDec_polyManyOneRed_partitionIntoCliquesLineGraphTriangleFree :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec partitionIntoCliquesLineGraphTriangleFreeDec :=
-  satDec_polyManyOneRed_cliqueDec.trans (cliqueDec_polyManyOneRed_indSetDec.trans
-    (indSetDec_polyManyOneRed_vertexCoverDec.trans fromCover))
+  fromSat rfl (fun _ _ _ => rfl)
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesLineGraphTriangleFree
+
+namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolar
+
+open PartitionIntoCliquesLineGraphTriangleFree PartitionIntoCliques BitstringEncoding
+
+/-- **SAT reduces to PARTITION INTO CLIQUES on monopolar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Barbato and Bezzi (2021); Garey and Johnson (1979), [GT15];
+ISGCI, class `gc_1272`. -/
+public theorem satDec_polyManyOneRed_partitionIntoCliquesMonopolar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesMonopolarDec := by
+  refine fromSat rfl fun n bits k => ?_
+  apply Bool.eq_iff_iff.mpr
+  simp only [partitionIntoCliquesLineGraphTriangleFreeDec, partitionIntoCliquesMonopolarDec,
+    bitDecode_bitEncode, decide_eq_true_eq]
+  simp only [convertInstance, decide_eq_true_eq]
+  refine and_congr ?_ Iff.rfl
+  split
+  · simp [LineGraphWellFormed, MonopolarWellFormed, WellFormed]
+  split
+  · obtain ⟨⟨line, -⟩, mono⟩ := edgelessYes
+    exact iff_of_true line ⟨line.1, mono⟩
+  · rename_i hm
+    obtain ⟨f, rep, lt⟩ := represents_edgesOfBits n bits
+    have line := wellFormed rep (fun i => (lt i).ne) (Nat.pos_of_ne_zero hm) k
+    exact iff_of_true line ⟨line.1, monopolar (numbering _) f (adj_gadget rep k)⟩
+
+end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolar

@@ -111,14 +111,10 @@ private lemma volume_wellApproximableSet_of_summable {ψ : ℕ → ℝ}
     rw [ENNReal.tsum_mul_left, ← ENNReal.ofReal_tsum_of_nonneg hψ0 hs]
     exact ENNReal.mul_ne_top (by norm_num) ENNReal.ofReal_ne_top
   apply measure_eq_zero_iff_ae_notMem.mpr
-  filter_upwards [ae_finite_setOfPred_mem hsum] with x hx
+  filter_upwards [ae_eventually_notMem hsum] with x hx
   rintro ⟨hxI, hfreq⟩
-  have hf : ∃ᶠ q : ℕ in atTop, x ∈ denominatorCover ψ q :=
-    (hfreq.and_eventually (eventually_gt_atTop 0)).mono fun q ⟨h, hq⟩ ↦
-      (mem_denominatorCover hψ1 hq hxI).2 h
-  obtain ⟨b, hb⟩ := hx.bddAbove
-  obtain ⟨q, hq, hmem⟩ := frequently_atTop.mp hf (b + 1)
-  exact (not_le_of_gt (Nat.lt_of_succ_le hq)) (hb hmem)
+  obtain ⟨q, h, hq, hnot⟩ := (hfreq.and_eventually ((eventually_gt_atTop 0).and hx)).exists
+  exact hnot ((mem_denominatorCover hψ1 hq hxI).2 h)
 
 private noncomputable def rationalCentres (N : ℕ) : Finset ℝ := by
   classical
@@ -523,17 +519,11 @@ private lemma volume_tailCover_lower {ψ : ℕ → ℝ} (hψ0 : ∀ q, 0 ≤ ψ 
         exact mul_le_mul_right (volume_fresh_coarse ψ hm) _
       _ = volume (⋃ n, A n) := (measure_iUnion hdis (fun _ ↦ measurableSet_balls _ _)).symm
       _ ≤ _ := measure_mono hunion
-  let f (n : ℕ) : ℝ≥0 := Real.toNNReal (relativeRadius ψ (m + n) * (1 / 512))
-  have hf (n : ℕ) : (f n : ℝ) = relativeRadius ψ (m + n) * (1 / 512) :=
-    Real.coe_toNNReal _ (mul_nonneg (hnonneg n) (by norm_num))
-  have hsum' := ENNReal.tsum_coe_ne_top_iff_summable_coe.mp
-    (show (∑' n, (f n : ℝ≥0∞)) ≠ ∞ by exact hsum)
-  simp only [hf] at hsum'
   apply not_summable_relativeRadius hψ0 hψ hs
   apply (summable_nat_add_iff m).mp
-  convert hsum'.mul_right (512 : ℝ) using 1
-  ext n
-  ring_nf
+  apply (summable_mul_right_iff (by norm_num : (1 / 512 : ℝ) ≠ 0)).mp
+  refine (ENNReal.summable_toReal hsum).congr fun n ↦ ?_
+  rw [ENNReal.toReal_ofReal (mul_nonneg (hnonneg n) (by norm_num)), Nat.add_comm m]
 
 private lemma scale_tendsto : Tendsto scale atTop atTop :=
   scale_strictMono.tendsto_atTop
@@ -544,6 +534,14 @@ private lemma separation_tendsto : Tendsto (separation ∘ scale) atTop (𝓝 0)
   have hd : Tendsto (fun n : ℕ ↦ 2 * (scale n : ℝ) ^ 2) atTop atTop :=
     (tendsto_pow_atTop (by decide : 2 ≠ 0)).comp hn |>.const_mul_atTop (by norm_num)
   simpa only [separation, one_div, Function.comp_def] using tendsto_inv_atTop_zero.comp hd
+
+/-- A point in every tail cover lies in a fine ball at arbitrarily large scales. -/
+private lemma frequently_mem_fineBall {ψ : ℕ → ℝ} {x : ℝ} (hx : x ∈ ⋂ m, tailCover ψ m) :
+    ∃ᶠ n in atTop, ∃ c ∈ rationalCentres (scale n), x ∈ ball c (fineRadius ψ n) := by
+  refine frequently_atTop.mpr fun m ↦ ?_
+  obtain ⟨n, hn, hx'⟩ := mem_iUnion₂.mp (mem_iInter.mp hx m)
+  obtain ⟨c, hc, hxc⟩ := mem_iUnion₂.mp hx'
+  exact ⟨n, hn, c, hc, hxc⟩
 
 private lemma volume_wellApproximableSet_lower {ψ : ℕ → ℝ} (hψ0 : ∀ q, 0 ≤ ψ q)
     (hψ : Antitone ψ) (hs : ¬ Summable ψ) :
@@ -564,37 +562,21 @@ private lemma volume_wellApproximableSet_lower {ψ : ℕ → ℝ} (hψ0 : ∀ q,
     by_cases h1 : x = 1
     · exact Or.inr h1
     · left
-      have ht : ∀ m, x ∈ tailCover ψ m := mem_iInter.mp hx
-      have hr (ε : ℝ) (hε : 0 < ε) : ∃ m : ℕ, ∀ n ≥ m, separation (scale n) < ε :=
-        eventually_atTop.mp (separation_tendsto.eventually (gt_mem_nhds hε))
-      have hxI : x ∈ Ico (0 : ℝ) 1 := by
-        constructor
-        · by_contra! h
-          obtain ⟨m, hm⟩ := hr (-x) (neg_pos.mpr h)
-          obtain ⟨n, hn, hx'⟩ := mem_iUnion₂.mp (ht m)
-          obtain ⟨c, hc, hxc⟩ := mem_iUnion₂.mp hx'
-          have hc0 := (rationalCentres_subset hc).1
-          have hd := (mem_ball.mp hxc).trans_le (fineRadius_le ψ n)
-          rw [Real.dist_eq, abs_lt] at hd
-          linarith [hm n hn, hd.1]
-        · apply lt_of_le_of_ne _ h1
-          by_contra! h
-          obtain ⟨m, hm⟩ := hr (x - 1) (by linarith)
-          obtain ⟨n, hn, hx'⟩ := mem_iUnion₂.mp (ht m)
-          obtain ⟨c, hc, hxc⟩ := mem_iUnion₂.mp hx'
-          have hc1 := (rationalCentres_subset hc).2
-          have hd := (mem_ball.mp hxc).trans_le (fineRadius_le ψ n)
-          rw [Real.dist_eq, abs_lt] at hd
-          linarith [hm n hn, hd.2]
-      refine ⟨hxI, frequently_atTop.mpr ?_⟩
+      have ht := frequently_mem_fineBall hx
+      have hxI : x ∈ Icc (0 : ℝ) 1 := by
+        rw [← isClosed_Icc.closure_eq, Metric.mem_closure_iff]
+        intro ε hε
+        obtain ⟨n, ⟨c, hc, hxc⟩, hn⟩ :=
+          (ht.and_eventually (separation_tendsto.eventually (gt_mem_nhds hε))).exists
+        exact ⟨c, rationalCentres_subset hc,
+          ((mem_ball.mp hxc).trans_le (fineRadius_le ψ n)).trans hn⟩
+      refine ⟨⟨hxI.1, lt_of_le_of_ne hxI.2 h1⟩, frequently_atTop.mpr ?_⟩
       intro Q
-      obtain ⟨m, hm⟩ := eventually_atTop.mp
-        (scale_tendsto.eventually_ge_atTop (32 * Q))
-      obtain ⟨n, hn, hx'⟩ := mem_iUnion₂.mp (ht m)
-      obtain ⟨c, hc, hxc⟩ := mem_iUnion₂.mp hx'
+      obtain ⟨n, ⟨c, hc, hxc⟩, hn⟩ :=
+        (ht.and_eventually (scale_tendsto.eventually_ge_atTop (32 * Q))).exists
       obtain ⟨q, hq, hqN, p, _, rfl⟩ := mem_rationalCentres.mp hc
       have hq0 : (0 : ℝ) < q := by exact_mod_cast (by omega : 0 < q)
-      refine ⟨q, by have := hm n hn; omega, p, ?_⟩
+      refine ⟨q, by omega, p, ?_⟩
       push_cast
       have hd := (mem_ball.mp hxc).trans_le (fineRadius_le_approx ψ n)
       rw [Real.dist_eq] at hd
@@ -602,27 +584,11 @@ private lemma volume_wellApproximableSet_lower {ψ : ℕ → ℝ} (hψ0 : ∀ q,
   exact hL.trans <| (measure_mono hcover).trans (by simpa using
     (measure_union_le (μ := volume) (wellApproximableSet ψ) ({1} : Set ℝ)))
 
-private lemma not_summable_mul_index {ψ : ℕ → ℝ} (hψ0 : ∀ q, 0 ≤ ψ q) (hψ : Antitone ψ)
-    (hs : ¬ Summable ψ) {m : ℕ} (hm : 0 < m) : ¬ Summable (fun q ↦ ψ (m * q)) := by
-  intro hsum
-  let u (n : ℕ) := m * (n + 1)
-  have hu : StrictMono u := fun _ _ hij ↦ by
-    unfold u
-    exact Nat.mul_lt_mul_of_pos_left (by omega) hm
-  have hdiff : SuccDiffBounded 1 u := by
-    intro n
-    have he (k : ℕ) : u (k + 1) - u k = m := by simp [u, ← Nat.mul_sub_left_distrib]
-    simp only [he, one_nsmul]
-    exact le_rfl
-  apply hs
-  apply (summable_schlomilch_iff_of_nonneg hψ0 (fun _ _ _ h ↦ hψ h)
-    (fun n ↦ by dsimp [u]; positivity) hu one_ne_zero hdiff).mp
-  have hshift := (summable_nat_add_iff 1).mpr hsum
-  convert hshift.mul_left (m : ℝ) using 1
-  ext n
-  dsimp [u]
-  push_cast
-  ring
+/-- Write a rational over the product of its denominator and another rational's denominator. -/
+private lemma cast_rat_common_den (a b : ℚ) :
+    (a : ℝ) = ((a.num * b.den : ℤ) : ℝ) / (a.den * b.den : ℕ) := by
+  rw [Rat.cast_def, Int.cast_mul, Int.cast_natCast, Nat.cast_mul,
+    mul_div_mul_right _ _ (by exact_mod_cast b.pos.ne')]
 
 -- The map x ↦ (m x - A) / D sends the rational interval to the unit interval.
 -- An approximation there with denominator q pulls back to one with denominator m q.
@@ -636,21 +602,10 @@ private lemma volume_wellApproximableSet_inter_rat {ψ : ℕ → ℝ}
   let D : ℤ := b.num * a.den - A
   have hm : 0 < m := Nat.mul_pos a.pos b.pos
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
-  have ha' : (a : ℝ) = (A : ℝ) / m := by
-    rw [Rat.cast_def]
-    dsimp [A, m]
-    push_cast
-    have ha0 : (a.den : ℝ) ≠ 0 := by exact_mod_cast a.pos.ne'
-    have hb0 : (b.den : ℝ) ≠ 0 := by exact_mod_cast b.pos.ne'
-    field_simp
+  have ha' : (a : ℝ) = (A : ℝ) / m := cast_rat_common_den a b
   have hb' : (b : ℝ) = ((A : ℝ) + (D : ℝ)) / m := by
-    rw [Rat.cast_def]
-    dsimp [D, A, m]
-    push_cast
-    have ha0 : (a.den : ℝ) ≠ 0 := by exact_mod_cast a.pos.ne'
-    have hb0 : (b.den : ℝ) ≠ 0 := by exact_mod_cast b.pos.ne'
-    field_simp
-    ring
+    rw [← Int.cast_add, show A + D = b.num * a.den by exact add_sub_cancel ..]
+    simpa only [m, Nat.mul_comm b.den a.den] using cast_rat_common_den b a
   have hD : (0 : ℝ) < D := by
     have h : (a : ℝ) < b := by exact_mod_cast hab
     rw [ha', hb', div_lt_div_iff_of_pos_right hm'] at h
@@ -660,9 +615,11 @@ private lemma volume_wellApproximableSet_inter_rat {ψ : ℕ → ℝ}
   have hφ : Antitone φ := fun _ _ h ↦
     div_le_div_of_nonneg_right (hψ (Nat.mul_le_mul_left m h)) hD.le
   have hsφ : ¬ Summable φ := by
+    have : NeZero m := ⟨hm.ne'⟩
     intro h
-    apply not_summable_mul_index hψ0 hψ hs hm
-    simpa [φ, hD.ne'] using h.mul_right (D : ℝ)
+    apply hs
+    rw [← summable_indicator_mod_iff hψ ((0 : ℕ) : ZMod m), summable_indicator_mod_iff_summable]
+    simpa only [Nat.add_zero] using (summable_div_const_iff hD.ne').mp h
   let f (x : ℝ) := ((m : ℝ) * x - A) / (D : ℝ)
   have hpre : f ⁻¹' wellApproximableSet φ ⊆ wellApproximableSet ψ ∩ Ico (a : ℝ) b := by
     intro x hx
@@ -727,13 +684,8 @@ private lemma density_lower {ψ : ℕ → ℝ} (hψ0 : ∀ q, 0 ≤ ψ q)
     (hr : 0 < r) (hx₀ : r < x) (hx₁ : r < 1 - x) :
     ENNReal.ofReal (1 / 1024) ≤
       volume (wellApproximableSet ψ ∩ closedBall x r) / volume (closedBall x r) := by
-  have hrne : volume (closedBall x r) ≠ 0 := by
-    rw [Real.volume_closedBall]
-    exact (ENNReal.ofReal_pos.mpr (by positivity)).ne'
-  have hrfin : volume (closedBall x r) ≠ ∞ := by
-    rw [Real.volume_closedBall]
-    exact ENNReal.ofReal_ne_top
-  apply (ENNReal.le_div_iff_mul_le (Or.inl hrne) (Or.inl hrfin)).mpr
+  apply (ENNReal.le_div_iff_mul_le (Or.inl (measure_closedBall_pos volume x hr).ne')
+    (Or.inl measure_closedBall_lt_top.ne)).mpr
   obtain ⟨a, ha, hax⟩ := exists_rat_btwn (show x - r < x - r / 2 by linarith)
   obtain ⟨b, hbx, hb⟩ := exists_rat_btwn (show x + r / 2 < x + r by linarith)
   have ha₀ : 0 ≤ a := by
@@ -774,21 +726,8 @@ private lemma volume_wellApproximableSet_of_not_summable {ψ : ℕ → ℝ}
     obtain ⟨r, hr, hlt⟩ := (hnear.and hsmall).exists
     exact (not_le_of_gt hlt) (density_lower hψ0 hψ hs hr.1
       (hr.2.trans_le (min_le_left ..)) (hr.2.trans_le (min_le_right ..)))
-  have hnull' : volume (Ico (0 : ℝ) 1 \ W) = 0 := by
-    have hle : Ico (0 : ℝ) 1 \ W ⊆ (Ioo 0 1 \ W) ∪ {0} := by
-      intro x hx
-      rcases hx.1.1.lt_or_eq with h | h
-      · exact Or.inl ⟨⟨h, hx.1.2⟩, hx.2⟩
-      · exact Or.inr h.symm
-    exact le_antisymm ((measure_mono hle).trans (by
-      simpa [hnull] using (measure_union_le (μ := volume) (Ioo (0 : ℝ) 1 \ W) ({0} : Set ℝ))))
-      (zero_le)
   apply le_antisymm ((measure_mono hsub).trans_eq (by simp))
-  calc
-    1 = volume (Ico (0 : ℝ) 1) := by simp
-    _ = volume (W ∪ (Ico (0 : ℝ) 1 \ W)) := by rw [union_sdiff_cancel hsub]
-    _ ≤ volume W := by
-      simpa [hnull'] using measure_union_le (μ := volume) W (Ico (0 : ℝ) 1 \ W)
+  simpa using measure_mono_ae (ae_subset.mpr hnull)
 
 end Helpers
 

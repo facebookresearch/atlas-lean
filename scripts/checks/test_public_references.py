@@ -753,6 +753,7 @@ class CitationSlots(unittest.TestCase):
         for text in (
             "doi:10.1017/" + pii,
             "https://doi.org/10.1017/" + pii,
+            "doi:10.4153/" + pii,
             "https://www.sciencedirect.com/science/article/pii/" + pii,
         ):
             self.assertEqual(gate.scan(text, "text", citation_start=0), [])
@@ -763,6 +764,8 @@ class CitationSlots(unittest.TestCase):
             "DOI:10.1017/" + pii,
             "doi.org/10.1017/" + pii,
             "https://doi.org/10.9999/" + pii,
+            "doi:10.41530/" + pii,
+            "doi:10.4153x/" + pii,
             "/srv/cache/10.1017/" + pii,
             "http://www.sciencedirect.com/science/article/pii/" + pii,
             "https://sciencedirect.com/science/article/pii/" + pii,
@@ -1019,6 +1022,49 @@ class PublicUrlPaths(unittest.TestCase):
         for text in exempt:
             with self.subTest(text=text):
                 self.assertEqual(self.rules(text), [])
+
+    def test_one_reviewed_url_with_a_page_fragment(self):
+        self.assertEqual(
+            gate.REVIEWED_URLS, ("https://ac.cs.princeton.edu/home/AC.pdf",)
+        )
+        url = gate.REVIEWED_URLS[0]
+        for text in (
+            url,
+            url + "#page=12",
+            "[AC](" + url + "#page=12).",
+            "<" + url + "#page=3>",
+            "(" + url + "#page=7)",
+            "See " + url + "#page=1 and " + url + "#page=22.",
+            url + "#page=9, and more",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.rules(text), [])
+        host = "https://ac.cs.princeton.edu"
+        home = "/".join(["", "home", ""])
+        for text in (
+            host + home + "other.pdf#page=3",
+            url + ".bak#page=3",
+            "https://example.edu" + home + "AC.pdf#page=3",
+            url.replace("https://", "http://") + "#page=3",
+            url + "#page=x",
+            url + "#page=",
+            url + "#page=12x",
+            url + "#Page=12",
+            url + "#page=12&x=1",
+            url + "#page=1#page=2",
+            url + "#page=12)x",
+            "x" + url + "#page=3",
+            url.replace("https", "HTTPS", 1) + "#page=3",
+            url.replace("ac.cs", "AC.cs", 1) + "#page=3",
+        ):
+            with self.subTest(text=text):
+                self.assertIn("personal-workspace", self.rules(text))
+        # Outside prose the address is a literal value, checked as before.
+        for text in (url, url + "#page=12"):
+            with self.subTest(text=text, scope=None):
+                self.assertIn(
+                    "personal-workspace", self.rules(text, scope=None)
+                )
 
     def test_public_url_authority_forms(self):
         for host in (
@@ -3418,6 +3464,15 @@ class Repository(unittest.TestCase):
 
 
 class RemoteSnapshot(unittest.TestCase):
+    def setUp(self):
+        network = patch.object(
+            gate.urllib.request,
+            "urlopen",
+            side_effect=AssertionError("a test asked GitHub"),
+        )
+        network.start()
+        self.addCleanup(network.stop)
+
     def test_old_event_head_is_rejected(self):
         snapshot = {
             "base": {"sha": "a" * 40},
@@ -3450,23 +3505,67 @@ class RemoteSnapshot(unittest.TestCase):
             gate, "git", return_value=("b" * 40 + "\n").encode()
         ), patch.object(
             gate, "check_range", return_value={"commits": 1}
-        ):
-            with self.assertRaises(gate.IncompleteScan):
+        ), patch.object(gate, "comparison_count", return_value=1):
+            with self.assertRaisesRegex(gate.IncompleteScan, "PR content moved"):
                 gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
 
-    def test_commit_count_mismatch_is_not_success(self):
+    def scan(self, scanned, comparison, summary):
+        """check_pr on a pull request whose own "commits" is summary, with
+        scanned commits read here and GitHub answering comparison."""
         snapshot = {
             "base": {"sha": "a" * 40},
             "head": {"sha": "b" * 40, "ref": "topic"},
             "title": "Title",
             "body": "",
-            "commits": 870,
+            "commits": summary,
         }
-        with patch.object(gate, "get_pr", return_value=snapshot), patch.object(
+        asked = []
+
+        def answer(request, timeout):
+            asked.append(request.full_url)
+            body = snapshot if "/pulls/" in asked[-1] else comparison
+            return io.BytesIO(json.dumps(body).encode())
+
+        with patch.object(
+            gate.urllib.request, "urlopen", side_effect=answer
+        ), patch.object(
             gate, "git", return_value=("b" * 40 + "\n").encode()
-        ), patch.object(gate, "check_range", return_value={"commits": 250}):
-            with self.assertRaises(gate.IncompleteScan):
-                gate.check_pr(Path.cwd(), "example/repository", 1, "unused")
+        ), patch.object(
+            gate, "check_range", return_value={"commits": scanned}
+        ):
+            result = gate.check_pr(
+                Path.cwd(), "example/repository", 1, "unused"
+            )
+        return result, asked
+
+    def test_commit_count_is_that_of_the_whole_range(self):
+        # The pull request's own count can be smaller.
+        result, asked = self.scan(8, {"total_commits": 8}, summary=6)
+        self.assertEqual(result, {"commits": 8})
+        api = "https://api.github.com/repos/example/repository/"
+        self.assertEqual(
+            asked,
+            [
+                api + "pulls/1",
+                api + f"compare/{'a' * 40}...{'b' * 40}?per_page=1",
+                api + "pulls/1",
+            ],
+        )
+
+    def test_commit_count_mismatch_is_not_success(self):
+        for scanned, whole in ((250, 870), (6, 8), (9, 8)):
+            with self.subTest(scanned=scanned, whole=whole):
+                with self.assertRaisesRegex(gate.IncompleteScan, "count"):
+                    self.scan(scanned, {"total_commits": whole}, scanned)
+
+    def test_commit_count_must_be_a_number(self):
+        wrong = [{"total_commits": n} for n in (None, True, "1", -1)]
+        for comparison in ({}, [], *wrong):
+            with self.subTest(comparison=comparison):
+                with self.assertRaisesRegex(
+                    gate.IncompleteScan, "Incomplete commit range"
+                ):
+                    self.scan(1, comparison, 1)
 
     def test_head_changed_before_scan(self):
         snapshot = {

@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Algebra.Homology.ChainComplexAugmentation
 public import Mathlib.Algebra.Homology.Embedding.Restriction
+import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
 
 /-!
 # The kernel-augmented tail of a nonnegative resolution
@@ -137,43 +138,6 @@ lemma quasiIsoAt_zero_kernelTailAugmentation (π : Q ⟶ (single₀ C).obj M)
   exact (ShortComplex.exact_and_epi_g_iff_of_iso e).mpr
     ⟨exact_kernelLift_augmentation π, epi_kernelLift_augmentation π⟩
 
-private lemma exactAt_restriction_positive (Q : ChainComplex C ℕ) (n : ℕ)
-    (hQ : Q.ExactAt (n + 2)) :
-    (Q.restriction kernelTailEmbedding).ExactAt (n + 1) := by
-  have hQsc : (Q.sc' (n + 3) (n + 2) (n + 1)).Exact :=
-    (HomologicalComplex.exactAt_iff' Q (n + 3) (n + 2) (n + 1)
-      (ComplexShape.prev_eq' _ (ComplexShape.down_mk _ _ rfl))
-      (ComplexShape.next_eq' _ (ComplexShape.down_mk _ _ rfl))).mp hQ
-  apply (HomologicalComplex.exactAt_iff'
-    (Q.restriction kernelTailEmbedding)
-    (n + 2) (n + 1) n
-    (ComplexShape.prev_eq' _ (ComplexShape.down_mk _ _ rfl))
-    (ComplexShape.next_eq' _ (ComplexShape.down_mk _ _ rfl))).mpr
-  let e₁ : (Q.restriction kernelTailEmbedding).X (n + 2) ≅ Q.X (n + 3) :=
-    Q.restrictionXIso kernelTailEmbedding (kernelTailEmbedding_f (n + 2))
-  let e₂ : (Q.restriction kernelTailEmbedding).X (n + 1) ≅ Q.X (n + 2) :=
-    Q.restrictionXIso kernelTailEmbedding (kernelTailEmbedding_f (n + 1))
-  let e₃ : (Q.restriction kernelTailEmbedding).X n ≅ Q.X (n + 1) :=
-    Q.restrictionXIso kernelTailEmbedding (kernelTailEmbedding_f n)
-  let e : (Q.restriction kernelTailEmbedding).sc' (n + 2) (n + 1) n ≅
-      Q.sc' (n + 3) (n + 2) (n + 1) :=
-    ShortComplex.isoMk e₁ e₂ e₃
-      (by
-        change e₁.hom ≫ Q.d (n + 3) (n + 2) =
-          (Q.restriction kernelTailEmbedding).d (n + 2) (n + 1) ≫ e₂.hom
-        rw [Q.restriction_d_eq kernelTailEmbedding
-          (kernelTailEmbedding_f (n + 2)) (kernelTailEmbedding_f (n + 1))]
-        dsimp only [e₁, e₂]
-        simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id])
-      (by
-        change e₂.hom ≫ Q.d (n + 2) (n + 1) =
-          (Q.restriction kernelTailEmbedding).d (n + 1) n ≫ e₃.hom
-        rw [Q.restriction_d_eq kernelTailEmbedding
-          (kernelTailEmbedding_f (n + 1)) (kernelTailEmbedding_f n)]
-        dsimp only [e₂, e₃]
-        simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id])
-  exact (ShortComplex.exact_iff_of_iso e).mpr hQsc
-
 /-- An augmented quasi-isomorphism supplies an augmented quasi-isomorphism on its kernel tail. -/
 lemma quasiIso_kernelTailAugmentation (π : Q ⟶ (single₀ C).obj M) [QuasiIso π] :
     QuasiIso (kernelTailAugmentation π) := by
@@ -186,9 +150,11 @@ lemma quasiIso_kernelTailAugmentation (π : Q ⟶ (single₀ C).obj M) [QuasiIso
   | succ n =>
       apply (quasiIsoAt_iff_exactAt' (kernelTailAugmentation π) (n + 1)
         (exactAt_succ_single_obj (kernel (π.f 0)) n)).mpr
-      apply exactAt_restriction_positive
       have : QuasiIsoAt π (n + 2) := (inferInstance : QuasiIso π).quasiIsoAt (n + 2)
-      exact (exactAt_iff_of_quasiIsoAt π (n + 2)).mpr
+      have hQ := (exactAt_iff_of_quasiIsoAt π (n + 2)).mpr
         (exactAt_succ_single_obj M (n + 1))
+      rw [HomologicalComplex.exactAt_iff_isZero_homology]
+      exact hQ.isZero_homology.of_iso (Q.restrictionHomologyIso kernelTailEmbedding
+        (n + 2) (n + 1) n (by simp) (by simp) rfl rfl rfl (by simp) (by simp))
 
 end ChainComplex

@@ -221,17 +221,6 @@ theorem nwCost_cons_cons_le (a b : β) (xs ys : List β) :
   rw [nwCost_cons_cons]
   exact min_le_of_left_le (min_le_left _ _)
 
-private theorem nwCost_cons_cons_cases (a b : β) (xs ys : List β) :
-    nwCost c g (a :: xs) (b :: ys) = nwCost c g xs ys + c a b ∨
-      nwCost c g (a :: xs) (b :: ys) = nwCost c g xs (b :: ys) + g a ∨
-      nwCost c g (a :: xs) (b :: ys) = nwCost c g (a :: xs) ys + g b := by
-  rw [nwCost_cons_cons]
-  rcases min_choice (min (nwCost c g xs ys + c a b) (nwCost c g xs (b :: ys) + g a))
-      (nwCost c g (a :: xs) ys + g b) with h | h <;> rw [h]
-  · rcases min_choice (nwCost c g xs ys + c a b) (nwCost c g xs (b :: ys) + g a) with h' | h' <;>
-      simp [h']
-  · simp
-
 /-- **Costs are nonnegative.** If all substitution costs $c(x, y)$ and all indel costs $g(x)$ are
 nonnegative integers, then so is the Needleman–Wunsch cost $E(x, y)$ of any two sequences.
 
@@ -283,87 +272,54 @@ private theorem nwCost_triangle_aux (hc : ∀ x y, 0 ≤ c x y) (hg : ∀ x, 0 �
   have IH : ∀ xs' ys' zs' : List β, xs'.length + ys'.length + zs'.length < n →
       nwCost c g ys' zs' ≤ nwCost c g ys' xs' + nwCost c g xs' zs' :=
     fun xs' ys' zs' h => ih _ h xs' ys' zs' rfl
-  have N0 := nwCost_nonneg c g hc hg
   match ys, xs, zs with
+  | [], [], zs => simp [nwCost_nil_left]
   | y :: ys, [], zs =>
-    have h1 := nwCost_cons_left_le c g y ys zs
-    have h2 := IH [] ys zs (by simp at hn ⊢; omega)
-    have h3 : nwCost c g (y :: ys) [] = nwCost c g ys [] + g y := by
-      simp only [nwCost_nil_right, List.map_cons, List.sum_cons]; ring
-    omega
-  | y :: ys, x :: xs, zs =>
-    rcases nwCost_cons_cons_cases c g y x ys xs with h | h | h
-    · -- `y` is aligned with `x`
-      match zs with
-      | [] =>
-        have h1 : nwCost c g (y :: ys) [] = nwCost c g ys [] + g y := by
-          simp only [nwCost_nil_right, List.map_cons, List.sum_cons]; ring
-        have h2 : nwCost c g (x :: xs) [] = nwCost c g xs [] + g x := by
-          simp only [nwCost_nil_right, List.map_cons, List.sum_cons]; ring
-        have h3 := IH xs ys [] (by simp at hn ⊢; omega)
-        have h4 := hgap y x
-        omega
-      | z :: zs =>
-        rcases nwCost_cons_cons_cases c g x z xs zs with h' | h' | h'
-        · have h1 := nwCost_cons_cons_le c g y z ys zs
-          have h2 := IH xs ys zs (by simp at hn ⊢; omega)
-          have h3 := htri y x z
-          omega
-        · have h1 := nwCost_cons_left_le c g y ys (z :: zs)
-          have h2 := IH xs ys (z :: zs) (by simp at hn ⊢; omega)
-          have h3 := hgap y x
-          omega
-        · have h1 := nwCost_cons_right_le c g z (y :: ys) zs
-          have h2 := IH (x :: xs) (y :: ys) zs (by simp at hn ⊢; omega)
-          omega
-    · -- `y` is deleted
-      have h1 := nwCost_cons_left_le c g y ys zs
-      have h2 := IH (x :: xs) ys zs (by simp at hn ⊢; omega)
-      omega
-    · -- `x` is inserted
-      match zs with
-      | [] =>
-        have h1 := IH xs (y :: ys) [] (by simp at hn ⊢; omega)
-        have h2 : nwCost c g (x :: xs) [] = nwCost c g xs [] + g x := by
-          simp only [nwCost_nil_right, List.map_cons, List.sum_cons]; ring
-        have := hg x
-        omega
-      | z :: zs =>
-        rcases nwCost_cons_cons_cases c g x z xs zs with h' | h' | h'
-        · have h1 := nwCost_cons_right_le c g z (y :: ys) zs
-          have h2 := IH xs (y :: ys) zs (by simp at hn ⊢; omega)
-          have h3 := hgap z x
-          have h4 := hsymm z x
-          omega
-        · have h1 := IH xs (y :: ys) (z :: zs) (by simp at hn ⊢; omega)
-          have := hg x
-          omega
-        · have h1 := nwCost_cons_right_le c g z (y :: ys) zs
-          have h2 := IH (x :: xs) (y :: ys) zs (by simp at hn ⊢; omega)
-          omega
-  | [], [], zs =>
-    have h1 : nwCost c g [] ([] : List β) = 0 := by simp [nwCost_nil_left]
+    have := nwCost_cons_left_le c g y ys zs
+    have h := IH [] ys zs (by simp at hn ⊢; omega)
+    simp only [nwCost_nil_right, List.map_cons, List.sum_cons] at h ⊢
     omega
   | [], x :: xs, [] =>
-    have h1 : nwCost c g [] ([] : List β) = 0 := by simp [nwCost_nil_left]
-    have := N0 [] (x :: xs)
-    have := N0 (x :: xs) []
+    rw [nwCost_nil_left, List.map_nil, List.sum_nil]
+    exact add_nonneg (nwCost_nonneg c g hc hg _ _) (nwCost_nonneg c g hc hg _ _)
+  | y :: ys, x :: xs, [] =>
+    rw [nwCost_cons_cons]
+    have h₁ := IH xs ys [] (by simp at hn ⊢; omega)
+    have h₂ := IH (x :: xs) ys [] (by simp at hn ⊢; omega)
+    have h₃ := IH xs (y :: ys) [] (by simp at hn ⊢; omega)
+    have := hgap y x
+    have := hg x
+    simp only [nwCost_nil_right, List.map_cons, List.sum_cons] at h₁ h₂ h₃ ⊢
     omega
   | [], x :: xs, z :: zs =>
-    have hx : nwCost c g [] (x :: xs) = nwCost c g [] xs + g x := by
-      simp only [nwCost_nil_left, List.map_cons, List.sum_cons]; ring
-    have hz : nwCost c g [] (z :: zs) = nwCost c g [] zs + g z := by
-      simp only [nwCost_nil_left, List.map_cons, List.sum_cons]; ring
-    rcases nwCost_cons_cons_cases c g x z xs zs with h' | h' | h'
-    · have h2 := IH xs [] zs (by simp at hn ⊢; omega)
-      have h3 := hgap z x
-      have h4 := hsymm z x
-      omega
-    · have h2 := IH xs [] (z :: zs) (by simp at hn ⊢; omega)
-      have := hg x
-      omega
-    · have h2 := IH (x :: xs) [] zs (by simp at hn ⊢; omega)
-      omega
+    rw [nwCost_cons_cons]
+    have h₁ := IH xs [] zs (by simp at hn ⊢; omega)
+    have h₂ := IH xs [] (z :: zs) (by simp at hn ⊢; omega)
+    have h₃ := IH (x :: xs) [] zs (by simp at hn ⊢; omega)
+    have := hgap z x
+    have := hsymm z x
+    have := hg x
+    simp only [nwCost_nil_left, List.map_cons, List.sum_cons] at h₁ h₂ h₃ ⊢
+    omega
+  | y :: ys, x :: xs, z :: zs =>
+    have := IH xs ys zs (by simp at hn ⊢; omega)
+    have := IH xs ys (z :: zs) (by simp at hn ⊢; omega)
+    have := IH xs (y :: ys) zs (by simp at hn ⊢; omega)
+    have := IH xs (y :: ys) (z :: zs) (by simp at hn ⊢; omega)
+    have := IH (x :: xs) ys (z :: zs) (by simp at hn ⊢; omega)
+    have := IH (x :: xs) (y :: ys) zs (by simp at hn ⊢; omega)
+    -- Keep both costs as well as their minima: a gap can leave one alignment unchanged.
+    have := nwCost_cons_cons c g y x ys xs
+    have := nwCost_cons_cons c g x z xs zs
+    have := nwCost_cons_cons_le c g y z ys zs
+    have := nwCost_cons_left_le c g y ys (z :: zs)
+    have := nwCost_cons_right_le c g z (y :: ys) zs
+    have := htri y x z
+    have := hgap y x
+    have := hgap z x
+    have := hsymm z x
+    have := hg x
+    omega
 
 /-- **The triangle inequality for costs.** Given integer substitution costs $c$ and integer indel
 costs $g$, with Needleman–Wunsch cost $E$, suppose that $c$ and $g$ are nonnegative, that $c$ is
@@ -669,36 +625,6 @@ private theorem setDist_comm (hsymm : ∀ x y, d x y = d y x) (X Y : Finset (Opt
 private theorem setDist_singleton (a b : Option α) : setDist d {a} {b} = d a b := by
   simp [setDist]
 
-private theorem setDist_eq_zero_of_mem (hself : ∀ x, d x x = 0) {X : Finset (Option α)}
-    (h : none ∈ X) : setDist d X {none} = 0 :=
-  Nat.eq_zero_of_le_zero ((setDist_le h (Finset.mem_singleton_self _)).trans (hself none).le)
-
-private theorem seqDist_nil_cons (b : α) (ys : List α) :
-    seqDist d [] (b :: ys) = seqDist d [] ys + d (some b) none := by
-  simp only [seqDist, nwCost_nil_left, List.map_cons, List.sum_cons]
-  ring
-
-private theorem seqDist_cons_nil (a : α) (xs : List α) :
-    seqDist d (a :: xs) [] = seqDist d xs [] + d (some a) none := by
-  simp only [seqDist, nwCost_nil_right, List.map_cons, List.sum_cons]
-  ring
-
-private theorem seqDist_cons_cons (a b : α) (xs ys : List α) :
-    seqDist d (a :: xs) (b :: ys) =
-      min (min (seqDist d xs ys + d (some a) (some b)) (seqDist d xs (b :: ys) + d (some a) none))
-        (seqDist d (a :: xs) ys + d (some b) none) :=
-  nwCost_cons_cons _ _ a b xs ys
-
-private theorem ragDist_nil_cons (Y : Finset (Option α)) (B : List (Finset (Option α))) :
-    ragDist d [] (Y :: B) = ragDist d [] B + setDist d Y {none} := by
-  simp only [ragDist, nwCost_nil_left, List.map_cons, List.sum_cons, ragIndelCost]
-  ring
-
-private theorem ragDist_cons_nil (X : Finset (Option α)) (A : List (Finset (Option α))) :
-    ragDist d (X :: A) [] = ragDist d A [] + setDist d X {none} := by
-  simp only [ragDist, nwCost_nil_right, List.map_cons, List.sum_cons, ragIndelCost]
-  ring
-
 /-- **The edit distance is symmetric.** Let $d$ be a pseudometric with natural-number values on
 letters and indels: $d(x, x) = 0$, $d(x, y) = d(y, x)$ and $d(x, z) \le d(x, y) + d(y, z)$. Then its
 edit distance of sequences satisfies $e(x, y) = e(y, x)$ for all sequences $x, y$.
@@ -736,6 +662,20 @@ private theorem seqDist_step (d : PseudoMetric (Option α) ℕ) (a b : Option α
   · rw [List.reduceOption_cons_of_some, List.reduceOption_cons_of_some]
     exact nwCost_cons_cons_le _ _ x y _ _
 
+/-- Let `d` be a function with natural-number values on pairs of letters and indels such that
+`d none none = 0`. If `cs` chooses one element from each set of the RAG `A`, then the indel costs of
+the sets of `A` add up to at most the indel costs of the letters in `cs`. -/
+private theorem sum_ragIndelCost_le (h0 : d none none = 0) {cs : List (Option α)}
+    {A : List (Finset (Option α))} (h : List.Forall₂ (fun o X => o ∈ X) cs A) :
+    (A.map (ragIndelCost d)).sum ≤ (cs.reduceOption.map fun a => (d (some a) none : ℤ)).sum := by
+  induction h with
+  | nil => simp
+  | @cons o X cs A ho _ ih =>
+    have := setDist_le (d := d) ho (Finset.mem_singleton_self none)
+    rcases o with _ | a <;>
+      simp only [List.reduceOption_cons_of_none, List.reduceOption_cons_of_some, List.map_cons,
+        List.sum_cons, ragIndelCost] at ih ⊢ <;> omega
+
 private theorem ragDist_le_seqDist_aux (d : PseudoMetric (Option α) ℕ) :
     ∀ {cA : List (Option α)} {A : List (Finset (Option α))},
       List.Forall₂ (fun o X => o ∈ X) cA A →
@@ -746,61 +686,25 @@ private theorem ragDist_le_seqDist_aux (d : PseudoMetric (Option α) ℕ) :
   induction hA with
   | nil =>
     intro cB B hB
-    induction hB with
-    | nil => simp [ragDist, seqDist, nwCost_nil_left]
-    | @cons o Y cB B ho hB ih =>
-      rw [ragDist_nil_cons]
-      rcases o with _ | v
-      · rw [List.reduceOption_cons_of_none, setDist_eq_zero_of_mem d.refl ho]
-        simpa using ih
-      · rw [List.reduceOption_cons_of_some, List.reduceOption_nil, seqDist_nil_cons]
-        have := setDist_le (d := d) ho (Finset.mem_singleton_self none)
-        rw [List.reduceOption_nil] at ih
-        omega
+    simpa only [ragDist, seqDist, List.reduceOption_nil, nwCost_nil_left] using
+      sum_ragIndelCost_le (d.refl none) hB
   | @cons o X cA A ho hA ihA =>
     intro cB B hB
     induction hB with
     | nil =>
-      rw [ragDist_cons_nil]
-      rcases o with _ | u
-      · rw [List.reduceOption_cons_of_none, setDist_eq_zero_of_mem d.refl ho]
-        simpa using ihA List.Forall₂.nil
-      · rw [List.reduceOption_cons_of_some, List.reduceOption_nil, seqDist_cons_nil]
-        have := setDist_le (d := d) ho (Finset.mem_singleton_self none)
-        have := ihA List.Forall₂.nil
-        rw [List.reduceOption_nil] at this
-        omega
+      simpa only [ragDist, seqDist, List.reduceOption_nil, nwCost_nil_right] using
+        sum_ragIndelCost_le (d.refl none) (.cons ho hA)
     | @cons o' Y cB B ho' hB ihB =>
-      rcases o with _ | u
-      · rw [List.reduceOption_cons_of_none]
-        have h1 := nwCost_cons_left_le (ragSubCost d) (ragIndelCost d) X A (Y :: B)
-        have h2 := ihA (List.Forall₂.cons ho' hB)
-        have h3 := setDist_eq_zero_of_mem d.refl ho
-        simp only [ragDist, ragIndelCost] at h1 h2 ⊢
-        rw [h3] at h1
-        push_cast at h1
+      have h0 := d.refl none
+      have e1 := ihA hB
+      have e2 := ihA (.cons ho' hB)
+      have s1 := setDist_le (d := d) ho ho'
+      have s2 := setDist_le (d := d) ho (Finset.mem_singleton_self none)
+      have s3 := setDist_le (d := d) ho' (Finset.mem_singleton_self none)
+      rcases o with _ | u <;> rcases o' with _ | v <;>
+        simp only [ragDist, seqDist, ragSubCost, ragIndelCost, nwCost_cons_cons,
+          List.reduceOption_cons_of_none, List.reduceOption_cons_of_some] at e1 e2 ihB ⊢ <;>
         omega
-      · rcases o' with _ | v
-        · rw [List.reduceOption_cons_of_none]
-          have h1 := nwCost_cons_right_le (ragSubCost d) (ragIndelCost d) Y (X :: A) B
-          have h3 := setDist_eq_zero_of_mem d.refl ho'
-          simp only [ragDist, ragIndelCost] at h1 ihB ⊢
-          rw [h3] at h1
-          push_cast at h1
-          omega
-        · rw [List.reduceOption_cons_of_some, List.reduceOption_cons_of_some, seqDist_cons_cons]
-          have h1 := nwCost_cons_cons_le (ragSubCost d) (ragIndelCost d) X Y A B
-          have h2 := nwCost_cons_left_le (ragSubCost d) (ragIndelCost d) X A (Y :: B)
-          have h3 := nwCost_cons_right_le (ragSubCost d) (ragIndelCost d) Y (X :: A) B
-          have e1 := ihA hB
-          have e2 := ihA (List.Forall₂.cons ho' hB)
-          rw [List.reduceOption_cons_of_some] at e2
-          have s1 := setDist_le (d := d) ho ho'
-          have s2 := setDist_le (d := d) ho (Finset.mem_singleton_self none)
-          have s3 := setDist_le (d := d) ho' (Finset.mem_singleton_self none)
-          simp only [ragDist, ragSubCost, ragIndelCost] at h1 h2 h3 e1 e2 ihB ⊢
-          rw [List.reduceOption_cons_of_some] at ihB
-          refine le_min (le_min ?_ ?_) ?_ <;> omega
 
 /-- **Sequences in RAGs are no closer than the RAGs.** Let $d$ be a pseudometric with natural-number
 values on letters and indels: $d(x, x) = 0$, $d(x, y) = d(y, x)$ and
@@ -1106,19 +1010,14 @@ section Feasibility
 
 variable {d}
 
-private theorem reduceOption_of_forall₂_singleton :
-    ∀ (s : List α) (cs : List (Option α)),
-      List.Forall₂ (fun o X => o ∈ X) cs (s.map fun a => ({some a} : Finset (Option α))) →
-      cs.reduceOption = s
-  | [], cs, h => by
-    simp only [List.map_nil, List.forall₂_nil_right_iff] at h
-    subst h
-    rfl
-  | a :: s, cs, h => by
-    simp only [List.map_cons, List.forall₂_cons_right_iff] at h
-    obtain ⟨o, cs', ho, hcs', rfl⟩ := h
-    obtain rfl : o = some a := Finset.mem_singleton.mp ho
-    rw [List.reduceOption_cons_of_some, reduceOption_of_forall₂_singleton s cs' hcs']
+private theorem reduceOption_of_forall₂_singleton (s : List α) (cs : List (Option α))
+    (h : List.Forall₂ (fun o X => o ∈ X) cs (s.map fun a => ({some a} : Finset (Option α)))) :
+    cs.reduceOption = s := by
+  have h' : List.Forall₂ (· = ·) cs (s.map some) := by
+    simpa only [List.forall₂_map_right_iff, Finset.mem_singleton] using h
+  rw [List.forall₂_eq_eq_eq] at h'
+  rw [h', List.reduceOption, List.filterMap_map]
+  exact List.filterMap_some
 
 /-- The labelling with `xs` at the root and the labellings `χl`, `χr` on the two subtrees. -/
 private def joinLabelling (xs : List α) (χl χr : List Bool → List α) : List Bool → List α

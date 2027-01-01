@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/regular-sequences/entrywise-matrix-decisions.md"}], "id": "af_ecedaf0c2c6695c05d64278f", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/combinatorics-on-words/automatic-sequences/regular-sequences/entrywise-matrix-decisions.md"}], "id": "af_ecedaf0c2c6695c05d64278f", "object": [{"location": {"declaration": "MetaMathlibExt.tm2Decidable_kDigitMatrixProd_entries"}}]}

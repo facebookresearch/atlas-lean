@@ -53,7 +53,6 @@ example : ‖(1 / 2 : ℂ)‖ ≤ ‖(1 : ℂ →L[ℂ] ℂ)‖ * ‖(2 : ℂ)�
 /-- Solutions for the identity operator tend to `0` as `Λ → ∞`: here
 `Λ n = n + 1` and the solutions are `x n = 2 / (n + 2)`. -/
 example : Tendsto (fun n : ℕ => (2 : ℂ) / (n + 2 : ℂ)) atTop (𝓝 0) := by
-  have hΛ : ∀ n : ℕ, 0 < (n : ℝ) + 1 := fun n => by positivity
   have hΛtop : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop :=
     tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds
   have hx : ∀ n : ℕ, tikhonovOperator (1 : ℂ →L[ℂ] ℂ) ((n : ℝ) + 1)
@@ -69,6 +68,6 @@ example : Tendsto (fun n : ℕ => (2 : ℂ) / (n + 2 : ℂ)) atTop (𝓝 0) := b
     field_simp [hne]
     ring
   exact tendsto_tikhonov_solution_zero (A := (1 : ℂ →L[ℂ] ℂ)) (b := 2)
-    (Λ := fun n : ℕ => (n : ℝ) + 1) hΛ hΛtop _ hx
+    (Λ := fun n : ℕ => (n : ℝ) + 1) hΛtop _ hx
 
 end TikhonovRegularizationTests

@@ -24,43 +24,26 @@ namespace Cslib.SessionTypes.Endpoint
 
 open PiCalculus
 
-private theorem weaken_outName {n : Nat} {Δ : Context} {e d : Key}
-    {c u : Capability} {s : Protocol} {b : Name} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .sendName s)
-    (ha : e.name.ClosedAt n) (hb : b.ClosedAt n) (hd : d ∉ Δ)
-    (hp : HasType n ((Δ.insert e ⟨c.rank, s⟩).insert d u) p) :
-    HasType n (Δ.insert d u) (.out e.name b p) := by
+-- Raw and conversion typing share the lookup and continuation premises at each depth.
+theorem weaken_outName {T : Context → Proc → Prop} {p : Proc}
+    {Δ : Context} {e d : Key} {c u v : Capability}
+    (hc : Δ.lookup e = some c) (hd : d ∉ Δ)
+    (hp : T ((Δ.insert e v).insert d u) p) :
+    (Δ.insert d u).lookup e = some c ∧ T ((Δ.insert d u).insert e v) p := by
   have hne : e ≠ d := by
     intro h
     exact hd (h ▸ Finmap.mem_of_lookup_eq_some hc)
-  apply HasType.outName
-  · rw [Finmap.lookup_insert_of_ne _ hne]
-    exact hc
-  · exact hs
-  · exact ha
-  · exact hb
-  · rw [Finmap.insert_insert_of_ne (s := Δ) (a := e) (a' := d) hne] at hp
-    exact hp
+  rw [Finmap.lookup_insert_of_ne _ hne,
+    ← Finmap.insert_insert_of_ne (s := Δ) (a := e) (a' := d) hne]
+  exact ⟨hc, hp⟩
 
-private theorem weaken_inpName {n : Nat} {Δ : Context} {e d : Key}
-    {c u : Capability} {s : Protocol} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvName s)
-    (ha : e.name.ClosedAt n) (hd : d ∉ Δ)
-    (hp : HasType (n + 1)
-      ((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).insert
-        (Key.mapName (liftName 0) d) u) p) :
-    HasType n (Δ.insert d u) (.inp e.name p) := by
-  have hne : e ≠ d := by
-    intro h
-    exact hd (h ▸ Finmap.mem_of_lookup_eq_some hc)
-  apply HasType.inpName
-  · rw [Finmap.lookup_insert_of_ne _ hne]
-    exact hc
-  · exact hs
-  · exact ha
-  · rw [← Finmap.insert_insert_of_ne (s := Δ) (a := e) (a' := d) hne,
-      Context.lift_insert]
-    exact hp
+theorem weaken_inpName {T : Context → Proc → Prop} {p : Proc}
+    {Δ : Context} {e d : Key} {c u v : Capability}
+    (hc : Δ.lookup e = some c) (hd : d ∉ Δ)
+    (hp : T ((Context.lift 0 (Δ.insert e v)).insert (Key.mapName (liftName 0) d) u) p) :
+    (Δ.insert d u).lookup e = some c ∧ T (Context.lift 0 ((Δ.insert d u).insert e v)) p := by
+  rw [← Context.lift_insert] at hp
+  exact weaken_outName (T := fun Γ => T (Context.lift 0 Γ)) hc hd hp
 
 private theorem weaken_outEndpoint {n k : Nat} {Δ : Context} {e d z : Key}
     {c u : Capability} {t s : Protocol} {p : Proc}
@@ -84,27 +67,15 @@ private theorem weaken_outEndpoint {n k : Nat} {Δ : Context} {e d z : Key}
       ← Finmap.insert_insert_of_ne (s := Δ.erase d) (a := e) (a' := z) hez]
     exact hp
 
-private theorem weaken_inpEndpoint {n k : Nat} {Δ : Context} {e z : Key}
-    {c u : Capability} {r : Role} {t s : Protocol} {p : Proc}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvEndpoint r k t s)
-    (ha : e.name.ClosedAt n) (hz : z ∉ Δ)
-    (hp : HasType (n + 1)
-      (((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).insert ⟨.var 0, r⟩ ⟨k, t⟩).insert
-        (Key.mapName (liftName 0) z) u) p) :
-    HasType n (Δ.insert z u) (.inp e.name p) := by
-  have hez : e ≠ z := by
-    intro h
-    exact hz (h ▸ Finmap.mem_of_lookup_eq_some hc)
-  refine HasType.inpEndpoint ?_ hs ha ?_
-  · rw [Finmap.lookup_insert_of_ne _ hez]
-    exact hc
-  · rw [← Finmap.insert_insert_of_ne (s := Δ) (a := e) (a' := z) hez,
-      Context.lift_insert]
-    rw [Finmap.insert_insert_of_ne
-      (s := Context.lift 0 (Δ.insert e ⟨c.rank, s⟩))
-      (a := (⟨.var 0, r⟩ : Key)) (a' := Key.mapName (liftName 0) z)
-      (Key.lift_ne_bound z r).symm] at hp
-    exact hp
+theorem weaken_inpEndpoint {T : Context → Proc → Prop} {p : Proc}
+    {Δ : Context} {e z : Key} {c u v w : Capability} {r : Role}
+    (hc : Δ.lookup e = some c) (hz : z ∉ Δ)
+    (hp : T (((Context.lift 0 (Δ.insert e v)).insert ⟨.var 0, r⟩ w).insert
+      (Key.mapName (liftName 0) z) u) p) :
+    (Δ.insert z u).lookup e = some c ∧
+      T ((Context.lift 0 ((Δ.insert z u).insert e v)).insert ⟨.var 0, r⟩ w) p := by
+  rw [Finmap.insert_insert_of_ne _ (Key.lift_ne_bound z r).symm] at hp
+  exact weaken_inpName (T := fun Γ => T (Γ.insert ⟨.var 0, r⟩ w)) hc hz hp
 
 /-- An unused completed endpoint may be added through every current typing
 constructor. Scope and freshness are explicit; active weakening is not admitted. -/
@@ -115,14 +86,16 @@ theorem HasType.weaken_completed {n : Nat} {Δ : Context} {p : Proc}
   induction h generalizing z u with
   | nil hc hs => exact HasType.nil_insert (.nil hc hs) hu hscope
   | outName hc hs ha hb hp ih =>
-    exact weaken_outName hc hs ha hb hz
+    obtain ⟨hc', hp'⟩ := weaken_outName hc hz
       (ih (Context.fresh_insert_owned hz (Finmap.mem_of_lookup_eq_some hc)) hu hscope)
+    exact HasType.outName hc' hs ha hb hp'
   | @inpName n Δ e c s p hc hs ha hp ih =>
     have hz' := Context.fresh_lift_of_fresh
       (Context.fresh_insert_owned (c := (⟨c.rank, s⟩ : Capability))
         hz (Finmap.mem_of_lookup_eq_some hc))
     have hscope' := (closedAt_liftName_iff _ 0 (Nat.zero_le _) z.name).mpr hscope
-    exact weaken_inpName hc hs ha hz (ih hz' hu hscope')
+    obtain ⟨hc', hp'⟩ := weaken_inpName hc hz (ih hz' hu hscope')
+    exact HasType.inpName hc' hs ha hp'
   | @outEndpoint n Δ e d c k t s p hc hs ht hne ha hb hp ih =>
     have hzE : z ∉ Δ.erase d := fun hm => hz (Finmap.mem_erase.mp hm).2
     have heE := Finmap.mem_erase.mpr ⟨hne, Finmap.mem_of_lookup_eq_some hc⟩
@@ -140,7 +113,8 @@ theorem HasType.weaken_completed {n : Nat} {Δ : Context} {p : Proc}
       · exact Key.lift_ne_bound z r hm
       · exact hzL hm
     have hscope' := (closedAt_liftName_iff _ 0 (Nat.zero_le _) z.name).mpr hscope
-    exact weaken_inpEndpoint hc hs ha hz (ih hzI hu hscope')
+    obtain ⟨hc', hp'⟩ := weaken_inpEndpoint hc hz (ih hzI hu hscope')
+    exact HasType.inpEndpoint hc' hs ha hp'
   | par hd hp hq ihp ihq =>
     have hzL : z ∉ _ := fun hm => hz (Finmap.mem_union.mpr (Or.inl hm))
     have hzR : z ∉ _ := fun hm => hz (Finmap.mem_union.mpr (Or.inr hm))

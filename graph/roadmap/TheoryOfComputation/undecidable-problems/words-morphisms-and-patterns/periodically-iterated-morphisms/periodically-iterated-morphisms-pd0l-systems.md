@@ -13,14 +13,6 @@ that is, the letter at position $i$ is mapped by $h_k$ with $k \equiv i \pmod p$
 the limit $H^\omega(s) = \lim_{i \to \infty} H^i(s)$, a finite or infinite word, is the *PD0L word* it generates. The system is *productive* if $H^\omega(s)$ is infinite and
 *erasing* if some $h_i$ maps a letter to the empty word. D0L systems are the case $p = 1$; images of D0L words under letter-to-letter morphisms are the morphic words.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Endrullis and D. Hendriks, "On periodically iterated morphisms", in *Proceedings of the Joint Meeting of the 23rd EACSL Annual Conference on Computer Science Logic and the 29th Annual ACM/IEEE Symposium on Logic in Computer Science (CSL-LICS 2014)*, ACM, 2014, pp. 1–10, doi:10.1145/2603088.2603152; read in arXiv:1207.2336v1: Definition 1.1 in Section 1 ("D0L Systems with Periodic Control"), with the numbering of that version.

@@ -21,7 +21,7 @@ Proposition 6.3.2). Mathlib proves that, when $k$ is any field in which the orde
 is nonzero, every submodule of a module over $k[G]$ has a complementary submodule
 ([invariant complements](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Maschke.lean#L162 "MonoidAlgebra.Submodule.exists_isCompl")).
 
-For complex representations, see also [Maschke's theorem](../../finite-group-representations/maschke-decomposition.md).
+For complex representations, see also [Maschke's theorem](../../finite-group-representations/maschke-s-theorem/maschke-decomposition.md).
 
 ## Sources
 

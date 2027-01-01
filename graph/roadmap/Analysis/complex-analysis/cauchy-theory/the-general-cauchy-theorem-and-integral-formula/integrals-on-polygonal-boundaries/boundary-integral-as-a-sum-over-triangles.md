@@ -13,12 +13,21 @@ $$
 
 - [Oriented boundary integral of a polygonal set](oriented-boundary-integral-of-a-polygonal-set.md): each boundary carries the interior-left orientation.
 - [Convex hull of a finite planar point set](../../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md): each closed triangle is the convex hull of three noncollinear points of the complex plane.
+- [Closed segment in the plane](../../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/segment.md)
+- [Counterclockwise order of three complex points](../../../../../Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/orientation-and-area/is-ccw.md)
+- [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): continuity is needed on the edges where the integrals are taken.
 
 ## Proof depends on
 
-- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): use the affine parametrizations of the two directions of a common edge; substituting $1-t$ in one and reversing the tangent vector gives equal integrals with opposite signs.
-- [Oriented triangle area](../../../../../Geometry/discrete-geometry/part-01/convex-and-general-position-of-point-sets/oriented-triangle-area.md): counterclockwise vertex order puts the triangle interior to the left of each directed edge.
+- [A finite union of closed sets is closed](../../../../../Topology/topological-spaces/open-and-closed-sets/closed-sets-finite-union-closed.md)
+- [Oriented triangle area](../../../../../Geometry/discrete-geometry/part-01/convex-and-general-position-of-point-sets/oriented-triangle-area.md)
+- [Cyclic relabelling preserves counterclockwise order](../../../../../Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/orientation-and-area/cyclic.md)
+- [Shape parameter of a triangle](../../../../../Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/triangle-shape.md)
+- [The shape parameter of a counterclockwise triangle has positive imaginary part](../../../../../Geometry/euclidean-geometry/triangle-geometry/shape-parameters-of-triangles/orientation-and-area/triangle-shape-im-pos.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
+- [Lebesgue measure of a half-open interval](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md)
+- [Equality of box and Bochner integrals for continuous functions](../../../../../MeasureTheory/integration/bochner-integration-and-integrability/equality-of-box-and-bochner-integrals-for-contin/a-common-integral-on-a-rectangular-box.md)
 
 ## Expansion
 

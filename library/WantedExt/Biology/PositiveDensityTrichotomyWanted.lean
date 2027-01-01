@@ -26,15 +26,16 @@ public import Mathlib.Topology.Bases
 Consider the stochastic structured population model `X_{t+1} = A(X_t, ξ_{t+1}) X_t` on the
 nonnegative cone `[0, ∞)^n`, where the environments `ξ_t` are i.i.d. in a separable metric
 space, the matrix entries are continuous and nondecreasing in the population state (positive
-feedback), some power of every matrix at a strictly positive state is strictly positive
-(primitivity), and logarithmic moments are finite (assumptions A1–A5 of Schreiber). The
-low-density growth rate `r₀` and the high-density growth rate `rInfty` are the almost sure
-limits of `(1/t) log ‖A(0,ξ_t) ⋯ A(0,ξ_1)‖` and of `lim_{c→∞} (1/t) log ‖A(c1,ξ_t) ⋯ A(c1,ξ_1)‖`
-(deterministic by the subadditive ergodic theorem; the finite-density rates are nondecreasing
-in `c`). Then: if `r₀ > 0` every strictly positive trajectory has `‖X_t‖ → ∞` almost surely; if
-`rInfty < 0` every trajectory tends to `0` almost surely; if `r₀ < 0 < rInfty` then trajectories
-started small tend to `0` with probability arbitrarily close to `1` and trajectories started
-large have `‖X_t‖ → ∞` with probability arbitrarily close to `1`.
+feedback), for some `τ ≥ 1` the `τ`-th power of every matrix at a strictly positive state is
+strictly positive (primitivity), and logarithmic moments are finite (assumptions A1–A5 of
+Schreiber). The low-density growth rate `r₀` is the almost sure limit of
+`(1/t) log ‖A(0,ξ_t) ⋯ A(0,ξ_1)‖`. For `c ≥ 0` let `r c` be the almost sure limit of
+`(1/t) log ‖A(c1,ξ_t) ⋯ A(c1,ξ_1)‖`; it is nondecreasing in `c`, and the high-density growth rate
+`rInfty` is its limit as `c → ∞` (the almost sure limits are deterministic by the subadditive
+ergodic theorem). Then: if `r₀ > 0` every strictly positive trajectory has `‖X_t‖ → ∞` almost
+surely; if `rInfty < 0` every trajectory tends to `0` almost surely; if `r₀ < 0 < rInfty` then
+trajectories started small tend to `0` with probability arbitrarily close to `1` and trajectories
+started large have `‖X_t‖ → ∞` with probability arbitrarily close to `1`.
 
 ## Main definitions
 
@@ -76,8 +77,8 @@ attribute [local instance] Matrix.linftyOpNormedAddCommGroup
 identically distributed random variables in a separable metric space `E` with its Borel
 σ-algebra; (A2) the entries `A_ij(x, ξ)` are nonnegative for `x ≥ 0` and jointly continuous in
 `(x, ξ)` on `[0,∞)^n × E`; (A3) `A_ij(x, ξ) ≥ A_ij(y, ξ)` whenever `x ≥ y ≥ 0`; (A4)
-`A(x, ξ)^τ ≫ 0` for some `τ` and all `x ≫ 0` and `ξ ∈ E`; (A5) `𝔼 log⁺ ‖A(c 1, ξ_0)‖ < ∞` for
-every `c ≥ 0`, and there is `c₀ > 0` such that for every `c ≥ c₀` the co-norm of
+`A(x, ξ)^τ ≫ 0` for some `τ ≥ 1` and all `x ≫ 0` and `ξ ∈ E`; (A5) `𝔼 log⁺ ‖A(c 1, ξ_0)‖ < ∞`
+for every `c ≥ 0`, and there is `c₀ > 0` such that for every `c ≥ c₀` the co-norm of
 `A(c 1, ξ_τ) ⋯ A(c 1, ξ_1)` is positive almost surely and `log⁺` of its reciprocal is
 integrable. Vectors carry the sup norm and matrices the induced operator norm. Then there are
 deterministic growth rates `r₀ : EReal` (possibly `-∞`) and `rInfty : EReal` (possibly `+∞`),
@@ -88,6 +89,10 @@ every `X_0 ≫ 0`; if `rInfty < 0` then `X_t → 0` almost surely from every non
 probability at least `1 - ε` from `x ≤ c_ 1` and `‖X_t‖ → ∞` with probability at least `1 - ε`
 from `x ≥ cstar 1` (conditional probabilities given `X_0 = x` are probabilities over the
 environments for the trajectory from `x`).
+
+The source prints (A4) with `τ ≥ 0`. For `n = 1` and `τ = 0` the matrix `A(x, ξ)^τ` and the empty
+product in (A5) are the number `1`, so (A4) and the co-norm condition would hold for every `A`;
+`τ ≥ 1` is therefore required here.
 
 Sources: S. J. Schreiber, "A Dynamical Trichotomy for Structured Populations Experiencing
 Positive Density-Dependence in Stochastic Environments", Springer Proceedings in Mathematics
@@ -105,7 +110,7 @@ public theorem_wanted positiveDensity_trichotomy {n : ℕ} (hn : 0 < n)
       ({x : Fin n → ℝ | 0 ≤ x} ×ˢ univ))
     (hmono : ∀ x y : Fin n → ℝ, 0 ≤ x → 0 ≤ y → y ≤ x →
       ∀ e : E, ∀ i j, A y e i j ≤ A x e i j)
-    (hprim : ∃ τ : ℕ, (∀ x : Fin n → ℝ, (∀ i, 0 < x i) → ∀ e : E, ∀ i j,
+    (hprim : ∃ τ : ℕ, 0 < τ ∧ (∀ x : Fin n → ℝ, (∀ i, 0 < x i) → ∀ e : E, ∀ i j,
         0 < (A x e ^ τ) i j) ∧
       ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ c : ℝ, c₀ ≤ c →
         (∀ᵐ ω ∂P, 0 < conorm (matProduct A ξ (c • 1) τ ω)) ∧
@@ -163,7 +168,7 @@ public theorem_wanted positiveDensity_dichotomy_of_accessible {n : ℕ} (hn : 0 
       ({x : Fin n → ℝ | 0 ≤ x} ×ˢ univ))
     (hmono : ∀ x y : Fin n → ℝ, 0 ≤ x → 0 ≤ y → y ≤ x →
       ∀ e : E, ∀ i j, A y e i j ≤ A x e i j)
-    (hprim : ∃ τ : ℕ, (∀ x : Fin n → ℝ, (∀ i, 0 < x i) → ∀ e : E, ∀ i j,
+    (hprim : ∃ τ : ℕ, 0 < τ ∧ (∀ x : Fin n → ℝ, (∀ i, 0 < x i) → ∀ e : E, ∀ i j,
         0 < (A x e ^ τ) i j) ∧
       ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ c : ℝ, c₀ ≤ c →
         (∀ᵐ ω ∂P, 0 < conorm (matProduct A ξ (c • 1) τ ω)) ∧

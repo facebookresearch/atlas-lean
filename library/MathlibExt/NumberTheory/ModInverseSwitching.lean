@@ -58,7 +58,6 @@ def IsEuclidSwitchSeq (r : ℕ → ℕ) (s : ℕ → ℤ) (N : ℕ) : Prop :=
     ∀ i : ℕ, 1 ≤ i → i ≤ N →
       s (i + 1) * (r (i - 1) : ℤ) + s i * (r i : ℤ) = 1
 
-set_option linter.unusedVariables false in
 /-- **Bézout coefficients are modular inverses.** Let $m$ and $n$ be coprime positive integers,
 and let $x$ and $y$ be integers with $xm + yn = 1$. Then $xm \equiv 1 \pmod{n}$ and
 $yn \equiv 1 \pmod{m}$; that is, $x$ is an inverse of $m$ modulo $n$ and $y$ is an inverse of
@@ -67,13 +66,11 @@ $n$ modulo $m$.
 Source: Spiros Konstantogiannis, "The Euclidean Algorithm as a
 Sequence of Modular Inverse Switching Formulas", Lemma 1. -/
 theorem bezout_coeffs_are_inverses
-    (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (hcop : Nat.Coprime m n)
-    (x y : ℤ) (h : x * (m : ℤ) + y * (n : ℤ) = 1) :
+    (m n : ℕ) (x y : ℤ) (h : x * (m : ℤ) + y * (n : ℤ) = 1) :
     x * (m : ℤ) ≡ 1 [ZMOD (n : ℤ)] ∧
       y * (n : ℤ) ≡ 1 [ZMOD (m : ℤ)] := by
   simp [← h]
 
-set_option linter.unusedVariables false in
 /-- **Modular inverse switching.** Let $m$ and $n$ be positive integers with $\gcd(m, n) = 1$,
 and let $t$ be an integer with $\gcd(|t|, n) = 1$. Then $m = kn + t$ for some integer $k$ if
 and only if there are integers $x$ and $y$ with $xt \equiv 1 \pmod{n}$, $yn \equiv 1 \pmod{m}$
@@ -82,8 +79,7 @@ and $xm + yn = 1$.
 Source: Spiros Konstantogiannis, "The Euclidean Algorithm as a
 Sequence of Modular Inverse Switching Formulas", Lemma 2. -/
 theorem exists_eq_mul_add_iff_switching
-    (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (t : ℤ)
-    (hmn : Nat.Coprime m n) (htn : Nat.Coprime t.natAbs n) :
+    (m n : ℕ) (t : ℤ) (hmn : Nat.Coprime m n) :
     (∃ k : ℤ, (m : ℤ) = k * (n : ℤ) + t) ↔
       ∃ x y : ℤ, x * t ≡ 1 [ZMOD (n : ℤ)] ∧
         y * (n : ℤ) ≡ 1 [ZMOD (m : ℤ)] ∧
@@ -157,7 +153,6 @@ theorem IsEuclidSwitchSeq.neg_lt_two_mul_and_two_mul_le {r : ℕ → ℕ} {s : �
     have hr := hdesc i hi.le
     exact isLeastAbsInverse_succ_imp.switchingBounds (by omega) (by exact_mod_cast hp) h hlo hhi
 
-set_option linter.unusedVariables false in
 /-- **The Euclidean Bézout coefficients are least absolute inverses.** Let $m > n > 1$ be
 integers, write $g = \gcd(m, n)$, and let $(r_i)$, $(s_i)$ and $N$ be Euclidean switching data
 with $r_0 = m/g$ and $r_1 = n/g$. Then $s_2 m + s_1 n = g$, $s_2$ is the least absolute inverse
@@ -166,7 +161,7 @@ of $m/g$ modulo $n/g$, and $s_1$ is the least absolute inverse of $n/g$ modulo $
 Source: Spiros Konstantogiannis, "The Euclidean Algorithm as a
 Sequence of Modular Inverse Switching Formulas", Lemma 4. -/
 theorem euclid_bezout_coeffs_leastAbsInverse
-    (m n : ℕ) (h : n < m) (hn : 1 < n)
+    (m n : ℕ)
     (r : ℕ → ℕ) (s : ℕ → ℤ) (N : ℕ) (hseq : IsEuclidSwitchSeq r s N)
     (hr0 : r 0 = m / Nat.gcd m n) (hr1 : r 1 = n / Nat.gcd m n) :
     s 2 * (m : ℤ) + s 1 * (n : ℤ) = (Nat.gcd m n : ℤ) ∧

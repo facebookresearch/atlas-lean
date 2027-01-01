@@ -11,6 +11,7 @@ module
 public import CSLibExt.Databases.RelationalAlgebra
 public import CSLibExt.Databases.FunctionalDependencies
 public import Mathlib.Data.Finset.Powerset
+import CSLibExt.Databases.ClosureCertificates
 
 /-!
 # Lossless decompositions and normal forms
@@ -29,7 +30,9 @@ its projections onto the schemes (`joinProjections`).
   (`SatisfiesOn`, the projection of `F⁺` onto `S`).
 * **Boyce–Codd normal form**: `IsBCNF F S` says every nontrivial dependency `X → Y` derivable from
   `F` with `X, Y ⊆ S` has `X` a superkey of `S`; `isBCNF_iff` reduces it to the absence of a
-  violating `X ⊆ S`, which makes it decidable. `bcnfDecomposition F l S` is the BCNF decomposition
+  violating `X ⊆ S`, which makes it decidable. `isBCNF_of_card_le_two`: a scheme with at most two
+  attributes, none of them derivable from the empty set, is in BCNF.
+  `bcnfDecomposition F l S` is the BCNF decomposition
   algorithm: while a scheme has a violation `X` (found by enumerating the subsets of the attributes
   listed in `l`), split it into `X⁺ ∩ S` and `S \ (X⁺ \ X)`.
   `bcnfDecomposition_lossless`: the decomposition is lossless, by Heath's theorem at every split;
@@ -81,14 +84,10 @@ private theorem restrict_eq_restrict_iff {T : Finset A} {t u : Tuple A D} :
     funext a
     by_cases ha : a ∈ T <;> simp [ha, h a]
 
-private theorem mem_project {T : Finset A} {r : Finset (Tuple A D)} {t : Tuple A D} :
-    t ∈ project T r ↔ ∃ u ∈ r, u.restrict T = t := by
-  simp [project]
-
 private theorem project_self {S : Finset A} {r : Finset (Tuple A D)} (hr : IsOver S r) :
     project S r = r := by
   ext t
-  rw [mem_project]
+  rw [project, Finset.mem_image]
   constructor
   · rintro ⟨u, hu, rfl⟩
     rwa [(hr u hu).restrict_self]
@@ -108,8 +107,8 @@ theorem join_project_eq_of_holdsIn {R₁ R₂ : Finset A} {r : Finset (Tuple A D
   rw [mem_join_iff h₁ h₂]
   constructor
   · rintro ⟨ht, hu, hv⟩
-    obtain ⟨u, hu, hut⟩ := mem_project.mp hu
-    obtain ⟨v, hv, hvt⟩ := mem_project.mp hv
+    obtain ⟨u, hu, hut⟩ := Finset.mem_image.mp hu
+    obtain ⟨v, hv, hvt⟩ := Finset.mem_image.mp hv
     have hut' := restrict_eq_restrict_iff.mp hut
     have hvt' := restrict_eq_restrict_iff.mp hvt
     have huv : ∀ a ∈ R₁, u a = v a := h u hu v hv fun a ha => by
@@ -125,7 +124,7 @@ theorem join_project_eq_of_holdsIn {R₁ R₂ : Finset A} {r : Finset (Tuple A D
           rw [ht.eq_none hnot, (hr v hv).eq_none hnot]
     exact htv ▸ hv
   · intro ht
-    exact ⟨hr t ht, mem_project.mpr ⟨t, ht, rfl⟩, mem_project.mpr ⟨t, ht, rfl⟩⟩
+    exact ⟨hr t ht, Finset.mem_image.mpr ⟨t, ht, rfl⟩, Finset.mem_image.mpr ⟨t, ht, rfl⟩⟩
 
 /-- **Satisfying a set of dependencies on a scheme.** A relation $r$ satisfies a finite set $F$ of
 functional dependencies on a set $S$ of attributes when every dependency $X \to Y$ with
@@ -147,8 +146,8 @@ instance (F : Finset (FD A)) (S : Finset A) (r : Finset (Tuple A D)) :
 theorem SatisfiesOn.project {F : Finset (FD A)} {S T : Finset A} {r : Finset (Tuple A D)}
     (h : SatisfiesOn F S r) (hTS : T ⊆ S) : SatisfiesOn F T (project T r) := by
   intro X hXT Y hYT hXY t ht u hu hagree a ha
-  obtain ⟨t', ht', rfl⟩ := mem_project.mp ht
-  obtain ⟨u', hu', rfl⟩ := mem_project.mp hu
+  obtain ⟨t', ht', rfl⟩ := Finset.mem_image.mp ht
+  obtain ⟨u', hu', rfl⟩ := Finset.mem_image.mp hu
   have hagree' : ∀ b ∈ X, t' b = u' b := fun b hb => by
     simpa [hXT hb] using hagree b hb
   simpa [hYT ha] using h X (hXT.trans hTS) Y (hYT.trans hTS) hXY t' ht' u' hu' hagree' a ha
@@ -225,7 +224,8 @@ theorem derives_of_losslessJoin {F : Finset (FD A)} {R₁ R₂ : Finset A} {d₀
     rw [mem_join_iff (isOver_project hr Finset.subset_union_left)
       (isOver_project hr Finset.subset_union_right)]
     refine ⟨hover _ fun a => by by_cases ha : a ∈ R₁ <;> by_cases ha' : a ∈ C <;>
-      simp [m, t₁, ha, ha'], mem_project.mpr ⟨t₀, by simp, ?_⟩, mem_project.mpr ⟨t₁, by simp, ?_⟩⟩
+      simp [m, t₁, ha, ha'], Finset.mem_image.mpr ⟨t₀, by simp, ?_⟩,
+      Finset.mem_image.mpr ⟨t₁, by simp, ?_⟩⟩
     · exact restrict_eq_restrict_iff.mpr fun a ha => by simp [m, t₀, ha]
     · refine restrict_eq_restrict_iff.mpr fun a ha => ?_
       by_cases ha₁ : a ∈ R₁
@@ -417,6 +417,34 @@ theorem isBCNF_iff {F : Finset (FD A)} {S : Finset A} :
 
 instance (F : Finset (FD A)) (S : Finset A) : Decidable (IsBCNF F S) :=
   decidable_of_iff _ isBCNF_iff.symm
+
+omit [Fintype A] in
+/-- **Schemes with at most two attributes are in BCNF.** Let $F$ be a finite set of functional
+dependencies and $S$ a scheme with at most two attributes such that $F$ derives
+$\emptyset \to \{a\}$ for no attribute $a \in S$ (no attribute of $S$ is constant under $F$). Then
+$S$ is in Boyce–Codd normal form for $F$.
+
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 11.13; the formulation,
+with its hypothesis on constant attributes, is derived here. -/
+theorem isBCNF_of_card_le_two {F : Finset (FD A)} {S : Finset A} (hS : S.card ≤ 2)
+    (h : ∀ a ∈ S, ¬ Derives F ⟨∅, {a}⟩) : IsBCNF F S := by
+  intro X hXS Y hYS hXY
+  by_cases hYX : Y ⊆ X
+  · exact Or.inl hYX
+  right
+  obtain ⟨b, hbY, hbX⟩ := Finset.not_subset.mp hYX
+  have hXb : Derives F ⟨X, {b}⟩ := hXY.decompose (Finset.singleton_subset_iff.mpr hbY)
+  rcases Finset.eq_empty_or_nonempty X with rfl | ⟨a, haX⟩
+  · exact absurd hXb (h b (hYS hbY))
+  have hab : a ≠ b := fun e => hbX (e ▸ haX)
+  have hSab : S = {a, b} := (Finset.eq_of_subset_of_card_le
+    (Finset.insert_subset_iff.mpr ⟨hXS haX, Finset.singleton_subset_iff.mpr (hYS hbY)⟩)
+    (by rw [Finset.card_pair hab]; exact hS)).symm
+  refine hXb.union_left.decompose fun c hc => ?_
+  rw [hSab, Finset.mem_insert, Finset.mem_singleton] at hc
+  rcases hc with rfl | rfl
+  · exact Finset.mem_union_left _ haX
+  · exact Finset.mem_union_right _ (Finset.mem_singleton_self _)
 
 /-- **Candidate BCNF violations.** Given a list $l$ of attributes and a set $S$ of attributes, the
 candidate violations of BCNF in $S$ are all subsets of the set of attributes that occur in $l$ and
@@ -616,28 +644,6 @@ private theorem Derives.of_forall {F H : Finset (FD A)} (hH : ∀ g ∈ F, Deriv
   | _, .augment Z h => .augment Z (Derives.of_forall hH h)
   | _, .trans h₁ h₂ => .trans (Derives.of_forall hH h₁) (Derives.of_forall hH h₂)
 
-/-- The closure of `X` is contained in every set that contains `X` and is closed under `F`. -/
-private theorem attrClosure_subset_of_closed {F : Finset (FD A)} {X C : Finset A} (hX : X ⊆ C)
-    (hC : ∀ g ∈ F, g.lhs ⊆ C → g.rhs ⊆ C) : attrClosure F X ⊆ C := by
-  let t₀ : A → Bool := fun _ => true
-  let t₁ : A → Bool := fun a => decide (a ∈ C)
-  have hr : Satisfies ({t₀, t₁} : Set (A → Bool)) F := by
-    have key : ∀ g ∈ F, (∀ a ∈ g.lhs, t₀ a = t₁ a) → ∀ a ∈ g.rhs, t₀ a = t₁ a :=
-      fun g hg hl a ha => by
-        have : g.lhs ⊆ C := fun b hb => by simpa [t₀, t₁] using hl b hb
-        simpa [t₀, t₁] using hC g hg this ha
-    intro g hg t ht u hu hagree
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht hu
-    rcases ht with rfl | rfl <;> rcases hu with rfl | rfl
-    · exact fun _ _ => rfl
-    · exact key g hg hagree
-    · exact fun a ha => (key g hg (fun b hb => (hagree b hb).symm) a ha).symm
-    · exact fun _ _ => rfl
-  intro a ha
-  have := (derives_attrClosure F X).sound hr t₀ (by simp) t₁ (by simp)
-    (fun b hb => by simpa [t₀, t₁] using hX hb) a ha
-  simpa [t₀, t₁] using this
-
 /-- **Synthesis is dependency-preserving.** Let $F$ be a finite set of functional dependencies and
 $G$ a list of functional dependencies equivalent to $F$ (each derives every dependency of the
 other). Then for every set of attributes $K$, the decomposition synthesized from $G$ and $K$,
@@ -689,13 +695,13 @@ theorem synthesize_lossless {F : Finset (FD A)} {G : List (FD A)} (hG : Equivale
   rw [mem_joinProjections hr _ hsub, hcover]
   constructor
   · rintro ⟨ht, hall⟩
-    obtain ⟨u, hu, hut⟩ := mem_project.mp (hall K (by simp [synthesize]))
+    obtain ⟨u, hu, hut⟩ := Finset.mem_image.mp (hall K (by simp [synthesize]))
     -- `t` and `u` agree on a set containing `K` and closed under `G`, hence everywhere
     have hagree : attrClosure G.toFinset K ⊆ (Finset.univ.filter fun a => t a = u a) := by
       refine attrClosure_subset_of_closed (fun a ha => ?_) fun g hg hlhs a ha => ?_
       · simpa using (restrict_eq_restrict_iff.mp hut a ha).symm
       · have hgG := List.mem_toFinset.mp hg
-        obtain ⟨v, hv, hvt⟩ := mem_project.mp
+        obtain ⟨v, hv, hvt⟩ := Finset.mem_image.mp
           (hall (g.lhs ∪ g.rhs) (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨g, hgG, rfl⟩)))
         have hvt' := restrict_eq_restrict_iff.mp hvt
         have huv : ∀ b ∈ g.lhs, v b = u b := fun b hb => by
@@ -706,7 +712,7 @@ theorem synthesize_lossless {F : Finset (FD A)} {G : List (FD A)} (hG : Equivale
       simpa using hagree (hKG ▸ Finset.mem_univ a)
     exact htu ▸ hu
   · intro ht
-    exact ⟨hr t ht, fun S _ => mem_project.mpr ⟨t, ht, rfl⟩⟩
+    exact ⟨hr t ht, fun S _ => Finset.mem_image.mpr ⟨t, ht, rfl⟩⟩
 
 /-! ### Minimal covers and third normal form -/
 

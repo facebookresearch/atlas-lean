@@ -8,52 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Basic.ENNReal.Basic
-public import MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorff
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.CrouzeixConstant
 
 @[expose] public section
 
-open scoped ENNReal Matrix.Norms.L2Operator NNReal
+open scoped ENNReal
 
 namespace MathlibExt.Analysis.CrouzeixConstantWanted
 
 noncomputable section
-
-/-- Complex square matrices of natural dimension `n`. -/
-abbrev ComplexSquareMatrix (n : ℕ) := Matrix (Fin n) (Fin n) ℂ
-
-/-- The source-oriented numerical range `W(A) = {v† A v | ‖v‖ = 1}`.
-
-The canonical continuous-linear-map numerical range uses `inner (A v) v`.
-Applying it to the adjoint gives the source's `inner v (A v)` orientation. -/
-def matrixNumericalRange {n : ℕ} (A : ComplexSquareMatrix n) : Set ℂ :=
-  MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.numericalRange
-    (ContinuousLinearMap.adjoint (Matrix.toEuclideanCLM (𝕜 := ℂ) A))
-
-/-- `M` is the attained maximum of `|p|` on the numerical range of `A`. -/
-def IsNumericalRangePolynomialMaximum {n : ℕ}
-    (A : ComplexSquareMatrix n) (p : Polynomial ℂ) (M : ℝ≥0) : Prop :=
-  (∀ z ∈ matrixNumericalRange A, ‖p.eval z‖ ≤ (M : ℝ)) ∧
-    ∃ z ∈ matrixNumericalRange A, ‖p.eval z‖ = (M : ℝ)
-
-/-- A finite nonnegative constant satisfying Crouzeix's inequality in every
-positive finite dimension. The matrix norm is the Euclidean operator norm. -/
-def IsCrouzeixBound (C : ℝ≥0∞) : Prop :=
-  C ≠ ⊤ ∧
-    ∀ (n : ℕ), 0 < n →
-      ∀ (A : ComplexSquareMatrix n) (p : Polynomial ℂ),
-        ∃ M : ℝ≥0,
-          IsNumericalRangePolynomialMaximum A p M ∧
-            ENNReal.ofReal ‖Polynomial.aeval A p‖ ≤ C * (M : ℝ≥0∞)
-
-/-- The Crouzeix constant, totalized as the infimum of all finite admissible
-constants. It is `⊤` if there is no finite admissible constant. -/
-def crouzeixConstant : ℝ≥0∞ :=
-  sInf {C : ℝ≥0∞ | IsCrouzeixBound C}
 
 /-- Exact minimum semantics corresponding to the source's word "smallest". -/
 def CrouzeixConstantIsLeast : Prop :=
@@ -62,10 +26,6 @@ def CrouzeixConstantIsLeast : Prop :=
 /-- The peer-reviewed lower bound from Crouzeix (2007). -/
 def Crouzeix2007LowerBound : Prop :=
   (2 : ℝ≥0∞) ≤ crouzeixConstant
-
-/-- The peer-reviewed historical upper bound of Crouzeix and Palencia (2017). -/
-def CrouzeixPalencia2017UpperBound : Prop :=
-  crouzeixConstant ≤ ENNReal.ofReal (1 + Real.sqrt 2)
 
 /-- The upper bound claimed by the non-peer-reviewed Jin (2026) preprint. -/
 def Jin2026PreprintUpperBoundClaim : Prop :=
@@ -115,21 +75,6 @@ numerical range as a spectral set), p. 1; M. Crouzeix, Numerical range and funct
 Hilbert space, J. Funct. Anal. 244 (2007), no. 2, 668–690, doi:10.1016/j.jfa.2006.10.013.
 -/
 public theorem_wanted Crouzeix2007LowerBound_holds : Crouzeix2007LowerBound
-
-/--
-The statement that the Crouzeix constant is at most `1 + √2`: `crouzeixConstant ≤ 1 + √2`, where
-`crouzeixConstant` is the infimum in `[0, ∞]` of the finite constants `C` such that for every
-`n > 0`, every complex `n × n` matrix `A` and every complex polynomial `p`, `|p|` attains a maximum
-`M` on the numerical range `W(A) = {v† A v | ‖v‖ = 1}` with `‖p(A)‖ ≤ C * M`, where `‖·‖` is the
-Euclidean operator norm.
-
-Crouzeix and Palencia (2017, abstract) write: "It is shown that the numerical range of a linear
-operator on a Hilbert space is a (complete) (1+√2)-spectral set."
-
-Source: M. Crouzeix and C. Palencia, The numerical range is a (1+√2)-spectral set, SIAM J. Matrix
-Anal. Appl. 38 (2017), no. 2, 649–655, doi:10.1137/17M1116672.
--/
-public theorem_wanted CrouzeixPalencia2017UpperBound_holds : CrouzeixPalencia2017UpperBound
 
 /--
 The statement that the Crouzeix constant is at most `2`: `crouzeixConstant ≤ 2`, where

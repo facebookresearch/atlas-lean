@@ -24,7 +24,7 @@
 - [Expected Value of Additive](expected-value-of-additive.md)
 - [Expected Value i Convex Comb](expected-value-i-convex-comb.md)
 - [Expected Value convex Comb Pair](expected-value-convex-comb-pair.md)
-- [Marginal nonneg](marginal-nonneg.md)
+- [Weights of a standard simplex point are nonnegative](marginal-nonneg.md)
 - [Sum marginal le one](sum-marginal-le-one.md)
 - [Marginal single](marginal-single.md)
 - [Marginal convex Comb Pair](marginal-convex-comb-pair.md)

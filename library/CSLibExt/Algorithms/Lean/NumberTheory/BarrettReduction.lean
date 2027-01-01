@@ -129,7 +129,7 @@ that $x = Qm + R$ with $0 \le R < m$. Then:
 Source: Menezes, van Oorschot and Vanstone, *Handbook of Applied Cryptography* (1996),
 §14.3.3: Algorithm 14.42, Fact 14.43 and Note 14.44. -/
 theorem quotient_estimate {b k m x μ q₁ q₃ : ℕ} (hb : 3 < b) (hk : 1 ≤ k)
-    (hm : b ^ (k - 1) ≤ m) (hm' : m < b ^ k) (_hx₀ : 0 < x) (hx : x < b ^ (2 * k))
+    (hm : b ^ (k - 1) ≤ m) (hm' : m < b ^ k) (hx : x < b ^ (2 * k))
     (hμ : μ = b ^ (2 * k) / m) (hq₁ : q₁ = x / b ^ (k - 1))
     (hq₃ : q₃ = q₁ * μ / b ^ (k + 1)) :
     x / m ≤ q₃ + 2 ∧ q₃ ≤ x / m ∧

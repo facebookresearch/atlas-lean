@@ -29,17 +29,11 @@ probabilities are over the fields.
 ## Proof depends on
 
 - [Almost sure uniqueness of the plus-boundary RFIM minimizer](imbrie-finite-volume-uniqueness.md): exclusion of an energy tie with a different configuration in $\Lambda$.
+- [The multivariate Gaussian density](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-eq-with-density.md): exclusion of such ties in all subregions of $\Lambda$.
 - [A local criterion for a minus spin in the RFIM ground state](imbrie-minus-site-criterion.md): the enclosing favored contours at $i$.
 - [Energy of the RFIM comparison configuration](imbrie-comparison-configuration-energy.md): the competitor built from maximal proper volumes in Proposition 3.1.
 - [Telescoping sums for the RFIM minimum and comparison energies](imbrie-telescoping-contour-energies.md): the sums with and without the enclosing increment.
 - [The contour energy increment is nonpositive](imbrie-nonpositive-contour-increment.md): the sign of the other terms.
-
-## Expansion
-
-- Strict comparison under uniqueness: for a minus site $i$ in the unique plus-boundary
-  minimizer, show that at least one favored external contour $\gamma$ with $i\in V(\gamma)$
-  has $r_\gamma<0$. The required comparison is with a configuration differing at $i$,
-  not just the non-strict inequality (3.4).
 
 ## Remarks
 

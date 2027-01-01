@@ -8,3 +8,5 @@
 - [Conjugate times along a geodesic](are-conjugate-along.md)
 - [Has No Conjugate Points](has-no-conjugate-points.md)
 - [No conjugate points means no Jacobi field vanishes twice](has-no-conjugate-points-iff.md)
+
+- [Jacobi fields from geodesic variations](finite-geodesic-variations/README.md)

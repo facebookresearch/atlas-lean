@@ -6,4 +6,4 @@ stay at zero, without undoing the write. Accept and reject remain absorbing.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The left-end step preserving the write on a blocked move is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The left-end step preserving the write on a blocked move is defined here.

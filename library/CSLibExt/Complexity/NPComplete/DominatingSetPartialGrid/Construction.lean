@@ -703,21 +703,9 @@ theorem gridCoord_injective (n : ℕ) : Function.Injective (gridCoord n) := by
       omega
     omega
 
-theorem gridInstance_isContained {m n : ℕ} (bits : List Bool) :
-    (Graph (gridInstance m n bits)).IsContained (SimpleGraph.hasse ℤ □ SimpleGraph.hasse ℤ) := by
-  refine ⟨⟨⟨fun v => gridCoord n v.1, ?_⟩,
-    fun a b h => Fin.ext (gridCoord_injective n h)⟩⟩
-  intro a b hab
-  have hadj : (a.1, b.1) ∈ gridEdges m n bits ∨ (b.1, a.1) ∈ gridEdges m n bits := by
-    simpa [gridInstance, Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
-      using hab.2
-  suffices hmem : ∀ u v, (u, v) ∈ gridEdges m n bits →
-      (SimpleGraph.hasse ℤ □ SimpleGraph.hasse ℤ).Adj (gridCoord n u) (gridCoord n v) by
-    rcases hadj with h | h
-    · exact hmem a.1 b.1 h
-    · exact (hmem b.1 a.1 h).symm
-  intro u v huv
-  apply gridAdj_of_isGridEdge
+theorem gridCoord_isGridEdge {m n : ℕ} {bits : List Bool} {u v : ℕ}
+    (huv : (u, v) ∈ gridEdges m n bits) :
+    isGridEdge (gridCoord n u) (gridCoord n v) = true := by
   rcases (mem_gridEdges_iff m n bits (u, v)).mp huv with ⟨j, hj, h⟩ | ⟨i, hi, c, hc, h⟩
   · simp only [varBlockEdges, List.mem_cons, List.mem_reverse, shiftEdges, List.mem_map] at h
     rcases h with h | h | ⟨e₀, he₀, h⟩
@@ -767,6 +755,18 @@ theorem gridInstance_isContained {m n : ℕ} (bits : List Bool) :
         tileW, tileH]
       push_cast
       omega
+
+theorem gridInstance_isContained {m n : ℕ} (bits : List Bool) :
+    (Graph (gridInstance m n bits)).IsContained (SimpleGraph.hasse ℤ □ SimpleGraph.hasse ℤ) := by
+  refine ⟨⟨⟨fun v => gridCoord n v.1, ?_⟩,
+    fun a b h => Fin.ext (gridCoord_injective n h)⟩⟩
+  intro a b hab
+  have hadj : (a.1, b.1) ∈ gridEdges m n bits ∨ (b.1, a.1) ∈ gridEdges m n bits := by
+    simpa [gridInstance, Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
+      using hab.2
+  rcases hadj with h | h
+  · exact gridAdj_of_isGridEdge (gridCoord_isGridEdge h)
+  · exact (gridAdj_of_isGridEdge (gridCoord_isGridEdge h)).symm
 
 theorem gridInstance_wellFormed {m n : ℕ} (hm : 0 < m) (hn : 0 < n) (bits : List Bool) :
     WellFormed (gridInstance m n bits) := by

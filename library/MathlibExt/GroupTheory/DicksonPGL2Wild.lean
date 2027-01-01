@@ -25,6 +25,7 @@ import Mathlib.GroupTheory.PGroup
 import Mathlib.GroupTheory.SchurZassenhaus
 import Mathlib.GroupTheory.GroupAction.Quotient
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+import Mathlib.LinearAlgebra.Projectivization.Cardinality
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 
@@ -88,59 +89,30 @@ private lemma dicksonWild_card_center_GL_two (F : Type*) [Field F] [Fintype F] :
         Nat.card Fˣ := Nat.card_congr (MonoidHom.ofInjective hscalar).symm
     _ = Fintype.card F - 1 := by rw [Nat.card_units, Nat.card_eq_fintype_card]
 
+private lemma dicksonWild_card_GL_two (F : Type*) [Field F] [Fintype F] :
+    Nat.card (GL (Fin 2) F) =
+      (Fintype.card F - 1) * (Fintype.card F * (Fintype.card F ^ 2 - 1)) := by
+  rw [Matrix.card_GL_field, Fin.prod_univ_two]
+  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
+  rw [show Fintype.card F ^ 2 - Fintype.card F = (Fintype.card F - 1) * Fintype.card F by
+    rw [Nat.sub_one_mul, sq]]
+  ring
+
 /-- **Order of $\mathrm{PGL}_2$ over a finite field.** If $F$ is a finite field with $q$ elements,
 then the projective general linear group $\mathrm{PGL}_2(F)$ has order $q(q^2 - 1)$. -/
 theorem card_projGenLinGroup_fin_two (F : Type*) [Field F] [Fintype F] :
     Nat.card (Matrix.ProjGenLinGroup (Fin 2) F) =
       Fintype.card F * (Fintype.card F ^ 2 - 1) := by
-  let q := Fintype.card F
-  have hq : 2 ≤ q := Fintype.one_lt_card_iff_nontrivial.mpr inferInstance
   change Nat.card (GL (Fin 2) F ⧸ Subgroup.center (GL (Fin 2) F)) = _
   rw [← Subgroup.index_eq_card, Subgroup.index_eq_card_div,
-    dicksonWild_card_center_GL_two, Matrix.card_GL_field, Fin.prod_univ_two]
-  change ((q ^ 2 - q ^ (0 : ℕ)) * (q ^ 2 - q ^ (1 : ℕ))) / (q - 1) = _
-  norm_num
-  have hfactor : q ^ 2 - q = (q - 1) * q := by
-    calc
-      q ^ 2 - q = q * q - q * 1 := by simp [pow_two]
-      _ = q * (q - 1) := (Nat.mul_sub_left_distrib q q 1).symm
-      _ = (q - 1) * q := mul_comm _ _
-  rw [hfactor]
-  rw [show (q ^ 2 - 1) * ((q - 1) * q) =
-    (q - 1) * (q * (q ^ 2 - 1)) by ac_rfl]
-  rw [Nat.mul_div_cancel_left _ (by omega : 0 < q - 1)]
+    dicksonWild_card_center_GL_two, dicksonWild_card_GL_two,
+    Nat.mul_div_cancel_left _ (Nat.sub_pos_of_lt Fintype.one_lt_card)]
 
 private lemma dicksonWild_card_SL_two (F : Type*) [Field F] [Fintype F] :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) =
       Fintype.card F * (Fintype.card F ^ 2 - 1) := by
-  let q := Fintype.card F
-  have hq : 2 ≤ q := Fintype.one_lt_card_iff_nontrivial.mpr inferInstance
-  calc
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) =
-        Nat.card (Matrix.GeneralLinearGroup.det (n := Fin 2) (R := F)).ker :=
-      Nat.card_congr
-        (Matrix.SpecialLinearGroup.toGLKerEquiv (n := Fin 2) (R := F)).toEquiv
-    _ = Nat.card (GL (Fin 2) F) / Nat.card Fˣ := by
-      apply Nat.eq_div_of_mul_eq_left Nat.card_pos.ne'
-      rw [← (Matrix.GeneralLinearGroup.det (n := Fin 2) (R := F)).ker.card_mul_index]
-      congr 1
-      rw [Subgroup.index_ker,
-        (MonoidHom.range_eq_top.mpr Matrix.GeneralLinearGroup.det_surjective)]
-      simp
-    _ = q * (q ^ 2 - 1) := by
-      rw [Matrix.card_GL_field, Fin.prod_univ_two, Nat.card_units,
-        Nat.card_eq_fintype_card]
-      change ((q ^ 2 - q ^ (0 : ℕ)) * (q ^ 2 - q ^ (1 : ℕ))) / (q - 1) = _
-      norm_num
-      have hfactor : q ^ 2 - q = (q - 1) * q := by
-        calc
-          q ^ 2 - q = q * q - q * 1 := by simp [pow_two]
-          _ = q * (q - 1) := (Nat.mul_sub_left_distrib q q 1).symm
-          _ = (q - 1) * q := mul_comm _ _
-      rw [hfactor]
-      rw [show (q ^ 2 - 1) * ((q - 1) * q) =
-        (q - 1) * (q * (q ^ 2 - 1)) by ac_rfl]
-      rw [Nat.mul_div_cancel_left _ (by omega : 0 < q - 1)]
+  rw [Matrix.card_SL, dicksonWild_card_GL_two, Nat.card_units, Nat.card_eq_fintype_card,
+    Nat.mul_div_cancel_left _ (Nat.sub_pos_of_lt Fintype.one_lt_card)]
 
 private lemma dicksonWild_card_center_SL_two (p : ℕ) (F : Type*) [Field F] [Finite F]
     [CharP F p] (hp2 : p ≠ 2) :
@@ -162,6 +134,10 @@ theorem card_projectiveSpecialLinearGroup_fin_two (p : ℕ) (F : Type*)
     Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F)) = _
   rw [← Subgroup.index_eq_card, Subgroup.index_eq_card_div,
     dicksonWild_card_SL_two, dicksonWild_card_center_SL_two p F hp2]
+
+private lemma dicksonWild_two_ne_zero (p : ℕ) [hp : Fact (2 < p)] (F : Type*) [Field F]
+    [CharP F p] : (2 : F) ≠ 0 := by
+  exact_mod_cast (CharP.cast_eq_zero_iff F p 2).not.mpr (Nat.not_dvd_of_pos_of_lt two_pos hp.out)
 
 private lemma dicksonWild_matrix_sub_scalar_pow_char {p : ℕ} [Fact (Nat.Prime p)]
     {F : Type*} [Field F] [CharP F p] (M : Matrix (Fin 2) (Fin 2) F) (a : F) :
@@ -187,14 +163,8 @@ private lemma dicksonWild_lift_isParabolic_of_order_eq_char
     (A : GL (Fin 2) F) (horder : orderOf (Matrix.ProjGenLinGroup.mk A) = p) :
     A.IsParabolic := by
   have hpgt : 2 < p := Fact.out
-  have hp2 : p ≠ 2 := by
-    have hpgt : 2 < p := Fact.out
-    omega
-  have htwo : (2 : F) ≠ 0 := by
-    apply (CharP.cast_eq_zero_iff F p 2).not.mpr
-    intro hpdiv
-    have := Nat.le_of_dvd (by decide : 0 < 2) hpdiv
-    omega
+  have hp2 : p ≠ 2 := hpgt.ne'
+  have htwo : (2 : F) ≠ 0 := dicksonWild_two_ne_zero p F
   let _ : NeZero (2 : F) := ⟨htwo⟩
   have hnonscalar : (A : Matrix (Fin 2) (Fin 2) F) ∉
       Set.range (Matrix.scalar (Fin 2)) := by
@@ -270,12 +240,7 @@ private lemma dicksonWild_orderOf_mk_eq_char_of_isParabolic
     (A : GL (Fin 2) F) (hA : A.IsParabolic) :
     orderOf (Matrix.ProjGenLinGroup.mk A) = p := by
   have hpgt : 2 < p := Fact.out
-  have htwo : (2 : F) ≠ 0 := by
-    apply (CharP.cast_eq_zero_iff F p 2).not.mpr
-    intro hpdiv
-    have := Nat.le_of_dvd (by decide : 0 < 2) hpdiv
-    omega
-  let _ : NeZero (2 : F) := ⟨htwo⟩
+  let _ : NeZero (2 : F) := ⟨dicksonWild_two_ne_zero p F⟩
   let M : Matrix (Fin 2) (Fin 2) F := A
   let a : F := M.trace / 2
   let B : Matrix (Fin 2) (Fin 2) F := M - Matrix.scalar (Fin 2) a
@@ -310,12 +275,7 @@ private lemma dicksonWild_exists_normalized_lift_of_orderOf_eq_char
       Matrix.trace (T : Matrix (Fin 2) (Fin 2) F) = 2 ∧
       Matrix.det (T : Matrix (Fin 2) (Fin 2) F) = 1 ∧
       (T : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0 := by
-  have htwo : (2 : F) ≠ 0 := by
-    apply (CharP.cast_eq_zero_iff F p 2).not.mpr
-    intro hpdiv
-    have := Nat.le_of_dvd (by decide : 0 < 2) hpdiv
-    have hpgt : 2 < p := Fact.out
-    omega
+  have htwo : (2 : F) ≠ 0 := dicksonWild_two_ne_zero p F
   have hfour : (4 : F) ≠ 0 := by
     rw [show (4 : F) = 2 * 2 by norm_num]
     exact mul_ne_zero htwo htwo
@@ -443,76 +403,14 @@ private noncomputable def dicksonWild_projectiveSpecialLinearGroup_congr
     {n R S : Type*} [Fintype n] [DecidableEq n] [CommRing R] [CommRing S]
     (e : R ≃+* S) :
     Matrix.ProjectiveSpecialLinearGroup n R ≃*
-      Matrix.ProjectiveSpecialLinearGroup n S := by
-  let f := Matrix.SpecialLinearGroup.map (n := n) e.toRingHom
-  let g := Matrix.SpecialLinearGroup.map (n := n) e.symm.toRingHom
-  have hgf (x : Matrix.SpecialLinearGroup n R) : g (f x) = x := by
-    ext i k
-    exact e.symm_apply_apply (x i k)
-  have hfg (x : Matrix.SpecialLinearGroup n S) : f (g x) = x := by
-    ext i k
-    exact e.apply_symm_apply (x i k)
-  have hfSurj : Function.Surjective f := fun y ↦ ⟨g y, hfg y⟩
-  have hgSurj : Function.Surjective g := fun x ↦ ⟨f x, hgf x⟩
-  have hfCenter : Subgroup.center (Matrix.SpecialLinearGroup n R) ≤
-      Subgroup.comap f (Subgroup.center (Matrix.SpecialLinearGroup n S)) := by
-    intro x hx
-    rw [Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := hfSurj y
-    simpa only [map_mul] using congrArg f ((Subgroup.mem_center_iff.mp hx) z)
-  have hgCenter : Subgroup.center (Matrix.SpecialLinearGroup n S) ≤
-      Subgroup.comap g (Subgroup.center (Matrix.SpecialLinearGroup n R)) := by
-    intro x hx
-    rw [Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨z, rfl⟩ := hgSurj y
-    simpa only [map_mul] using congrArg g ((Subgroup.mem_center_iff.mp hx) z)
-  let qf := QuotientGroup.map (Subgroup.center (Matrix.SpecialLinearGroup n R))
-    (Subgroup.center (Matrix.SpecialLinearGroup n S)) f hfCenter
-  let qg := QuotientGroup.map (Subgroup.center (Matrix.SpecialLinearGroup n S))
-    (Subgroup.center (Matrix.SpecialLinearGroup n R)) g hgCenter
-  have hqgf (x : Matrix.ProjectiveSpecialLinearGroup n R) : qg (qf x) = x := by
-    exact QuotientGroup.induction_on x fun z ↦ by
-      rw [QuotientGroup.map_mk, QuotientGroup.map_mk, hgf]
-  have hqfg (x : Matrix.ProjectiveSpecialLinearGroup n S) : qf (qg x) = x := by
-    exact QuotientGroup.induction_on x fun z ↦ by
-      rw [QuotientGroup.map_mk, QuotientGroup.map_mk, hfg]
-  exact MulEquiv.ofBijective qf ⟨
-    fun x y hxy ↦ by rw [← hqgf x, ← hqgf y, hxy],
-    fun y ↦ ⟨qg y, hqfg y⟩⟩
+      Matrix.ProjectiveSpecialLinearGroup n S :=
+  QuotientGroup.congr _ _ (Matrix.SpecialLinearGroup.mapEquiv n e) (Subgroup.map_center_eq _)
 
 private noncomputable def dicksonWild_projGenLinGroup_congr
     {n R S : Type*} [Fintype n] [DecidableEq n] [CommRing R] [CommRing S]
     (e : R ≃+* S) :
-    Matrix.ProjGenLinGroup n R ≃* Matrix.ProjGenLinGroup n S := by
-  let f := Matrix.ProjGenLinGroup.map (n := n) e.toRingHom
-  let g := Matrix.ProjGenLinGroup.map (n := n) e.symm.toRingHom
-  apply MonoidHom.toMulEquiv f g
-  · apply MonoidHom.ext
-    intro x
-    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective x
-    rw [MonoidHom.comp_apply, Matrix.ProjGenLinGroup.map_mk,
-      Matrix.ProjGenLinGroup.map_mk]
-    have hA : Matrix.GeneralLinearGroup.map e.symm.toRingHom
-        (Matrix.GeneralLinearGroup.map e.toRingHom A) = A := by
-      apply Units.ext
-      ext i k
-      exact e.symm_apply_apply (A i k)
-    rw [hA]
-    rfl
-  · apply MonoidHom.ext
-    intro x
-    obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective x
-    rw [MonoidHom.comp_apply, Matrix.ProjGenLinGroup.map_mk,
-      Matrix.ProjGenLinGroup.map_mk]
-    have hA : Matrix.GeneralLinearGroup.map e.toRingHom
-        (Matrix.GeneralLinearGroup.map e.symm.toRingHom A) = A := by
-      apply Units.ext
-      ext i k
-      exact e.apply_symm_apply (A i k)
-    rw [hA]
-    rfl
+    Matrix.ProjGenLinGroup n R ≃* Matrix.ProjGenLinGroup n S :=
+  QuotientGroup.congr _ _ (Matrix.GeneralLinearGroup.mapEquiv n e) (Subgroup.map_center_eq _)
 
 private lemma dicksonWild_exists_smul_eq_infty {F : Type*} [Field F] [DecidableEq F]
     (c : OnePoint F) : ∃ T : GL (Fin 2) F,
@@ -604,13 +502,7 @@ private lemma dicksonWild_existsUnique_fixedPoint_of_orderOf_eq_char
     (g : Matrix.ProjGenLinGroup (Fin 2) F) (hg : orderOf g = p) :
     ∃! x : Projectivization F (Fin 2 → F), g • x = x := by
   classical
-  have hpgt : 2 < p := Fact.out
-  have htwo : (2 : F) ≠ 0 := by
-    apply (CharP.cast_eq_zero_iff F p 2).not.mpr
-    intro hpdiv
-    have := Nat.le_of_dvd (by decide : 0 < 2) hpdiv
-    omega
-  let _ : NeZero (2 : F) := ⟨htwo⟩
+  let _ : NeZero (2 : F) := ⟨dicksonWild_two_ne_zero p F⟩
   obtain ⟨A, rfl⟩ := Matrix.ProjGenLinGroup.mk_surjective g
   have hparabolic := dicksonWild_lift_isParabolic_of_order_eq_char A hg
   let c : OnePoint F := A.parabolicFixedPoint
@@ -774,36 +666,24 @@ private lemma dicksonWild_card_fixedBy_mk {F : Type*} [Field F] [IsAlgClosed F]
     dicksonWild_exists_two_eigenvalues f hsemi hnonscalar
   obtain ⟨v, hv⟩ := ha.exists_hasEigenvector
   obtain ⟨w, hw⟩ := hb.exists_hasEigenvector
-  have ha0 : a ≠ 0 := by
-    intro ha0
-    apply hv.2
-    apply (Matrix.GeneralLinearGroup.toLin A).toLinearEquiv.injective
-    simpa [f, ha0] using hv.apply_eq_smul
-  have hb0 : b ≠ 0 := by
-    intro hb0
-    apply hw.2
-    apply (Matrix.GeneralLinearGroup.toLin A).toLinearEquiv.injective
-    simpa [f, hb0] using hw.apply_eq_smul
-  have vfix : Projectivization.mk F v hv.2 ∈
-      MulAction.fixedBy (Projectivization F (Fin 2 → F))
-        (Matrix.ProjGenLinGroup.mk A) := by
+  have hfix {c : F} {u : Fin 2 → F} (hu : f.HasEigenvector c u) :
+      Projectivization.mk F u hu.2 ∈
+        MulAction.fixedBy (Projectivization F (Fin 2 → F))
+          (Matrix.ProjGenLinGroup.mk A) := by
+    have hc : c ≠ 0 := by
+      intro hc
+      apply hu.2
+      apply (Matrix.GeneralLinearGroup.toLin A).toLinearEquiv.injective
+      simpa [f, hc] using hu.apply_eq_smul
     rw [MulAction.mem_fixedBy, Projectivization.PGL.mk_smul_mk,
       Projectivization.mk_eq_mk_iff]
-    exact ⟨Units.mk0 a ha0, by
+    exact ⟨Units.mk0 c hc, by
       simpa [f, Matrix.GeneralLinearGroup.toLin_apply, Units.smul_def,
-        Matrix.smul_eq_mulVec] using hv.apply_eq_smul.symm⟩
-  have wfix : Projectivization.mk F w hw.2 ∈
-      MulAction.fixedBy (Projectivization F (Fin 2 → F))
-        (Matrix.ProjGenLinGroup.mk A) := by
-    rw [MulAction.mem_fixedBy, Projectivization.PGL.mk_smul_mk,
-      Projectivization.mk_eq_mk_iff]
-    exact ⟨Units.mk0 b hb0, by
-      simpa [f, Matrix.GeneralLinearGroup.toLin_apply, Units.smul_def,
-        Matrix.smul_eq_mulVec] using hw.apply_eq_smul.symm⟩
+        Matrix.smul_eq_mulVec] using hu.apply_eq_smul.symm⟩
   let xv : MulAction.fixedBy (Projectivization F (Fin 2 → F))
-      (Matrix.ProjGenLinGroup.mk A) := ⟨Projectivization.mk F v hv.2, vfix⟩
+      (Matrix.ProjGenLinGroup.mk A) := ⟨Projectivization.mk F v hv.2, hfix hv⟩
   let xw : MulAction.fixedBy (Projectivization F (Fin 2 → F))
-      (Matrix.ProjGenLinGroup.mk A) := ⟨Projectivization.mk F w hw.2, wfix⟩
+      (Matrix.ProjGenLinGroup.mk A) := ⟨Projectivization.mk F w hw.2, hfix hw⟩
   have hxvw : xv ≠ xw := by
     intro heq
     have hp : Projectivization.mk F v hv.2 =
@@ -823,13 +703,8 @@ private lemma dicksonWild_card_fixedBy_mk {F : Type*} [Field F] [IsAlgClosed F]
     calc
       (c : F) * a = a * c := mul_comm _ _
       _ = (c : F) * b := hscalar.symm
-  let pair : Fin 2 → MulAction.fixedBy (Projectivization F (Fin 2 → F))
-      (Matrix.ProjGenLinGroup.mk A) := ![xv, xw]
-  have hpair : Function.Injective pair := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [pair]
-  have hge := Nat.card_le_card_of_injective pair hpair
-  simp only [Nat.card_fin] at hge
+  have hge : 1 < Nat.card (MulAction.fixedBy (Projectivization F (Fin 2 → F))
+      (Matrix.ProjGenLinGroup.mk A)) := Finite.one_lt_card_iff_nontrivial.mpr ⟨xv, xw, hxvw⟩
   omega
 
 private lemma dicksonWild_lift_isSemisimple
@@ -923,41 +798,6 @@ private theorem dicksonWildExceptional_finite
     apply Subtype.ext
     exact congrArg (fun z : Y => z.2.1) hxy
 
-private lemma dicksonWild_two_mul_card_le_orbits_mul_card
-    (G X : Type*) [Group G] [MulAction G X] [Finite G] [Finite X]
-    (hnontrivial : ∀ x : X, Nontrivial (MulAction.stabilizer G x)) :
-    2 * Nat.card X ≤
-      Nat.card (MulAction.orbitRel.Quotient G X) * Nat.card G := by
-  classical
-  let _ := Fintype.ofFinite G
-  let _ := Fintype.ofFinite X
-  let _ := Fintype.ofFinite (MulAction.orbitRel.Quotient G X)
-  let _ : (x : X) → Fintype (MulAction.stabilizer G x) :=
-    fun x => Fintype.ofFinite (MulAction.stabilizer G x)
-  simp only [Nat.card_eq_fintype_card]
-  rw [MulAction.card_eq_sum_card_group_div_card_stabilizer G X]
-  rw [Finset.mul_sum]
-  calc
-    ∑ ω : MulAction.orbitRel.Quotient G X,
-        2 * (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) ≤
-        ∑ _ω : MulAction.orbitRel.Quotient G X, Fintype.card G := by
-      apply Finset.sum_le_sum
-      intro ω _
-      have he : 2 ≤ Fintype.card (MulAction.stabilizer G ω.out) := by
-        have := Fintype.one_lt_card_iff_nontrivial.mpr (hnontrivial ω.out)
-        omega
-      have hdvd : Fintype.card (MulAction.stabilizer G ω.out) ∣ Fintype.card G := by
-        simpa only [Nat.card_eq_fintype_card] using
-          Subgroup.card_subgroup_dvd_card (MulAction.stabilizer G ω.out)
-      calc
-        2 * (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) ≤
-            Fintype.card (MulAction.stabilizer G ω.out) *
-              (Fintype.card G / Fintype.card (MulAction.stabilizer G ω.out)) :=
-          Nat.mul_le_mul_right _ he
-        _ = Fintype.card G := by
-          rw [mul_comm, Nat.div_mul_cancel hdvd]
-    _ = Fintype.card (MulAction.orbitRel.Quotient G X) * Fintype.card G := by simp
-
 /-- **Elements of $\mathrm{PGL}_2$ of order divisible by the characteristic.** Let $p$ be an odd
 prime and let $F$ be a field of characteristic $p$. If an element $g$ of $\mathrm{PGL}_2(F)$ has
 finite order and $p$ divides the order of $g$, then the order of $g$ is $p$. -/
@@ -980,86 +820,44 @@ theorem orderOf_eq_char_of_char_dvd
     apply hpower_ne
     rw [hA]
     simp
-  have htwo : (2 : F) ≠ 0 := by
-    apply (CharP.cast_eq_zero_iff F p 2).not.mpr
-    intro hpdiv
-    have hpgt : 2 < p := Fact.out
-    have := Nat.le_of_dvd (by decide : 0 < 2) hpdiv
-    omega
-  let _ : NeZero (2 : F) := ⟨htwo⟩
+  let _ : NeZero (2 : F) := ⟨dicksonWild_two_ne_zero p F⟩
   have hApar : A.IsParabolic := by
     apply dicksonWild_isParabolic_of_commute_isParabolic A B hBpar
     · exact (Commute.self_pow A k).eq
     · exact hAne
   exact dicksonWild_orderOf_mk_eq_char_of_isParabolic A hApar
 
-private lemma dicksonWild_orderOf_coe_eq_char_of_isPGroup
+/-- Let $p$ be an odd prime, $F$ a field of characteristic $p$, and $f$ an injective homomorphism
+from a $p$-group $Q$ to $\mathrm{PGL}_2(F)$. Then $f(g)$ has order $p$ for every $g \in Q$ with
+$g \ne 1$. -/
+private lemma dicksonWild_orderOf_map_eq_char_of_isPGroup
     {p : ℕ} [Fact (Nat.Prime p)] [Fact (2 < p)] {F : Type*} [Field F] [CharP F p]
-    (P : Subgroup (Matrix.ProjGenLinGroup (Fin 2) F)) (hP : IsPGroup p P)
-    (g : P) (hg : g ≠ 1) :
-    orderOf (g : Matrix.ProjGenLinGroup (Fin 2) F) = p := by
-  obtain ⟨k, hkorder⟩ := (IsPGroup.iff_orderOf.mp hP) g
-  have hk : k ≠ 0 := by
-    intro hk
-    subst k
-    norm_num at hkorder
-    exact hg hkorder
-  have horder : orderOf (g : Matrix.ProjGenLinGroup (Fin 2) F) = p ^ k := by
-    rw [Subgroup.orderOf_coe]
-    exact hkorder
-  apply orderOf_eq_char_of_char_dvd (g : Matrix.ProjGenLinGroup (Fin 2) F)
-  · rw [horder]
-    exact pow_ne_zero _ (Fact.out : Nat.Prime p).ne_zero
-  · rw [horder]
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
-    exact ⟨p ^ k, by simp [pow_succ, mul_comm]⟩
+    {Q : Type*} [Group Q] (hQ : IsPGroup p Q)
+    (f : Q →* Matrix.ProjGenLinGroup (Fin 2) F) (hf : Function.Injective f)
+    (g : Q) (hg : g ≠ 1) : orderOf (f g) = p := by
+  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hQ g
+  have hk0 : k ≠ 0 := by
+    rintro rfl
+    exact hg (orderOf_eq_one_iff.mp hk)
+  apply orderOf_eq_char_of_char_dvd <;> rw [orderOf_injective f hf, hk]
+  · exact pow_ne_zero _ (Fact.out : Nat.Prime p).ne_zero
+  · exact dvd_pow_self p hk0
 
+/-- Let $p$ be an odd prime, $F$ a field of characteristic $p$, and $f$ an injective homomorphism
+from a finite nontrivial $p$-group $Q$ to $\mathrm{PGL}_2(F)$. Then exactly one point of the
+projective line over $F$ is fixed by $f(g)$ for every $g \in Q$. -/
 private lemma dicksonWild_existsUnique_fixedPoint_of_isPGroup
     {p : ℕ} [Fact (Nat.Prime p)] [Fact (2 < p)] {F : Type*} [Field F] [CharP F p]
-    (P : Subgroup (Matrix.ProjGenLinGroup (Fin 2) F)) [Finite P]
-    (hP : IsPGroup p P) (hPne : P ≠ ⊥) :
-    ∃! x : Projectivization F (Fin 2 → F),
-      ∀ g : P, (g : Matrix.ProjGenLinGroup (Fin 2) F) • x = x := by
-  let _ : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).2 hPne
-  let _ : Nontrivial (Subgroup.center P) := hP.center_nontrivial
-  obtain ⟨z, hz⟩ := exists_ne (1 : Subgroup.center P)
-  obtain ⟨k, hkorder⟩ := (IsPGroup.iff_orderOf.mp hP) z.1
-  have hk : k ≠ 0 := by
-    intro hk
-    subst k
-    norm_num at hkorder
-    exact hz hkorder
-  have hpdiv : p ∣ p ^ k := by
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
-    exact ⟨p ^ k, by simp [pow_succ, mul_comm]⟩
-  let zG : Matrix.ProjGenLinGroup (Fin 2) F := z.1
-  have hzGorder : orderOf zG = p ^ k := by
-    change orderOf ((z.1 : P) : Matrix.ProjGenLinGroup (Fin 2) F) = p ^ k
-    rw [Subgroup.orderOf_coe]
-    exact hkorder
-  have hzorder : orderOf zG = p := by
-    apply orderOf_eq_char_of_char_dvd zG
-    · rw [hzGorder]
-      exact pow_ne_zero _ (Fact.out : Nat.Prime p).ne_zero
-    · rwa [hzGorder]
-  obtain ⟨x, hzx, hxunique⟩ :=
-    dicksonWild_existsUnique_fixedPoint_of_orderOf_eq_char zG hzorder
-  refine ⟨x, ?_, ?_⟩
-  · intro g
-    apply hxunique
-    calc
-      zG • ((g : Matrix.ProjGenLinGroup (Fin 2) F) • x) =
-          (zG * g) • x := (mul_smul _ _ _).symm
-      _ = (g * zG) • x := by
-        congr 1
-        simpa [zG] using congrArg
-          (fun u : P ↦ (u : Matrix.ProjGenLinGroup (Fin 2) F))
-          (Subgroup.mem_center_iff.mp z.2 g).symm
-      _ = (g : Matrix.ProjGenLinGroup (Fin 2) F) • (zG • x) := mul_smul _ _ _
-      _ = (g : Matrix.ProjGenLinGroup (Fin 2) F) • x := by rw [hzx]
-  · intro y hy
-    apply hxunique y
-    exact hy z.1
+    {Q : Type*} [Group Q] [Finite Q] [Nontrivial Q] (hQ : IsPGroup p Q)
+    (f : Q →* Matrix.ProjGenLinGroup (Fin 2) F) (hf : Function.Injective f) :
+    ∃! x : Projectivization F (Fin 2 → F), ∀ g : Q, f g • x = x := by
+  let _ : Nontrivial (Subgroup.center Q) := hQ.center_nontrivial
+  obtain ⟨z, hz⟩ := exists_ne (1 : Subgroup.center Q)
+  obtain ⟨x, hzx, hxunique⟩ := dicksonWild_existsUnique_fixedPoint_of_orderOf_eq_char (f z.1)
+    (dicksonWild_orderOf_map_eq_char_of_isPGroup hQ f hf z.1 fun h ↦ hz (Subtype.ext h))
+  refine ⟨x, fun g ↦ hxunique _ ?_, fun y hy ↦ hxunique y (hy z.1)⟩
+  change f z.1 • f g • x = f g • x
+  rw [← mul_smul, ← map_mul, ← Subgroup.mem_center_iff.mp z.2 g, map_mul, mul_smul, hzx]
 
 private lemma dicksonWild_commute_of_common_fixed_order_char
     {p : ℕ} [Fact (Nat.Prime p)] [Fact (2 < p)]
@@ -1134,139 +932,19 @@ private lemma dicksonWild_commute_of_common_fixed_order_char
   have hmk := congrArg Matrix.ProjGenLinGroup.mk hAB
   simpa only [map_mul, hA, hB] using hmk
 
-private lemma dicksonWild_commute_of_isPGroup
-    {p : ℕ} [Fact (Nat.Prime p)] [Fact (2 < p)] {F : Type*} [Field F] [CharP F p]
-    (P : Subgroup (Matrix.ProjGenLinGroup (Fin 2) F)) [Finite P]
-    (hP : IsPGroup p P) (hPne : P ≠ ⊥) :
-    ∀ g h : P, g * h = h * g := by
-  classical
-  obtain ⟨x, hx, -⟩ := dicksonWild_existsUnique_fixedPoint_of_isPGroup P hP hPne
-  let c : OnePoint F := (OnePoint.equivProjectivization F).symm x
-  have hc : OnePoint.equivProjectivization F c = x := Equiv.apply_symm_apply _ _
-  obtain ⟨T, hT⟩ := dicksonWild_exists_smul_eq_infty c
-  have hTinv : T⁻¹ • (OnePoint.infty : OnePoint F) = c := by
-    rw [← hT, ← mul_smul]
-    simp
-  have hshape (g : P) (A : GL (Fin 2) F)
-      (hA : Matrix.ProjGenLinGroup.mk A = (g : Matrix.ProjGenLinGroup (Fin 2) F)) :
-      let D : GL (Fin 2) F := T * A * T⁻¹
-      D 1 0 = 0 ∧ D 0 0 = D 1 1 := by
-    have hAc : A • c = c := by
-      apply (OnePoint.equivProjectivization F).injective
-      rw [OnePoint.equivProjectivization_smul, hc]
-      change Matrix.ProjGenLinGroup.mk A • x = x
-      rw [hA]
-      exact hx g
-    let D : GL (Fin 2) F := T * A * T⁻¹
-    have hDfix : D • (OnePoint.infty : OnePoint F) = OnePoint.infty := by
-      change (T * A * T⁻¹) • (OnePoint.infty : OnePoint F) = OnePoint.infty
-      rw [mul_smul, mul_smul, hTinv, hAc, hT]
-    have hD10 : D 1 0 = 0 := OnePoint.smul_infty_eq_self_iff.mp hDfix
-    refine ⟨hD10, ?_⟩
-    by_cases hg : g = 1
-    · have hDone : Matrix.ProjGenLinGroup.mk D = 1 := by
-        dsimp [D]
-        rw [map_mul, map_mul, map_inv, hA, hg]
-        simp
-      rw [Matrix.ProjGenLinGroup.mk_eq_one,
-        Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar] at hDone
-      obtain ⟨a, ha⟩ := hDone
-      have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) F ↦ M 0 0) ha
-      have h11 := congrArg (fun M : Matrix (Fin 2) (Fin 2) F ↦ M 1 1) ha
-      change D 0 0 = D 1 1
-      simpa [Matrix.scalar_apply] using h00.symm.trans h11
-    · have hAorder : orderOf (Matrix.ProjGenLinGroup.mk A) = p := by
-        rw [hA]
-        exact dicksonWild_orderOf_coe_eq_char_of_isPGroup P hP g hg
-      have hApar := dicksonWild_lift_isParabolic_of_order_eq_char A hAorder
-      have hDpar : D.IsParabolic :=
-        (Matrix.GeneralLinearGroup.isParabolic_conj_iff T A).2 hApar
-      exact (Matrix.isParabolic_iff_of_upperTriangular hD10).mp hDpar |>.1
-  intro g h
-  obtain ⟨A, hA⟩ := Matrix.ProjGenLinGroup.mk_surjective
-    (g : Matrix.ProjGenLinGroup (Fin 2) F)
-  obtain ⟨B, hB⟩ := Matrix.ProjGenLinGroup.mk_surjective
-    (h : Matrix.ProjGenLinGroup (Fin 2) F)
-  let D : GL (Fin 2) F := T * A * T⁻¹
-  let E : GL (Fin 2) F := T * B * T⁻¹
-  have hD := hshape g A hA
-  have hE := hshape h B hB
-  change D 1 0 = 0 ∧ D 0 0 = D 1 1 at hD
-  change E 1 0 = 0 ∧ E 0 0 = E 1 1 at hE
-  have hDE : D * E = E * D := by
-    apply Units.ext
-    simp only [Units.val_mul]
-    apply Matrix.ext
-    intro i j
-    fin_cases i <;> fin_cases j <;>
-      simp_all [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-  have hAB : A * B = B * A := by
-    calc
-      A * B = T⁻¹ * (D * E) * T := by dsimp [D, E]; group
-      _ = T⁻¹ * (E * D) * T := by rw [hDE]
-      _ = B * A := by dsimp [D, E]; group
-  apply Subtype.ext
-  change (g : Matrix.ProjGenLinGroup (Fin 2) F) * h = h * g
-  have hmk := congrArg Matrix.ProjGenLinGroup.mk hAB
-  simpa only [map_mul, hA, hB] using hmk
+private lemma dicksonWild_card_ne {X : Type*} [Finite X] (a : X) :
+    Nat.card {x : X // x ≠ a} = Nat.card X - 1 := by
+  rw [← Set.ncard_singleton a, ← Set.ncard_compl]
+  rfl
 
-private lemma dicksonWild_isomorphic_vector_of_isPGroup
-    {p : ℕ} [Fact (Nat.Prime p)] [Fact (2 < p)] {F : Type*} [Field F] [CharP F p]
-    (P : Subgroup (Matrix.ProjGenLinGroup (Fin 2) F)) [Finite P]
-    (hP : IsPGroup p P) (hPne : P ≠ ⊥) :
-    ∃ m : ℕ, m ≥ 1 ∧ Nonempty (P ≃* Multiplicative (Fin m → ZMod p)) := by
-  let _ : Nontrivial P := (Subgroup.nontrivial_iff_ne_bot P).2 hPne
-  have hcomm := dicksonWild_commute_of_isPGroup P hP hPne
-  let _ : IsMulCommutative P := ⟨⟨hcomm⟩⟩
-  let _ : CommGroup P := IsMulCommutative.instCommGroup
-  have horder (g : P) (hg : g ≠ 1) : orderOf g = p := by
-    have h := dicksonWild_orderOf_coe_eq_char_of_isPGroup P hP g hg
-    rwa [Subgroup.orderOf_coe] at h
-  have hexp (g : P) : g ^ p = 1 := by
-    by_cases hg : g = 1
-    · rw [hg]
-      simp
-    · exact (orderOf_eq_iff (Fact.out : Nat.Prime p).pos).mp (horder g hg) |>.1
-  have haddexp (g : Additive P) : p • g = 0 := by
-    change g.toMul ^ p = 1
-    exact hexp g.toMul
-  let moduleP : Module (ZMod p) (Additive P) := AddCommGroup.zmodModule haddexp
-  let freeP : @Module.Free (ZMod p) (Additive P) _ _ moduleP :=
-    @Module.Free.of_divisionRing (ZMod p) (Additive P) _ _ moduleP
-  let finiteP : @Module.Finite (ZMod p) (Additive P) _ _ moduleP :=
-    @Module.Finite.of_finite (ZMod p) (Additive P) _ _ moduleP inferInstance
-  let torsionP : @Module.IsTorsionFree (ZMod p) (Additive P) _ _ moduleP :=
-    @Module.Free.instIsTorsionFree (ZMod p) (Additive P) _ _ moduleP freeP
-  let m := @Module.finrank (ZMod p) (Additive P) _ _ moduleP
-  have hm : m ≥ 1 := by
-    exact (@Module.finrank_pos_iff (ZMod p) (Additive P) _ _ moduleP _ finiteP _
-      torsionP).mpr inferInstance
-  refine ⟨m, hm, ?_⟩
-  let e : Additive P ≃ₗ[ZMod p] (Fin m → ZMod p) :=
-    (@Module.finBasis (ZMod p) (Additive P) _ _ moduleP freeP _ finiteP).repr.trans
-      (Finsupp.linearEquivFunOnFinite (ZMod p) (ZMod p) (Fin m))
-  exact ⟨(MulEquiv.multiplicativeAdditive P).symm.trans e.toAddEquiv.toMultiplicative⟩
-
-private lemma dicksonWild_frobenius_case_of_isPGroup
-    {p : ℕ} [Fact (Nat.Prime p)] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (hP : IsPGroup p G) (hGne : G ≠ ⊥) :
-    ∃ (m t : ℕ) (_ : m ≥ 1) (_ : Nat.Coprime t p) (_ : t ∣ p ^ m - 1)
-      (φ : Multiplicative (ZMod t) →* MulAut (Multiplicative (Fin m → ZMod p)))
-      (_hφ_injective : Function.Injective φ)
-      (_hφ_fixed_point_free : ∀ c ≠ 1, ∀ v ≠ 1, φ c v ≠ v),
-      Nonempty (G ≃* (Multiplicative (Fin m → ZMod p)) ⋊[φ] Multiplicative (ZMod t)) := by
-  obtain ⟨m, hm, ⟨e⟩⟩ := dicksonWild_isomorphic_vector_of_isPGroup G hP hGne
-  let V := Multiplicative (Fin m → ZMod p)
-  let C := Multiplicative (ZMod 1)
-  let φ : C →* MulAut V := 1
-  refine ⟨m, 1, hm, by simp, by simp, φ, ?_, ?_, ?_⟩
-  · intro a b _
-    exact Subsingleton.elim a b
-  · intro c hc
-    exact (hc (Subsingleton.elim c 1)).elim
-  · refine ⟨e.trans ?_⟩
-    change V ≃* V ⋊[(1 : C →* MulAut V)] C
-    exact (SemidirectProduct.mulEquivProd.trans MulEquiv.prodUnique).symm
+private lemma dicksonWild_card_dvd_of_fixedPointFree_action
+    (C X : Type*) [Group C] [MulAction C X]
+    (hfree : ∀ c : C, c ≠ 1 → ∀ x : X, c • x ≠ x) :
+    Nat.card C ∣ Nat.card X := by
+  rw [Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd fun x : X ↦
+    (Subgroup.eq_bot_iff_forall _).mpr fun c hc ↦ by_contra fun h ↦ hfree c h x hc),
+    Nat.card_prod]
+  exact dvd_mul_left _ _
 
 namespace DicksonWildAffine
 
@@ -1405,70 +1083,38 @@ private lemma ratios_eq_of_mk_eq {F : Type*} [Field F] (A B : GL (Fin 2) F)
     rw [← hentry 1 1, ← hentry 0 1]
     ring
 
+private lemma lift_mul_ratios {F : Type*} [Field F] (g h : borel F) :
+    lift (g * h).1 0 0 / lift (g * h).1 1 1 =
+        (lift g.1 0 0 / lift g.1 1 1) * (lift h.1 0 0 / lift h.1 1 1) ∧
+      lift (g * h).1 0 1 / lift (g * h).1 1 1 =
+        lift g.1 0 1 / lift g.1 1 1 +
+          (lift g.1 0 0 / lift g.1 1 1) * (lift h.1 0 1 / lift h.1 1 1) := by
+  have hA10 := lift_lowerLeft_eq_zero g
+  have hB10 := lift_lowerLeft_eq_zero h
+  have hA11 := lift_lowerRight_ne_zero g
+  have hB11 := lift_lowerRight_ne_zero h
+  have hAB11 : (lift g.1 * lift h.1) 1 1 = lift g.1 1 1 * lift h.1 1 1 := by
+    simp [Matrix.mul_apply, Fin.sum_univ_two, hA10]
+  have hmk : Matrix.ProjGenLinGroup.mk (lift (g * h).1) =
+      Matrix.ProjGenLinGroup.mk (lift g.1 * lift h.1) := by
+    rw [mk_lift, map_mul, mk_lift, mk_lift, Subgroup.coe_mul]
+  obtain ⟨h0, h1⟩ := ratios_eq_of_mk_eq _ _ hmk (lift_lowerRight_ne_zero (g * h))
+    (hAB11.trans_ne (mul_ne_zero hA11 hB11))
+  rw [h0, h1, hAB11]
+  simp only [Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two, hB10]
+  constructor <;> field_simp <;> ring
+
 private lemma lambda_mul {F : Type*} [Field F] (g h : borel F) :
-    lambda (g * h) = lambda g * lambda h := by
-  classical
-  let A := lift g.1
-  let B := lift h.1
-  let C := lift (g * h).1
-  have hmk : Matrix.ProjGenLinGroup.mk C = Matrix.ProjGenLinGroup.mk (A * B) := by
-    dsimp [A, B, C]
-    rw [mk_lift, map_mul, mk_lift, mk_lift]
-  have hAB11 : ((A * B : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 1 ≠ 0 := by
-    have hvalue : ((A * B : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 1 =
-        A 1 1 * B 1 1 := by
-      simp [Matrix.mul_apply, Fin.sum_univ_two, A, B,
-        lift_lowerLeft_eq_zero g]
-    rw [hvalue]
-    exact mul_ne_zero (lift_lowerRight_ne_zero g) (lift_lowerRight_ne_zero h)
-  have hrat := ratios_eq_of_mk_eq C (A * B) hmk
-    (lift_lowerRight_ne_zero (g * h)) hAB11
-  apply Units.ext
-  change C 0 0 / C 1 1 = (A 0 0 / A 1 1) * (B 0 0 / B 1 1)
-  rw [hrat.1]
-  simp only [Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two]
-  rw [show A 1 0 = 0 by exact lift_lowerLeft_eq_zero g,
-    show B 1 0 = 0 by exact lift_lowerLeft_eq_zero h]
-  simp only [zero_mul, zero_add]
-  field_simp [lift_lowerRight_ne_zero g, lift_lowerRight_ne_zero h]
-  ring
+    lambda (g * h) = lambda g * lambda h :=
+  Units.ext (lift_mul_ratios g h).1
 
 private lemma gamma_mul {F : Type*} [Field F] (g h : borel F) :
-    gamma (g * h) = gamma g + (lambda g : F) * gamma h := by
-  classical
-  let A := lift g.1
-  let B := lift h.1
-  let C := lift (g * h).1
-  have hmk : Matrix.ProjGenLinGroup.mk C = Matrix.ProjGenLinGroup.mk (A * B) := by
-    dsimp [A, B, C]
-    rw [mk_lift, map_mul, mk_lift, mk_lift]
-  have hAB11 : ((A * B : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 1 ≠ 0 := by
-    have hvalue : ((A * B : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) 1 1 =
-        A 1 1 * B 1 1 := by
-      simp [Matrix.mul_apply, Fin.sum_univ_two, A, B,
-        lift_lowerLeft_eq_zero g]
-    rw [hvalue]
-    exact mul_ne_zero (lift_lowerRight_ne_zero g) (lift_lowerRight_ne_zero h)
-  have hrat := ratios_eq_of_mk_eq C (A * B) hmk
-    (lift_lowerRight_ne_zero (g * h)) hAB11
-  change C 0 1 / C 1 1 = A 0 1 / A 1 1 + (A 0 0 / A 1 1) * (B 0 1 / B 1 1)
-  rw [hrat.2]
-  simp only [Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two]
-  rw [show A 1 0 = 0 by exact lift_lowerLeft_eq_zero g]
-  simp only [zero_mul, zero_add]
-  have hA11 : A 1 1 ≠ 0 := lift_lowerRight_ne_zero g
-  have hB11 : B 1 1 ≠ 0 := lift_lowerRight_ne_zero h
-  field_simp [hA11, hB11]
-  ring
+    gamma (g * h) = gamma g + (lambda g : F) * gamma h :=
+  (lift_mul_ratios g h).2
 
 private lemma lambda_one {F : Type*} [Field F] : lambda (1 : borel F) = 1 := by
   have h := lambda_mul (1 : borel F) 1
-  rw [one_mul] at h
-  calc
-    lambda (1 : borel F) = (lambda (1 : borel F))⁻¹ *
-        (lambda (1 : borel F) * lambda (1 : borel F)) := by group
-    _ = (lambda (1 : borel F))⁻¹ * lambda (1 : borel F) := by rw [← h]
-    _ = 1 := by simp
+  rwa [one_mul, left_eq_mul] at h
 
 private lemma gamma_one {F : Type*} [Field F] : gamma (1 : borel F) = 0 := by
   have h := gamma_mul (1 : borel F) 1
@@ -1499,14 +1145,18 @@ private lemma affineGL_mul {F : Type*} [Field F] (a b : F) (u v : Fˣ) :
   fin_cases i <;> fin_cases j <;>
     simp [affineGL, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
 
-private lemma affineGL_inv_zero {F : Type*} [Field F] (u : Fˣ) :
-    (affineGL 0 u)⁻¹ = affineGL 0 u⁻¹ := by
+private lemma affineGL_inv {F : Type*} [Field F] (a : F) (u : Fˣ) :
+    (affineGL a u)⁻¹ = affineGL (-((u : F)⁻¹ * a)) u⁻¹ := by
   apply inv_eq_of_mul_eq_one_left
   rw [affineGL_mul]
   apply Units.ext
   apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;> simp [affineGL]
+
+private lemma affineGL_inv_zero {F : Type*} [Field F] (u : Fˣ) :
+    (affineGL 0 u)⁻¹ = affineGL 0 u⁻¹ := by
+  simp [affineGL_inv]
 
 private lemma affineGL_conj {F : Type*} [Field F] (a : F) (r u : Fˣ) :
     affineGL 0 r * affineGL a u * (affineGL 0 r)⁻¹ =
@@ -1516,21 +1166,7 @@ private lemma affineGL_conj {F : Type*} [Field F] (a : F) (r u : Fˣ) :
 
 private lemma affineGL_inv_translation {F : Type*} [Field F] (s : F) :
     (affineGL s 1)⁻¹ = affineGL (-s) 1 := by
-  apply inv_eq_of_mul_eq_one_left
-  rw [affineGL_mul]
-  apply Units.ext
-  apply Matrix.ext
-  intro i j
-  fin_cases i <;> fin_cases j <;> simp [affineGL]
-
-private lemma affineGL_inv {F : Type*} [Field F] (a : F) (u : Fˣ) :
-    (affineGL a u)⁻¹ = affineGL (-((u : F)⁻¹ * a)) u⁻¹ := by
-  apply inv_eq_of_mul_eq_one_left
-  rw [affineGL_mul]
-  apply Units.ext
-  apply Matrix.ext
-  intro i j
-  fin_cases i <;> fin_cases j <;> simp [affineGL]
+  simp [affineGL_inv]
 
 private lemma affineGL_conj_lowerLeft {F : Type*} [Field F]
     (a : F) (u : Fˣ) (A : GL (Fin 2) F) :
@@ -1670,15 +1306,24 @@ private lemma units_orderOf_ne_char {p : ℕ} [Fact p.Prime]
   rw [huone, orderOf_one] at hu
   exact (Fact.out : p.Prime).ne_one hu.symm
 
+private lemma card_coprime_char_of_injective_units {p : ℕ} [Fact p.Prime]
+    {F : Type*} [Field F] [CharP F p] {C : Type*} [Group C] [Finite C]
+    (f : C →* Fˣ) (hf : Function.Injective f) : Nat.Coprime (Nat.card C) p := by
+  apply Nat.Coprime.symm
+  apply (Fact.out : p.Prime).coprime_iff_not_dvd.mpr
+  intro hp
+  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' p hp
+  apply units_orderOf_ne_char (f c)
+  rw [orderOf_injective f hf]
+  exact hc
+
 private lemma range_card_coprime_char {p : ℕ} [Fact p.Prime]
     {F : Type*} [Field F] [CharP F p] (H : Subgroup (Aff F)) [Finite H] :
     Nat.Coprime p (Nat.card (rightRestrict H).range) := by
   let _ : Finite (rightRestrict H).range := Finite.of_surjective
     (rightRestrict H).rangeRestrict (rightRestrict H).rangeRestrict_surjective
-  apply (Fact.out : p.Prime).coprime_iff_not_dvd.mpr
-  intro hp
-  obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' p hp
-  exact units_orderOf_ne_char (u : Fˣ) (by rwa [Subgroup.orderOf_coe])
+  exact (card_coprime_char_of_injective_units (rightRestrict H).range.subtype
+    Subtype.val_injective).symm
 
 private lemma kernel_card_coprime_index {p : ℕ} [Fact p.Prime]
     {F : Type*} [Field F] [CharP F p] (H : Subgroup (Aff F)) [Finite H] :
@@ -1827,35 +1472,25 @@ private noncomputable def multiplierSubfield {F : Type*} [Field F]
       rw [← hyval]
       simp [ha0, y.2]
 
+private lemma multiplier_mul_injective {F : Type*} [Field F]
+    (Γ : AddSubgroup F) [Finite Γ] (γ : Γ) (hγ : (γ : F) ≠ 0) :
+    Function.Injective (fun a : multiplierSubfield Γ ↦
+      (⟨a.1 * γ.1, a.2 γ.1 γ.2⟩ : Γ)) := by
+  intro a b hab
+  exact Subtype.ext (mul_right_cancel₀ hγ (congrArg Subtype.val hab))
+
 private lemma multiplierSubfield_finite {F : Type*} [Field F]
     (Γ : AddSubgroup F) [Finite Γ] (hΓ : Γ ≠ ⊥) :
     Finite (multiplierSubfield Γ) := by
   obtain ⟨γ, hγ⟩ := AddSubgroup.ne_bot_iff_exists_ne_zero.mp hΓ
-  have hγval : (γ : F) ≠ 0 := by
-    intro h
-    exact hγ (Subtype.ext h)
-  let toΓ : multiplierSubfield Γ → Γ := fun a ↦
-    ⟨a.1 * γ.1, a.2 γ.1 γ.2⟩
-  apply Finite.of_injective toΓ
-  intro a b hab
-  apply Subtype.ext
-  apply mul_right_cancel₀ hγval
-  exact congrArg Subtype.val hab
+  exact Finite.of_injective _ (multiplier_mul_injective Γ γ fun h ↦ hγ (Subtype.ext h))
 
 private lemma multiplierSubfield_card_le {F : Type*} [Field F]
     (Γ : AddSubgroup F) [Finite Γ] (hΓ : Γ ≠ ⊥) :
     Nat.card (multiplierSubfield Γ) ≤ Nat.card Γ := by
   obtain ⟨γ, hγ⟩ := AddSubgroup.ne_bot_iff_exists_ne_zero.mp hΓ
-  have hγval : (γ : F) ≠ 0 := by
-    intro h
-    exact hγ (Subtype.ext h)
-  let toΓ : multiplierSubfield Γ → Γ := fun a ↦
-    ⟨a.1 * γ.1, a.2 γ.1 γ.2⟩
-  apply Nat.card_le_card_of_injective toΓ
-  intro a b hab
-  apply Subtype.ext
-  apply mul_right_cancel₀ hγval
-  exact congrArg Subtype.val hab
+  exact Nat.card_le_card_of_injective _
+    (multiplier_mul_injective Γ γ fun h ↦ hγ (Subtype.ext h))
 
 private noncomputable instance translationAddSubgroup_finite
     {F : Type*} [Field F] (H : Subgroup (Aff F)) [Finite H] :
@@ -1938,40 +1573,12 @@ private lemma rightRestrict_range_card_add_one_le_multiplierSubfield
     (hΓ : translationAddSubgroup H ≠ ⊥) :
     Nat.card (rightRestrict H).range + 1 ≤
       Nat.card (multiplierSubfield (translationAddSubgroup H)) := by
-  let _ : Finite (rightRestrict H).range := Finite.of_surjective
-    (rightRestrict H).rangeRestrict (rightRestrict H).rangeRestrict_surjective
   let _ : Finite (multiplierSubfield (translationAddSubgroup H)) :=
     multiplierSubfield_finite (translationAddSubgroup H) hΓ
-  let toM : Option (rightRestrict H).range →
-      multiplierSubfield (translationAddSubgroup H)
-    | none => 0
-    | some u => ⟨u.1, rightRestrict_range_mem_multiplierSubfield H u⟩
-  have htoM : Function.Injective toM := by
-    intro a b hab
-    cases a with
-    | none =>
-        cases b with
-        | none => rfl
-        | some b =>
-            exfalso
-            have h := congrArg Subtype.val hab
-            exact b.1.ne_zero (by simpa [toM] using h.symm)
-    | some a =>
-        cases b with
-        | none =>
-            exfalso
-            have h := congrArg Subtype.val hab
-            simp [toM] at h
-        | some b =>
-            congr 1
-            apply Subtype.ext
-            apply Units.ext
-            exact congrArg Subtype.val hab
-  let _ : Fintype (rightRestrict H).range := Fintype.ofFinite _
-  let _ : Fintype (multiplierSubfield (translationAddSubgroup H)) := Fintype.ofFinite _
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    ← Fintype.card_option]
-  exact Fintype.card_le_of_injective toM htoM
+  have h := Nat.card_le_card_of_injective _ (multiplierRangeHom_injective H)
+  rw [Nat.card_units] at h
+  have hpos : 0 < Nat.card (multiplierSubfield (translationAddSubgroup H)) := Nat.card_pos
+  omega
 
 private lemma translationAddSubgroup_card_eq {F : Type*} [Field F]
     (H : Subgroup (Aff F)) [Finite H] (q t : ℕ)
@@ -2044,21 +1651,11 @@ private lemma multiplierSubfield_card_eq_pow
   rw [hMpow', hell]
 
 private lemma multiplier_mul_bijective {F : Type*} [Field F]
-    (Γ : AddSubgroup F) [Finite Γ] (hΓ : Γ ≠ ⊥) (γ : Γ)
-    (hγ : (γ : F) ≠ 0)
+    (Γ : AddSubgroup F) [Finite Γ] (γ : Γ) (hγ : (γ : F) ≠ 0)
     (hcard : Nat.card (multiplierSubfield Γ) = Nat.card Γ) :
     Function.Bijective (fun a : multiplierSubfield Γ ↦
-      (⟨a.1 * γ.1, a.2 γ.1 γ.2⟩ : Γ)) := by
-  let _ : Finite (multiplierSubfield Γ) := multiplierSubfield_finite Γ hΓ
-  let _ : Fintype Γ := Fintype.ofFinite Γ
-  let _ : Fintype (multiplierSubfield Γ) := Fintype.ofFinite _
-  apply (Fintype.bijective_iff_injective_and_card _).2
-  constructor
-  · intro a b hab
-    apply Subtype.ext
-    apply mul_right_cancel₀ hγ
-    exact congrArg Subtype.val hab
-  · simpa only [← Nat.card_eq_fintype_card] using hcard
+      (⟨a.1 * γ.1, a.2 γ.1 γ.2⟩ : Γ)) :=
+  (multiplier_mul_injective Γ γ hγ).bijective_of_nat_card_le hcard.ge
 
 private lemma exists_translation_conj_left_mem
     {p : ℕ} [Fact p.Prime] {F : Type*} [Field F] [CharP F p]
@@ -2179,7 +1776,7 @@ private lemma exists_affine_normal_form
     exact hγ (Subtype.ext h)
   let toΓ : M → Γ := fun a ↦ ⟨a.1 * γ.1, a.2 γ.1 γ.2⟩
   have htoΓ : Function.Bijective toΓ :=
-    multiplier_mul_bijective Γ hΓ γ hγval (hMcard.trans hΓcard.symm)
+    multiplier_mul_bijective Γ γ hγval (hMcard.trans hΓcard.symm)
   let eΓ : M ≃ Γ := Equiv.ofBijective toΓ htoΓ
   obtain ⟨s, hs⟩ := exists_translation_conj_left_mem H
   let normLeft (h : H) : Γ := ⟨
@@ -2366,80 +1963,20 @@ private lemma complement_card_dvd_kernel_card_sub_one {F : Type*} [Field F]
     (H : Subgroup (Aff F)) [Finite H] (K : Subgroup H)
     (hK : (rightRestrict H).ker.IsComplement' K) :
     Nat.card K ∣ Nat.card (rightRestrict H).ker - 1 := by
-  classical
   let N := (rightRestrict H).ker
   let φ : K →* MulAut N := N.normalizerMonoidHom.comp
     (Subgroup.inclusion (N.normalizer_eq_top ▸ le_top))
-  let _ : MulAction K N := MulAction.compHom N φ
-  let _ : Fintype K := Fintype.ofFinite K
-  let _ : Fintype N := Fintype.ofFinite N
-  have hfixed (k : K) : Fintype.card (MulAction.fixedBy N k) =
-      if k = 1 then Fintype.card N else 1 := by
-    by_cases hk : k = 1
-    · subst k
-      simp only [ite_true]
-      have hset : MulAction.fixedBy N (1 : K) = Set.univ := by
-        ext n
-        simp
-      exact (Fintype.card_congr (Set.equivOfEq hset)).trans (by simp)
-    · have hset : MulAction.fixedBy N k = {1} := by
-        ext n
-        rw [MulAction.mem_fixedBy, Set.mem_singleton_iff]
-        constructor
-        · intro hkn
-          by_contra hn
-          exact complement_action_fixedPointFree H K hK k hk n hn hkn
-        · rintro rfl
-          change φ k (1 : N) = 1
-          exact map_one (φ k)
-      simp only [hk, ite_false]
-      exact (Fintype.card_congr (Set.equivOfEq hset)).trans (by simp)
-  have hburn := MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group K N
-  rw [show (∑ k : K, Fintype.card (MulAction.fixedBy N k)) =
-      ∑ k : K, if k = 1 then Fintype.card N else 1 by
-        apply Finset.sum_congr rfl
-        intro k _
-        exact hfixed k] at hburn
-  have hsum : (∑ k : K, if k = 1 then Fintype.card N else 1) =
-      Fintype.card N + (Fintype.card K - 1) := by
-    calc
-      (∑ k : K, if k = 1 then Fintype.card N else 1) =
-          (if (1 : K) = 1 then Fintype.card N else 1) +
-            ∑ i ∈ ({1}ᶜ : Finset K), if i = 1 then Fintype.card N else 1 :=
-        Fintype.sum_eq_add_sum_compl (1 : K) _
-      _ = Fintype.card N + ∑ _i ∈ ({1}ᶜ : Finset K), 1 := by
-        simp only [eq_self, ite_true]
-        congr 1
-        apply Finset.sum_congr rfl
-        intro i hi
-        have hi1 : i ≠ 1 := by simpa using hi
-        simp [hi1]
-      _ = Fintype.card N + ({1}ᶜ : Finset K).card := by simp
-      _ = Fintype.card N + (Fintype.card K - 1) := by
-        rw [Finset.card_compl, Finset.card_singleton]
-  rw [hsum] at hburn
-  let r := Fintype.card (Quotient (MulAction.orbitRel K N))
-  change Fintype.card N + (Fintype.card K - 1) = r * Fintype.card K at hburn
-  refine ⟨r - 1, ?_⟩
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  have hKpos : 0 < Fintype.card K := Fintype.card_pos
-  have hNpos : 0 < Fintype.card N := Fintype.card_pos
-  calc
-    Fintype.card N - 1 = r * Fintype.card K - Fintype.card K := by omega
-    _ = (r - 1) * Fintype.card K := by
-      rw [Nat.sub_mul, one_mul]
-    _ = Fintype.card K * (r - 1) := Nat.mul_comm _ _
-
-private lemma card_coprime_char_of_injective_units {p : ℕ} [Fact p.Prime]
-    {F : Type*} [Field F] [CharP F p] {C : Type*} [Group C] [Finite C]
-    (f : C →* Fˣ) (hf : Function.Injective f) : Nat.Coprime (Nat.card C) p := by
-  apply Nat.Coprime.symm
-  apply (Fact.out : p.Prime).coprime_iff_not_dvd.mpr
-  intro hp
-  obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' p hp
-  apply units_orderOf_ne_char (f c)
-  rw [orderOf_injective f hf]
-  exact hc
+  let _ : MulAction K {n : N // n ≠ 1} := {
+    smul k n := ⟨φ k n.1, (map_ne_one_iff (φ k) (φ k).injective).mpr n.2⟩
+    one_smul n := Subtype.ext (by
+      change φ 1 n.1 = n.1
+      rw [map_one, MulAut.one_apply])
+    mul_smul k l n := Subtype.ext (by
+      change φ (k * l) n.1 = φ k (φ l n.1)
+      rw [map_mul, MulAut.mul_apply]) }
+  rw [← dicksonWild_card_ne (1 : N)]
+  exact dicksonWild_card_dvd_of_fixedPointFree_action K _ fun k hk n h ↦
+    complement_action_fixedPointFree H K hK k hk n.1 n.2 (congrArg Subtype.val h)
 
 private lemma finite_subgroup_affine_classification {p : ℕ} [Fact p.Prime]
     {F : Type*} [Field F] [CharP F p] (H : Subgroup (Aff F)) [Finite H]
@@ -2516,8 +2053,8 @@ private lemma finite_subgroup_affine_classification {p : ℕ} [Fact p.Prime]
     SemidirectProduct.congr' eN eK.symm
   exact ⟨(SemidirectProduct.mulEquivSubgroup hK).symm.trans eSD⟩
 
-private lemma card_quadraticFiber_le_two {F : Type*} [Field F] (c : F) :
-    Nat.card {x : F // x ^ 2 = c} ≤ 2 := by
+private lemma quadraticFiber_finite_and_card_le_two {F : Type*} [Field F] (c : F) :
+    Finite {x : F // x ^ 2 = c} ∧ Nat.card {x : F // x ^ 2 = c} ≤ 2 := by
   let q : F[X] := Polynomial.X ^ 2 - Polynomial.C c
   have hq0 : q ≠ 0 := Polynomial.X_pow_sub_C_ne_zero (by decide) c
   have hfinite : (q.rootSet F).Finite := by
@@ -2529,6 +2066,7 @@ private lemma card_quadraticFiber_le_two {F : Type*} [Field F] (c : F) :
   have hinj : Function.Injective toRoot := by
     intro x y hxy
     exact Subtype.ext (congrArg (fun z : q.rootSet F ↦ z.1) hxy)
+  refine ⟨Finite.of_injective toRoot hinj, ?_⟩
   calc
     Nat.card {x : F // x ^ 2 = c} ≤ Nat.card (q.rootSet F) :=
       Nat.card_le_card_of_injective toRoot hinj
@@ -2606,7 +2144,7 @@ private lemma det_mul_affineGL {F : Type*} [Field F]
 private lemma card_parabolic_borel_fiber_le_two {F : Type*} [Field F]
     (S : GL (Fin 2) F)
     (hS10 : (S : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0)
-    (H : Subgroup (borel F)) [Finite H] (u : Fˣ) :
+    (H : Subgroup (borel F)) (u : Fˣ) :
     Nat.card {h : H // lambda h.1 = u ∧
       (((S * affineGL (gamma h.1) (lambda h.1) : GL (Fin 2) F) :
         Matrix (Fin 2) (Fin 2) F)).IsParabolic} ≤ 2 := by
@@ -2641,18 +2179,8 @@ private lemma card_parabolic_borel_fiber_le_two {F : Type*} [Field F]
     apply SemidirectProduct.ext
     · exact hgamma
     · exact x.2.1.trans y.2.1.symm
-  let q : F[X] := Polynomial.X ^ 2 - Polynomial.C c
-  have hq0 : q ≠ 0 := Polynomial.X_pow_sub_C_ne_zero (by decide) c
-  have hfinite : Set.Finite {x : F | x ^ 2 = c} := by
-    apply (Finset.finite_toSet (q.map (algebraMap F F)).roots.toFinset).subset
-    intro x hx
-    rw [show (q.map (algebraMap F F)).roots.toFinset = q.rootSet F by rfl,
-      Polynomial.mem_rootSet_of_ne hq0]
-    change x ^ 2 = c at hx
-    simpa [q] using sub_eq_zero.mpr hx
-  let _ : Fintype {x : F // x ^ 2 = c} := hfinite.fintype
-  exact (Nat.card_le_card_of_injective toRoot hinj).trans
-    (card_quadraticFiber_le_two c)
+  obtain ⟨hfinite, hcard⟩ := quadraticFiber_finite_and_card_le_two c
+  exact (Nat.card_le_card_of_injective toRoot hinj).trans hcard
 
 private lemma card_parabolic_borel_le_twice_range {F : Type*} [Field F]
     (S : GL (Fin 2) F)
@@ -2688,312 +2216,41 @@ private lemma card_parabolic_borel_le_twice_range {F : Type*} [Field F]
 
 end DicksonWildAffine
 
-private lemma dicksonWild_frobenius_case_of_normal_sylow
+private lemma dicksonWild_orderOf_coe_eq_char_of_isPGroup_in_subgroup
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G)
-    (P : Sylow p G) (hPnormal : (P : Subgroup G).Normal) :
-    ∃ (m t : ℕ) (_ : m ≥ 1) (_ : Nat.Coprime t p) (_ : t ∣ p ^ m - 1)
-      (φ : Multiplicative (ZMod t) →* MulAut (Multiplicative (Fin m → ZMod p)))
-      (_hφ_injective : Function.Injective φ)
-      (_hφ_fixed_point_free : ∀ c ≠ 1, ∀ v ≠ 1, φ c v ≠ v),
-      Nonempty (G ≃* (Multiplicative (Fin m → ZMod p)) ⋊[φ]
-        Multiplicative (ZMod t)) := by
-  classical
-  let Pbar : Subgroup (PGL p) := Subgroup.map G.subtype (P : Subgroup G)
-  have hPbar : IsPGroup p Pbar := P.isPGroup'.map G.subtype
-  have hPne : (P : Subgroup G) ≠ ⊥ := P.ne_bot_of_dvd_card hpG
-  have hPbarNe : Pbar ≠ ⊥ := by
-    exact (Subgroup.map_eq_bot_iff_of_injective (P : Subgroup G)
-      G.subtype_injective).not.mpr hPne
-  let eP : (P : Subgroup G) ≃* Pbar :=
-    Subgroup.equivMapOfInjective (P : Subgroup G) G.subtype G.subtype_injective
-  let _ : Finite Pbar := Finite.of_surjective eP eP.surjective
-  obtain ⟨x, hx, hxUnique⟩ :=
-    dicksonWild_existsUnique_fixedPoint_of_isPGroup Pbar hPbar hPbarNe
-  have hGfix (g : G) : (g : PGL p) • x = x := by
-    apply hxUnique
-    intro z
-    obtain ⟨zP, hzP, hzEq⟩ := z.2
-    let z' : P := ⟨g⁻¹ * zP * g, hPnormal.conj_mem' zP hzP g⟩
-    have hz' := hx ⟨G.subtype z', ⟨z', z'.2, rfl⟩⟩
-    calc
-      (z : PGL p) • ((g : PGL p) • x) =
-          (G.subtype zP) • ((g : PGL p) • x) := by rw [hzEq]
-      _ =
-          (g : PGL p) • ((G.subtype z') • x) := by
-            rw [← mul_smul, ← mul_smul]
-            congr 1
-            dsimp [z']
-            group
-      _ = (g : PGL p) • x := by rw [hz']
-  let c : OnePoint (K p) := (OnePoint.equivProjectivization (K p)).symm x
-  obtain ⟨T, hT⟩ := dicksonWild_exists_smul_eq_infty c
-  let τ : PGL p := Matrix.ProjGenLinGroup.mk T
-  have hτx : τ • x = DicksonWildAffine.infinity (K p) := by
-    have hc : OnePoint.equivProjectivization (K p) c = x := Equiv.apply_symm_apply _ _
-    rw [← hc]
-    change Matrix.ProjGenLinGroup.mk T •
-      OnePoint.equivProjectivization (K p) c =
-      OnePoint.equivProjectivization (K p) OnePoint.infty
-    calc
-      Matrix.ProjGenLinGroup.mk T • OnePoint.equivProjectivization (K p) c =
-          OnePoint.equivProjectivization (K p) (T • c) :=
-        (OnePoint.equivProjectivization_smul (g := T) c).symm
-      _ = OnePoint.equivProjectivization (K p) OnePoint.infty :=
-        congrArg (OnePoint.equivProjectivization (K p)) hT
-  let a : MulAut (PGL p) := MulAut.conj τ
-  let Gc : Subgroup (PGL p) := Subgroup.map a.toMonoidHom G
-  have hGcBorel : Gc ≤ DicksonWildAffine.borel (K p) := by
-    intro z hz
-    obtain ⟨g, hg, rfl⟩ := hz
-    apply MulAction.mem_stabilizer_iff.mpr
-    change (a (g : PGL p)) • DicksonWildAffine.infinity (K p) =
-      DicksonWildAffine.infinity (K p)
-    rw [← hτx]
-    change (τ * (g : PGL p) * τ⁻¹) • (τ • x) = τ • x
-    rw [mul_smul, mul_smul]
-    simp only [inv_smul_smul]
-    rw [show g • x = x from hGfix ⟨g, hg⟩]
-  let Gb : Subgroup (DicksonWildAffine.borel (K p)) :=
-    Gc.subgroupOf (DicksonWildAffine.borel (K p))
-  let Ga : Subgroup (DicksonWildAffine.Aff (K p)) := Subgroup.map
-    DicksonWildAffine.borelMulEquivAffine.toMonoidHom Gb
-  let eG : G ≃* Gc := a.subgroupMap G
-  let eB : Gb ≃* Gc := Subgroup.subgroupOfEquivOfLe hGcBorel
-  let eA : Gb ≃* Ga := DicksonWildAffine.borelMulEquivAffine.subgroupMap Gb
-  let e : G ≃* Ga := eG.trans (eB.symm.trans eA)
-  let _ : Finite Ga := Finite.of_surjective e e.surjective
-  have hpGa : p ∣ Nat.card Ga := by
-    rw [← Nat.card_congr e.toEquiv]
-    exact hpG
-  obtain ⟨m, t, hm, htp, htdiv, φ, hφinj, hφfree, ⟨eGa⟩⟩ :=
-    DicksonWildAffine.finite_subgroup_affine_classification Ga hpGa
-  exact ⟨m, t, hm, htp, htdiv, φ, hφinj, hφfree, ⟨e.trans eGa⟩⟩
+    (G : Subgroup (PGL p)) {Q : Subgroup G} (hQ : IsPGroup p Q)
+    (g : Q) (hg : g ≠ 1) : orderOf (g.1 : PGL p) = p :=
+  dicksonWild_orderOf_map_eq_char_of_isPGroup hQ (G.subtype.comp Q.subtype)
+    (G.subtype_injective.comp Q.subtype_injective) g hg
 
-private lemma dicksonWild_normalizer_affine_equiv
+/-- Let $p$ be an odd prime, $K$ an algebraic closure of $\mathbb{F}_p$, $G$ a finite subgroup of
+$\mathrm{PGL}_2(K)$ and $P$ a nontrivial Sylow $p$-subgroup of $G$. Then exactly one point of the
+projective line over $K$ is fixed by every element of $P$. -/
+private lemma dicksonWild_existsUnique_fixedPoint_of_sylow
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G) :
-    ∃ H : Subgroup (DicksonWildAffine.Aff (K p)),
-      Nonempty ((Subgroup.normalizer (P : Set G)) ≃* H) := by
-  classical
-  let N := Subgroup.normalizer (P : Set G)
-  let Pbar : Subgroup (PGL p) := Subgroup.map G.subtype (P : Subgroup G)
-  have hPbar : IsPGroup p Pbar := P.isPGroup'.map G.subtype
-  have hPne : (P : Subgroup G) ≠ ⊥ :=
-    P.ne_bot_of_dvd_card hpG
-  have hPbarNe : Pbar ≠ ⊥ :=
-    (Subgroup.map_eq_bot_iff_of_injective (P : Subgroup G)
-      G.subtype_injective).not.mpr hPne
-  let eP : (P : Subgroup G) ≃* Pbar :=
-    Subgroup.equivMapOfInjective (P : Subgroup G) G.subtype G.subtype_injective
-  let _ : Finite Pbar := Finite.of_surjective eP eP.surjective
-  obtain ⟨x, hx, hxUnique⟩ :=
-    dicksonWild_existsUnique_fixedPoint_of_isPGroup Pbar hPbar hPbarNe
-  have hNfix (n : N) : (n.1 : PGL p) • x = x := by
-    apply hxUnique
-    intro z
-    obtain ⟨zP, hzP, hzEq⟩ := z.2
-    have hninv : (n.1 : G)⁻¹ ∈ N := N.inv_mem n.2
-    have hz' : (n.1 : G)⁻¹ * zP * n.1 ∈ (P : Subgroup G) := by
-      simpa using (Subgroup.mem_normalizer_iff.mp hninv zP).mp hzP
-    let z' : P := ⟨(n.1 : G)⁻¹ * zP * n.1, hz'⟩
-    have hzFix := hx ⟨G.subtype z', ⟨z', z'.2, rfl⟩⟩
-    calc
-      (z : PGL p) • ((n.1 : PGL p) • x) =
-          (G.subtype zP) • ((n.1 : PGL p) • x) := by rw [hzEq]
-      _ = (n.1 : PGL p) • ((G.subtype z') • x) := by
-        rw [← mul_smul, ← mul_smul]
-        congr 1
-        dsimp [z']
-        group
-      _ = (n.1 : PGL p) • x := by rw [hzFix]
-  let c : OnePoint (K p) := (OnePoint.equivProjectivization (K p)).symm x
-  obtain ⟨T, hT⟩ := dicksonWild_exists_smul_eq_infty c
-  let τ : PGL p := Matrix.ProjGenLinGroup.mk T
-  have hτx : τ • x = DicksonWildAffine.infinity (K p) := by
-    have hc : OnePoint.equivProjectivization (K p) c = x := Equiv.apply_symm_apply _ _
-    rw [← hc]
-    change Matrix.ProjGenLinGroup.mk T • OnePoint.equivProjectivization (K p) c =
-      OnePoint.equivProjectivization (K p) OnePoint.infty
-    calc
-      Matrix.ProjGenLinGroup.mk T • OnePoint.equivProjectivization (K p) c =
-          OnePoint.equivProjectivization (K p) (T • c) :=
-        (OnePoint.equivProjectivization_smul (g := T) c).symm
-      _ = OnePoint.equivProjectivization (K p) OnePoint.infty :=
-        congrArg (OnePoint.equivProjectivization (K p)) hT
-  let a : MulAut (PGL p) := MulAut.conj τ
-  let nToPGL : N →* PGL p := a.toMonoidHom.comp (G.subtype.comp N.subtype)
-  let Nc : Subgroup (PGL p) := Subgroup.map nToPGL ⊤
-  have hNcBorel : Nc ≤ DicksonWildAffine.borel (K p) := by
-    intro z hz
-    obtain ⟨n, -, rfl⟩ := hz
-    apply MulAction.mem_stabilizer_iff.mpr
-    change (a (n.1 : PGL p)) • DicksonWildAffine.infinity (K p) =
-      DicksonWildAffine.infinity (K p)
-    rw [← hτx]
-    change (τ * (n.1 : PGL p) * τ⁻¹) • (τ • x) = τ • x
-    rw [mul_smul, mul_smul]
-    simp only [inv_smul_smul]
-    rw [hNfix]
-  let Nb : Subgroup (DicksonWildAffine.borel (K p)) :=
-    Nc.subgroupOf (DicksonWildAffine.borel (K p))
-  let H : Subgroup (DicksonWildAffine.Aff (K p)) := Subgroup.map
-    DicksonWildAffine.borelMulEquivAffine.toMonoidHom Nb
-  let eNc : N ≃* Nc := Subgroup.topEquiv.symm.trans
-    (Subgroup.equivMapOfInjective ⊤ nToPGL
-      (a.injective.comp (G.subtype_injective.comp N.subtype_injective)))
-  let eB : Nb ≃* Nc := Subgroup.subgroupOfEquivOfLe hNcBorel
-  let eH : Nb ≃* H := DicksonWildAffine.borelMulEquivAffine.subgroupMap Nb
-  exact ⟨H, ⟨eNc.trans (eB.symm.trans eH)⟩⟩
+    (G : Subgroup (PGL p)) [Finite G] (P : Sylow p G) (hP : (P : Subgroup G) ≠ ⊥) :
+    ∃! x : Projectivization (K p) (Fin 2 → K p), ∀ a : P, (a.1 : PGL p) • x = x :=
+  let _ : Nontrivial (P : Subgroup G) := (Subgroup.nontrivial_iff_ne_bot _).mpr hP
+  dicksonWild_existsUnique_fixedPoint_of_isPGroup P.isPGroup
+    (G.subtype.comp (P : Subgroup G).subtype)
+    (G.subtype_injective.comp (P : Subgroup G).subtype_injective)
 
-private lemma dicksonWild_normalizer_order_data
+private lemma dicksonWild_sylow_eq_of_common_fixedPoint
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G) :
-    ∃ m t : ℕ, 1 ≤ m ∧ Nat.Coprime t p ∧ t ∣ p ^ m - 1 ∧
-      Nat.card (P : Subgroup G) = p ^ m ∧
-      Nat.card (Subgroup.normalizer (P : Set G)) = p ^ m * t := by
-  classical
-  let N := Subgroup.normalizer (P : Set G)
-  obtain ⟨H, ⟨e⟩⟩ := dicksonWild_normalizer_affine_equiv G hpG P
-  let _ : Finite H := Finite.of_surjective e e.surjective
-  let PN : Subgroup N := (P : Subgroup G).subgroupOf N
-  have hPNcard : Nat.card PN = Nat.card (P : Subgroup G) :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe Subgroup.le_normalizer).toEquiv
-  let r := (Nat.card G).factorization p
-  have hr : 1 ≤ r :=
-    (Fact.out : p.Prime).dvd_iff_one_le_factorization (Nat.card_pos.ne') |>.mp hpG
-  have hPcard : Nat.card (P : Subgroup G) = p ^ r := P.card_eq_multiplicity
-  have hpN : p ∣ Nat.card N := by
-    apply (show p ∣ Nat.card PN by
-      rw [hPNcard, hPcard]
-      exact dvd_pow_self p (by omega)).trans
-    exact PN.card_subgroup_dvd_card
-  have hpH : p ∣ Nat.card H := by
-    rw [← Nat.card_congr e.toEquiv]
-    exact hpN
-  obtain ⟨m, t, hm, htp, htdiv, φ, -, -, ⟨eH⟩⟩ :=
-    DicksonWildAffine.finite_subgroup_affine_classification H hpH
-  have hcardH : Nat.card H = p ^ m * t := by
-    have hcardV : Nat.card (Multiplicative (Fin m → ZMod p)) = p ^ m := by
-      change Nat.card (Fin m → ZMod p) = p ^ m
-      rw [Nat.card_fun, Nat.card_fin, Nat.card_zmod]
-    have hcardC : Nat.card (Multiplicative (ZMod t)) = t := by
-      change Nat.card (ZMod t) = t
-      exact Nat.card_zmod t
-    rw [Nat.card_congr eH.toEquiv]
-    rw [Nat.card_congr SemidirectProduct.equivProd]
-    rw [Nat.card_prod, hcardV, hcardC]
-  have hcardN : Nat.card N = p ^ m * t := by
-    rw [Nat.card_congr e.toEquiv]
-    exact hcardH
-  have hNdivG : Nat.card N ∣ Nat.card G := N.card_subgroup_dvd_card
-  have hmle : m ≤ r := by
-    apply ((Fact.out : p.Prime).pow_dvd_iff_le_factorization (Nat.card_pos.ne')).mp
-    apply dvd_trans (show p ^ m ∣ Nat.card N by
-      rw [hcardN]
-      exact dvd_mul_right _ _) hNdivG
-  have hrle : r ≤ m := by
-    apply (Nat.pow_dvd_pow_iff_le_right (Fact.out : p.Prime).one_lt).mp
-    apply (htp.symm.pow_left r).dvd_of_dvd_mul_right
-    have hprN : p ^ r ∣ Nat.card N := by
-      rw [← hPcard, ← hPNcard]
-      exact PN.card_subgroup_dvd_card
-    rwa [hcardN] at hprN
-  have hmr : m = r := Nat.le_antisymm hmle hrle
-  have hPcardM : Nat.card (P : Subgroup G) = p ^ m := by rw [hPcard, hmr]
-  exact ⟨m, t, hm, htp, htdiv, hPcardM, hcardN⟩
-
-private lemma dicksonWild_distinct_sylow_inf_eq_bot
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (P Q : Sylow p G) (hPQ : P ≠ Q) :
-    (P : Subgroup G) ⊓ (Q : Subgroup G) = ⊥ := by
-  classical
-  by_contra hInf
-  let R : Subgroup G := (P : Subgroup G) ⊓ (Q : Subgroup G)
-  let _ : Nontrivial R := (Subgroup.nontrivial_iff_ne_bot R).2 hInf
-  obtain ⟨z, hz⟩ := exists_ne (1 : R)
-  let Pbar : Subgroup (PGL p) := Subgroup.map G.subtype (P : Subgroup G)
-  let Qbar : Subgroup (PGL p) := Subgroup.map G.subtype (Q : Subgroup G)
-  let eP : (P : Subgroup G) ≃* Pbar :=
-    Subgroup.equivMapOfInjective (P : Subgroup G) G.subtype G.subtype_injective
-  let eQ : (Q : Subgroup G) ≃* Qbar :=
-    Subgroup.equivMapOfInjective (Q : Subgroup G) G.subtype G.subtype_injective
-  let _ : Finite Pbar := Finite.of_surjective eP eP.surjective
-  let _ : Finite Qbar := Finite.of_surjective eQ eQ.surjective
-  have hPbar : IsPGroup p Pbar := P.isPGroup'.map G.subtype
-  have hQbar : IsPGroup p Qbar := Q.isPGroup'.map G.subtype
-  have hPbarNe : Pbar ≠ ⊥ := by
-    exact (Subgroup.map_eq_bot_iff_of_injective (P : Subgroup G)
-      G.subtype_injective).not.mpr (by
-        intro h
-        have : R = ⊥ := by simp [R, h]
-        exact hInf this)
-  have hQbarNe : Qbar ≠ ⊥ := by
-    exact (Subgroup.map_eq_bot_iff_of_injective (Q : Subgroup G)
-      G.subtype_injective).not.mpr (by
-        intro h
-        have : R = ⊥ := by simp [R, h]
-        exact hInf this)
-  obtain ⟨x, hx, -⟩ :=
-    dicksonWild_existsUnique_fixedPoint_of_isPGroup Pbar hPbar hPbarNe
-  obtain ⟨y, hy, -⟩ :=
-    dicksonWild_existsUnique_fixedPoint_of_isPGroup Qbar hQbar hQbarNe
-  let zP : P := ⟨z.1, z.2.1⟩
-  let zQ : Q := ⟨z.1, z.2.2⟩
-  let zPbar : Pbar := eP zP
-  let zQbar : Qbar := eQ zQ
-  have hzPbar : zPbar ≠ 1 := by
-    intro h
-    have hzP : zP = 1 := eP.injective (h.trans eP.map_one.symm)
-    apply hz
-    apply Subtype.ext
-    change z.1 = 1
-    exact congrArg (fun u : P ↦ (u.1 : G)) hzP
-  have hzQbar : zQbar ≠ 1 := by
-    intro h
-    have hzQ : zQ = 1 := eQ.injective (h.trans eQ.map_one.symm)
-    apply hz
-    apply Subtype.ext
-    change z.1 = 1
-    exact congrArg (fun u : Q ↦ (u.1 : G)) hzQ
-  let zA : PGL p := G.subtype z.1
-  have hzPcoe : (zPbar : PGL p) = zA := rfl
-  have hzQcoe : (zQbar : PGL p) = zA := rfl
-  have hzorder : orderOf zA = p := by
-    rw [← hzPcoe]
-    exact dicksonWild_orderOf_coe_eq_char_of_isPGroup Pbar hPbar zPbar hzPbar
-  have hxy : x = y := by
-    obtain ⟨u, -, hu⟩ := dicksonWild_existsUnique_fixedPoint_of_orderOf_eq_char zA hzorder
-    have hzx : zA • x = x := by rw [← hzPcoe]; exact hx zPbar
-    have hzy : zA • y = y := by rw [← hzQcoe]; exact hy zQbar
-    exact (hu x hzx).trans (hu y hzy).symm
+    (G : Subgroup (PGL p)) (P Q : Sylow p G)
+    (x : Projectivization (K p) (Fin 2 → K p))
+    (hPfix : ∀ a : P, (a.1 : PGL p) • x = x)
+    (hQfix : ∀ b : Q, (b.1 : PGL p) • x = x) : P = Q := by
   have hcomm (a : P) (b : Q) : (a.1 : G) * (b.1 : G) = b.1 * a.1 := by
     apply G.subtype_injective
-    let abar : Pbar := eP a
-    let bbar : Qbar := eQ b
-    have hafix : (a.1 : PGL p) • x = x := by
-      change (abar : PGL p) • x = x
-      exact hx abar
-    have hbfix : (b.1 : PGL p) • x = x := by
-      rw [hxy]
-      change (bbar : PGL p) • y = y
-      exact hy bbar
     apply dicksonWild_commute_of_common_fixed_order_char x
-      (a.1 : PGL p) (b.1 : PGL p) hafix hbfix
+      (a.1 : PGL p) (b.1 : PGL p) (hPfix a) (hQfix b)
     · intro ha
-      have habar : abar ≠ 1 := by
-        intro h
-        apply ha
-        change G.subtype a.1 = 1
-        exact congrArg Subtype.val h
-      exact dicksonWild_orderOf_coe_eq_char_of_isPGroup Pbar hPbar abar habar
+      exact dicksonWild_orderOf_coe_eq_char_of_isPGroup_in_subgroup G
+        P.isPGroup a (by rintro rfl; exact ha rfl)
     · intro hb
-      have hbbar : bbar ≠ 1 := by
-        intro h
-        apply hb
-        change G.subtype b.1 = 1
-        exact congrArg Subtype.val h
-      exact dicksonWild_orderOf_coe_eq_char_of_isPGroup Qbar hQbar bbar hbbar
+      exact dicksonWild_orderOf_coe_eq_char_of_isPGroup_in_subgroup G
+        Q.isPGroup b (by rintro rfl; exact hb rfl)
   have hPnormQ : (P : Subgroup G) ≤ Subgroup.normalizer (Q : Subgroup G) := by
     apply le_trans (b := Subgroup.centralizer (Q : Set G))
     · intro a ha
@@ -3001,50 +2258,27 @@ private lemma dicksonWild_distinct_sylow_inf_eq_bot
       intro b hb
       exact (hcomm ⟨a, ha⟩ ⟨b, hb⟩).symm
     · exact Subgroup.centralizer_le_normalizer _
-  have hsupP : (P : Subgroup G) ⊔ (Q : Subgroup G) = P := by
-    apply P.maximal_isPGroup.eq_of_ge
-    · exact P.isPGroup'.to_sup_of_normal_right' Q.isPGroup' hPnormQ
-    · exact le_sup_left
-  have hQP : (Q : Subgroup G) ≤ P := by
-    rw [← hsupP]
-    exact le_sup_right
-  have hSubgroups : (P : Subgroup G) = Q := Q.maximal_isPGroup.eq_of_ge P.isPGroup' hQP
-  exact hPQ (Sylow.ext hSubgroups)
+  have hle : (P : Subgroup G) ≤ Q := by
+    rw [← inf_eq_left, ← IsPGroup.inf_normalizer_sylow P.isPGroup Q]
+    exact inf_eq_left.mpr hPnormQ
+  exact Sylow.ext (P.maximal_isPGroup.eq_of_le Q.isPGroup hle)
 
-private lemma dicksonWild_card_dvd_of_fixedPointFree_action
-    (C X : Type*) [Group C] [Finite C] [Finite X] [MulAction C X]
-    (hfree : ∀ c : C, c ≠ 1 → ∀ x : X, c • x ≠ x) :
-    Nat.card C ∣ Nat.card X := by
-  classical
-  let _ : Fintype C := Fintype.ofFinite C
-  let _ : Fintype X := Fintype.ofFinite X
-  have hfixed (c : C) : Fintype.card (MulAction.fixedBy X c) =
-      if c = 1 then Fintype.card X else 0 := by
-    by_cases hc : c = 1
-    · subst c
-      simp only [ite_true]
-      have hset : MulAction.fixedBy X (1 : C) = Set.univ := by
-        ext x
-        simp
-      exact (Fintype.card_congr (Set.equivOfEq hset)).trans (by simp)
-    · have hset : MulAction.fixedBy X c = ∅ := by
-        ext x
-        rw [MulAction.mem_fixedBy, Set.mem_empty_iff_false, iff_false]
-        exact hfree c hc x
-      simp only [hc, ite_false]
-      exact (Fintype.card_congr (Set.equivOfEq hset)).trans (by simp)
-  have hburn := MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group C X
-  rw [show (∑ c : C, Fintype.card (MulAction.fixedBy X c)) =
-      ∑ c : C, if c = 1 then Fintype.card X else 0 by
-        apply Finset.sum_congr rfl
-        intro c _
-        exact hfixed c] at hburn
-  have hsum : (∑ c : C, if c = 1 then Fintype.card X else 0) =
-      Fintype.card X := by simp
-  rw [hsum] at hburn
-  refine ⟨Fintype.card (Quotient (MulAction.orbitRel C X)), ?_⟩
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact hburn.trans (Nat.mul_comm _ _)
+private lemma dicksonWild_distinct_sylow_inf_eq_bot
+    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    (G : Subgroup (PGL p)) [Finite G] (P Q : Sylow p G) (hPQ : P ≠ Q) :
+    (P : Subgroup G) ⊓ (Q : Subgroup G) = ⊥ := by
+  by_contra hInf
+  obtain ⟨z, hz⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hInf
+  obtain ⟨x, hx, -⟩ := dicksonWild_existsUnique_fixedPoint_of_sylow G P
+    fun h ↦ hInf (by rw [h, bot_inf_eq])
+  obtain ⟨y, hy, -⟩ := dicksonWild_existsUnique_fixedPoint_of_sylow G Q
+    fun h ↦ hInf (by rw [h, inf_bot_eq])
+  have hzorder : orderOf (z.1 : PGL p) = p :=
+    dicksonWild_orderOf_coe_eq_char_of_isPGroup_in_subgroup G P.isPGroup ⟨z.1, z.2.1⟩
+      fun h ↦ hz (Subtype.ext (show z.1 = 1 from congrArg Subtype.val h))
+  have hxy : y = x := (dicksonWild_existsUnique_fixedPoint_of_orderOf_eq_char _ hzorder).unique
+    (hy ⟨z.1, z.2.2⟩) (hx ⟨z.1, z.2.1⟩)
+  exact hPQ (dicksonWild_sylow_eq_of_common_fixedPoint G P Q x hx (hxy ▸ hy))
 
 private lemma dicksonWild_card_sylow_eq_one_add_mul_card
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
@@ -3088,11 +2322,7 @@ private lemma dicksonWild_card_sylow_eq_one_add_mul_card
     dicksonWild_card_dvd_of_fixedPointFree_action P X hfree
   obtain ⟨f, hf⟩ := hdivX
   refine ⟨f, ?_⟩
-  have hcardX : Nat.card X = Nat.card (Sylow p G) - 1 := by
-    let _ : Fintype (Sylow p G) := Fintype.ofFinite (Sylow p G)
-    let _ : Fintype X := Fintype.ofFinite X
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    exact Fintype.card_subtype_compl (fun Q : Sylow p G ↦ Q = P) |>.trans (by simp)
+  have hcardX : Nat.card X = Nat.card (Sylow p G) - 1 := dicksonWild_card_ne P
   rw [hcardX] at hf
   have hSylowOne : 1 ≤ Nat.card (Sylow p G) := Nat.card_pos
   calc
@@ -3102,90 +2332,16 @@ private lemma dicksonWild_card_sylow_eq_one_add_mul_card
     _ = 1 + f * Nat.card P := by simp [Nat.mul_comm, Nat.add_comm]
 
 private lemma dicksonWild_exists_sylow_mem_of_pow_char_eq_one
-    {p : ℕ} [Fact p.Prime] {A : Type*} [Group A]
-    (g : A) (hg : g ^ p = 1) : ∃ P : Sylow p A, g ∈ P := by
-  have hzp : IsPGroup p (Subgroup.zpowers g) := by
-    rw [IsPGroup.iff_orderOf]
-    intro h
-    have hhpow : (h : A) ^ p = 1 := by
-      obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp h.2
-      rw [← hk]
-      calc
-        (g ^ k) ^ p = (g ^ k) ^ (p : ℤ) := by rw [zpow_natCast]
-        _ = g ^ (k * p) := (zpow_mul g k p).symm
-        _ = g ^ ((p : ℤ) * k) := by rw [mul_comm]
-        _ = (g ^ (p : ℤ)) ^ k := zpow_mul g p k
-        _ = 1 := by rw [zpow_natCast, hg]; simp
-    have hdvd : orderOf h ∣ p := by
-      have hdvd' := orderOf_dvd_of_pow_eq_one hhpow
-      rwa [Subgroup.orderOf_coe] at hdvd'
-    rcases (Nat.dvd_prime (Fact.out : p.Prime)).mp hdvd with hone | hp
-    · exact ⟨0, by simp [hone]⟩
-    · exact ⟨1, by simpa using hp⟩
+    {p : ℕ} {A : Type*} [Group A] (g : A) (hg : g ^ p = 1) : ∃ P : Sylow p A, g ∈ P := by
+  have hzp : IsPGroup p (Subgroup.zpowers g) := IsPGroup.of_card_dvd_pow (n := 1) (by
+    rw [Nat.card_zpowers, pow_one]
+    exact orderOf_dvd_of_pow_eq_one hg)
   obtain ⟨P, hle⟩ := hzp.exists_le_sylow
   exact ⟨P, hle (Subgroup.mem_zpowers g)⟩
 
-private lemma dicksonWild_orderOf_coe_eq_char_of_isPGroup_in_subgroup
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) {Q : Subgroup G} [Finite Q] (hQ : IsPGroup p Q)
-    (g : Q) (hg : g ≠ 1) : orderOf (g.1 : PGL p) = p := by
-  classical
-  let Qbar : Subgroup (PGL p) := Subgroup.map G.subtype Q
-  let eQ : Q ≃* Qbar := Subgroup.equivMapOfInjective Q G.subtype G.subtype_injective
-  let _ : Finite Qbar := Finite.of_surjective eQ eQ.surjective
-  have hQbar : IsPGroup p Qbar := hQ.map G.subtype
-  let gbar : Qbar := eQ g
-  have hgbar : gbar ≠ 1 := by
-    intro h
-    apply hg
-    exact eQ.injective (h.trans eQ.map_one.symm)
-  change orderOf (gbar : PGL p) = p
-  exact dicksonWild_orderOf_coe_eq_char_of_isPGroup Qbar hQbar gbar hgbar
-
-private lemma dicksonWild_sylow_eq_of_common_fixedPoint
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (P Q : Sylow p G)
-    (x : Projectivization (K p) (Fin 2 → K p))
-    (hPfix : ∀ a : P, (a.1 : PGL p) • x = x)
-    (hQfix : ∀ b : Q, (b.1 : PGL p) • x = x) : P = Q := by
-  have hcomm (a : P) (b : Q) : (a.1 : G) * (b.1 : G) = b.1 * a.1 := by
-    apply G.subtype_injective
-    apply dicksonWild_commute_of_common_fixed_order_char x
-      (a.1 : PGL p) (b.1 : PGL p) (hPfix a) (hQfix b)
-    · intro ha
-      have ha' : a ≠ 1 := by
-        intro h
-        apply ha
-        exact congrArg (fun z : P ↦ (z.1 : PGL p)) h
-      exact dicksonWild_orderOf_coe_eq_char_of_isPGroup_in_subgroup G
-        P.isPGroup' a ha'
-    · intro hb
-      have hb' : b ≠ 1 := by
-        intro h
-        apply hb
-        exact congrArg (fun z : Q ↦ (z.1 : PGL p)) h
-      exact dicksonWild_orderOf_coe_eq_char_of_isPGroup_in_subgroup G
-        Q.isPGroup' b hb'
-  have hPnormQ : (P : Subgroup G) ≤ Subgroup.normalizer (Q : Subgroup G) := by
-    apply le_trans (b := Subgroup.centralizer (Q : Set G))
-    · intro a ha
-      rw [Subgroup.mem_centralizer_iff]
-      intro b hb
-      exact (hcomm ⟨a, ha⟩ ⟨b, hb⟩).symm
-    · exact Subgroup.centralizer_le_normalizer _
-  have hsupP : (P : Subgroup G) ⊔ (Q : Subgroup G) = P := by
-    apply P.maximal_isPGroup.eq_of_ge
-    · exact P.isPGroup'.to_sup_of_normal_right' Q.isPGroup' hPnormQ
-    · exact le_sup_left
-  have hQP : (Q : Subgroup G) ≤ P := by
-    rw [← hsupP]
-    exact le_sup_right
-  have hSubgroups : (P : Subgroup G) = Q := Q.maximal_isPGroup.eq_of_ge P.isPGroup' hQP
-  exact Sylow.ext hSubgroups
-
 private lemma dicksonWild_mem_normalizer_iff_fixedPoint
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (P : Sylow p G)
+    (G : Subgroup (PGL p)) (P : Sylow p G)
     (x : Projectivization (K p) (Fin 2 → K p))
     (hPfix : ∀ a : P, (a.1 : PGL p) • x = x)
     (hPunique : ∀ y, (∀ a : P, (a.1 : PGL p) • y = y) → y = x)
@@ -3252,28 +2408,8 @@ private lemma dicksonWild_normalizer_borel_coordinates
           Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0 := by
   classical
   let N := Subgroup.normalizer (P : Set G)
-  let Pbar : Subgroup (PGL p) := Subgroup.map G.subtype (P : Subgroup G)
-  let eP : (P : Subgroup G) ≃* Pbar :=
-    Subgroup.equivMapOfInjective (P : Subgroup G) G.subtype G.subtype_injective
-  let _ : Finite Pbar := Finite.of_surjective eP eP.surjective
-  have hPbar : IsPGroup p Pbar := P.isPGroup'.map G.subtype
-  have hPbarNe : Pbar ≠ ⊥ := by
-    change Subgroup.map G.subtype (P : Subgroup G) ≠ ⊥
-    intro h
-    apply P.ne_bot_of_dvd_card hpG
-    exact (Subgroup.map_eq_bot_iff_of_injective (P : Subgroup G)
-      G.subtype_injective).mp h
-  obtain ⟨x, hx, hunique⟩ :=
-    dicksonWild_existsUnique_fixedPoint_of_isPGroup Pbar hPbar hPbarNe
-  have hPfix (z : P) : (z.1 : PGL p) • x = x := by
-    change (eP z : PGL p) • x = x
-    exact hx (eP z)
-  have hPunique (y : Projectivization (K p) (Fin 2 → K p))
-      (hy : ∀ z : P, (z.1 : PGL p) • y = y) : y = x := by
-    apply hunique
-    intro z
-    obtain ⟨w, rfl⟩ := eP.surjective z
-    exact hy w
+  obtain ⟨x, hPfix, hPunique⟩ := dicksonWild_existsUnique_fixedPoint_of_sylow G P
+    (P.ne_bot_of_dvd_card hpG)
   let c : OnePoint (K p) := (OnePoint.equivProjectivization (K p)).symm x
   obtain ⟨T, hT⟩ := dicksonWild_exists_smul_eq_infty c
   let τ : PGL p := Matrix.ProjGenLinGroup.mk T
@@ -3331,6 +2467,90 @@ private lemma dicksonWild_normalizer_borel_coordinates
       _ = τ • x := hconjfix
   have hgfix : (g : PGL p) • x = x := smul_left_cancel τ hleft
   exact hg ((dicksonWild_mem_normalizer_iff_fixedPoint G P x hPfix hPunique g).mpr hgfix)
+
+private lemma dicksonWild_normalizer_affine_equiv
+    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G) :
+    ∃ H : Subgroup (DicksonWildAffine.Aff (K p)),
+      Nonempty ((Subgroup.normalizer (P : Set G)) ≃* H) := by
+  obtain ⟨-, B, e, -, -⟩ := dicksonWild_normalizer_borel_coordinates G hpG P
+  exact ⟨_, ⟨e.trans (DicksonWildAffine.borelMulEquivAffine.subgroupMap B)⟩⟩
+
+private lemma dicksonWild_frobenius_case_of_normal_sylow
+    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G)
+    (P : Sylow p G) (hPnormal : (P : Subgroup G).Normal) :
+    ∃ (m t : ℕ) (_ : m ≥ 1) (_ : Nat.Coprime t p) (_ : t ∣ p ^ m - 1)
+      (φ : Multiplicative (ZMod t) →* MulAut (Multiplicative (Fin m → ZMod p)))
+      (_hφ_injective : Function.Injective φ)
+      (_hφ_fixed_point_free : ∀ c ≠ 1, ∀ v ≠ 1, φ c v ≠ v),
+      Nonempty (G ≃* (Multiplicative (Fin m → ZMod p)) ⋊[φ]
+        Multiplicative (ZMod t)) := by
+  obtain ⟨H, ⟨eN⟩⟩ := dicksonWild_normalizer_affine_equiv G hpG P
+  let e : G ≃* H := Subgroup.topEquiv.symm.trans
+    ((MulEquiv.subgroupCongr (Subgroup.normalizer_eq_top_iff.mpr hPnormal).symm).trans eN)
+  let _ : Finite H := Finite.of_surjective e e.surjective
+  have hpH : p ∣ Nat.card H := by rwa [← Nat.card_congr e.toEquiv]
+  obtain ⟨m, t, hm, htp, htdiv, φ, hφinj, hφfree, ⟨eH⟩⟩ :=
+    DicksonWildAffine.finite_subgroup_affine_classification H hpH
+  exact ⟨m, t, hm, htp, htdiv, φ, hφinj, hφfree, ⟨e.trans eH⟩⟩
+
+private lemma dicksonWild_normalizer_order_data
+    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G) :
+    ∃ m t : ℕ, 1 ≤ m ∧ Nat.Coprime t p ∧ t ∣ p ^ m - 1 ∧
+      Nat.card (P : Subgroup G) = p ^ m ∧
+      Nat.card (Subgroup.normalizer (P : Set G)) = p ^ m * t := by
+  classical
+  let N := Subgroup.normalizer (P : Set G)
+  obtain ⟨H, ⟨e⟩⟩ := dicksonWild_normalizer_affine_equiv G hpG P
+  let _ : Finite H := Finite.of_surjective e e.surjective
+  let PN : Subgroup N := (P : Subgroup G).subgroupOf N
+  have hPNcard : Nat.card PN = Nat.card (P : Subgroup G) :=
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe Subgroup.le_normalizer).toEquiv
+  let r := (Nat.card G).factorization p
+  have hr : 1 ≤ r :=
+    (Fact.out : p.Prime).dvd_iff_one_le_factorization (Nat.card_pos.ne') |>.mp hpG
+  have hPcard : Nat.card (P : Subgroup G) = p ^ r := P.card_eq_multiplicity
+  have hpN : p ∣ Nat.card N := by
+    apply (show p ∣ Nat.card PN by
+      rw [hPNcard, hPcard]
+      exact dvd_pow_self p (by omega)).trans
+    exact PN.card_subgroup_dvd_card
+  have hpH : p ∣ Nat.card H := by
+    rw [← Nat.card_congr e.toEquiv]
+    exact hpN
+  obtain ⟨m, t, hm, htp, htdiv, φ, -, -, ⟨eH⟩⟩ :=
+    DicksonWildAffine.finite_subgroup_affine_classification H hpH
+  have hcardH : Nat.card H = p ^ m * t := by
+    have hcardV : Nat.card (Multiplicative (Fin m → ZMod p)) = p ^ m := by
+      change Nat.card (Fin m → ZMod p) = p ^ m
+      rw [Nat.card_fun, Nat.card_fin, Nat.card_zmod]
+    have hcardC : Nat.card (Multiplicative (ZMod t)) = t := by
+      change Nat.card (ZMod t) = t
+      exact Nat.card_zmod t
+    rw [Nat.card_congr eH.toEquiv]
+    rw [Nat.card_congr SemidirectProduct.equivProd]
+    rw [Nat.card_prod, hcardV, hcardC]
+  have hcardN : Nat.card N = p ^ m * t := by
+    rw [Nat.card_congr e.toEquiv]
+    exact hcardH
+  have hNdivG : Nat.card N ∣ Nat.card G := N.card_subgroup_dvd_card
+  have hmle : m ≤ r := by
+    apply ((Fact.out : p.Prime).pow_dvd_iff_le_factorization (Nat.card_pos.ne')).mp
+    apply dvd_trans (show p ^ m ∣ Nat.card N by
+      rw [hcardN]
+      exact dvd_mul_right _ _) hNdivG
+  have hrle : r ≤ m := by
+    apply (Nat.pow_dvd_pow_iff_le_right (Fact.out : p.Prime).one_lt).mp
+    apply (htp.symm.pow_left r).dvd_of_dvd_mul_right
+    have hprN : p ^ r ∣ Nat.card N := by
+      rw [← hPcard, ← hPNcard]
+      exact PN.card_subgroup_dvd_card
+    rwa [hcardN] at hprN
+  have hmr : m = r := Nat.le_antisymm hmle hrle
+  have hPcardM : Nat.card (P : Subgroup G) = p ^ m := by rw [hPcard, hmr]
+  exact ⟨m, t, hm, htp, htdiv, hPcardM, hcardN⟩
 
 private lemma dicksonWild_affine_right_range_card
     {p : ℕ} [Fact p.Prime]
@@ -3521,16 +2741,7 @@ private lemma dicksonWild_card_order_char_outside_normalizer
         apply z.1.2.1
         exact congrArg (fun w : P ↦ (w.1 : G)) h
       exact ⟨⟨zp, hzpNe⟩, Subtype.ext (Subtype.ext rfl)⟩
-  have hPneCard : Nat.card Pne = p ^ m - 1 := by
-    let _ : Fintype (P : Subgroup G) := Fintype.ofFinite (P : Subgroup G)
-    let _ : Fintype Pne := Fintype.ofFinite Pne
-    rw [Nat.card_eq_fintype_card]
-    calc
-      Fintype.card Pne = Fintype.card (P : Subgroup G) - 1 :=
-        Fintype.card_subtype_compl (fun g : (P : Subgroup G) ↦ g = 1) |>.trans
-          (by simp)
-      _ = p ^ m - 1 := by
-        rw [← Nat.card_eq_fintype_card, hPcard]
+  have hPneCard : Nat.card Pne = p ^ m - 1 := by rw [dicksonWild_card_ne, hPcard]
   have hEinCard : Nat.card Ein = p ^ m - 1 := by
     rw [← hPneCard]
     exact (Nat.card_congr (Equiv.ofBijective toEin htoEin)).symm
@@ -3547,6 +2758,52 @@ private lemma dicksonWild_card_order_char_outside_normalizer
       f * p ^ m * (p ^ m - 1) + (p ^ m - 1) := by ring
   rw [hfactor, Nat.add_sub_cancel]
 
+/-- Let $N$ be a subgroup of a finite group $G$, let $p$ be a natural number and let $g \in G$.
+The elements $z \notin N$ of the coset $gN$ with $z^p = 1$ are at most as many as the $n \in N$
+with $(gn)^p = 1$. -/
+private lemma dicksonWild_card_coset_fiber_le {G : Type*} [Group G] [Finite G]
+    (N : Subgroup G) (p : ℕ) (g : G) :
+    Nat.card {z : {z : G // z ∉ N ∧ z ^ p = 1} // (z.1 : G ⧸ N) = g} ≤
+      Nat.card {n : N // (g * (n.1 : G)) ^ p = 1} := by
+  refine Nat.card_le_card_of_injective (fun z ↦
+    ⟨⟨g⁻¹ * z.1.1, QuotientGroup.eq.mp z.2.symm⟩, by simpa using z.1.2.2⟩) fun z w hzw ↦ ?_
+  exact Subtype.ext (Subtype.ext (mul_left_cancel
+    (congrArg (fun n : {n : N // (g * (n.1 : G)) ^ p = 1} ↦ (n.1 : G)) hzw)))
+
+/-- Let $G$ be a finite subgroup of $\mathrm{PGL}_2$ over an algebraic closure of $\mathbb{F}_p$,
+with $p$ an odd prime dividing $|G|$, let $P$ be a Sylow $p$-subgroup of $G$ of order $p^m$, and let
+$N$ be its normalizer. Suppose $|N| = p^m t$ with $t$ coprime to $p$, $[G : N] = 1 + f p^m$, and
+exactly $(1 + f p^m)(p^m - 1)$ elements $g \ne 1$ of $G$ satisfy $g^p = 1$. Then the quotient map
+from $\{g \in G \setminus N : g^p = 1\}$ to the cosets $gN \ne N$ has fibers of at most $2t$
+elements, its source has $f p^m (p^m - 1)$ elements, and its target has $f p^m$ elements. -/
+private lemma dicksonWild_normalizer_coset_map
+    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
+    (m f t : ℕ) (htp : Nat.Coprime t p)
+    (hPcard : Nat.card (P : Subgroup G) = p ^ m)
+    (hNcard : Nat.card (Subgroup.normalizer (P : Set G)) = p ^ m * t)
+    (hindex : (Subgroup.normalizer (P : Set G)).index = 1 + f * p ^ m)
+    (hcount : Nat.card {g : G // g ≠ 1 ∧ g ^ p = 1} =
+      (1 + f * p ^ m) * (p ^ m - 1)) :
+    ∃ coset : {g : G // g ∉ Subgroup.normalizer (P : Set G) ∧ g ^ p = 1} →
+        {q : G ⧸ Subgroup.normalizer (P : Set G) // q ≠ (1 : G)},
+      (∀ g c, coset g = c ↔ (g.1 : G ⧸ Subgroup.normalizer (P : Set G)) = c.1) ∧
+      (∀ c, Nat.card {g // coset g = c} ≤ 2 * t) ∧
+      Nat.card {g : G // g ∉ Subgroup.normalizer (P : Set G) ∧ g ^ p = 1} =
+        f * p ^ m * (p ^ m - 1) ∧
+      Nat.card {q : G ⧸ Subgroup.normalizer (P : Set G) // q ≠ (1 : G)} = f * p ^ m := by
+  let N := Subgroup.normalizer (P : Set G)
+  have hne (g : G) : (g : G ⧸ N) ≠ (1 : G) ↔ g ∉ N := by
+    rw [ne_eq, QuotientGroup.eq, mul_one, inv_mem_iff]
+  refine ⟨fun g ↦ ⟨g.1, (hne g.1).mpr g.2.1⟩, fun g c ↦ Subtype.ext_iff, fun ⟨c, hc⟩ ↦ ?_,
+    dicksonWild_card_order_char_outside_normalizer G P m f hPcard hcount, ?_⟩
+  · obtain ⟨s, rfl⟩ := QuotientGroup.mk_surjective c
+    simp only [Subtype.mk.injEq]
+    exact (dicksonWild_card_coset_fiber_le N p s).trans
+      (dicksonWild_card_order_char_in_normalizer_coset_le
+        G hpG P m t htp hNcard s ((hne s).mp hc))
+  · rw [dicksonWild_card_ne, ← Subgroup.index_eq_card, hindex, Nat.add_sub_cancel_left]
+
 private lemma dicksonWild_sandwich_bound
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
@@ -3557,61 +2814,9 @@ private lemma dicksonWild_sandwich_bound
     (hcount : Nat.card {g : G // g ≠ 1 ∧ g ^ p = 1} =
       (1 + f * p ^ m) * (p ^ m - 1)) :
     p ^ m - 1 ≤ 2 * t := by
-  classical
-  let N := Subgroup.normalizer (P : Set G)
-  let O := {g : G // g ∉ N ∧ g ^ p = 1}
-  let Q := G ⧸ N
-  let q1 : Q := Quotient.mk'' (1 : G)
-  let C := {q : Q // q ≠ q1}
-  let coset : O → C := fun g ↦ ⟨Quotient.mk'' g.1, by
-    intro hq
-    have hrel : QuotientGroup.leftRel N g.1 1 := Quotient.exact hq
-    have hginv : g.1⁻¹ ∈ N := by
-      simpa using QuotientGroup.leftRel_apply.mp hrel
-    exact g.2.1 (by simpa using N.inv_mem hginv)⟩
-  have hfiber (c : C) : Nat.card {g : O // coset g = c} ≤ 2 * t := by
-    let s : G := c.1.out
-    have hsClass : Quotient.mk'' s = c.1 := Quotient.out_eq c.1
-    have hs : s ∉ N := by
-      intro hsN
-      apply c.2
-      rw [← hsClass]
-      apply Quotient.sound
-      apply QuotientGroup.leftRel_apply.mpr
-      simpa using N.inv_mem hsN
-    let toN : {g : O // coset g = c} →
-        {n : N // (s * (n.1 : G)) ^ p = 1} := fun g ↦
-      ⟨⟨s⁻¹ * g.1.1, by
-        apply QuotientGroup.leftRel_apply.mp
-        apply Quotient.exact
-        exact hsClass.trans (congrArg (fun z : C ↦ z.1) g.2).symm⟩, by
-        simpa [mul_assoc] using g.1.2.2⟩
-    have htoN : Function.Injective toN := by
-      intro g h hgh
-      apply Subtype.ext
-      apply Subtype.ext
-      have hv := congrArg (fun z : {n : N // (s * (n.1 : G)) ^ p = 1} ↦
-        (z.1 : G)) hgh
-      change s⁻¹ * g.1.1 = s⁻¹ * h.1.1 at hv
-      exact mul_left_cancel hv
-    exact (Nat.card_le_card_of_injective toN htoN).trans
-      (dicksonWild_card_order_char_in_normalizer_coset_le
-        G hpG P m t htp hNcard s hs)
-  have hupper : Nat.card O ≤ 2 * t * Nat.card C :=
-    DicksonWildAffine.card_le_mul_card_of_fiber_le coset (2 * t) hfiber
-  have hOcard : Nat.card O = f * p ^ m * (p ^ m - 1) :=
-    dicksonWild_card_order_char_outside_normalizer G P m f hPcard hcount
-  have hCcard : Nat.card C = f * p ^ m := by
-    let _ : Fintype Q := Fintype.ofFinite Q
-    let _ : Fintype C := Fintype.ofFinite C
-    rw [Nat.card_eq_fintype_card]
-    calc
-      Fintype.card C = Fintype.card Q - 1 :=
-        Fintype.card_subtype_compl (fun q : Q ↦ q = q1) |>.trans (by simp)
-      _ = N.index - 1 := by
-        rw [Subgroup.index_eq_card]
-        exact congrArg (fun n ↦ n - 1) Nat.card_eq_fintype_card.symm
-      _ = f * p ^ m := by rw [hindex]; omega
+  obtain ⟨coset, -, hfiber, hOcard, hCcard⟩ := dicksonWild_normalizer_coset_map
+    G hpG P m f t htp hPcard hNcard hindex hcount
+  have hupper := DicksonWildAffine.card_le_mul_card_of_fiber_le coset (2 * t) hfiber
   rw [hOcard, hCcard] at hupper
   apply Nat.le_of_mul_le_mul_left (c := f * p ^ m)
   · simpa [mul_assoc, mul_left_comm, mul_comm] using hupper
@@ -3630,90 +2835,16 @@ private lemma dicksonWild_card_order_char_in_normalizer_coset_eq
     (g : G) (hg : g ∉ Subgroup.normalizer (P : Set G)) :
     Nat.card {n : Subgroup.normalizer (P : Set G) //
       (g * (n.1 : G)) ^ p = 1} = 2 * t := by
-  classical
-  let N := Subgroup.normalizer (P : Set G)
-  let O := {z : G // z ∉ N ∧ z ^ p = 1}
-  let Q := G ⧸ N
-  let q1 : Q := Quotient.mk'' (1 : G)
-  let C := {q : Q // q ≠ q1}
-  let coset : O → C := fun z ↦ ⟨Quotient.mk'' z.1, by
-    intro hq
-    have hrel : QuotientGroup.leftRel N z.1 1 := Quotient.exact hq
-    have hzinv : z.1⁻¹ ∈ N := by
-      simpa using QuotientGroup.leftRel_apply.mp hrel
-    exact z.2.1 (by simpa using N.inv_mem hzinv)⟩
-  have hfiber (c : C) : Nat.card {z : O // coset z = c} ≤ 2 * t := by
-    let s : G := c.1.out
-    have hsClass : Quotient.mk'' s = c.1 := Quotient.out_eq c.1
-    have hs : s ∉ N := by
-      intro hsN
-      apply c.2
-      rw [← hsClass]
-      apply Quotient.sound
-      apply QuotientGroup.leftRel_apply.mpr
-      simpa using N.inv_mem hsN
-    let toN : {z : O // coset z = c} →
-        {n : N // (s * (n.1 : G)) ^ p = 1} := fun z ↦
-      ⟨⟨s⁻¹ * z.1.1, by
-        apply QuotientGroup.leftRel_apply.mp
-        apply Quotient.exact
-        exact hsClass.trans (congrArg (fun w : C ↦ w.1) z.2).symm⟩, by
-        simpa [mul_assoc] using z.1.2.2⟩
-    have htoN : Function.Injective toN := by
-      intro z w hzw
-      apply Subtype.ext
-      apply Subtype.ext
-      have hv := congrArg
-        (fun n : {n : N // (s * (n.1 : G)) ^ p = 1} ↦ (n.1 : G)) hzw
-      change s⁻¹ * z.1.1 = s⁻¹ * w.1.1 at hv
-      exact mul_left_cancel hv
-    exact (Nat.card_le_card_of_injective toN htoN).trans
-      (dicksonWild_card_order_char_in_normalizer_coset_le
-        G hpG P m t htp hNcard s hs)
-  have hOcard : Nat.card O = f * p ^ m * (p ^ m - 1) :=
-    dicksonWild_card_order_char_outside_normalizer G P m f hPcard hcount
-  have hCcard : Nat.card C = f * p ^ m := by
-    let _ : Fintype Q := Fintype.ofFinite Q
-    let _ : Fintype C := Fintype.ofFinite C
-    rw [Nat.card_eq_fintype_card]
-    calc
-      Fintype.card C = Fintype.card Q - 1 :=
-        Fintype.card_subtype_compl (fun q : Q ↦ q = q1) |>.trans (by simp)
-      _ = N.index - 1 := by
-        rw [Subgroup.index_eq_card]
-        exact congrArg (fun n ↦ n - 1) Nat.card_eq_fintype_card.symm
-      _ = f * p ^ m := by rw [hindex]; omega
-  have htotal : Nat.card O = 2 * t * Nat.card C := by
+  obtain ⟨coset, hcoset, hfiber, hOcard, hCcard⟩ := dicksonWild_normalizer_coset_map
+    G hpG P m f t htp hPcard hNcard hindex hcount
+  have hfiberEq := DicksonWildAffine.card_fiber_eq_of_le_of_card_eq_mul coset (2 * t) hfiber (by
     rw [hOcard, hCcard, hhalf]
-    ring
-  have hfiberEq : ∀ c : C, Nat.card {z : O // coset z = c} = 2 * t :=
-    DicksonWildAffine.card_fiber_eq_of_le_of_card_eq_mul coset (2 * t) hfiber htotal
-  let cg : C := ⟨Quotient.mk'' g, by
-    intro hq
-    have hrel : QuotientGroup.leftRel N g 1 := Quotient.exact hq
-    have hginv : g⁻¹ ∈ N := by simpa using QuotientGroup.leftRel_apply.mp hrel
-    exact hg (by simpa using N.inv_mem hginv)⟩
-  let toN : {z : O // coset z = cg} →
-      {n : N // (g * (n.1 : G)) ^ p = 1} := fun z ↦
-    ⟨⟨g⁻¹ * z.1.1, by
-      apply QuotientGroup.leftRel_apply.mp
-      apply Quotient.exact
-      exact congrArg (fun w : C ↦ w.1) z.2 |>.symm⟩, by
-      simpa [mul_assoc] using z.1.2.2⟩
-  have htoN : Function.Injective toN := by
-    intro z w hzw
-    apply Subtype.ext
-    apply Subtype.ext
-    have hv := congrArg
-      (fun n : {n : N // (g * (n.1 : G)) ^ p = 1} ↦ (n.1 : G)) hzw
-    change g⁻¹ * z.1.1 = g⁻¹ * w.1.1 at hv
-    exact mul_left_cancel hv
-  have hlower : 2 * t ≤ Nat.card {n : N // (g * (n.1 : G)) ^ p = 1} := by
-    rw [← hfiberEq cg]
-    exact Nat.card_le_card_of_injective toN htoN
-  exact Nat.le_antisymm
-    (dicksonWild_card_order_char_in_normalizer_coset_le
-      G hpG P m t htp hNcard g hg) hlower
+    ring) ⟨g, by rwa [ne_eq, QuotientGroup.eq, mul_one, inv_mem_iff]⟩
+  apply le_antisymm (dicksonWild_card_order_char_in_normalizer_coset_le
+    G hpG P m t htp hNcard g hg)
+  rw [← hfiberEq]
+  simp only [hcoset]
+  exact dicksonWild_card_coset_fiber_le _ p g
 
 private lemma dicksonWild_eq_or_two_mul_eq_of_dvd_of_le
     (n t : ℕ) (hn : 0 < n) (ht : 0 < t) (hdiv : t ∣ n) (hle : n ≤ 2 * t) :
@@ -4094,71 +3225,59 @@ private lemma dicksonWild_pgl_toPermHom_injective
   rw [← hS, hScalar]
   simp
 
-private lemma dicksonWild_mulEquiv_alternating_of_perm_index_two
-    {H α : Type*} [Group H] [Fintype α] [DecidableEq α]
+/-- If a finite group $H$ embeds in the group of permutations of a finite set with $n$ elements and
+$2 |H| = n!$, then $H$ is isomorphic to the alternating group of that set. -/
+private lemma dicksonWild_mulEquiv_alternating_of_card
+    {H α : Type*} [Group H] [Finite H] [Fintype α] [DecidableEq α]
     (f : H →* Equiv.Perm α) (hf : Function.Injective f)
-    (hindex : f.range.index = 2) : Nonempty (H ≃* alternatingGroup α) := by
-  have hrange : f.range = alternatingGroup α :=
-    Equiv.Perm.eq_alternatingGroup_of_index_eq_two hindex
-  let eRange : H ≃* f.range := MonoidHom.ofInjective hf
-  let eAlt : f.range ≃* alternatingGroup α :=
-    MulEquiv.cast (M := fun Q : Subgroup (Equiv.Perm α) ↦ Q) hrange
-  exact ⟨eRange.trans eAlt⟩
+    (hcard : 2 * Nat.card H = (Nat.card α).factorial) :
+    Nonempty (H ≃* alternatingGroup α) := by
+  have hindex : f.range.index = 2 := by
+    have h := f.range.card_mul_index
+    rw [← Nat.card_congr (MonoidHom.ofInjective hf).toEquiv, Nat.card_perm,
+      ← hcard, mul_comm 2] at h
+    exact Nat.eq_of_mul_eq_mul_left Nat.card_pos h
+  exact ⟨(MonoidHom.ofInjective hf).trans
+    (MulEquiv.subgroupCongr (Equiv.Perm.eq_alternatingGroup_of_index_eq_two hindex))⟩
 
-private lemma dicksonWild_perm_range_index_eq_two_of_card
-    {H α : Type*} [Group H] [Finite H] [Finite α]
-    (f : H →* Equiv.Perm α) (hf : Function.Injective f) (n : ℕ)
-    (hHcard : Nat.card H = n) (hPermCard : Nat.card (Equiv.Perm α) = 2 * n) :
-    f.range.index = 2 := by
-  classical
-  let _ : Finite f.range := Finite.of_surjective f.rangeRestrict
-    f.rangeRestrict_surjective
-  have hRangeCard : Nat.card f.range = n := by
-    rw [← hHcard]
-    exact (Nat.card_congr (MonoidHom.ofInjective hf).toEquiv).symm
-  rw [Subgroup.index_eq_card_div, hRangeCard, hPermCard]
-  rw [← hHcard]
-  rw [Nat.mul_comm]
-  exact Nat.mul_div_cancel_left 2 (Nat.card_pos (α := H))
+/-- Let $M$ be a field with $3$ elements. A group $H$ of order $12$ that acts faithfully on the
+projective line over $M$ is isomorphic to the alternating group $A_4$. -/
+private lemma dicksonWild_mulEquiv_alternating_four_of_projectiveLine
+    {M H : Type*} [Field M] [Finite M] (hMcard : Nat.card M = 3)
+    [Group H] [Finite H] (hHcard : Nat.card H = 12)
+    (f : H →* Equiv.Perm (Projectivization M (Fin 2 → M))) (hf : Function.Injective f) :
+    Nonempty (H ≃* alternatingGroup (Fin 4)) := by
+  let e : Projectivization M (Fin 2 → M) ≃ Fin 4 := Finite.equivFinOfCardEq (by
+    rw [Projectivization.card_of_finrank_two M _ (Module.finrank_fin_fun M), hMcard])
+  exact dicksonWild_mulEquiv_alternating_of_card (e.permCongrHom.toMonoidHom.comp f)
+    (e.permCongrHom.injective.comp hf) (by rw [hHcard, Nat.card_fin]; rfl)
+
+/-- Let $f : A \to C$ and $g : B \to C$ be injective group homomorphisms such that the image of $f$
+lies in the image of $g$. Then there is an injective group homomorphism from $A$ to $B$. -/
+private lemma dicksonWild_exists_injective_of_range_le
+    {A B C : Type*} [Group A] [Group B] [Group C] (f : A →* C) (g : B →* C)
+    (hf : Function.Injective f) (hg : Function.Injective g) (hle : f.range ≤ g.range) :
+    ∃ e : A →* B, Function.Injective e :=
+  ⟨(MonoidHom.ofInjective hg).symm.toMonoidHom.comp
+      ((Subgroup.inclusion hle).comp f.rangeRestrict),
+    (MonoidHom.ofInjective hg).symm.injective.comp ((Subgroup.inclusion_injective hle).comp
+      (MonoidHom.rangeRestrict_injective_iff.mpr hf))⟩
 
 private lemma dicksonWild_psl_card_three_equiv_alternating_four
     (p : ℕ) (M : Type*) [Field M] [Finite M] [CharP M p]
     (hp2 : p ≠ 2) (hMcard : Nat.card M = 3) :
     Nonempty (Matrix.ProjectiveSpecialLinearGroup (Fin 2) M ≃*
       alternatingGroup (Fin 4)) := by
-  classical
   let _ : Fintype M := Fintype.ofFinite M
-  let X := Projectivization M (Fin 2 → M)
-  let _ : Fintype X := Fintype.ofEquiv (OnePoint M)
-    (OnePoint.equivProjectivization M)
-  have hOneCard : Fintype.card (OnePoint M) = 4 := by
-    change Fintype.card (Option M) = 4
-    rw [Fintype.card_option, ← Nat.card_eq_fintype_card, hMcard]
-  have hXcard : Fintype.card X = 4 := by
-    calc
-      Fintype.card X = Fintype.card (OnePoint M) :=
-        (Fintype.card_congr (OnePoint.equivProjectivization M)).symm
-      _ = 4 := hOneCard
-  let eFin : X ≃ Fin 4 := (Fintype.equivFin X).trans (finCongr hXcard)
-  let act : Matrix.ProjectiveSpecialLinearGroup (Fin 2) M →*
-      Equiv.Perm (Fin 4) := eFin.permCongrHom.toMonoidHom.comp
-        (Projectivization.PSLAction.toPermHom (K := M) (ι := Fin 2))
-  have hact : Function.Injective act := eFin.permCongrHom.injective.comp
+  apply dicksonWild_mulEquiv_alternating_four_of_projectiveLine hMcard ?_
+    (Projectivization.PSLAction.toPermHom (K := M) (ι := Fin 2))
     Matrix.ProjectiveSpecialLinearGroup.toPermHom_injective
-  have hPSLcard : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) M) = 12 := by
-    rw [card_projectiveSpecialLinearGroup_fin_two p M hp2,
-      ← Nat.card_eq_fintype_card, hMcard]
-    norm_num
-  have hPermCard : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-    norm_num [Nat.factorial]
-  have hactIndex : act.range.index = 2 :=
-    dicksonWild_perm_range_index_eq_two_of_card act hact 12 hPSLcard (by omega)
-  exact dicksonWild_mulEquiv_alternating_of_perm_index_two act hact hactIndex
+  rw [card_projectiveSpecialLinearGroup_fin_two p M hp2, ← Nat.card_eq_fintype_card, hMcard]
+  rfl
 
 private lemma dicksonWild_stabilizer_infinity_eq_normalizer
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (P : Sylow p G)
+    {p : ℕ} [Fact p.Prime]
+    (G : Subgroup (PGL p)) (P : Sylow p G)
     (M : Subfield (K p)) (L : Subgroup Mˣ) (j : G →* PGL p)
     (coord : Subgroup.normalizer (P : Set G) → M × L)
     (hnormal : ∀ n : Subgroup.normalizer (P : Set G),
@@ -4211,7 +3330,7 @@ private lemma dicksonWild_stabilizer_infinity_eq_normalizer
 set_option maxHeartbeats 800000 in
 -- A full projective-line orbit supplies the field of definition after one translation.
 private lemma dicksonWild_exists_conjugate_range_le_embedded_pgl_of_index_eq
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    {p : ℕ} [Fact p.Prime]
     (G : Subgroup (PGL p)) [Finite G] (P : Sylow p G) (m : ℕ)
     (M : Subfield (K p)) [Finite M] (hMcard : Nat.card M = p ^ m)
     (L : Subgroup Mˣ) (j : G →* PGL p)
@@ -4294,13 +3413,7 @@ private lemma dicksonWild_exists_conjugate_range_le_embedded_pgl_of_index_eq
             cases hab
             rfl
   let O := MulAction.orbit G xInf
-  let orbitMap : G → O := fun g ↦
-    ⟨g • xInf, MulAction.mem_orbit_iff.mpr ⟨g, rfl⟩⟩
-  have horbitMap : Function.Surjective orbitMap := by
-    intro z
-    obtain ⟨g, hg⟩ := z.2
-    exact ⟨g, Subtype.ext hg⟩
-  let _ : Finite O := Finite.of_surjective orbitMap horbitMap
+  let _ : Finite O := (Set.finite_range fun g : G ↦ g • xInf).to_subtype
   let _ := Fintype.ofFinite O
   let _ := Fintype.ofFinite M
   have hOcard : Nat.card O = 1 + p ^ m := by
@@ -4380,6 +3493,31 @@ private lemma dicksonWild_exists_conjugate_range_le_embedded_pgl_of_index_eq
   obtain ⟨s, hs⟩ :=
     dicksonWild_exists_embedded_pgl_preimage_of_preserves_subfield_line M S hmap
   exact ⟨s, hs.trans hS⟩
+
+/-- Let $K$ be an algebraic closure of $\mathbb{F}_p$ with $p$ an odd prime, let $G$ be a finite
+subgroup of $\mathrm{PGL}_2(K)$ of order divisible by $p$, and let $N$ be the normalizer of a Sylow
+$p$-subgroup of $G$. Suppose $|N| = p^m t$ with $m \ge 1$ and $t$ coprime to $p$, that
+$p^m - 1 \le 2t$, and that $[G : N] = 1 + p^m$. Then there are a subfield $M$ of $K$ with $p^m$
+elements and an injective homomorphism from $G$ to $\mathrm{PGL}_2(M)$. -/
+private lemma dicksonWild_exists_injective_pgl_of_index_eq
+    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
+    (m t : ℕ) (hm : 1 ≤ m) (htp : Nat.Coprime t p)
+    (hNcard : Nat.card (Subgroup.normalizer (P : Set G)) = p ^ m * t)
+    (hsandwich : p ^ m - 1 ≤ 2 * t)
+    (hindex : (Subgroup.normalizer (P : Set G)).index = 1 + p ^ m) :
+    ∃ (M : Subfield (K p)) (e : G →* Matrix.ProjGenLinGroup (Fin 2) M),
+      Finite M ∧ Nat.card M = p ^ m ∧ Function.Injective e := by
+  obtain ⟨M, L, j, coord, hMfinite, hMcard, -, hj, hcoord, hnormal, hout⟩ :=
+    dicksonWild_exists_matrix_normal_form G hpG P m t hm htp hNcard hsandwich
+  let _ : Finite M := hMfinite
+  obtain ⟨κ, hle⟩ :=
+    dicksonWild_exists_conjugate_range_le_embedded_pgl_of_index_eq
+      G P m M hMcard L j coord hindex hcoord hnormal hout
+  obtain ⟨e, he⟩ := dicksonWild_exists_injective_of_range_le _ _
+    ((MulAut.conj κ).injective.comp hj)
+    (projGenLinGroup_map_injective M.subtype M.subtype_injective) hle
+  exact ⟨M, e, hMfinite, hMcard, he⟩
 
 private lemma dicksonWild_card_fixedBy_normal_form
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
@@ -4617,24 +3755,10 @@ private lemma dicksonWild_exceptional_orbit_data
         exact hg
       exact MulAction.mem_stabilizer_iff.mp this
   let _ := Fintype.ofFinite G
-  let _ := Fintype.ofFinite N
-  let orbitMap : G → MulAction.orbit G x := fun g =>
-    ⟨g • x, MulAction.mem_orbit_iff.mpr ⟨g, rfl⟩⟩
-  have horbitMap : Function.Surjective orbitMap := by
-    intro y
-    obtain ⟨g, hg⟩ := y.2
-    exact ⟨g, Subtype.ext hg⟩
-  let _ : Finite (MulAction.orbit G x) := Finite.of_surjective orbitMap horbitMap
-  let _ := Fintype.ofFinite (MulAction.orbit G x)
-  have hOrbitProd : Nat.card (MulAction.orbit G x) * Nat.card N = Nat.card G := by
-    have h := MulAction.card_orbit_mul_card_stabilizer_eq_card_group (G := G) x
-    simpa only [Nat.card_eq_fintype_card, hstabx] using h
   have hNProd : Nat.card N * s = Nat.card G := by
     have h := N.card_mul_index
     rw [hindex] at h
     exact h
-  have hOrbitCard : Nat.card (MulAction.orbit G x) = s := by
-    nlinarith [Nat.card_pos (α := N)]
   have hGcard : Nat.card G = q * t * s := by
     rw [← hNProd, hNcard]
   have hR : Nat.card {g : G // g ≠ 1 ∧ g ^ p = 1} = s * (q - 1) := by
@@ -4913,7 +4037,7 @@ private lemma dicksonWild_f_eq_one_or_exceptional_of_full_multiplier_relation
   omega
 
 private lemma dicksonWild_same_orbit_of_stabilizer_card_six
-    {G X : Type*} [Group G] [MulAction G X] [Finite G]
+    {G X : Type*} [Group G] [MulAction G X]
     (x₆ x₅ : dicksonWildExceptional G X)
     (h₆ : Nat.card (MulAction.stabilizer G x₆) = 6)
     (h₅ : Nat.card (MulAction.stabilizer G x₅) = 5)
@@ -5001,6 +4125,46 @@ private lemma dicksonWild_card_centralizer_in_order_six_le_two
     rw [hutPGL, hp] at hchar
     omega
 
+/-- Let $G$ be a finite subgroup of $\mathrm{PGL}_2(K)$, with $K$ an algebraic closure of
+$\mathbb{F}_3$, acting on the projective line over $K$ through an injective homomorphism from $G$
+to $\mathrm{PGL}_2(K)$. Suppose every point fixed by a nontrivial element of $G$ has a stabilizer
+of order $5$ or $6$. Then an element of $G$ of order $2$ fixes exactly two points, and it fixes a
+point whose stabilizer has order $6$. -/
+private lemma dicksonWild_involution_fixed_points_exceptional
+    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    (G : Subgroup (PGL p)) [Finite G] (hp : p = 3)
+    (j : G →* PGL p) (hj : Function.Injective j)
+    (hall :
+      let _ : MulAction G (Projectivization (K p) (Fin 2 → K p)) :=
+        MulAction.compHom _ j
+      let E := dicksonWildExceptional G (Projectivization (K p) (Fin 2 → K p))
+      ∀ x : E, Nat.card (MulAction.stabilizer G x) = 6 ∨
+        Nat.card (MulAction.stabilizer G x) = 5)
+    (t : G) (ht : orderOf t = 2) :
+    let _ : MulAction G (Projectivization (K p) (Fin 2 → K p)) :=
+      MulAction.compHom _ j
+    Nat.card (MulAction.fixedBy (Projectivization (K p) (Fin 2 → K p)) t) = 2 ∧
+      ∃ x : dicksonWildExceptional G (Projectivization (K p) (Fin 2 → K p)),
+        Nat.card (MulAction.stabilizer G x) = 6 ∧ t • x = x := by
+  let X := Projectivization (K p) (Fin 2 → K p)
+  let _ : MulAction G X := MulAction.compHom _ j
+  have ht1 : t ≠ 1 := by
+    rintro rfl
+    simp at ht
+  have htpow : t ^ p ≠ 1 := fun h ↦ by
+    have := orderOf_dvd_of_pow_eq_one h
+    rw [ht, hp] at this
+    omega
+  have hF : Nat.card (MulAction.fixedBy X t) = 2 :=
+    ((dicksonWild_card_fixedBy_normal_form G j hj t ht1).resolve_left fun h ↦ htpow h.1).2
+  obtain ⟨⟨z⟩, -⟩ := Nat.card_pos_iff.mp (hF.symm ▸ two_pos)
+  let x : dicksonWildExceptional G X := ⟨z.1, ⟨t, ht1, z.2⟩⟩
+  have hfix : t • x = x := Subtype.ext z.2
+  refine ⟨hF, x, (hall x).resolve_right fun h ↦ ?_, hfix⟩
+  have hdiv := Subgroup.orderOf_dvd_natCard (MulAction.stabilizer G x) hfix
+  rw [h, ht] at hdiv
+  omega
+
 private lemma dicksonWild_card_centralizer_le_four_exceptional
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hp : p = 3)
@@ -5016,47 +4180,25 @@ private lemma dicksonWild_card_centralizer_le_four_exceptional
   classical
   let X := Projectivization (K p) (Fin 2 → K p)
   let _ : MulAction G X := MulAction.compHom _ j
-  let E := dicksonWildExceptional G X
-  have ht1 : t ≠ 1 := by intro h; simp_all
-  have ht2 : t ^ 2 = 1 := by simpa only [ht] using pow_orderOf_eq_one t
-  have htpow : t ^ p ≠ 1 := by
-    intro htp
-    apply ht1
-    calc
-      t = t ^ 3 := by rw [show 3 = 2 + 1 by omega, pow_succ, ht2, one_mul]
-      _ = t ^ p := (congrArg (fun n : ℕ ↦ t ^ n) hp).symm
-      _ = 1 := htp
+  obtain ⟨hF, xE, hHcard, htmem⟩ :=
+    dicksonWild_involution_fixed_points_exceptional G hp j hj hall t ht
   let F := MulAction.fixedBy X t
-  have hF : Nat.card F = 2 := by
-    rcases dicksonWild_card_fixedBy_normal_form G j hj t ht1 with h | h
-    · exact (htpow h.1).elim
-    · exact h.2
-  have hFdata : Nonempty F ∧ Finite F := Nat.card_pos_iff.mp (by rw [hF]; decide)
-  let _ : Finite F := hFdata.2
-  let xF : F := Classical.choice hFdata.1
-  have htfix : t • xF.1 = xF.1 := MulAction.mem_fixedBy.mp xF.2
-  let xE : E := ⟨xF.1, ⟨t, ht1, htfix⟩⟩
+  let _ : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; decide)
+  have htfix : t • xE.1 = xE.1 := congrArg Subtype.val htmem
   let H := MulAction.stabilizer G xE
-  have htmem : t ∈ H := Subtype.ext htfix
-  have htdiv := Subgroup.orderOf_dvd_natCard H htmem
-  have hHcard : Nat.card H = 6 := by
-    rcases hall xE with h | h
-    · exact h
-    · rw [h, ht] at htdiv
-      norm_num at htdiv
   let C := Subgroup.centralizer ({t} : Set G)
-  let O := MulAction.orbit C xF.1
+  let O := MulAction.orbit C xE.1
   have horbitFixed (y : X) (hy : y ∈ O) : t • y = y := by
     obtain ⟨c, hc⟩ := hy
     have hcomm : t * (c : G) = (c : G) * t :=
       (Subgroup.mem_centralizer_iff.mp c.2) t (Set.mem_singleton t)
-    have hfix : t • ((c : G) • xF.1) = (c : G) • xF.1 := by
+    have hfix : t • ((c : G) • xE.1) = (c : G) • xE.1 := by
       calc
-        t • ((c : G) • xF.1) = (t * (c : G)) • xF.1 :=
-          (mul_smul t (c : G) xF.1).symm
-        _ = ((c : G) * t) • xF.1 := by rw [hcomm]
-        _ = (c : G) • (t • xF.1) := mul_smul (c : G) t xF.1
-        _ = (c : G) • xF.1 := by rw [htfix]
+        t • ((c : G) • xE.1) = (t * (c : G)) • xE.1 :=
+          (mul_smul t (c : G) xE.1).symm
+        _ = ((c : G) * t) • xE.1 := by rw [hcomm]
+        _ = (c : G) • (t • xE.1) := mul_smul (c : G) t xE.1
+        _ = (c : G) • xE.1 := by rw [htfix]
     rw [← hc]
     exact hfix
   let toFixed : O → F := fun y ↦
@@ -5065,10 +4207,8 @@ private lemma dicksonWild_card_centralizer_le_four_exceptional
     intro y z h
     apply Subtype.ext
     exact congrArg (fun w : F ↦ w.1) h
-  have hO : Nat.card O ≤ 2 := by
-    rw [← hF]
-    exact Nat.card_le_card_of_injective toFixed htoFixed
-  let S := MulAction.stabilizer C xF.1
+  have hO : Nat.card O ≤ 2 := (Nat.card_le_card_of_injective toFixed htoFixed).trans_eq hF
+  let S := MulAction.stabilizer C xE.1
   let tH : H := ⟨t, htmem⟩
   have htH : orderOf tH = 2 := by
     calc
@@ -5093,21 +4233,16 @@ private lemma dicksonWild_card_centralizer_le_four_exceptional
       Nat.card S ≤ Nat.card CH := Nat.card_le_card_of_injective k hkinj
       _ ≤ 2 := dicksonWild_card_centralizer_in_order_six_le_two
         G hp H hHcard tH htH
-  let orbitMap : C → O := fun c ↦
-    ⟨c • xF.1, MulAction.mem_orbit_iff.mpr ⟨c, rfl⟩⟩
-  have horbitMap : Function.Surjective orbitMap := by
-    intro y
-    obtain ⟨c, hc⟩ := y.2
-    exact ⟨c, Subtype.ext hc⟩
-  let _ : Finite O := Finite.of_surjective orbitMap horbitMap
-  let _ := Fintype.ofFinite C
-  let _ := Fintype.ofFinite O
-  let _ := Fintype.ofFinite S
   have hprod : Nat.card O * Nat.card S = Nat.card C := by
-    simpa only [Nat.card_eq_fintype_card] using
-      MulAction.card_orbit_mul_card_stabilizer_eq_card_group C xF.1
+    rw [Nat.card_coe_set_eq, ← MulAction.index_stabilizer]
+    exact S.index_mul_card
   change Nat.card C ≤ 4
   nlinarith
+
+private lemma dicksonWild_card_sylow_two {G : Type*} [Group G] [Finite G]
+    (hGcard : Nat.card G = 60) (Q : Sylow 2 G) : Nat.card Q = 4 := by
+  rw [Sylow.card_eq_multiplicity, hGcard]
+  norm_num [Nat.factorization, Nat.primeFactorsList, Nat.minFac, Nat.minFacAux]
 
 private lemma dicksonWild_sylow_two_sq_eq_one_exceptional
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
@@ -5125,9 +4260,7 @@ private lemma dicksonWild_sylow_two_sq_eq_one_exceptional
   by_cases hu1 : (u : G) = 1
   · simp [hu1]
   let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
-  have hQcard : Nat.card Q = 4 := by
-    rw [Sylow.card_eq_multiplicity, hGcard]
-    norm_num [Nat.factorization, Nat.primeFactorsList, Nat.minFac, Nat.minFacAux]
+  have hQcard : Nat.card Q = 4 := dicksonWild_card_sylow_two hGcard Q
   let X := Projectivization (K p) (Fin 2 → K p)
   let _ : MulAction G X := MulAction.compHom _ j
   let E := dicksonWildExceptional G X
@@ -5191,6 +4324,37 @@ private lemma dicksonWild_sylow_two_commute_exceptional
     _ = (b : G)⁻¹ * (a : G)⁻¹ := mul_inv_rev (a : G) b
     _ = (b : G) * a := by rw [← hbInv, ← haInv]
 
+/-- Let $G$ be a subgroup of order $60$ of $\mathrm{PGL}_2(K)$, with $K$ an algebraic closure of
+$\mathbb{F}_3$, acting on the projective line over $K$ through an injective homomorphism from $G$
+to $\mathrm{PGL}_2(K)$. Suppose every point fixed by a nontrivial element of $G$ has a stabilizer
+of order $5$ or $6$. Then a Sylow $2$-subgroup of $G$ containing an element of order $2$ is the
+centralizer of that element. -/
+private lemma dicksonWild_sylow_two_eq_centralizer_exceptional
+    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
+    (G : Subgroup (PGL p)) [Finite G] (hp : p = 3)
+    (j : G →* PGL p) (hj : Function.Injective j)
+    (hGcard : Nat.card G = 60)
+    (hall :
+      let _ : MulAction G (Projectivization (K p) (Fin 2 → K p)) :=
+        MulAction.compHom _ j
+      let E := dicksonWildExceptional G (Projectivization (K p) (Fin 2 → K p))
+      ∀ x : E, Nat.card (MulAction.stabilizer G x) = 6 ∨
+        Nat.card (MulAction.stabilizer G x) = 5)
+    (r : G) (hr : orderOf r = 2) (Q : Sylow 2 G) (hrQ : r ∈ Q) :
+    (Q : Subgroup G) = Subgroup.centralizer ({r} : Set G) := by
+  let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
+  have hQle : (Q : Subgroup G) ≤ Subgroup.centralizer ({r} : Set G) := by
+    intro q hq
+    rw [Subgroup.mem_centralizer_iff]
+    intro z hz
+    rw [Set.mem_singleton_iff] at hz
+    subst z
+    exact dicksonWild_sylow_two_commute_exceptional
+      G j hj hGcard hall Q ⟨r, hrQ⟩ ⟨q, hq⟩
+  apply Subgroup.eq_of_le_of_card_ge hQle
+  rw [dicksonWild_card_sylow_two hGcard Q]
+  exact dicksonWild_card_centralizer_le_four_exceptional G hp j hj hall r hr
+
 private lemma dicksonWild_sylow_two_unique_of_mem_exceptional
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hp : p = 3)
@@ -5204,25 +4368,9 @@ private lemma dicksonWild_sylow_two_unique_of_mem_exceptional
         Nat.card (MulAction.stabilizer G x) = 5)
     (r : G) (hr : orderOf r = 2) (Q R : Sylow 2 G)
     (hrQ : r ∈ Q) (hrR : r ∈ R) : Q = R := by
-  let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
-  have hsylowCard (S : Sylow 2 G) : Nat.card S = 4 := by
-    rw [Sylow.card_eq_multiplicity, hGcard]
-    norm_num [Nat.factorization, Nat.primeFactorsList, Nat.minFac, Nat.minFacAux]
-  have centralizerEq (S : Sylow 2 G) (hrS : r ∈ S) :
-      (S : Subgroup G) = Subgroup.centralizer ({r} : Set G) := by
-    have hSle : (S : Subgroup G) ≤ Subgroup.centralizer ({r} : Set G) := by
-      intro s hs
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      subst z
-      exact dicksonWild_sylow_two_commute_exceptional
-        G j hj hGcard hall S ⟨r, hrS⟩ ⟨s, hs⟩
-    apply Subgroup.eq_of_le_of_card_ge hSle
-    rw [hsylowCard S]
-    exact dicksonWild_card_centralizer_le_four_exceptional G hp j hj hall r hr
-  apply Sylow.ext
-  exact (centralizerEq Q hrQ).trans (centralizerEq R hrR).symm
+  exact Sylow.ext
+    ((dicksonWild_sylow_two_eq_centralizer_exceptional G hp j hj hGcard hall r hr Q hrQ).trans
+      (dicksonWild_sylow_two_eq_centralizer_exceptional G hp j hj hGcard hall r hr R hrR).symm)
 
 private lemma dicksonWild_involutions_conjugate_of_card_six
     {H : Type*} [Group H] [Finite H] (hHcard : Nat.card H = 6)
@@ -5297,38 +4445,10 @@ private lemma dicksonWild_involutions_conjugate_exceptional
   let X := Projectivization (K p) (Fin 2 → K p)
   let _ : MulAction G X := MulAction.compHom _ j
   let E := dicksonWildExceptional G X
-  have cardFixed (a : G) (ha : orderOf a = 2) :
-      Nat.card (MulAction.fixedBy X a) = 2 := by
-    have ha1 : a ≠ 1 := by intro h; simp_all
-    have ha2 : a ^ 2 = 1 := by simpa only [ha] using pow_orderOf_eq_one a
-    have hapow : a ^ p ≠ 1 := by
-      intro hap
-      apply ha1
-      calc
-        a = a ^ 3 := by rw [show 3 = 2 + 1 by omega, pow_succ, ha2, one_mul]
-        _ = a ^ p := (congrArg (fun n : ℕ ↦ a ^ n) hp).symm
-        _ = 1 := hap
-    rcases dicksonWild_card_fixedBy_normal_form G j hj a ha1 with h | h
-    · exact (hapow h.1).elim
-    · exact h.2
-  have point (a : G) (ha : orderOf a = 2) :
-      ∃ x : E, Nat.card (MulAction.stabilizer G x) = 6 ∧ a • x = x := by
-    have ha1 : a ≠ 1 := by intro h; simp_all
-    let F := MulAction.fixedBy X a
-    have hF : Nat.card F = 2 := cardFixed a ha
-    have hFdata : Nonempty F ∧ Finite F := Nat.card_pos_iff.mp (by rw [hF]; decide)
-    let z : F := Classical.choice hFdata.1
-    let x : E := ⟨z.1, ⟨a, ha1, MulAction.mem_fixedBy.mp z.2⟩⟩
-    have hfix : a • x = x := Subtype.ext (MulAction.mem_fixedBy.mp z.2)
-    have hdiv := Subgroup.orderOf_dvd_natCard (MulAction.stabilizer G x) hfix
-    have hstab : Nat.card (MulAction.stabilizer G x) = 6 := by
-      rcases hall x with h | h
-      · exact h
-      · rw [h, ha] at hdiv
-        norm_num at hdiv
-    exact ⟨x, hstab, hfix⟩
-  obtain ⟨xt, hxt, htfix⟩ := point t ht
-  obtain ⟨xs, hxs, hsfix⟩ := point s hs
+  obtain ⟨-, xt, hxt, htfix⟩ :=
+    dicksonWild_involution_fixed_points_exceptional G hp j hj hall t ht
+  obtain ⟨-, xs, hxs, hsfix⟩ :=
+    dicksonWild_involution_fixed_points_exceptional G hp j hj hall s hs
   have hquot : Quotient.mk'' xt =
       (Quotient.mk'' xs : MulAction.orbitRel.Quotient G E) :=
     dicksonWild_same_orbit_of_stabilizer_card_six x₆ x₅ h₆ h₅ horbits hxt hxs
@@ -5363,19 +4483,6 @@ private lemma dicksonWild_involutions_conjugate_exceptional
         (c : G) * (g⁻¹ * t * g) * (c : G)⁻¹ := by group
     _ = s := hcval
 
-private lemma dicksonWild_card_ne_one_of_card_four
-    {H : Type*} [Group H] [Finite H] (hHcard : Nat.card H = 4) :
-    Nat.card {u : H // u ≠ 1} = 3 := by
-  classical
-  let _ := Fintype.ofFinite H
-  let _ := Fintype.ofFinite {u : H // u ≠ 1}
-  let _ := Fintype.ofFinite {u : H // u = 1}
-  have hHF : Fintype.card H = 4 := by
-    simpa only [Nat.card_eq_fintype_card] using hHcard
-  rw [Nat.card_eq_fintype_card]
-  rw [Fintype.card_subtype_compl (fun u : H ↦ u = 1)]
-  simp [hHF]
-
 private lemma dicksonWild_card_sylow_two_eq_five_exceptional
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hp : p = 3)
@@ -5401,22 +4508,7 @@ private lemma dicksonWild_card_sylow_two_eq_five_exceptional
     Nat.card (Sylow 2 G) = 5 := by
   classical
   let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
-  have hsylowCard (Q : Sylow 2 G) : Nat.card Q = 4 := by
-    rw [Sylow.card_eq_multiplicity, hGcard]
-    norm_num [Nat.factorization, Nat.primeFactorsList, Nat.minFac, Nat.minFacAux]
-  have sylowCentralizer (r : G) (hr : orderOf r = 2) (Q : Sylow 2 G)
-      (hrQ : r ∈ Q) : (Q : Subgroup G) = Subgroup.centralizer ({r} : Set G) := by
-    have hQle : (Q : Subgroup G) ≤ Subgroup.centralizer ({r} : Set G) := by
-      intro q hq
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      subst z
-      exact dicksonWild_sylow_two_commute_exceptional
-        G j hj hGcard hall Q ⟨r, hrQ⟩ ⟨q, hq⟩
-    apply Subgroup.eq_of_le_of_card_ge hQle
-    rw [hsylowCard Q]
-    exact dicksonWild_card_centralizer_le_four_exceptional G hp j hj hall r hr
+  have hsylowCard := dicksonWild_card_sylow_two hGcard
   let P : Sylow 2 G := Classical.choice inferInstance
   have hPcard : Nat.card P = 4 := hsylowCard P
   let _ : Nontrivial P := Finite.one_lt_card_iff_nontrivial.mp (by rw [hPcard]; decide)
@@ -5426,7 +4518,8 @@ private lemma dicksonWild_card_sylow_two_eq_five_exceptional
     G j hj hGcard hall P t
   have htorder : orderOf (t : G) = 2 := orderOf_eq_prime ht2pow ht1G
   let C := Subgroup.centralizer ({(t : G)} : Set G)
-  have hPC : (P : Subgroup G) = C := sylowCentralizer t htorder P t.2
+  have hPC : (P : Subgroup G) = C :=
+    dicksonWild_sylow_two_eq_centralizer_exceptional G hp j hj hGcard hall t htorder P t.2
   have hCcard : Nat.card C = 4 := by rw [← hPC, hPcard]
   let I := {r : G // orderOf r = 2}
   let O := MulAction.orbit (ConjAct G) (t : G)
@@ -5513,8 +4606,8 @@ private lemma dicksonWild_card_sylow_two_eq_five_exceptional
       exact hrne hr1
     exact ⟨⟨Q, ⟨u, hu1⟩⟩, Subtype.ext rfl⟩
   have hfiberCard (Q : Sylow 2 G) :
-      Nat.card {u : (Q : Subgroup G) // u ≠ 1} = 3 :=
-    dicksonWild_card_ne_one_of_card_four (hsylowCard Q)
+      Nat.card {u : (Q : Subgroup G) // u ≠ 1} = 3 := by
+    rw [dicksonWild_card_ne, hsylowCard Q]
   let _ := Fintype.ofFinite (Sylow 2 G)
   let _ (Q : Sylow 2 G) := Fintype.ofFinite {u : (Q : Subgroup G) // u ≠ 1}
   have hAcard : Nat.card A = Nat.card (Sylow 2 G) * 3 := by
@@ -5631,132 +4724,8 @@ private lemma dicksonWild_a5_case_of_exceptional
   let q : Sylow 2 G ≃ Fin 5 := Fintype.equivFinOfCardEq hSylowFintype
   let σ : G →* Equiv.Perm (Fin 5) := q.permCongrHom.toMonoidHom.comp ρ
   have hσinj : Function.Injective σ := q.permCongrHom.injective.comp hρinj
-  have hPermCard : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-    norm_num [Nat.factorial]
-  have hσindex : σ.range.index = 2 :=
-    dicksonWild_perm_range_index_eq_two_of_card
-      σ hσinj 60 hGcard (by omega)
-  exact dicksonWild_mulEquiv_alternating_of_perm_index_two σ hσinj hσindex
+  exact dicksonWild_mulEquiv_alternating_of_card σ hσinj (by rw [hGcard, Nat.card_fin]; rfl)
 
-private lemma dicksonWild_card_order_char_with_multiplier_eq_two
-    {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
-    (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
-    (m f t : ℕ) (htp : Nat.Coprime t p)
-    (hPcard : Nat.card (P : Subgroup G) = p ^ m)
-    (hNcard : Nat.card (Subgroup.normalizer (P : Set G)) = p ^ m * t)
-    (hindex : (Subgroup.normalizer (P : Set G)).index = 1 + f * p ^ m)
-    (hcount : Nat.card {g : G // g ≠ 1 ∧ g ^ p = 1} =
-      (1 + f * p ^ m) * (p ^ m - 1))
-    (hhalf : 2 * t = p ^ m - 1)
-    (M : Subfield (K p)) [Finite M] (L : Subgroup Mˣ)
-    (hLcard : Nat.card L = t) (j : G →* PGL p) (hj : Function.Injective j)
-    (coord : Subgroup.normalizer (P : Set G) → M × L)
-    (hcoord : Function.Bijective coord)
-    (hnormal : ∀ n : Subgroup.normalizer (P : Set G),
-      j n.1 = Matrix.ProjGenLinGroup.map M.subtype
-        (Matrix.ProjGenLinGroup.mk
-          (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)))
-    (hout : ∀ g : G, g ∉ Subgroup.normalizer (P : Set G) →
-      ∃ S : GL (Fin 2) (K p), Matrix.ProjGenLinGroup.mk S = j g ∧
-        (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0)
-    (g : G) (hg : g ∉ Subgroup.normalizer (P : Set G)) (l : L) :
-    Nat.card {n : {n : Subgroup.normalizer (P : Set G) //
-      (g * (n.1 : G)) ^ p = 1} // (coord n.1).2 = l} = 2 := by
-  classical
-  let N := Subgroup.normalizer (P : Set G)
-  let E := {n : N // (g * (n.1 : G)) ^ p = 1}
-  let toL : E → L := fun n ↦ (coord n.1).2
-  let A : N → GL (Fin 2) (K p) := fun n ↦
-    Matrix.GeneralLinearGroup.map M.subtype
-      (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)
-  have hA (n : N) : A n = DicksonWildAffine.affineGL ((coord n).1 : K p)
-      (Units.map M.subtype.toMonoidHom (coord n).2.1) :=
-    DicksonWildAffine.affineGL_map_subfield M (coord n).1 (coord n).2.1
-  have hnormal' (n : N) : j n.1 = Matrix.ProjGenLinGroup.mk (A n) := by
-    rw [hnormal n, Matrix.ProjGenLinGroup.map_mk]
-  obtain ⟨S, hS, hS10⟩ := hout g hg
-  have hEcard : Nat.card E = 2 * t :=
-    dicksonWild_card_order_char_in_normalizer_coset_eq G hpG P m f t htp
-      hPcard hNcard hindex hcount hhalf g hg
-  have hfiber (u : L) : Nat.card {n : E // toL n = u} ≤ 2 := by
-    let uK : (K p)ˣ := Units.map M.subtype.toMonoidHom u.1
-    let c : K p := 4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) * (uK : K p)
-    let toRoot : {n : E // toL n = u} → {x : K p // x ^ 2 = c} := fun n ↦ ⟨
-      Matrix.trace (((S * A n.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))), by
-        have hnSecond : (coord n.1.1).2 = u := n.2
-        have hgne : g * (n.1.1.1 : G) ≠ 1 := by
-          intro hone
-          apply hg
-          have hgeq : g = (n.1.1.1 : G)⁻¹ := eq_inv_of_mul_eq_one_left hone
-          rw [hgeq]
-          exact N.inv_mem n.1.1.2
-        have horderG : orderOf (g * (n.1.1.1 : G)) = p :=
-          orderOf_eq_prime n.1.2 hgne
-        have horderJ : orderOf (j (g * (n.1.1.1 : G))) = p :=
-          (orderOf_injective j hj (g * (n.1.1.1 : G))).trans horderG
-        have hmk : Matrix.ProjGenLinGroup.mk (S * A n.1.1) =
-            j (g * (n.1.1.1 : G)) := by
-          calc
-            Matrix.ProjGenLinGroup.mk (S * A n.1.1) =
-                Matrix.ProjGenLinGroup.mk S * Matrix.ProjGenLinGroup.mk (A n.1.1) :=
-              map_mul Matrix.ProjGenLinGroup.mk S (A n.1.1)
-            _ = j g * j n.1.1.1 := by rw [hS, hnormal' n.1.1]
-            _ = j (g * (n.1.1.1 : G)) := (map_mul j g n.1.1.1).symm
-        have hpar : ((S * A n.1.1 : GL (Fin 2) (K p)) :
-            Matrix (Fin 2) (Fin 2) (K p)).IsParabolic := by
-          apply dicksonWild_lift_isParabolic_of_order_eq_char
-          rw [hmk]
-          exact horderJ
-        have hdisc := hpar.2
-        rw [Matrix.discr_fin_two] at hdisc
-        have heq := sub_eq_zero.mp hdisc
-        rw [hA n.1.1, hnSecond, DicksonWildAffine.det_mul_affineGL] at heq
-        rw [hA n.1.1, hnSecond]
-        simpa [c, uK, mul_assoc] using heq⟩
-    have htoRoot : Function.Injective toRoot := by
-      intro x y hxy
-      have hxSecond : (coord x.1.1).2 = u := x.2
-      have hySecond : (coord y.1.1).2 = u := y.2
-      have htrace := congrArg (fun z : {w : K p // w ^ 2 = c} ↦ z.1) hxy
-      change Matrix.trace (((S * A x.1.1 : GL (Fin 2) (K p)) :
-          Matrix (Fin 2) (Fin 2) (K p))) =
-        Matrix.trace (((S * A y.1.1 : GL (Fin 2) (K p)) :
-          Matrix (Fin 2) (Fin 2) (K p))) at htrace
-      rw [hA x.1.1, hA y.1.1, hxSecond, hySecond,
-        DicksonWildAffine.trace_mul_affineGL,
-        DicksonWildAffine.trace_mul_affineGL] at htrace
-      have hfirst : (coord x.1.1).1 = (coord y.1.1).1 := by
-        apply Subtype.ext
-        apply mul_left_cancel₀ hS10
-        linear_combination htrace
-      have hcoordEq : coord x.1.1 = coord y.1.1 := by
-        apply Prod.ext hfirst
-        exact hxSecond.trans hySecond.symm
-      have hn : x.1.1 = y.1.1 := hcoord.1 hcoordEq
-      apply Subtype.ext
-      apply Subtype.ext
-      exact hn
-    let q : (K p)[X] := Polynomial.X ^ 2 - Polynomial.C c
-    have hq0 : q ≠ 0 := Polynomial.X_pow_sub_C_ne_zero (by decide) c
-    have hfinite : Set.Finite {x : K p | x ^ 2 = c} := by
-      apply (Finset.finite_toSet (q.map (algebraMap (K p) (K p))).roots.toFinset).subset
-      intro x hx
-      rw [show (q.map (algebraMap (K p) (K p))).roots.toFinset = q.rootSet (K p) by rfl,
-        Polynomial.mem_rootSet_of_ne hq0]
-      change x ^ 2 = c at hx
-      simpa [q] using sub_eq_zero.mpr hx
-    let _ : Fintype {x : K p // x ^ 2 = c} := hfinite.fintype
-    exact (Nat.card_le_card_of_injective toRoot htoRoot).trans
-      (DicksonWildAffine.card_quadraticFiber_le_two c)
-  have htotal : Nat.card E = 2 * Nat.card L := by rw [hEcard, hLcard]
-  have hfiberEq : ∀ u : L, Nat.card {n : E // toL n = u} = 2 :=
-    DicksonWildAffine.card_fiber_eq_of_le_of_card_eq_mul toL 2 hfiber htotal
-  exact hfiberEq l
-
-set_option maxHeartbeats 800000 in
--- The trace-fiber argument expands several nested finite subtypes.
 private lemma dicksonWild_exists_order_char_with_multiplier_and_trace
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
@@ -5775,9 +4744,6 @@ private lemma dicksonWild_exists_order_char_with_multiplier_and_trace
       j n.1 = Matrix.ProjGenLinGroup.map M.subtype
         (Matrix.ProjGenLinGroup.mk
           (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)))
-    (hout : ∀ g : G, g ∉ Subgroup.normalizer (P : Set G) →
-      ∃ S : GL (Fin 2) (K p), Matrix.ProjGenLinGroup.mk S = j g ∧
-        (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0)
     (g : G) (hg : g ∉ Subgroup.normalizer (P : Set G))
     (S : GL (Fin 2) (K p)) (hS : Matrix.ProjGenLinGroup.mk S = j g)
     (hS10 : (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0)
@@ -5791,11 +4757,8 @@ private lemma dicksonWild_exists_order_char_with_multiplier_and_trace
           GL (Fin 2) (K p)) : Matrix (Fin 2) (Fin 2) (K p))) = r := by
   classical
   let N := Subgroup.normalizer (P : Set G)
-  let X := {n : {n : N // (g * (n.1 : G)) ^ p = 1} // (coord n.1).2 = l}
-  have hXcard : Nat.card X = 2 :=
-    dicksonWild_card_order_char_with_multiplier_eq_two G hpG P m f t htp
-      hPcard hNcard hindex hcount hhalf M L hLcard j hj coord hcoord hnormal hout g hg l
-  obtain ⟨x, y, hxy, -⟩ := Nat.card_eq_two_iff.mp hXcard
+  let E := {n : N // (g * (n.1 : G)) ^ p = 1}
+  let toL : E → L := fun n ↦ (coord n.1).2
   let A : N → GL (Fin 2) (K p) := fun n ↦
     Matrix.GeneralLinearGroup.map M.subtype
       (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)
@@ -5804,86 +4767,56 @@ private lemma dicksonWild_exists_order_char_with_multiplier_and_trace
     DicksonWildAffine.affineGL_map_subfield M (coord n).1 (coord n).2.1
   have hnormal' (n : N) : j n.1 = Matrix.ProjGenLinGroup.mk (A n) := by
     rw [hnormal n, Matrix.ProjGenLinGroup.map_mk]
-  have htraceSq (z : X) :
-      Matrix.trace (((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) ^ 2 = r ^ 2 := by
-    have hgne : g * (z.1.1.1 : G) ≠ 1 := by
+  have hEcard : Nat.card E = 2 * t :=
+    dicksonWild_card_order_char_in_normalizer_coset_eq G hpG P m f t htp
+      hPcard hNcard hindex hcount hhalf g hg
+  -- On a fixed multiplier fiber the trace determines the translation coordinate,
+  -- and parabolicity makes it a square root of a common value.
+  let c (u : L) : K p := 4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
+    (Units.map M.subtype.toMonoidHom u.1 : K p)
+  let tr (n : E) := Matrix.trace ((S * A n.1 : GL (Fin 2) (K p)) : Matrix (Fin 2) (Fin 2) (K p))
+  have htraceSq (n : E) : tr n ^ 2 = c (toL n) := by
+    have hgne : g * (n.1.1 : G) ≠ 1 := by
       intro hone
       apply hg
-      have hgeq : g = (z.1.1.1 : G)⁻¹ := eq_inv_of_mul_eq_one_left hone
-      rw [hgeq]
-      exact N.inv_mem z.1.1.2
-    have horderG : orderOf (g * (z.1.1.1 : G)) = p :=
-      orderOf_eq_prime z.1.2 hgne
-    have horderJ : orderOf (j (g * (z.1.1.1 : G))) = p :=
-      (orderOf_injective j hj (g * (z.1.1.1 : G))).trans horderG
-    have hmk : Matrix.ProjGenLinGroup.mk (S * A z.1.1) =
-        j (g * (z.1.1.1 : G)) := by
-      calc
-        Matrix.ProjGenLinGroup.mk (S * A z.1.1) =
-            Matrix.ProjGenLinGroup.mk S * Matrix.ProjGenLinGroup.mk (A z.1.1) :=
-          map_mul Matrix.ProjGenLinGroup.mk S (A z.1.1)
-        _ = j g * j z.1.1.1 := by rw [hS, hnormal' z.1.1]
-        _ = j (g * (z.1.1.1 : G)) := (map_mul j g z.1.1.1).symm
-    have hpar : ((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p)).IsParabolic := by
-      apply dicksonWild_lift_isParabolic_of_order_eq_char
-      rw [hmk]
-      exact horderJ
+      rw [eq_inv_of_mul_eq_one_left hone]
+      exact N.inv_mem n.1.2
+    have hpar : (S * A n.1).IsParabolic := by
+      apply dicksonWild_lift_isParabolic_of_order_eq_char (p := p)
+      rw [map_mul, hS, ← hnormal' n.1, ← map_mul, orderOf_injective j hj]
+      exact orderOf_eq_prime n.2 hgne
     have hdisc := hpar.2
-    rw [Matrix.discr_fin_two] at hdisc
-    have heq := sub_eq_zero.mp hdisc
-    have hdet : Matrix.det (((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) =
-        Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
-          (Units.map M.subtype.toMonoidHom l.1 : K p) := by
-      rw [hA z.1.1, z.2, DicksonWildAffine.det_mul_affineGL]
-    rw [hdet] at heq
-    calc
-      Matrix.trace (((S * A z.1.1 : GL (Fin 2) (K p)) :
-          Matrix (Fin 2) (Fin 2) (K p))) ^ 2 =
-          4 * (Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
-            (Units.map M.subtype.toMonoidHom l.1 : K p)) := heq
-      _ = 4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
-          (Units.map M.subtype.toMonoidHom l.1 : K p) := by ring
-      _ = r ^ 2 := hr.symm
-  have htraceInjective : Function.Injective (fun z : X ↦
-      Matrix.trace (((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p)))) := by
-    intro z w htrace
-    change Matrix.trace (((S * A z.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) =
-      Matrix.trace (((S * A w.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) at htrace
-    rw [hA z.1.1, hA w.1.1, z.2, w.2,
+    rw [Matrix.discr_fin_two, hA n.1, DicksonWildAffine.det_mul_affineGL] at hdisc
+    simpa only [tr, hA, c, toL, mul_assoc] using sub_eq_zero.mp hdisc
+  let toRoot (u : L) : {n : E // toL n = u} → {x : K p // x ^ 2 = c u} :=
+    fun n ↦ ⟨tr n.1, (htraceSq n.1).trans (congrArg c n.2)⟩
+  have htoRoot (u : L) : Function.Injective (toRoot u) := by
+    intro x y hxy
+    have hxSecond : (coord x.1.1).2 = u := x.2
+    have hySecond : (coord y.1.1).2 = u := y.2
+    have htrace : tr x.1 = tr y.1 := congrArg Subtype.val hxy
+    dsimp only [tr] at htrace
+    rw [hA x.1.1, hA y.1.1, hxSecond, hySecond,
       DicksonWildAffine.trace_mul_affineGL,
       DicksonWildAffine.trace_mul_affineGL] at htrace
-    have hfirst : (coord z.1.1).1 = (coord w.1.1).1 := by
-      apply Subtype.ext
-      apply mul_left_cancel₀ hS10
-      linear_combination htrace
-    have hcoordEq : coord z.1.1 = coord w.1.1 := by
-      apply Prod.ext hfirst
-      exact z.2.trans w.2.symm
-    have hn : z.1.1 = w.1.1 := hcoord.1 hcoordEq
     apply Subtype.ext
     apply Subtype.ext
-    exact hn
-  have hxCases : Matrix.trace (((S * A x.1.1 : GL (Fin 2) (K p)) :
-      Matrix (Fin 2) (Fin 2) (K p))) = r ∨
-      Matrix.trace (((S * A x.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) = -r :=
-    sq_eq_sq_iff_eq_or_eq_neg.mp (htraceSq x)
-  rcases hxCases with hx | hx
-  · exact ⟨x.1.1, x.1.2, x.2, hx⟩
-  have hyCases : Matrix.trace (((S * A y.1.1 : GL (Fin 2) (K p)) :
-      Matrix (Fin 2) (Fin 2) (K p))) = r ∨
-      Matrix.trace (((S * A y.1.1 : GL (Fin 2) (K p)) :
-        Matrix (Fin 2) (Fin 2) (K p))) = -r :=
-    sq_eq_sq_iff_eq_or_eq_neg.mp (htraceSq y)
-  rcases hyCases with hy | hy
-  · exact ⟨y.1.1, y.1.2, y.2, hy⟩
-  exact (hxy (htraceInjective (hx.trans hy.symm))).elim
+    apply hcoord.1
+    refine Prod.ext ?_ (hxSecond.trans hySecond.symm)
+    apply Subtype.ext
+    apply mul_left_cancel₀ hS10
+    linear_combination htrace
+  -- The total count forces every fiber to attain the bound, so no root is missed.
+  have hfiber (u : L) : Nat.card {n : E // toL n = u} ≤ 2 := by
+    obtain ⟨hfinite, hcard⟩ := DicksonWildAffine.quadraticFiber_finite_and_card_le_two (c u)
+    exact (Nat.card_le_card_of_injective (toRoot u) (htoRoot u)).trans hcard
+  have htotal : Nat.card E = 2 * Nat.card L := by rw [hEcard, hLcard]
+  have hfiberEq : Nat.card {n : E // toL n = l} = 2 :=
+    DicksonWildAffine.card_fiber_eq_of_le_of_card_eq_mul toL 2 hfiber htotal l
+  obtain ⟨hfinite, hcard⟩ := DicksonWildAffine.quadraticFiber_finite_and_card_le_two (c l)
+  have hbij := (htoRoot l).bijective_of_nat_card_le (hcard.trans_eq hfiberEq.symm)
+  obtain ⟨n, hn⟩ := hbij.surjective ⟨r, hr⟩
+  exact ⟨n.1.1, n.1.2, n.2, congrArg Subtype.val hn⟩
 
 private lemma dicksonWild_normalized_order_char_lift_entries_mem
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
@@ -5905,9 +4838,6 @@ private lemma dicksonWild_normalized_order_char_lift_entries_mem
       j n.1 = Matrix.ProjGenLinGroup.map M.subtype
         (Matrix.ProjGenLinGroup.mk
           (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1)))
-    (hout : ∀ g : G, g ∉ Subgroup.normalizer (P : Set G) →
-      ∃ S : GL (Fin 2) (K p), Matrix.ProjGenLinGroup.mk S = j g ∧
-        (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0)
     (hq : 3 < p ^ m) (g : G) (hg : g ∉ Subgroup.normalizer (P : Set G))
     (S : GL (Fin 2) (K p)) (hS : Matrix.ProjGenLinGroup.mk S = j g)
     (htrace : Matrix.trace (S : Matrix (Fin 2) (Fin 2) (K p)) = 2)
@@ -5915,28 +4845,15 @@ private lemma dicksonWild_normalized_order_char_lift_entries_mem
     (hS10 : (S : Matrix (Fin 2) (Fin 2) (K p)) 1 0 ≠ 0) :
     ∀ i k, (S : Matrix (Fin 2) (Fin 2) (K p)) i k ∈ M := by
   classical
-  have htwo : (2 : K p) ≠ 0 := by
-    apply (CharP.cast_eq_zero_iff (K p) p 2).not.mpr
-    intro hpdiv
-    have := Nat.le_of_dvd (by decide : 0 < 2) hpdiv
-    have hpgt : 2 < p := Fact.out
-    omega
+  have htwo : (2 : K p) ≠ 0 := dicksonWild_two_ne_zero p (K p)
   have hfour : (4 : K p) ≠ 0 := by
     rw [show (4 : K p) = 2 * 2 by norm_num]
     exact mul_ne_zero htwo htwo
   have htraceEntries : (S : Matrix (Fin 2) (Fin 2) (K p)) 0 0 + S 1 1 = 2 := by
     simpa [Matrix.trace, Fin.sum_univ_two] using htrace
-  have findTrace (l : L) (r : K p)
-      (hr : r ^ 2 = 4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
-        (Units.map M.subtype.toMonoidHom l.1 : K p)) :
-      ∃ n : Subgroup.normalizer (P : Set G),
-        (g * (n.1 : G)) ^ p = 1 ∧ (coord n).2 = l ∧
-        Matrix.trace (((S * Matrix.GeneralLinearGroup.map M.subtype
-          (DicksonWildAffine.affineGL (coord n).1 (coord n).2.1) :
-            GL (Fin 2) (K p)) : Matrix (Fin 2) (Fin 2) (K p))) = r :=
-    dicksonWild_exists_order_char_with_multiplier_and_trace G hpG P m f t htp
-      hPcard hNcard hindex hcount hhalf M L hLcard j hj coord hcoord hnormal hout
-      g hg S hS hS10 l r hr
+  have findTrace := dicksonWild_exists_order_char_with_multiplier_and_trace
+    G hpG P m f t htp hPcard hNcard hindex hcount hhalf M L hLcard j hj coord hcoord hnormal
+    g hg S hS hS10
   have hnegRoot : (-2 : K p) ^ 2 =
       4 * Matrix.det (S : Matrix (Fin 2) (Fin 2) (K p)) *
         (Units.map M.subtype.toMonoidHom (1 : L).1 : K p) := by
@@ -6057,8 +4974,6 @@ private lemma dicksonWild_normalized_order_char_lift_entries_mem
   · exact hgamma
   · exact hdelta
 
-set_option maxHeartbeats 800000 in
--- The containment proof instantiates the trace-fiber lemma twice in dependent subtypes.
 private lemma dicksonWild_range_le_embedded_psl_of_half
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (hpG : p ∣ Nat.card G) (P : Sylow p G)
@@ -6112,18 +5027,13 @@ private lemma dicksonWild_range_le_embedded_psl_of_half
   rintro y ⟨g, rfl⟩
   by_cases hg : g ∈ N
   · exact hNmem ⟨g, hg⟩
-  · have hfiber : Nat.card {n : {n : N // (g * (n.1 : G)) ^ p = 1} //
-        (coord n.1).2 = 1} = 2 :=
-      dicksonWild_card_order_char_with_multiplier_eq_two G hpG P m f t htp
-        hPcard hNcard hindex hcount hhalf M L hLcard j hj coord hcoord hnormal hout
-          g hg 1
-    have hnonempty : Nonempty {n : {n : N // (g * (n.1 : G)) ^ p = 1} //
-        (coord n.1).2 = 1} :=
-      (Nat.card_pos_iff.mp (by rw [hfiber]; omega)).1
-    obtain ⟨w⟩ := hnonempty
-    let n : N := w.1.1
+  · -- Any element of order p in this coset suffices; its multiplier is immaterial.
+    have hcard : Nat.card {n : N // (g * (n.1 : G)) ^ p = 1} = 2 * t :=
+      dicksonWild_card_order_char_in_normalizer_coset_eq G hpG P m f t htp
+        hPcard hNcard hindex hcount hhalf g hg
+    have hpos : 0 < 2 * t := by rw [← hLcard]; exact mul_pos two_pos Nat.card_pos
+    obtain ⟨⟨n, hzpow⟩⟩ := (Nat.card_pos_iff.mp (hpos.trans_eq hcard.symm)).1
     let z : G := g * (n.1 : G)
-    have hzpow : z ^ p = 1 := w.1.2
     have hzOut : z ∉ N := by
       intro hzN
       apply hg
@@ -6145,7 +5055,7 @@ private lemma dicksonWild_range_le_embedded_psl_of_half
     have hSj : Matrix.ProjGenLinGroup.mk S = j z := hSmk.trans hS₀
     have hentries := dicksonWild_normalized_order_char_lift_entries_mem
       G hpG P m f t htp hPcard hNcard hindex hcount hhalf M hMcard L hLcard
-      hLsquare j hj coord hcoord hnormal hout hq z hzOut S hSj hStrace hSdet hS10
+      hLsquare j hj coord hcoord hnormal hq z hzOut S hSj hStrace hSdet hS10
     obtain ⟨s, hs⟩ :=
       dicksonWild_exists_embedded_psl_preimage_of_entries_mem M S hentries hSdet
     have hzMem : j z ∈ pslEmbed.range := by
@@ -6182,86 +5092,28 @@ private lemma dicksonWild_psl_case_of_half_gt_three
   have hpslInjective : Function.Injective pslEmbed :=
     (projGenLinGroup_map_injective M.subtype M.subtype_injective).comp
       Matrix.ProjectiveSpecialLinearGroup.toPGL_injective
-  let J : Subgroup (PGL p) := j.range
-  let H : Subgroup (PGL p) := pslEmbed.range
-  have hJfinite : Finite J := Finite.of_surjective j.rangeRestrict
-    j.rangeRestrict_surjective
-  let _ : Finite J := hJfinite
-  have hHfinite : Finite H := Finite.of_surjective pslEmbed.rangeRestrict
-    pslEmbed.rangeRestrict_surjective
-  let _ : Finite H := hHfinite
-  have hle : J ≤ H :=
+  have hle : j.range ≤ pslEmbed.range :=
     dicksonWild_range_le_embedded_psl_of_half G hpG P m f t htp hPcard hNcard
       hindex hcount hhalf M hMcard L hLcard j hj coord hcoord hnormal hout hq
-  have hp2 : p ≠ 2 := by
-    have hpgt : 2 < p := Fact.out
-    omega
-  have hqeq : p ^ m = 2 * t + 1 := by omega
   have hquad : (p ^ m) ^ 2 - 1 = 2 * (t * (p ^ m + 1)) := by
-    rw [hqeq]
+    rw [show p ^ m = 2 * t + 1 by omega]
     have hring : (2 * t + 1) ^ 2 = 2 * (t * (2 * t + 1 + 1)) + 1 := by ring
     omega
-  have hHcard : Nat.card H = p ^ m * t * (p ^ m + 1) := by
-    calc
-      Nat.card H = Nat.card
-          (Matrix.ProjectiveSpecialLinearGroup (Fin 2) M) :=
-        Nat.card_congr (MonoidHom.ofInjective hpslInjective).symm.toEquiv
-      _ = Nat.card M * (Nat.card M ^ 2 - 1) / 2 := by
-        rw [card_projectiveSpecialLinearGroup_fin_two p M hp2,
-          Nat.card_eq_fintype_card]
-      _ = p ^ m * ((p ^ m) ^ 2 - 1) / 2 := by rw [hMcard]
-      _ = p ^ m * t * (p ^ m + 1) := by
-        rw [hquad]
-        rw [show p ^ m * (2 * (t * (p ^ m + 1))) =
-          2 * (p ^ m * t * (p ^ m + 1)) by ring]
-        exact Nat.mul_div_cancel_left _ (by omega)
+  have hPSLcard : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) M) =
+      p ^ m * t * (p ^ m + 1) := by
+    rw [card_projectiveSpecialLinearGroup_fin_two p M (Fact.out : 2 < p).ne',
+      ← Nat.card_eq_fintype_card, hMcard, hquad,
+      show p ^ m * (2 * (t * (p ^ m + 1))) = 2 * (p ^ m * t * (p ^ m + 1)) by ring]
+    exact Nat.mul_div_cancel_left _ two_pos
   have hGcard : Nat.card G = p ^ m * t * (1 + f * p ^ m) := by
-    have hprod := (Subgroup.normalizer (P : Set G)).card_mul_index
-    rw [hNcard, hindex] at hprod
-    exact hprod.symm
-  have hJcard : Nat.card J = p ^ m * t * (1 + f * p ^ m) := by
-    rw [← hGcard]
-    exact (Nat.card_congr (MonoidHom.ofInjective hj).toEquiv).symm
-  have hcardLe : Nat.card J ≤ Nat.card H :=
-    Nat.card_le_card_of_injective (Subgroup.inclusion hle)
-      (Subgroup.inclusion_injective hle)
-  rw [hJcard, hHcard] at hcardLe
-  have hfactorPos : 0 < p ^ m * t := by
-    have ht : 0 < t := by
-      have hpPow : 3 < p ^ m := hq
-      omega
-    exact mul_pos (pow_pos (Fact.out : p.Prime).pos m) ht
-  have honeLe : 1 + f * p ^ m ≤ p ^ m + 1 := by
-    apply Nat.le_of_mul_le_mul_left (c := p ^ m * t)
-    · simpa [mul_assoc] using hcardLe
-    · exact hfactorPos
-  have hfmul : f * p ^ m ≤ 1 * p ^ m := by omega
-  have hfle : f ≤ 1 := Nat.le_of_mul_le_mul_right hfmul (pow_pos (Fact.out : p.Prime).pos m)
-  have hf1 : f = 1 := by omega
-  have hcardEq : Nat.card J = Nat.card H := by
-    rw [hJcard, hHcard, hf1]
-    ring
-  let incl : J →* H := Subgroup.inclusion hle
-  have hincl : Function.Bijective incl := by
-    let _ : Fintype J := Fintype.ofFinite J
-    let _ : Fintype H := Fintype.ofFinite H
-    apply (Fintype.bijective_iff_injective_and_card incl).2
-    exact ⟨Subgroup.inclusion_injective hle, by
-      simpa only [← Nat.card_eq_fintype_card] using hcardEq⟩
-  have hge : H ≤ J := by
-    intro x hx
-    obtain ⟨y, hy⟩ := hincl.2 ⟨x, hx⟩
-    have hval : (y.1 : PGL p) = x := congrArg Subtype.val hy
-    rw [← hval]
-    exact y.2
-  have hJH : J = H := le_antisymm hle hge
-  let eJ : G ≃* J := MonoidHom.ofInjective hj
-  let eH : Matrix.ProjectiveSpecialLinearGroup (Fin 2) M ≃* H :=
-    MonoidHom.ofInjective hpslInjective
-  let eJH : J ≃* H :=
-    MulEquiv.cast (M := fun Q : Subgroup (PGL p) ↦ Q) hJH
+    rw [← hNcard, ← hindex, Subgroup.card_mul_index]
+  have hcardLe : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) M) ≤ Nat.card G := by
+    rw [hPSLcard, hGcard, add_comm]
+    exact Nat.mul_le_mul_left _ (Nat.add_le_add_left (Nat.le_mul_of_pos_left _ hf) 1)
+  obtain ⟨e, he⟩ :=
+    dicksonWild_exists_injective_of_range_le j pslEmbed hj hpslInjective hle
   let eJM : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) M :=
-    eJ.trans (eJH.trans eH.symm)
+    MulEquiv.ofBijective e (he.bijective_of_nat_card_le hcardLe)
   let _ : Algebra (ZMod p) M := ZMod.algebra M p
   let eField : M ≃ₐ[ZMod p] GaloisField p m :=
     GaloisField.algEquivGaloisField p m hMcard
@@ -6276,75 +5128,21 @@ private lemma dicksonWild_pgl_case_of_full
     (hindex : (Subgroup.normalizer (P : Set G)).index = 1 + p ^ m)
     (hfull : t = p ^ m - 1) :
     Nonempty (G ≃* Matrix.ProjGenLinGroup (Fin 2) (GaloisField p m)) := by
-  classical
-  have hsandwich : p ^ m - 1 ≤ 2 * t := by omega
-  obtain ⟨M, L, j, coord, hMfinite, hMcard, hLcard, hj, hcoord, hnormal, hout⟩ :=
-    dicksonWild_exists_matrix_normal_form G hpG P m t hm htp hNcard hsandwich
+  obtain ⟨M, e, hMfinite, hMcard, he⟩ := dicksonWild_exists_injective_pgl_of_index_eq
+    G hpG P m t hm htp hNcard (by omega) hindex
   let _ : Finite M := hMfinite
   let _ : Fintype M := Fintype.ofFinite M
-  obtain ⟨κ, hle⟩ :=
-    dicksonWild_exists_conjugate_range_le_embedded_pgl_of_index_eq
-      G P m M hMcard L j coord hindex hcoord hnormal hout
-  let j' : G →* PGL p := (MulAut.conj κ).toMonoidHom.comp j
-  have hj' : Function.Injective j' := (MulAut.conj κ).injective.comp hj
-  let pglEmbed : Matrix.ProjGenLinGroup (Fin 2) M →* PGL p :=
-    Matrix.ProjGenLinGroup.map M.subtype
-  have hpglInjective : Function.Injective pglEmbed :=
-    projGenLinGroup_map_injective M.subtype M.subtype_injective
-  let J : Subgroup (PGL p) := j'.range
-  let H : Subgroup (PGL p) := pglEmbed.range
-  have hJfinite : Finite J := Finite.of_surjective j'.rangeRestrict
-    j'.rangeRestrict_surjective
-  let _ : Finite J := hJfinite
   let _ : Finite (Matrix.ProjGenLinGroup (Fin 2) M) :=
     Finite.of_surjective Matrix.ProjGenLinGroup.mk
       Matrix.ProjGenLinGroup.mk_surjective
-  have hHfinite : Finite H := Finite.of_surjective pglEmbed.rangeRestrict
-    pglEmbed.rangeRestrict_surjective
-  let _ : Finite H := hHfinite
-  have hHcard : Nat.card H = p ^ m * ((p ^ m) ^ 2 - 1) := by
-    calc
-      Nat.card H = Nat.card (Matrix.ProjGenLinGroup (Fin 2) M) :=
-        Nat.card_congr (MonoidHom.ofInjective hpglInjective).symm.toEquiv
-      _ = Fintype.card M * (Fintype.card M ^ 2 - 1) :=
-        card_projGenLinGroup_fin_two M
-      _ = p ^ m * ((p ^ m) ^ 2 - 1) := by
-        rw [← Nat.card_eq_fintype_card, hMcard]
-  have hGcard : Nat.card G = p ^ m * t * (1 + p ^ m) := by
-    have hprod := (Subgroup.normalizer (P : Set G)).card_mul_index
-    rw [hNcard, hindex] at hprod
-    exact hprod.symm
-  have hJcard : Nat.card J = p ^ m * t * (1 + p ^ m) := by
-    rw [← hGcard]
-    exact (Nat.card_congr (MonoidHom.ofInjective hj').toEquiv).symm
-  have hqone : 1 ≤ p ^ m := one_le_pow₀ (Fact.out : p.Prime).one_lt.le
-  have hfactor : (p ^ m) ^ 2 - 1 = (p ^ m - 1) * (p ^ m + 1) := by
-    have hqeq : p ^ m = (p ^ m - 1) + 1 := by omega
-    rw [Nat.sub_eq_iff_eq_add (one_le_pow₀ hqone)]
-    nlinarith
-  have hcardEq : Nat.card J = Nat.card H := by
-    rw [hJcard, hHcard, hfull, hfactor]
+  have hfactor : (p ^ m) ^ 2 - 1 = (p ^ m + 1) * (p ^ m - 1) := by
+    simpa using Nat.sq_sub_sq (p ^ m) 1
+  have hcardEq : Nat.card (Matrix.ProjGenLinGroup (Fin 2) M) = Nat.card G := by
+    rw [card_projGenLinGroup_fin_two, ← Nat.card_eq_fintype_card, hMcard,
+      ← (Subgroup.normalizer (P : Set G)).card_mul_index, hNcard, hindex, hfull, hfactor]
     ring
-  let incl : J → H := Subgroup.inclusion hle
-  have hincl : Function.Bijective incl := by
-    let _ : Fintype J := Fintype.ofFinite J
-    let _ : Fintype H := Fintype.ofFinite H
-    apply (Fintype.bijective_iff_injective_and_card incl).2
-    exact ⟨Subgroup.inclusion_injective hle, by
-      simpa only [← Nat.card_eq_fintype_card] using hcardEq⟩
-  have hge : H ≤ J := by
-    intro x hx
-    obtain ⟨y, hy⟩ := hincl.2 ⟨x, hx⟩
-    have hval : (y.1 : PGL p) = x := congrArg Subtype.val hy
-    rw [← hval]
-    exact y.2
-  have hJH : J = H := le_antisymm hle hge
-  let eJ : G ≃* J := MonoidHom.ofInjective hj'
-  let eH : Matrix.ProjGenLinGroup (Fin 2) M ≃* H :=
-    MonoidHom.ofInjective hpglInjective
-  let eJH : J ≃* H := MulEquiv.cast (M := fun Q : Subgroup (PGL p) ↦ Q) hJH
   let eJM : G ≃* Matrix.ProjGenLinGroup (Fin 2) M :=
-    eJ.trans (eJH.trans eH.symm)
+    MulEquiv.ofBijective e (he.bijective_of_nat_card_le hcardEq.le)
   let _ : Algebra (ZMod p) M := ZMod.algebra M p
   let eField : M ≃ₐ[ZMod p] GaloisField p m :=
     GaloisField.algEquivGaloisField p m hMcard
@@ -6359,76 +5157,18 @@ private lemma dicksonWild_psl_case_of_half_eq_three
     (hhalf : 2 * t = p ^ m - 1) (hq3 : p ^ m = 3) :
     Nonempty (G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2)
       (GaloisField p m)) := by
-  classical
-  have hsandwich : p ^ m - 1 ≤ 2 * t := hhalf.ge
-  obtain ⟨M, L, j, coord, hMfinite, hMcard, hLcard, hj, hcoord, hnormal, hout⟩ :=
-    dicksonWild_exists_matrix_normal_form G hpG P m t hm htp hNcard hsandwich
+  obtain ⟨M, e, hMfinite, hMcard, he⟩ := dicksonWild_exists_injective_pgl_of_index_eq
+    G hpG P m t hm htp hNcard hhalf.ge hindex
   let _ : Finite M := hMfinite
-  let _ : Fintype M := Fintype.ofFinite M
-  obtain ⟨κ, hle⟩ :=
-    dicksonWild_exists_conjugate_range_le_embedded_pgl_of_index_eq
-      G P m M hMcard L j coord hindex hcoord hnormal hout
-  let j' : G →* PGL p := (MulAut.conj κ).toMonoidHom.comp j
-  have hj' : Function.Injective j' := (MulAut.conj κ).injective.comp hj
-  let pglEmbed : Matrix.ProjGenLinGroup (Fin 2) M →* PGL p :=
-    Matrix.ProjGenLinGroup.map M.subtype
-  have hpglInjective : Function.Injective pglEmbed :=
-    projGenLinGroup_map_injective M.subtype M.subtype_injective
-  let J : Subgroup (PGL p) := j'.range
-  let H : Subgroup (PGL p) := pglEmbed.range
-  let eJ : G ≃* J := MonoidHom.ofInjective hj'
-  let eH : Matrix.ProjGenLinGroup (Fin 2) M ≃* H :=
-    MonoidHom.ofInjective hpglInjective
-  let incl : J →* H := Subgroup.inclusion hle
-  let toPGL : J →* Matrix.ProjGenLinGroup (Fin 2) M :=
-    eH.symm.toMonoidHom.comp incl
-  have htoPGL : Function.Injective toPGL :=
-    eH.symm.injective.comp (Subgroup.inclusion_injective hle)
-  have ht1 : t = 1 := by omega
   have hGcard : Nat.card G = 12 := by
-    have hprod := (Subgroup.normalizer (P : Set G)).card_mul_index
-    rw [hNcard, hindex, hq3, ht1] at hprod
-    norm_num at hprod ⊢
-    exact hprod.symm
-  have hJfinite : Finite J := Finite.of_surjective eJ eJ.surjective
-  let _ : Finite J := hJfinite
-  have hJcard : Nat.card J = 12 := by
-    rw [← hGcard]
-    exact (Nat.card_congr eJ.toEquiv).symm
-  let X := Projectivization M (Fin 2 → M)
-  let _ : Fintype X := Fintype.ofEquiv (OnePoint M)
-    (OnePoint.equivProjectivization M)
+    rw [← (Subgroup.normalizer (P : Set G)).card_mul_index, hNcard, hindex, hq3,
+      show t = 1 by omega]
   have hMcard3 : Nat.card M = 3 := hMcard.trans hq3
-  have hOneCard : Fintype.card (OnePoint M) = 4 := by
-    change Fintype.card (Option M) = 4
-    rw [Fintype.card_option, ← Nat.card_eq_fintype_card, hMcard3]
-  have hXcard : Fintype.card X = 4 := by
-    calc
-      Fintype.card X = Fintype.card (OnePoint M) :=
-        (Fintype.card_congr (OnePoint.equivProjectivization M)).symm
-      _ = 4 := hOneCard
-  let eFin : X ≃ Fin 4 := (Fintype.equivFin X).trans (finCongr hXcard)
-  let pglAct : Matrix.ProjGenLinGroup (Fin 2) M →* Equiv.Perm (Fin 4) :=
-    eFin.permCongrHom.toMonoidHom.comp
-      (MulAction.toPermHom (Matrix.ProjGenLinGroup (Fin 2) M) X)
-  have hpglAct : Function.Injective pglAct := eFin.permCongrHom.injective.comp
-    dicksonWild_pgl_toPermHom_injective
-  let act : J →* Equiv.Perm (Fin 4) := pglAct.comp toPGL
-  have hact : Function.Injective act := hpglAct.comp htoPGL
-  have hPermCard : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm]
-    norm_num [Nat.factorial]
-  have hactIndex : act.range.index = 2 :=
-    dicksonWild_perm_range_index_eq_two_of_card act hact 12 hJcard (by omega)
-  obtain ⟨eJAlt⟩ :=
-    dicksonWild_mulEquiv_alternating_of_perm_index_two act hact hactIndex
-  have hp2 : p ≠ 2 := by
-    have hpgt : 2 < p := Fact.out
-    omega
-  obtain ⟨ePSLAlt⟩ :=
-    dicksonWild_psl_card_three_equiv_alternating_four p M hp2 hMcard3
-  let eJM : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) M :=
-    eJ.trans (eJAlt.trans ePSLAlt.symm)
+  obtain ⟨eGAlt⟩ := dicksonWild_mulEquiv_alternating_four_of_projectiveLine hMcard3 hGcard
+    ((MulAction.toPermHom _ _).comp e) (dicksonWild_pgl_toPermHom_injective.comp he)
+  obtain ⟨ePSLAlt⟩ := dicksonWild_psl_card_three_equiv_alternating_four p M
+    (Fact.out : 2 < p).ne' hMcard3
+  let eJM : G ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) M := eGAlt.trans ePSLAlt.symm
   let _ : Algebra (ZMod p) M := ZMod.algebra M p
   let eField : M ≃ₐ[ZMod p] GaloisField p m :=
     GaloisField.algEquivGaloisField p m hMcard
@@ -6487,27 +5227,12 @@ private lemma dicksonWild_card_order_char_elements
     rfl
   have hcardD : Nat.card D =
       Nat.card (Sylow p G) * (Nat.card (P : Subgroup G) - 1) := by
-    let _ : Fintype (Sylow p G) := Fintype.ofFinite (Sylow p G)
-    change Nat.card (Σ Q : Sylow p G, {g : (Q : Subgroup G) // g ≠ 1}) =
-      Nat.card (Sylow p G) * (Nat.card (P : Subgroup G) - 1)
-    rw [Nat.card_sigma]
     have hfiber (Q : Sylow p G) :
-        Nat.card {g : (Q : Subgroup G) // g ≠ 1} = Nat.card (Q : Subgroup G) - 1 := by
-      let _ : Fintype (Q : Subgroup G) := Fintype.ofFinite (Q : Subgroup G)
-      let _ : Fintype {g : (Q : Subgroup G) // g ≠ 1} :=
-        Fintype.ofFinite {g : (Q : Subgroup G) // g ≠ 1}
-      rw [Nat.card_eq_fintype_card]
-      calc
-        Fintype.card {g : (Q : Subgroup G) // g ≠ 1} =
-            Fintype.card (Q : Subgroup G) - 1 :=
-          Fintype.card_subtype_compl (fun g : (Q : Subgroup G) ↦ g = 1) |>.trans
-            (by simp)
-        _ = Nat.card (Q : Subgroup G) - 1 := by rw [Nat.card_eq_fintype_card]
-    have hQcard (Q : Sylow p G) :
-        Nat.card (Q : Subgroup G) = Nat.card (P : Subgroup G) := by
-      rw [Q.card_eq_multiplicity, P.card_eq_multiplicity]
-    simp_rw [hfiber, hQcard]
-    simp [Nat.card_eq_fintype_card]
+        Nat.card {g : (Q : Subgroup G) // g ≠ 1} = Nat.card (P : Subgroup G) - 1 := by
+      rw [dicksonWild_card_ne, Q.card_eq_multiplicity, P.card_eq_multiplicity]
+    let _ : Fintype (Sylow p G) := Fintype.ofFinite (Sylow p G)
+    rw [Nat.card_sigma]
+    simp [hfiber, Nat.card_eq_fintype_card]
   rw [← hcardD]
   exact (Nat.card_congr (Equiv.ofBijective toE ⟨htoEInjective, htoESurjective⟩)).symm
 

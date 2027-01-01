@@ -71,28 +71,13 @@ theorem IsPrimeIdeal.mem_or_mem {P : TwoSidedIdeal R} (hP : IsPrimeIdeal P)
     {a b : R} (h : ∀ r : R, a * r * b ∈ P) : a ∈ P ∨ b ∈ P :=
   hP.2 a b h
 
-/-- In a periodic ring, a power collapsing to zero forces the element to zero:
-from `x ^ m = 0` and `x ^ n = x`, iterate to `x ^ (n ^ m) = x` and split the
-exponent. In particular a periodic ring is reduced. -/
-private lemma eq_zero_of_pow_eq_zero {x : R} {m : ℕ}
-    (h : ∀ x : R, ∃ n : ℕ, 1 < n ∧ x ^ n = x)
-    (hx : x ^ m = 0) : x = 0 := by
-  obtain ⟨n, hn, hnx⟩ := h x
-  have hpow : ∀ r : ℕ, x ^ (n ^ r) = x := by
-    intro r
-    induction r with
-    | zero => rw [pow_zero, pow_one]
-    | succ r ih =>
-      rw [pow_succ, pow_mul, ih]
-      exact hnx
-  have hge : m ≤ n ^ m := by
-    have h2 : 2 ^ m ≤ n ^ m := Nat.pow_le_pow_left hn m
-    have hlt : m < 2 ^ m := Nat.lt_two_pow_self
-    omega
-  have hxN : x ^ (n ^ m) = x := hpow m
-  obtain ⟨k, hk⟩ : ∃ k, n ^ m = m + k := ⟨n ^ m - m, by omega⟩
-  rw [hk, pow_add, hx, zero_mul] at hxN
-  exact hxN.symm
+/-- A ring in which every `x` satisfies `x ^ n = x` for some `n > 1` is reduced:
+if `x ^ 2 = 0`, then `x = x ^ n = x ^ 2 * x ^ (n - 2) = 0`. -/
+private lemma isReduced_of_periodic {S : Type*} [instS : Ring S]
+    (h : ∀ x : S, ∃ n : ℕ, 1 < n ∧ x ^ n = x) : IsReduced S :=
+  (isReduced_iff_pow_one_lt 2 one_lt_two).mpr fun x hx => by
+    obtain ⟨n, hn, hnx⟩ := h x
+    rw [← hnx, ← Nat.add_sub_of_le hn, pow_add, hx, zero_mul]
 
 /-- **m-system.** A subset $M$ of a ring $R$ is an $m$-system if it is nonempty, does not
 contain $0$, and for all $a, b \in M$ there is some $r \in R$ with $a r b \in M$. -/
@@ -167,33 +152,17 @@ private lemma isPrimeIdeal_of_maximal_disjoint {M : Set R} (hM : IsMSystem M)
     have hmem : m₀ ∈ P := hcon ▸ TwoSidedIdeal.mem_top R
     exact hPdis.notMem_of_mem_left (SetLike.mem_coe.mpr hmem) hm₀
   refine ⟨hPtop, fun a b hab => ?_⟩
+  have hmeet : ∀ c : R, c ∉ P → ∃ m ∈ P ⊔ TwoSidedIdeal.span {c}, m ∈ M := by
+    intro c hc
+    by_contra! hdis
+    apply hc
+    rw [← hmax _ le_sup_left (Set.disjoint_left.mpr hdis)]
+    exact TwoSidedIdeal.mem_sup_right
+      (SetLike.mem_coe.mp (TwoSidedIdeal.subset_span (Set.mem_singleton c)))
   by_contra hcon
   rw [not_or] at hcon
-  obtain ⟨ha, hb⟩ := hcon
-  set A : TwoSidedIdeal R := P ⊔ TwoSidedIdeal.span {a} with hA
-  have hpltA : P < A := by
-    refine lt_of_le_of_ne le_sup_left ?_
-    intro hcon2
-    apply ha
-    rw [hcon2]
-    exact TwoSidedIdeal.mem_sup_right
-      (SetLike.mem_coe.mp (TwoSidedIdeal.subset_span (Set.mem_singleton a)))
-  have hAnondis : ¬ Disjoint (A : Set R) M := by
-    intro hdis
-    exact absurd (hmax A le_sup_left hdis) (ne_of_gt hpltA)
-  obtain ⟨m₁, hm₁A, hm₁M⟩ := Set.not_disjoint_iff.mp hAnondis
-  set B : TwoSidedIdeal R := P ⊔ TwoSidedIdeal.span {b} with hB
-  have hpltB : P < B := by
-    refine lt_of_le_of_ne le_sup_left ?_
-    intro hcon2
-    apply hb
-    rw [hcon2]
-    exact TwoSidedIdeal.mem_sup_right
-      (SetLike.mem_coe.mp (TwoSidedIdeal.subset_span (Set.mem_singleton b)))
-  have hBnondis : ¬ Disjoint (B : Set R) M := by
-    intro hdis
-    exact absurd (hmax B le_sup_left hdis) (ne_of_gt hpltB)
-  obtain ⟨m₂, hm₂B, hm₂M⟩ := Set.not_disjoint_iff.mp hBnondis
+  obtain ⟨m₁, hm₁A, hm₁M⟩ := hmeet a hcon.1
+  obtain ⟨m₂, hm₂B, hm₂M⟩ := hmeet b hcon.2
   obtain ⟨r, hrM⟩ := hM.2.2 m₁ m₂ hm₁M hm₂M
   have hmem : m₁ * r * m₂ ∈ P := by
     obtain ⟨p₁, hp₁, t₁, ht₁, e₁⟩ := TwoSidedIdeal.mem_sup.mp hm₁A
@@ -286,7 +255,7 @@ private lemma isMSystem_powers {a : R}
   refine ⟨⟨a, 1, le_rfl, (pow_one a).symm⟩, ?_, ?_⟩
   · intro hcon
     obtain ⟨n, hn, hmem⟩ := hcon
-    exact ha (eq_zero_of_pow_eq_zero h hmem.symm)
+    exact ha ((isReduced_of_periodic h).eq_zero a ⟨n, hmem.symm⟩)
   · intro x y hx hy
     obtain ⟨i, hi, rfl⟩ := hx
     obtain ⟨j, hj, rfl⟩ := hy
@@ -317,140 +286,58 @@ private lemma noZeroDivisors_of_prime_of_periodic {S : Type*} [Ring S]
     (hprime : IsPrimeIdeal (⊥ : TwoSidedIdeal S))
     (h : ∀ x : S, ∃ n : ℕ, 1 < n ∧ x ^ n = x) :
     NoZeroDivisors S := by
+  have := isReduced_of_periodic h
   refine ⟨?_⟩
   intro x y hxy
   have hyx : y * x = 0 := by
-    have h1 : (y * x) ^ 2 = 0 := by
-      have e : (y * x) ^ 2 = y * (x * y) * x := by
-        simp only [pow_two, mul_assoc]
-      rw [e, hxy, mul_zero, zero_mul]
-    exact eq_zero_of_pow_eq_zero h h1
+    apply eq_zero_of_pow_eq_zero (n := 2)
+    have e : (y * x) ^ 2 = y * (x * y) * x := by
+      simp only [pow_two, mul_assoc]
+    rw [e, hxy, mul_zero, zero_mul]
   have hall : ∀ r : S, x * r * y = 0 := by
     intro r
-    have h1 : (x * r * y) ^ 2 = 0 := by
-      have e : (x * r * y) ^ 2 = x * r * (y * x) * (r * y) := by
-        simp only [pow_two, mul_assoc]
-      rw [e, hyx]
-      simp only [mul_zero, zero_mul]
-    exact eq_zero_of_pow_eq_zero h h1
-  have hmem : ∀ r : S, x * r * y ∈ (⊥ : TwoSidedIdeal S) := by
-    intro r
-    rw [hall r]
-    exact zero_mem _
-  obtain hL | hR := hprime.mem_or_mem hmem
-  · exact Or.inl ((TwoSidedIdeal.mem_bot _).mp hL)
-  · exact Or.inr ((TwoSidedIdeal.mem_bot _).mp hR)
+    apply eq_zero_of_pow_eq_zero (n := 2)
+    have e : (x * r * y) ^ 2 = x * r * (y * x) * (r * y) := by
+      simp only [pow_two, mul_assoc]
+    rw [e, hyx, mul_zero, zero_mul]
+  exact hprime.mem_or_mem fun r => (TwoSidedIdeal.mem_bot _).mpr (hall r)
 
-/-- In a periodic domain, every nonzero element is a unit: `e = a ^ (n-1)`
-is a nonzero idempotent, hence the two-sided identity. -/
-private lemma isUnit_of_ne_zero_of_periodic {S : Type*} [Ring S]
-    [NoZeroDivisors S]
-    (h : ∀ x : S, ∃ n : ℕ, 1 < n ∧ x ^ n = x)
-    {a : S} (ha : a ≠ 0) : IsUnit a := by
-  obtain ⟨n, hn, hnx⟩ := h a
-  set e : S := a ^ (n - 1) with he
-  have hne : n - 1 + 1 = n := by omega
-  have han : a ^ n = a * e := by
-    have h2 := pow_succ' a (n - 1)
-    rw [hne, ← he] at h2
-    exact h2
-  have he0 : e ≠ 0 := by
-    intro hcon
-    apply ha
-    have hae : a = a * e := hnx.symm.trans han
-    rw [hcon, mul_zero] at hae
-    exact hae
-  have hsq : e ^ 2 = e := by
-    have hexp : (n - 1) * 2 = n + (n - 2) := by omega
-    have hexp2 : n - 2 + 1 = n - 1 := by omega
-    rw [he, ← pow_mul, hexp, pow_add, hnx, ← pow_succ', hexp2, ← he]
-  have hel : ∀ x : S, e * x = x := by
-    intro x
-    have e2 : e * e = e := by rw [← pow_two, hsq]
-    have h0 : e * (e * x - x) = 0 := by
-      calc e * (e * x - x) = e * (e * x) - e * x := by rw [mul_sub]
-        _ = e * x - e * x := by rw [← mul_assoc, e2]
-        _ = 0 := sub_self _
-    have hsub : e * x - x = 0 := (mul_eq_zero_iff_left he0).mp h0
-    exact sub_eq_zero.mp hsub
-  have her : ∀ x : S, x * e = x := by
-    intro x
-    have e2 : e * e = e := by rw [← pow_two, hsq]
-    have h0 : (x * e - x) * e = 0 := by
-      calc (x * e - x) * e = (x * e) * e - x * e := by rw [sub_mul]
-        _ = x * e - x * e := by rw [mul_assoc, e2]
-        _ = 0 := sub_self _
-    have h0' : e * (x * e - x) = 0 := mul_eq_zero_comm.mp h0
-    have hsub : x * e - x = 0 := (mul_eq_zero_iff_left he0).mp h0'
-    exact sub_eq_zero.mp hsub
-  have he1 : e = 1 := by
-    have h1 := hel 1
-    rwa [mul_one] at h1
-  by_cases hn2 : n = 2
-  · subst hn2
-    have hae' : a = e := by
-      rw [he, show (2 : ℕ) - 1 = 1 from rfl]
-      exact (pow_one a).symm
-    rw [hae', he1]
-    exact isUnit_one
-  · have hn3 : 3 ≤ n := by omega
-    refine ⟨⟨a, a ^ (n - 2), ?_, ?_⟩, rfl⟩
-    · have hexp : n - 2 + 1 = n - 1 := by omega
-      rw [← pow_succ', hexp, ← he, he1]
-    · have hexp : n - 2 + 1 = n - 1 := by omega
-      rw [← pow_succ, hexp, ← he, he1]
+/-- Let `S` be a ring without zero divisors in which every `x` satisfies `x ^ n = x` for
+some `n > 1`. Then every nonzero `x : S` satisfies `x ^ k = 1` for some `k ≥ 1`. -/
+private lemma exists_pow_eq_one_of_periodic {S : Type*} [instS : Ring S]
+    [instNZD : NoZeroDivisors S] (h : ∀ x : S, ∃ n : ℕ, 1 < n ∧ x ^ n = x) :
+    ∀ x : S, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1 := by
+  intro x hx
+  obtain ⟨n, hn, hnx⟩ := h x
+  refine ⟨n - 1, by omega, mul_left_cancel₀ hx ?_⟩
+  rw [mul_pow_sub_one (by omega), hnx, mul_one]
 
-/-- An ideal containing `1` is everything. -/
-private lemma eq_top_of_one_mem {P : TwoSidedIdeal R} (h : (1 : R) ∈ P) :
-    P = ⊤ := by
-  apply top_unique
-  intro x _
-  have hx : x * 1 ∈ P := TwoSidedIdeal.mul_mem_left _ _ _ h
-  rwa [mul_one] at hx
+/-- An element maps to zero in the quotient by a two-sided ideal `P` exactly when it
+lies in `P`. -/
+private lemma mk'_eq_zero_iff {P : TwoSidedIdeal R} {x : R} :
+    P.ringCon.mk' x = 0 ↔ x ∈ P := by
+  rw [← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk']
+
+/-- The quotient by a proper ideal is nontrivial. -/
+private lemma nontrivial_quotient {P : TwoSidedIdeal R} (hP : P ≠ ⊤) :
+    Nontrivial P.ringCon.Quotient := by
+  refine ⟨1, 0, fun hcon => hP (P.one_mem_iff.mp (mk'_eq_zero_iff.mp ?_))⟩
+  rw [map_one]
+  exact hcon
 
 /-- The quotient by a prime ideal is a prime ring. -/
 private lemma prime_bot_quotient {P : TwoSidedIdeal R}
     (hP : IsPrimeIdeal P) :
     IsPrimeIdeal (⊥ : TwoSidedIdeal P.ringCon.Quotient) := by
-  refine ⟨?_, fun a b hab => ?_⟩
-  · intro hcon
-    have h10 : (1 : P.ringCon.Quotient) = 0 := by
-      have hmem : (1 : P.ringCon.Quotient) ∈ (⊥ : TwoSidedIdeal _) := by
-        rw [hcon]
-        exact TwoSidedIdeal.mem_top _
-      exact (TwoSidedIdeal.mem_bot _).mp hmem
-    have hker : (1 : R) ∈ TwoSidedIdeal.ker P.ringCon.mk' := by
-      rw [TwoSidedIdeal.mem_ker, map_one]
-      exact h10
-    rw [TwoSidedIdeal.ker_ringCon_mk'] at hker
-    exact hP.ne_top (eq_top_of_one_mem hker)
-  · obtain ⟨a', rfl⟩ := P.ringCon.mk'_surjective a
-    obtain ⟨b', rfl⟩ := P.ringCon.mk'_surjective b
-    have hab0 : ∀ r : P.ringCon.Quotient,
-        P.ringCon.mk' a' * r * P.ringCon.mk' b' = 0 := by
-      intro r
-      exact (TwoSidedIdeal.mem_bot _).mp (hab r)
-    have hPmem : ∀ rt : R, a' * rt * b' ∈ P := by
-      intro rt
-      have h0 : P.ringCon.mk' (a' * rt * b') = 0 := by
-        have h1 := hab0 (P.ringCon.mk' rt)
-        rw [map_mul, map_mul]
-        exact h1
-      have hker : a' * rt * b' ∈ TwoSidedIdeal.ker P.ringCon.mk' := by
-        rw [TwoSidedIdeal.mem_ker]
-        exact h0
-      rwa [TwoSidedIdeal.ker_ringCon_mk'] at hker
-    obtain hL | hR := hP.mem_or_mem hPmem
-    · left
-      have hker : a' ∈ TwoSidedIdeal.ker P.ringCon.mk' := by
-        rwa [← TwoSidedIdeal.ker_ringCon_mk' P] at hL
-      have h0 : P.ringCon.mk' a' = 0 := (TwoSidedIdeal.mem_ker _).mp hker
-      exact (TwoSidedIdeal.mem_bot _).mpr h0
-    · right
-      have hker : b' ∈ TwoSidedIdeal.ker P.ringCon.mk' := by
-        rwa [← TwoSidedIdeal.ker_ringCon_mk' P] at hR
-      have h0 : P.ringCon.mk' b' = 0 := (TwoSidedIdeal.mem_ker _).mp hker
-      exact (TwoSidedIdeal.mem_bot _).mpr h0
+  have := nontrivial_quotient hP.ne_top
+  refine ⟨bot_ne_top, fun a b hab => ?_⟩
+  obtain ⟨a', rfl⟩ := P.ringCon.mk'_surjective a
+  obtain ⟨b', rfl⟩ := P.ringCon.mk'_surjective b
+  simp only [TwoSidedIdeal.mem_bot] at hab ⊢
+  rw [mk'_eq_zero_iff, mk'_eq_zero_iff]
+  refine hP.mem_or_mem fun r => mk'_eq_zero_iff.mp ?_
+  rw [map_mul, map_mul]
+  exact hab (P.ringCon.mk' r)
 
 /-- Periodicity descends to quotients. -/
 private lemma periodic_quotient {P : TwoSidedIdeal R}
@@ -461,17 +348,6 @@ private lemma periodic_quotient {P : TwoSidedIdeal R}
   obtain ⟨n, hn, hnx⟩ := h a
   refine ⟨n, hn, ?_⟩
   rw [← map_pow, hnx]
-
-/-- The quotient by a proper ideal is nontrivial. -/
-private lemma nontrivial_quotient {P : TwoSidedIdeal R} (hP : P ≠ ⊤) :
-    Nontrivial P.ringCon.Quotient := by
-  refine ⟨1, 0, ?_⟩
-  intro hcon
-  have hker : (1 : R) ∈ TwoSidedIdeal.ker P.ringCon.mk' := by
-    rw [TwoSidedIdeal.mem_ker, map_one]
-    exact hcon
-  rw [TwoSidedIdeal.ker_ringCon_mk'] at hker
-  exact hP (eq_top_of_one_mem hker)
 
 /-- Characteristic zero is impossible under torsion: `(2 : D) ^ k = 1`
 would force `2 ^ k = 1` in `ℕ`. -/
@@ -532,94 +408,30 @@ private lemma mem_span_of_mem_adjoin {R A : Type*} [CommSemiring R] [Semiring A]
   | add y z _ _ hy hz => exact add_mem hy hz
   | mul y z _ _ hy hz => exact hEE (Submodule.mul_mem_mul hy hz)
 
-/-- The subalgebra generated by a nonzero torsion element over `ZMod p` is a
-finite division ring containing it. Powers reduce mod the torsion order, so
-`{1, a, ..., a ^ (m-1)}` spans. Stated for the concrete adjoin so later
-lemmas can use `adjoin_induction`. -/
-private lemma exists_finite_subfield {D : Type*} [DivisionRing D]
-    (htors : ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1)
-    {p : ℕ} [Fact p.Prime] [Algebra (ZMod p) D]
-    {a : D} (ha : a ≠ 0) :
-    ∃ (_ : DivisionRing (Algebra.adjoin (ZMod p) {a}))
-      (_ : Finite (Algebra.adjoin (ZMod p) {a})),
-      a ∈ Algebra.adjoin (ZMod p) {a} := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).pos.ne'⟩
-  obtain ⟨m, hm, ham⟩ := htors a ha
-  have hmpos : 0 < m := by omega
-  have hred : ∀ k : ℕ, a ^ k = a ^ (k % m) := by
-    intro k
-    conv_lhs => rw [← Nat.div_add_mod k m]
-    rw [pow_add, pow_mul, ham, one_pow, one_mul]
-  set K : Subalgebra (ZMod p) D := Algebra.adjoin (ZMod p) {a}
-  have haK : a ∈ K := Algebra.self_mem_adjoin_singleton (ZMod p) a
-  set E : Set D := (fun i : Fin m => a ^ (i.val)) '' Set.univ
-  have spanE : ∀ i : ℕ, a ^ i ∈ Submodule.span (ZMod p) E := by
-    intro i
-    rw [hred i]
-    exact Submodule.subset_span ⟨⟨i % m, Nat.mod_lt _ hmpos⟩, Set.mem_univ _, rfl⟩
-  have hEfin : E.Finite := Set.finite_univ.image _
-  have hKE : (K : Set D) ⊆ (Submodule.span (ZMod p) E : Set D) := by
-    intro x hx
-    refine mem_span_of_mem_adjoin (by simpa using spanE 0)
-      (Set.singleton_subset_iff.mpr (by simpa using spanE 1)) ?_ hx
-    rintro _ ⟨⟨i, _⟩, _, rfl⟩ _ ⟨⟨j, _⟩, _, rfl⟩
-    rw [← pow_add]
-    exact spanE (i + j)
-  have hKfin : Finite K :=
-    ((Set.Finite.submoduleSpan (ZMod p) hEfin).subset hKE).to_subtype
-  have : Fintype K := Fintype.ofFinite K
-  have : DecidableEq K := Classical.decEq K
-  have : DivisionRing K := Fintype.divisionRingOfIsDomain K
-  exact ⟨‹DivisionRing K›, hKfin, haK⟩
-
-/-- Torsion elements have positive multiplicative order. -/
-private lemma orderOf_pos_of_torsion {D : Type*} [DivisionRing D]
-    (htors : ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1)
-    {a : D} (ha : a ≠ 0) : 0 < orderOf a := by
-  rw [orderOf_pos_iff, isOfFinOrder_iff_pow_eq_one]
-  obtain ⟨k, hk, hkk⟩ := htors a ha
-  exact ⟨k, by omega, hkk⟩
-
-/-- A period strictly below the order is impossible. -/
-private lemma pow_period_contra {D : Type*} [DivisionRing D]
-    {a : D} (ha : a ≠ 0) {n' : ℕ} (hn' : orderOf a = n')
-    {i d : ℕ} (hbd : i + d < n') (hd : 0 < d) (hij : a ^ i = a ^ (i + d)) :
-    False := by
-  have h1 : a ^ d = 1 := by
-    have hne0 : a ^ i ≠ 0 := pow_ne_zero i ha
-    have h2 : a ^ i * 1 = a ^ i * a ^ d := by rw [mul_one, ← pow_add]; exact hij
-    have h3 := mul_left_cancel₀ hne0 h2
-    exact h3.symm
-  have hdvd : orderOf a ∣ d := orderOf_dvd_of_pow_eq_one h1
-  rw [hn'] at hdvd
-  have hle : n' ≤ d := Nat.le_of_dvd hd hdvd
-  omega
-
-/-- Powers below the order are distinct. -/
-private lemma pow_distinct_of_orderOf {D : Type*} [DivisionRing D]
-    {a : D} (ha : a ≠ 0) {n' : ℕ} (hn' : orderOf a = n')
-    {i j : ℕ} (hi : i < n') (hj : j < n') (hij : a ^ i = a ^ j) : i = j := by
-  rcases lt_trichotomy i j with hlt | rfl | hgt
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (le_of_lt hlt)
-    exfalso
-    exact pow_period_contra ha hn' hj (by omega) hij
-  · rfl
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (le_of_lt hgt)
-    exfalso
-    exact pow_period_contra ha hn' hi (by omega) hij.symm
-
-/-- Periodicity implies torsion in a division ring. -/
-private lemma torsion_of_periodic_div {D : Type*} [DivisionRing D]
-    (h : ∀ x : D, ∃ n : ℕ, 1 < n ∧ x ^ n = x) :
-    ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1 := by
+/-- If `a ^ m = 1` and `0 < m ≤ q`, the subalgebra generated by `a` lies in the span of
+its powers with exponents below `q`. -/
+private lemma adjoin_singleton_le_span_pow (R : Type*) {A : Type*} [instR : CommSemiring R]
+    [instA : Semiring A] [alg : Algebra R A] {a : A} {m q : ℕ} (ha : a ^ m = 1)
+    (hm : 0 < m) (hmq : m ≤ q) :
+    (Algebra.adjoin R {a}).toSubmodule ≤
+      Submodule.span R (Set.range fun i : Fin q => a ^ i.val) := by
+  rw [Algebra.adjoin_eq_span]
+  apply Submodule.span_mono
   intro x hx
-  obtain ⟨n, hn, hnx⟩ := h x
-  refine ⟨n - 1, by omega, ?_⟩
-  have h2 := pow_succ' x (n - 1)
-  rw [show n - 1 + 1 = n by omega, hnx] at h2
-  have h3 : x * 1 = x * x ^ (n - 1) := by rw [mul_one]; exact h2
-  have h4 := mul_left_cancel₀ hx h3
-  exact h4.symm
+  obtain ⟨i, rfl⟩ := Submonoid.mem_closure_singleton.mp hx
+  exact ⟨⟨i % m, (Nat.mod_lt i hm).trans_le hmq⟩, (pow_eq_pow_mod i ha).symm⟩
+
+/-- In a division ring `D` over `ZMod p`, for prime `p`, in which every nonzero element
+has a positive power equal to `1`, the subalgebra generated by a nonzero `a` is finite:
+if `a ^ m = 1`, then `{1, a, ..., a ^ (m-1)}` spans it. -/
+private lemma finite_adjoin_singleton {D : Type*} [instD : DivisionRing D]
+    (htors : ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1)
+    {p : ℕ} [hp : Fact p.Prime] [alg : Algebra (ZMod p) D]
+    {a : D} (ha : a ≠ 0) : Finite (Algebra.adjoin (ZMod p) {a}) := by
+  have : NeZero p := ⟨hp.out.ne_zero⟩
+  obtain ⟨m, hm, ham⟩ := htors a ha
+  exact ((Set.Finite.submoduleSpan (ZMod p) (Set.finite_range _)).subset
+    (adjoin_singleton_le_span_pow (ZMod p) ham hm le_rfl)).to_subtype
 
 /-- Jacobson assembly, conditional on Herstein's torsion theorem: a
 commutator `xy - yx ≠ 0` would survive in some prime quotient, which is a
@@ -642,204 +454,41 @@ private lemma jacobson_of_herstein.{u} {R : Type u} [Ring R]
     DivisionRing.ofIsUnitOrEqZero (fun a => by
       by_cases haz : a = 0
       · exact Or.inr haz
-      · exact Or.inl (isUnit_of_ne_zero_of_periodic hperQ haz))
-  -- Bridge: quotient `^` is the `DivisionRing` power, proved by induction
-  -- on representatives (the two `Pow` instances differ definitionally).
-  have hbridge : ∀ (z : P.ringCon.Quotient) (n : ℕ),
-      z ^ n = @NPow.npow _ (@Monoid.toNPow _
-        (@Semiring.toMonoid _ (@DivisionSemiring.toSemiring _
-          (@DivisionRing.toDivisionSemiring _ divInst)))) n z := by
-    intro z n
-    obtain ⟨a, rfl⟩ := P.ringCon.mk'_surjective z
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      have e1 : (P.ringCon.mk' a) ^ (n + 1) = P.ringCon.mk' (a ^ (n + 1)) := rfl
-      have e2 : a ^ (n + 1) = a ^ n * a := pow_succ a n
-      have e3 : @NPow.npow _ (@Monoid.toNPow _
-              (@Semiring.toMonoid _ (@DivisionSemiring.toSemiring _
-                (@DivisionRing.toDivisionSemiring _ divInst)))) (n + 1)
-              (P.ringCon.mk' a)
-          = @NPow.npow _ (@Monoid.toNPow _
-              (@Semiring.toMonoid _ (@DivisionSemiring.toSemiring _
-                (@DivisionRing.toDivisionSemiring _ divInst)))) n
-              (P.ringCon.mk' a) * (P.ringCon.mk' a) := pow_succ _ _
-      have e1' : P.ringCon.mk' (a ^ n) = (P.ringCon.mk' a) ^ n := rfl
-      rw [e1, e2, map_mul, e1', ih, e3]
-  have hperD : ∀ x : P.ringCon.Quotient, ∃ n : ℕ, 1 < n ∧
-      @NPow.npow _ (@Monoid.toNPow _
-        (@Semiring.toMonoid _ (@DivisionSemiring.toSemiring _
-          (@DivisionRing.toDivisionSemiring _ divInst)))) n x = x := by
-    intro z
-    obtain ⟨n, hn, hnz⟩ := hperQ z
-    refine ⟨n, hn, ?_⟩
-    rw [← hbridge z n]
-    exact hnz
-  have hcomm := herstein (D := P.ringCon.Quotient) hperD
+      · exact Or.inl (isOfFinOrder_iff_pow_eq_one.mpr
+          (exists_pow_eq_one_of_periodic hperQ a haz)).isUnit)
+  have hcomm := herstein (D := P.ringCon.Quotient) hperQ
     (P.ringCon.mk' x) (P.ringCon.mk' y)
-  have hcomm' : P.ringCon.mk' x * P.ringCon.mk' y =
-      P.ringCon.mk' y * P.ringCon.mk' x := hcomm
-  have h0 : P.ringCon.mk' (x * y - y * x) = 0 := by
-    rw [map_sub, map_mul, map_mul, hcomm', sub_self]
-  have hmem : x * y - y * x ∈ P := by
-    have hker : x * y - y * x ∈ TwoSidedIdeal.ker P.ringCon.mk' := by
-      rw [TwoSidedIdeal.mem_ker]
-      exact h0
-    rwa [TwoSidedIdeal.ker_ringCon_mk'] at hker
-  exact hPmem hmem
-
-/-- The endomorphism ring of `D` as a `ZMod p`-module has characteristic `p`. -/
-private lemma charP_moduleEnd {D : Type*} [DivisionRing D] {p : ℕ} [CharP D p]
-    [Algebra (ZMod p) D] : CharP (Module.End (ZMod p) D) p where
-  cast_eq_zero_iff n := by
-    constructor
-    · intro h
-      have h1 := congrArg (fun f : Module.End (ZMod p) D => f (1 : D)) h
-      simp only [LinearMap.zero_apply] at h1
-      have h2 : ((n : ℕ) : Module.End (ZMod p) D) (1 : D) = (n : D) := by
-        rw [Module.End.natCast_apply, nsmul_eq_mul, mul_one]
-      rw [h2] at h1
-      exact (CharP.cast_eq_zero_iff D p n).mp h1
-    · intro h
-      obtain ⟨k, rfl⟩ := h
-      apply LinearMap.ext
-      intro x
-      change ((p * k : ℕ) : Module.End (ZMod p) D) x = _
-      rw [Nat.cast_mul, Module.End.mul_apply]
-      have hp0 : ((p : ℕ) : Module.End (ZMod p) D) = 0 := by
-        apply LinearMap.ext
-        intro y
-        change ((p : ℕ) : Module.End (ZMod p) D) y = _
-        rw [Module.End.natCast_apply, LinearMap.zero_apply, nsmul_eq_mul,
-          CharP.cast_eq_zero D p, zero_mul]
-      rw [hp0]
-      simp only [LinearMap.zero_apply]
-
-/-- Left multiplication as a `ZMod p`-linear endomorphism. -/
-private def lmulEnd {D : Type*} [DivisionRing D] {p : ℕ} [Algebra (ZMod p) D]
-    (a : D) : Module.End (ZMod p) D where
-  toFun x := a * x
-  map_add' x y := mul_add a x y
-  map_smul' c x := by
-    change a * (c • x) = c • (a * x)
-    rw [Algebra.smul_def, Algebra.smul_def, ← mul_assoc,
-      ← (Algebra.commute_algebraMap_left c a).eq, mul_assoc]
-
-/-- Right multiplication as a `ZMod p`-linear endomorphism. -/
-private def rmulEnd {D : Type*} [DivisionRing D] {p : ℕ} [Algebra (ZMod p) D]
-    (a : D) : Module.End (ZMod p) D where
-  toFun x := x * a
-  map_add' x y := add_mul x y a
-  map_smul' c x := by
-    change (c • x) * a = c • (x * a)
-    rw [Algebra.smul_def, Algebra.smul_def, mul_assoc]
+  apply hPmem
+  rw [← mk'_eq_zero_iff, map_sub, map_mul, map_mul]
+  exact sub_eq_zero.mpr hcomm
 
 /-- The commutator operator `x ↦ a * x - x * a`. -/
 private def commEnd {D : Type*} [DivisionRing D] {p : ℕ} [Algebra (ZMod p) D]
     (a : D) : Module.End (ZMod p) D :=
-  lmulEnd a - rmulEnd a
-
-private lemma lmulEnd_apply {D : Type*} [DivisionRing D] {p : ℕ}
-    [Algebra (ZMod p) D] (a x : D) : lmulEnd (p := p) a x = a * x :=
-  rfl
-
-private lemma rmulEnd_apply {D : Type*} [DivisionRing D] {p : ℕ}
-    [Algebra (ZMod p) D] (a x : D) : rmulEnd (p := p) a x = x * a :=
-  rfl
+  LinearMap.mulLeft (ZMod p) a - LinearMap.mulRight (ZMod p) a
 
 private lemma commEnd_apply {D : Type*} [DivisionRing D] {p : ℕ}
-    [Algebra (ZMod p) D] (a x : D) : commEnd (p := p) a x = a * x - x * a := by
-  change (lmulEnd (p := p) a - rmulEnd (p := p) a) x = _
-  rw [LinearMap.sub_apply]
+    [Algebra (ZMod p) D] (a x : D) : commEnd (p := p) a x = a * x - x * a :=
   rfl
-
-private lemma commute_lmul_rmul {D : Type*} [DivisionRing D] {p : ℕ}
-    [Algebra (ZMod p) D] (a : D) :
-    Commute (lmulEnd (p := p) a) (rmulEnd (p := p) a) := by
-  change lmulEnd (p := p) a * rmulEnd (p := p) a = rmulEnd a * lmulEnd a
-  ext x
-  rw [Module.End.mul_apply, Module.End.mul_apply]
-  change a * (x * a) = a * x * a
-  exact (mul_assoc a x a).symm
-
-private lemma lmulEnd_pow_apply {D : Type*} [DivisionRing D] {p : ℕ}
-    [Algebra (ZMod p) D] (a : D) (n : ℕ) (x : D) :
-    ((lmulEnd (p := p) a) ^ n) x = a ^ n * x := by
-  induction n generalizing x with
-  | zero => rw [pow_zero, Module.End.one_apply, pow_zero, one_mul]
-  | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, lmulEnd_apply, ← mul_assoc,
-      ← pow_succ]
-
-private lemma rmulEnd_pow_apply {D : Type*} [DivisionRing D] {p : ℕ}
-    [Algebra (ZMod p) D] (a : D) (n : ℕ) (x : D) :
-    ((rmulEnd (p := p) a) ^ n) x = x * a ^ n := by
-  induction n generalizing x with
-  | zero => rw [pow_zero, Module.End.one_apply, pow_zero, mul_one]
-  | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, ih, rmulEnd_apply, mul_assoc,
-      ← pow_succ']
 
 /-- The commutator operator is idempotent under `p ^ n`-powering when
 `a ^ (p ^ n) = a`: Frobenius on commuting one-sided multiplications. -/
 private lemma commEnd_pow_of_pow_eq {D : Type*} [DivisionRing D] {p : ℕ}
-    [Fact p.Prime] [CharP D p] [Algebra (ZMod p) D] {a : D} {n q : ℕ}
+    [Fact p.Prime] [Algebra (ZMod p) D] {a : D} {n q : ℕ}
     (hq : q = p ^ n) (haq : a ^ q = a) :
     (commEnd (p := p) a) ^ q = commEnd a := by
-  have := charP_moduleEnd (D := D) (p := p)
-  have hpow := sub_pow_char_pow_of_commute (R := Module.End (ZMod p) D) p n
-    (commute_lmul_rmul (p := p) a)
-  change (lmulEnd a - rmulEnd a) ^ q = lmulEnd a - rmulEnd a
-  rw [hq, hpow]
-  have hl : lmulEnd (p := p) a ^ (p ^ n) = lmulEnd a := by
-    ext x
-    rw [lmulEnd_pow_apply]
-    change a ^ (p ^ n) * x = a * x
-    rw [← hq, haq]
-  have hr : rmulEnd (p := p) a ^ (p ^ n) = rmulEnd a := by
-    ext x
-    rw [rmulEnd_pow_apply]
-    change x * a ^ (p ^ n) = x * a
-    rw [← hq, haq]
-  rw [hl, hr]
-
-/-- A subalgebra of a characteristic-`p` ring has characteristic `p`,
-by injectivity of the inclusion. -/
-private lemma charP_subalgebra {D : Type*} [DivisionRing D] {p : ℕ} [CharP D p]
-    [Algebra (ZMod p) D] (K : Subalgebra (ZMod p) D) : CharP K p where
-  cast_eq_zero_iff n := by
-    have hinj : Function.Injective (K.val : K →+* D) := fun x y h => Subtype.ext h
-    constructor
-    · intro h
-      have h2 := congrArg (⇑K.val) h
-      rw [map_natCast, map_zero] at h2
-      exact (CharP.cast_eq_zero_iff D p n).mp h2
-    · intro h
-      apply hinj
-      rw [map_natCast, map_zero]
-      exact (CharP.cast_eq_zero_iff D p n).mpr h
+  have : CharP (Module.End (ZMod p) D) p :=
+    charP_of_injective_algebraMap' (ZMod p) p
+  rw [commEnd, hq, sub_pow_char_pow_of_commute p n (LinearMap.commute_mulLeft_right a a),
+    LinearMap.pow_mulLeft, LinearMap.pow_mulRight, ← hq, haq]
 
 /-- Left multiplication by embedded field elements, as a ring hom into `End`.
 Takes a plain field type plus embedding to avoid `Semiring` diamonds on
 subalgebra coercions inside `Polynomial`. -/
 private def lmulEndHom {D : Type*} [DivisionRing D] {p : ℕ}
     [Algebra (ZMod p) D] {K : Type*} [Semiring K] (val : K →+* D) :
-    K →+* Module.End (ZMod p) D where
-  toFun u := lmulEnd (val u)
-  map_one' := by
-    ext x
-    rw [lmulEnd_apply, map_one, one_mul, Module.End.one_apply]
-  map_mul' u v := by
-    ext x
-    rw [lmulEnd_apply, Module.End.mul_apply, lmulEnd_apply, lmulEnd_apply,
-      map_mul, mul_assoc]
-  map_zero' := by
-    ext x
-    rw [lmulEnd_apply, map_zero, zero_mul, LinearMap.zero_apply]
-  map_add' u v := by
-    ext x
-    rw [lmulEnd_apply, LinearMap.add_apply, lmulEnd_apply, lmulEnd_apply,
-      map_add, add_mul]
+    K →+* Module.End (ZMod p) D :=
+  (Algebra.lmul (ZMod p) D).toRingHom.comp val
 
 /-- Applying the bundled left-multiplication map is multiplication. -/
 private lemma lmulEndHom_apply {D : Type*} [DivisionRing D] {p : ℕ}
@@ -852,17 +501,9 @@ since embedded elements commute with `a`. -/
 private lemma commute_lmulEndHom_commEnd {D : Type*} [DivisionRing D] {p : ℕ}
     [Algebra (ZMod p) D] {K : Type*} [Semiring K] (val : K →+* D) {a : D}
     (hcommKa : ∀ u : K, val u * a = a * val u) (u : K) :
-    Commute (lmulEndHom (p := p) val u) (commEnd (p := p) a) := by
-  change lmulEnd (val u) * (lmulEnd a - rmulEnd a)
-    = (lmulEnd a - rmulEnd a) * lmulEnd (val u)
-  ext x
-  rw [Module.End.mul_apply, Module.End.mul_apply]
-  change val u * ((commEnd (p := p) a) x)
-    = (commEnd (p := p) a) (val u * x)
-  rw [commEnd_apply, commEnd_apply, mul_sub]
-  rw [show val u * (a * x) = a * (val u * x) from by
-    rw [← mul_assoc, ← mul_assoc, hcommKa u]]
-  rw [show val u * (x * a) = (val u * x) * a from (mul_assoc _ _ _).symm]
+    Commute (lmulEndHom (p := p) val u) (commEnd (p := p) a) :=
+  (Commute.map (hcommKa u) (Algebra.lmul (ZMod p) D)).sub_right
+    (LinearMap.commute_mulLeft_right _ _)
 
 /-- `X ^ q - X` over a finite field is the product of `X - u`. -/
 private lemma X_pow_card_sub_X_eq_prod {K : Type*} [Field K] [Fintype K] :
@@ -871,11 +512,8 @@ private lemma X_pow_card_sub_X_eq_prod {K : Type*} [Field K] [Fintype K] :
   classical
   have hq1 : 1 < Fintype.card K := Fintype.one_lt_card
   have hdeg : (Polynomial.X ^ Fintype.card K - Polynomial.X :
-      Polynomial K).natDegree = Fintype.card K := by
-    rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt]
-    · exact Polynomial.natDegree_X_pow _
-    · rw [Polynomial.natDegree_X_pow, Polynomial.natDegree_X]
-      exact hq1
+      Polynomial K).natDegree = Fintype.card K :=
+    Polynomial.natDegree_X_pow_sub_X hq1
   have hsplit : (Polynomial.X ^ Fintype.card K - Polynomial.X :
       Polynomial K).Splits := by
     rw [Polynomial.splits_iff_card_roots,
@@ -903,7 +541,7 @@ private lemma X_pow_card_sub_X_eq_erase_mul {K : Type*} [Field K] [Fintype K]
 /-- Evaluating the factorization at the commutator operator: `R * d = 0`,
 with `R` as a list product since `End` is noncommutative. -/
 private lemma prod_erase_mul_commEnd_eq_zero {D : Type*} [DivisionRing D]
-    {p : ℕ} [Fact p.Prime] [CharP D p] [Algebra (ZMod p) D]
+    {p : ℕ} [Fact p.Prime] [Algebra (ZMod p) D]
     {K : Type*} [Field K] [Fintype K] [DecidableEq K] (val : K →+* D)
     {a : D}
     (hcommKa : ∀ u : K, val u * a = a * val u)
@@ -941,77 +579,27 @@ private lemma prod_erase_mul_commEnd_eq_zero {D : Type*} [DivisionRing D]
   rw [hmap, hαX] at hα
   exact hα.symm
 
-/-- Power reduction from `a ^ q = a`: every power is a power below `q`. -/
-private lemma pow_reduce_of_pow_eq {D : Type*} [DivisionRing D] {a : D} {q : ℕ}
-    (ha : a ≠ 0) (hq2 : 2 ≤ q) (haq : a ^ q = a) (e : ℕ) :
-    a ^ e = a ^ (if e = 0 then 0 else 1 + (e - 1) % (q - 1)) := by
-  by_cases he : e = 0
-  · rw [ite_eq_left he, he]
-  · rw [ite_eq_right he]
-    have he1 : 0 < e := Nat.pos_of_ne_zero he
-    have hq1 : q - 1 + 1 = q := by omega
-    have h1 : a ^ (q - 1) = 1 := by
-      have h2 : a * a ^ (q - 1) = a * 1 := by
-        rw [← pow_succ', hq1, haq, mul_one]
-      exact mul_left_cancel₀ ha h2
-    have hee : e = (e - 1) + 1 := (Nat.succ_pred_eq_of_pos he1).symm
-    conv_lhs => rw [hee, ← Nat.div_add_mod (e - 1) (q - 1), pow_add, pow_add,
-      pow_mul, h1, one_pow, one_mul, pow_one, ← pow_succ]
-    rw [add_comm (1 : ℕ) _]
-
-/-- Elements of `adjoin {a}` lie in the span of `{a ^ s : s < q}`. -/
-private lemma mem_span_pow_of_mem_adjoin {D : Type*} [DivisionRing D] {p : ℕ}
-    [Algebra (ZMod p) D] {a : D} {q : ℕ} (ha : a ≠ 0) (hq2 : 2 ≤ q)
-    (haq : a ^ q = a) {H : D} (hH : H ∈ Algebra.adjoin (ZMod p) {a}) :
-    H ∈ Submodule.span (ZMod p)
-      ((fun i : Fin q => a ^ (i.val)) '' Set.univ) := by
-  have h0q : 0 < q := by omega
-  have memE : ∀ s : ℕ, s < q → a ^ s ∈
-      (fun i : Fin q => a ^ (i.val)) '' Set.univ := by
-    intro s hs
-    exact ⟨⟨s, hs⟩, Set.mem_univ _, rfl⟩
-  have spanE : ∀ s : ℕ, s < q → a ^ s ∈ Submodule.span (ZMod p)
-      ((fun i : Fin q => a ^ (i.val)) '' Set.univ) := fun s hs =>
-    Submodule.subset_span (memE s hs)
-  have hred : ∀ e : ℕ, a ^ e ∈ Submodule.span (ZMod p)
-      ((fun i : Fin q => a ^ (i.val)) '' Set.univ) := by
-    intro e
-    by_cases he : e = 0
-    · rw [he]
-      exact spanE 0 h0q
-    · rw [pow_reduce_of_pow_eq ha hq2 haq e, ite_eq_right he]
-      apply spanE
-      have hmod : (e - 1) % (q - 1) < q - 1 := Nat.mod_lt _ (by omega)
-      omega
-  refine mem_span_of_mem_adjoin (by simpa using hred 0)
-    (Set.singleton_subset_iff.mpr (by simpa using hred 1)) ?_ hH
-  rintro _ ⟨⟨s, _⟩, _, rfl⟩ _ ⟨⟨t, _⟩, _, rfl⟩
-  rw [← pow_add]
-  exact hred (s + t)
-
-/-- If `b * a = c * b` with `c` in the finite subfield, then `a * b = b * a`:
-the subalgebra generated by `a, b` is finite, hence a field by Wedderburn. -/
+/-- In a torsion division ring over `ZMod p` for prime `p`, let `a ≠ 0` satisfy `a ^ q = a`
+with `2 ≤ q`. If `b * a = c * b` with `c` in a subalgebra contained in the one generated by `a`,
+then `a * b = b * a`. -/
 private lemma eq_of_almost_commute {D : Type*} [DivisionRing D] {p : ℕ}
-    [Fact p.Prime] [CharP D p] [Algebra (ZMod p) D]
+    [Fact p.Prime] [Algebra (ZMod p) D]
     (htors : ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1)
     {a : D} (ha : a ≠ 0)
-    {Ka : Subalgebra (ZMod p) D} [Field Ka] [Fintype Ka]
+    {Ka : Subalgebra (ZMod p) D}
     (hKa : ∀ H : D, H ∈ Ka → H ∈ Algebra.adjoin (ZMod p) {a})
-    {q : ℕ} (hq2 : 2 ≤ q) (hqq : Fintype.card Ka = q) (haq : a ^ q = a)
+    {q : ℕ} (hq2 : 2 ≤ q) (haq : a ^ q = a)
     {b : D} {c : Ka} (hba : b * a = (c : D) * b) :
     a * b = b * a := by
   classical
   by_cases hb : b = 0
   · rw [hb, mul_zero, zero_mul]
   · obtain ⟨t, ht1, hbt⟩ := htors b hb
-    have ht0 : 0 < t := by omega
-    have h1q : 1 < q := by omega
-    have h0q : 0 < q := by omega
-    have hredB : ∀ f : ℕ, b ^ f = b ^ (f % t) := by
-      intro f
-      conv_lhs => rw [← Nat.div_add_mod f t]
-      rw [pow_add, pow_mul, hbt, one_pow, one_mul]
-    have hmod : ∀ j : ℕ, j % t < t := fun j => Nat.mod_lt j ht0
+    have hq : 0 < q - 1 := Nat.sub_pos_of_lt hq2
+    have ha1 : a ^ (q - 1) = 1 := by
+      apply mul_left_cancel₀ ha
+      rw [mul_pow_sub_one (show q ≠ 0 by omega), haq, mul_one]
+    have hspan := adjoin_singleton_le_span_pow (ZMod p) ha1 hq (Nat.sub_le q 1)
     set E : Set D := (fun p : ℕ × ℕ => a ^ (p.1) * b ^ (p.2)) ''
       {p : ℕ × ℕ | p.1 < q ∧ p.2 < t} with hE
     have hEfin : E.Finite := by
@@ -1021,12 +609,10 @@ private lemma eq_of_almost_commute {D : Type*} [DivisionRing D] {p : ℕ}
         simp
       rw [hE, hset]
       exact Set.Finite.image _ (Finset.finite_toSet _)
-    have memE : ∀ i j : ℕ, i < q → j < t → a ^ i * b ^ j ∈ E := by
-      intro i j hi hj
-      exact ⟨(i, j), ⟨hi, hj⟩, rfl⟩
-    have spanE : ∀ i j : ℕ, i < q → j < t →
-        a ^ i * b ^ j ∈ Submodule.span (ZMod p) E := fun i j hi hj =>
-      Submodule.subset_span (memE i j hi hj)
+    have spanE (i j : ℕ) : a ^ i * b ^ j ∈ Submodule.span (ZMod p) E := by
+      rw [pow_eq_pow_mod i ha1, pow_eq_pow_mod j hbt]
+      exact Submodule.subset_span ⟨(i % (q - 1), j % t),
+        ⟨(Nat.mod_lt i hq).trans_le (Nat.sub_le q 1), Nat.mod_lt j ht1⟩, rfl⟩
     have hba_pow : ∀ r : ℕ, b * a ^ r = (c : D) ^ r * b := by
       intro r
       induction r with
@@ -1045,31 +631,14 @@ private lemma eq_of_almost_commute {D : Type*} [DivisionRing D] {p : ℕ}
         intro s
         obtain ⟨Hj, hHjK, hHj⟩ := ih s
         have key : ∀ H : D, H ∈ Submodule.span (ZMod p)
-              ((fun i : Fin q => a ^ (i.val)) '' Set.univ) →
-              ∃ H2 : D, H2 ∈ Algebra.adjoin (ZMod p) {a} ∧ b * H = H2 * b := by
+              (Set.range fun i : Fin q => a ^ i.val) →
+              ∃ H2 : D, H2 ∈ Algebra.adjoin (ZMod p) {a} ∧ H2 * b = b * H := by
           intro H hH
-          induction hH using Submodule.span_induction with
-          | mem y hy =>
-            obtain ⟨⟨r, _⟩, _, rfl⟩ := hy
-            refine ⟨((c ^ r : Ka) : D), hKa _ (c ^ r).property, ?_⟩
-            rw [Subalgebra.coe_pow]
-            exact hba_pow r
-          | zero =>
-            exact ⟨0, zero_mem _, by rw [mul_zero, zero_mul]⟩
-          | add x y _ _ ihx ihy =>
-            obtain ⟨X, hXK, hX⟩ := ihx
-            obtain ⟨Y, hYK, hY⟩ := ihy
-            exact ⟨X + Y, add_mem hXK hYK, by rw [mul_add, hX, hY, ← add_mul]⟩
-          | smul d x _ ihx =>
-            obtain ⟨X, hXK, hX⟩ := ihx
-            refine ⟨algebraMap (ZMod p) D d * X,
-              mul_mem ((Algebra.adjoin (ZMod p) {a}).algebraMap_mem d)
-                hXK, ?_⟩
-            rw [Algebra.smul_def, ← mul_assoc,
-              (Algebra.commute_algebraMap_left d b).symm.eq, mul_assoc, hX,
-              ← mul_assoc]
-        have hspan := mem_span_pow_of_mem_adjoin ha hq2 haq hHjK
-        obtain ⟨Ht, hHtK, hHt⟩ := key Hj hspan
+          refine (Submodule.span_le (p := ((Algebra.adjoin (ZMod p) {a}).toSubmodule.map
+            (LinearMap.mulRight (ZMod p) b)).comap (LinearMap.mulLeft (ZMod p) b))).mpr ?_ hH
+          rintro _ ⟨r, rfl⟩
+          exact ⟨((c ^ r.val : Ka) : D), hKa _ (c ^ r.val).property, (hba_pow r).symm⟩
+        obtain ⟨Ht, hHtK, hHt⟩ := key Hj (hspan hHjK)
         refine ⟨Ht, hHtK, ?_⟩
         calc b ^ (j + 1) * a ^ s = b * (b ^ j * a ^ s) := by
               conv_lhs => rw [pow_succ']
@@ -1079,48 +648,20 @@ private lemma eq_of_almost_commute {D : Type*} [DivisionRing D] {p : ℕ}
           _ = (Ht * b) * b ^ j := by rw [hHt]
           _ = Ht * b ^ (j + 1) := by rw [mul_assoc, ← pow_succ']
     have key2 : ∀ H : D, H ∈ Submodule.span (ZMod p)
-          ((fun i : Fin q => a ^ (i.val)) '' Set.univ) →
+          (Set.range fun i : Fin q => a ^ i.val) →
           ∀ i j : ℕ, a ^ i * H * b ^ j ∈ Submodule.span (ZMod p) E := by
-      intro H hH
-      induction hH using Submodule.span_induction with
-      | mem y hy =>
-        obtain ⟨w, _, rfl⟩ := hy
-        intro i j
-        rw [← pow_add]
-        by_cases h0 : i + w.val = 0
-        · rw [h0, pow_zero, one_mul, hredB]
-          have h1 : b ^ (j % t) = a ^ 0 * b ^ (j % t) := by
-            rw [pow_zero, one_mul]
-          rw [h1]
-          exact spanE 0 (j % t) h0q (hmod j)
-        · rw [pow_reduce_of_pow_eq ha hq2 haq, ite_eq_right h0, hredB]
-          apply spanE
-          · have hmod' : (i + w.val - 1) % (q - 1) < q - 1 :=
-              Nat.mod_lt _ (by omega)
-            omega
-          · exact hmod j
-      | zero =>
-        intro i j
-        rw [mul_zero, zero_mul]
-        exact zero_mem _
-      | add x y _ _ ihx ihy =>
-        intro i j
-        rw [mul_add, add_mul]
-        exact add_mem (ihx i j) (ihy i j)
-      | smul d x _ ihx =>
-        intro i j
-        have heq : a ^ i * (d • x) * b ^ j = d • (a ^ i * x * b ^ j) := by
-          rw [mul_smul_comm, smul_mul_assoc]
-        rw [heq]
-        exact Submodule.smul_mem _ _ (ihx i j)
-    have h1E : (1 : D) ∈ Submodule.span (ZMod p) E := by
-      have hmem := spanE 0 0 h0q ht0
-      rwa [pow_zero, pow_zero, mul_one] at hmem
+      intro H hH i j
+      refine (Submodule.span_le (p := (Submodule.span (ZMod p) E).comap
+        (LinearMap.mulRight (ZMod p) (b ^ j) ∘ₗ LinearMap.mulLeft (ZMod p) (a ^ i)))).mpr ?_ hH
+      rintro _ ⟨w, rfl⟩
+      change a ^ i * a ^ w.val * b ^ j ∈ Submodule.span (ZMod p) E
+      rw [← pow_add]
+      exact spanE (i + w.val) j
+    have h1E : (1 : D) ∈ Submodule.span (ZMod p) E := by simpa using spanE 0 0
     have hmulE : ∀ g ∈ E, ∀ h ∈ E, g * h ∈ Submodule.span (ZMod p) E := by
       rintro _ ⟨⟨i, j⟩, ⟨hi, hj⟩, rfl⟩ _ ⟨⟨s, l⟩, ⟨hs, hl⟩, rfl⟩
       obtain ⟨H, hHK, hH⟩ := hmove j s
-      have hspanH := mem_span_pow_of_mem_adjoin ha hq2 haq hHK
-      have hmem := key2 H hspanH i (j + l)
+      have hmem := key2 H (hspan hHK) i (j + l)
       have hHeq : (a ^ i * b ^ j) * (a ^ s * b ^ l)
           = a ^ i * H * b ^ (j + l) := by
         calc (a ^ i * b ^ j) * (a ^ s * b ^ l)
@@ -1140,44 +681,14 @@ private lemma eq_of_almost_commute {D : Type*} [DivisionRing D] {p : ℕ}
       refine mem_span_of_mem_adjoin h1E ?_ hmulE hx
       intro y hy
       rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-      rcases hy with hy | hy
-      · rw [hy]
-        have hmem := spanE 1 0 h1q ht0
-        rwa [pow_one, pow_zero, mul_one] at hmem
-      · rw [hy]
-        by_cases ht1' : 1 < t
-        · have hmem := spanE 0 1 h0q ht1'
-          rwa [pow_zero, pow_one, one_mul] at hmem
-        · have ht1eq : t = 1 := by omega
-          have hb1 : b = 1 := by
-            have h := hbt
-            rwa [ht1eq, pow_one] at h
-          rw [hb1]
-          exact h1E
-    have hMS : Submodule.span (ZMod p) E ≤ S.toSubmodule := by
-      rw [Submodule.span_le]
-      intro y hy
-      obtain ⟨⟨i, j⟩, ⟨hi, hj⟩, rfl⟩ := hy
-      change a ^ i * b ^ j ∈ S
-      exact mul_mem (pow_mem haS i) (pow_mem hbS j)
+      rcases hy with rfl | rfl
+      · simpa using spanE 1 0
+      · simpa using spanE 0 1
     have hSfin : Finite S :=
       ((Set.Finite.submoduleSpan (ZMod p) hEfin).subset hSM).to_subtype
-    have : Fintype S := Fintype.ofFinite S
-    have : DecidableEq S := Classical.decEq S
-    -- Wedderburn commutativity via explicit terms (NOT instances: the
-    -- derived `Field S` would diamond against the subalgebra `Mul`).
-    -- The constructions reuse the ambient `Mul`, so this is defeq.
-    have hcomm : ∀ x y : S, x * y = y * x :=
-      (@littleWedderburn S (Fintype.divisionRingOfIsDomain S)
-        hSfin).toCommRing.toCommMonoid.toCommSemigroup.toCommMagma.mul_comm
-    have h1 := hcomm (⟨a, haS⟩ : S) (⟨b, hbS⟩ : S)
-    have e1 : Subtype.val ((⟨a, haS⟩ : S) * (⟨b, hbS⟩ : S)) = a * b :=
-      Subalgebra.coe_mul _ _ _
-    have e2 : Subtype.val ((⟨b, hbS⟩ : S) * (⟨a, haS⟩ : S)) = b * a :=
-      Subalgebra.coe_mul _ _ _
-    have h2 := congrArg Subtype.val h1
-    rw [e1, e2] at h2
-    exact h2
+    -- Wedderburn: a finite domain is commutative.
+    exact congrArg Subtype.val
+      ((Finite.isDomain_to_isField S).mul_comm ⟨a, haS⟩ ⟨b, hbS⟩)
 
 /-- A list product of injective endomorphisms is injective. -/
 private lemma list_prod_injective {D : Type*} [DivisionRing D] {p : ℕ}
@@ -1199,59 +710,29 @@ private lemma list_prod_injective {D : Type*} [DivisionRing D] {p : ℕ}
 `(d - λ_u) b = 0` we get `b * a = (a - u) * b`, hence `a * b = b * a`,
 hence `u * b = 0`, hence `b = 0`. -/
 private lemma inj_factor {D : Type*} [DivisionRing D] {p : ℕ}
-    [Fact p.Prime] [CharP D p] [Algebra (ZMod p) D]
+    [Fact p.Prime] [Algebra (ZMod p) D]
     (htors : ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1)
     {a : D} (ha : a ≠ 0)
-    {Ka : Subalgebra (ZMod p) D} [Field Ka] [Fintype Ka]
+    {Ka : Subalgebra (ZMod p) D}
     (haKa : a ∈ Ka)
     (hKa : ∀ H : D, H ∈ Ka → H ∈ Algebra.adjoin (ZMod p) {a})
-    {q : ℕ} (hq2 : 2 ≤ q) (hqq : Fintype.card Ka = q) (haq : a ^ q = a)
+    {q : ℕ} (hq2 : 2 ≤ q) (haq : a ^ q = a)
     {u : Ka} (hu : u ≠ 0) :
     Function.Injective
       ⇑(commEnd (p := p) a - lmulEndHom (p := p) Ka.val.toRingHom u) := by
-  suffices hker : ∀ b : D,
-      (commEnd (p := p) a - lmulEndHom (p := p) Ka.val.toRingHom u) b
-        = 0 → b = 0 by
-    intro b1 b2 h
-    have h0 : (commEnd (p := p) a - lmulEndHom (p := p) Ka.val.toRingHom u)
-        (b1 - b2) = 0 := by
-      rw [map_sub, h, sub_self]
-    have := hker _ h0
-    exact sub_eq_zero.mp this
+  rw [injective_iff_map_eq_zero]
   intro b hb0
   rw [LinearMap.sub_apply, commEnd_apply, lmulEndHom_apply] at hb0
-  have h1 : a * b - b * a = (Ka.val.toRingHom u : D) * b :=
-    sub_eq_zero.mp hb0
-  have h3 : a * b = (Ka.val.toRingHom u : D) * b + b * a :=
-    sub_eq_iff_eq_add.mp h1
-  have h2 : b * a = a * b - (Ka.val.toRingHom u : D) * b := by
-    rw [h3, add_sub_cancel_left]
-  have hbau : b * a = (a - (Ka.val.toRingHom u : D)) * b := by
-    rw [h2, ← sub_mul]
-  set c' : Ka := (⟨a, haKa⟩ : Ka) - u with hc'
-  have hc'val : ((c' : Ka) : D) = a - (Ka.val.toRingHom u : D) := by
-    rw [hc', Subalgebra.coe_sub]
-    simp
-  have hba' : b * a = ((c' : Ka) : D) * b := by
-    rw [hc'val]
-    exact hbau
-  have hab := eq_of_almost_commute htors ha hKa hq2 hqq haq hba'
-  rw [hab, sub_self] at h1
-  have hu0 : (Ka.val.toRingHom u : D) ≠ 0 := by
-    intro hcon
-    apply hu
-    apply Subtype.ext
-    change Ka.val.toRingHom u = Ka.val.toRingHom 0
-    rw [hcon, map_zero]
-  have h0 : (Ka.val.toRingHom u : D) * b = 0 := h1.symm
-  rcases mul_eq_zero.mp h0 with h | h
-  · exact absurd h hu0
-  · exact h
+  have h1 : a * b - b * a = (u : D) * b := sub_eq_zero.mp hb0
+  have hba : b * a = (((⟨a, haKa⟩ : Ka) - u : Ka) : D) * b := by
+    rw [Subalgebra.coe_sub, sub_mul, ← h1, sub_sub_cancel]
+  rw [eq_of_almost_commute htors ha hKa hq2 haq hba, sub_self] at h1
+  exact (mul_eq_zero.mp h1.symm).resolve_left fun hcon => hu (Subtype.ext hcon)
 
 /-- Herstein's torsion theorem, via the Wamsley/Nagahara-Tominaga operator
 argument: a periodic division ring is commutative. -/
 private lemma herstein_of_torsion {D : Type*} [DivisionRing D] {p : ℕ}
-    [Fact p.Prime] [CharP D p] [Algebra (ZMod p) D]
+    [Fact p.Prime] [Algebra (ZMod p) D]
     (htors : ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1) :
     ∀ a b : D, a * b = b * a := by
   classical
@@ -1259,86 +740,26 @@ private lemma herstein_of_torsion {D : Type*} [DivisionRing D] {p : ℕ}
   by_cases ha : a = 0
   · intro b
     rw [ha, zero_mul, mul_zero]
-  · obtain ⟨_, hfinKa, haKa⟩ := exists_finite_subfield (p := p) htors ha
-    -- The `DivisionRing` from `exists_finite_subfield` is opaque, so rebuild
-    -- it transparently; keep `Field`/`DivisionRing` OUT of TC to avoid
-    -- diamonds against the subalgebra ring (cf. chunk 4d).
-    have hfinKaI : Finite (Algebra.adjoin (ZMod p) {a}) := hfinKa
-    have hfinTI : Fintype (Algebra.adjoin (ZMod p) {a}) := Fintype.ofFinite _
-    have hdeTI : DecidableEq (Algebra.adjoin (ZMod p) {a}) := Classical.decEq _
-    have hcharT : CharP (Algebra.adjoin (ZMod p) {a}) p :=
-      charP_subalgebra (Algebra.adjoin (ZMod p) {a})
-    obtain ⟨n, -, hqn⟩ := @FiniteField.card (Algebra.adjoin (ZMod p) {a})
-      (@littleWedderburn (Algebra.adjoin (ZMod p) {a})
-        (Fintype.divisionRingOfIsDomain (Algebra.adjoin (ZMod p) {a})) hfinKa)
-      hfinTI p hcharT
-    have hq2 : 2 ≤ Fintype.card (Algebra.adjoin (ZMod p) {a}) :=
-      Fintype.one_lt_card
-    have haq : a ^ Fintype.card (Algebra.adjoin (ZMod p) {a}) = a := by
-      have hK := @FiniteField.pow_card (Algebra.adjoin (ZMod p) {a})
-        ((@DivisionRing.toDivisionSemiring (Algebra.adjoin (ZMod p) {a})
-          (Fintype.divisionRingOfIsDomain
-            (Algebra.adjoin (ZMod p) {a}))).toGroupWithZero) hfinTI
-        (⟨a, haKa⟩ : Algebra.adjoin (ZMod p) {a})
-      have h2 := congrArg Subtype.val hK
-      rw [Subalgebra.coe_pow] at h2
-      exact h2
-    have hcommKa : ∀ u : Algebra.adjoin (ZMod p) {a},
-        (((u : D)) * a = a * ((u : D))) := by
-      intro u
-      have hmul_comm : ∀ x y : Algebra.adjoin (ZMod p) {a}, x * y = y * x :=
-        ((@littleWedderburn (Algebra.adjoin (ZMod p) {a})
-          (Fintype.divisionRingOfIsDomain (Algebra.adjoin (ZMod p) {a}))
-          hfinKa)).toCommRing.toCommMonoid.toCommSemigroup.toCommMagma.mul_comm
-      have h := hmul_comm u (⟨a, haKa⟩ : Algebra.adjoin (ZMod p) {a})
-      have h2 := congrArg Subtype.val h
-      rw [Subalgebra.coe_mul, Subalgebra.coe_mul] at h2
-      exact h2
-    have hKa : ∀ H : D, H ∈ Algebra.adjoin (ZMod p) {a} →
-        H ∈ Algebra.adjoin (ZMod p) {a} := fun H hH => hH
-    set R' : Module.End (ZMod p) D :=
-      (((Finset.univ.erase (0 : Algebra.adjoin (ZMod p) {a})).toList.map
-        (fun u => commEnd (p := p) a -
-          lmulEndHom (p := p)
-            (Algebra.adjoin (ZMod p) {a}).val.toRingHom u)).prod) with hR'Def
-    have hRd : R' * commEnd (p := p) a = 0 :=
-      @prod_erase_mul_commEnd_eq_zero D _ p _ _ _
-        (Algebra.adjoin (ZMod p) {a})
-        (@littleWedderburn (Algebra.adjoin (ZMod p) {a})
-          (Fintype.divisionRingOfIsDomain (Algebra.adjoin (ZMod p) {a})) hfinKa)
-        hfinTI hdeTI
-        (Algebra.adjoin (ZMod p) {a}).val.toRingHom a
-        hcommKa (n : ℕ) (Fintype.card (Algebra.adjoin (ZMod p) {a}))
-        hqn rfl haq
-    have hRinj : Function.Injective ⇑R' := by
-      apply list_prod_injective
-      intro f hf
-      simp only [List.mem_map] at hf
-      obtain ⟨u, hu, rfl⟩ := hf
-      rw [Finset.mem_toList] at hu
-      have hu0 : u ≠ 0 := by
-        intro hcon
-        rw [hcon] at hu
-        simp at hu
-      exact @inj_factor D _ p _ _ _ htors a ha
-        (Algebra.adjoin (ZMod p) {a})
-        (@littleWedderburn (Algebra.adjoin (ZMod p) {a})
-          (Fintype.divisionRingOfIsDomain (Algebra.adjoin (ZMod p) {a})) hfinKa)
-        hfinTI haKa hKa
-        (Fintype.card (Algebra.adjoin (ZMod p) {a})) hq2 rfl haq u hu0
-    have hd0 : commEnd (p := p) a = 0 := by
-      apply LinearMap.ext
-      intro x
-      have hRx : R' ((commEnd (p := p) a) x) = 0 := by
-        have hRx0 : (R' * commEnd (p := p) a) x = 0 := by
-          rw [hRd, LinearMap.zero_apply]
-        rw [Module.End.mul_apply] at hRx0
-        exact hRx0
-      exact hRinj (by rw [hRx, LinearMap.zero_apply, map_zero])
+  · have haKa := Algebra.self_mem_adjoin_singleton (ZMod p) a
+    set K := Algebra.adjoin (ZMod p) {a} with hK
+    have : Finite K := finite_adjoin_singleton htors ha
+    let : Fintype K := Fintype.ofFinite K
+    let : Field K := (Finite.isDomain_to_isField K).toField
+    have hchar : CharP K p := charP_of_injective_algebraMap' (ZMod p) p
+    obtain ⟨n, -, hqn⟩ := @FiniteField.card K _ _ p hchar
+    have haq : a ^ Fintype.card K = a :=
+      congrArg Subtype.val (FiniteField.pow_card (⟨a, haKa⟩ : K))
+    have hRd := prod_erase_mul_commEnd_eq_zero (p := p) K.val.toRingHom
+      (fun u => (Algebra.commute_of_mem_adjoin_self u.2).symm) hqn rfl haq
+    have hRinj := list_prod_injective (p := p) (l := (Finset.univ.erase (0 : K)).toList.map
+      fun u => commEnd (p := p) a - lmulEndHom (p := p) K.val.toRingHom u) (by
+        intro f hf
+        obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hf
+        exact inj_factor htors ha haKa (fun _ hH => hH) Fintype.one_lt_card haq
+          (Finset.ne_of_mem_erase (Finset.mem_toList.mp hu)))
     intro b
-    have hdb : (commEnd (p := p) a) b = 0 := by
-      rw [hd0, LinearMap.zero_apply]
-    rw [commEnd_apply] at hdb
+    have hdb : commEnd (p := p) a b = 0 :=
+      hRinj ((LinearMap.congr_fun hRd b).trans (map_zero _).symm)
     exact sub_eq_zero.mp hdb
 
 /-- Jacobson's commutativity theorem: a ring in which every element
@@ -1349,11 +770,11 @@ public theorem jacobson_commutativity {R : Type*} [Ring R]
   apply jacobson_of_herstein h
   intro D _ hper
   have htors : ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1 :=
-    torsion_of_periodic_div hper
+    exists_pow_eq_one_of_periodic hper
   obtain ⟨p, hp, hchar⟩ := exists_charP_prime htors
   have := hp
   have := hchar
   let : Algebra (ZMod p) D := ZMod.algebra D p
-  exact herstein_of_torsion htors
+  exact herstein_of_torsion (p := p) htors
 
 end MathlibExt.Algebra.Ring.JacobsonCommutativity

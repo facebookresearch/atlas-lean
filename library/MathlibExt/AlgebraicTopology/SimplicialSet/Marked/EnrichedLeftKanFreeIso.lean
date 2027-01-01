@@ -22,11 +22,25 @@ No unspecified representer or model outcome is supplied.
 -/
 
 noncomputable section
-universe u v
+universe u v w
 open CategoryTheory Limits Opposite
 
 namespace SSet.Marked
 attribute [local instance] markedSimplicialCategory enrichedDiagramCategory
+
+/-- The actual free diagram at the original image object corepresents the same unchanged coefficient
+  evaluation. The source category `C` may lie in any universe, independent of the coefficient
+  universe `u`. -/
+def enrichedImageFreeCorepresenter {C : Type w} [EnrichedCategory SSet.{u} C]
+    {D : Type v} [EnrichedCategory SSet.{u} D]
+    (j : EnrichedFunctor SSet.{u} C D) (c : C) (A : Marked.{u}) :
+    (enrichedDiagramEvaluation D (j.obj c) ⋙ coyoneda.obj (op A)).CorepresentableBy
+      (enrichedFreeDiagram D (j.obj c) A) where
+  homEquiv := enrichedFreeHomEquiv D (j.obj c) A _
+  homEquiv_comp g f := by
+    change enrichedFreeUnit D (j.obj c) A ≫ (f.app (j.obj c) ≫ g.app (j.obj c)) =
+      (enrichedFreeUnit D (j.obj c) A ≫ f.app (j.obj c)) ≫ g.app (j.obj c)
+    exact (Category.assoc _ _ _).symm
 
 variable {C : Type u} [EnrichedCategory SSet.{u} C]
   {D : Type v} [EnrichedCategory SSet.{u} D]
@@ -45,16 +59,6 @@ def enrichedLeftKanFreeCorepresenter :
       (enrichedFreeUnit C c A ≫
         (EnrichedLeftKan.universalHomEquiv j (enrichedFreeDiagram C c A) _ f).app c) ≫ g.app (j.obj c)
     rw [EnrichedLeftKan.universalHomEquiv_natural_right]
-    exact (Category.assoc _ _ _).symm
-
-/-- The actual free diagram at the original image object corepresents the same unchanged coefficient evaluation. -/
-def enrichedImageFreeCorepresenter :
-    (enrichedDiagramEvaluation D (j.obj c) ⋙ coyoneda.obj (op A)).CorepresentableBy
-      (enrichedFreeDiagram D (j.obj c) A) where
-  homEquiv := enrichedFreeHomEquiv D (j.obj c) A _
-  homEquiv_comp g f := by
-    change enrichedFreeUnit D (j.obj c) A ≫ (f.app (j.obj c) ≫ g.app (j.obj c)) =
-      (enrichedFreeUnit D (j.obj c) A ≫ f.app (j.obj c)) ≫ g.app (j.obj c)
     exact (Category.assoc _ _ _).symm
 
 /-- Native enriched left extension sends the whole original free marked diagram to the actual free diagram

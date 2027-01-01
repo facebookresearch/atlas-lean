@@ -21,6 +21,7 @@ import MathlibExt.NumberTheory.MultiplicativeAdditivePairedSquares
 import MathlibExt.NumberTheory.MultiplicativeAdditivePairedSquaresRigidity
 import MathlibExt.NumberTheory.MultiplicativeAdditiveThreePairedSquares
 import MathlibExt.NumberTheory.SixAndEightNonzeroSquares
+import MathlibExt.NumberTheory.SquareModEight
 
 /-!
 # Dubouis's theorem on sums of nonzero squares
@@ -175,16 +176,9 @@ private theorem five_excluded (n : ℕ)
      have hz : z ≤ 1 := by omega
      interval_cases w <;> interval_cases z <;> omega)
 
-private theorem square_mod_eight (a : ℕ) :
-    a ^ 2 % 8 = 0 ∨ a ^ 2 % 8 = 1 ∨ a ^ 2 % 8 = 4 := by
-  have h8 : a % 8 < 8 := Nat.mod_lt a (by decide)
-  have hmem : a % 8 = 0 ∨ a % 8 = 1 ∨ a % 8 = 2 ∨ a % 8 = 3 ∨ a % 8 = 4 ∨ a % 8 = 5 ∨
-      a % 8 = 6 ∨ a % 8 = 7 := by omega
-  rcases hmem with h | h | h | h | h | h | h | h <;> rw [Nat.pow_mod, h] <;> decide
-
 private theorem even_of_square_mod_eight (a : ℕ) (ha : a ^ 2 % 8 ≠ 1) :
     a % 2 = 0 := by
-  have hsq := square_mod_eight a
+  have hsq := Nat.sq_mod_eight a
   have heven : a ^ 2 % 2 = 0 := by
     rcases hsq with h | h | h
     · omega
@@ -203,10 +197,10 @@ private theorem even_of_square_mod_eight (a : ℕ) (ha : a ^ 2 % 8 ≠ 1) :
 private theorem four_roots_even (a : Fin 4 → ℕ) (ha : (∑ i, a i ^ 2) % 8 = 0) :
     ∀ i, a i % 2 = 0 := by
   simp only [Fin.sum_univ_four] at ha
-  have s0 := square_mod_eight (a 0)
-  have s1 := square_mod_eight (a 1)
-  have s2 := square_mod_eight (a 2)
-  have s3 := square_mod_eight (a 3)
+  have s0 := Nat.sq_mod_eight (a 0)
+  have s1 := Nat.sq_mod_eight (a 1)
+  have s2 := Nat.sq_mod_eight (a 2)
+  have s3 := Nat.sq_mod_eight (a 3)
   have e0 : (a 0) ^ 2 % 8 ≠ 1 := by
     intro hc
     rcases s1 with h | h | h <;> rcases s2 with h' | h' | h' <;>
@@ -313,9 +307,9 @@ private theorem avoids_legendre_obstruction (M : ℕ) (hM : M % 8 = 3 ∨ M % 8 
 private theorem ne_zero_of_three_sq_mod_three {x y z M : ℕ}
     (h : x ^ 2 + y ^ 2 + z ^ 2 = M) (hM : M % 8 = 3) :
     x ≠ 0 ∧ y ≠ 0 ∧ z ≠ 0 := by
-  have s0 := square_mod_eight x
-  have s1 := square_mod_eight y
-  have s2 := square_mod_eight z
+  have s0 := Nat.sq_mod_eight x
+  have s1 := Nat.sq_mod_eight y
+  have s2 := Nat.sq_mod_eight z
   have e : x ^ 2 % 8 = 1 ∧ y ^ 2 % 8 = 1 ∧ z ^ 2 % 8 = 1 := by
     rcases s0 with h0 | h0 | h0 <;> rcases s1 with h1 | h1 | h1 <;>
       rcases s2 with h2 | h2 | h2 <;> omega
@@ -334,9 +328,9 @@ private theorem ne_zero_of_three_sq_mod_three {x y z M : ℕ}
 private theorem ne_zero_of_three_sq_mod_six {x y z M : ℕ}
     (h : x ^ 2 + y ^ 2 + z ^ 2 = M) (hM : M % 8 = 6) :
     x ≠ 0 ∧ y ≠ 0 ∧ z ≠ 0 := by
-  have s0 := square_mod_eight x
-  have s1 := square_mod_eight y
-  have s2 := square_mod_eight z
+  have s0 := Nat.sq_mod_eight x
+  have s1 := Nat.sq_mod_eight y
+  have s2 := Nat.sq_mod_eight z
   have e : (x ^ 2 % 8 = 1 ∨ x ^ 2 % 8 = 4) ∧ (y ^ 2 % 8 = 1 ∨ y ^ 2 % 8 = 4) ∧
       (z ^ 2 % 8 = 1 ∨ z ^ 2 % 8 = 4) := by
     rcases s0 with h0 | h0 | h0 <;> rcases s1 with h1 | h1 | h1 <;>

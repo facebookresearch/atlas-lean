@@ -11,14 +11,16 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperations
 public import MathlibExt.AlgebraicGeometry.CompletedAdelicPointHeights
 public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperationsAdmissible
+public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperationsAllPlaceIso
 public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperationsHeightLimit
 
 /-!
 # Construction requests on the literal adelic Cauchy quotient
 
-All outputs use its already computed pointwise limit norms. Height
-convergence, proved in `MathlibExt.AlgebraicGeometry.AdelicCompletionOperationsHeightLimit`,
-retains the actual boundary integrability condition.
+The remaining algebraic requests describe tensor, dual and pullback on completed fibres at
+every place, with their action on local sections. The metric requests ask for realization,
+tensor, power and pullback in the fixed-gauge completion, with prescribed pointwise
+limit norms. Height convergence retains the boundary integrability condition.
 Modelled on Yuan--Zhang, arXiv:2105.13587v9, Sections 2.5--2.6, 3.4 and 5.3.
 The completion is the fixed-gauge completion of `BoundaryMetricCompletionModels`, not
 Yuan--Zhang's boundary topology: their adelic line bundles and positivity notions are not
@@ -44,9 +46,6 @@ variable {K : Type} [Field K] (A : AdelicField K) (X : Over (Spec (.of K)))
 public def_wanted allPlaceTensor (hL : IsLineBundle L) (hM : IsLineBundle M) :
     AllPlaceTensor (A := A) (X := X) (L := L) (M := M)
 
-/-- Every algebraic line isomorphism has its source-normalized completed-fibre map. -/
-public def_wanted allPlaceIso (e : L ≅ M) : AllPlaceIso (A := A) (X := X) e
-
 /-- Tensor model refinements produce a class in the same boundary completion. -/
 public def_wanted tensor (F : AllPlaceTensor (A := A) (X := X) (L := L) (M := M))
     (m : FixedGaugeAdelicMetric (L := L) B) (n : FixedGaugeAdelicMetric (L := M) B) :
@@ -70,13 +69,6 @@ $L^\vee$ and $s$ of $L$ to the value at $p$ of $\mathrm{ev}(s \otimes t)$ (`AllP
 public def_wanted allPlaceDual (hL : IsLineBundle L) (D : AlgebraicDual (X := X) (L := L)) :
     AllPlaceDual (A := A) D
 
-/-- Dual model norms use the actual functional/value quotient. -/
-public def_wanted dual (m : FixedGaugeAdelicMetric (L := L) B) (D : AlgebraicDual (X := X) (L := L))
-    (F : AllPlaceDual (A := A) D) : DualResult B m D F
-
-/-- Native base change fixes every residue-field unit and pulled-back section. -/
-public def_wanted allPlacePullback {Y : Over (Spec (.of K))} (f : Y ⟶ X) :
-    AllPlacePullback (A := A) (L := L) f
 
 /-- Boundary domination preserves Cauchy convergence under the actual scheme pullback. -/
 public def_wanted pullback {Y : Over (Spec (.of K))} (f : Y ⟶ X)

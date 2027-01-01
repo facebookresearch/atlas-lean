@@ -92,21 +92,20 @@ theorem oc_reachesExterior_of_offSupport_walk (Vc : (hypercubicLattice 2).Walk a
   rw [ffc_reachable_iff_offSupportWalk (B := oc_supportSet Vc) hzoff]
   exact ⟨p, hp⟩
 
+private theorem oc_clearWalkFromCoords {Vc : (hypercubicLattice 2).Walk a a} (z : Site 2)
+    {e : Site 2} {p : (hypercubicLattice 2).Walk ![z 0, z 1] e}
+    (hclear : ∀ w ∈ p.support, w ∉ Vc.support) :
+    ∃ q : (hypercubicLattice 2).Walk z e, ∀ w ∈ q.support, w ∉ Vc.support := by
+  rw [← FinVec.etaExpand_eq z]
+  exact ⟨p, hclear⟩
+
 /-- If the vertical segment from `z` up to row `R + 1` misses `Vc`, it is a path from `z` to the
 exterior of the box avoiding `Vc`. -/
 theorem oc_vertUpEscape (Vc : (hypercubicLattice 2).Walk a a) (R : ℕ) {z : Site 2}
     (hclear : ∀ w ∈ (sw_vertSeg (z 0) (z 1) ((R : ℤ) + 1)).support, w ∉ Vc.support) :
     ∃ e : Site 2, e ∈ exterior 2 R ∧
-      ∃ p : (hypercubicLattice 2).Walk z e, ∀ w ∈ p.support, w ∉ Vc.support := by
-  set e : Site 2 := ![z 0, (R : ℤ) + 1] with he
-  have heExt : e ∈ exterior 2 R := arcxc_mem_exterior_of_row_high R (by rw [he]; simp)
-  have hzeq : z = ![z 0, z 1] := by ext i; fin_cases i <;> simp
-  set p : (hypercubicLattice 2).Walk z e :=
-    (sw_vertSeg (z 0) (z 1) ((R : ℤ) + 1)).copy hzeq.symm rfl with hp
-  refine ⟨e, heExt, p, ?_⟩
-  intro w hw
-  rw [hp, SimpleGraph.Walk.support_copy] at hw
-  exact hclear w hw
+      ∃ p : (hypercubicLattice 2).Walk z e, ∀ w ∈ p.support, w ∉ Vc.support :=
+  ⟨_, arcxc_mem_exterior_of_row_high R le_rfl, oc_clearWalkFromCoords z hclear⟩
 
 theorem oc_reachesExterior_of_vertUpClear (Vc : (hypercubicLattice 2).Walk a a) (R : ℕ)
     {z : Site 2}
@@ -121,16 +120,8 @@ to the exterior of the box avoiding `Vc`. -/
 theorem oc_horizRightEscape (Vc : (hypercubicLattice 2).Walk a a) (R : ℕ) {z : Site 2}
     (hclear : ∀ w ∈ (sw_horizSeg (z 1) (z 0) ((R : ℤ) + 1)).support, w ∉ Vc.support) :
     ∃ e : Site 2, e ∈ exterior 2 R ∧
-      ∃ p : (hypercubicLattice 2).Walk z e, ∀ w ∈ p.support, w ∉ Vc.support := by
-  set e : Site 2 := ![(R : ℤ) + 1, z 1] with he
-  have heExt : e ∈ exterior 2 R := arcxc_mem_exterior_of_col_high R (by rw [he]; simp)
-  have hzeq : z = ![z 0, z 1] := by ext i; fin_cases i <;> simp
-  set p : (hypercubicLattice 2).Walk z e :=
-    (sw_horizSeg (z 1) (z 0) ((R : ℤ) + 1)).copy hzeq.symm rfl with hp
-  refine ⟨e, heExt, p, ?_⟩
-  intro w hw
-  rw [hp, SimpleGraph.Walk.support_copy] at hw
-  exact hclear w hw
+      ∃ p : (hypercubicLattice 2).Walk z e, ∀ w ∈ p.support, w ∉ Vc.support :=
+  ⟨_, arcxc_mem_exterior_of_col_high R le_rfl, oc_clearWalkFromCoords z hclear⟩
 
 theorem oc_reachesExterior_of_horizRightClear (Vc : (hypercubicLattice 2).Walk a a) (R : ℕ)
     {z : Site 2}
@@ -141,54 +132,28 @@ theorem oc_reachesExterior_of_horizRightClear (Vc : (hypercubicLattice 2).Walk a
   exact oc_reachesExterior_of_offSupport_walk Vc R heExt p hp
 
 theorem oc_mem_exterior_of_row_low (R : ℕ) {z : Site 2} (hz : z 1 ≤ -((R : ℤ) + 1)) :
-    z ∈ exterior 2 R := by
-  refine ⟨1, ?_⟩
-  have h2 : (R : ℤ) < |z 1| := by
-    have : z 1 < -(R : ℤ) := by omega
-    calc (R : ℤ) = -(-(R : ℤ)) := by ring
-      _ < -(z 1) := by omega
-      _ ≤ |z 1| := neg_le_abs _
-  rw [Int.abs_eq_natAbs] at h2; exact_mod_cast h2
+    z ∈ exterior 2 R :=
+  ⟨1, by omega⟩
 
 theorem oc_mem_exterior_of_col_low (R : ℕ) {z : Site 2} (hz : z 0 ≤ -((R : ℤ) + 1)) :
-    z ∈ exterior 2 R := by
-  refine ⟨0, ?_⟩
-  have h2 : (R : ℤ) < |z 0| := by
-    have : z 0 < -(R : ℤ) := by omega
-    calc (R : ℤ) = -(-(R : ℤ)) := by ring
-      _ < -(z 0) := by omega
-      _ ≤ |z 0| := neg_le_abs _
-  rw [Int.abs_eq_natAbs] at h2; exact_mod_cast h2
+    z ∈ exterior 2 R :=
+  ⟨0, by omega⟩
 
 theorem oc_reachesExterior_of_vertDownClear (Vc : (hypercubicLattice 2).Walk a a) (R : ℕ)
     {z : Site 2}
     (hclear : ∀ w ∈ (sw_vertSeg (z 0) (z 1) (-((R : ℤ) + 1))).support, w ∉ Vc.support) :
     ∃ e : Site 2, e ∈ exterior 2 R ∧
       (ffc_offSupportLattice (oc_supportSet Vc)).Reachable z e := by
-  set e : Site 2 := ![z 0, -((R : ℤ) + 1)] with he
-  have heExt : e ∈ exterior 2 R := oc_mem_exterior_of_row_low R (by rw [he]; simp)
-  have hzeq : z = ![z 0, z 1] := by ext i; fin_cases i <;> simp
-  set p : (hypercubicLattice 2).Walk z e :=
-    (sw_vertSeg (z 0) (z 1) (-((R : ℤ) + 1))).copy hzeq.symm rfl with hp
-  apply oc_reachesExterior_of_offSupport_walk Vc R heExt p
-  intro w hw
-  rw [hp, SimpleGraph.Walk.support_copy] at hw
-  exact hclear w hw
+  obtain ⟨p, hp⟩ := oc_clearWalkFromCoords z hclear
+  exact oc_reachesExterior_of_offSupport_walk Vc R (oc_mem_exterior_of_row_low R le_rfl) p hp
 
 theorem oc_reachesExterior_of_horizLeftClear (Vc : (hypercubicLattice 2).Walk a a) (R : ℕ)
     {z : Site 2}
     (hclear : ∀ w ∈ (sw_horizSeg (z 1) (z 0) (-((R : ℤ) + 1))).support, w ∉ Vc.support) :
     ∃ e : Site 2, e ∈ exterior 2 R ∧
       (ffc_offSupportLattice (oc_supportSet Vc)).Reachable z e := by
-  set e : Site 2 := ![-((R : ℤ) + 1), z 1] with he
-  have heExt : e ∈ exterior 2 R := oc_mem_exterior_of_col_low R (by rw [he]; simp)
-  have hzeq : z = ![z 0, z 1] := by ext i; fin_cases i <;> simp
-  set p : (hypercubicLattice 2).Walk z e :=
-    (sw_horizSeg (z 1) (z 0) (-((R : ℤ) + 1))).copy hzeq.symm rfl with hp
-  apply oc_reachesExterior_of_offSupport_walk Vc R heExt p
-  intro w hw
-  rw [hp, SimpleGraph.Walk.support_copy] at hw
-  exact hclear w hw
+  obtain ⟨p, hp⟩ := oc_clearWalkFromCoords z hclear
+  exact oc_reachesExterior_of_offSupport_walk Vc R (oc_mem_exterior_of_col_low R le_rfl) p hp
 
 theorem oc_vertUp_support_col {z : Site 2} {R : ℕ} {w : Site 2}
     (hw : w ∈ (sw_vertSeg (z 0) (z 1) ((R : ℤ) + 1)).support) :
@@ -215,25 +180,15 @@ theorem oc_reachesExterior_of_row_ge_R (Vc : (hypercubicLattice 2).Walk a a) (R 
     (hzrow : (R : ℤ) ≤ z 1) (hzoff : z ∉ Vc.support) :
     ∃ e : Site 2, e ∈ exterior 2 R ∧
       (ffc_offSupportLattice (oc_supportSet Vc)).Reachable z e := by
-  rcases lt_or_ge (R : ℤ) (z 1) with hlt | hge
-  · exact oc_exterior_reachesExterior Vc R (arcxc_mem_exterior_of_row_high R (by omega))
-  · have hzR : z 1 = R := le_antisymm hge hzrow
-    apply oc_reachesExterior_of_colClear Vc R
-    intro t ht hmem
-    rw [Set.mem_uIcc] at ht
-    have htbox : (![z 0, t] : Site 2) ∈ box 2 R := hsupp hmem
-    have htabs : (t).natAbs ≤ R := by have := htbox 1; simpa using this
-    have htle : t ≤ (R : ℤ) := by
-      have : |t| ≤ (R : ℤ) := by rw [Int.abs_eq_natAbs]; exact_mod_cast htabs
-      exact (abs_le.mp this).2
-    have htR : t = (R : ℤ) := by omega
-    subst htR
-    have hzeq : (![z 0, (R : ℤ)] : Site 2) = z := by
-      ext i; fin_cases i
-      · simp
-      · change (R : ℤ) = z 1; rw [hzR]
-    rw [hzeq] at hmem
-    exact hzoff hmem
+  apply oc_reachesExterior_of_colClear Vc R
+  intro t ht hmem
+  rw [Set.mem_uIcc] at ht
+  have htbox : t.natAbs ≤ R := hsupp hmem 1
+  have htz : t = z 1 := by omega
+  subst t
+  apply hzoff
+  rw [← FinVec.etaExpand_eq z]
+  exact hmem
 
 /-- Every site outside the closed walk `Vc` is joined to a site at height at least `R` by a lattice
 path avoiding `Vc`.
@@ -257,15 +212,8 @@ theorem oc_top_reachesTop (Vc : (hypercubicLattice 2).Walk a a) (R : ℕ) {z : S
 theorem oc_colClear_reachesTop (Vc : (hypercubicLattice 2).Walk a a) (R : ℕ) {z : Site 2}
     (hcol : ∀ t : ℤ, t ∈ Set.uIcc (z 1) ((R : ℤ) + 1) → (![z 0, t] : Site 2) ∉ Vc.support) :
     ∃ w : Site 2, (R : ℤ) ≤ w 1 ∧
-      ∃ p : (hypercubicLattice 2).Walk z w, ∀ u ∈ p.support, u ∉ Vc.support := by
-  set e : Site 2 := ![z 0, (R : ℤ) + 1] with he
-  have hzeq : z = ![z 0, z 1] := by ext i; fin_cases i <;> simp
-  set p : (hypercubicLattice 2).Walk z e :=
-    (sw_vertSeg (z 0) (z 1) ((R : ℤ) + 1)).copy hzeq.symm rfl with hp
-  refine ⟨e, by rw [he]; simp, p, ?_⟩
-  intro u hu
-  rw [hp, SimpleGraph.Walk.support_copy] at hu
-  exact oc_vertUp_clear_of_colClear Vc R hcol u hu
+      ∃ p : (hypercubicLattice 2).Walk z w, ∀ u ∈ p.support, u ∉ Vc.support :=
+  ⟨_, by simp, oc_clearWalkFromCoords z (oc_vertUp_clear_of_colClear Vc R hcol)⟩
 
 /-! ### Unsatisfiable off-walk hypotheses -/
 

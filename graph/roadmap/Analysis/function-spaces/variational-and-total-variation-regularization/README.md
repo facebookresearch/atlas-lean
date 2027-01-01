@@ -23,6 +23,12 @@ Convex variational regularization in Banach and function spaces: well-posedness 
 
 - [Distributional total variation and the space $\mathrm{BV}(\Omega)$](multidimensional-total-variation-and-bv-space.md)
 - [Lower semicontinuity and compact embedding of $\mathrm{BV}(\Omega)$](bv-lower-semicontinuity-and-compactness.md)
+- [Distributional perimeter relative to an open set](relative-perimeter.md)
+- [Lower semicontinuity of relative perimeter](lower-semicontinuity-of-relative-perimeter.md)
+- [Signed layer-cake identity for divergence tests](layer-cake-for-divergence-tests.md)
+- [Layer-cake bound on distributional total variation](layer-cake-bound-for-total-variation.md)
+- [Strict approximation of $\mathrm{BV}$ functions by smooth functions](strict-smooth-approximation-of-bv-functions.md)
+- [Coarea identity for smooth functions of bounded variation](coarea-for-smooth-bv-functions.md)
 - [Fleming–Rishel coarea formula for $\mathrm{BV}(\Omega)$ functions](coarea-formula-for-bv-functions.md)
 - [Rudin–Osher–Fatemi total-variation denoising model](rudin-osher-fatemi-denoising-model.md)
 - [Existence, uniqueness, nonexpansiveness, and maximum principle for the ROF minimizer](rof-existence-uniqueness-and-stability.md)

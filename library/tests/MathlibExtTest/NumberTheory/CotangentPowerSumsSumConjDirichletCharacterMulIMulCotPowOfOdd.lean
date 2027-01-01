@@ -85,7 +85,7 @@ example :
     ∑ k ∈ ({1, 5} : Finset ℕ), starRingEnd ℂ ((1 : DirichletCharacter ℂ 6) k) *
       (Complex.I * Real.cot (Real.pi * k / (6 : ℝ))) ^ 2 = -6 := by
   have h := sum_conj_dirichletCharacter_mul_I_mul_cot_pow_of_even (n := 6) (by decide)
-    (r := 2) (by decide) (by decide) 1 (MulChar.one_apply isUnit_neg_one)
+    (r := 2) (by decide) 1 (MulChar.one_apply isUnit_neg_one)
   rw [show (Icc 1 6).filter (fun k => Nat.Coprime k 6) = {1, 5} by decide,
     show (Icc 1 2).filter Even = {2} by decide, sum_singleton, cotangentPowerCoeff_two_two,
     DirichletCharacter.primitiveCharacter_one, DirichletCharacter.conductor_one,
@@ -117,7 +117,7 @@ example :
     rw [h, MulChar.one_apply (by decide : IsUnit (3 : ZMod 8))] at hv
     norm_num at hv
   have h := sum_conj_dirichletCharacter_mul_I_mul_cot_pow_of_even (n := 8) (by decide)
-    (r := 2) (by decide) (by decide) χ he
+    (r := 2) (by decide) χ he
   rw [show (Icc 1 8).filter (fun k => Nat.Coprime k 8) = {1, 3, 5, 7} by decide,
     show (Icc 1 2).filter Even = {2} by decide, sum_singleton, ite_eq_right hn] at h
   simpa only [gauss, bernoulliTerm, cotangentPowerCoeff_two_two, Rat.cast_neg, Rat.cast_one,

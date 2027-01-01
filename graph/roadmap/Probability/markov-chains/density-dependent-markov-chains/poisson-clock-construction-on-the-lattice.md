@@ -1,6 +1,6 @@
 # Poisson clock construction of bounded lattice jump paths
 
-Fix an integer $d\ge 1$, a scale $N\ge 1$, and a finite set $\Lambda\subseteq\mathbb Z^d\setminus\{0\}$. For each $l\in\Lambda$ let $\beta_l:\mathbb R^d\to[0,\infty)$ be bounded and continuous. Let $(Y_l)_{l\in\Lambda}$ be independent unit-rate Poisson counting processes starting at zero, and let $X^N_0$ be a random point of $N^{-1}\mathbb Z^d$ independent of those processes.
+Fix an integer $d\ge 1$, a scale $N\ge 1$, and a finite set $\Lambda\subseteq\mathbb Z^d\setminus\{0\}$. For each $l\in\Lambda$ let $\beta_l:\mathbb R^d\to[0,\infty)$ be bounded and continuous. Let $(Y_l)_{l\in\Lambda}$ be independent [Poisson processes](../../point-processes/poisson-processes/is-poisson-process.md) of rate $1$ whose paths are almost surely right-continuous, such as the [counting processes](../../point-processes/poisson-processes/count.md) of independent sequences of independent exponential interarrival times of rate $1$, and let $X^N_0$ be a random point of $N^{-1}\mathbb Z^d$ independent of those processes.
 
 On an event of probability one there is a unique càdlàg path in $N^{-1}\mathbb Z^d$ satisfying, simultaneously for all $t\ge 0$,
 
@@ -10,15 +10,13 @@ The solution is a measurable process. It has only finitely many jumps in every b
 
 ## Depends on
 
-- [Exponential interarrivals give a Poisson process](../../point-processes/poisson-processes/is-poisson-process-count.md)
+- [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md): its paths have values in $\mathbb N$ and are almost surely nondecreasing with value $0$ at time $0$, but need not be right-continuous.
+- [Counting process of interarrival times](../../point-processes/poisson-processes/count.md), for the example of the clocks
 
-## Expansion
+## Proof depends on
 
-Write $A_l(t)=N\int_0^t\beta_l(X^N_s)\,ds$. While the state is $x$, clock $l$ advances at speed $N\beta_l(x)$. For a positive speed, the candidate waiting time is the distance from the current internal time to the next Poisson point, divided by that speed. A clock of speed zero takes no part in the minimum. If every speed is zero, continue the path at $x$ forever.
-
-For well-definedness, use induction over the jump times and channel labels already observed, not conditioning on the full driving paths. Initially the first gaps are independent exponential variables. At a jump, the winning channel advances to its next gap. Each losing positive-speed channel has revealed only that its gap exceeded the amount advanced, so exponential memorylessness gives an independent fresh residual in its own clock time; an inactive clock reveals nothing. This inductive conditional law rules out simultaneous finite minima almost surely, at every finite step.
-
-On $[0,T]$, clock $l$ cannot advance past $N T\sup\beta_l$. Each step uses a previously unused point of one clock. The sum of the Poisson counts up to these deterministic bounds is finite almost surely, so the recursion cannot accumulate in finite time. Measurability follows by induction from the next-point and minimum operations. The integral equation forces each successive jump time and direction by the same minimum rule, giving uniqueness for the prescribed drivers.
+- [Exponential interarrivals give a Poisson process](../../point-processes/poisson-processes/is-poisson-process-count.md), for the example of the clocks
+- [Counting process has nondecreasing paths almost surely](../../point-processes/poisson-processes/ae-count-monotone.md), with arrival times that tend to infinity, for the right-continuity in this example
 
 ## Sources
 

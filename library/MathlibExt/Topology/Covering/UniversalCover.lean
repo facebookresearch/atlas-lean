@@ -13,7 +13,7 @@ public import Mathlib.Geometry.Manifold.ChartedSpace
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Topology.Covering.Basic
 
-import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.Topology.LocallyConstant.Basic
 import Mathlib.Topology.Subpath
@@ -211,11 +211,6 @@ private theorem sheet_subset_of_mem {x₀ : X}
     eq_of_heq hsnd
   change e''.2 = e.2.trans (Path.Homotopic.Quotient.mk (η.trans ξ))
   rw [s₁, s₂, Path.Homotopic.Quotient.trans_assoc, ← Path.Homotopic.Quotient.mk_trans]
-
-private theorem extend_mem_sheet {x₀ : X}
-    (e : UniversalCover x₀) {z : X} (η : Path e.1 z) {U : Set X}
-    (hη : ∀ t, η t ∈ U) : extend e η ∈ sheet e U :=
-  ⟨η, hη, rfl⟩
 
 private theorem extend_refl {x₀ : X}
     (e : UniversalCover x₀) : extend e (Path.refl e.1) = e := by
@@ -853,110 +848,26 @@ private theorem hasGoodBasis_of_chartedSpace (H : Type*) [NormedAddCommGroup H]
     [NormedSpace ℝ H] (M : Type u) [TopologicalSpace M] [ChartedSpace H M] :
     HasGoodBasis M := by
   intro m V hV hmV
-  set e := chartAt H m with he_def
-  have hm_src : m ∈ e.source := mem_chart_source _ m
-  have hAopen : IsOpen (V ∩ e.source) := hV.inter e.open_source
-  have hmA : m ∈ V ∩ e.source := ⟨hmV, hm_src⟩
-  have himgopen : IsOpen (e '' (V ∩ e.source)) :=
-    e.isOpen_image_of_subset_source hAopen Set.inter_subset_right
-  have hmimg : e m ∈ e '' (V ∩ e.source) := ⟨m, hmA, rfl⟩
-  obtain ⟨r, hrpos, hrsub⟩ := Metric.isOpen_iff.mp himgopen (e m) hmimg
-  have hball_target : Metric.ball (e m) r ⊆ e.target := by
-    refine hrsub.trans ?_
-    rintro w ⟨a, ha, rfl⟩
-    exact e.map_source ha.2
+  let e := chartAt H m
+  have hm : m ∈ e.source := mem_chart_source H m
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp (e.isOpen_inter_preimage_symm hV) (e m)
+    ⟨e.map_source hm, by rwa [Set.mem_preimage, e.left_inv hm]⟩
+  obtain ⟨hball_target, hballV⟩ := Set.subset_inter_iff.mp hball
   let U : Set M := e.symm '' Metric.ball (e m) r
-  have hU_source : U ⊆ e.source := by
-    rintro x ⟨w, hw, rfl⟩
-    exact e.map_target (hball_target hw)
-  have hU_open : IsOpen U :=
-    e.symm.isOpen_image_of_subset_source Metric.isOpen_ball hball_target
-  have hmU : m ∈ U := ⟨e m, Metric.mem_ball_self hrpos, e.left_inv hm_src⟩
-  have hU_sub_V : U ⊆ V := by
-    rintro x ⟨w, hw, rfl⟩
-    obtain ⟨a, ha, haw⟩ := hrsub hw
-    have : e.symm w = a := by rw [← haw]; exact e.left_inv ha.2
-    rw [this]
-    exact ha.1
-  have hU_path : IsPathConnected U := by
-    have hball : IsPathConnected (Metric.ball (e m) r) :=
-      (convex_ball (e m) r).isPathConnected ⟨e m, Metric.mem_ball_self hrpos⟩
-    exact hball.image' (e.symm.continuousOn.mono hball_target)
-  refine ⟨U, hmU, hU_sub_V, hU_open, hU_path, ?_⟩
+  have : ContractibleSpace (Metric.ball (e m) r) := Metric.contractibleSpace_ball hr
+  have : ContractibleSpace U :=
+    (e.symm.homeomorphOfImageSubsetSource hball_target rfl).symm.contractibleSpace
+  refine ⟨U, ⟨e m, Metric.mem_ball_self hr, e.left_inv hm⟩, Set.image_subset_iff.mpr hballV,
+    e.symm.isOpen_image_of_subset_source Metric.isOpen_ball hball_target,
+    isPathConnected_iff_pathConnectedSpace.mpr inferInstance, ?_⟩
   intro a b η δ hη hδ
-  have hηcont : Continuous fun t => e (η t) :=
-    e.continuousOn.comp_continuous η.continuous (fun t => hU_source (hη t))
-  have hδcont : Continuous fun t => e (δ t) :=
-    e.continuousOn.comp_continuous δ.continuous (fun t => hU_source (hδ t))
-  let ηe : Path (e a) (e b) :=
-    { toFun := fun t => e (η t)
-      continuous_toFun := hηcont
-      source' := by rw [η.source]
-      target' := by rw [η.target] }
-  let δe : Path (e a) (e b) :=
-    { toFun := fun t => e (δ t)
-      continuous_toFun := hδcont
-      source' := by rw [δ.source]
-      target' := by rw [δ.target] }
-  have hηe_apply : ∀ t, ηe t = e (η t) := fun t => rfl
-  have hδe_apply : ∀ t, δe t = e (δ t) := fun t => rfl
-  have hηball : ∀ t, ηe t ∈ Metric.ball (e m) r := by
-    intro t
-    obtain ⟨w, hw, hwx⟩ := hη t
-    have h1 : e (η t) = w := by rw [← hwx]; exact e.right_inv (hball_target hw)
-    rw [hηe_apply, h1]; exact hw
-  have hδball : ∀ t, δe t ∈ Metric.ball (e m) r := by
-    intro t
-    obtain ⟨w, hw, hwx⟩ := hδ t
-    have h1 : e (δ t) = w := by rw [← hwx]; exact e.right_inv (hball_target hw)
-    rw [hδe_apply, h1]; exact hw
-  let F : unitInterval × unitInterval → M := fun p =>
-    e.symm ((1 - (p.1 : ℝ)) • ηe p.2 + (p.1 : ℝ) • δe p.2)
-  have hcombo_ball : ∀ p : unitInterval × unitInterval,
-      (1 - (p.1 : ℝ)) • ηe p.2 + (p.1 : ℝ) • δe p.2 ∈ Metric.ball (e m) r := by
-    intro p
-    exact (convex_ball (e m) r) (hηball p.2) (hδball p.2)
-      (sub_nonneg.mpr p.1.2.2) p.1.2.1 (sub_add_cancel 1 (p.1 : ℝ))
-  have hcombo_cont : Continuous fun p : unitInterval × unitInterval =>
-      (1 - (p.1 : ℝ)) • ηe p.2 + (p.1 : ℝ) • δe p.2 := by fun_prop
-  have hF_cont : Continuous F :=
-    e.symm.continuousOn.comp_continuous hcombo_cont (fun p => hball_target (hcombo_ball p))
-  refine ⟨{ toFun := F
-            continuous_toFun := hF_cont
-            map_zero_left := ?_
-            map_one_left := ?_
-            prop' := ?_ }⟩
-  · intro s
-    change e.symm ((1 - ((0 : unitInterval) : ℝ)) • ηe s + ((0 : unitInterval) : ℝ) • δe s) = η s
-    rw [show ((0 : unitInterval) : ℝ) = 0 from rfl]; simp only [sub_zero]
-    rw [zero_smul, add_zero, one_smul]
-    change e.symm (e (η s)) = η s
-    exact e.left_inv (hU_source (hη s))
-  · intro s
-    change e.symm ((1 - ((1 : unitInterval) : ℝ)) • ηe s + ((1 : unitInterval) : ℝ) • δe s) = δ s
-    rw [show ((1 : unitInterval) : ℝ) = 1 from rfl]; simp only [sub_self]
-    rw [zero_smul, zero_add, one_smul]
-    change e.symm (e (δ s)) = δ s
-    exact e.left_inv (hU_source (hδ s))
-  · intro t s hs
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
-    rcases hs with rfl | rfl
-    · change e.symm ((1 - (t : ℝ)) • ηe 0 + (t : ℝ) • δe 0) = η 0
-      have hη0 : ηe 0 = e a := ηe.source
-      have hδ0 : δe 0 = e a := δe.source
-      rw [hη0, hδ0, ← add_smul, sub_add_cancel, one_smul]
-      change e.symm (e a) = η 0
-      have ha_src : a ∈ e.source := hU_source (by rw [← η.source]; exact hη 0)
-      rw [η.source]
-      exact e.left_inv ha_src
-    · change e.symm ((1 - (t : ℝ)) • ηe 1 + (t : ℝ) • δe 1) = η 1
-      have hη1 : ηe 1 = e b := ηe.target
-      have hδ1 : δe 1 = e b := δe.target
-      rw [hη1, hδ1, ← add_smul, sub_add_cancel, one_smul]
-      change e.symm (e b) = η 1
-      have hb_src : b ∈ e.source := hU_source (by rw [← η.target]; exact hη 1)
-      rw [η.target]
-      exact e.left_inv hb_src
+  let lift (γ : Path a b) (hγ : ∀ t, γ t ∈ U) :
+      Path (⟨a, γ.source ▸ hγ 0⟩ : U) ⟨b, γ.target ▸ hγ 1⟩ :=
+    { toFun t := ⟨γ t, hγ t⟩
+      source' := Subtype.ext γ.source
+      target' := Subtype.ext γ.target }
+  exact (SimplyConnectedSpace.paths_homotopic (lift η hη) (lift δ hδ)).map
+    ⟨Subtype.val, continuous_subtype_val⟩
 
 end UniversalCover
 

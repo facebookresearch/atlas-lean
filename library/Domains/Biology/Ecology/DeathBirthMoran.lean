@@ -89,7 +89,16 @@ variable {V : Type*} [DecidableEq V]
 def fitness (r : ℝ) (S : Finset V) (u : V) : ℝ :=
   if u ∈ S then r else 1
 
--- The mutant set after the individual at `u` places a copy of itself on the vacant vertex `v`.
+/-- **Next mutant set of a death-Birth step.** When the individual at $u$ places a copy of itself
+on the vacant vertex $v$, the mutant set $S$ becomes $S \cup \{v\}$ if $u \in S$ and
+$S \setminus \{v\}$ otherwise.
+
+Source: as defined on the repository page `transition-matrix.md` in the folder
+`evolutionary-dynamics-on-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits J. Tkadlec, A. Pavlogiannis, K. Chatterjee
+and M. A. Nowak, "Limits on amplifiers of natural selection under death-Birth updating", PLoS
+Comput. Biol. 16 (2020) e1007494 (Model section) (not read; unverified). -/
 def replace (S : Finset V) (u v : V) : Finset V :=
   if u ∈ S then insert v S else S.erase v
 
@@ -127,9 +136,20 @@ noncomputable def transitionMatrix (W : Matrix V V ℝ) (r : ℝ) :
   Matrix.of fun S T => (Fintype.card V : ℝ)⁻¹ * ∑ v, ∑ u,
     W u v * fitness r S u / (∑ u', W u' v * fitness r S u') * if replace S u v = T then 1 else 0
 
--- The fixation probability of the death-Birth Moran process started from the mutant set `S`:
--- the limit of the probability `Pⁿ(S, univ)` that every vertex holds a mutant after `n` steps
--- (see `fixationProb`).
+/-- **Fixation probability from a mutant set.** For the death-Birth Moran process on the weighted
+graph $W$ with mutant fitness $r$, $\rho(S)$ is the limit as $n \to \infty$ of the entry
+$P^n(S, V)$ of the $n$-th power of the transition matrix $P$, where $V$ is the set of all vertices.
+
+Here $W$ and $r$ are any real values, and where the limit does not exist the value is unspecified.
+Allowing this is introduced here; the page's setting, nonnegative weights, $r > 0$, a nonempty
+vertex set and an in-neighbour of positive weight at every vertex, is the intended one.
+
+Source: as defined on the repository page `fixation-prob.md` in the folder
+`evolutionary-dynamics-on-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits J. Tkadlec, A. Pavlogiannis, K. Chatterjee
+and M. A. Nowak, "Limits on amplifiers of natural selection under death-Birth updating", PLoS
+Comput. Biol. 16 (2020) e1007494 (Model section) (not read; unverified). -/
 noncomputable def fixationProbFrom (W : Matrix V V ℝ) (r : ℝ) (S : Finset V) : ℝ :=
   limUnder atTop fun n => (transitionMatrix W r ^ n) S univ
 
@@ -155,7 +175,19 @@ section. -/
 noncomputable def fixationProb (W : Matrix V V ℝ) (r : ℝ) : ℝ :=
   (∑ v, fixationProbFrom W r {v}) / Fintype.card V
 
--- The average out-degree `(1/N) ∑_u #{v | w_uv > 0}` of the graph with weight matrix `W`.
+/-- **Average out-degree of a weighted graph.** For a weight matrix $W$ on $N$ vertices, the
+average out-degree is $d = \frac{1}{N} \sum_u \#\{v \mid w_{uv} > 0\}$.
+
+Here $W$ is any real matrix, and for $N = 0$ division by $0$ is read as $0$, so $d = 0$. Allowing
+this is introduced here; the page's setting, nonnegative weights with no self-loops on a strongly
+connected structure, is the intended one.
+
+Source: as defined on the repository page `fixation-prob-le-average-out-degree.md` in the folder
+`evolutionary-dynamics-on-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits J. Tkadlec, A. Pavlogiannis, K. Chatterjee
+and M. A. Nowak, "Limits on amplifiers of natural selection under death-Birth updating", PLoS
+Comput. Biol. 16 (2020) e1007494 (Lemma 1; proof in S1 Appendix) (not read; unverified). -/
 noncomputable def averageOutDegree (W : Matrix V V ℝ) : ℝ :=
   (∑ u, (#{v | 0 < W u v} : ℝ)) / Fintype.card V
 

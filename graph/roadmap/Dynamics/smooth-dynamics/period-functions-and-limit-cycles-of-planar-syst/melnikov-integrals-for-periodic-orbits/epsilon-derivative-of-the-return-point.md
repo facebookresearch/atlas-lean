@@ -28,12 +28,11 @@ $$
 
 - [Jacobian matrix](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 - [Transverse component of the variational solution after one period](transverse-component-of-the-variational-solution.md)
-
-## Expansion
-
-- Prove that differentiating $P_\Sigma(x, \varepsilon) - x = \Phi(\tau(x, \varepsilon), x, \varepsilon) - x$ with respect to $\varepsilon$ at $\varepsilon = 0$ gives $\partial_\varepsilon \tau(x, 0) f(x) + \partial_\varepsilon \Phi(T(x), x, \varepsilon)|_{\varepsilon=0}$ (Teschl, 2012, §12.4, (12.53), p. 326).
-- Prove that for every time $t$ in the existence interval of $x(t)$, the derivative $x_\varepsilon(t) = \partial_\varepsilon \Phi(t, x, \varepsilon)|_{\varepsilon=0}$ solves the inhomogeneous variational equation $\dot x_\varepsilon(t) = A(t)x_\varepsilon(t) + g(x(t), 0)$ with $x_\varepsilon(0) = 0$, where $A(t)$ is the [Jacobian matrix](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md) of $f$ at $x(t)$ (stated without proof in Teschl, 2012, §12.4, (12.54), p. 326).
-- Prove that $x_\varepsilon(T(x)) = \bigl(N(x) + \alpha_x(T(x)) M(x)\bigr) f(x) + M(x) f^\perp(x)$ ([Transverse component of the variational solution after one period](transverse-component-of-the-variational-solution.md)).
+- [The flow domain is open](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/is-open-maximal-mflow-domain.md), for solutions that exist over one period near the orbit.
+- [Joint differentiability of the solutions](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-fderiv-at-solutions.md), with $\varepsilon$ as an extra constant coordinate.
+- [The derivative solves the variational equation](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-deriv-at-fderiv-solutions-apply.md), in the direction of $\varepsilon$.
+- [Variation of constants for time-varying linear systems](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md), for the uniqueness of the first variation.
+- [Fréchet derivative of a composition](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md), for the return point as a function of $\varepsilon$.
 
 ## Sources
 

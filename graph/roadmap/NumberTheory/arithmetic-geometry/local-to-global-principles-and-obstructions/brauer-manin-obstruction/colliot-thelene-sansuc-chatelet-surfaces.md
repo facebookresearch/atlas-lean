@@ -8,34 +8,41 @@ $$
 y^2 - a z^2 = P(t).
 $$
 
-Then:
+Write $\operatorname{Br}_0(X)$ for the image of $\operatorname{Br}(K)$ in $\operatorname{Br}(X)$ and
+$\operatorname{Br}_1(X)$ for the kernel of restriction to an algebraic closure of $K$.
+The closure below is taken in the product topology on $X(\mathbb A_K)=\prod_v X(K_v)$,
+where $v$ runs over all places of $K$ and $K_v$ denotes the completion at $v$. Then:
 
 1. $\operatorname{Br}(X) = \operatorname{Br}_1(X)$ and $\operatorname{Br}(X)/\operatorname{Br}_0(X)$ is a finite $2$-torsion group (trivial if $P$ is irreducible, and of order at most $4$ in general);
 2. the diagonal image of $X(K)$ is dense in $X(\mathbb{A}_K)^{\operatorname{Br}}$:
 
-$$
-\overline{X(K)} = X(\mathbb{A}_K)^{\operatorname{Br}} = X(\mathbb{A}_K)^{\operatorname{Br}_1};
-$$
+    $$
+    \overline{X(K)} = X(\mathbb{A}_K)^{\operatorname{Br}} = X(\mathbb{A}_K)^{\operatorname{Br}_1};
+    $$
 
 3. in particular, $X(K) \ne \emptyset$ if and only if $X(\mathbb{A}_K)^{\operatorname{Br}} \ne \emptyset$.
 
 ## Expansion
 
-This landmark result proved the Hasse principle and weak approximation modulo Brauer–Manin for Châtelet surfaces by reducing via descent to complete intersections of two quadrics. A complete expansion requires:
-
-- computation of $\operatorname{Pic}(\overline{X})$ and $H^1(K, \operatorname{Pic}(\overline{X}))$ for conic bundles with at most $4$ degenerate geometric fibers;
-- explicit equations of the universal torsors of Châtelet surfaces as open subsets of intersections of two quadrics in $\mathbb{P}^n$ ($n \ge 5$) containing a pair of conjugate lines;
-- the Hasse principle and weak approximation for such intersections of two quadrics (Colliot-Thélène–Sansuc–Swinnerton-Dyer 1987, Parts I and II).
+- Geometric rationality of the smooth projective model.
+- Freeness and finite rank of the geometric Picard group of the conic bundle model.
+- The description of universal torsors on this model in terms of intersections of two quadrics containing a pair of conjugate lines.
+- The Hasse principle for the smooth loci of the intersections arising in this description.
+- Weak approximation on the smooth loci of these intersections with a smooth rational point.
+- Birational invariance of Brauer–Manin density among smooth projective models.
 
 ## Depends on
 
-- [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md)
-- [Hochschild–Serre algebraic Brauer isomorphism](../hasse-principle-and-brauer-groups/hochschild-serre-algebraic-brauer-isomorphism.md)
-- [Hasse–Minkowski theorem over number fields](../hasse-principle-and-brauer-groups/hasse-minkowski-over-number-fields.md)
+- [Châtelet surfaces over a number field](chatelet-surface.md)
+- [Cohomological Brauer groups and the algebraic filtration](../hasse-principle-and-brauer-groups/cohomological-brauer-group-of-a-scheme.md)
+- [Manin's Brauer–Manin pairing and Brauer–Manin set](brauer-manin-pairing.md)
 
 ## Proof depends on
 
+- [Brauer quotients of Châtelet surfaces under field extension](chatelet-brauer-quotients.md)
+- [Unramified Brauer group and birational invariance](../hasse-principle-and-brauer-groups/unramified-brauer-group-and-birational-invariance.md)
 - [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md)
+- [Adelic images of universal torsors and the algebraic Brauer–Manin set](../descent-and-etale-brauer-manin/universal-torsor-images.md)
 - [Hasse–Minkowski theorem over number fields](../hasse-principle-and-brauer-groups/hasse-minkowski-over-number-fields.md)
 
 ## Sources

@@ -14,13 +14,6 @@ For finite simple undirected graphs $G,H$ of the same positive order, the follow
 ## Proof depends on
 
 - [Counting equivalence and equivalent stable partitions](counting-partitions.md)
-- The matching of partition blocks by a doubly stochastic matrix and the stability of the induced partitions.
-
-## Expansion
-
-Separate the block-constant construction of a solution from the converse argument with
-$XX^{\mathsf T}$ and $X^{\mathsf T}X$, where $X$ is the given solution. The latter needs
-agreement of the class sizes and of the neighbor counts, not just stability in each graph.
 
 ## Sources
 

@@ -16,6 +16,7 @@ public import MathlibExt.InformationTheory.VectorGaussianKL
 public import Mathlib.InformationTheory.KullbackLeibler.ChainRule
 public import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 public import Mathlib.Probability.Distributions.Gaussian.Real
+import MathlibExt.InformationTheory.ConditionalKLDivergence
 
 /-!
 # Scalar Gaussian coordinates
@@ -269,20 +270,8 @@ theorem memLp_of_scalarPowerBound {Ω : Type*} {mΩ : MeasurableSpace Ω}
 processing in both directions along the invertible coordinate map. -/
 theorem klDiv_map_scalarCoord (μ ν : Measure ℝ)
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
-    klDiv (μ.map scalarCoord) (ν.map scalarCoord) = klDiv μ ν := by
-  have hμ : (μ.map scalarCoord).map scalarCoordInv = μ := by
-    rw [Measure.map_map measurable_scalarCoordInv measurable_scalarCoord]
-    have hc : scalarCoordInv ∘ scalarCoord = id := funext scalarCoordInv_scalarCoord
-    rw [hc, Measure.map_id]
-  have hν : (ν.map scalarCoord).map scalarCoordInv = ν := by
-    rw [Measure.map_map measurable_scalarCoordInv measurable_scalarCoord]
-    have hc : scalarCoordInv ∘ scalarCoord = id := funext scalarCoordInv_scalarCoord
-    rw [hc, Measure.map_id]
-  have h1 := InformationTheory.klDiv_map_le μ ν measurable_scalarCoord
-  have h2 := InformationTheory.klDiv_map_le (μ.map scalarCoord) (ν.map scalarCoord)
-    measurable_scalarCoordInv
-  rw [hμ, hν] at h2
-  exact le_antisymm h1 h2
+    klDiv (μ.map scalarCoord) (ν.map scalarCoord) = klDiv μ ν :=
+  klDiv_map_measurableEquiv lineIsometry.toHomeomorph.toMeasurableEquiv μ ν
 
 /-- Pair divergence transport: embedding both coordinates of both joint laws does not change
 Kullback-Leibler divergence. -/
@@ -290,25 +279,8 @@ theorem klDiv_map_scalarCoordPair (μ ν : Measure (ℝ × ℝ))
     [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     klDiv (μ.map (Prod.map scalarCoord scalarCoord))
         (ν.map (Prod.map scalarCoord scalarCoord)) = klDiv μ ν := by
-  have hsc : Measurable (Prod.map scalarCoord scalarCoord) :=
-    measurable_scalarCoord.prodMap measurable_scalarCoord
-  have hsi : Measurable (Prod.map scalarCoordInv scalarCoordInv) :=
-    measurable_scalarCoordInv.prodMap measurable_scalarCoordInv
-  have hc : (Prod.map scalarCoordInv scalarCoordInv) ∘ (Prod.map scalarCoord scalarCoord)
-      = id := by
-    funext ⟨a, b⟩
-    exact Prod.ext (scalarCoordInv_scalarCoord a) (scalarCoordInv_scalarCoord b)
-  have hμ : (μ.map (Prod.map scalarCoord scalarCoord)).map
-      (Prod.map scalarCoordInv scalarCoordInv) = μ := by
-    rw [Measure.map_map hsi hsc, hc, Measure.map_id]
-  have hν : (ν.map (Prod.map scalarCoord scalarCoord)).map
-      (Prod.map scalarCoordInv scalarCoordInv) = ν := by
-    rw [Measure.map_map hsi hsc, hc, Measure.map_id]
-  have h1 := InformationTheory.klDiv_map_le μ ν hsc
-  have h2 := InformationTheory.klDiv_map_le (μ.map (Prod.map scalarCoord scalarCoord))
-    (ν.map (Prod.map scalarCoord scalarCoord)) hsi
-  rw [hμ, hν] at h2
-  exact le_antisymm h1 h2
+  let e := lineIsometry.toHomeomorph.toMeasurableEquiv
+  exact klDiv_map_measurableEquiv (e.prodCongr e) μ ν
 
 /-- Mutual-information transport: embedding both coordinates does not change mutual information in
 bits, including the top value, by data processing in both directions and symmetry. -/

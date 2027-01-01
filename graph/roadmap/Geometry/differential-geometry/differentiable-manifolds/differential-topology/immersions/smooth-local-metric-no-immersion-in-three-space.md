@@ -22,3 +22,4 @@ Check that the obstructing data are smooth at the origin and form a strictly pos
 ## Sources
 
 - OpenAI Math, [`exists_local_metric_without_local_immersion`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/IsometricImmersion.lean#L46-L57) (statement and local definitions).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

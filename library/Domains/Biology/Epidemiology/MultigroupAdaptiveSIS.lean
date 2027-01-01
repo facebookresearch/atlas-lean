@@ -488,9 +488,6 @@ private theorem relaxTarget_mem {c : ℝ × ℝ × ℝ} (hc : c ∈ Icc (0 : ℝ
   linarith
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem relaxTarget_zero (i j : ι) : p.relaxTarget 0 i j = p.zDFE i j := rfl
-
-omit [Fintype ι] [DecidableEq ι] in
 private theorem relaxRate_zero_pos (i j : ι) : 0 < p.relaxRate 0 i j := p.rate_pos i j
 
 omit [DecidableEq ι] in

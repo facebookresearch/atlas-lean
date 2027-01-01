@@ -29,7 +29,7 @@ on one fewer observation.
 
 ## Main results
 
-- `integral_leaveOneOutError_eq_integral_risk`: for a permutation-invariant learner and i.i.d.
+- `integral_leaveOneOutError_eq_integral_risk`: for any learner `A` and i.i.d.
   observations with law `D`, the expected leave-one-out error on `n + 1` observations is the
   expected population risk of the learner trained on `n` observations.
 
@@ -110,7 +110,8 @@ private theorem integral_looSummand_eq {X Y : Type*} [MeasurableSpace X] [Measur
           integral_prod_symm _ (integrable_splitLoss n A D hmeas)
       _ = ∫ T, risk zeroOneLoss D (A n T) ∂(Measure.pi fun _ : Fin n => D) := rfl
 
-/-- **Expected leave-one-out error.** For a permutation-invariant learner and i.i.d.
+/-- **Expected leave-one-out error.** For any learner `A` (permutation invariance is not needed)
+and i.i.d.
 labelled observations with law `D`, the expected leave-one-out error on `n + 1` observations
 is the expected population risk of the learner trained on `n` observations.
 
@@ -120,17 +121,17 @@ observation.
 Source: I. Aden-Ali, Y. Cherapanamjeri, A. Shetty and N. Zhivotovskiy,
 *Optimal PAC Bounds without Uniform Convergence*, FOCS (2023), arXiv:2304.09167,
 Section 2.2, Assumptions 2.1 and 2.3. Remark 2.2, Eq. (1), gives the related upper bound
-`M_{n+1}/(n+1)` on the expected risk, not this equality. -/
+`M_{n+1}/(n+1)` on the expected risk, not this equality.
+The source assumes a permutation-invariant learner; the equality for any learner (using i.i.d.
+product symmetry of the sample) is derived here. -/
 public theorem integral_leaveOneOutError_eq_integral_risk {X Y : Type*}
     [MeasurableSpace X] [MeasurableSpace Y] (n : ℕ)
-    (A : ∀ m : ℕ, (Fin m → X × Y) → X → Y) (hperm : IsPermutationInvariant A)
+    (A : ∀ m : ℕ, (Fin m → X × Y) → X → Y)
     (D : Measure (X × Y)) [IsProbabilityMeasure D]
     (hmeas : Measurable fun p : (Fin n → X × Y) × (X × Y) =>
       zeroOneLoss (A n p.1) p.2) :
     (∫ S, leaveOneOutError (A n) S ∂Measure.pi (fun _ : Fin (n + 1) => D)) =
       ∫ T, risk zeroOneLoss D (A n T) ∂Measure.pi (fun _ : Fin n => D) := by
-  -- Every summand already equals the risk integral, so permutation invariance is unused.
-  have _ := hperm
   have hsum : (∫ S, ∑ i, zeroOneLoss (A n (i.removeNth S)) (S i)
       ∂(Measure.pi fun _ : Fin (n + 1) => D))
       = ∑ i, ∫ S, zeroOneLoss (A n (i.removeNth S)) (S i)

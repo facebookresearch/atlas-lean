@@ -17,5 +17,8 @@
 - [Betti numbers do not depend on the choice of base change data](multigraded-betti-number-eq-of-base-chan.md)
 - [Existence of finite multigraded free resolutions](exists-finite-multigraded-free-resolutio.md)
 - [Finite support of the multigraded Poincaré coefficients](multigraded-poincare-coefficients-has-fi.md)
+- [Maps preserving the coordinate axes and graphs of operators](maps-preserving-coordinate-axes-and-graphs.md)
+- [A bigraded resolution from consecutive complementary subspaces](resolution-from-consecutive-complementary-subspaces.md)
+- [Loop quiver representations with fixed bigraded Betti numbers](loop-quivers-with-fixed-betti-numbers.md)
 - [Base change of a homogeneous element along zero evaluation](base-change-mem-degree-span.md)
 - [The base-changed differential preserves multidegree](base-changed-differential-preserves-degr.md)

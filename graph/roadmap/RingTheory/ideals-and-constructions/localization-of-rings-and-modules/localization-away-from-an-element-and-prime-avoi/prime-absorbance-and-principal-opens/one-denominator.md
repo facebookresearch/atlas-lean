@@ -11,6 +11,9 @@ is an isomorphism. The target inverts all elements outside $\mathfrak p$; the ma
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../../Algebra/modules/module-localization.md)
 - [Prime ideal of a commutative ring](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Localization at a prime ideal](../../localization-at-a-prime-ideal/localization-at-a-prime-ideal.md)
+- [Lifting a homomorphism through a localization](../../lift-from-localization.md)
+- [Maps under a base ring as algebra homomorphisms](../../../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/maps-under-a-base-ring-as-algebra-homomorphisms/statement.md)
 
 ## Proof depends on
 
@@ -19,10 +22,10 @@ is an isomorphism. The target inverts all elements outside $\mathfrak p$; the ma
 - [Every proper ideal of a commutative ring lies in a maximal ideal](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md)
 - [Every maximal ideal of a commutative ring is prime](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md)
 - [Avoiding a prime and its contraction](../prime-spectrum-not-mem-comap-as-ideal-if.md)
-
-## Expansion
-
-The forward direction needs the unit criterion in $R[1/f]$ and the universal property of localization at $R\setminus\mathfrak p$: once the images of all those denominators are units, obtain a map $R_{\mathfrak p}\to R[1/f]$ and use uniqueness to identify it as the inverse of the canonical map. For the converse, identify the two images on prime spectra by contraction.
+- [Which elements become units?](../../../../../GroupTheory/semigroups-and-monoids/monoid-localization-and-group-completion/a-divisibility-criterion-in-monoid-localizations/which-elements-become-units.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
+- [Homomorphisms out of a localization are determined on the base](../../ring-hom-ext.md)
+- [The preimage of a prime ideal under a ring homomorphism is prime](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/preimage-of-prime-ideal.md)
 
 ## Sources
 

@@ -150,41 +150,11 @@ private theorem kak_bowtie_slice_volume_le (c a u₁ u₂ s : ℝ) (hle : u₁ �
       ≤ ENNReal.ofReal ((u₂ - u₁) * |s - a|) := by
   have hsub : {x : ℝ | (x, s) ∈ kakBowtie c a u₁ u₂}
       ⊆ Set.uIcc (c + u₁ * (s - a)) (c + u₂ * (s - a)) := by
-    intro x hx
-    unfold kakBowtie at hx
-    obtain ⟨⟨u, t⟩, ⟨hu, ht⟩, hxt⟩ := hx
-    have huI : u₁ ≤ u ∧ u ≤ u₂ := hu
-    have htI : (0 : ℝ) ≤ t ∧ t ≤ 1 := ht
-    have hxt' : (c + u * (t - a), t) = (x, s) := hxt
-    have ht1 : t = s := (Prod.ext_iff.mp hxt').2
-    have hx1 : c + u * (t - a) = x := (Prod.ext_iff.mp hxt').1
-    rw [Set.mem_uIcc]
-    by_cases hsa : 0 ≤ s - a
-    · left
-      have e1 : c + u₁ * (s - a) ≤ x := by
-        rw [← hx1, ht1]
-        have : u₁ * (s - a) ≤ u * (s - a) :=
-          mul_le_mul_of_nonneg_right huI.1 hsa
-        linarith
-      have e2 : x ≤ c + u₂ * (s - a) := by
-        rw [← hx1, ht1]
-        have : u * (s - a) ≤ u₂ * (s - a) :=
-          mul_le_mul_of_nonneg_right huI.2 hsa
-        linarith
-      exact ⟨e1, e2⟩
-    · right
-      have hsa : s - a < 0 := lt_of_not_ge hsa
-      have e1 : c + u₂ * (s - a) ≤ x := by
-        rw [← hx1, ht1]
-        have : u₂ * (s - a) ≤ u * (s - a) :=
-          mul_le_mul_of_nonpos_right huI.2 hsa.le
-        linarith
-      have e2 : x ≤ c + u₁ * (s - a) := by
-        rw [← hx1, ht1]
-        have : u * (s - a) ≤ u₁ * (s - a) :=
-          mul_le_mul_of_nonpos_right huI.1 hsa.le
-        linarith
-      exact ⟨e1, e2⟩
+    rintro x ⟨⟨u, t⟩, ⟨hu, _⟩, h⟩
+    change (c + u * (t - a), t) = (x, s) at h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+    rw [← Set.image_const_add_uIcc, ← Set.image_mul_const_uIcc]
+    exact ⟨_, ⟨u, Set.Icc_subset_uIcc hu, rfl⟩, rfl⟩
   calc volume {x : ℝ | (x, s) ∈ kakBowtie c a u₁ u₂}
       ≤ volume (Set.uIcc (c + u₁ * (s - a)) (c + u₂ * (s - a))) :=
         measure_mono hsub
@@ -221,102 +191,28 @@ private theorem kak_slope_step {N : ℕ} (hN : 1 ≤ N) (k : ℕ) :
   field_simp
   ring
 
+/-- For a real sequence $f$ and a positive integer $N$, every real $u$ with
+$f(0) \le u \le f(N)$ satisfies $f(k) \le u \le f(k+1)$ for some $0 \le k < N$. -/
+private theorem kak_grid_cover (f : ℕ → ℝ) {N : ℕ} (hN : 1 ≤ N) {u : ℝ}
+    (h₀ : f 0 ≤ u) (h₁ : u ≤ f N) : ∃ k < N, f k ≤ u ∧ u ≤ f (k + 1) := by
+  induction N, hN using Nat.le_induction with
+  | base => exact ⟨0, Nat.zero_lt_one, h₀, h₁⟩
+  | succ n _ ih =>
+    rcases le_total (f n) u with h | h
+    · exact ⟨n, Nat.lt_succ_self n, h, h₁⟩
+    · obtain ⟨k, hk, hk₁, hk₂⟩ := ih h
+      exact ⟨k, Nat.lt_succ_of_lt hk, hk₁, hk₂⟩
+
 /-- Every `u ∈ [-1,1]` sits between consecutive grid points. -/
 private theorem kak_slope_cover {N : ℕ} (hN : 1 ≤ N) {u : ℝ}
     (hu : u ∈ Set.Icc (-1 : ℝ) 1) :
     ∃ k : ℕ, k < N ∧ kakSlope N k ≤ u ∧ u ≤ kakSlope N (k + 1) := by
-  rw [Set.mem_Icc] at hu
-  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (by omega : 0 < N)
-  have hNne : (N : ℝ) ≠ 0 := ne_of_gt hNpos
-  set r : ℝ := (u + 1) * (N : ℝ) / 2 with hr
-  have hr0 : 0 ≤ r := by
-    rw [hr]
-    exact div_nonneg (mul_nonneg (by linarith [hu.1]) (Nat.cast_nonneg _))
-      (by norm_num)
-  have hfloor : (⌊r⌋₊ : ℝ) ≤ r := Nat.floor_le hr0
-  have hceil : r < (⌊r⌋₊ : ℝ) + 1 := Nat.lt_floor_add_one r
-  by_cases hj : ⌊r⌋₊ < N
-  · refine ⟨⌊r⌋₊, hj, ?_, ?_⟩
-    · unfold kakSlope
-      have h1 : 2 * (⌊r⌋₊ : ℝ) / (N : ℝ) ≤ u + 1 := by
-        rw [div_le_iff₀ hNpos]
-        have : (⌊r⌋₊ : ℝ) * 2 ≤ (u + 1) * (N : ℝ) := by
-          have hrw : r * 2 = (u + 1) * (N : ℝ) := by rw [hr]; ring
-          nlinarith [hfloor]
-        nlinarith
-      linarith
-    · unfold kakSlope
-      have h1 : u + 1 ≤ 2 * ((⌊r⌋₊ : ℝ) + 1) / (N : ℝ) := by
-        rw [le_div_iff₀ hNpos]
-        have hrw : r * 2 = (u + 1) * (N : ℝ) := by rw [hr]; ring
-        have : (u + 1) * (N : ℝ) ≤ ((⌊r⌋₊ : ℝ) + 1) * 2 := by nlinarith [hceil]
-        nlinarith
-      have hcast : ((⌊r⌋₊ + 1 : ℕ) : ℝ) = (⌊r⌋₊ : ℝ) + 1 := by
-        rw [Nat.cast_add, Nat.cast_one]
-      rw [hcast] at *
-      linarith
-  · have hj' : N ≤ ⌊r⌋₊ := le_of_not_gt hj
-    refine ⟨N - 1, Nat.sub_lt (by omega : 0 < N) (by norm_num), ?_, ?_⟩
-    · have hNM : ((N - 1 : ℕ) : ℝ) = (N : ℝ) - 1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ N)]
-        norm_num
-      unfold kakSlope
-      rw [hNM]
-      have h1 : 2 * ((N : ℝ) - 1) / (N : ℝ) ≤ u + 1 := by
-        rw [div_le_iff₀ hNpos]
-        have hNr : (N : ℝ) ≤ r := le_trans (by exact_mod_cast hj') hfloor
-        have hrw : r * 2 = (u + 1) * (N : ℝ) := by rw [hr]; ring
-        nlinarith [hNr]
-      linarith
-    · have hkk : N - 1 + 1 = N := Nat.sub_add_cancel hN
-      rw [hkk]
-      unfold kakSlope
-      have h2N : 2 * (N : ℝ) / (N : ℝ) = 2 := by rw [div_eq_iff hNne]
-      have hgoal : (-1 : ℝ) + 2 * (N : ℝ) / (N : ℝ) = 1 := by
-        linear_combination h2N
-      rw [hgoal]
-      exact hu.2
-
-/-- Hausdorff limits contain limits of points. -/
-private theorem kak_mem_of_tendsto {α : Type*} [MetricSpace α]
-    {Q : ℕ → TopologicalSpace.NonemptyCompacts α} {P : TopologicalSpace.NonemptyCompacts α}
-    (hQ : Filter.Tendsto Q Filter.atTop (nhds P))
-    {y : ℕ → α} (hy : ∀ n, y n ∈ (Q n : Set α)) {z : α}
-    (hz : Filter.Tendsto y Filter.atTop (nhds z)) :
-    z ∈ (P : Set α) := by
-  have hPne := P.nonempty
-  have hfin : ∀ n, Metric.hausdorffEDist (Q n : Set α) (P : Set α) ≠ ⊤ := fun n =>
-    Metric.hausdorffEDist_ne_top_of_nonempty_of_bounded (Q n).nonempty hPne
-      (Q n).isCompact.isBounded P.isCompact.isBounded
-  have hH : Filter.Tendsto (fun n => Metric.hausdorffDist (Q n : Set α) (P : Set α))
-      Filter.atTop (nhds 0) := by
-    have h0 : Filter.Tendsto (fun n => dist (Q n) P) Filter.atTop (nhds 0) :=
-      tendsto_iff_dist_tendsto_zero.mp hQ
-    simpa [TopologicalSpace.NonemptyCompacts.dist_eq] using h0
-  have hD : Filter.Tendsto (fun n => dist z (y n)) Filter.atTop (nhds 0) := by
-    have h0 : Filter.Tendsto (fun n => dist (y n) z) Filter.atTop (nhds 0) :=
-      tendsto_iff_dist_tendsto_zero.mp hz
-    simpa [dist_comm] using h0
-  have hbound : ∀ n, Metric.infDist z (P : Set α)
-      ≤ dist z (y n) + Metric.hausdorffDist (Q n : Set α) (P : Set α) := by
-    intro n
-    calc Metric.infDist z (P : Set α)
-        ≤ Metric.infDist z (Q n : Set α)
-            + Metric.hausdorffDist (Q n : Set α) (P : Set α) :=
-          Metric.infDist_le_infDist_add_hausdorffDist (hfin n)
-      _ ≤ dist z (y n) + Metric.hausdorffDist (Q n : Set α) (P : Set α) :=
-          add_le_add_left (Metric.infDist_le_dist_of_mem (hy n)) _
-  have hsum : Filter.Tendsto
-      (fun n => dist z (y n) + Metric.hausdorffDist (Q n : Set α) (P : Set α))
-      Filter.atTop (nhds (0 + 0)) := hD.add hH
-  rw [add_zero] at hsum
-  have hle : Metric.infDist z (P : Set α) ≤ 0 :=
-    le_of_tendsto_of_tendsto' tendsto_const_nhds hsum hbound
-  have h0 : Metric.infDist z (P : Set α) = 0 :=
-    le_antisymm hle Metric.infDist_nonneg
-  have hmem : z ∈ closure (P : Set α) :=
-    (Metric.mem_closure_iff_infDist_zero hPne).mpr h0
-  rwa [P.isCompact.isClosed.closure_eq] at hmem
+  apply kak_grid_cover (kakSlope N) hN
+  · simpa [kakSlope] using hu.1
+  · have hNne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hN)
+    rw [kakSlope, mul_div_cancel_right₀ _ hNne]
+    norm_num
+    exact hu.2
 
 /-- Volume of the intersection is upper semicontinuous in `P`. -/
 private theorem kak_isOpen_volume_inter_lt (C : Set (ℝ × ℝ)) (c : ℝ≥0∞) :
@@ -346,17 +242,9 @@ private theorem kak_isOpen_volume_inter_lt (C : Set (ℝ × ℝ)) (c : ℝ≥0�
     exact half_lt_self hεpos
   have hQP : (Q : Set (ℝ × ℝ)) ⊆ Metric.cthickening (ε / 2) (P : Set (ℝ × ℝ)) := by
     intro q hq
-    have hfin : Metric.hausdorffEDist (Q : Set (ℝ × ℝ)) (P : Set (ℝ × ℝ)) ≠ ⊤ :=
-      Metric.hausdorffEDist_ne_top_of_nonempty_of_bounded Q.nonempty P.nonempty
-        Q.isCompact.isBounded P.isCompact.isBounded
-    have hH : Metric.hausdorffDist (Q : Set (ℝ × ℝ)) (P : Set (ℝ × ℝ)) < ε / 2 := by
-      have hdist : dist Q P < ε / 2 := hQ
-      rwa [TopologicalSpace.NonemptyCompacts.dist_eq] at hdist
-    have hinf : Metric.infDist q (P : Set (ℝ × ℝ)) < ε / 2 :=
-      lt_of_le_of_lt (Metric.infDist_le_hausdorffDist_of_mem hq hfin) hH
-    have hmem : q ∈ Metric.thickening (ε / 2) (P : Set (ℝ × ℝ)) :=
-      (Metric.mem_thickening_iff_infDist_lt P.nonempty).mpr hinf
-    exact Metric.thickening_subset_cthickening _ _ hmem
+    apply Metric.mem_cthickening_iff.mpr
+    exact (Metric.infEDist_le_hausdorffEDist_of_mem hq).trans
+      ((edist_le_ofReal (half_pos hεpos).le).mpr (Metric.mem_ball.mp hQ).le)
   calc volume ((Q : Set (ℝ × ℝ)) ∩ C)
       ≤ volume (Metric.cthickening (ε / 2) (P : Set (ℝ × ℝ)) ∩ C) :=
         measure_mono (Set.inter_subset_inter hQP (fun x hx => hx))
@@ -389,26 +277,13 @@ private theorem kak_isClosed_kakeyaFamily : IsClosed kakFamily := by
     intro n
     have h := hxseg n 0 (Set.mem_Icc.mpr ⟨le_rfl, zero_le_one⟩)
     simpa using h
-  have hfin : ∀ n, Metric.hausdorffEDist (Q n : Set (ℝ × ℝ)) (P : Set (ℝ × ℝ)) ≠ ⊤ :=
-    fun n => Metric.hausdorffEDist_ne_top_of_nonempty_of_bounded (Q n).nonempty
-      P.nonempty (Q n).isCompact.isBounded P.isCompact.isBounded
-  have hH : ∀ n, Metric.hausdorffDist (Q n : Set (ℝ × ℝ)) (P : Set (ℝ × ℝ)) < 1 := by
-    intro n
-    have h1 : (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
-      linarith
-    calc Metric.hausdorffDist (Q n : Set (ℝ × ℝ)) (P : Set (ℝ × ℝ))
-        = dist (Q n) P := TopologicalSpace.NonemptyCompacts.dist_eq.symm
-      _ < 1 / ((n : ℝ) + 1) := hQdist n
-      _ ≤ 1 := h1
   have hpt : ∀ n : ℕ, (x n, 0) ∈ Metric.cthickening 1 (P : Set (ℝ × ℝ)) := by
     intro n
-    have hinf : Metric.infDist (x n, 0) (P : Set (ℝ × ℝ)) < 1 :=
-      lt_of_le_of_lt (Metric.infDist_le_hausdorffDist_of_mem (hx0 n) (hfin n)) (hH n)
-    have hmem : (x n, 0) ∈ Metric.thickening 1 (P : Set (ℝ × ℝ)) :=
-      (Metric.mem_thickening_iff_infDist_lt P.nonempty).mpr hinf
-    exact Metric.thickening_subset_cthickening 1 _ hmem
+    have h1 : (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 :=
+      (div_le_one (by positivity)).mpr (le_add_of_nonneg_left (Nat.cast_nonneg _))
+    apply Metric.mem_cthickening_iff.mpr
+    exact (Metric.infEDist_le_hausdorffEDist_of_mem (hx0 n)).trans
+      ((edist_le_ofReal zero_le_one).mpr ((hQdist n).le.trans h1))
   obtain ⟨z, _, φ, hφmono, hφlim⟩ := (P.isCompact.cthickening).tendsto_subseq hpt
   have hQlim : Filter.Tendsto (fun k => Q (φ k)) Filter.atTop (nhds P) := by
     rw [tendsto_iff_dist_tendsto_zero]
@@ -419,11 +294,9 @@ private theorem kak_isClosed_kakeyaFamily : IsClosed kakFamily := by
   have hfst : Filter.Tendsto (fun k => x (φ k)) Filter.atTop (nhds z.1) :=
     (continuous_fst.tendsto z).comp hφlim
   refine ⟨z.1, fun t ht => ?_⟩
-  refine kak_mem_of_tendsto (Q := fun k => Q (φ k)) hQlim
-    (y := fun k => (x (φ k) + u * t, t)) ?_ ?_
-  · intro k
-    exact hxseg (φ k) t ht
-  · exact (hfst.add tendsto_const_nhds).prodMk_nhds tendsto_const_nhds
+  exact TopologicalSpace.NonemptyCompacts.isClosed_setOfPred_mem.mem_of_tendsto
+    (((hfst.add tendsto_const_nhds).prodMk_nhds tendsto_const_nhds).prodMk_nhds hQlim)
+    (.of_forall fun k => hxseg (φ k) t ht)
 
 /-- The Kakeya family is nonempty (filled triangle). -/
 private theorem kak_kakeyaFamily_nonempty :
@@ -694,31 +567,11 @@ private theorem kak_volume_le_sum_slabs (A : Set (ℝ × ℝ))
         (((i : ℝ) + 1) / ((M : ℝ) + 1))) := by
     intro p hp
     have ht := (hA hp).2
-    rw [Set.mem_Icc] at ht
-    set j : ℕ := ⌊p.2 * ((M : ℝ) + 1)⌋₊ with hj
-    have hj0 : 0 ≤ p.2 * ((M : ℝ) + 1) := mul_nonneg ht.1 hMpos.le
-    have hfloor : (j : ℝ) ≤ p.2 * ((M : ℝ) + 1) := Nat.floor_le hj0
-    have hceil : p.2 * ((M : ℝ) + 1) < (j : ℝ) + 1 := Nat.lt_floor_add_one _
-    refine Set.mem_iUnion.mpr ⟨min j M, Set.mem_iUnion.mpr ⟨?_, ?_⟩⟩
-    · exact Finset.mem_range.mpr
-        (lt_of_le_of_lt (Nat.min_le_right j M) (Nat.lt_succ_self M))
-    · refine ⟨hp, Set.mem_univ p.1, ?_⟩
-      rw [Set.mem_Icc]
-      constructor
-      · rw [div_le_iff₀ hMpos]
-        have hmin : ((min j M : ℕ) : ℝ) ≤ (j : ℝ) := by
-          exact_mod_cast min_le_left j M
-        exact le_trans hmin hfloor
-      · rw [le_div_iff₀ hMpos]
-        by_cases hjm : j ≤ M
-        · have him : min j M = j := min_eq_left hjm
-          rw [him]
-          exact le_of_lt hceil
-        · have hlt : M < j := lt_of_not_ge hjm
-          have him : min j M = M := min_eq_right (le_of_lt hlt)
-          rw [him]
-          have hle := mul_le_mul_of_nonneg_right ht.2 hMpos.le
-          linarith
+    obtain ⟨i, hi, hlo, hhi⟩ := kak_grid_cover (fun k => (k : ℝ) / (M + 1))
+      (Nat.succ_pos M) (u := p.2) (by simpa using ht.1)
+      (by simpa [div_self hMpos.ne'] using ht.2)
+    refine Set.mem_iUnion₂.mpr ⟨i, Finset.mem_range.mpr hi, hp, Set.mem_univ _, hlo, ?_⟩
+    simpa using hhi
   calc volume A
       ≤ volume (⋃ i ∈ Finset.range (M + 1), A ∩ (Set.univ ×ˢ Set.Icc
         ((i : ℝ) / ((M : ℝ) + 1)) (((i : ℝ) + 1) / ((M : ℝ) + 1)))) :=
@@ -860,65 +713,26 @@ private theorem kak_exists_segment_of_slopes (P : Set (ℝ × ℝ))
       have hp0 : p = 0 := abs_eq_zero.mp
         (le_antisymm (by simpa using hle) (abs_nonneg _))
       simp [hp0] at hpq
-    have hp1 : |p| ≤ 1 := by
-      have h1 : p ^ 2 ≤ 1 := by nlinarith [sq_nonneg q, hpq]
-      rw [abs_le]
-      constructor <;> nlinarith [h1, sq_nonneg (p - 1), sq_nonneg (p + 1)]
     have hq1 : |q| ≤ 1 := by
-      have h1 : q ^ 2 ≤ 1 := by nlinarith [sq_nonneg p, hpq]
-      rw [abs_le]
-      constructor <;> nlinarith [h1, sq_nonneg (q - 1), sq_nonneg (q + 1)]
+      rw [abs_le_one_iff_mul_self_le_one, ← sq, ← hpq]
+      exact le_add_of_nonneg_left (sq_nonneg p)
     have habs : |p / q| ≤ 1 := by
       rw [abs_div, div_le_one (abs_pos.mpr hq0)]
       exact hle
     have huI : p / q ∈ Set.Icc (-1 : ℝ) 1 := Set.mem_Icc.mpr (abs_le.mp habs)
     obtain ⟨x, hx⟩ := hP (p / q) huI
-    have hts : ∀ t : ℝ, t * p = (p / q) * (t * q) := by
-      intro t
-      rw [div_mul_eq_mul_div, eq_div_iff hq0]
-      ring
-    by_cases hqpos : 0 < q
-    · refine ⟨(x, 0), fun t ht => ?_⟩
-      rw [Set.mem_Icc] at ht
-      have hs : t * q ∈ Set.Icc (0 : ℝ) 1 := by
-        rw [Set.mem_Icc]
-        constructor
-        · exact mul_nonneg ht.1 hqpos.le
-        · have hqle : q ≤ 1 := (abs_le.mp hq1).2
-          calc t * q ≤ 1 * q :=
-                mul_le_mul_of_nonneg_right ht.2 hqpos.le
-            _ = q := one_mul q
-            _ ≤ 1 := hqle
-      have hmem := hx (t * q) hs
-      dsimp only
-      rw [zero_add, hts t]
-      exact hmem
-    · have hqneg : q < 0 := by
-        rcases lt_or_gt_of_ne hq0 with h | h
-        · exact h
-        · exact absurd h hqpos
-      refine ⟨(x + (p / q) * (-q), -q), fun t ht => ?_⟩
-      rw [Set.mem_Icc] at ht
-      set s : ℝ := -q + t * q with hs
-      have hsI : s ∈ Set.Icc (0 : ℝ) 1 := by
-        have h1 : s = -q * (1 - t) := by rw [hs]; ring
-        have hq1' : -q ≤ 1 := by
-          have h := (abs_le.mp hq1).1
-          linarith
-        rw [Set.mem_Icc, h1]
-        constructor
-        · exact mul_nonneg (by linarith [hqneg]) (by linarith [ht.2])
-        · calc -q * (1 - t) ≤ 1 * (1 - t) :=
-              mul_le_mul_of_nonneg_right hq1' (by linarith [ht.2])
-            _ = 1 - t := one_mul _
-            _ ≤ 1 := by linarith [ht.1]
-      have hmem := hx s hsI
-      have heq1 : x + (p / q) * (-q) + t * p = x + (p / q) * s := by
-        rw [hs]
-        linear_combination hts t
-      dsimp only
-      rw [heq1]
-      exact hmem
+    -- Translate the lower endpoint of the vertical projection to zero for either sign of q.
+    refine ⟨(x + p / q * (-min 0 q), -min 0 q), fun t ht => ?_⟩
+    have htq : t * q ∈ Set.uIcc 0 q := by
+      have h : t * q ∈ (· * q) '' Set.uIcc 0 1 := ⟨t, Set.Icc_subset_uIcc ht, rfl⟩
+      rwa [Set.image_mul_const_uIcc, zero_mul, one_mul] at h
+    have hs : -min 0 q + t * q ∈ Set.Icc (0 : ℝ) 1 := by
+      rw [neg_add_eq_sub]
+      refine ⟨sub_nonneg.mpr htq.1, (sub_le_sub htq.2 le_rfl).trans ?_⟩
+      rwa [max_sub_min_eq_abs, sub_zero]
+    have hmem := hx _ hs
+    rw [mul_add, mul_left_comm (p / q) t, div_mul_cancel₀ _ hq0, ← add_assoc] at hmem
+    exact hmem
   intro p q hpq
   by_cases hle : |p| ≤ |q|
   · obtain ⟨b, hb⟩ := hcase p q hpq hle

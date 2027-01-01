@@ -41,14 +41,16 @@ theorem listSizeWord_toNat {size : Nat} (hsize : size ≤ PY_LIST_MAX) :
   norm_num [PY_LIST_MAX, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES] at hsize ⊢
   omega
 
+private theorem pySSize_nonnegative_of_toNat_le_listMax {x : PySSize}
+    (hx : x.toNat ≤ PY_LIST_MAX) : x.Nonnegative := by
+  rw [PySSize.Nonnegative, BitVec.msb_eq_false_iff_two_mul_lt]
+  exact lt_of_le_of_lt (Nat.mul_le_mul_left 2 hx) (by decide)
+
 /-- A source-admitted list length remains signed-nonnegative after conversion
 to the selected `Py_ssize_t` model. -/
 theorem listSizeWord_nonnegative {size : Nat} (hsize : size ≤ PY_LIST_MAX) :
     PySSize.Nonnegative (BitVec.ofNat 64 size) := by
-  rw [PySSize.Nonnegative, BitVec.msb_eq_false_iff_two_mul_lt]
-  rw [listSizeWord_toNat hsize]
-  norm_num [PY_LIST_MAX, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES] at hsize ⊢
-  omega
+  exact pySSize_nonnegative_of_toNat_le_listMax ((listSizeWord_toNat hsize).le.trans hsize)
 
 /-- Signed comparison agrees with natural comparison while both modeled
 `Py_ssize_t` operands are nonnegative. -/
@@ -64,11 +66,7 @@ theorem pySSize_slt_eq_nat_lt (x y : PySSize)
 nonnegative signed `Py_ssize_t`. -/
 theorem pySSize_nonnegative_of_toNat_le_maxMinrun (x : PySSize)
     (hx : x.toNat ≤ MAX_MINRUN.toNat) : x.Nonnegative := by
-  rw [PySSize.Nonnegative, BitVec.msb_eq_false_iff_two_mul_lt]
-  have hMaxMinrun : MAX_MINRUN.toNat = 64 := by decide
-  rw [hMaxMinrun] at hx
-  norm_num
-  omega
+  exact pySSize_nonnegative_of_toNat_le_listMax (hx.trans (by decide))
 
 /-! ## Initial state -/
 
@@ -110,74 +108,34 @@ theorem initialMergeState_package
     listSizeWord_toNat hsize
   have hnonnegative : listWord.Nonnegative :=
     listSizeWord_nonnegative hsize
-  have hwordMax : listWord.toNat ≤ PY_LIST_MAX := by
-    simpa [hword] using hsize
-  have htempInv := mergeInitTemp_inv (κ := κ) (ν := ν) listWord hasKeyfunc
-    hwordMax
-  have htempLive :
-      (mergeInitTemp (κ := κ) (ν := ν) listWord hasKeyfunc).storage.Live := by
-    simp [mergeInitTemp, TempStorage.Live]
-  have hstopped := minrunInit_stops_and_exponent_lt_64 listWord hnonnegative
-    hwordMax
-  refine
+  have hwordMax : listWord.toNat ≤ PY_LIST_MAX := hword.le.trans hsize
+  let temp : MergeInitTempResult κ ν := mergeInitTemp listWord hasKeyfunc
+  have htempInv : TempStorageInv temp.storage temp.alloced :=
+    mergeInitTemp_inv listWord hasKeyfunc hwordMax
+  have hinlineInv : temp.storage.cells.size = temp.alloced.toNat ∧
+      temp.storage.multiplier * temp.alloced.toNat ≤ MERGESTATE_TEMP_SIZE := htempInv
+  have hslots : temp.storage.physicalSlots ≤ MERGESTATE_TEMP_SIZE := by
+    rw [TempStorage.physicalSlots, hinlineInv.1]
+    exact hinlineInv.2
+  have hstopped := minrunInit_stops_and_exponent_lt_64 listWord hnonnegative hwordMax
+  exact
     { exactState := rfl
-      listlenRoundtrip := ?_
-      listlenNonnegative := ?_
-      basekeys := ?_
-      data := ?_
-      pending := ?_
-      pendingLayout := ?_
-      poweredPrefix := ?_
-      tempInvariant := ?_
-      tempLive := ?_
-      logicalCapacity := ?_
-      physicalSlotsBound := ?_
-      hasValues := ?_
-      valuesMode := ?_
-      comparator := ?_
-      minrunState := ?_
-      minrunStopped := ?_ }
-  · simpa [initialMergeState, minrunInitTraced, listWord] using hword
-  · simpa [initialMergeState, minrunInitTraced, listWord] using hnonnegative
-  · simp [initialMergeState]
-  · simp [initialMergeState]
-  · simp [initialMergeState]
-  · simp [PendingLayout, PendingRunsCover, initialMergeState,
-      minrunInitTraced, listWord, hword, hnonnegative]
-  · simp [PoweredPrefix, initialMergeState]
-  · simpa [initialMergeState, listWord] using htempInv
-  · simpa [initialMergeState, listWord] using htempLive
-  · exact TempStorageInv.cells_size_eq
-      (by simpa [initialMergeState, listWord] using htempInv)
-      (by simpa [initialMergeState, listWord] using htempLive)
-  · let initialized :=
-      mergeInitTemp (κ := κ) (ν := ν) listWord hasKeyfunc
-    have hinline : initialized.storage.backing = .inline := by
-      simp [initialized, mergeInitTemp]
-    have hinitializedInv :
-        TempStorageInv initialized.storage initialized.alloced := by
-      simpa [initialized] using htempInv
-    have hinlineInv :
-        initialized.storage.cells.size = initialized.alloced.toNat ∧
-          initialized.storage.multiplier * initialized.alloced.toNat ≤
-            MERGESTATE_TEMP_SIZE := by
-      simpa only [TempStorageInv, hinline] using hinitializedInv
-    have hslots :
-        initialized.storage.physicalSlots ≤ MERGESTATE_TEMP_SIZE := by
-      rw [TempStorage.physicalSlots, hinlineInv.1]
-      exact hinlineInv.2
-    have hplatform :
-        MERGESTATE_TEMP_SIZE ≤
-          PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES := by
-      norm_num [MERGESTATE_TEMP_SIZE, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES]
-    simpa [initialMergeState, listWord, initialized] using
-      hslots.trans hplatform
-  · simp [initialMergeState, mergeInitTemp]
-  · simpa [initialMergeState, mergeInitTemp] using hMode
-  · simp [initialMergeState]
-  · simp [initialMergeState, MergeState.minrunState, minrunInit,
-      minrunInitTraced]
-  · simpa [initialMergeState, listWord] using hstopped.1
+      listlenRoundtrip := hword
+      listlenNonnegative := hnonnegative
+      basekeys := rfl
+      data := rfl
+      pending := rfl
+      pendingLayout := ⟨hnonnegative, (Nat.zero_add _).le.trans hword.le, Nat.zero_le _, rfl⟩
+      poweredPrefix := Or.inl rfl
+      tempInvariant := htempInv
+      tempLive := by simp [initialMergeState, mergeInitTemp, TempStorage.Live]
+      logicalCapacity := hinlineInv.1
+      physicalSlotsBound := hslots.trans (by decide)
+      hasValues := rfl
+      valuesMode := hMode
+      comparator := rfl
+      minrunState := rfl
+      minrunStopped := hstopped.1 }
 
 /-! ## Adaptive-minrun scan invariant -/
 
@@ -264,31 +222,17 @@ theorem adaptiveMinrun_step_facts
     (hInv : AdaptiveMinrunScanInvariant listSize calls scanned state)
     (hActive : scanned < listSize.toNat) :
     AdaptiveMinrunStepFacts listSize calls scanned state := by
-  let prior := minrunNextN calls (minrunInit listSize)
-  have hstate : state = prior.state := by simpa [prior] using hInv.stateEq
+  rw [hInv.stateEq]
   have hsucc := minrunNextN_succ calls (minrunInit listSize)
-  have hnextState :
-      (minrunNext state).state =
-        (minrunNextN (calls + 1) (minrunInit listSize)).state := by
-    rw [hstate]
-    exact hsucc.1.symm
-  have houtputs :
-      (minrunNextN (calls + 1) (minrunInit listSize)).outputs =
-        (minrunNextN calls (minrunInit listSize)).outputs ++
-          [(minrunNext state).result.toNat] := by
-    rw [hstate]
-    exact hsucc.2.1
-  have hpositive : 0 < listSize.toNat := by omega
+  have hpositive : 0 < listSize.toNat := (Nat.zero_le scanned).trans_lt hActive
   have hbounds := minrunNext_after_init_bounds listSize hInv.listNonnegative
     hInv.listMax hpositive calls
-  dsimp only at hbounds
-  rw [← hstate] at hbounds
   exact
     { assertionPassed := hbounds.1
       targetPositive := hbounds.2.1
       targetMax := hbounds.2.2
-      nextState := hnextState
-      emittedOutputs := houtputs }
+      nextState := hsucc.1.symm
+      emittedOutputs := hsucc.2.1 }
 
 /-- After the caller consumes at least the emitted target, the updated
 generator state satisfies the invariant for the next scan iteration. -/

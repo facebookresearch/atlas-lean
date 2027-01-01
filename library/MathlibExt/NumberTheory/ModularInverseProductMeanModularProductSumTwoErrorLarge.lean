@@ -163,7 +163,8 @@ private lemma unit_bounds (n : ℕ) [NeZero n] (hn : 1 < n) (u : (ZMod n)ˣ) :
   let : Fact (1 < n) := ⟨hn⟩
   exact mem_Icc.mpr ⟨ZMod.val_pos.mpr (Units.ne_zero u), (ZMod.val_lt _).le⟩
 
-private lemma modularProductSum_units (n : ℕ) [NeZero n] (hn : 1 < n)
+/-- For a unit `m`, the sum `S_2(n, m)` runs over the units `u`, pairing `u` with `m * u⁻¹`. -/
+lemma modularProductSum_units (n : ℕ) [NeZero n] (hn : 1 < n)
     (m : (ZMod n)ˣ) :
     modularProductSum 2 n (m : ZMod n).val =
       ∑ u : (ZMod n)ˣ, (u : ZMod n).val * ((m * u⁻¹ : (ZMod n)ˣ) : ZMod n).val := by

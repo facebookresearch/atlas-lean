@@ -1,14 +1,17 @@
 # Finite orbits give ultimately periodic finite orbits
 
-Let $\mathcal T=(Q,\Sigma,\delta)$ be an [S-automaton](automaton-semigroups.md), and let $\alpha\in\Sigma^\omega$ have finite orbit $Q^*\circ\alpha=\{\boldsymbol q\circ\alpha\mid\boldsymbol q\in Q^*,\ \boldsymbol q\circ\alpha\text{ defined}\}$, where $\boldsymbol q\circ\alpha$ is the image of $\alpha$ under the action of the state sequence $\boldsymbol q$.
+Let $\mathcal T=(Q,\Sigma,\delta)$, with $Q$ finite and nonempty and $\Sigma$ finite, be an [S-automaton](../synchronous-transducer-state-actions/synchronous-automaton.md), and let $\alpha\in\Sigma^\omega$ have finite orbit $Q^*\circ\alpha=\{\boldsymbol q\circ\alpha\mid\boldsymbol q\in Q^*,\ \boldsymbol q\circ\alpha\text{ defined}\}$, where $\boldsymbol q\circ\alpha$ is the image of $\alpha$ under the [action](../synchronous-transducer-state-actions/state-action.md) of the state sequence $\boldsymbol q$.
 
 There exist $u\in\Sigma^*$ and $v\in\Sigma^+$ such that $Q^*\circ uv^\omega$ is finite and $v$ contains every letter that appears infinitely often in $\alpha$.
 
-If, in addition, $\mathcal T$ is [complete and reversible](automaton-semigroups.md), these $u$ and $v$ can be chosen so that $Q^*\circ v^\omega$ is finite.
+If, in addition, $\mathcal T$ is [complete](../synchronous-transducer-state-actions/complete.md) and [reversible](../synchronous-transducer-state-actions/reversible.md), these $u$ and $v$ can be chosen so that $Q^*\circ v^\omega$ is finite.
 
 ## Depends on
 
-- [Automaton semigroups and monoids](automaton-semigroups.md)
+- [Synchronous automaton](../synchronous-transducer-state-actions/synchronous-automaton.md)
+- [Complete synchronous transitions](../synchronous-transducer-state-actions/complete.md)
+- [Reversible synchronous transitions](../synchronous-transducer-state-actions/reversible.md)
+- [State action](../synchronous-transducer-state-actions/state-action.md)
 
 ## Proof depends on
 

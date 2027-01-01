@@ -18,7 +18,7 @@ The admissibility conditions matter: without them, for $\lambda > 0$ and $x > \l
 
 1. (Verification) A nonnegative $\Phi(\cdot,\alpha) \in C^2$ solving the coupled quasi-variational inequalities $\max\{\mathcal{G}\Phi, q - \Phi', \Phi' - r\} \le 0$, with $\mathcal{G}\Phi = (\mathcal{L} - \delta)\Phi + \max_{c}[p - \Phi' f]$ and $\mathcal{L}$ the generator of $(X,\Lambda)$, dominates $V$.
 2. (Linear growth) If $b(x,\alpha) \le \delta x + K$, then $V(x,\alpha) \le q x + M$ for a constant $M$.
-3. (Lipschitz bounds) $V(x,\alpha) \ge q(x-y)^+ - r(y-x)^+ + V(y,\alpha)$ for all $x, y$, and $V$ is Lipschitz.
+3. (Lipschitz bounds) $V(x,\alpha) \ge q(x-y)^+ - r(y-x)^+ + V(y,\alpha)$ for all $x, y \ge \lambda$; whenever $V$ is finite on $[\lambda,\infty) \times \mathcal{M}$ (for instance under the drift bound of item 2), $V(\cdot,\alpha)$ is Lipschitz continuous on $[\lambda,\infty)$.
 4. (Harvest above a threshold) If for some $U > \lambda$, $q(b - \delta(x - U)) + \sup_c(a_2 f - g) < 0$ on $(U,\infty)$, then $V(x,\alpha) = V(U,\alpha) + q(x - U)$ for $x > U$: it is optimal to harvest impulsively down to $U$.
 5. (Large noise) If $\lambda > 0$, $x\, b \le K(1 + x^2)$, $b q - \delta q(x - \lambda) \le K(x^{\beta} + 1)$ for some $\beta \in (0,1)$, and $|\sigma(x,\alpha)| \ge N x$, then $V(x,\alpha) \to q(x - \lambda)$ uniformly on compacts as $N \to \infty$. The same holds under $bq - \delta q(x-\lambda) \le K$ and $|\sigma| \ge N$. So under strong environmental noise it is asymptotically optimal to harvest everything above $\lambda$ at once.
 6. (Numerics) Markov chain approximation value functions $V^h$ converge to $V$ as $h \to 0$.

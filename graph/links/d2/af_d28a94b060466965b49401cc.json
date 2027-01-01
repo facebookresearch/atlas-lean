@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/lp-value.md"}], "id": "af_d28a94b060466965b49401cc", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "WantedExt.Geometry.LinearProgrammingDualSupergradientWanted.lpValue"}}]}

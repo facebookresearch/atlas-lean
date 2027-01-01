@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/convex-geometry/convex-cones/sparse-moment-cones/breakpoint-bound-for-monotone-step-functions.md"}], "id": "af_92f8b8826a103a4c25e02ded", "object": [{"location": {"declaration": "SparseMoment.monotoneStepMoments_eq_monotoneMoments_iff"}}]}

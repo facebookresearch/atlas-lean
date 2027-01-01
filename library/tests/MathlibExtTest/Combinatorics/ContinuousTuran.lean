@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.ContinuousTuran
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.MeasureTheory.Measure.Real
 
@@ -207,3 +208,61 @@ example {r c : ℝ} (hr : 0 < r) (hc : 0 < c) :
     (hpow.trans_isBigO (opxD_plus_stack_isTheta hr hc).2.symm.isBigO)
 
 end MetaMathlibExt.opxD_plus_stack_isTheta
+
+namespace MetaMathlibExt.measurePreserving_prod_prod_to_fin_three
+
+-- Listing three real coordinates as a vector keeps the volume of every measurable set.
+example {s : Set (Fin 3 → ℝ)} (hs : MeasurableSet s) :
+    volume ((fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) ⁻¹' s) = volume s :=
+  measurePreserving_prod_prod_to_fin_three.measure_preimage hs.nullMeasurableSet
+
+end MetaMathlibExt.measurePreserving_prod_prod_to_fin_three
+
+namespace MetaMathlibExt.exists_cells_of_relation_no_grid
+
+-- Equality on a two-point type has no 2 × 2 grid, so its two related pairs give two cells in
+-- {0, 1}² that contain no 2 × 2 grid.
+example : ∃ E : Finset (ℕ × ℕ), (∀ e ∈ E, e.1 < 2 ∧ e.2 < 2) ∧ E.card = 2 ∧
+    ∀ I J : Finset ℕ, I.card = 2 → J.card = 2 → ¬ I ×ˢ J ⊆ E := by
+  obtain ⟨E, hE, hcard, hfree⟩ := exists_cells_of_relation_no_grid (V := Fin 2)
+    (fun a b => a = b) (t := 2) fun A B hA hB h => by
+      obtain ⟨a₁, a₂, ha, rfl⟩ := Finset.card_eq_two.1 hA
+      obtain ⟨b, hb⟩ : B.Nonempty := Finset.card_pos.1 (by omega)
+      exact ha ((h a₁ (by simp) b hb).trans (h a₂ (by simp) b hb).symm)
+  refine ⟨E, by simpa using hE, ?_, hfree⟩
+  rw [hcard]
+  decide
+
+end MetaMathlibExt.exists_cells_of_relation_no_grid
+
+namespace MetaMathlibExt.brownQuadratic
+
+-- The form evaluates to w₀ w₁ + w₂².
+example : brownQuadratic (![1, 2, 3] : Fin 3 → ℚ) = 11 := by
+  norm_num [brownQuadratic]
+
+-- The first coordinate axis lies on the zero level set.
+example : brownQuadratic (![1, 0, 0] : Fin 3 → ℚ) = 0 := by
+  simp [brownQuadratic]
+
+end MetaMathlibExt.brownQuadratic
+
+namespace MetaMathlibExt.brownQuadratic_sub_eq_no_three_by_three
+
+-- Over the field with three elements, 2 is not a square, so the sphere of radius 2 contains no
+-- three-by-three grid of differences.
+example : ∀ A B : Finset (Fin 3 → ZMod 3), A.card = 3 → B.card = 3 →
+    ¬ ∀ a ∈ A, ∀ b ∈ B, brownQuadratic (b - a) = 2 :=
+  brownQuadratic_sub_eq_no_three_by_three (by decide) (by unfold IsSquare; decide)
+
+end MetaMathlibExt.brownQuadratic_sub_eq_no_three_by_three
+
+namespace MetaMathlibExt.le_card_brownQuadratic_sub_eq
+
+-- Over the field with three elements, every sphere carries at least 3³ · 2 · 3 = 162 ordered
+-- pairs.
+example (r : ZMod 3) : 162 ≤ (Finset.univ.filter fun ab : (Fin 3 → ZMod 3) × (Fin 3 → ZMod 3) =>
+    brownQuadratic (ab.2 - ab.1) = r).card := by
+  simpa [ZMod.card] using le_card_brownQuadratic_sub_eq r
+
+end MetaMathlibExt.le_card_brownQuadratic_sub_eq

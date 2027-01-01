@@ -3,6 +3,8 @@
 ## Recognizing local rings
 
 - [The nonunit ideal criterion for a local ring](nonunit-ideal-criterion.md)
+- [A local ring is arithmetical exactly when its principal ideals form a chain](arithmetical-local-rings-are-chained.md)
+- [A commutative semiring with a unique maximal ideal is local](unique-maximal-ideal-implies-locality.md)
 - [Testing locality on one plus a maximal ideal](one-plus-maximal-ideal-criterion.md)
 - [A unit test for locality using complementary elements](unit-or-one-minus-unit-test.md)
 - [The Jacobson radical of a local ring is its maximal ideal](jacobson-radical-of-a-local-ring.md)
@@ -17,6 +19,7 @@
 
 ## Local rings, quotients and residue fields
 
+- [Detecting nonlocal rings](detecting-nonlocal-rings/README.md)
 - [Characteristic of the residue field of a local ring](char-p-residue-field-of-nat-cast-mem-max.md)
 - [The residue field at a prime ideal](residue-field-at-a-prime-ideal/README.md)
 - [Idealizing a vector space over the residue field](idealizations-over-the-residue-field/README.md)

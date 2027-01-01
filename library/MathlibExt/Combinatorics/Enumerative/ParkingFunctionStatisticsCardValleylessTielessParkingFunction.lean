@@ -22,6 +22,13 @@ The prepend and flick bijections reduce the count of valleyless-tieless parking 
 of positive length to endpoint counts of peakless-tieless parking functions. Those counts
 and the explicit Fine-number sum satisfy the same recurrence with Catalan numbers.
 
+The same reduction proves `MetaMathlibExt.card_peakless_tieless_first_lt_last`: for every `n`, the
+peakless-tieless parking functions of length `n + 1` whose first entry is below the last are
+counted by the Fine number `F(n + 1)`. For `n = 0` both sides vanish. For `n ≥ 1`, prepending `1`
+and flicking around the largest entry map the valleyless-tieless parking functions of length `n`
+bijectively onto the peakless-tieless ones of length `n + 1` with first entry above the last, and
+reversal exchanges the two strict endpoint inequalities.
+
 Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
 Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
 Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6 (arXiv:2312.16786).
@@ -152,68 +159,46 @@ private lemma ends_succ (n : ℕ) (r : Fin (n + 1) → Fin (n + 1) → Prop)
     [DecidableRel r] :
     ptpfEnds (n + 1) r =
       ((ptpfSet (n + 1)).filter (fun f => r (f 0) (f (Fin.last n)))).card := by
-  congr 1
-  ext f
-  simp only [Finset.mem_filter]
-  refine and_congr_right fun _ => ⟨?_, fun h => ⟨0, Fin.last n, rfl, rfl, h⟩⟩
+  refine congrArg Finset.card (Finset.filter_congr fun f _ =>
+    ⟨?_, fun h => ⟨0, Fin.last n, rfl, rfl, h⟩⟩)
   rintro ⟨i, j, hi, hj, h⟩
-  have hi0 : i = 0 := Fin.ext hi
-  have hjn : j = Fin.last n := Fin.ext (by simp only [Fin.val_last]; omega)
-  simpa only [hi0, hjn] using h
+  obtain rfl : i = 0 := Fin.ext hi
+  obtain rfl : j = Fin.last n := Fin.ext (Nat.succ.inj hj)
+  exact h
 private lemma ends_recurrence (n : ℕ) (hn : 1 ≤ n) :
     2 * ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) +
       ptpfEnds n (fun a b : Fin n => a < b) = catalan (n + 1) := by
-  classical
   have he := (peakless_tieless_ends_card n).1 hn
   have hg := (peakless_tieless_ends_card n).2
-  have hpart := Finset.card_filter_add_card_filter_not
-    (s := ptpfSet (n + 1)) (p := fun f => f 0 < f (Fin.last n))
-  have hpart' := Finset.card_filter_add_card_filter_not
-    (s := (ptpfSet (n + 1)).filter (fun f => ¬ f 0 < f (Fin.last n)))
-    (p := fun f => f 0 = f (Fin.last n))
-  have heq : (((ptpfSet (n + 1)).filter (fun f => ¬ f 0 < f (Fin.last n))).filter
-      (fun f => f 0 = f (Fin.last n))) =
-      (ptpfSet (n + 1)).filter (fun f => f 0 = f (Fin.last n)) := by
-    ext f
-    simp only [Finset.mem_filter]
-    constructor
-    · exact fun h => ⟨h.1.1, h.2⟩
-    · exact fun h => ⟨⟨h.1, by rw [h.2]; exact lt_irrefl _⟩, h.2⟩
-  have hgt : (((ptpfSet (n + 1)).filter (fun f => ¬ f 0 < f (Fin.last n))).filter
-      (fun f => ¬ f 0 = f (Fin.last n))) =
-      (ptpfSet (n + 1)).filter (fun f => f (Fin.last n) < f 0) := by
-    ext f
-    simp only [Finset.mem_filter]
-    constructor
-    · exact fun h => ⟨h.1.1, lt_of_le_of_ne (le_of_not_gt h.1.2) (Ne.symm h.2)⟩
-    · exact fun h => ⟨⟨h.1, h.2.not_gt⟩, h.2.ne'⟩
-  rw [heq, hgt] at hpart'
-  rw [← ends_succ n (fun a b => a = b), ← ends_succ n (fun a b => b < a)] at hpart'
-  rw [← ends_succ n (fun a b => a < b)] at hpart
-  rw [← hpart', hg, he] at hpart
-  rw [card_peakless_tieless_parkingFunction (n + 1) (by omega)] at hpart
-  calc
-    _ = ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) +
-        (ptpfEnds n (fun a b : Fin n => a < b) +
-          ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b)) := by omega
-    _ = _ := hpart
+  have hpart (s : Finset (Fin (n + 1) → Fin (n + 1))) :
+      (s.filter (fun f => f 0 < f (Fin.last n))).card +
+        (s.filter (fun f => f 0 = f (Fin.last n))).card +
+          (s.filter (fun f => f (Fin.last n) < f 0)).card = s.card := by
+    simp only [Finset.card_filter, Finset.card_eq_sum_ones s, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun f _ => ?_
+    rcases lt_trichotomy (f 0) (f (Fin.last n)) with h | h | h
+    · simp [h, h.not_gt, h.ne]
+    · simp [h]
+    · simp [h, h.not_gt, h.ne']
+  have hcard := hpart (ptpfSet (n + 1))
+  rw [← ends_succ n (fun a b => a < b), ← ends_succ n (fun a b => a = b),
+    ← ends_succ n (fun a b => b < a), card_peakless_tieless_parkingFunction (n + 1) (by omega)]
+    at hcard
+  beta_reduce at he hg ⊢
+  omega
 private lemma ends_eq_fine (n : ℕ) (hn : 1 ≤ n) :
     (ptpfEnds n (fun a b : Fin n => a < b) : ℚ) = fineNumber n := by
-  induction n with
-  | zero => omega
-  | succ n ih =>
-    by_cases hzero : n = 0
-    · subst n
-      have hcard : ptpfEnds 1 (fun a b : Fin 1 => a < b) = 0 := by decide
-      rw [hcard]
-      norm_num [fineNumber, Finset.sum_range_succ, Nat.choose]
-    · have hn' : 1 ≤ n := by omega
-      have hcount := congrArg (fun k : ℕ => (k : ℚ)) (ends_recurrence n hn')
-      simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hcount
-      rw [ih hn'] at hcount
-      have hnumber := fine_recurrence (n + 1) (by omega)
-      rw [Nat.add_sub_cancel] at hnumber
-      linarith
+  induction n, hn using Nat.le_induction with
+  | base =>
+    have hcard : ptpfEnds 1 (fun a b : Fin 1 => a < b) = 0 := by decide
+    rw [hcard]
+    norm_num [fineNumber, Finset.sum_range_succ, Nat.choose]
+  | succ n hn ih =>
+    have hcount := congrArg (fun k : ℕ => (k : ℚ)) (ends_recurrence n hn)
+    have hnumber := fine_recurrence (n + 1) (by omega)
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, ih] at hcount
+    rw [Nat.add_sub_cancel] at hnumber
+    linarith
 private lemma valleyless_card_eq_ends (n : ℕ) (hn : 1 ≤ n) :
     (vtpfSet n).card = ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) := by
   classical
@@ -224,6 +209,10 @@ private lemma valleyless_card_eq_ends (n : ℕ) (hn : 1 ≤ n) :
     exact Set.BijOn.finsetCard_eq _ (by simpa only [Finset.coe_filter] using hbij)
   rw [hcard, ← ends_succ n (fun a b => b < a)]
   exact (peakless_tieless_ends_card n).2
+
+private lemma ends_eq_valleyless_card (n : ℕ) (hn : 1 ≤ n) :
+    ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) = (vtpfSet n).card :=
+  (valleyless_card_eq_ends n hn).symm
 
 /-- **Valleyless-tieless parking functions are counted by the Fine numbers.** Write a parking
 function $f$ of length $n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1$. It is
@@ -243,6 +232,29 @@ public theorem card_valleyless_tieless_parkingFunction (n : ℕ) (hn : 1 ≤ n) 
     (((vtpfSet n).card : ℕ) : ℚ) = fineNumber (n + 1) := by
   rw [valleyless_card_eq_ends n hn]
   exact ends_eq_fine (n + 1) (by omega)
+
+/-- **Peakless-tieless parking functions with first entry below the last.** For every
+$n \in \mathbb{N}$, the number of parking functions $(a_1, \dots, a_{n+1})$ of length $n + 1$
+with no ties (no $i$ with $a_i = a_{i+1}$), no peaks (no $i$ with $a_{i-1} < a_i$ and
+$a_i > a_{i+1}$) and $a_1 < a_{n+1}$ is the Fine number $F(n + 1)$, indexed from $0$ so that
+$F(0) = 1$.
+
+In the indexing of OEIS A000957, $F(n + 1)$ is the term of index $n + 2$.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 41
+(`jis-2024-24.8.6-thm-41`). -/
+public theorem card_peakless_tieless_first_lt_last (n : ℕ) :
+    ((ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) : ℕ) : ℚ) = fineNumber (n + 1) := by
+  cases n with
+  | zero =>
+    have hcard : ptpfEnds 1 (fun a b : Fin 1 => a < b) = 0 := by decide
+    rw [hcard]
+    norm_num [fineNumber, Finset.sum_range_succ, Nat.choose]
+  | succ n =>
+    rw [ends_eq_valleyless_card (n + 1) (by omega)]
+    exact card_valleyless_tieless_parkingFunction (n + 1) (by omega)
 
 end
 

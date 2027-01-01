@@ -103,49 +103,6 @@ private theorem exists_algebraMap_eq_of_isIntegral_genericFibre (R K : Type u) [
   rw [smooth_integrallyClosed_in_genericFibre R K S, Algebra.mem_bot] at hmem
   exact hmem
 
-private theorem algebraMap_genericFibre_injective (R K : Type u) [CommRing R]
-    [Field K] [Algebra R K] [IsFractionRing R K]
-    (S : Type u) [CommRing S] [Algebra R S] [Module.Flat R S] :
-    Function.Injective (algebraMap S (S ⊗[R] K)) := by
-  have h := Algebra.TensorProduct.includeLeft_injective (S := S) (A := S) (B := K)
-    (IsFractionRing.injective R K)
-  intro a b hab
-  apply h
-  simpa [Algebra.TensorProduct.includeLeft_apply, Algebra.TensorProduct.algebraMap_apply]
-    using hab
-
-private theorem isIntegrallyClosed_of_integralClosure_eq_bot (T A : Type*) [CommRing T]
-    [IsDomain T] [CommRing A] [IsDomain A] [Algebra T A] [FaithfulSMul T A]
-    [IsIntegrallyClosed A] (h : integralClosure T A = ⊥) :
-    IsIntegrallyClosed T := by
-  have hg : Function.Injective (algebraMap T (FractionRing A)) := by
-    rw [IsScalarTower.algebraMap_eq T A (FractionRing A)]
-    exact (IsFractionRing.injective A (FractionRing A)).comp
-      (FaithfulSMul.algebraMap_injective T A)
-  have hg' : Function.Injective (Algebra.ofId T (FractionRing A)) := fun a b hab =>
-    hg (by simpa [Algebra.ofId_apply] using hab)
-  let φ : FractionRing T →ₐ[T] FractionRing A :=
-    IsFractionRing.liftAlgHom (K := FractionRing T) hg'
-  rw [isIntegrallyClosed_iff (FractionRing T)]
-  intro x hx
-  have h1 : IsIntegral T (φ x) := hx.map φ
-  have h2 : IsIntegral A (φ x) := h1.tower_top
-  obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp h2
-  have h3 : IsIntegral T a := by
-    refine IsIntegral.tower_bot (IsFractionRing.injective A (FractionRing A)) ?_
-    rw [ha]
-    exact h1
-  have h4 : a ∈ (⊥ : Subalgebra T A) := by
-    rw [← h]
-    exact (mem_integralClosure_iff T A).mpr h3
-  rw [Algebra.mem_bot] at h4
-  obtain ⟨t, ht⟩ := h4
-  refine ⟨t, ?_⟩
-  have hφinj : Function.Injective φ := RingHom.injective (φ : FractionRing T →+* FractionRing A)
-  apply hφinj
-  rw [AlgHom.commutes, IsScalarTower.algebraMap_apply T A (FractionRing A), ht]
-  exact ha
-
 end EtaleLocNormalAux
 
 open EtaleLocNormalAux in
@@ -167,7 +124,8 @@ theorem Algebra.Etale.isDomain_and_isIntegrallyClosed_of_isLocalization_atPrime
   let e₀ : B₀ ≃+* (Π j, F j) := (Algebra.TensorProduct.comm P A L).toRingEquiv.trans e.toRingEquiv
   let θ : A →+* (Π j, F j) := e₀.toRingHom.comp (algebraMap A B₀)
   have hθ : ∀ a, θ a = e₀ (algebraMap A B₀ a) := fun a => rfl
-  have hinj : Function.Injective (algebraMap A B₀) := algebraMap_genericFibre_injective P L A
+  have hinj : Function.Injective (algebraMap A B₀) :=
+    Algebra.TensorProduct.includeLeft_injective (S := A) (IsFractionRing.injective P L)
   have hθinj : Function.Injective θ := e₀.injective.comp hinj
   have hIC : ∀ y : B₀, IsIntegral A y → ∃ a, algebraMap A B₀ a = y :=
     fun y hy => exists_algebraMap_eq_of_isIntegral_genericFibre P L A hy
@@ -227,7 +185,9 @@ theorem Algebra.Etale.isDomain_and_isIntegrallyClosed_of_isLocalization_atPrime
   let : Algebra A (F i) := ρ.toAlgebra
   have : IsScalarTower A A_q (F i) := IsScalarTower.of_algebraMap_eq fun a => (hρ' a).symm
   have : FaithfulSMul A_q (F i) := (faithfulSMul_iff_algebraMap_injective A_q (F i)).mpr hρ'inj
-  refine isIntegrallyClosed_of_integralClosure_eq_bot A_q (F i) ?_
+  suffices h : integralClosure A_q (F i) = ⊥ by
+    have := (IsIntegrallyClosedIn.integralClosure_eq_bot_iff (F i) hρ'inj).mp h
+    exact IsIntegrallyClosed.of_isIntegrallyClosed_of_isIntegrallyClosedIn A_q (F i)
   refine le_antisymm ?_ bot_le
   intro z hz
   rw [mem_integralClosure_iff] at hz

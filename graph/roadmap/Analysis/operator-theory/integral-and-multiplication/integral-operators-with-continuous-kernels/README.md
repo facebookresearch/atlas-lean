@@ -6,6 +6,7 @@
 - [Continuity of the clamped extension](kernel-extend-continuous.md)
 - [The clamped extension agrees with the function on $(0, 1)$](kernel-extend-apply-of-mem.md)
 - [The clamped extension is bounded by the supremum norm](norm-kernel-extend-le.md)
+- [The integral pairing of continuous functions on the unit interval](integral-pairing-on-the-unit-interval.md)
 - [Kernel integrand](kernel-integrand.md)
 - [Joint continuity of the kernel integrand](continuous-kernel-integrand-uncurry.md)
 - [Continuity of the kernel integrand in $t$](kernel-integrand-continuous.md)

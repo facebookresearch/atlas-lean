@@ -1,9 +1,12 @@
 # Boundary of an image regular on the interior
 
-Let $S$ be compact in an open subset $U$
-of a finite-dimensional real coordinate space, and let $g:U\to\mathbb R^n$ be continuously
-differentiable with the same domain and target dimension $n$. If $\det Dg(x)\ne0$ at every
-interior point of $S$, then $\partial(g(S))\subseteq g(\partial S)$.
+Let $S$ be compact in a
+finite-dimensional real coordinate space, and let $g$ be continuously differentiable on $S$ with
+the same domain and target dimension $n$. If $\det Dg(x)\ne0$ at every interior point of $S$,
+then $\partial(g(S))\subseteq g(\partial S)$.
+
+The source's setting, with $g:U\to\mathbb R^n$ continuously differentiable on an open set
+$U\supseteq S$, is a special case: being $C^1$ on $S$ itself suffices.
 
 ## Sources
 

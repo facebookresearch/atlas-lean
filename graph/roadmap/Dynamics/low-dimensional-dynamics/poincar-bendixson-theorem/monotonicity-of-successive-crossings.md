@@ -17,10 +17,14 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [Jordan Curve](../../../Topology/not-yet-classified/jordan-curve-separation.md)
 - [Homeomorphisms from a compact space to a Hausdorff space](../../../Topology/compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
 - [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/eq-on-maximal-mintegral-curve.md)
+- [Local straightening at a nonzero vector](../../smooth-dynamics/straightening-an-autonomous-vector-field/local-straightening-at-a-nonzero-vector.md)
+- [Distance from an embedded transverse arc controls crossing time](distance-from-an-embedded-transverse-arc-controls-crossing-time.md)
 
 ## Expansion
 
-Attach the straightening of the vector field at a regular point (§6.2, Lemma 6.2, pp. 190–191), used in the discussion of successive intersection times on p. 221.
+- The parameter order of three consecutive distinct crossings.
+- The order of crossings on a periodic orbit.
+- A common direction of order for the full finite or infinite list.
 
 ## Sources
 

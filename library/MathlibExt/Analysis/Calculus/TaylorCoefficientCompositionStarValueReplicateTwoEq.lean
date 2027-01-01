@@ -220,9 +220,44 @@ private lemma w_two_mul (n : ℕ) : w (2 * n + 2) = w (n + 1) / 4 := by
   field_simp
   ring
 
-private lemma tsum_alternating_aux {f : ℕ → ℝ} {c : ℝ} (hc : c ≠ 0) (hf : Summable f)
+private lemma tsum_alternating_aux {f : ℕ → ℝ} {c : ℝ}
     (hodd : ∀ n, f (2 * n + 1) = f n / c) :
     ∑' n : ℕ, 2 * (-1) ^ n * f n = 2 * (1 - 2 / c) * ∑' n : ℕ, f n := by
+  by_cases hf : Summable f
+  swap
+  · have hg : ¬ Summable (fun n => 2 * (-1 : ℝ) ^ n * f n) := by
+      intro hs
+      apply hf
+      have habs : Summable fun n => |2 * (-1 : ℝ) ^ n * f n| := hs.abs
+      have h2 : Summable fun n => |f n| := by
+        refine (habs.div_const 2).congr fun n => ?_
+        rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, abs_two]
+        ring
+      exact summable_abs_iff.mp h2
+    rw [tsum_eq_zero_of_not_summable hg, tsum_eq_zero_of_not_summable hf, mul_zero]
+  rcases eq_or_ne c 0 with hc | hc
+  · subst hc
+    have hodd0 : ∀ n, f (2 * n + 1) = 0 := fun n => by rw [hodd, div_zero]
+    have hfe : Summable fun n => f (2 * n) :=
+      hf.comp_injective (mul_right_injective₀ two_ne_zero)
+    have hfo : Summable fun n => f (2 * n + 1) := by
+      simp only [hodd0]
+      exact summable_zero
+    have hF := tsum_even_add_odd hfe hfo
+    have e1 : ∀ k, 2 * (-1 : ℝ) ^ (2 * k) * f (2 * k) = 2 * f (2 * k) := by
+      intro k
+      rw [pow_mul]
+      norm_num
+    have h1 : Summable fun k => 2 * (-1 : ℝ) ^ (2 * k) * f (2 * k) := by
+      simp only [e1]
+      exact hfe.mul_left 2
+    have h2 : Summable fun k => 2 * (-1 : ℝ) ^ (2 * k + 1) * f (2 * k + 1) := by
+      simp only [hodd0, mul_zero]
+      exact summable_zero
+    have hg := tsum_even_add_odd (f := fun n => 2 * (-1 : ℝ) ^ n * f n) h1 h2
+    rw [← hg, ← hF]
+    simp only [e1, hodd0, mul_zero, tsum_zero, add_zero, tsum_mul_left, div_zero, sub_zero,
+      mul_one]
   have hfe : Summable fun n => f (2 * n) :=
     hf.comp_injective (mul_right_injective₀ two_ne_zero)
   have hfo : Summable fun n => f (2 * n + 1) := by
@@ -255,10 +290,10 @@ private lemma tsum_alternating_aux {f : ℕ → ℝ} {c : ℝ} (hc : c ≠ 0) (h
   field_simp
   ring
 
-private lemma tsum_alternating_eq {j : ℕ} (hj : j ≠ 0) :
+private lemma tsum_alternating_eq {j : ℕ} :
     ∑' n : ℕ, 2 * (-1) ^ n * w (n + 1) ^ j =
       2 * (1 - 2 / 4 ^ j) * ∑' n : ℕ, w (n + 1) ^ j :=
-  tsum_alternating_aux (by positivity) (summable_w_pow hj) fun n => by
+  tsum_alternating_aux fun n => by
     rw [show 2 * n + 1 + 1 = 2 * n + 2 by ring, w_two_mul, div_pow]
 
 private lemma riemannZeta_eq_tsum_w {j : ℕ} (hj : j ≠ 0) :
@@ -448,7 +483,7 @@ public theorem starValue_replicate_two_eq (k : ℕ) :
   set z : ℝ := ∑' n : ℕ, w (n + 1) ^ (j + 1) with hz_def
   have hS : S = 2 * (1 - 2 / 4 ^ (j + 1)) * z := by
     rw [hS_def, starValue_replicate_eq, tsum_tuple_eq, (hasSum_trunc j).tsum_eq,
-      tsum_alternating_eq (Nat.succ_ne_zero j)]
+      tsum_alternating_eq]
   have hZ : riemannZeta (2 * ((j + 1 : ℕ) : ℂ)) = (z : ℂ) :=
     riemannZeta_eq_tsum_w (Nat.succ_ne_zero j)
   have hzB : z = (-1) ^ (j + 1 + 1) * 2 ^ (2 * (j + 1) - 1) * Real.pi ^ (2 * (j + 1)) *

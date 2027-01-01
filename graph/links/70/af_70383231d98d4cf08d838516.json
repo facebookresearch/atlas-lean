@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/irreducible-matrix.md"}], "id": "af_70383231d98d4cf08d838516", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/irreducible-matrix.md"}], "id": "af_70383231d98d4cf08d838516", "object": [{"location": {"declaration": "MetaMathlibExt.Matrix.isSupportIrreducible_iff_no_permuted_zero_lower_block"}}]}

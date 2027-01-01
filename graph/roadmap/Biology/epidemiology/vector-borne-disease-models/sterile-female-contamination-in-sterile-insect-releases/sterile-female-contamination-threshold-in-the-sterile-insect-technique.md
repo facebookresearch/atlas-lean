@@ -14,13 +14,17 @@ $$\Lambda_M^{\mathrm{crit}} = \frac{\mu_{M_S}}{\mathcal Q}\Bigl(\sqrt{\mathcal N
 
 If $(1-\epsilon_F)\Lambda_{\mathrm{tot}} > \Lambda_M^{\mathrm{crit}}$, the elimination equilibrium of the wild population is globally asymptotically stable. If $0 < (1-\epsilon_F)\Lambda_{\mathrm{tot}} < \Lambda_M^{\mathrm{crit}}$, there are two positive equilibria $E_1 < E_2$ and the system is bistable: the order interval below $E_1$ lies in the basin of elimination and the region above $E_1$ in the basin of $E_2$. If $\mathcal N\varepsilon > 1$, a unique positive wild equilibrium exists for every release rate, so sterile males alone cannot eliminate the population.
 
-2. (Contamination bound.) Suppose $\mathcal N\varepsilon \le 1$ and $(1-\epsilon_F)\Lambda_{\mathrm{tot}} > \Lambda_M^{\mathrm{crit}}$, so the wild vector is eliminated. The reproduction number of the virus carried only by released sterile females is below $1$ if and only if
+2. (Contamination bound.) Suppose $\mathcal N\varepsilon \le 1$ and $(1-\epsilon_F)\Lambda_{\mathrm{tot}} > \Lambda_M^{\mathrm{crit}}$, so the wild vector is eliminated. The comparison excludes $\mathcal R_0^2=0$ because the female release threshold divides by this number. The reproduction number of the virus carried only by released sterile females is below $1$ if and only if
 
 $$\epsilon_F\,\Lambda_{\mathrm{tot}} < \Lambda_F^{\mathrm{crit}} := \frac{r\gamma A^*}{\mathcal R_0^2} = \frac{r\gamma(\gamma+\mu_{A,1})(\mathcal N - 1)}{\mu_{A,2}\,\mathcal R_0^2}.$$
 
-If $\epsilon_F\Lambda_{\mathrm{tot}} > \Lambda_F^{\mathrm{crit}}$, the system has a wild-insect-free equilibrium at which the virus persists in humans and in the released sterile females alone.
-
 So the admissible contamination fraction is $\epsilon_F < \Lambda_F^{\mathrm{crit}}/\Lambda_{\mathrm{tot}}$, which shrinks as releases grow. A fixed maximal contamination percentage cannot be safe for every release size.
+
+## Remarks
+
+The source's claims beyond the statement above. Under the hypotheses of part 2, the following separate assertion concerns the coupled infection model (Dumont and Yatat-Djeumen, Section 3, Propositions 1–2 and accompanying remarks) (not read; unverified).
+
+If $\epsilon_F\Lambda_{\mathrm{tot}} > \Lambda_F^{\mathrm{crit}}$, the system has a wild-insect-free equilibrium at which the virus persists in humans and in the released sterile females alone.
 
 ## Expansion
 

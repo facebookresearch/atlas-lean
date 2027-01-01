@@ -30,3 +30,4 @@ infinite words, alternating Büchi automata are translated into nondeterministic
 - [Language of NFAFrom](language-of-nfafrom.md)
 - [Of NFA start mem final](of-nfa-start-mem-final.md)
 - [Language of NFA](language-of-nfa.md)
+- [An alternating automaton for the intersection of nondeterministic automata](intersection-of-nondeterministic-automata.md)

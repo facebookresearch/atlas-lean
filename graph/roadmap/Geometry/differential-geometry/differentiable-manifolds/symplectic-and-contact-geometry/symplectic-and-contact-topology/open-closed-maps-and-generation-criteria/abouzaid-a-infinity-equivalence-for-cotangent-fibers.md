@@ -24,14 +24,16 @@ inducing on cohomology the Abbondandolo–Schwarz ring isomorphism $HW^*_b(T^*_q
 
 - [Abbondandolo–Schwarz isomorphism between wrapped Floer and loop-space homology](abbondandolo-schwarz-isomorphism-for-cotangent-fibers.md)
 - [The wrapped Fukaya $A_\infty$-category $\mathcal W(\widehat W)$](../exact-and-wrapped-fukaya-categories/wrapped-fukaya-category-of-a-liouville-manifold.md)
+- [Testing bijectivity after composing with a bijection](../../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijectivity-after-postcomposition-with-a-bijection.md)
+- [Quasi-isomorphisms of complexes — definition](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-and-functoriality/quasi-isomorphisms-of-complexes/statement.md)
 
 ## Expansion
 
-An expansion of Abouzaid's chain-level equivalence breaks into:
-
-- **Normalized cubical chains on Moore path spaces:** constructing the strict dg-category $\operatorname{Moore}(Q)$ of cubical chains on Moore paths with associative concatenation;
-- **Evaluation of moduli spaces of perturbed disks on the zero section:** building the moduli spaces $\mathcal H_{d+1}$ of disks with one boundary arc on the zero section $Q$ and $d$ boundary arcs on wrapped Lagrangians, and proving that boundary evaluation maps produce compatible chains in $\operatorname{Moore}(Q)$;
-- **Right-inverse check against Abbondandolo–Schwarz:** verifying on cohomology that the linear term $\mathcal F^1$ is a right inverse to the Abbondandolo–Schwarz isomorphism (hence a quasi-isomorphism) and checking the $w_2(Q)$ orientation signs (Abouzaid 2012 Appendix A).
+- Normalized cubical chains on Moore path spaces and strictly associative concatenation
+- Moduli spaces $\mathcal H_{d+1}$ of perturbed disks with one boundary arc on $Q$ and $d$ arcs on wrapped Lagrangians
+- Boundary evaluation on $Q$ and compatible chains in $\operatorname{Moore}(Q)$
+- The right-inverse identity for $H^*(\mathcal F^1)$ with the Abbondandolo–Schwarz comparison from loop homology to wrapped Floer cohomology
+- Orientation signs for $w_2(Q)$ (Abouzaid 2012, Appendix A)
 
 ## Sources
 

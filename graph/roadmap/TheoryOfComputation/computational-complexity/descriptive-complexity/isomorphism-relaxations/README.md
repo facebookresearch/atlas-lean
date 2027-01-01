@@ -13,7 +13,8 @@
 - [Plain equivalence and Boolean bi-stable partitions](plain-partitions.md)
 - [Fractional isomorphism and two-variable counting logic](fractional-counting.md)
 - [Boolean isomorphism and two-variable first-order logic](boolean-plain.md)
-- [Vertex color refinement and fractional isomorphism](color-refinement.md)
+- [Stable vertex colors and counting with two variables](stable-vertex-colors-and-counting-with-two-variables.md)
+- [Fractional graph isomorphism from stable vertex counts](fractional-graph-isomorphism-from-stable-vertex-counts.md)
 - [Good matrix solutions and the two-pebble games](two-pebble-correspondences/README.md)
 
 ## The equation systems

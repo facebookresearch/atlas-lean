@@ -10,3 +10,5 @@ Time and space on single-tape, multi-tape, oblivious and cost-annotated machine 
 - [Time- and resource-bounded runs of abstract machines](time-and-resource-bounded-runs-of-abstract-machi/README.md)
 - [Configuration matrices of space-bounded machines](configuration-matrix/README.md)
 - [Oblivious machines with an input track and work tracks](oblivious-sweep/README.md)
+- [Textbook multitape machines simulate multi-stack machines with linear overhead](multi-stack-machines-run-on-textbook-multitape-machines.md)
+- [Polynomial-time functions on pairs run in textbook polynomial time](polynomial-time-pair-functions-in-the-textbook-model.md)

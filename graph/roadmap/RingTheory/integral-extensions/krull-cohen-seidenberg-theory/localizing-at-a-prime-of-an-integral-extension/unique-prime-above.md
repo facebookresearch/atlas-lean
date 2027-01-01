@@ -13,20 +13,22 @@ Here $B_{\mathfrak q}$ inverts every element of $B\setminus\mathfrak q$, not jus
 ## Depends on
 
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extension.md), for the monic-polynomial condition defining integrality.
-- [Lying over for injective integral ring maps](../lying-over.md), for the convention that a prime lies over its contraction.
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for localization at a multiplicative set and extension of prime ideals.
-- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md), for the unique maximal ideal of a local ring.
+- [Prime ideal](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md) and [maximal ideal](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md).
+- [Extension and contraction of ideals](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md), for $\mathfrak q C$ and $\mathfrak q\cap A$.
+- [Fractions with denominators in a submonoid](../../../../GroupTheory/semigroups-and-monoids/monoid-localization-and-group-completion/localization-of-commutative-monoids/fractions-with-denominators-in-a-submonoid.md), for the fractions in $C$.
+- [Localization at a prime ideal](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-at-a-prime-ideal/localization-at-a-prime-ideal.md), for $A_{\mathfrak p}$ and $B_{\mathfrak q}$.
+- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md).
 
 ## Proof depends on
 
-- [Integral closure commutes with localization](../integral-closure-commutes-with-localization.md), applied to the integral extension using the same base denominators in both rings.
-- [A prime of an integral extension is maximal exactly when its contraction is](../maximality-in-integral-extensions.md), to identify where a maximal ideal of the base-localized extension contracts.
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md), to contract and extend primes through the two localizations.
-- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md), for the local ring obtained at the base prime.
-
-## Expansion
-
-Supply the prime-localization and unit facts used in the solution to (14.4): the maximal ideal of $A_{\mathfrak p}$, the description of units outside the unique maximal ideal of $C$, and the canonical comparison after further localization ((11.6), (11.20), (11.22), (11.24) and (11.29)).
+- [Integral closure commutes with localization](../integral-closure-commutes-with-localization.md).
+- [A prime of an integral extension is maximal exactly when its contraction is](../maximality-in-integral-extensions.md).
+- [Every maximal ideal of a commutative ring is prime](../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md).
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md). The unique maximal ideal of $A_{\mathfrak p}$ is $\mathfrak p A_{\mathfrak p}$ (`Localization.AtPrime.map_eq_maximalIdeal`).
+- [Every nonunit belongs to a maximal ideal](../../../commutative-rings/ideals-and-ideal-operations/every-nonunit-belongs-to-a-maximal-ideal/every-nonunit-belongs-to-a-maximal-ideal.md).
+- [Elements made invertible by localization](../../../ideals-and-constructions/localization-of-rings-and-modules/elements-made-invertible-by-localization/elements-made-invertible-by-localization.md).
+- [Localizing at the saturation gives the same localization property](../../../ideals-and-constructions/localization-of-rings-and-modules/elements-made-invertible-by-localization/localizing-at-the-saturation.md).
+- [The canonical algebra isomorphism between localizations at the same submonoid](../../../ideals-and-constructions/localization-of-rings-and-modules/the-canonical-algebra-isomorphism-between-locali/the-canonical-algebra-isomorphism-between-locali.md).
 
 ## Sources
 

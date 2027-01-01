@@ -15,3 +15,4 @@ Second Neighborhood Conjecture, recently proved by OpenAI."
 ## Sources
 
 - B. D. Sullivan, A summary of problems and results related to the Caccetta–Häggkvist conjecture, arXiv:math/0605646v1 (2006), §6.1.3, Conjecture 6.7; OpenAI, A proof of Seymour's second-neighborhood conjecture (manuscript, 23 September 2026), abstract, openai/math commit 231fff3d84, https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-proof-of-Seymours-second-neighborhood-conjecture-September-23-2026/paper.pdf; R. Bourneuf, P. Charbit, S. Coulomb and S. Thomassé, A short proof of Seymour's Second Neighborhood Conjecture, arXiv:2611.32872 (2026), abstract.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 231fff3d), which we have not read, so we have not checked the statement against it.

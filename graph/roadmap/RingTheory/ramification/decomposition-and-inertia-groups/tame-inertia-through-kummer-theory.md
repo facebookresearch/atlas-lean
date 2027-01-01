@@ -22,7 +22,7 @@ $L_1 = L^{G_1}$, and let $N = (G_0 : G_1) = [L_1 : L_0]$. Then:
    $\operatorname{Gal}(k_L/k_K)$ on $\mu_N(k_L)$.
 
 Here $\theta_0 \colon G_0/G_1 \hookrightarrow k_L^\times$ is the embedding of
-[Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md),
+[Embeddings of the quotients of the ramification filtration into the unit filtration](../galois-ramification-quotients/ramification-quotient-units-hom-injectiv.md),
 $s \mapsto s(\pi)/\pi \bmod \mathfrak{m}$ for a uniformizer $\pi$ of the upper field, and $[\varepsilon]$, the root of
 unity of item 2, is the Teichmüller representative of $\varepsilon$. For a finite residue field, the existence of
 such a homomorphism with cyclic image is
@@ -31,7 +31,7 @@ such a homomorphism with cyclic image is
 Proof, from the steps in
 [Proof of the tame inertia quotient through Kummer theory](tame-inertia-through-kummer-theory-proof/README.md):
 item 1 follows the
-[structure of the quotients of the ramification filtration](../ramification-groups-in-the-lower-numbering/structure-of-the-ramification-quotients.md),
+[structure of the quotients of the ramification filtration](../galois-ramification-quotients/ramification-quotient-structure-of-is-ad.md),
 as in Fontaine–Ouyang;
 in item 2, the $N$-th root of unity with residue $\varepsilon$ is given by
 [Hensel's lemma for complete discrete valuation rings](../../valuation-rings/henselian-rings-and-hensel-s-lemma/exists-is-root-sub-mem-maximal-ideal-of.md),
@@ -65,7 +65,7 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 ## Depends on
 
 - [Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../galois-ramification-quotients/ramification-quotient-units-hom-injectiv.md), for $\theta_0$
 
 ## Proof depends on
 
@@ -73,7 +73,7 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 - [A Kummer generator of the maximal tamely ramified subextension](tame-inertia-through-kummer-theory-proof/kummer-generator-of-the-tame-subextension.md), for item 3
 - [The Kummer map of the tame inertia quotient](tame-inertia-through-kummer-theory-proof/kummer-map-of-the-tame-quotient.md), for the isomorphism $\kappa$ of item 4
 - [The Galois action on the tame inertia quotient factors through the residue field](tame-inertia-through-kummer-theory-proof/galois-action-on-the-tame-inertia-quotient.md), for item 5
-- [Structure of the quotients of the ramification filtration](../ramification-groups-in-the-lower-numbering/structure-of-the-ramification-quotients.md), for $G_0/G_1$ cyclic of order $N$ prime to $p$ embedded in $\mu(k_L)$ by $\theta_0$, in item 1
+- [Structure of the quotients of the ramification filtration](../galois-ramification-quotients/ramification-quotient-structure-of-is-ad.md), for $G_0/G_1$ cyclic of order $N$ prime to $p$ embedded in $\mu(k_L)$ by $\theta_0$, in item 1
 - [Residue Galois group as the quotient by inertia](../ramification-groups-in-the-lower-numbering/residue-galois-group-as-the-quotient-by-inertia.md), for $k_L = k_{L_0}$ in item 1
 - [An element of a valuation subring that is a root of unity of order a unit of the subring and is `1` modulo its maximal ideal is `1`](../../valuation-rings/inertia-and-places-above-a-prime/inertia-and-roots-of-unity/eq-one-of-pow-eq-one-of-residue-eq-one.md), for the uniqueness of $[\varepsilon]$ in item 2
 - [Hensel's lemma for complete discrete valuation rings](../../valuation-rings/henselian-rings-and-hensel-s-lemma/exists-is-root-sub-mem-maximal-ideal-of.md), for a root of $X^N - 1$ in $\mathcal{O}_{L_0}$ with residue $\varepsilon$, whose derivative $N X^{N-1}$ is a unit there, in item 2
@@ -81,8 +81,8 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 - [Natural numbers that are units in a local ring](../ramification-index-and-inertia-degree/is-unit-nat-cast-iff-ring-char-not-dvd.md), for $N$ a unit of $\mathcal{O}_{L_0}$, as $p \nmid N$, in item 2
 - [Ramification groups of a subgroup](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-subgroup.md), for the inertia groups of $L/L_0$ and of $L/L_1$ in item 4
 - [Order of the inertia group](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/card-inertia-eq-ramification-idx-in-mul.md), for $e(L/L_1) = (G_1 : 1)$ in item 4, and for the residue extension of $L/L_0$ in item 1
-- [Wild inertia is a p-group with a cyclic complement in the inertia group](../ramification-groups-in-the-lower-numbering/wild-inertia-and-a-tame-complement.md), for $(G_1 : 1)$ a power of $p$ in item 4
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, applied to $L/K$ with $\pi_L$ and to $L_1/L_0$ with $\alpha$, in item 4
+- [Wild inertia is a p-group with a cyclic complement in the inertia group](../galois-ramification-quotients/exists-is-complement-ramification-group.md), for $(G_1 : 1)$ a power of $p$ in item 4
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../galois-ramification-quotients/ramification-quotient-units-hom-injectiv.md), for $\theta_0$ independent of the uniformizer, applied to $L/K$ with $\pi_L$ and to $L_1/L_0$ with $\alpha$, in item 4
 - [Inertia characters in a tower](inertia-characters-in-a-tower.md), for $\kappa(g) = \theta_0(s)^{e(L/L_1)}$, applied to $L \supseteq L_1 \supseteq L_0$ with $e(L/L_0)/e(L_1/L_0) = e(L/L_1)$, in item 4
 - [Additive valuations scale by the ramification index](../ramification-index-and-inertia-degree/add-val-algebra-map-eq-ramification-idx.md), for $\alpha$ a uniformizer of $L_1$, as $N v_{L_1}(\alpha) = v_{L_1}(\varpi) = e(L_1/L_0) = N$, and for $e(L/L_0) = e(L/L_1)\,e(L_1/L_0)$, in item 4
 

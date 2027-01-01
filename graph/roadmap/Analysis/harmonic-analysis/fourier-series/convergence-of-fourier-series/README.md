@@ -4,8 +4,12 @@
 
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md)
 - [Symmetric Fourier partial sums](fourier-partial-sum.md)
+- [Fourier coefficients from an integrable right derivative](fourier-coefficients-from-an-integrable-right-derivative.md)
 - [One-sided frequency sums at a jump](one-sided-frequency-sums-at-a-jump.md)
-- [Sine quotient for the Dirichlet kernel](sine-quotient-for-the-dirichlet-kernel.md)
+- [Symmetric finite geometric sum](symmetric-geometric-sum.md)
+- [Complex exponential of an integer multiple](exponential-of-an-integer-multiple.md)
+- [Half-angle form of the geometric quotient](half-angle-form-of-the-geometric-quotient.md)
+- [Values of the Dirichlet kernel on the whole circle](dirichlet-kernel-on-the-whole-circle.md)
 - [Cesàro means of Fourier series](fourier-cesaro-mean.md)
 - [Fourier characters of the circle of length 2π at real points](fourier-coe-two-pi.md)
 - [A periodic function agrees with its lift to the circle at every real point](lift-periodic-continuous-map-coe-two-pi.md)
@@ -17,6 +21,7 @@
 - [Fourier series of a square-integrable function converge in L²](fourier-series-converges-in-l2.md)
 - [Uniform convergence from summable Fourier coefficients](uniform-sum-from-summable-fourier-coefficients.md)
 - [Parseval's identity on the circle](parseval-identity-on-the-circle.md)
+- [The functions $1$, $\sqrt2\cos(nx)$, $\sqrt2\sin(nx)$ form an orthonormal basis of real $L^2$ of the circle](real-trigonometric-orthonormal-basis-of-the-circle.md)
 
 - [Almost-everywhere convergence of symmetric Fourier sums in L log L, as a statement](symmetric-fourier-convergence-l-log-l.md)
 

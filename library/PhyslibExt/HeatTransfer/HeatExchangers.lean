@@ -11,7 +11,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic.FieldSimp
@@ -20,6 +19,8 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.ODE.InvariantRegions
+import MathlibExt.Analysis.ODE.SteadyCableTransfer
+import MathlibExt.Analysis.SpecialFunctions.ArtanhBounds
 
 /-!
 # Heat exchangers: the parallel-flow and counterflow solutions and their effectiveness
@@ -55,7 +56,7 @@ this is a boundary-value problem. The difference `D = Th - Tc` obeys `D' = -s D`
 minus a multiple of `∫₀ˣ exp (-s y) dy`, and the cold inlet condition fixes the boundary constant
 `D(0) = (Thi - Tci) / (1 + K / Cc * ∫₀ᴸ exp (-s y) dy)`. The integral is written with its `s = 0`
 branch `x`, so the formulas stay nonsingular when `Ch = Cc`. For `K ≥ 0` the solution exists and is
-unique on `[0, L]`; uniqueness applies `ODE_solution_unique_of_mem_Icc_right` to `Th - Tc`. For
+unique on `[0, L]`; uniqueness uses that `(Th - Tc) exp (s x)` has derivative zero. For
 `Thi > Tci` the hot stream stays strictly above the cold one, `Tci ≤ Tc(x) ≤ Tc(0) < Thi` and
 `Tci < Th(L) ≤ Th(x) ≤ Thi`. No order between the outlets `Th(L)` and `Tc(0)` is imposed: a
 temperature cross `Tc(0) > Th(L)` is allowed. The heat lost by the hot stream between `0` and `x`
@@ -151,7 +152,6 @@ only the hypotheses its proof uses.
   `Cr = 1`.
 - W. M. Kays and A. L. London, *Compact Heat Exchangers*, 3rd ed., McGraw-Hill (1984), chapter 2:
   counterflow effectiveness exceeds parallel-flow effectiveness at equal `NTU` and `Cr`.
-- Mathlib's `ODE_solution_unique_of_mem_Icc` and its one-sided variants for uniqueness.
 -/
 
 @[expose] public section
@@ -264,26 +264,12 @@ private lemma hasDerivWithinAt_of_const_mul {C : ℝ} (hC : C ≠ 0) {F : ℝ �
 private lemma eq_exp_of_hasDerivWithinAt_linear {D : ℝ → ℝ} {r L : ℝ}
     (hD : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt D (-r * D t) (Set.Icc 0 L) t) :
     ∀ t ∈ Set.Icc 0 L, D t = D 0 * Real.exp (-(r * t)) := by
-  have hE : ∀ t, HasDerivAt (fun t => D 0 * Real.exp (-(r * t)))
-      (-r * (D 0 * Real.exp (-(r * t)))) t :=
-    (MetaMathlibExt.scalar_exp_solution (x := fun t => D 0 * Real.exp (-(r * t)))
-      (a := -r) (x₀ := D 0) (fun t => by rw [neg_mul])).2
-  have hlip : ∀ t ∈ Set.Ico (0 : ℝ) L, LipschitzOnWith ‖-r‖₊
-      ((fun _ y : ℝ => -r * y) t) Set.univ :=
-    fun _ _ => (lipschitzWith_smul (-r)).lipschitzOnWith
-  have hf : ContinuousOn D (Set.Icc 0 L) := fun t ht => (hD t ht).continuousWithinAt
-  have hf' : ∀ t ∈ Set.Ico (0 : ℝ) L, HasDerivWithinAt D (-r * D t) (Set.Ici t) t :=
-    fun t ht => (hD t (Set.mem_Icc_of_Ico ht)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem ht)
-  have hg : ContinuousOn (fun t => D 0 * Real.exp (-(r * t))) (Set.Icc 0 L) :=
-    fun t _ => (hE t).continuousAt.continuousWithinAt
-  have hg' : ∀ t ∈ Set.Ico (0 : ℝ) L, HasDerivWithinAt (fun t => D 0 * Real.exp (-(r * t)))
-      (-r * (D 0 * Real.exp (-(r * t)))) (Set.Ici t) t :=
-    fun t _ => (hE t).hasDerivWithinAt
   intro t ht
-  exact ODE_solution_unique_of_mem_Icc_right (v := fun _ y : ℝ => -r * y)
-    (s := fun _ => Set.univ) (K := ‖-r‖₊) (f := D) (g := fun t => D 0 * Real.exp (-(r * t)))
-    (a := 0) (b := L) hlip hf hf' (fun _ _ => Set.mem_univ _) hg hg'
-    (fun _ _ => Set.mem_univ _) (by simp) ht
+  have h := MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero
+    (fun s hs => ((hD s hs).mul (hasDerivAt_const_mul r).exp.hasDerivWithinAt).congr_deriv
+      (by ring)) t ht
+  simp only [Pi.mul_apply, mul_zero, Real.exp_zero, mul_one] at h
+  rw [← h, Real.exp_neg, mul_inv_cancel_right₀ (Real.exp_ne_zero _)]
 
 /-- **Uniqueness.** Every solution of the parallel-flow equations on `[0, L]` with inlets
 `Thi`, `Tci` at `x = 0` is the closed form on `[0, L]`. -/
@@ -648,16 +634,6 @@ private lemma counterflowBranchDenom_ne_zero {Ch Cc K L : ℝ} (hCh : 0 < Ch) (h
     have hneg : Cc - Ch * Real.exp (-(counterflowRate Ch Cc K * L)) < 0 := by linarith
     exact ne_of_lt hneg
 
-private lemma eqOn_Icc_of_hasDerivWithinAt_zero {f : ℝ → ℝ} {a b : ℝ}
-    (hf : ∀ x ∈ Set.Icc a b, HasDerivWithinAt f 0 (Set.Icc a b) x) :
-    ∀ x ∈ Set.Icc a b, f x = f a := by
-  intro x hx
-  have h := norm_image_sub_le_of_norm_deriv_le_segment' (f := f) (a := a) (b := b)
-    (f' := fun _ => 0) (C := 0) hf (fun t _ => by simp) x hx
-  rw [zero_mul] at h
-  have h0 : f x - f a = 0 := norm_le_zero_iff.mp h
-  exact sub_eq_zero.mp h0
-
 private lemma IsCounterflowSolution.balance_aux {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ → ℝ}
     (h : IsCounterflowSolution Ch Cc K L Thi Tci Th Tc) :
     ∀ x ∈ Set.Icc 0 L, Ch * (Thi - Th x) = Cc * (Tc 0 - Tc x) := by
@@ -667,7 +643,7 @@ private lemma IsCounterflowSolution.balance_aux {Ch Cc K L Thi Tci : ℝ} {Th Tc
     obtain ⟨hH, hC⟩ := h.2.2 x hx
     exact (hH.sub hC).congr_deriv (by ring)
   intro x hx
-  have hconst := eqOn_Icc_of_hasDerivWithinAt_zero hF x hx
+  have hconst := MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hF x hx
   have hconst' : Ch * Th x - Cc * Tc x = Ch * Th 0 - Cc * Tc 0 := hconst
   rw [h.1] at hconst'
   linear_combination -hconst'
@@ -894,7 +870,8 @@ lemma IsCounterflowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
     have hThaff : ∀ t ∈ Set.Icc 0 L,
         Th t = Thi - (K / Ch) * (Th 0 - Tc 0) * t := by
       intro t ht
-      have hconst := eqOn_Icc_of_hasDerivWithinAt_zero hW1 t ht
+      have hconst :=
+        MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hW1 t ht
       have hconst' : Th t + (K / Ch) * (Th 0 - Tc 0) * t
           = Th 0 + (K / Ch) * (Th 0 - Tc 0) * 0 := hconst
       linear_combination hconst' + h.1
@@ -919,7 +896,8 @@ lemma IsCounterflowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
     have hTcaff : ∀ t ∈ Set.Icc 0 L,
         Tc t = Tc 0 - (K / Ch) * (Th 0 - Tc 0) * t := by
       intro t ht
-      have hconst := eqOn_Icc_of_hasDerivWithinAt_zero hW1c t ht
+      have hconst :=
+        MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hW1c t ht
       have hconst' : Tc t + (K / Ch) * (Th 0 - Tc 0) * t
           = Tc 0 + (K / Ch) * (Th 0 - Tc 0) * 0 := hconst
       linear_combination hconst'
@@ -986,7 +964,8 @@ lemma IsCounterflowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
       have hsub := (hTh t ht).sub (hG t ht)
       exact hsub.congr_deriv (by ring)
     have hThx : Th x = counterflowHotTemp Ch Cc K L Thi Tci x := by
-      have hconst := eqOn_Icc_of_hasDerivWithinAt_zero hW2 x hx
+      have hconst :=
+        MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hW2 x hx
       have hconst' : Th x - counterflowHotTemp Ch Cc K L Thi Tci x
           = Th 0 - counterflowHotTemp Ch Cc K L Thi Tci 0 := hconst
       have hG0 : counterflowHotTemp Ch Cc K L Thi Tci 0 = Thi := hex.1
@@ -1134,7 +1113,7 @@ lemma parallelSign_violates_counterflow_balance {Ch Cc K L : ℝ} {Th Tc : ℝ �
     intro x hx
     obtain ⟨hH, hC⟩ := hpar x hx
     exact (hH.add hC).congr_deriv (by ring)
-  have hconst := eqOn_Icc_of_hasDerivWithinAt_zero hG L hLmem
+  have hconst := MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hG L hLmem
   have hconst' : Ch * Th L + Cc * Tc L = Ch * Th 0 + Cc * Tc 0 := hconst
   intro heq
   have hzero : Ch * (Th 0 - Th L) = 0 := by
@@ -1445,24 +1424,6 @@ private lemma sinh_mul_le_mul_sinh {c t : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (
   simp only [Real.sinh_zero, mul_zero, sub_zero] at h
   linarith
 
-private lemma sinh_le_mul_cosh {t : ℝ} (ht : 0 ≤ t) : Real.sinh t ≤ t * Real.cosh t := by
-  have hd : ∀ s : ℝ, HasDerivAt (fun s => s * Real.cosh s - Real.sinh s)
-      (1 * Real.cosh s + s * Real.sinh s - Real.cosh s) s := by
-    intro s
-    exact ((hasDerivAt_id' s).mul (Real.hasDerivAt_cosh s)).sub (Real.hasDerivAt_sinh s)
-  have hmono : MonotoneOn (fun s => s * Real.cosh s - Real.sinh s) (Set.Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0) ?_ ?_ ?_
-    · exact fun s _ => (hd s).continuousAt.continuousWithinAt
-    · exact fun s _ => (hd s).differentiableAt.differentiableWithinAt
-    · intro s hs
-      rw [interior_Ici] at hs
-      rw [(hd s).deriv]
-      have : 0 ≤ Real.sinh s := Real.sinh_nonneg_iff.mpr hs.le
-      nlinarith [mul_nonneg hs.le this]
-  have h := hmono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
-  simp only [Real.sinh_zero, zero_mul, sub_zero] at h
-  linarith
-
 /-- **Counterflow is at least as effective as parallel flow.** For `NTU ≥ 0` and `0 ≤ Cr ≤ 1`,
 `ε_p(NTU, Cr) ≤ ε_c(NTU, Cr)`. -/
 lemma parallelEffectiveness_le_counterflowEffectiveness {NTU Cr : ℝ} (hN : 0 ≤ NTU)
@@ -1478,7 +1439,9 @@ lemma parallelEffectiveness_le_counterflowEffectiveness {NTU Cr : ℝ} (hN : 0 �
     have hE2 : Real.exp (-(NTU * (1 + 1))) = Real.exp (-NTU) * Real.exp (-NTU) := by
       rw [← Real.exp_add]
       ring_nf
-    have key := sinh_le_mul_cosh hN
+    have key : Real.sinh NTU ≤ NTU * Real.cosh NTU := by
+      have h := (le_abs_self _).trans (Real.abs_tanh_le_abs NTU)
+      rwa [abs_of_nonneg hN, Real.tanh_eq_sinh_div_cosh, div_le_iff₀ (Real.cosh_pos _)] at h
     rw [Real.sinh_eq, Real.cosh_eq] at key
     rw [hE2, div_le_div_iff₀ (by norm_num) (by linarith)]
     nlinarith [mul_le_mul_of_nonneg_left key hu.le]

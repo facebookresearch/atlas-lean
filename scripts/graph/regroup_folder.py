@@ -22,13 +22,19 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/graph/
 - it checks that each moved page's and folder page's row names its new path, keeping its id and its file, and rewrites
   a subject `autoform move` left (it rewrites them itself at the pinned Autoform, in place);
 - it writes the move ledger's rows, one per moved page and per moved folder, every page and folder inside a moved
-  folder included, as docs/graph/cards.md "Move ledger" asks (a folder row moves the folder alone), in a new fragment made
+  folder included, as docs/graph/cards.md "Move ledger" asks (a folder row moves the folder alone), but, for nest, none
+  for a page or folder page the branch added: one that neither main has (the newest commit of origin/main that the
+  branch holds; nest refuses without origin/main or a merge base with it) nor a fragment of the branch moved in, so
+  that it never had an old address; in a new fragment made
   as `card_moves.py new-moves SLUG` makes one, or, with --fragment NAME, added to that fragment of the branch, which
   BASE (origin/main by default, as `card_moves.py new-moves`) and every remote's main branch must lack: `<remote>/main`
   for every remote the checkout knows, whatever BASE says (a pull request's own pushed topic branch is no
-  publication); a remote without a main branch makes adding to a fragment refuse. One fragment holds a pull request's rows (docs/graph/rules.md), so a run
-  without --fragment refuses while the branch already has a fragment BASE lacks (one that a main branch or an
-  operation in progress brought in excepted); the choice is made again just before the fragment is written;
+  publication); a remote without a main branch makes adding to a fragment refuse, and so does a fragment that a line
+  of history the branch merged in has: main's, merged while origin/main lags (fetch origin/main first), or one that
+  `git pull` merged from the branch's pushed copy or a co-author's branch (rebase onto it instead, `git pull
+  --rebase`). One fragment holds a pull request's rows (docs/graph/rules.md), so a run without --fragment refuses
+  while the branch already has a fragment BASE lacks (one that a main branch or an operation in progress brought in
+  excepted); the choice is made again just before the fragment is written;
 - it takes the moved entries off FOLDER's own list, listing G there in place of the first of them, and lists them on
   G's page in the order FOLDER listed them, each item as FOLDER wrote it but for its link; an entry FOLDER does not
   list comes after them, by name, titled by its page's heading; a section of FOLDER's page that this leaves empty
@@ -110,13 +116,13 @@ in a moved folder, say), the fragment's slug, and where the ledger rows can go a
 
 `autoform move` reads and rewrites the whole vault on every move, which takes minutes on the full wiki. So each move
 runs in a scratch copy of the vault narrowed to what the moves can touch, chosen with Autoform's own readers for all
-the moves at once (autoform_cli.move): FOLDER with all it holds; what the moves carry, the implementation notes and
-read-back cards named by a moved article's node id and the annotation folders mirroring a moved folder, and what is
-at their destinations; every page and read-back card one of whose links `autoform move` would retarget, keep stale or
-warn about, a link to a carried note or card included (move._pages, move._cards, move._retargeter, which read a
-destination percent-decoded, with its escapes and in any relative spelling); every annotation row it would rebase
-(move._rebaser) and the page of each; the roadmap's root page and the folder pages above what the copy holds, the
-sources, `graph/atlas.json`, and a one-line page for each page those pages link to.
+the moves at once (autoform_cli.move): FOLDER with all it holds; what the moves carry, the implementation notes named
+by a moved article's node id and the annotation folders mirroring a moved folder, and what is at their destinations;
+every page and read-back card one of whose links `autoform move` would retarget, keep stale or warn about, a link to a
+carried note included (move._pages, move._cards, move._retargeter, which read a destination percent-decoded, with its
+escapes and in any relative spelling); every annotation row it would rebase (move._rebaser) and the page of each; the
+roadmap's root page and the folder pages above what the copy holds, the sources, `graph/atlas.json`, and a one-line
+page for each page those pages link to.
 The files Autoform writes there, the rows' own files among them, are copied back whole, each over a file that must
 still read as it was copied. Each move checks the claims as `autoform move` does, in claims-public.json.gz
 (--claims, --allow-claimed). --whole-vault moves in the checkout itself instead, for a small checkout or
@@ -148,16 +154,21 @@ Refusals write nothing: a FOLDER split into parts already, or that is a card, a 
 whose folder page is not simple (sync_wiki.simple_page); an entry that does not exist, a page or folder without an
 article id, or G or a new address that exists or that the move ledger records as left (sync_wiki.retired_addresses);
 for nest, a FOLDER that is the not-yet-classified field, where the taxonomy has no level for G, and at a field or
-subfield, an entry that is a subfield, a G named as a topic the taxonomy places there, or a nest that would split a
-placement; for parts, a folder of at most 20 entries, or a module folder of at most 120, which generate_wiki leaves
-whole, or a folder page whose own list holds other lines among its items, which the part sections would drop; for
-by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; an empty or multi-line
---title; a file of the taxonomy (graph/taxonomy.json, graph/taxonomy/) or of the links (graph/links/) that is not a
-regular file or folder (a symbolic link, say), which a regroup would read or write through, or the legacy layout of
-either (scripts/graph/fragments.py), which it no longer writes; a BASE the branch does not contain (merge it first,
-or pass a --base the branch contains), one against which card_moves.py new-moves would refuse to start the fragment,
-a branch that already has a fragment beside it and no --fragment, a --fragment that is published or not the branch's,
-or a commit or tree of the ledger Git cannot read (an origin/main or other main branch that exists but cannot be read
+subfield, an entry that is a subfield, a G named as a topic the taxonomy places there, a nest that would split a
+placement, or a taxonomy core that is not UTF-8 with line feeds alone (fragments.decode: a carriage return in it,
+say), which the graph's data check refuses too; for parts, a folder of at most 20 entries, or a module folder of at
+most 120, which generate_wiki leaves whole, or a folder page whose own list holds other lines among its items, which
+the part sections would drop; for by-module, a FOLDER that is no topic folder, whose pages come from fewer than two
+modules, or whose pages give no module two of them; an empty or multi-line --title; a file of the taxonomy
+(graph/taxonomy.json, graph/taxonomy/) or of the links (graph/links/) that is not a regular file or folder (a
+symbolic link, say), which a regroup would read or write through, or the legacy layout of either
+(scripts/graph/fragments.py), which it no longer writes; for the runs that make the narrowed copy (a dry run, and an
+apply without --whole-vault), a file or folder the copy takes that is a symbolic link or is reached through one (a
+linked folder of implementation notes, say, an empty one included), which the copy never follows; a BASE the branch
+does not contain (merge it first, or pass a --base the branch contains), one against which card_moves.py new-moves
+would refuse to start the fragment, a branch that already has a fragment beside it and no --fragment, a --fragment
+that is published, that is not the branch's, or that a line of history the branch merged in has (merged_in), or a
+commit or tree of the ledger Git cannot read (an origin/main or other main branch that exists but cannot be read
 included); and a merge, cherry-pick, revert or rebase in progress in the checkout. A folder that still holds more
 than 24 entries once regrouped, or more than 120 for a folder whose navigation is `module`, is warned about.
 """
@@ -1543,7 +1554,8 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
     *field_path*, and the placements placed there (placement_writes): every placement of *field_path* that places a
     page it receives (by the module of the declaration the page's row credits) or names a topic folder it receives (by
     the slug of its title, as generate_wiki names a topic folder), with every placement of *field_path* that shares
-    one of their titles; refused when one of those also places a page *field_path* keeps."""
+    one of their titles; refused when one of those also places a page *field_path* keeps, or when the core is not UTF-8
+    with line feeds alone (fragments.decode)."""
     subject, slug = field_path.split("/", 1)
     spec = dict(wiki.taxonomy_folders(taxonomy["subjects"][subject]["fields"]))[slug]
     subfields = {sub["slug"] for sub in spec.get("subfields", [])}
@@ -1590,7 +1602,13 @@ def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: d
         raise Refused(f"{group.path}: the placements this nest moves to the new subfield ({', '.join(named)}) also "
                       f"place pages it leaves in the field: {', '.join(left[:8])}" + (" ..." if len(left) > 8 else "")
                       + "; nest them too, or regroup inside a topic instead")
-    text = wiki.TAXONOMY.read_text(encoding="utf-8")
+    # Read as bytes: read_text would turn a carriage return into a line feed, so that the write, made only over the
+    # bytes read (Journal.write), would find the file changed at the end of the run and undo it.
+    try:
+        text = fragments.decode(wiki.TAXONOMY.read_bytes())
+    except ValueError as error:
+        raise Refused(f"graph/taxonomy.json: {error}; the graph's data files are UTF-8 with line feeds alone, one at "
+                      "the end (scripts/graph/fragments.py): fix it first") from None
     moved = placement_writes({key: {**placements[key], "to": group.path} for key in keys})
     if (json.loads(text) != {key: value for key, value in taxonomy.items() if key != "placements"}
             or any(read is None or fragments.placement_value(read) != placements[key]
@@ -1693,7 +1711,7 @@ def move_map(plan_: Plan, vault: Path) -> tuple[dict[str, str], list[tuple[str, 
     """Every file the plan's moves take and where, and every folder they take whole, as absolute paths under *vault*,
     as `autoform move` keys them (autoform_cli.move.plan_move), all the moves at once: the moved pages and folders, and
     what each move carries with them: the article's own annotation files, the annotation folders mirroring a moved
-    folder (move._carried) and the implementation notes and read-back cards named by its node id (move._named_by_id).
+    folder (move._carried) and the implementation notes named by its node id (move._named_by_id).
     What `autoform move` would refuse for one of these, a note at the destination's node id say, is refused here."""
     from autoform_cli import annotation_writer as writer
     from autoform_cli import move
@@ -1808,8 +1826,7 @@ def affected(plan_: Plan, workers: int | None = None, maps: tuple | None = None,
     # After the moves, only the pages `autoform move` rewrites: read-back cards keep their bytes by design (it warns
     # that they link to what moved), so one that still names an old path is no stale link of this run.
     pages = [str(path) for path in move._pages(vault) + ([] if left else move._cards(vault))]
-    issues: list[str] = []
-    files = [str(path) for path in move._annotation_files(vault, issues)]
+    files = [str(path) for path in move._annotation_files(vault)]
     workers = workers or max(1, min(16, (os.cpu_count() or 1)))
     if workers > 1 and len(pages) > 2000:
         with multiprocessing.get_context("fork").Pool(workers) as pool:
@@ -1852,7 +1869,6 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     """The narrowed copy of the vault in *root*: see the module's docstring."""
     from autoform_cli import move
     from autoform_cli.graph import IMPLEMENTATION_NOTES_DIR
-    from autoform_cli.readback import READBACKS_DIR
 
     vault, real = root / wiki.VAULT.name, wiki.VAULT
     checkout = fragments.Worktree(real.parent)
@@ -1884,6 +1900,11 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
             parent = parent.parent
 
     def take_tree(relative: str) -> None:
+        """Copy a file of the vault, or a folder whole but for the symbolic links in it, with take. A root that is a
+        symbolic link or is reached through one (move._linked) is refused before anything there is read, an empty
+        linked folder and a missing path behind a linked folder included: is_dir and rglob would follow the link."""
+        if move._linked(real, real / relative):
+            raise Refused(f"{relative}: a symbolic link or reached through one, which the copy will not follow")
         if (real / relative).is_file():
             take(relative)
         elif (real / relative).is_dir():
@@ -1899,14 +1920,13 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     for name in ("atlas.json",):
         take(name)
     take_tree("sources")
-    # What `autoform move` carries by the moved articles' node ids (their implementation notes and read-back cards,
-    # move._named_by_id) and the annotation folders that mirror a moved folder (move._carried).
+    # What `autoform move` carries by the moved articles' node ids (their implementation notes, move._named_by_id) and
+    # the annotation folders that mirror a moved folder (move._carried).
     # And what is at the destination's node id, which `autoform move` refuses to move onto.
     for old, new in plan_.moves:
         for path in (old, new):
             node = move._node_id(real / "roadmap" / path, real / "roadmap")
-            for relative in (f"{IMPLEMENTATION_NOTES_DIR}/{node}.md", f"{IMPLEMENTATION_NOTES_DIR}/{node}",
-                             f"{READBACKS_DIR}/{node}"):
+            for relative in (f"{IMPLEMENTATION_NOTES_DIR}/{node}.md", f"{IMPLEMENTATION_NOTES_DIR}/{node}"):
                 take_tree(relative)
             if path.endswith("/README.md"):
                 for top in ("links", "links/mathlib"):
@@ -2436,6 +2456,27 @@ def git(*arguments: str) -> str:
     return subprocess.run(["git", *arguments], cwd=wiki.ROOT, capture_output=True, text=True, check=True).stdout
 
 
+def on_base(ledger: list[dict], base: str, folder: str, fragment_rows: list[tuple[str, dict]]) -> list[dict]:
+    """The rows of *ledger* whose old address the commit *base* has, as a page or a folder page below the roadmap's
+    folder *folder* (read from Git's tree alone), or that a move of the branch's own fragments (of *fragment_rows*,
+    those of fragments *base* lacks) moved there: a page or folder page the branch added since *base* never had an old
+    address, so no row moves it (the ledger check finds nothing there to move). *fragment_rows* are fragment_rows()'s,
+    each a valid row; a card's or statement's retirement moves nothing. A commit or tree Git cannot read is its error
+    (graph_folder.FolderError, subprocess.CalledProcessError, Unreadable), never taken for an absence."""
+    roadmap = f"{graph_folder.at(base, wiki.ROOT)}/{graph_folder.ROADMAP}"
+    listed = set(git("ls-tree", "-r", "-z", "--name-only", base, "--", f"{roadmap}/{folder}/").split("\0"))
+    published = fragment_names(base, f"--base {base}")
+    moved_in = {(kind, row["to"]) for path, row in fragment_rows if PurePosixPath(path).name not in published
+                and (kind := card_moves.row_kind(row)) in ("page", "folder")}
+
+    def had(row: dict) -> bool:
+        kind = "folder" if "folder" in row else "page"
+        return (f"{roadmap}/{row[kind]}{'/README.md' if kind == 'folder' else '.md'}" in listed
+                or (kind, row[kind]) in moved_in)
+
+    return [row for row in ledger if had(row)]
+
+
 def stale_base(name: str, sha: str) -> str | None:
     """Why the commit *sha* (given as *name*) is no base for this branch: it is not in HEAD's history."""
     if subprocess.run(["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=wiki.ROOT,
@@ -2580,6 +2621,28 @@ def new_fragments(base: str, fragments: int | None) -> list[str]:
     return sorted(name for name in os.listdir(fragments) if name not in at_base)
 
 
+def merged_in(name: str, base: str) -> tuple[str, str] | None:
+    """The newest merge on HEAD's first-parent line since the commit *base* that has the fragment *name* in one of its
+    other parents, and that parent; None when there is none. The fragment is then on a line of history the branch
+    merged in, whichever commit added it: main's, when the branch merges a newer main while origin/main lags (main
+    takes in each pull request's fragment by such a merge), the branch's own once main has merged it and the branch
+    merges that main back, or one that `git pull` merged from the branch's pushed copy or a co-author's branch.
+    Rebasing onto such a line instead (`git pull --rebase`) leaves no such merge, so the fragment can be named. This
+    reads the local history alone, not what main has published since origin/main was fetched. A commit or tree Git
+    cannot read raises Unreadable."""
+    try:
+        merges = git("rev-list", "--first-parent", "--min-parents=2", "--parents", "HEAD", f"^{base}").splitlines()
+    except subprocess.CalledProcessError as error:
+        reason = (error.stderr or "").strip().splitlines()
+        raise Unreadable(f"HEAD ({base[:12]}..HEAD): its merges cannot be read from Git"
+                         + (f" ({reason[-1]})" if reason else "")) from None
+    for merge, _, *others in (line.split() for line in merges):
+        for parent in others:
+            if name in fragment_names(parent, f"a parent of the merge {merge[:12]}"):
+                return merge, parent
+    return None
+
+
 def ledger_target(base: str, published: Sources, named: str | None = None,
                   shown: str | None = None) -> tuple[str | None, str | None]:
     """Where this run's ledger rows go, and why they can go nowhere, or None. Read without writing anything.
@@ -2591,9 +2654,9 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
     fragments a main branch or an operation brought in, and never pick a fragment to write to. While a remote has no
     main branch, whether such a fragment is published cannot be told, and the refusal says so. A named fragment must
     be one of the checkout's that *base* lacks, that origin/main (which must exist) and every other published commit
-    lack, and the branch's only such fragment, with no remote lacking a main branch. A
-    commit or tree this needs that Git cannot read refuses, naming it. *shown* names BASE in a refusal (--base as
-    given)."""
+    lack, that no line of history the branch merged in has (merged_in: main's, merged while origin/main lags, say),
+    and the branch's only such fragment, with no remote lacking a main branch. A commit or tree this needs that Git
+    cannot read refuses, naming it. *shown* names BASE in a refusal (--base as given)."""
     shown = shown or base
     if problem := card_moves.checkout_problem():
         return None, f"the ledger fragment cannot be made: {problem}"
@@ -2616,7 +2679,7 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
                 return None, (f"the branch already has fragments that {shown} lacks: {listed(own)}. One fragment holds "
                               "a pull request's rows (docs/graph/rules.md), and a run writes a new one only while there "
                               "is none: pass --fragment NAME to add the rows to the branch's own, or, if they came "
-                              "from main, pass a --base that has them")
+                              "from main, fetch origin/main first, or pass a --base that has them")
             return None, None
         if problem := card_moves.name_problem(named):
             return None, f"--fragment {named}: {problem}"
@@ -2630,6 +2693,12 @@ def ledger_target(base: str, published: Sources, named: str | None = None,
                           f"({'its base has it' if named in fragment_names(base, '--base') else 'no such fragment'})")
         if holders := [label for label, commit in published.commits if named in fragment_names(commit, label)]:
             return None, f"--fragment {named}: a fragment {', '.join(holders)} has, published, which is never edited"
+        if came := merged_in(named, base):
+            return None, (f"--fragment {named}: the merge {came[0][:12]} merged in {came[1][:12]}, which has it: "
+                          "it may be a fragment main has published since origin/main was last fetched, which is never "
+                          "edited: fetch origin/main first; or, if `git pull` made that merge from the branch's pushed "
+                          "copy or a co-author's branch, rebase onto that line instead (git pull --rebase), which "
+                          "leaves no such merge")
         if others := [name for name in own if name != named]:
             return None, (f"--fragment {named}: the branch also has fragments that {shown} lacks ({listed(others)}); "
                           "one fragment holds a pull request's rows")
@@ -2771,6 +2840,70 @@ def check_base(base: str, published: Sources) -> str:
     return base
 
 
+def main_base(published: Sources) -> str:
+    """The commit whose pages have an old address: the newest commit of origin/main this branch holds (their merge
+    base), as CI's page check compares a pull request with main, whether BASE is older or newer (a branch stacked on
+    another unmerged one, given that one as BASE). No origin/main, or no merge base Git can find (a shallow clone, say),
+    raises Unreadable: never BASE, HEAD or another remote's main in its place, whose pages may be the branch's own or
+    stale."""
+    if published.origin is None:
+        raise Unreadable("there is no origin/main here: fetch origin/main first")
+    try:
+        found = git("merge-base", "HEAD", published.origin).strip()
+    except subprocess.CalledProcessError:
+        found = ""
+    if not found:
+        raise Unreadable(f"origin/main ({published.origin[:12]}) and HEAD have no merge base Git can find here (a "
+                         "shallow clone?): fetch their history first")
+    return found
+
+
+def fragment_rows() -> tuple[list[tuple[str, dict]], list[str]]:
+    """Every row of the checkout's fragments (scripts/card-moves.d, not the frozen file), each with its file's path,
+    once each is a ledger row as card_moves.check reads a row alone; and, by file and line, what is not: not JSON, not
+    an object of non-empty strings, not one of the four kinds (card_moves.ROW_KEYS), or an id that is no article id or
+    an address that is no path below roadmap/; with what card_moves.read_ledger finds wrong with the files. Read before
+    anything is planned or written, so that such a row refuses the run with nothing written; the rows are the ones
+    on_base then reads, so that what it takes for a move is a valid row. A checkout without the frozen file has no
+    ledger to read here."""
+    try:
+        files, found = card_moves.read_ledger(wiki.ROOT / "scripts")
+    except FileNotFoundError:
+        return [], []
+    rows = []
+    for path, data in files:
+        if path == card_moves.FROZEN:
+            continue
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            found.append(f"{path}: not UTF-8")
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            if not line.strip():
+                continue
+            where = f"{path} line {number}"
+            try:
+                row = json.loads(line)
+            except ValueError:
+                found.append(f"{where}: not JSON")
+                continue
+            kind = card_moves.row_kind(row) if isinstance(row, dict) else None
+            if kind is None or not all(isinstance(value, str) and value for value in row.values()):
+                found.append(f"{where}: no row of the ledger (an object of non-empty strings, with the keys of a "
+                             "move or a retirement)")
+                continue
+            move = kind in ("page", "folder")
+            ids = ("article_id",) if move else (kind, "replaced_by")
+            addresses = (kind, "to") if move else ("folder" if kind == "card" else "page",)
+            if not (all(card_moves.ARTICLE_ID.fullmatch(row[key]) for key in ids)
+                    and all(card_moves.valid_address(row[key]) for key in addresses)):
+                found.append(f"{where}: an id that is no article id, or an address that is no path below roadmap/")
+                continue
+            rows.append((path, row))
+    return rows, found
+
+
 def run_checks(base: str, log) -> list[tuple[str, int, str]]:
     found = []
     scripts = wiki.ROOT / "scripts" / "graph"
@@ -2868,8 +3001,9 @@ def main(argv: list[str]) -> int:
                         help="the commit the ledger and its check compare with (default origin/main, as new-moves)")
     common.add_argument("--fragment", metavar="NAME",
                         help="add the rows to this fragment of the branch (a name in scripts/card-moves.d that --base "
-                             "and every remote's main branch lack); without it, the run writes a new fragment, and "
-                             "refuses while the branch already has one")
+                             "and every remote's main branch lack, and that no line of history the branch merged in "
+                             "has: fetch origin/main first, and pull with --rebase); without it, the run writes a new "
+                             "fragment, and refuses while the branch already has one")
     common.add_argument("--skip-checks", action="store_true")
     common.add_argument("--whole-vault", action="store_true", help="run autoform move on the checkout itself")
     common.add_argument("--claims", metavar="DIR_OR_URL",
@@ -2920,6 +3054,11 @@ def main(argv: list[str]) -> int:
     if problem := operation_in_progress():
         print(f"error: {problem} (nothing written)", file=sys.stderr)
         return 1
+    # The fragments' rows are read whole first: a malformed one refuses the run before anything is planned.
+    rows_read, problems = fragment_rows()
+    if problems:
+        print(f"error: the ledger cannot be read: {'; '.join(problems[:10])} (nothing written)", file=sys.stderr)
+        return 1
     folder = roadmap_id(options.folder)
     try:
         plan_ = plan(options.mode, folder, options)
@@ -2946,6 +3085,19 @@ def main(argv: list[str]) -> int:
     if problem := base_problem(slug, plan_.base, plan_.published, options.fragment, options.base):
         print(f"error: {problem} (nothing written)", file=sys.stderr)
         return 1
+    if plan_.mode == "nest":
+        # Only what main has, or the branch's own fragments moved, moves in the ledger: a page or folder page the
+        # branch added has no old address.
+        try:
+            kept = on_base(plan_.ledger, main_base(plan_.published), folder, rows_read)
+        except (graph_folder.FolderError, subprocess.CalledProcessError, Unreadable, OSError, ValueError) as error:
+            print(f"error: which moved pages main has, the only ones with an old address, cannot be told: {error} "
+                  "(nothing written)", file=sys.stderr)
+            return 1
+        if left_out := [row for row in plan_.ledger if row not in kept]:
+            log(f"ledger: {len(left_out)} of the rows left out, for what the branch added, which has no old address: "
+                + ", ".join(row.get("page") or row["folder"] for row in left_out))
+        plan_.ledger = kept
     target, _ = ledger_target(plan_.base, plan_.published, options.fragment, options.base)
     where = f"the fragment named by --fragment, {card_moves.FRAGMENTS}/{target}," if target else "a new fragment"
     log(f"ledger: the rows go to {where} (new beside {options.base})")
@@ -3043,8 +3195,10 @@ def main(argv: list[str]) -> int:
             journal.write(placement_file(module), fragments.placement_bytes(module, value), base=read)
         if plan_.placements:
             log(f"wrote {len(plan_.placements)} placements in graph/taxonomy/")
-        fragment = write_fragment(slug, plan_.base, plan_.ledger, journal, options.fragment, options.base)
-        log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)")
+        fragment = write_fragment(slug, plan_.base, plan_.ledger, journal, options.fragment, options.base) \
+            if plan_.ledger else None
+        log(f"wrote {fragment.relative_to(wiki.ROOT)} ({len(plan_.ledger)} rows)" if fragment else
+            "ledger: no rows, as every page and folder page moved is one the branch added; no fragment written")
         if options.skip_checks:
             writing = False
             return 0

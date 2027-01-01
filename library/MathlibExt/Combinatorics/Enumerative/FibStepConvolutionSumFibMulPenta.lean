@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 import Mathlib.Tactic.LinearCombination
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import Mathlib.RingTheory.PowerSeries.WellKnown
 
 /-!
 # Convolution of the Fibonacci and pentanacci numbers
@@ -32,28 +32,13 @@ namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
 open PowerSeries
 
-private lemma one_sub_X_ne_zero : (1 - X : PowerSeries ℚ) ≠ 0 := by
-  intro h
-  have := congrArg (PowerSeries.constantCoeff (R := ℚ)) h
-  simp at this
-
 /-- The generating-function identity for orders `2` and `5` after cancelling `1 - X`. -/
 private lemma fibStepGF_sub_five :
     fibStepGF (2 + 3) - fibStepGF 2 =
       X ^ 2 * (1 + X + X ^ 2) * (fibStepGF 2 * fibStepGF (2 + 3)) := by
-  apply mul_left_cancel₀ one_sub_X_ne_zero
+  apply (IsUnit.of_mul_eq_one_right _ (mk_one_mul_one_sub_eq_one ℚ)).mul_left_cancel
   have h := fibStepGF_sub_scaled 2 3
   linear_combination h
-
-/-- The Fibonacci `m`-step numbers satisfy their defining recurrence. -/
-private lemma fibStep_add_two (m n : ℕ) :
-    fibStep m (n + 2) = ∑ j ∈ Finset.Icc 1 m, fibStep m (n + 2 - j) := by
-  have h := congrArg (coeff (n + 2) (R := ℚ)) (one_sub_sum_X_pow_mul_fibStepGF m)
-  rw [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum] at h
-  simp only [coeff_X_pow_mul_fibStepGF, coeff_fibStepGF, coeff_X] at h
-  refine Int.cast_injective (α := ℚ) ?_
-  push_cast
-  simpa [sub_eq_zero] using h
 
 /-- Three consecutive values of the convolution add up to a difference of pentanacci and
 Fibonacci numbers. -/
@@ -76,35 +61,6 @@ private lemma conv_add_three (t : ℕ) :
   refine Int.cast_injective (α := ℚ) ?_
   push_cast
   exact hc'.symm
-
-/-- The pentanacci numbers satisfy a five-term recurrence. -/
-private lemma penta_rec (n : ℕ) :
-    fibStep 5 (n + 5) = fibStep 5 (n + 4) + fibStep 5 (n + 3) + fibStep 5 (n + 2) +
-      fibStep 5 (n + 1) + fibStep 5 n := by
-  have h := fibStep_add_two 5 (n + 3)
-  rw [show Finset.Icc 1 5 = {1, 2, 3, 4, 5} by decide] at h
-  simp only [Finset.mem_insert, OfNat.one_ne_ofNat, Finset.mem_singleton, or_self,
-    not_false_eq_true, Finset.sum_insert, Nat.add_one_sub_one, Nat.reduceEqDiff,
-    add_tsub_cancel_right, Nat.reduceSubDiff, Finset.sum_singleton] at h
-  linear_combination h
-
-/-- The pentanacci recurrence with a truncated index, valid at every `n`. -/
-private lemma penta_rec' (n : ℕ) :
-    fibStep 5 (n + 4) = fibStep 5 (n + 3) + fibStep 5 (n + 2) + fibStep 5 (n + 1) +
-      fibStep 5 n + fibStep 5 (n - 1) := by
-  rcases n with _ | n
-  · decide
-  · have := penta_rec n
-    rw [show n + 1 - 1 = n by omega]
-    linear_combination this
-
-/-- The Fibonacci numbers satisfy a two-term recurrence. -/
-private lemma fib_rec (n : ℕ) : fibStep 2 (n + 2) = fibStep 2 (n + 1) + fibStep 2 n := by
-  have h := fibStep_add_two 2 n
-  rw [show Finset.Icc 1 2 = {1, 2} by decide] at h
-  simp only [Finset.mem_singleton, OfNat.one_ne_ofNat, not_false_eq_true, Finset.sum_insert,
-    Nat.add_one_sub_one, Finset.sum_singleton, add_tsub_cancel_right] at h
-  exact h
 
 /-- **Convolution of the Fibonacci and pentanacci numbers.** Write $F_n$ for the Fibonacci numbers
 and $P_n$ for the pentanacci numbers (the Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 2$ and
@@ -136,11 +92,11 @@ public theorem two_mul_sum_fib_mul_penta (n : ℕ) :
         ∑ j ∈ Finset.range (n + 1 + 1), fibStep 2 j * fibStep 5 (n + 1 - j) +
         ∑ j ∈ Finset.range (n + 1), fibStep 2 j * fibStep 5 (n - j) =
         fibStep 5 (n + 4) - fibStep 2 (n + 4) := hs
-    have r2 := fib_rec (n + 2)
+    have r2 := fibStep_two_add_two (n + 2)
     change 2 * ∑ j ∈ Finset.range (n + 1 + 1 + 1), fibStep 2 j * fibStep 5 (n + 1 + 1 - j) =
       fibStep 5 (n + 4) + fibStep 5 (n + 2 - 1) - fibStep 2 (n + 4)
     rw [show n + 2 - 1 = n + 1 by omega]
-    have r5 := penta_rec' n
+    have r5 := fibStep_five_add_four n
     linear_combination 2 * c2 - c1 - c0 + r5 - r2
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted

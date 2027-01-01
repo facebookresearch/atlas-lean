@@ -205,26 +205,10 @@ theorem fitA_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 :
 -- at the states `0 ≤ i ≤ N - 1`.
 theorem fitB_pos (hN : 2 ≤ N) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ}
     (hiN : i < N) : 0 < fitB N c d w i := by
-  have hN1 : (1 : ℝ) < N := by exact_mod_cast hN.trans_eq' (by norm_num)
-  have hden : (0 : ℝ) < (N : ℝ) - 1 := by linarith
-  have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
-  have hiN' : (i : ℝ) + 1 ≤ N := by exact_mod_cast hiN
-  have h1 : 0 ≤ c * (i : ℝ) / ((N : ℝ) - 1) := by positivity
-  have h2 : 0 ≤ d * ((N : ℝ) - i - 1) / ((N : ℝ) - 1) := by
-    apply div_nonneg _ hden.le
-    nlinarith
-  rcases lt_or_eq_of_le hw1 with hw | rfl
-  · unfold fitB
-    nlinarith
-  · rcases eq_or_lt_of_le hi0 with hi | hi
-    · have : 0 < d * ((N : ℝ) - i - 1) / ((N : ℝ) - 1) := by
-        apply div_pos _ hden
-        nlinarith
-      unfold fitB
-      linarith
-    · have : 0 < c * (i : ℝ) / ((N : ℝ) - 1) := by positivity
-      unfold fitB
-      linarith
+  have hfit : fitB N c d w i = fitA N c d w (i + 1) := by
+    simp only [fitA, fitB, Nat.cast_add, Nat.cast_one, add_sub_cancel_right, ← sub_sub]
+  rw [hfit]
+  exact fitA_pos hN hc hd hw0 hw1 (Nat.succ_pos i) hiN
 
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the total weight `i f i + (N - i) g i` of
 -- the reproduction step is positive at every state `i ≤ N`.
@@ -235,9 +219,7 @@ theorem denom_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 
   have hiN' : (i : ℝ) ≤ N := by exact_mod_cast hiN
   rcases Nat.eq_zero_or_pos i with rfl | hipos
   · have hg := fitB_pos (c := c) (d := d) (w := w) hN hc hd hw0 hw1 (i := 0) (by omega)
-    have hNpos : (0 : ℝ) < N := by
-      have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-      linarith
+    have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
     simpa using by nlinarith
   · have hf := fitA_pos (a := a) (b := b) (w := w) hN ha hb hw0 hw1 hipos hiN
     rcases eq_or_lt_of_le hiN with rfl | hlt
@@ -453,91 +435,90 @@ theorem fitA_sub_fitB_eq (hN : 2 ≤ N) (i : ℕ) :
   field_simp
   ring
 
+-- The sign of the slope determines the order of the fitness differences on all states.
+private lemma fitGap_order (hN : 2 ≤ N) (a b c d w : ℝ) :
+    StrictMono (fun i => fitA N a b w i - fitB N c d w i) ∨
+    StrictAnti (fun i => fitA N a b w i - fitB N c d w i) ∨
+    ∀ i, fitA N a b w i - fitB N c d w i = fitA N a b w 1 - fitB N c d w 1 := by
+  rcases lt_trichotomy 0 (w * (a - b - c + d) / ((N : ℝ) - 1)) with hs | hs | hs
+  · left
+    intro i j hij
+    dsimp only
+    rw [fitA_sub_fitB_eq hN i, fitA_sub_fitB_eq hN j, add_lt_add_iff_left]
+    exact mul_lt_mul_of_pos_right (sub_lt_sub_right (by exact_mod_cast hij) _) hs
+  · right; right
+    intro i
+    rw [fitA_sub_fitB_eq hN i, ← hs, mul_zero, add_zero]
+  · right; left
+    intro i j hij
+    dsimp only
+    rw [fitA_sub_fitB_eq hN j, fitA_sub_fitB_eq hN i, add_lt_add_iff_left]
+    exact mul_lt_mul_of_neg_right (sub_lt_sub_right (by exact_mod_cast hij) _) hs
+
 -- If the fitness of `A` exceeds that of `B` at both `1` and `N - 1`, it does so at every
 -- interior state: an affine function positive at both ends of an interval is positive on it.
 theorem fitB_lt_fitA_of_ends (hN : 2 ≤ N) (h1 : fitB N c d w 1 < fitA N a b w 1)
     (h2 : fitB N c d w (N - 1) < fitA N a b w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
     fitB N c d w i < fitA N a b w i := by
-  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
-  have hiN' : (i : ℝ) ≤ (N : ℝ) - 1 := by
-    have : i + 1 ≤ N := hiN
-    have : ((i : ℝ)) + 1 ≤ N := by exact_mod_cast this
-    linarith
-  have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
-  have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
-  rw [Nat.cast_pred (by omega : 0 < N)] at hend
-  set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
-  rcases le_or_gt 0 s with hsp | hsn
-  · nlinarith
-  · nlinarith
+  apply sub_pos.mp
+  rcases fitGap_order hN a b c d w with hm | ha | he
+  · exact (sub_pos.mpr h1).trans_le (hm.monotone hi0)
+  · exact (sub_pos.mpr h2).trans_le (ha.antitone (show i ≤ N - 1 by omega))
+  · rw [he i]; exact sub_pos.mpr h1
 
 -- The mirror statement: a fitness of `A` below that of `B` at both ends stays below.
 theorem fitA_lt_fitB_of_ends (hN : 2 ≤ N) (h1 : fitA N a b w 1 < fitB N c d w 1)
     (h2 : fitA N a b w (N - 1) < fitB N c d w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
     fitA N a b w i < fitB N c d w i := by
-  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
-  have hiN' : (i : ℝ) ≤ (N : ℝ) - 1 := by
-    have : i + 1 ≤ N := hiN
-    have : ((i : ℝ)) + 1 ≤ N := by exact_mod_cast this
-    linarith
-  have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
-  have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
-  rw [Nat.cast_pred (by omega : 0 < N)] at hend
-  set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
-  rcases le_or_gt 0 s with hsp | hsn
-  · nlinarith
-  · nlinarith
+  apply sub_neg.mp
+  rcases fitGap_order hN a b c d w with hm | ha | he
+  · exact (hm.monotone (show i ≤ N - 1 by omega)).trans_lt (sub_neg.mpr h2)
+  · exact (ha.antitone hi0).trans_lt (sub_neg.mpr h1)
+  · rw [he i]; exact sub_neg.mpr h1
 
 -- With the fitness of `A` above that of `B` at `1` and below it at `N - 1`, the difference of
 -- the two fitnesses strictly decreases over the interior states.
 theorem fitA_sub_fitB_strictAnti (hN : 2 ≤ N) (h1 : fitB N c d w 1 < fitA N a b w 1)
     (h2 : fitA N a b w (N - 1) < fitB N c d w (N - 1)) {i j : ℕ} (hij : i < j) :
     fitA N a b w j - fitB N c d w j < fitA N a b w i - fitB N c d w i := by
-  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hij' : (i : ℝ) < j := by exact_mod_cast hij
-  have hN3 : (3 : ℝ) ≤ N := by
-    by_contra hcon
-    push Not at hcon
-    have : N = 2 := by
-      have : (N : ℝ) < 3 := hcon
-      have : N < 3 := by exact_mod_cast this
-      omega
-    subst this
-    norm_num at h1 h2
-    linarith
-  have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
-  have hj := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN j
-  have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
-  rw [Nat.cast_pred (by omega : 0 < N)] at hend
-  set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
-  have hsneg : s < 0 := by nlinarith
-  nlinarith
+  rcases fitGap_order hN a b c d w with hm | ha | he
+  · exact absurd (hm.monotone (show 1 ≤ N - 1 by omega))
+      (not_le.mpr ((sub_neg.mpr h2).trans (sub_pos.mpr h1)))
+  · exact ha hij
+  · linarith [he (N - 1)]
 
 -- The mirror statement for the coordination case.
 theorem fitA_sub_fitB_strictMono (hN : 2 ≤ N) (h1 : fitA N a b w 1 < fitB N c d w 1)
     (h2 : fitB N c d w (N - 1) < fitA N a b w (N - 1)) {i j : ℕ} (hij : i < j) :
     fitA N a b w i - fitB N c d w i < fitA N a b w j - fitB N c d w j := by
-  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hij' : (i : ℝ) < j := by exact_mod_cast hij
-  have hN3 : (3 : ℝ) ≤ N := by
-    by_contra hcon
-    push Not at hcon
-    have : N = 2 := by
-      have : (N : ℝ) < 3 := hcon
-      have : N < 3 := by exact_mod_cast this
-      omega
-    subst this
-    norm_num at h1 h2
-    linarith
-  have hi := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN i
-  have hj := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN j
-  have hend := fitA_sub_fitB_eq (a := a) (b := b) (c := c) (d := d) (w := w) hN (N - 1)
-  rw [Nat.cast_pred (by omega : 0 < N)] at hend
-  set s : ℝ := w * (a - b - c + d) / ((N : ℝ) - 1) with hs
-  have hspos : 0 < s := by nlinarith
-  nlinarith
+  rcases fitGap_order hN a b c d w with hm | ha | he
+  · exact hm hij
+  · exact absurd (ha.antitone (show 1 ≤ N - 1 by omega))
+      (not_le.mpr ((sub_neg.mpr h1).trans (sub_pos.mpr h2)))
+  · linarith [he (N - 1)]
+
+-- A condition met at the last interior state has a first interior occurrence.
+private lemma firstInterior (hN : 2 ≤ N) (P : ℕ → Prop) (hlast : P (N - 1)) :
+    ∃ m, 1 ≤ m ∧ m < N ∧ P m ∧ ∀ i, 1 ≤ i → i < m → ¬P i := by
+  classical
+  have hex : ∃ i, 1 ≤ i ∧ i < N ∧ P i := ⟨N - 1, by omega, by omega, hlast⟩
+  obtain ⟨hm1, hmN, hm⟩ := Nat.find_spec hex
+  exact ⟨Nat.find hex, hm1, hmN, hm, fun i hi him h =>
+    Nat.find_min hex him ⟨hi, him.trans hmN, h⟩⟩
+
+-- Once a strict comparison persists to the right, its first occurrence is the unique cut.
+private lemma existsUnique_crossing (hN : 2 ≤ N) (f g : ℕ → ℝ) (hfirst : g 1 < f 1)
+    (hlast : f (N - 1) < g (N - 1))
+    (hpersist : ∀ {j k}, 1 ≤ j → j ≤ k → k < N → f j < g j → f k < g k) :
+    ∃! m, 2 ≤ m ∧ m < N ∧ (∀ i, 1 ≤ i → i < m → g i ≤ f i) ∧
+      ∀ i, m ≤ i → i < N → f i < g i := by
+  obtain ⟨m, hm1, hmN, hm, hbefore⟩ := firstInterior hN (fun i => f i < g i) hlast
+  have hne : m ≠ 1 := by rintro rfl; exact hfirst.not_gt hm
+  refine ⟨m, ⟨by omega, hmN, fun i hi him => le_of_not_gt (hbefore i hi him),
+    fun _ hmi hi => hpersist hm1 hmi hi hm⟩, ?_⟩
+  rintro y ⟨hy2, hyN, hleft, hright⟩
+  exact le_antisymm (le_of_not_gt fun h => hm.not_ge (hleft m hm1 h))
+    (le_of_not_gt fun h => hbefore y (by omega) h (hright y le_rfl hyN))
 
 section Scenarios
 
@@ -584,21 +565,15 @@ theorem exists_pivot_coexistence (h1 : 1 < ratio N a b c d w 1)
     (h2 : ratio N a b c d w (N - 1) < 1) :
     ∃ m, 1 ≤ m ∧ m < N ∧ (∀ i, 1 ≤ i → i < m → 1 < ratio N a b c d w i) ∧
       ratio N a b c d w m ≤ 1 ∧ ∀ i, m < i → i < N → ratio N a b c d w i < 1 := by
-  classical
-  have hex : ∃ i, 1 ≤ i ∧ i < N ∧ ratio N a b c d w i ≤ 1 :=
-    ⟨N - 1, by omega, by omega, h2.le⟩
-  set m := Nat.find hex with hm
-  obtain ⟨hm1, hmN, hmr⟩ := Nat.find_spec hex
-  refine ⟨m, hm1, hmN, fun i hi0 him => ?_, hmr, fun i hmi hiN => ?_⟩
-  · by_contra hcon
-    push Not at hcon
-    exact Nat.find_min hex him ⟨hi0, by omega, hcon⟩
-  · rw [ratio_lt_one_iff hN hc hd hw0 hw1 hiN]
-    have hstrict := fitA_sub_fitB_strictAnti (a := a) (b := b) (c := c) (d := d) (w := w) hN
-      ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h1)
-      ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h2) hmi
-    have hle := (div_le_one (fitB_pos hN hc hd hw0 hw1 hmN)).1 hmr
-    linarith
+  obtain ⟨m, hm1, hmN, hmr, hbefore⟩ := firstInterior hN (fun i => ratio N a b c d w i ≤ 1) h2.le
+  refine ⟨m, hm1, hmN, fun i hi him => lt_of_not_ge (hbefore i hi him), hmr, ?_⟩
+  intro i hmi hiN
+  rw [ratio_lt_one_iff hN hc hd hw0 hw1 hiN]
+  have hstrict := fitA_sub_fitB_strictAnti hN
+    ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h1)
+    ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h2) hmi
+  have hle := (div_le_one (fitB_pos hN hc hd hw0 hw1 hmN)).1 hmr
+  linarith
 
 -- **Coordination.** If `r 1 < 1 < r (N-1)`, there is a least interior state `m` with `r m ≥ 1`;
 -- before it `r < 1` and after it `r > 1`.
@@ -607,24 +582,15 @@ theorem exists_pivot_coordination (h1 : ratio N a b c d w 1 < 1)
     (h2 : 1 < ratio N a b c d w (N - 1)) :
     ∃ m, 1 ≤ m ∧ m < N ∧ (∀ i, 1 ≤ i → i < m → ratio N a b c d w i < 1) ∧
       1 ≤ ratio N a b c d w m ∧ ∀ i, m < i → i < N → 1 < ratio N a b c d w i := by
-  classical
-  have hex : ∃ i, 1 ≤ i ∧ i < N ∧ 1 ≤ ratio N a b c d w i :=
-    ⟨N - 1, by omega, by omega, h2.le⟩
-  set m := Nat.find hex with hm
-  obtain ⟨hm1, hmN, hmr⟩ := Nat.find_spec hex
-  refine ⟨m, hm1, hmN, fun i hi0 him => ?_, hmr, fun i hmi hiN => ?_⟩
-  · by_contra hcon
-    push Not at hcon
-    exact Nat.find_min hex him ⟨hi0, by omega, hcon⟩
-  · rw [one_lt_ratio_iff hN hc hd hw0 hw1 hiN]
-    have hstrict := fitA_sub_fitB_strictMono (a := a) (b := b) (c := c) (d := d) (w := w) hN
-      ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h1)
-      ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h2) hmi
-    have hge' : fitB N c d w m ≤ fitA N a b w m := by
-      by_contra hcon
-      push Not at hcon
-      exact absurd ((ratio_lt_one_iff hN hc hd hw0 hw1 hmN).2 hcon) (not_lt.2 hmr)
-    linarith
+  obtain ⟨m, hm1, hmN, hmr, hbefore⟩ := firstInterior hN (fun i => 1 ≤ ratio N a b c d w i) h2.le
+  refine ⟨m, hm1, hmN, fun i hi him => lt_of_not_ge (hbefore i hi him), hmr, ?_⟩
+  intro i hmi hiN
+  rw [one_lt_ratio_iff hN hc hd hw0 hw1 hiN]
+  have hstrict := fitA_sub_fitB_strictMono hN
+    ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h1)
+    ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h2) hmi
+  have hle := (one_le_div (fitB_pos hN hc hd hw0 hw1 hmN)).1 hmr
+  linarith
 
 /-! ### The increments of the normalized scale function
 
@@ -649,6 +615,12 @@ theorem increment_succ {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
     down_div_up hN ha hb hc hd hw0 hw1 hi0 hiN]
   ring
 
+private lemma increment_pos {i : ℕ} (hi0 : 0 < i) (hiN : i ≤ N) :
+    0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
+  apply sub_pos.mpr
+  simpa only [Nat.sub_add_cancel hi0] using
+    fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
+
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, at an interior state where `r i > 1` the
 -- increments decrease, where `r i < 1` they increase, and where `r i ≤ 1` they do not
 -- decrease.
@@ -656,10 +628,7 @@ theorem increment_lt_of_one_lt_ratio {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
     (hr : 1 < ratio N a b c d w i) :
     fixation N a b c d w (i + 1) - fixation N a b c d w i <
       fixation N a b c d w i - fixation N a b c d w (i - 1) := by
-  have hdpos : 0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
-    have := fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
-    rw [show i - 1 + 1 = i by omega] at this
-    linarith
+  have hdpos := increment_pos hN ha hb hc hd hw0 hw1 hi0 hiN.le
   rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN]
   have hinv : (ratio N a b c d w i)⁻¹ < 1 := by
     rw [inv_lt_one_iff₀]
@@ -671,10 +640,7 @@ theorem lt_increment_of_ratio_lt_one {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
     (hr : ratio N a b c d w i < 1) :
     fixation N a b c d w i - fixation N a b c d w (i - 1) <
       fixation N a b c d w (i + 1) - fixation N a b c d w i := by
-  have hdpos : 0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
-    have := fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
-    rw [show i - 1 + 1 = i by omega] at this
-    linarith
+  have hdpos := increment_pos hN ha hb hc hd hw0 hw1 hi0 hiN.le
   have hrpos : 0 < ratio N a b c d w i := by
     unfold ratio
     exact div_pos (fitA_pos hN ha hb hw0 hw1 hi0 hiN.le) (fitB_pos hN hc hd hw0 hw1 hiN)
@@ -690,11 +656,7 @@ theorem le_increment_of_ratio_le_one {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
       fixation N a b c d w (i + 1) - fixation N a b c d w i := by
   rcases lt_or_eq_of_le hr with hlt | heq
   · exact (lt_increment_of_ratio_lt_one hN ha hb hc hd hw0 hw1 hi0 hiN hlt).le
-  · have hdpos : 0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
-      have := fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
-      rw [show i - 1 + 1 = i by omega] at this
-      linarith
-    rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN, heq]
+  · rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN, heq]
     simp
 
 theorem increment_le_of_one_le_ratio {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
@@ -703,11 +665,7 @@ theorem increment_le_of_one_le_ratio {i : ℕ} (hi0 : 0 < i) (hiN : i < N)
       fixation N a b c d w i - fixation N a b c d w (i - 1) := by
   rcases lt_or_eq_of_le hr with hlt | heq
   · exact (increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 hi0 hiN hlt).le
-  · have hdpos : 0 < fixation N a b c d w i - fixation N a b c d w (i - 1) := by
-      have := fixation_lt_succ hN ha hb hc hd hw0 hw1 (i := i - 1) (by omega)
-      rw [show i - 1 + 1 = i by omega] at this
-      linarith
-    rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN, ← heq]
+  · rw [increment_succ hN ha hb hc hd hw0 hw1 hi0 hiN, ← heq]
     simp
 
 /-! ### The closed form, the neutral case and frequency-independent fitness
@@ -733,12 +691,9 @@ theorem rho_eq_prod {k : ℕ} (hk : k < N) :
 theorem scale_eq_sum_prod :
     scale (up N a b c d w) (down N a b c d w) N =
       1 + ∑ j ∈ Finset.Icc 1 (N - 1), ∏ k ∈ Finset.Icc 1 j, (ratio N a b c d w k)⁻¹ := by
-  have hIcc : Finset.Icc 1 (N - 1) = Finset.Ico 1 N := by
-    ext x
-    simp only [Finset.mem_Icc, Finset.mem_Ico]
-    omega
   unfold scale
-  rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega), rho_zero, hIcc]
+  rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega), rho_zero,
+    ← Finset.Ico_succ_right_eq_Icc, Order.succ_eq_add_one, Nat.sub_add_cancel (by omega : 1 ≤ N)]
   congr 1
   exact Finset.sum_congr rfl fun j hj => rho_eq_prod hN ha hb hc hd hw0 hw1
     (by simp only [Finset.mem_Ico] at hj; omega)
@@ -872,9 +827,7 @@ theorem increment_succ_eq (i : ℕ) :
 theorem fixation_lt_div_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
     (h2 : ratio N a b c d w (N - 1) < 1) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
     fixation N a b c d w i < (i : ℝ) / N := by
-  have hNpos : (0 : ℝ) < N := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
+  have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
   have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_strictMonoOn
     (π := fun n => fixation N a b c d w n) (N := N) fixation_zero
     (increments_strictMonoOn_of_dominance_B hN ha hb hc hd hw0 hw1 h1 h2) hi0 hiN
@@ -887,9 +840,7 @@ theorem fixation_lt_div_of_dominance_B (h1 : ratio N a b c d w 1 < 1)
 theorem div_lt_fixation_of_dominance_A (h1 : 1 < ratio N a b c d w 1)
     (h2 : 1 < ratio N a b c d w (N - 1)) {i : ℕ} (hi0 : 1 ≤ i) (hiN : i < N) :
     (i : ℝ) / N < fixation N a b c d w i := by
-  have hNpos : (0 : ℝ) < N := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
+  have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
   have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_strictAntiOn
     (π := fun n => fixation N a b c d w n) (N := N) fixation_zero
     (increments_strictAntiOn_of_dominance_A hN ha hb hc hd hw0 hw1 h1 h2) hi0 hiN
@@ -949,89 +900,63 @@ theorem increments_hill_of_coordination {m : ℕ} (hm1 : 1 ≤ m) (hmN : m < N)
     simp only [Nat.add_sub_cancel] at this
     linarith
 
+private lemma valley_of_ends (h1 : 1 < ratio N a b c d w 1)
+    (h2 : ratio N a b c d w (N - 1) < 1) :
+    MathlibExt.Combinatorics.Sequences.Unimodal.IsUnimodal
+      (fun k => -(fixation N a b c d w (k + 1) - fixation N a b c d w k)) (N - 1) := by
+  obtain ⟨m, hm1, hmN, hlt, hle, hgt⟩ := exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
+  exact increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hlt hle hgt
+
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the neutral line is crossed at most once,
 -- downwards, in the coexistence case.
 theorem fixation_lt_div_of_coexistence (h1 : 1 < ratio N a b c d w 1)
     (h2 : ratio N a b c d w (N - 1) < 1) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
     (hlt : fixation N a b c d w j < (j : ℝ) / N) : fixation N a b c d w k < (k : ℝ) / N := by
-  have hNpos : (0 : ℝ) < N := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
-  obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
-    exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
-  have hv := increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
-  have hlast := fixation_last hN ha hb hc hd hw0 hw1
-  have hstart : (N : ℝ) * fixation N a b c d w j < j * fixation N a b c d w N := by
-    rw [hlast, mul_one]
-    rw [lt_div_iff₀ hNpos] at hlt
-    linarith
-  have := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_valley
-    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero hv hj hjk hk hstart
-  rw [hlast, mul_one] at this
-  rw [lt_div_iff₀ hNpos]
-  linarith
+  have hshape := valley_of_ends hN ha hb hc hd hw0 hw1 h1 h2
+  have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_valley
+    (π := fixation N a b c d w) fixation_zero hshape hj hjk hk
+  rw [lt_div_iff₀ (Nat.cast_pos.mpr (by omega : 0 < N))] at hlt ⊢
+  simp only [fixation_last hN ha hb hc hd hw0 hw1, mul_one, mul_comm (N : ℝ)] at hchord
+  exact hchord hlt
 
 theorem fixation_le_div_of_coexistence (h1 : 1 < ratio N a b c d w 1)
     (h2 : ratio N a b c d w (N - 1) < 1) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
     (hle : fixation N a b c d w j ≤ (j : ℝ) / N) : fixation N a b c d w k ≤ (k : ℝ) / N := by
-  have hNpos : (0 : ℝ) < N := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
-  obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
-    exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
-  have hv := increments_valley_of_coexistence hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
-  have hlast := fixation_last hN ha hb hc hd hw0 hw1
-  have hstart : (N : ℝ) * fixation N a b c d w j ≤ j * fixation N a b c d w N := by
-    rw [hlast, mul_one]
-    rw [le_div_iff₀ hNpos] at hle
-    linarith
-  have := MathlibExt.Order.SequenceChord.mul_le_mul_of_increments_valley
-    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero hv hj hjk hk hstart
-  rw [hlast, mul_one] at this
-  rw [le_div_iff₀ hNpos]
-  linarith
+  have hshape := valley_of_ends hN ha hb hc hd hw0 hw1 h1 h2
+  have hchord := MathlibExt.Order.SequenceChord.mul_le_mul_of_increments_valley
+    (π := fixation N a b c d w) fixation_zero hshape hj hjk hk
+  rw [le_div_iff₀ (Nat.cast_pos.mpr (by omega : 0 < N))] at hle ⊢
+  simp only [fixation_last hN ha hb hc hd hw0 hw1, mul_one, mul_comm (N : ℝ)] at hchord
+  exact hchord hle
+
+private lemma hill_of_ends (h1 : ratio N a b c d w 1 < 1)
+    (h2 : 1 < ratio N a b c d w (N - 1)) :
+    MathlibExt.Combinatorics.Sequences.Unimodal.IsUnimodal
+      (fun k => (fixation N a b c d w (k + 1) - fixation N a b c d w k)) (N - 1) := by
+  obtain ⟨m, hm1, hmN, hlt, hle, hgt⟩ := exists_pivot_coordination hN hc hd hw0 hw1 h1 h2
+  exact increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hlt hle hgt
 
 -- For `N ≥ 2`, positive pay-offs and `0 ≤ w ≤ 1`, the neutral line is crossed at most once,
 -- upwards, in the coordination case.
 theorem div_lt_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
     (h2 : 1 < ratio N a b c d w (N - 1)) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
     (hlt : (j : ℝ) / N < fixation N a b c d w j) : (k : ℝ) / N < fixation N a b c d w k := by
-  have hNpos : (0 : ℝ) < N := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
-  obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
-    exists_pivot_coordination hN hc hd hw0 hw1 h1 h2
-  have hu := increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
-  have hlast := fixation_last hN ha hb hc hd hw0 hw1
-  have hstart : (j : ℝ) * fixation N a b c d w N < N * fixation N a b c d w j := by
-    rw [hlast, mul_one]
-    rw [div_lt_iff₀ hNpos] at hlt
-    linarith
-  have := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_hill
-    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero hu hj hjk hk hstart
-  rw [hlast, mul_one] at this
-  rw [div_lt_iff₀ hNpos]
-  linarith
+  have hshape := hill_of_ends hN ha hb hc hd hw0 hw1 h1 h2
+  have hchord := MathlibExt.Order.SequenceChord.mul_lt_mul_of_increments_hill
+    (π := fixation N a b c d w) fixation_zero hshape hj hjk hk
+  rw [div_lt_iff₀ (Nat.cast_pos.mpr (by omega : 0 < N))] at hlt ⊢
+  simp only [fixation_last hN ha hb hc hd hw0 hw1, mul_one, mul_comm (N : ℝ)] at hchord
+  exact hchord hlt
 
 theorem div_le_fixation_of_coordination (h1 : ratio N a b c d w 1 < 1)
     (h2 : 1 < ratio N a b c d w (N - 1)) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k < N)
     (hle : (j : ℝ) / N ≤ fixation N a b c d w j) : (k : ℝ) / N ≤ fixation N a b c d w k := by
-  have hNpos : (0 : ℝ) < N := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
-  obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ :=
-    exists_pivot_coordination hN hc hd hw0 hw1 h1 h2
-  have hu := increments_hill_of_coordination hN ha hb hc hd hw0 hw1 hm1 hmN hmlt hmle hmgt
-  have hlast := fixation_last hN ha hb hc hd hw0 hw1
-  have hstart : (j : ℝ) * fixation N a b c d w N ≤ N * fixation N a b c d w j := by
-    rw [hlast, mul_one]
-    rw [div_le_iff₀ hNpos] at hle
-    linarith
-  have := MathlibExt.Order.SequenceChord.mul_le_mul_of_increments_hill
-    (π := fun n => fixation N a b c d w n) (N := N) fixation_zero hu hj hjk hk hstart
-  rw [hlast, mul_one] at this
-  rw [div_le_iff₀ hNpos]
-  linarith
+  have hshape := hill_of_ends hN ha hb hc hd hw0 hw1 h1 h2
+  have hchord := MathlibExt.Order.SequenceChord.mul_le_mul_of_increments_hill
+    (π := fixation N a b c d w) fixation_zero hshape hj hjk hk
+  rw [div_le_iff₀ (Nat.cast_pos.mpr (by omega : 0 < N))] at hle ⊢
+  simp only [fixation_last hN ha hb hc hd hw0 hw1, mul_one, mul_comm (N : ℝ)] at hchord
+  exact hchord hle
 
 /-! ### An example where the graph crosses the neutral line at `N - 1` -/
 
@@ -1227,9 +1152,7 @@ theorem moranGame_fixation_graph_shapes :
       1 / (3 : ℝ) < 1 - fixation 3 (23 / 4) (33 / 4) 10 1 1 2 ∧
       (∀ i : ℕ, 1 ≤ i → i < 2 → (i : ℝ) / 3 ≤ fixation 3 (23 / 4) (33 / 4) 10 1 1 i) ∧
       ∀ i : ℕ, 2 ≤ i → i < 3 → fixation 3 (23 / 4) (33 / 4) 10 1 1 i < (i : ℝ) / 3 := by
-  have hNpos : (0 : ℝ) < N := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
+  have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
   have hcastN : ((N - 1 : ℕ) : ℝ) / N = 1 - 1 / N := by
     rw [Nat.cast_pred (by omega : 0 < N)]
     field_simp
@@ -1251,6 +1174,44 @@ theorem moranGame_fixation_graph_shapes :
       fun i hi0 hiN => ?_⟩
     exact increment_lt_of_one_lt_ratio hN ha hb hc hd hw0 hw1 hi0 hiN
       (one_lt_ratio_of_ends hN hc hd hw0 hw1 h1 h2 hi0 hiN)
+  -- `B →→ A` forces `ρ_A > 1/N` and `ρ_B < 1/N`
+  have hendsA (h1 : 1 < ratio N a b c d w 1) (h2 : 1 < ratio N a b c d w (N - 1)) :
+      1 / (N : ℝ) < fixation N a b c d w 1 ∧ 1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ) := by
+    obtain ⟨habove, -⟩ := hdomA h1 h2
+    have hone := habove 1 le_rfl (by omega)
+    have hlast := habove (N - 1) (by omega) (by omega)
+    rw [hcast1] at hone
+    rw [hcastN] at hlast
+    exact ⟨hone, by linarith⟩
+  -- `B ←← A` forces `ρ_A < 1/N` and `ρ_B > 1/N`
+  have hendsB (h1 : ratio N a b c d w 1 < 1) (h2 : ratio N a b c d w (N - 1) < 1) :
+      fixation N a b c d w 1 < 1 / (N : ℝ) ∧ 1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1) := by
+    obtain ⟨hbelow, -⟩ := hdomB h1 h2
+    have hone := hbelow 1 le_rfl (by omega)
+    have hlast := hbelow (N - 1) (by omega) (by omega)
+    rw [hcast1] at hone
+    rw [hcastN] at hlast
+    exact ⟨hone, by linarith⟩
+  -- the coexistence invasion scenario excludes `ρ_A < 1/N` with `ρ_B < 1/N`
+  have hcoex : 1 < ratio N a b c d w 1 → ratio N a b c d w (N - 1) < 1 →
+      ¬(fixation N a b c d w 1 < 1 / (N : ℝ) ∧
+        1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ)) := by
+    rintro h1 h2 ⟨hA', hB'⟩
+    have hstart : fixation N a b c d w 1 < ((1 : ℕ) : ℝ) / N := by rw [hcast1]; exact hA'
+    have := fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
+      le_rfl (by omega) (by omega) hstart
+    rw [hcastN] at this
+    linarith
+  -- the coordination invasion scenario excludes `ρ_A > 1/N` with `ρ_B > 1/N`
+  have hcoord : ratio N a b c d w 1 < 1 → 1 < ratio N a b c d w (N - 1) →
+      ¬(1 / (N : ℝ) < fixation N a b c d w 1 ∧
+        1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1)) := by
+    rintro h1 h2 ⟨hA', hB'⟩
+    have hstart : ((1 : ℕ) : ℝ) / N < fixation N a b c d w 1 := by rw [hcast1]; exact hA'
+    have := div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
+      le_rfl (by omega) (by omega) hstart
+    rw [hcastN] at this
+    linarith
   refine ⟨gameMatrix_mem_rowStochastic hN ha hb hc hd hw0 hw1,
     fun i => tendsto_pow_gameMatrix_last hN ha hb hc hd hw0 hw1 i, fixation_zero,
     fixation_last hN ha hb hc hd hw0 hw1,
@@ -1258,65 +1219,12 @@ theorem moranGame_fixation_graph_shapes :
     fixation_one_eq hN ha hb hc hd hw0 hw1,
     fun hw i hi => fixation_eq_of_neutral hN ha hb hc hd hw0 hw1 hw hi,
     fun hab hcd hr => fixation_one_eq_moranFixation hN ha hb hc hd hw0 hw1 hab hcd hr,
-    ?_, ?_, ?_, ?_, ?_, hdomB, hdomA, ?_, ?_, ?_⟩
-  · -- `B →→ A` forces `ρ_A > 1/N` and `ρ_B < 1/N`
-    intro h1 h2
-    obtain ⟨habove, -⟩ := hdomA h1 h2
-    have hone := habove 1 le_rfl (by omega)
-    have hlast := habove (N - 1) (by omega) (by omega)
-    rw [hcast1] at hone
-    rw [hcastN] at hlast
-    exact ⟨hone, by linarith⟩
-  · -- `B ←← A` forces `ρ_A < 1/N` and `ρ_B > 1/N`
-    intro h1 h2
-    obtain ⟨hbelow, -⟩ := hdomB h1 h2
-    have hone := hbelow 1 le_rfl (by omega)
-    have hlast := hbelow (N - 1) (by omega) (by omega)
-    rw [hcast1] at hone
-    rw [hcastN] at hlast
-    exact ⟨hone, by linarith⟩
-  · -- the coexistence invasion scenario excludes `ρ_A < 1/N` with `ρ_B < 1/N`
-    rintro h1 h2 ⟨hA, hB⟩
-    have hstart : fixation N a b c d w 1 < ((1 : ℕ) : ℝ) / N := by rw [hcast1]; exact hA
-    have := fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
-      le_rfl (by omega) (by omega) hstart
-    rw [hcastN] at this
-    linarith
-  · -- the coordination invasion scenario excludes `ρ_A > 1/N` with `ρ_B > 1/N`
-    rintro h1 h2 ⟨hA, hB⟩
-    have hstart : ((1 : ℕ) : ℝ) / N < fixation N a b c d w 1 := by rw [hcast1]; exact hA
-    have := div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
-      le_rfl (by omega) (by omega) hstart
-    rw [hcastN] at this
-    linarith
+    hendsA, hendsB, hcoex, hcoord, ?_, hdomB, hdomA, ?_, ?_, ?_⟩
   · -- of the sixteen combinations of signs only these eight occur
     intro hr1 hr2 hA hB
-    have hcoex : 1 < ratio N a b c d w 1 → ratio N a b c d w (N - 1) < 1 →
-        ¬(fixation N a b c d w 1 < 1 / (N : ℝ) ∧
-          1 - fixation N a b c d w (N - 1) < 1 / (N : ℝ)) := by
-      rintro h1 h2 ⟨hA', hB'⟩
-      have hstart : fixation N a b c d w 1 < ((1 : ℕ) : ℝ) / N := by rw [hcast1]; exact hA'
-      have := fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
-        le_rfl (by omega) (by omega) hstart
-      rw [hcastN] at this
-      linarith
-    have hcoord : ratio N a b c d w 1 < 1 → 1 < ratio N a b c d w (N - 1) →
-        ¬(1 / (N : ℝ) < fixation N a b c d w 1 ∧
-          1 / (N : ℝ) < 1 - fixation N a b c d w (N - 1)) := by
-      rintro h1 h2 ⟨hA', hB'⟩
-      have hstart : ((1 : ℕ) : ℝ) / N < fixation N a b c d w 1 := by rw [hcast1]; exact hA'
-      have := div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 (j := 1) (k := N - 1)
-        le_rfl (by omega) (by omega) hstart
-      rw [hcastN] at this
-      linarith
     rcases lt_or_gt_of_ne hr1 with h1 | h1 <;> rcases lt_or_gt_of_ne hr2 with h2 | h2
     · -- `B ←← A`
-      obtain ⟨hbelow, -⟩ := hdomB h1 h2
-      have hone := hbelow 1 le_rfl (by omega)
-      have hlast := hbelow (N - 1) (by omega) (by omega)
-      rw [hcast1] at hone
-      rw [hcastN] at hlast
-      exact Or.inr (Or.inl ⟨h1, h2, hone, by linarith⟩)
+      exact Or.inr (Or.inl ⟨h1, h2, hendsB h1 h2⟩)
     · -- `B ←→ A`
       rcases lt_or_gt_of_ne hA with hA' | hA' <;> rcases lt_or_gt_of_ne hB with hB' | hB'
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨h1, h2, hA', hB'⟩))))))
@@ -1330,12 +1238,7 @@ theorem moranGame_fixation_graph_shapes :
       · exact Or.inr (Or.inr (Or.inl ⟨h1, h2, hA', hB'⟩))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨h1, h2, hA', hB'⟩))))
     · -- `B →→ A`
-      obtain ⟨habove, -⟩ := hdomA h1 h2
-      have hone := habove 1 le_rfl (by omega)
-      have hlast := habove (N - 1) (by omega) (by omega)
-      rw [hcast1] at hone
-      rw [hcastN] at hlast
-      exact Or.inl ⟨h1, h2, hone, by linarith⟩
+      exact Or.inl ⟨h1, h2, hendsA h1 h2⟩
   · -- the coexistence scenarios
     intro h1 h2
     obtain ⟨m, hm1, hmN, hmlt, hmle, hmgt⟩ := exists_pivot_coexistence hN hc hd hw0 hw1 h1 h2
@@ -1357,32 +1260,10 @@ theorem moranGame_fixation_graph_shapes :
         exact absurd hpivot'' (not_le.2 (hydec m hm1 hgt))
     · -- scenario `⇒⇐`: the graph crosses the neutral line exactly once
       intro hA hB
-      classical
-      have hBlast : fixation N a b c d w (N - 1) < ((N - 1 : ℕ) : ℝ) / N := by
-        rw [hcastN]; linarith
-      have hex : ∃ i, 1 ≤ i ∧ i < N ∧ fixation N a b c d w i < (i : ℝ) / N :=
-        ⟨N - 1, by omega, by omega, hBlast⟩
-      obtain ⟨hf1, hfN, hflt⟩ := Nat.find_spec hex
-      have hne1 : Nat.find hex ≠ 1 := by
-        intro h
-        rw [h, hcast1] at hflt
-        linarith
-      have hbelow : ∀ i, Nat.find hex ≤ i → i < N → fixation N a b c d w i < (i : ℝ) / N :=
-        fun i hi hiN =>
-          fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 hf1 hi hiN hflt
-      have habove : ∀ i, 1 ≤ i → i < Nat.find hex → (i : ℝ) / N ≤ fixation N a b c d w i := by
-        intro i hi0 hi
-        by_contra hcon
-        push Not at hcon
-        exact Nat.find_min hex hi ⟨hi0, by omega, hcon⟩
-      refine ⟨Nat.find hex, ⟨by omega, hfN, habove, hbelow⟩, ?_⟩
-      rintro y ⟨hy2, hyN, hyabove, hybelow⟩
-      by_contra hne
-      rcases Nat.lt_or_ge y (Nat.find hex) with hlt | hge
-      · exact absurd (hybelow y le_rfl hyN) (not_lt.2 (habove y (by omega) hlt))
-      · have hgt : Nat.find hex < y := by omega
-        exact absurd (hbelow (Nat.find hex) le_rfl hfN)
-          (not_lt.2 (hyabove (Nat.find hex) hf1 hgt))
+      refine existsUnique_crossing hN (fixation N a b c d w) (fun i => (i : ℝ) / N) ?_ ?_
+        (fun hj hjk hk => fixation_lt_div_of_coexistence hN ha hb hc hd hw0 hw1 h1 h2 hj hjk hk)
+      · simpa only [hcast1] using hA
+      · rw [hcastN]; linarith
     · -- scenario `⇒⇒`: the graph stays above the neutral line
       intro hA hB i hi0 hiN
       by_contra hcon
@@ -1416,32 +1297,10 @@ theorem moranGame_fixation_graph_shapes :
         exact absurd hpivot'' (not_le.2 (hyinc m hm1 hgt))
     · -- scenario `⇐⇒`: the graph crosses the neutral line exactly once, from below
       intro hA hB
-      classical
-      have hBlast : ((N - 1 : ℕ) : ℝ) / N < fixation N a b c d w (N - 1) := by
-        rw [hcastN]; linarith
-      have hex : ∃ i, 1 ≤ i ∧ i < N ∧ (i : ℝ) / N < fixation N a b c d w i :=
-        ⟨N - 1, by omega, by omega, hBlast⟩
-      obtain ⟨hf1, hfN, hflt⟩ := Nat.find_spec hex
-      have hne1 : Nat.find hex ≠ 1 := by
-        intro h
-        rw [h, hcast1] at hflt
-        linarith
-      have habove : ∀ i, Nat.find hex ≤ i → i < N → (i : ℝ) / N < fixation N a b c d w i :=
-        fun i hi hiN =>
-          div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 hf1 hi hiN hflt
-      have hbelow : ∀ i, 1 ≤ i → i < Nat.find hex → fixation N a b c d w i ≤ (i : ℝ) / N := by
-        intro i hi0 hi
-        by_contra hcon
-        push Not at hcon
-        exact Nat.find_min hex hi ⟨hi0, by omega, hcon⟩
-      refine ⟨Nat.find hex, ⟨by omega, hfN, hbelow, habove⟩, ?_⟩
-      rintro y ⟨hy2, hyN, hybelow, hyabove⟩
-      by_contra hne
-      rcases Nat.lt_or_ge y (Nat.find hex) with hlt | hge
-      · exact absurd (hyabove y le_rfl hyN) (not_lt.2 (hbelow y (by omega) hlt))
-      · have hgt : Nat.find hex < y := by omega
-        exact absurd (habove (Nat.find hex) le_rfl hfN)
-          (not_lt.2 (hybelow (Nat.find hex) hf1 hgt))
+      refine existsUnique_crossing hN (fun i => (i : ℝ) / N) (fixation N a b c d w) ?_ ?_
+        (fun hj hjk hk => div_lt_fixation_of_coordination hN ha hb hc hd hw0 hw1 h1 h2 hj hjk hk)
+      · simpa only [hcast1] using hA
+      · rw [hcastN]; linarith
     · -- scenario `⇒⇒`: the graph stays above the neutral line
       intro hA hB i hi0 hiN
       have hstart : ((1 : ℕ) : ℝ) / N < fixation N a b c d w 1 := by rw [hcast1]; exact hA

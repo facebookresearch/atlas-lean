@@ -8,12 +8,6 @@ $$
 
 and the question is whether it is true in $(D;\Gamma)$. $\mathrm{QCSP}(\Gamma)\in\mathsf{PSPACE}$ by recursive evaluation of the quantifier prefix, and it can be PSPACE-complete (quantified 3-SAT is $\mathrm{QCSP}$ of the Boolean 3-clause relations). Its complexity is governed by the polymorphism clone $\mathrm{Pol}(\Gamma)$ through surjective polymorphisms, and one usually assumes $\Gamma$ contains all constants $\{d\}$, $d\in D$, so that $\mathrm{Pol}(\Gamma)$ is idempotent. Adding to $D$ a new isolated element that appears in no relation shows that $\mathrm{CSP}(\Gamma)$ and $\mathrm{QCSP}(\Gamma+1)$ are polynomially equivalent, so the QCSP classification contains the CSP classification.
 
-## Depends on
-
-- [Finite relational templates and the homomorphism problem CSP(A)](../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
-- [Polynomial space on multi-tape machines](../../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/pspace.md)
-- [TQBF is PSPACE-complete](../../../../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
-
 ## Sources
 
 - Dmitriy Zhuk and Barnaby Martin, "QCSP Monsters and the Demise of the Chen Conjecture", STOC (2020); Journal of the ACM 69(5) (2022).

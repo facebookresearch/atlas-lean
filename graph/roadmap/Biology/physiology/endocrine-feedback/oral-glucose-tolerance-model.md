@@ -44,14 +44,6 @@ $$
 
 This defines the rates, not an initial-value problem or a fit to measurements.
 
-## Depends on
-
-- [Hill response function](../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
-
-## Proof depends on
-
-- [Real powers of a positive number are positive](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-pos-of-pos.md)
-
 ## Sources
 
 - S. Contreras, D. Medina-Ortiz, C. Conca and Á. Olivera-Nappa, *A Novel Synthetic Model of the Glucose-Insulin System for Patient-Wise Inference of Physiological Parameters From Small-Size OGTT Data*, Frontiers in Bioengineering and Biotechnology 8 (2020), 195, [PMC7083079.1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7083079/), Results, Figure 2, equations (1)–(5), (8)–(9) and the model summary. Equation (9) is written here with the Hill argument normalized by basal glucose.

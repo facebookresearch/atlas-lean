@@ -15,9 +15,7 @@ public import Mathlib.NumberTheory.Harmonic.Defs
 import MathlibExt.Analysis.SpecialFunctions.Gamma.Digamma
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.PSeries
-import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -261,126 +259,6 @@ private lemma coefficient_deriv_hasSum (h : ℕ) :
     simpa [Function.comp_def] using hf.neg.div_const 4
   rw [heq.deriv_eq, hderiv.deriv] at hs
   exact hs
-
-private lemma trigamma_nat_add_two (h : ℕ) :
-    HasSum (fun j : ℕ ↦ 1 / ((j : ℂ) + h + 2) ^ 2)
-      (deriv Complex.digamma ((h : ℂ) + 2)) := by
-  let r : ℂ := (h : ℂ) + 2
-  let U := Metric.ball r (1 / 4)
-  have hre (s : ℂ) (hs : s ∈ U) : 1 < s.re := by
-    have hnorm : ‖s - r‖ < 1 / 4 := by simpa only [U, Metric.mem_ball, dist_eq_norm] using hs
-    have habs := (Complex.abs_re_le_norm (s - r)).trans_lt hnorm
-    simp only [Complex.sub_re, r, Complex.add_re, Complex.natCast_re] at habs
-    norm_num at habs
-    linarith [(abs_lt.mp habs).1, Nat.cast_nonneg (α := ℝ) h]
-  have hne (j : ℕ) (s : ℂ) (hs : s ∈ U) : (j : ℂ) + s ≠ 0 := by
-    intro e
-    have : (j : ℝ) + s.re = 0 := by simpa using congrArg Complex.re e
-    linarith [hre s hs, Nat.cast_nonneg (α := ℝ) j]
-  have hbound (j : ℕ) (s : ℂ) (hs : s ∈ U) :
-      ‖Complex.digammaSeriesTerm j s‖ ≤ ((h : ℝ) + 2) / ((j : ℝ) + 1) ^ 2 := by
-    have hj : (j : ℂ) + 1 ≠ 0 := by exact_mod_cast j.succ_ne_zero
-    have heq : Complex.digammaSeriesTerm j s =
-        (s - 1) / (((j : ℂ) + 1) * ((j : ℂ) + s)) := by
-      unfold Complex.digammaSeriesTerm
-      field_simp [hj, hne j s hs]
-      ring
-    have hnum : ‖s - 1‖ ≤ (h : ℝ) + 2 := by
-      have hnorm : ‖s - r‖ < 1 / 4 := by simpa only [U, Metric.mem_ball, dist_eq_norm] using hs
-      have hr : ‖r - 1‖ = (h : ℝ) + 1 := by
-        dsimp [r]
-        rw [show (h : ℂ) + 2 - 1 = (((h : ℝ) + 1 : ℝ) : ℂ) by push_cast; ring,
-          Complex.norm_real, Real.norm_of_nonneg (by positivity)]
-      have := norm_sub_le s r
-      have hsplit : s - 1 = (s - r) + (r - 1) := by ring
-      rw [hsplit]
-      exact (norm_add_le _ _).trans (by rw [hr]; linarith)
-    have hden : (j : ℝ) + 1 ≤ ‖(j : ℂ) + s‖ := by
-      have := Complex.re_le_norm ((j : ℂ) + s)
-      simp only [Complex.add_re, Complex.natCast_re] at this
-      linarith [hre s hs]
-    rw [heq, norm_div, norm_mul, show ‖(j : ℂ) + 1‖ = (j : ℝ) + 1 by
-      rw [← Nat.cast_succ, Complex.norm_natCast, Nat.cast_succ], pow_two]
-    exact div_le_div₀ (by positivity) hnum (by positivity)
-      (mul_le_mul_of_nonneg_left hden (by positivity))
-  have hu : Summable (fun j : ℕ ↦ ((h : ℝ) + 2) / ((j : ℝ) + 1) ^ 2) := by
-    simpa only [div_eq_mul_inv, one_div, one_mul] using
-      Real.summable_one_div_add_nat_succ_sq.mul_left ((h : ℝ) + 2)
-  have hf (j : ℕ) : DifferentiableOn ℂ (Complex.digammaSeriesTerm j) U := by
-    intro s hs
-    unfold Complex.digammaSeriesTerm
-    apply DifferentiableAt.differentiableWithinAt
-    fun_prop (disch := exact hne j s hs)
-  have hmem : r ∈ U := Metric.mem_ball_self (by norm_num)
-  have hsum := Complex.hasSum_deriv_of_summable_norm hu hf Metric.isOpen_ball hbound hmem
-  have heq : (fun s : ℂ ↦ ∑' j : ℕ, Complex.digammaSeriesTerm j s) =ᶠ[𝓝 r]
-      (fun s ↦ Complex.digamma s + (Real.eulerMascheroniConstant : ℂ)) := by
-    filter_upwards [Metric.isOpen_ball.mem_nhds hmem] with s hs
-    exact (Complex.hasSum_digamma_series s (hre s hs)).tsum_eq
-  have hneg (m : ℕ) : r ≠ -(m : ℂ) := by
-    intro e
-    have : (h : ℝ) + 2 = -(m : ℝ) := by simpa [r] using congrArg Complex.re e
-    linarith [Nat.cast_nonneg (α := ℝ) h, Nat.cast_nonneg (α := ℝ) m]
-  have hd := (Complex.analyticAt_digamma r hneg).differentiableAt.hasDerivAt
-  rw [heq.deriv_eq, (hd.add_const (Real.eulerMascheroniConstant : ℂ)).deriv] at hsum
-  have hterm (j : ℕ) : deriv (Complex.digammaSeriesTerm j) r = 1 / ((j : ℂ) + r) ^ 2 := by
-    have ht := (((hasDerivAt_id r).const_add (j : ℂ)).inv (hne j r hmem)).const_sub
-      (1 / ((j : ℂ) + 1))
-    have ht' : HasDerivAt (Complex.digammaSeriesTerm j) (1 / ((j : ℂ) + r) ^ 2) r := by
-      unfold Complex.digammaSeriesTerm
-      convert ht using 1 <;> simp only [id_eq, Pi.inv_apply, one_div, neg_div, neg_neg]
-    exact ht'.deriv
-  simpa only [hterm, r, add_assoc] using hsum
-
-private lemma trigamma_nat_add_one (h : ℕ) :
-    deriv Complex.digamma ((h : ℂ) + 1) =
-      (Real.pi : ℂ) ^ 2 / 6 - ∑ j ∈ range h, 1 / ((j : ℂ) + 1) ^ 2 := by
-  have hne (k m : ℕ) : (k : ℂ) + 1 ≠ -(m : ℂ) := by
-    intro e
-    have : (k : ℝ) + 1 = -(m : ℝ) := by simpa using congrArg Complex.re e
-    linarith [Nat.cast_nonneg (α := ℝ) k, Nat.cast_nonneg (α := ℝ) m]
-  have hzero : (h : ℂ) + 1 ≠ 0 := by exact_mod_cast h.succ_ne_zero
-  have hd := (Complex.analyticAt_digamma ((h : ℂ) + 1) (hne h)).differentiableAt.hasDerivAt
-  have hne' : ∀ m : ℕ, (h : ℂ) + 1 + 1 ≠ -(m : ℂ) := by
-    simpa only [Nat.cast_succ] using hne (h + 1)
-  have hd' := (Complex.analyticAt_digamma ((h : ℂ) + 1 + 1) hne').differentiableAt.hasDerivAt
-  have hleft : HasDerivAt (fun s : ℂ ↦ Complex.digamma (s + 1))
-      (deriv Complex.digamma ((h : ℂ) + 2)) ((h : ℂ) + 1) := by
-    simpa [Function.comp_def, add_assoc, one_add_one_eq_two] using
-      hd'.comp ((h : ℂ) + 1) ((hasDerivAt_id ((h : ℂ) + 1)).add_const (1 : ℂ))
-  have hright : HasDerivAt (fun s : ℂ ↦ Complex.digamma s + s⁻¹)
-      (deriv Complex.digamma ((h : ℂ) + 1) - 1 / ((h : ℂ) + 1) ^ 2)
-      ((h : ℂ) + 1) := by
-    convert hd.add ((hasDerivAt_id ((h : ℂ) + 1)).inv hzero) using 1
-    · ext s
-      rfl
-    · simp only [id_eq, neg_div]
-      exact sub_eq_add_neg _ _
-  have heq : (fun s : ℂ ↦ Complex.digamma (s + 1)) =ᶠ[𝓝 ((h : ℂ) + 1)]
-      (fun s : ℂ ↦ Complex.digamma s + s⁻¹) := by
-    have hnhds : {s : ℂ | 0 < s.re} ∈ 𝓝 ((h : ℂ) + 1) :=
-      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds (by
-        simp only [Set.mem_ofPred_eq, Complex.add_re, Complex.natCast_re, Complex.one_re]
-        positivity)
-    filter_upwards [hnhds] with s hs
-    apply Complex.digamma_apply_add_one
-    intro m e
-    have : s.re = -(m : ℝ) := by simpa using congrArg Complex.re e
-    linarith [Nat.cast_nonneg (α := ℝ) m]
-  have hstep := hleft.deriv.symm.trans (heq.deriv_eq.trans hright.deriv)
-  have hzeta : HasSum (fun n : ℕ ↦ (1 : ℂ) / (n : ℂ) ^ 2) ((Real.pi : ℂ) ^ 2 / 6) := by
-    simpa using Complex.hasSum_ofReal.mpr hasSum_zeta_two
-  have htail := (hasSum_nat_add_iff' (h + 2)).2 hzeta
-  have hsum : (∑ j ∈ range (h + 2), (1 : ℂ) / (j : ℂ) ^ 2) =
-      ∑ j ∈ range (h + 1), 1 / ((j : ℂ) + 1) ^ 2 := by
-    rw [show h + 2 = (h + 1) + 1 by omega, sum_range_succ']
-    simp only [Nat.cast_zero, zero_pow two_ne_zero, div_zero, add_zero, Nat.cast_succ]
-  have hval : deriv Complex.digamma ((h : ℂ) + 2) =
-      (Real.pi : ℂ) ^ 2 / 6 - ∑ j ∈ range (h + 1), 1 / ((j : ℂ) + 1) ^ 2 := by
-    apply (trigamma_nat_add_two h).unique
-    simpa only [Nat.cast_add, Nat.cast_ofNat, add_assoc, hsum] using htail
-  rw [hval, sum_range_succ] at hstep
-  linear_combination -hstep
 
 private lemma coefficient_hasDerivAt (z : ℂ) (hz : ∀ m : ℕ, z ≠ m) (n : ℕ) :
     HasDerivAt (fun w : ℂ ↦ coefficient w n)
@@ -641,7 +519,12 @@ private lemma shifted_series_complex (h : ℕ) :
     simp only [div_eq_mul_inv, mul_inv_rev]
     field_simp
   have hD : HasSum (fun n : ℕ ↦ deriv (fun w : ℂ ↦ coefficient w n) z) (-B / 4) := by
-    simpa only [z, B, trigamma_nat_add_one] using coefficient_deriv_hasSum h
+    have hstep (j : ℕ) := Complex.deriv_digamma_add_one ((j : ℂ) + 1)
+      (by simp only [Complex.add_re, Complex.natCast_re, Complex.one_re]; positivity)
+    have htel := sum_range_sub' (fun j : ℕ ↦ deriv Complex.digamma ((j : ℂ) + 1)) h
+    simp only [Nat.cast_succ, hstep, sub_sub_cancel, Nat.cast_zero, zero_add,
+      Complex.deriv_digamma_one] at htel
+    simpa only [z, B, htel, sub_sub_cancel] using coefficient_deriv_hasSum h
   have hDtail := (hasSum_nat_add_iff' h).2 hD
   have hDt (n : ℕ) : deriv (fun w : ℂ ↦ coefficient w (n + h)) z =
       2 * K * U n * (O (h + 1) - O n) := by

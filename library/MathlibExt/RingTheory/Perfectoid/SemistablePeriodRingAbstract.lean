@@ -237,7 +237,7 @@ theorem range_toBDeRham : (toBDeRham p).range = bCrisPlus p := by
     obtain ⟨c, a, rfl⟩ := exists_eq_algebraMap_mul p x
     rw [map_mul, AlgHom.commutes, toBDeRham_algebraMap]
     exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ c)
-      (algebraMap_mem_bCrisPlus p (RingHom.mem_range_self _ a))
+      (Algebra.subset_adjoin ⟨_, RingHom.mem_range_self _ a, rfl⟩)
   · rintro _ ⟨y, ⟨a, rfl⟩, rfl⟩
     exact (toBDeRham p).mem_range.mpr ⟨algebraMap 𝔸cris (BCrisPlus p) a, toBDeRham_algebraMap p a⟩
 

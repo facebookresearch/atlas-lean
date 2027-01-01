@@ -16,19 +16,36 @@ $$
 
 ## Expansion
 
-A formalizable breakdown requires:
+For arbitrary degree-zero divisors on $X_K$:
 
-- local Néron symbols $\langle D_1, D_2 \rangle_v$ on curves over local fields $K_v$ (non-archimedean via regular models and vertical adjustments $\Phi_D$; archimedean via Arakelov–Green functions);
+- the divisor class map $D \mapsto [D] \in J_X(K)$;
+- compatibility of $\hat h_\Theta$ with the canonical heights of very ample multiples of $\Theta$;
+- the intersection formula for a horizontal closure and a complete finite fiber in terms of the generic degree;
+- Zariski's lemma on the intersection matrix of a closed fiber, with radical spanned by the fiber with its multiplicities;
+- existence and uniqueness of the vertical correction $\Phi_D$ modulo complete fibers;
+- invariance of the corrected intersection under linear equivalence on $X_K$;
+- the moving lemma for disjoint representatives of two divisor classes on $X_K$.
+
+For degree-zero divisors with disjoint support on $X_K$:
+
+- the finite-place formula for the local Néron symbol in terms of corrected intersections on a regular model;
+- the archimedean formula for the local Néron symbol in terms of the Arakelov–Green function;
+- the evaluation formula for a local Néron symbol with one principal divisor;
 - identification of the sum of local Néron symbols over all places $v$ of $K$ with the global Néron–Tate height pairing on $J_X(K)$ (Hriljac 1985; Gross 1986);
-- Zariski's lemma ensuring existence and uniqueness (modulo complete fibers) of the vertical adjustment $\Phi_D$.
+- independence of the sum from the choice of disjoint representatives.
 
 ## Depends on
 
+- [Regular arithmetic surface](../arakelov-surfaces-and-pairing/regular-arithmetic-surface.md), for horizontal closures and vertical prime divisors
+- [Divisors on a curve](../../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/divisors-on-a-curve/curve-divisor.md), for the integer coefficients on the closed points of $X_K$
+- [Arakelov intersection pairing](../arakelov-surfaces-and-pairing/arakelov-intersection-pairing.md), for the finite intersection multiplicities and the sign of the archimedean term
 - [Invariance of the Arakelov pairing under linear equivalence](../arakelov-surfaces-and-pairing/invariance-of-arakelov-pairing-under-linear-equivalence.md)
 - [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
 
 ## Proof depends on
 
+- [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md), for the normalized Green function off the diagonal
+- [The normalized product over the places](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/product-formula-for-number-fields/the-normalized-product-over-the-places.md), for the product formula on $K^\times$ with complex places counted twice
 - [Invariance of the Arakelov pairing under linear equivalence](../arakelov-surfaces-and-pairing/invariance-of-arakelov-pairing-under-linear-equivalence.md)
 - [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
 

@@ -17,17 +17,19 @@ By contrast, diffeomorphic zero-framed traces do not preserve positive slice gen
 
 ## Depends on
 
+
 - [Smooth four-ball slice genus of a knot](smooth-four-ball-slice-genus.md)
 - [Smoothly slice (smooth knot version)](../knots-links-and-ambient-isotopy/smoothly-slice.md)
+- [Zero-framed trace of a knot](zero-framed-knot-trace.md)
 
 ## Proof depends on
 
+
 - [Smooth four-ball slice genus of a knot](smooth-four-ball-slice-genus.md)
 - [Smoothly slice (smooth knot version)](../knots-links-and-ambient-isotopy/smoothly-slice.md)
-
-## Expansion
-
-Decompose into: (1) smooth $4$-manifold handlebody attachments and Seifert $0$-framing of a knot $K \subset \partial B^4$; (2) constructing a smooth embedding $X_0(K) \hookrightarrow S^4$ from a smooth slice disk $D \subset B^4$ by gluing the $2$-handle along a tubular neighborhood of $D$ in the complementary $4$-ball of $S^4 = B^4_+ \cup_{S^3} B^4_-$; (3) the converse direction: given a smooth embedding $X_0(K) \hookrightarrow S^4$, removing the open $4$-ball $B^4 \subset X_0(K)$ leaves the $2$-handle core $D^2 \times \{0\}$ as a smooth slice disk for $K$ inside the complementary $4$-ball $S^4 \setminus \operatorname{int}(B^4) \cong B^4$; and (4) deducing trace-equivalence invariance of smooth sliceness.
+- [Embedding a zero-framed trace using a slice disk](slice-disk-embeds-knot-trace.md)
+- [Extracting a slice disk from an embedded trace at the cone point](slice-disk-from-trace-embedding.md)
+- [Smooth sliceness is invariant under zero-framed trace diffeomorphism](trace-diffeomorphism-preserves-sliceness.md)
 
 ## Sources
 

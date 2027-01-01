@@ -75,4 +75,18 @@ example (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ S₄ : Finset ℤ)
   exact ⟨fun h => m₂ (Finset.mem_filter.mpr ⟨h, by norm_num⟩), (Finset.mem_filter.mp m₃).1,
     (Finset.mem_filter.mp m₁).1, (Finset.mem_filter.mp m₄).1⟩
 
+-- For `n = 2`: `L_5 = 11 = φ^4 + φ^2 + 1 + φ^(-2) + φ^(-4)`.
+example : IsBasePhiExpansion 11 {-4, -2, 0, 2, 4} := by
+  have h := isBasePhiExpansion_lucasNumber_two_mul_add_one 2
+  rwa [show (insert 0 ((Finset.range 2).image (fun i : ℕ => 2 * (i : ℤ) + 2) ∪
+      (Finset.range 2).image (fun i : ℕ => -(2 * (i : ℤ) + 2))) : Finset ℤ) =
+        {-4, -2, 0, 2, 4} by decide] at h
+
+-- For `n = 1`: `L_3 + 1 = 5 = φ^3 + φ^(-1) + φ^(-4)`.
+example : IsBasePhiExpansion 5 {-4, -1, 3} := by
+  have h := isBasePhiExpansion_lucasNumber_two_mul_add_one_add_one 1
+  rwa [show (insert (2 * ((1 : ℕ) : ℤ) + 1) (insert (-(2 * ((1 : ℕ) : ℤ) + 2))
+      ((Finset.range 1).image (fun i : ℕ => -(2 * (i : ℤ) + 1)))) : Finset ℤ) =
+        {-4, -1, 3} by decide] at h
+
 end MathlibExtTest.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes

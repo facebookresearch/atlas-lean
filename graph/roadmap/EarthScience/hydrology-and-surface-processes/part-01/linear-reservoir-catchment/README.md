@@ -32,7 +32,8 @@ that repeats. The space rule instead concerns how several reservoirs share deman
 - [Reservoir water balance with precipitation and evaporation](reservoir-balance-with-evaporation.md)
 - [Active storage capacity for two copies of a flow record](two-cycle-active-storage.md)
 - [Spill-capped storage from an arbitrary initial volume](storage-from-an-arbitrary-start.md)
-- [Initial volumes for periodic reservoir storage](returning-storage-volumes.md)
+- [Period map for capped storage](period-map-for-capped-storage.md)
+- [Returning starts in two consecutive storage records](returning-starts-in-two-consecutive-storage-records.md)
 - [Space rule for parallel supply reservoirs](parallel-reservoir-space-rule.md)
 
 ## Sources

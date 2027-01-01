@@ -21,4 +21,4 @@ The integral is improper at zero and infinity; the two endpoint limits are taken
 
 ## Sources
 
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf#page=70), MAT 205A, revision of May 14, 2020, §17.4, proof of Theorem 39, substitution in the gamma integral and definition of the phase, printed pp. 67–68.
+- Dan Romik, *Complex Analysis Lecture Notes*, MAT 205A, revision of May 14, 2020, §17.4, proof of Theorem 39, substitution in the gamma integral and definition of the phase, printed pp. 67–68.

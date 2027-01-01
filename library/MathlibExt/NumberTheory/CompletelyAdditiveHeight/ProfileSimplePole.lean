@@ -27,7 +27,7 @@ for $|\operatorname{Im}s| \ge 1$, away from the pole.
 
 * Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds, and
   Inverse Growth*, INTEGERS 26 (2026), Article A116, pp. 1–45, Lemma 3 (p. 31).
-* `MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis` uses the same Mellin argument
+* `MathlibExt.NumberTheory.LSeries.LindelofOfRiemannHypothesis` proves the analogous holomorphy
   (`differentiableAt_fractIntegral`) and integrated power bound (`norm_fractIntegral_le`) for the
   fractional-part error in the case of the Riemann zeta function.
 -/

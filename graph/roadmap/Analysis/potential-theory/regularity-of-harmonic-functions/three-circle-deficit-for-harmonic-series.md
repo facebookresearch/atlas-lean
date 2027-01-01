@@ -21,20 +21,13 @@ The deficit is zero exactly when $u$ itself is a homogeneous harmonic polynomial
 
 ## Proof depends on
 
-- [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
-- [The planar Laplacian in polar coordinates](../poisson-integral-formula-on-a-disc/fourier-separation/planar-laplacian-in-polar-coordinates.md)
-- [Separated harmonic modes bounded at the center of the disc](../poisson-integral-formula-on-a-disc/fourier-separation/separated-modes-bounded-at-the-center.md)
-- [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
+- [Conjugate power expansions of planar harmonic functions](../harmonic-functions-in-the-plane/conjugate-power-expansions-of-planar-harmonic-functions.md): the homogeneous components and their uniform convergence.
+- [The circular mean square of a harmonic function on a disk is the sum of those of its homogeneous components, and each component is the best approximation of its degree](circular-mean-squares-of-harmonic-components.md): radial mean-square decomposition and best approximation in a fixed degree.
+- $\cosh(0)=1$ and $\cosh$ is strictly increasing on $[0,\infty)$ (plain text).
 
 ## Expansion
 
-A good expansion links:
-
-- Real homogeneous harmonic polynomials of degree $n\ge1$ in the plane are exactly the real combinations of $\operatorname{Re}z^n$ and $\operatorname{Im}z^n$ (no page yet).
-- The expansion of a real harmonic function on a disk into homogeneous harmonic components, converging uniformly on smaller closed disks, with unique components (no page yet; Ivrii, §6.4.1, (6.4.10), printed p. 227, gives the regular disk expansion in these modes).
-- The circular mean square of such a series as the sum of the mean squares of its components, $M(s)=\sum_n M_n(r)(s/r)^{2n}$ (no page yet).
-- The best approximation on a circle by a single harmonic degree as the component of that degree, by orthogonality of Fourier modes (no page yet).
-- [Parseval's identity on the circle](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md).
+- Check the disk expansion convention against Victor Ivrii, *Partial Differential Equations*, University of Toronto APM346, §6.4.1, (6.4.10), printed p. 227.
 
 ## Sources
 

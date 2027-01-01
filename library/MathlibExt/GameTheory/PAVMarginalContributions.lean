@@ -20,8 +20,9 @@ import Mathlib.Algebra.Order.Field.Rat
 /-!
 # Marginal contributions under proportional approval voting
 
-An approval election has a finite electorate `V`, a finite candidate set `C`, ballots
-`A i ⊆ C` and a committee size `1 ≤ k ≤ |C|`; a committee is a set `W ⊆ C` with `|W| = k`.
+An approval election has a finite electorate `V`, a candidate type `C` with decidable equality
+(not required to be finite), finite ballots `A i : Finset C`, and any finite committee
+`W : Finset C` (empty committees allowed; no fixed committee-size bounds).
 The PAV score is `∑ i, harmonic |W ∩ A i|`. This file proves that the total removal
 contribution `∑ w ∈ W, (PAV W - PAV (W.erase w))` equals the number of voters approving
 a member of `W`, which is at most `|V|`, and that adding `c ∉ W` increases the score by
@@ -213,11 +214,12 @@ private theorem addition_formula {V C : Type*} [Fintype V] [DecidableEq C]
     rw [Finset.inter_comm]
   rw [hcard_eq, inv_succ_eq_one_div]
 
-/-- **Marginal contributions under proportional approval voting.** In a finite approval
-election with ballots `A` and committee size `1 ≤ k ≤ |C|`, every committee `W` of size `k`
-has total removal contribution equal to the number of voters approving at least one member
-of `W`, which is at most the number of voters. Adding any candidate `c ∉ W` increases the
-PAV score by the sum, over voters approving `c`, of `1 / (|A i ∩ W| + 1)`.
+/-- **Marginal contributions under proportional approval voting.** For a finite electorate `V`,
+any candidate type `C` with decidable equality (not necessarily finite), finite approval ballots
+`A : V → Finset C`, and any finite committee `W : Finset C` (no size bounds required), the total
+removal contribution equals the number of voters approving at least one member of `W`, which is at
+most the number of voters. Adding any candidate `c ∉ W` increases the PAV score by the sum, over
+voters approving `c`, of `1 / (|A i ∩ W| + 1)`.
 
 The score is the existing rational-valued `pavScore`, using harmonic numbers. The electorate
 is the finite type `V`, so `n = Fintype.card V`; ballots may be empty.
@@ -229,7 +231,7 @@ arXiv:1407.8269v4, pp. 10–11); M. Lackner and P. Skowron, *Multi-Winner Voting
 Preferences*, SpringerBriefs in Intelligent Systems (2023), Section 4.2, proof of Theorem 4.3
 (the addition formula), arXiv:2007.01795v5, p. 61. -/
 public theorem pavScore_marginal_contributions {V C : Type*} [Fintype V]
-    [Fintype C] [DecidableEq C] (A : V → Finset C) (W : Finset C) :
+    [DecidableEq C] (A : V → Finset C) (W : Finset C) :
     (∑ w ∈ W, (pavScore A W - pavScore A (W.erase w))) =
         ((Finset.univ.filter fun i => (A i ∩ W).Nonempty).card : ℚ) ∧
       (Finset.univ.filter fun i => (A i ∩ W).Nonempty).card ≤ Fintype.card V ∧

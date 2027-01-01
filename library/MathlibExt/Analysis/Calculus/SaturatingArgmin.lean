@@ -308,13 +308,6 @@ theorem deriv_saturating_eq_zero_iff (ha : a ≠ 0) (hu : 1 + u ≠ 0) :
     field_simp
     linarith
 
--- For `b < 0`, the second derivative is positive on `(-1, ∞)`.
-theorem deriv_deriv_saturating_pos (hb : b < 0) (hu : -1 < u) :
-    0 < deriv (deriv fun u ↦ a * u + b * (u / (1 + u))) u := by
-  rw [deriv_deriv_saturating a b (by linarith)]
-  have : 0 < (1 + u) ^ 3 := pow_pos (by linarith) 3
-  exact div_pos (by linarith) this
-
 /-- **Interior regime.** Let `a > 0`, `M ≥ 0` and `-a (1 + M)² < b < -a`. Then
 `saturatingArgmin a b M = -1 + √(-b / a)`, this point lies in `(0, M)`, the derivative of
 `u ↦ a u + b u / (1 + u)` vanishes there, and its second derivative is positive at every
@@ -327,10 +320,12 @@ theorem saturatingArgmin_interior (ha : 0 < a) (hM : 0 ≤ M) (h₁ : -a * (1 + 
   obtain ⟨hpos, hlt, -⟩ := interior_facts ha hM h₁ h₂
   have heq : saturatingArgmin a b M = -1 + √(-b / a) := saturatingArgmin_of_lt_of_lt h₁ h₂
   rw [heq]
-  refine ⟨rfl, ⟨hpos, hlt⟩, ?_, fun u hu ↦ deriv_deriv_saturating_pos (by linarith) hu⟩
-  rw [deriv_saturating_eq_zero_iff ha.ne' (by linarith),
-    show 1 + (-1 + √(-b / a)) = √(-b / a) by ring, Real.sq_sqrt]
-  exact div_nonneg (by linarith) ha.le
+  refine ⟨rfl, ⟨hpos, hlt⟩, ?_, fun u hu ↦ ?_⟩
+  · rw [deriv_saturating_eq_zero_iff ha.ne' (by linarith),
+      show 1 + (-1 + √(-b / a)) = √(-b / a) by ring, Real.sq_sqrt]
+    exact div_nonneg (by linarith) ha.le
+  · rw [deriv_deriv_saturating a b (by linarith)]
+    exact div_pos (by linarith) (pow_pos (by linarith) 3)
 
 /-- **Strict convexity.** Let `M > 0`. Then `u ↦ a u + b u / (1 + u)` is strictly convex on
 `[0, M]` exactly when `b < 0`. -/
@@ -357,7 +352,9 @@ theorem strictConvexOn_saturating_iff (hM : 0 < M) :
       (fun x hx ↦ (hasDerivAt_saturating a b (by linarith [hx.1] :
         (1 : ℝ) + x ≠ 0)).continuousAt.continuousWithinAt) fun x hx ↦ ?_
     rw [interior_Icc] at hx
-    exact deriv_deriv_saturating_pos hb (by linarith [hx.1])
+    change 0 < deriv (deriv fun u ↦ a * u + b * (u / (1 + u))) x
+    rw [deriv_deriv_saturating a b (by linarith [hx.1])]
+    exact div_pos (by linarith) (pow_pos (by linarith [hx.1]) 3)
 
 /-- **Projection formula.** For `a > 0` and `M ≥ 0`, the three-regime minimizer is the projection
 of `-1 + √(-b / a)` onto `[0, M]`: `saturatingArgmin a b M = min M (max 0 (-1 + √(-b / a)))`,

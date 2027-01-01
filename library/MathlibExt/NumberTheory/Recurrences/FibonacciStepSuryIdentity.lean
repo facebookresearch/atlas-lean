@@ -53,17 +53,17 @@ private theorem fib_step_recurrence (j n : ℕ) :
     simpa only [Nat.cast_succ, add_sub_cancel_right, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
       mul_add, mul_one, two_mul, add_assoc] using fibAtInt_add_two_mul j (j * n)
 
--- The proof also works at step zero; retain the source's hypothesis and binder name.
-set_option linter.unusedVariables false in
 /-- **Step extension of Sury's identity for Fibonacci numbers.** Let $F_n$ and $L_n$ be the
-Fibonacci and Lucas numbers at integer indices. For all natural numbers $j \ge 1$ and $n$,
+Fibonacci and Lucas numbers at integer indices. For all natural numbers $j$ and $n$,
 $$L_j^{n+1} F_{j(n-1)} + (-1)^{j(n+1)} F_{2j} = \sum_{i=0}^{n} (-1)^{j(n+i)} L_j^i F_{ji}.$$
 
-When $n = 0$ the index $j(n-1) = -j$ is negative, so $F_{-j} = (-1)^{j+1} F_j$ enters.
+When $n = 0$ the index $j(n-1) = -j$ is zero for $j = 0$ and negative for $j > 0$; the
+signed-index identity $F_{-j} = (-1)^{j+1} F_j$ holds in both cases.
 
-Source: Gregory Dresden and Xiaoya Gao, "Further Extensions of Sury's Identity", Theorem 3. -/
+Source: Gregory Dresden and Xiaoya Gao, "Further Extensions of Sury's Identity", Theorem 3.
+The source assumes $j \ge 1$; the case $j = 0$ is derived here. -/
 public theorem fib_step_sury_sum
-    (j n : ℕ) (hj : 1 ≤ j) :
+    (j n : ℕ) :
     lucasAtInt (j : ℤ) ^ (n + 1) *
           fibAtInt ((j : ℤ) * ((n : ℤ) - 1)) +
         (-1 : ℚ) ^ (j * (n + 1)) * fibAtInt (2 * (j : ℤ)) =

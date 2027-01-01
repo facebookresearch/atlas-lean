@@ -16,9 +16,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 /-!
 # ROOTED TREE STORAGE ASSIGNMENT: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.RootedTreeStorageAssignmentWanted` use, moved here unchanged so
-that their proofs can import them.
+The definitions that the theorems of `RootedTreeStorageAssignmentMemNP` and
+`RootedTreeStorageAssignmentSatDecPolyManyOneRedRootedTreeStorageAssignment` use.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

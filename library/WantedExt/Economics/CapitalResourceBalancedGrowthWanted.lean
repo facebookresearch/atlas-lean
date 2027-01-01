@@ -61,7 +61,10 @@ unverified) state that:
 3. in a balanced growth equilibrium technical progress is purely resource-augmenting:
    $\dot N/N = 0$ and $\dot M/M = r$, and the interest rate $r$ is constant.
 
-Source: as stated on the repository page [Balanced growth requires purely resource-augmenting progress](https://github.com/facebookresearch/atlas-lean/blob/e3648d35d4c993659114d5283ebf8d0992403219/graph/roadmap/Economics/environmental-and-resource-economics/growth-and-resources/resource-augmenting-technical-change/balanced-growth-requires-purely-resource-augmenting-progress.md),
+Source: as stated on the repository page
+`balanced-growth-requires-purely-resource-augmenting-progress.md` in the folder
+`resource-augmenting-technical-change` under
+`graph/roadmap/Economics/environmental-and-resource-economics/growth-and-resources`,
 which credits [C. Di Maria and S. Valente, *Hicks meets Hotelling: the direction of technical
 change in capital–resource economies* (Lemma 1, equations (21)–(23); Proposition 1, equations
 (24)–(26); Proposition 2, equations (27)–(28) and, in its proof, the constancy of the interest

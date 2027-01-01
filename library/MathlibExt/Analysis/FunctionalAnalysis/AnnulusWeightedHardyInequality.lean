@@ -292,7 +292,7 @@ private noncomputable def rayIntegral (k : ℝ) (f : R2 → ℝ≥0∞) (θ : Di
   ∫⁻ r in Ioo k 3, ENNReal.ofReal r * f (r • (θ : R2))
 
 /-- Polar integration of a function continuous only on the annulus of integration. -/
-private lemma polar {k : ℝ} (hk : 0 ≤ k) {f : R2 → ℝ≥0∞} (hf : ContinuousOn f (shell k)) :
+private lemma polar {k : ℝ} {f : R2 → ℝ≥0∞} (hf : ContinuousOn f (shell k)) :
     Measurable (rayIntegral k f) ∧
       (∫⁻ x in shell k, f x) = ∫⁻ θ, rayIntegral k f θ ∂(volume : Measure R2).toSphere := by
   classical
@@ -310,11 +310,13 @@ private lemma polar {k : ℝ} (hk : 0 ≤ k) {f : R2 → ℝ≥0∞} (hf : Conti
       (hG.comp (measurable_const.prodMk measurable_id))]
     simp only [Pi.mul_apply, pow_one, G, homeomorphUnitSphereProd_symm_apply_coe]
     rw [lintegral_subtype_comap measurableSet_Ioi (fun r ↦ ENNReal.ofReal r * g (r • (θ : R2)))]
-    have hsub : Ioo k 3 ⊆ Ioi (0 : ℝ) := fun _ hr ↦ hk.trans_lt hr.1
-    rw [rayIntegral, ← Measure.restrict_restrict_of_subset hsub,
-      ← lintegral_indicator measurableSet_Ioo]
-    apply setLIntegral_congr_fun measurableSet_Ioi
-    intro r hr
+    -- Off `Ioi 0` the Jacobian `ENNReal.ofReal r` vanishes, so the sign of `k` does not matter.
+    rw [rayIntegral, ← lintegral_indicator measurableSet_Ioo,
+      ← lintegral_indicator measurableSet_Ioi]
+    refine lintegral_congr fun r ↦ ?_
+    rcases le_or_gt r 0 with hr | hr
+    · simp only [indicator_apply, ENNReal.ofReal_of_nonpos hr, zero_mul, ite_self]
+    rw [indicator_of_mem (show r ∈ Ioi (0 : ℝ) from hr)]
     by_cases h : r ∈ Ioo k 3
     · have hx : r • (θ : R2) ∈ shell k := by simpa [shell, norm_ray θ hr.le] using h
       simp [g, indicator_of_mem h, indicator_of_mem hx]
@@ -396,10 +398,12 @@ radius $r$ about the origin of $\mathbb{R}^2$, let $|x|$ be the Euclidean norm, 
 $\phi(x) = \max\{|x| - 1, 0\}$ be the distance from $x$ to the closed unit disc. Let
 $\Omega_1 = B_3 \setminus \overline{B}_1$ and $\Omega_2 = B_3 \setminus \overline{B}_2$, with
 Lebesgue measure. For every real number $p \ge 1$ there is a constant $C > 0$ such that every
-function $u \colon \mathbb{R}^2 \to \mathbb{R}$ that is continuously differentiable on $\Omega_1$,
-and for which $\|\phi \, |\nabla u|\|_{L^p(\Omega_1)}$ and $\|u\|_{L^p(\Omega_2)}$ are finite,
+function $u \colon \mathbb{R}^2 \to \mathbb{R}$ that is continuously differentiable on $\Omega_1$
 satisfies
 $$\|u\|_{L^p(\Omega_1)} \le C \|\phi \, |\nabla u|\|_{L^p(\Omega_1)} + C \|u\|_{L^p(\Omega_2)}.$$
+No finiteness assumption is needed: if either norm on the right is infinite, the bound holds
+trivially. The source statement, which assumes $\|\phi \, |\nabla u|\|_{L^p(\Omega_1)}$ and
+$\|u\|_{L^p(\Omega_2)}$ finite, is the special case of finite norms.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Functional analysis; Linear
 function spaces and their duals), `benchmark/level2/ma_proofbench_l2_77.lean` at
@@ -411,9 +415,6 @@ public theorem exists_eLpNorm_le_weighted_grad_add_outer_annulus
   ∃ C : ℝ, 0 < C ∧
     ∀ u : R2 → ℝ,
       ContDiffOn ℝ 1 u Omega1 →
-      eLpNorm (fun x : R2 => phi x * ‖fderivWithin ℝ u Omega1 x‖)
-          (ENNReal.ofReal p) (volume.restrict Omega1) ≠ ⊤ →
-      eLpNorm u (ENNReal.ofReal p) (volume.restrict Omega2) ≠ ⊤ →
       eLpNorm u (ENNReal.ofReal p) (volume.restrict Omega1) ≤
         ENNReal.ofReal C *
             eLpNorm (fun x : R2 => phi x * ‖fderivWithin ℝ u Omega1 x‖)
@@ -423,7 +424,7 @@ public theorem exists_eLpNorm_le_weighted_grad_add_outer_annulus
   let K := 17 + 2 * (2 * p) ^ p
   have hK₀ : 0 < K := by dsimp [K]; positivity
   refine ⟨K ^ (1 / p), Real.rpow_pos_of_pos hK₀ _, ?_⟩
-  intro u hu _ _
+  intro u hu
   have h₁ : Omega1 = shell 1 := annulus_shell one_ne_zero
   have h₂ : Omega2 = shell 2 := annulus_shell (by norm_num)
   have hopen : IsOpen Omega1 := h₁ ▸ shell_open 1
@@ -438,9 +439,9 @@ public theorem exists_eLpNorm_le_weighted_grad_add_outer_annulus
   have hmoment {f : R2 → ℝ} {s : Set R2} (h : ContinuousOn f s) :
       ContinuousOn (moment p f) s :=
     ENNReal.continuous_ofReal.comp_continuousOn (h.norm.rpow_const fun _ _ ↦ Or.inr hp₀.le)
-  obtain ⟨_, hfull⟩ := polar (by norm_num : (0 : ℝ) ≤ 1) (hmoment hu₁)
-  obtain ⟨mouter, houter⟩ := polar (by norm_num : (0 : ℝ) ≤ 2) (hmoment hu₂)
-  obtain ⟨_, hgrad⟩ := polar (by norm_num : (0 : ℝ) ≤ 1) (hmoment hg)
+  obtain ⟨_, hfull⟩ := polar (hmoment hu₁)
+  obtain ⟨mouter, houter⟩ := polar (hmoment hu₂)
+  obtain ⟨_, hgrad⟩ := polar (hmoment hg)
   have bound := lintegral_mono (μ := (volume : Measure R2).toSphere) (ray_bound hp hu)
   rw [lintegral_add_left (f := fun θ ↦ 17 * rayIntegral 2 (moment p u) θ)
       (measurable_const.mul mouter), lintegral_const_mul _ mouter,

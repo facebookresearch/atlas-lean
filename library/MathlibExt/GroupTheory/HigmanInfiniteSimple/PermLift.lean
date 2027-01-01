@@ -247,57 +247,19 @@ private lemma val_swap_apply {k : ℕ} (a b x : Fin k) :
   rw [Equiv.swap_apply_def]
   split_ifs <;> simp_all [Fin.ext_iff]
 
-/-- Splitting a position `m < s` turns the transposition `(s, s + 1)` into `(s + 1, s + 2)`. -/
-private lemma dbl_swap_of_lt {k s : ℕ} (hs : s + 1 < k) {m : Fin k} (hm : (m : ℕ) < s) :
+-- For s + 1 < k, splitting m in Fin k shifts the swap if m < s, leaves it unchanged if
+-- s + 1 < m, and gives a three-cycle if m is either endpoint.
+private lemma dbl_swap {k s : ℕ} (hs : s + 1 < k) (m : Fin k) :
     dbl (Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩) m =
-      Equiv.swap ⟨s + 1, by omega⟩ ⟨s + 1 + 1, by omega⟩ := by
+      let a : Equiv.Perm (Fin (k + 1)) := Equiv.swap ⟨s, by omega⟩ ⟨s + 1, by omega⟩
+      let b : Equiv.Perm (Fin (k + 1)) := Equiv.swap ⟨s + 1, by omega⟩ ⟨s + 2, by omega⟩
+      if m.val < s then b else if m.val = s then a * b else if m.val = s + 1 then b * a else a := by
   ext q : 1
   obtain ⟨p, b, rfl⟩ := ins_surjective m q
   rw [dbl_ins]
   apply Fin.ext
-  simp only [val_ins, val_swap_apply]
-  split_ifs <;> omega
-
-/-- Splitting a position `m > s + 1` leaves the transposition `(s, s + 1)` as it is. -/
-private lemma dbl_swap_of_gt {k s : ℕ} (hs : s + 1 < k) {m : Fin k} (hm : s + 1 < (m : ℕ)) :
-    dbl (Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩) m =
-      Equiv.swap ⟨s, by omega⟩ ⟨s + 1, by omega⟩ := by
-  ext q : 1
-  obtain ⟨p, b, rfl⟩ := ins_surjective m q
-  rw [dbl_ins]
-  apply Fin.ext
-  simp only [val_ins, val_swap_apply]
-  split_ifs <;> omega
-
-/-- Splitting position `s` turns `(s, s + 1)` into the cycle `s ↦ s + 1 ↦ s + 2 ↦ s`. -/
-private lemma dbl_swap_left {k s : ℕ} (hs : s + 1 < k) {m : Fin k} (hm : (m : ℕ) = s) :
-    dbl (Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩) m =
-      Equiv.swap ⟨s, by omega⟩ ⟨s + 1, by omega⟩ *
-        Equiv.swap ⟨s + 1, by omega⟩ ⟨s + 1 + 1, by omega⟩ := by
-  ext q : 1
-  obtain ⟨p, b, rfl⟩ := ins_surjective m q
-  rw [dbl_ins, Equiv.Perm.mul_apply]
-  apply Fin.ext
-  have hp := p.2
-  rcases (by omega : (p : ℕ) < s ∨ (p : ℕ) = s ∨ (p : ℕ) = s + 1 ∨ s + 1 < (p : ℕ)) with
-    hp | hp | hp | hp <;> cases b <;>
-  simp (disch := omega) only [val_ins, val_swap_apply, ite_eq_left, ite_eq_right, ↓reduceIte,
-    Bool.false_eq_true]
-
-/-- Splitting position `s + 1` turns `(s, s + 1)` into the cycle `s ↦ s + 2 ↦ s + 1 ↦ s`. -/
-private lemma dbl_swap_right {k s : ℕ} (hs : s + 1 < k) {m : Fin k} (hm : (m : ℕ) = s + 1) :
-    dbl (Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩) m =
-      Equiv.swap ⟨s + 1, by omega⟩ ⟨s + 1 + 1, by omega⟩ *
-        Equiv.swap ⟨s, by omega⟩ ⟨s + 1, by omega⟩ := by
-  ext q : 1
-  obtain ⟨p, b, rfl⟩ := ins_surjective m q
-  rw [dbl_ins, Equiv.Perm.mul_apply]
-  apply Fin.ext
-  have hp := p.2
-  rcases (by omega : (p : ℕ) < s ∨ (p : ℕ) = s ∨ (p : ℕ) = s + 1 ∨ s + 1 < (p : ℕ)) with
-    hp | hp | hp | hp <;> cases b <;>
-  simp (disch := omega) only [val_ins, val_swap_apply, ite_eq_left, ite_eq_right, ↓reduceIte,
-    Bool.false_eq_true]
+  dsimp only
+  split_ifs <;> simp only [Equiv.Perm.mul_apply, val_ins, val_swap_apply] <;> grind
 
 /-! ### Naturality -/
 
@@ -307,14 +269,11 @@ private theorem naturality_swap (hg : g.Families) {k s : ℕ} (hs : s + 1 < k) (
     g.E k ((Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩ : Equiv.Perm (Fin k)) m) *
         g.S hg (k + 1) (dbl (Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩) m) =
       g.S hg k (Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩) * g.E k m := by
-  have hm := m.2
-  rw [g.S_swap hg k s hs]
-  rcases lt_trichotomy (m : ℕ) s with h | h | h
-  · -- `m < s`
-    have hσ : ((Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩ : Equiv.Perm (Fin k)) m : ℕ) = m := by
-      rw [val_swap_apply]
-      split_ifs <;> simp_all
-    rw [hσ, dbl_swap_of_lt hs h, g.S_swap hg (k + 1) (s + 1) (by omega)]
+  rw [g.S_swap hg k s hs, val_swap_apply, dbl_swap hs m]
+  dsimp only
+  rcases (by omega : m.val < s ∨ m.val = s ∨ m.val = s + 1 ∨ s + 1 < m.val) with h | h | h | h
+  all_goals simp (disch := omega) only [ite_eq_left, ite_eq_right]
+  · rw [g.S_swap hg (k + 1) (s + 1) (by omega)]
     unfold E
     rw [ite_eq_left (by omega)]
     split_ifs with h1 h2 h2
@@ -322,43 +281,27 @@ private theorem naturality_swap (hg : g.Families) {k s : ℕ} (hs : s + 1 < k) (
     · omega
     · omega
     · rw [← hg.N2 m s h]; simp [mul_assoc]
-  · rcases (by omega : (m : ℕ) = s ∨ s < (m : ℕ)) with h | h
-    · -- `m = s`
-      have hσ : ((Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩ : Equiv.Perm (Fin k)) m : ℕ) = s + 1 := by
-        rw [val_swap_apply]
-        simp [h]
-      rw [hσ, dbl_swap_left hs h, map_mul, g.S_swap hg (k + 1) s (by omega),
-        g.S_swap hg (k + 1) (s + 1) (by omega), ite_eq_left (by omega : s + 3 ≤ k + 1)]
-      unfold E
-      rw [h, ite_eq_left (by omega : s + 2 ≤ k)]
-      split_ifs <;> first
-        | omega
-        | (rw [← mul_assoc]; exact hg.N4 s)
-        | (rw [one_mul]; exact hg.N5 s)
-    · omega
-  · rcases (by omega : (m : ℕ) = s + 1 ∨ s + 1 < (m : ℕ)) with h' | h'
-    · -- `m = s + 1`
-      have hσ : ((Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩ : Equiv.Perm (Fin k)) m : ℕ) = s := by
-        rw [val_swap_apply]
-        simp [h']
-      rw [hσ, dbl_swap_right hs h', map_mul, g.S_swap hg (k + 1) s (by omega),
-        g.S_swap hg (k + 1) (s + 1) (by omega), ite_eq_left (by omega : s + 3 ≤ k + 1)]
-      unfold E
-      rw [h', ite_eq_left (by omega : s + 2 ≤ k)]
-      split_ifs <;> first
-        | omega
-        | (rw [← mul_assoc]; exact hg.N6 s)
-        | (rw [← mul_assoc, mul_one]; exact hg.N7 s)
-    · -- `m > s + 1`
-      have hσ : ((Equiv.swap ⟨s, by omega⟩ ⟨s + 1, hs⟩ : Equiv.Perm (Fin k)) m : ℕ) = m := by
-        rw [val_swap_apply]
-        split_ifs <;> simp_all
-      rw [hσ, dbl_swap_of_gt hs h', g.S_swap hg (k + 1) s (by omega), ite_eq_left (by omega),
-        ite_eq_left (by omega)]
-      unfold E
-      split_ifs with h1
-      · exact (Commute.inv_left (hg.N3 s m (by omega))).eq
-      · rw [one_mul, mul_one]
+  · rw [map_mul, g.S_swap hg (k + 1) s (by omega),
+      g.S_swap hg (k + 1) (s + 1) (by omega), ite_eq_left (by omega : s + 3 ≤ k + 1)]
+    unfold E
+    rw [h, ite_eq_left (by omega : s + 2 ≤ k)]
+    split_ifs <;> first
+      | omega
+      | (rw [← mul_assoc]; exact hg.N4 s)
+      | (rw [one_mul]; exact hg.N5 s)
+  · rw [map_mul, g.S_swap hg (k + 1) s (by omega),
+      g.S_swap hg (k + 1) (s + 1) (by omega), ite_eq_left (by omega : s + 3 ≤ k + 1)]
+    unfold E
+    rw [h, ite_eq_left (by omega : s + 2 ≤ k)]
+    split_ifs <;> first
+      | omega
+      | (rw [← mul_assoc]; exact hg.N6 s)
+      | (rw [← mul_assoc, mul_one]; exact hg.N7 s)
+  · rw [g.S_swap hg (k + 1) s (by omega), ite_eq_left (by omega)]
+    unfold E
+    split_ifs with h1
+    · exact (Commute.inv_left (hg.N3 s m (by omega))).eq
+    · rw [one_mul, mul_one]
 
 /- **Naturality of splitting.** Splitting position `m` of a code with `k` leaves and then
 permuting the new positions by `dbl σ m` equals permuting by `σ` and then splitting position

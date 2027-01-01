@@ -563,7 +563,9 @@ open genMarkovCharNumber_dvd_sub in
 /-- **The characteristic number solves $m_r x \equiv m_s \pmod{m_t}$.** Let $k \in \mathbb{N}$,
 let $w$ be a finite sequence of left and right moves, let $(r, t, s)$ be the vertex of the
 Farey tree at $w$, and let $(m_r, m_t, m_s)$ be the vertex of the $k$-generalized Markov tree
-$\mathrm{MT}(k)$ at $w$. Write $t = n/d$. If $0 < n < d$ and $u$ is a characteristic number
+$\mathrm{MT}(k)$ at $w$. Write $t = n/d$. If $n < d$
+(every Farey-tree numerator is positive) and $u$ is a
+characteristic number
 of $(m_r, m_t, m_s)$, then $m_t$ divides $m_r u - m_s$ in $\mathbb{Z}$, that is,
 $m_r u \equiv m_s \pmod{m_t}$.
 
@@ -573,7 +575,7 @@ characteristic number, the one with the plus sign holds.
 Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 4.6. -/
 public theorem genMarkovCharNumber_dvd_sub (k : ℕ) (w : List Bool)
-    (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) (u : ℕ)
+    (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) (u : ℕ)
     (hu : IsGenMarkovCharNumber (genMarkovTree k w).1 (genMarkovTree k w).2.1
       (genMarkovTree k w).2.2 u) :
     ((genMarkovTree k w).2.1 : ℤ) ∣ (genMarkovTree k w).1 * u - (genMarkovTree k w).2.2 := by
@@ -588,14 +590,15 @@ open genMarkovCharNumber_dvd_sub in
 /-- **The characteristic number solves $x^2 + kx + 1 \equiv 0 \pmod{m_t}$.** Let
 $k \in \mathbb{N}$, let $w$ be a finite sequence of left and right moves, let $(r, t, s)$ be
 the vertex of the Farey tree at $w$, and let $(m_r, m_t, m_s)$ be the vertex of the
-$k$-generalized Markov tree $\mathrm{MT}(k)$ at $w$. Write $t = n/d$. If $0 < n < d$ and $u$
+$k$-generalized Markov tree $\mathrm{MT}(k)$ at $w$. Write $t = n/d$. If $n < d$
+(every Farey-tree numerator is positive) and $u$
 is a characteristic number of $(m_r, m_t, m_s)$, then $m_t$ divides $u^2 + ku + 1$, that is,
 $u^2 + ku + 1 \equiv 0 \pmod{m_t}$.
 
 Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.7. -/
 public theorem genMarkovCharNumber_sq_add (k : ℕ) (w : List Bool)
-    (ht : 0 < (fareyTree w).2.1.1) (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) (u : ℕ)
+    (ht1 : (fareyTree w).2.1.1 < (fareyTree w).2.1.2) (u : ℕ)
     (hu : IsGenMarkovCharNumber (genMarkovTree k w).1 (genMarkovTree k w).2.1
       (genMarkovTree k w).2.2 u) :
     (genMarkovTree k w).2.1 ∣ u ^ 2 + k * u + 1 := by
@@ -603,7 +606,7 @@ public theorem genMarkovCharNumber_sq_add (k : ℕ) (w : List Bool)
   | nil => exact (Nat.lt_irrefl _ ht1).elim
   | cons dir w =>
     cases dir
-    · have hsub := genMarkovCharNumber_dvd_sub k (false :: w) ht ht1 u hu
+    · have hsub := genMarkovCharNumber_dvd_sub k (false :: w) ht1 u hu
       have hv := vertex_left_subtree k w
       generalize genMarkovTree k (false :: w) = t at hv hsub ⊢
       obtain ⟨a, b, c⟩ := t

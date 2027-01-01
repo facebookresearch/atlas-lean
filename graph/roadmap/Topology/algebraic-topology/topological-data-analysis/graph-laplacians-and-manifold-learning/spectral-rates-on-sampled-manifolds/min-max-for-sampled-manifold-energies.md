@@ -17,10 +17,12 @@ Both minima range over linear subspaces. The continuum formula holds for all $k\
 
 - [Courant–Fischer min–max, extremal subspace form](../../../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-tail-submodule.md)
 - [Courant–Fischer min–max, lower-bound form](../../../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/exists-unit-ge-of-submodule.md)
+- [Eigenvalues and min–max for a closed form with compactly embedded domain](../../../../../Analysis/operator-theory/spectral-theory/partial-hilbert-operators/quadratic-forms-and-friedrichs-extension/min-max-for-a-form-with-compactly-embedded-domain.md), for the continuum formula
+- [The domain of the weighted Dirichlet energy on a closed manifold is compactly embedded](compactly-embedded-domain-of-the-weighted-energy.md), for its hypotheses
 
 ## Expansion
 
-Supply compact resolvent and the variational principle on the continuum form domain. The finite-dimensional Courant–Fischer statements cover only the graph side.
+The two steps for the manifold have pages, listed above: the compact resolvent and the variational principle for a closed form with compactly embedded domain, and the hypotheses of this principle for the weighted energy. The graph side is the finite-dimensional Courant–Fischer theorem. It remains to settle these two pages, and to compare the statement with (1.29)–(1.30) of the article cited below.
 
 ## Sources
 

@@ -11,17 +11,22 @@ The ring $R$ is arbitrary and fixed; only the existential sentence is the input,
 ## Depends on
 
 - [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Domain](../../../Algebra/rings-and-fields/domain.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
 
 ## Proof depends on
 
-None.
+- [Hilbert's tenth problem over the integers is undecidable](../../diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md)
+- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [The halting set of a multi-stack machine is recursively enumerable](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/re-pred-tm2-halts-on.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-The sources read state the theorem without proof. For the function fields $\mathbb{R}(t)$ and $\mathbb{C}(t_1, t_2)$, Koenigsmann describes the route of an existential definition of $\mathbb{Z}$ followed by the Davis–Putnam–Robinson–Matiyasevich theorem; in positive characteristic, where $\mathbb{Z}$ is not a subset of the ring, the integers have to be interpreted existentially instead. A good expansion links the result the proof reduces from (the undecidability of Hilbert's tenth problem over $\mathbb{Z}$, or of the corresponding existential theory of the integers with addition and a divisibility-type relation in positive characteristic) together with the existential definition or interpretation of the integers in $R[t]$ that Denef constructs.
+In characteristic zero, the missing input is Denef's existential definition of integer representatives in $R[t]$, with equality, addition and multiplication on those representatives. In characteristic $p>0$, the missing inputs are Denef's existential interpretation of the integers in $R[t]$ and undecidability of the positive existential theory of the interpreted structure, with its constants, addition and divisibility relations specified. Both cases require an effective translation into existential sentences with only $0$, $1$ and $t$ as constants.
 
 ## Sources
 

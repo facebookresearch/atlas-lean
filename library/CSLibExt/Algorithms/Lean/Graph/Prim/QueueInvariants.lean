@@ -79,6 +79,16 @@ open Cslib.Algorithms.Lean.IndexedMinQueue
 
 universe u
 
+private lemma insert_preserves_absence {W : Type u} [inst : LinearOrder W] {n : Nat}
+    {v : Fin n} {vs : List (Fin n)} {q q' : IndexedMinQueue W n} {key : WithTop W}
+    (hnot : v ∉ vs) (ha : ∀ w ∈ v :: vs, q.position[w] = none)
+    (hins : (insert q v key).ret = some q') : ∀ w ∈ vs, q'.position[w] = none := by
+  intro w hw
+  have hwv : w ≠ v := fun h => hnot (h ▸ hw)
+  have hflag := (insert_ret q q' v key hins).2.2 w hwv
+  rw [ha w (List.mem_cons_of_mem v hw)] at hflag
+  simpa using hflag
+
 private lemma initQueue_presence {W : Type u} [LinearOrder W] [Zero W] {n : Nat}
     (root : Fin n) (vs : List (Fin n)) (q : IndexedMinQueue W n)
     (hn : vs.Nodup) (ha : ∀ v ∈ vs, q.position[v] = none) :
@@ -95,18 +105,7 @@ private lemma initQueue_presence {W : Type u} [LinearOrder W] [Zero W] {n : Nat}
     have hpv : q'.position[v].isSome = true := by
       obtain ⟨i, hi, hp, he⟩ := hspec.2.1
       simp [hp]
-    have habsent : ∀ w ∈ vs, q'.position[w] = none := by
-      intro w hw
-      have hwv : w ≠ v := by
-        intro h
-        subst w
-        exact hnot hw
-      have hflag := hspec.2.2 w hwv
-      have hp := ha w (List.mem_cons_of_mem v hw)
-      rw [hp] at hflag
-      cases hp' : q'.position[w] with
-      | none => rfl
-      | some i => simp [hp'] at hflag
+    have habsent := insert_preserves_absence hnot ha hins
     have hrun : (initQueue root (v :: vs) q).ret = (initQueue root vs q').ret := by
       simp only [initQueue, TimeM.ret_bind, liftHeap, hins]
     intro w
@@ -164,12 +163,17 @@ open Cslib.Algorithms.Lean.IndexedMinQueue
 
 universe uprd2
 
-private lemma scan_size {W : Type uprd2} [LinearOrder W] {n : Nat}
+-- Only a successful decrease changes the state during a scan.
+private lemma scan_preserves {W : Type uprd2} [inst : LinearOrder W] {n : Nat}
     (weight : Sym2 (Fin n) → W) (current : Fin n) (vs : List (Fin n))
-    (state : State W n) :
-    (scan weight current vs state).ret.queue.heap.data.size = state.queue.heap.data.size := by
+    (state : State W n) (P : State W n → Prop) (h : P state)
+    (step : ∀ (s : State W n) (v : Fin n) (q' : IndexedMinQueue W n),
+      (weight (Sym2.mk current v) : WithTop W) < queueKey s.queue v →
+      (decreaseKey s.queue v (weight (Sym2.mk current v))).ret = some q' → P s →
+      P { s with queue := q', parent := s.parent.set v (some current) }) :
+    P (scan weight current vs state).ret := by
   induction vs generalizing state with
-  | nil => simp [scan]
+  | nil => exact h
   | cons v vs ih =>
     simp only [scan, TimeM.ret_bind]
     dsimp only [TimeM.bind, liftHeap]
@@ -179,10 +183,17 @@ private lemma scan_size {W : Type uprd2} [LinearOrder W] {n : Nat}
       · obtain ⟨q', hd⟩ := decrease_succeeds state.queue v
           (weight (Sym2.mk current v)) hlive hlt
         simp only [ite_eq_left hlt, TimeM.ret_bind, hd]
-        exact (ih { state with queue := q', parent := state.parent.set v (some current) }).trans
-          (decrease_size state.queue q' v (weight (Sym2.mk current v)) hd)
-      · simpa only [ite_eq_right hlt] using ih state
-    · simpa only [ite_eq_right hlive] using ih state
+        exact ih _ (step state v q' hlt hd h)
+      · simpa only [ite_eq_right hlt] using ih state h
+    · simpa only [ite_eq_right hlive] using ih state h
+
+private lemma scan_size {W : Type uprd2} [LinearOrder W] {n : Nat}
+    (weight : Sym2 (Fin n) → W) (current : Fin n) (vs : List (Fin n))
+    (state : State W n) :
+    (scan weight current vs state).ret.queue.heap.data.size = state.queue.heap.data.size :=
+  scan_preserves weight current vs state
+    (fun s => s.queue.heap.data.size = state.queue.heap.data.size) rfl
+    fun s v q' _ hd h => (decrease_size s.queue q' v _ hd).trans h
 
 end Cslib.Algorithms.Lean.Prim
 
@@ -202,17 +213,7 @@ private lemma initQueue_size {W : Type uprd3} [LinearOrder W] [Zero W] {n : Nat}
     obtain ⟨hnot, htail⟩ := List.nodup_cons.mp hn
     obtain ⟨q', hins⟩ := insert_succeeds q v
       (if v = root then (0 : W) else ⊤) (ha v (by simp))
-    have habsent : ∀ w ∈ vs, q'.position[w] = none := by
-      intro w hw
-      have hwv : w ≠ v := by
-        intro h
-        subst w
-        exact hnot hw
-      have hflag := (insert_ret q q' v (if v = root then (0 : W) else ⊤) hins).2.2 w hwv
-      rw [ha w (List.mem_cons_of_mem v hw)] at hflag
-      cases hp' : q'.position[w] with
-      | none => rfl
-      | some i => simp [hp'] at hflag
+    have habsent := insert_preserves_absence hnot ha hins
     simp only [initQueue, TimeM.ret_bind, liftHeap, hins]
     rw [ih q' htail habsent, insert_size q q' v _ hins]
     simp only [List.length_cons]
@@ -294,17 +295,7 @@ private lemma initQueue_keys {W : Type uinik4} [LinearOrder W] [Zero W] {n : Nat
     obtain ⟨q', hins⟩ := insert_succeeds q v
       (if v = root then ((0 : W) : WithTop W) else ⊤) (ha v (by simp))
     have hs := insert_ret q q' v (if v = root then ((0 : W) : WithTop W) else ⊤) hins
-    have habsent : ∀ w ∈ vs, q'.position[w] = none := by
-      intro w hw
-      have hwv : w ≠ v := by
-        intro h
-        subst w
-        exact hnot hw
-      have hflag := hs.2.2 w hwv
-      rw [ha w (List.mem_cons_of_mem v hw)] at hflag
-      cases hp' : q'.position[w] with
-      | none => rfl
-      | some i => simp [hp'] at hflag
+    have habsent := insert_preserves_absence hnot ha hins
     have hk' : ∀ e ∈ q'.heap.elements,
         (ofLex e).1 = if (ofLex e).2 = root then ((0 : W) : WithTop W) else ⊤ := by
       intro e he
@@ -365,21 +356,9 @@ private lemma extraction_key_le {W : Type upr1} [LinearOrder W] {n : Nat}
 
 private lemma scan_extracted {W : Type upr1} [LinearOrder W] {n : Nat}
     (weight : Sym2 (Fin n) → W) (current : Fin n) (vs : List (Fin n))
-    (state : State W n) : (scan weight current vs state).ret.extracted = state.extracted := by
-  induction vs generalizing state with
-  | nil => simp [scan]
-  | cons v vs ih =>
-    simp only [scan, TimeM.ret_bind]
-    dsimp only [TimeM.bind, liftHeap]
-    by_cases hlive : (Cslib.Algorithms.Lean.IndexedMinQueue.member state.queue v).ret = true
-    · simp only [ite_eq_left hlive, TimeM.ret_bind]
-      by_cases hlt : (weight (Sym2.mk current v) : WithTop W) < queueKey state.queue v
-      · obtain ⟨q', hd⟩ := decrease_succeeds state.queue v
-          (weight (Sym2.mk current v)) hlive hlt
-        simp only [ite_eq_left hlt, TimeM.ret_bind, hd]
-        exact ih { state with queue := q', parent := state.parent.set v (some current) }
-      · simpa only [ite_eq_right hlt] using ih state
-    · simpa only [ite_eq_right hlive] using ih state
+    (state : State W n) : (scan weight current vs state).ret.extracted = state.extracted :=
+  scan_preserves weight current vs state (fun s => s.extracted = state.extracted) rfl
+    fun _ _ _ _ _ h => h
 
 end Cslib.Algorithms.Lean.Prim
 
@@ -500,22 +479,10 @@ private lemma scan_presence {W : Type usp6} [LinearOrder W] {n : Nat}
     (weight : Sym2 (Fin n) → W) (current : Fin n) (vs : List (Fin n))
     (state : State W n) (w : Fin n) :
     (scan weight current vs state).ret.queue.position[w].isSome =
-      state.queue.position[w].isSome := by
-  induction vs generalizing state with
-  | nil => simp [scan]
-  | cons v vs ih =>
-    simp only [scan, TimeM.ret_bind]
-    dsimp only [TimeM.bind, liftHeap]
-    by_cases hlive : (Cslib.Algorithms.Lean.IndexedMinQueue.member state.queue v).ret = true
-    · simp only [ite_eq_left hlive, TimeM.ret_bind]
-      by_cases hlt : (weight (Sym2.mk current v) : WithTop W) < queueKey state.queue v
-      · obtain ⟨q', hd⟩ := decrease_succeeds state.queue v
-          (weight (Sym2.mk current v)) hlive hlt
-        simp only [ite_eq_left hlt, TimeM.ret_bind, hd]
-        exact (ih { state with queue := q', parent := state.parent.set v (some current) }).trans
-          ((decreaseKey_ret state.queue q' v (weight (Sym2.mk current v)) hd).2 w)
-      · simpa only [ite_eq_right hlt] using ih state
-    · simpa only [ite_eq_right hlive] using ih state
+      state.queue.position[w].isSome :=
+  scan_preserves weight current vs state
+    (fun s => s.queue.position[w].isSome = state.queue.position[w].isSome) rfl
+    fun s v q' _ hd h => ((decreaseKey_ret s.queue q' v _ hd).2 w).trans h
 
 end Cslib.Algorithms.Lean.Prim
 
@@ -641,26 +608,14 @@ private lemma scan_key_le {W : Type uskm1} [LinearOrder W] {n : Nat}
     (weight : Sym2 (Fin n) → W) (current : Fin n) (vs : List (Fin n))
     (state : State W n) (w : Fin n) :
     queueKey (scan weight current vs state).ret.queue w ≤ queueKey state.queue w := by
-  induction vs generalizing state with
-  | nil => simp [scan]
-  | cons v vs ih =>
-    simp only [scan, TimeM.ret_bind]
-    dsimp only [TimeM.bind, liftHeap]
-    by_cases hlive : (Cslib.Algorithms.Lean.IndexedMinQueue.member state.queue v).ret = true
-    · simp only [ite_eq_left hlive, TimeM.ret_bind]
-      by_cases hlt : (weight (Sym2.mk current v) : WithTop W) < queueKey state.queue v
-      · obtain ⟨q', hd⟩ := decrease_succeeds state.queue v
-          (weight (Sym2.mk current v)) hlive hlt
-        simp only [ite_eq_left hlt, TimeM.ret_bind, hd]
-        have hk := decrease_queueKeys state.queue q' v (weight (Sym2.mk current v)) hd
-        apply (ih { state with queue := q', parent := state.parent.set v (some current) }).trans
-        by_cases hwv : w = v
-        · subst w
-          rw [hk.1]
-          exact hlt.le
-        · exact (hk.2 w hwv).le
-      · simpa only [ite_eq_right hlt] using ih state
-    · simpa only [ite_eq_right hlive] using ih state
+  refine scan_preserves weight current vs state
+    (fun s => queueKey s.queue w ≤ queueKey state.queue w) le_rfl ?_
+  intro s v q' hlt hd h
+  have hk := decrease_queueKeys s.queue q' v _ hd
+  by_cases hwv : w = v
+  · subst w
+    exact hk.1.le.trans (hlt.le.trans h)
+  · exact (hk.2 w hwv).le.trans h
 
 private lemma scan_tests_le {W : Type uskm1} [LinearOrder W] {n : Nat}
     (weight : Sym2 (Fin n) → W) (current : Fin n) (vs : List (Fin n))

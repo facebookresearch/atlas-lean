@@ -356,56 +356,17 @@ private theorem count_succ (n c : ℕ) (P : ℕ → Prop) [DecidablePred P] (hc 
     ((List.range (n + 1)).filter fun d => decide (c < d ∧ P d)).length =
       ((List.range (n + 1)).filter fun d => decide (c + 1 < d ∧ P d)).length +
         if P (c + 1) then 1 else 0 := by
-  change ((Finset.range (n + 1)).filter fun d => c < d ∧ P d).card =
-    ((Finset.range (n + 1)).filter fun d => c + 1 < d ∧ P d).card + if P (c + 1) then 1 else 0
-  have hsplit : (Finset.range (n + 1)).filter (fun d => c < d ∧ P d) =
-      (Finset.range (n + 1)).filter (fun d => c + 1 < d ∧ P d) ∪
-        (Finset.range (n + 1)).filter (fun d => d = c + 1 ∧ P d) := by
+  let s (k : ℕ) := (Finset.range (n + 1)).filter fun d => k < d ∧ P d
+  change (s c).card = (s (c + 1)).card + _
+  have hstep : s (c + 1) = (s c).erase (c + 1) := by
     ext d
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_union]
-    constructor
-    · rintro ⟨hd, hcd, hp⟩
-      by_cases h : c + 1 < d
-      · exact Or.inl ⟨hd, h, hp⟩
-      · exact Or.inr ⟨hd, by omega, hp⟩
-    · rintro (⟨hd, h, hp⟩ | ⟨hd, rfl, hp⟩)
-      · exact ⟨hd, by omega, hp⟩
-      · exact ⟨hd, by omega, hp⟩
-  rw [hsplit, Finset.card_union_of_disjoint]
-  · congr 1
-    split_ifs with h
-    · rw [Finset.card_eq_one]
-      exact ⟨c + 1, by ext d; simp only [Finset.mem_filter, Finset.mem_range,
-        Finset.mem_singleton]; constructor <;> [exact fun h' => h'.2.1; exact fun h' => ⟨by omega,
-          h', h' ▸ h⟩]⟩
-    · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      rintro d - ⟨rfl, hp⟩
-      exact h hp
-  · rw [Finset.disjoint_left]
-    intro d h₁ h₂
-    simp only [Finset.mem_filter] at h₁ h₂
-    omega
-
-private theorem count_last (n : ℕ) (P : ℕ → Prop) [DecidablePred P] (hn : 0 < n) :
-    ((List.range (n + 1)).filter fun d => decide (n - 1 < d ∧ P d)).length =
-      if P n then 1 else 0 := by
-  change ((Finset.range (n + 1)).filter fun d => n - 1 < d ∧ P d).card = if P n then 1 else 0
+    simp only [s, Finset.mem_filter, Finset.mem_erase]
+    grind only
+  have hmem : c + 1 ∈ s c ↔ P (c + 1) := by simp [s, Nat.lt_succ_of_le hc]
+  rw [hstep]
   split_ifs with h
-  · rw [Finset.card_eq_one]
-    refine ⟨n, ?_⟩
-    ext d
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hd, hlt, -⟩
-      omega
-    · rintro rfl
-      exact ⟨by omega, by omega, h⟩
-  · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro d hd ⟨hlt, hp⟩
-    simp only [Finset.mem_range] at hd
-    have : d = n := by omega
-    subst this
-    exact h hp
+  · exact (Finset.card_erase_add_one (hmem.mpr h)).symm
+  · rw [Finset.erase_eq_of_notMem (mt hmem.mp h), Nat.add_zero]
 
 /-- The squares seen along a line from square `c`, on a maximal run `[a, b]` of squares with `P`:
 all of the run but `c`. -/
@@ -458,10 +419,12 @@ private theorem decide_inside_succ (i : CorralInstance) (S : List (Sym2 (ℕ × 
 private theorem inside_last (i : CorralInstance) (S : List (Sym2 (ℕ × ℕ))) (r : ℕ)
     (hn : 0 < cols i) :
     insideS i S r (cols i - 1) ↔ s((r, cols i), (r + 1, cols i)) ∈ S := by
-  have h := count_last (cols i) (fun d => s((r, d), (r + 1, d)) ∈ S) hn
   unfold insideS
-  rw [h]
-  split_ifs with hp <;> simp [hp]
+  rw [count_succ (cols i) (cols i - 1) _ (by omega), Nat.sub_add_cancel hn,
+    List.filter_eq_nil_iff.mpr ?_]
+  · split_ifs with hp <;> simp [hp]
+  · simp only [List.mem_range, decide_eq_true_eq]
+    grind only
 
 /-! ### Certificate records -/
 

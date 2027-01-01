@@ -18,28 +18,26 @@ open BitstringEncoding
 
 example : chainedBlockDec ∈ Cslib.Complexity.NP := chainedBlock_mem_NP
 
--- An empty grid requires no blocks, but even here the enumeration must contain zero.
-example : verify ([], bitEncode ((0, [0], []) : Certificate)) = true := by
-  classical
-  rw [verify, decide_eq_true_iff]
-  have h : Ready ([], (0, [0], [])) := by simp [Ready, cols, rows]
-  refine ⟨[], _, rfl, bitDecode_bitEncode _, h, ?_⟩
-  simp [Rules, Flood, Cell, puzzle]
+-- An empty grid requires no blocks, so the empty table is accepted.
+example : Accept ([], []) := by
+  simp [Accept, WellFormed, Rules, Flood, Cell]
 
--- The board may not hide cells by supplying an incomplete enumeration.
-example : ¬ Ready ([[(false, 0), (true, 0)]], (2, [0], [])) := by
-  simp [Ready, cols, rows]
-
--- No certificate can make a truncated frame into a valid grid.
-example (w : List Bool) : verify ([true], w) = false := by
-  have hx : bitDecode (α := ChainedBlockInstance) [true] = none := rfl
-  simp [verify, Valid, hx]
-
--- An injective but gapped numbering does not certify the stated cardinality.
-example : ¬ Numbered id ({0, 2} : Set ℕ) 3 := by
+-- The board may not hide a clue by leaving its entry out of the table.
+example : ¬ Accept ([[(false, 0), (true, 0)]], []) := by
   intro h
-  have := (h.2.1 0 (by simp)).2
-  simp at this
+  simpa [black, marks] using h.2.1.1 (⟨0, by decide⟩, ⟨1, by decide⟩) rfl
+
+-- A truncated frame does not decode as a grid.
+example : chainedBlockDec [true] = false := by
+  have hx : bitDecode (α := ChainedBlockInstance) [true] = none := rfl
+  simp [chainedBlockDec, hx]
+
+-- A block of two cells does not match a clue with the number 3.
+example : ¬ Accept ([[(true, 3), (false, 0)]], [[(true, 0, 0, 0), (true, 0, 0, 1)]]) := by
+  intro h
+  have := h.2.2.1 (⟨0, by decide⟩, ⟨0, by decide⟩) rfl (by decide)
+  rw [ncard_region] at this
+  exact absurd this (by decide)
 
 private abbrev grid : ChainedBlockInstance := List.replicate 3 (List.replicate 3 (false, 0))
 

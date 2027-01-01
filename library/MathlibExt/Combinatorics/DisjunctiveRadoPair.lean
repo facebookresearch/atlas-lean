@@ -370,10 +370,10 @@ private theorem not_radoGood_of {m : ℕ} {a : ℤ} {cs : Finset ℤ} {R : ℕ} 
 
 -- The three-block colouring of `[1, R]`, `R ≤ (a + m) D`, which gives `[D + 1, (a + m - 1) D]`
 -- one colour, has no monochromatic solution of the equation with `d = a + m - 3 - c ≥ D`, if
--- `d ≤ D + (a + m - 3)` or `R ≤ d`.
+-- `d ≤ D + (a + m - 3)`, `R ≤ d` or `R ≤ (a + m - 1) D`.
 private theorem block3 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (ha : 2 ≤ a)
     (hDd : D ≤ d) (hc : (d : ℤ) = a + m - 3 - c) (hR : R ≤ (a + m) * D)
-    (hcase : d ≤ D + (a + m - 3) ∨ R ≤ d) (x : Fin (m - 2) → ℕ) (y z : ℕ)
+    (hcase : d ≤ D + (a + m - 3) ∨ R ≤ d ∨ R ≤ (a + m - 1) * D) (x : Fin (m - 2) → ℕ) (y z : ℕ)
     (hx : ∀ i, x i ∈ Icc 1 R) (hy : y ∈ Icc 1 R) (hz : z ∈ Icc 1 R)
     (hxc : ∀ i, decide (D < x i ∧ x i ≤ (a + m - 1) * D) =
       decide (D < y ∧ y ≤ (a + m - 1) * D))
@@ -438,51 +438,15 @@ private theorem block3 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (ha : 2 ≤ a)
         rw [hm2] at hs
         have hay : (a : ℤ) * y ≤ a * D :=
           mul_le_mul_of_nonneg_left (by exact_mod_cast hyd) (Int.natCast_nonneg _)
-        rcases hcase with hcase | hcase
+        rcases hcase with hcase | hcase | hcase
         · have h3 : ((d + 3 : ℕ) : ℤ) ≤ ((D + (a + m) : ℕ) : ℤ) := by
             exact_mod_cast (by omega : d + 3 ≤ D + (a + m))
           push_cast at h3
           nlinarith
         · have : (R : ℤ) ≤ d := by exact_mod_cast hcase
           linarith
-
--- The two-block colouring of `[1, R]`, `R ≤ (a + m - 1) D`, which gives `[D + 1, R]` one colour,
--- has no monochromatic solution of the equation with `d = a + m - 3 - c ≥ D`.
-private theorem block2 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (hDd : D ≤ d)
-    (hc : (d : ℤ) = a + m - 3 - c) (hR : R ≤ (a + m - 1) * D) (x : Fin (m - 2) → ℕ) (y z : ℕ)
-    (hx : ∀ i, x i ∈ Icc 1 R) (hy : y ∈ Icc 1 R) (hz : z ∈ Icc 1 R)
-    (hxc : ∀ i, decide (D < x i) = decide (D < y)) (hzc : decide (D < z) = decide (D < y))
-    (he : ∑ i, (x i : ℤ) + a * y - z = c) : False := by
-  simp only [mem_Icc] at hx hy hz
-  have hRz : (R : ℤ) ≤ ((a : ℤ) + m - 1) * D := by
-    have : ((R : ℕ) : ℤ) ≤ (((a + m - 1) * D : ℕ) : ℤ) := by exact_mod_cast hR
-    push_cast [Nat.cast_sub (by omega : 1 ≤ a + m)] at this
-    linarith
-  have hm2 : (((m - 2 : ℕ)) : ℤ) = (m : ℤ) - 2 := by rw [Nat.cast_sub (by omega)]; norm_num
-  have hz' : (z : ℤ) = ∑ i, (x i : ℤ) + a * y + d - (a + m - 3) := by linarith
-  have hDdz : (D : ℤ) ≤ d := by exact_mod_cast hDd
-  cases hcol : decide (D < y) with
-  | true =>
-    have hyB := of_decide_eq_true hcol
-    have hxB : ∀ i, D < x i := fun i => of_decide_eq_true ((hxc i).trans hcol)
-    have hs : ((m : ℤ) - 2) * (D + 1) ≤ ∑ i, (x i : ℤ) := by
-      have hlo : ∀ i, (D + 1 : ℤ) ≤ (x i : ℤ) := fun i => by exact_mod_cast hxB i
-      have := card_nsmul_le_sum univ (fun i => (x i : ℤ)) (D + 1) (fun i _ => hlo i)
-      rw [← hm2]; simpa [nsmul_eq_mul] using this
-    have hay : (a : ℤ) * (D + 1) ≤ a * y :=
-      mul_le_mul_of_nonneg_left (by exact_mod_cast hyB) (Int.natCast_nonneg _)
-    have hzR : (z : ℤ) ≤ R := by exact_mod_cast hz.2
-    nlinarith
-  | false =>
-    have hzA := of_decide_eq_false (hzc.trans hcol)
-    have hya : (a : ℤ) * 1 ≤ a * y :=
-      mul_le_mul_of_nonneg_left (by exact_mod_cast hy.1) (Int.natCast_nonneg _)
-    have hsum1 : ((m : ℤ) - 2) * 1 ≤ ∑ i, (x i : ℤ) := by
-      have hlo : ∀ i, (1 : ℤ) ≤ (x i : ℤ) := fun i => by exact_mod_cast (hx i).1
-      have := card_nsmul_le_sum univ (fun i => (x i : ℤ)) 1 (fun i _ => hlo i)
-      rw [← hm2]; simpa [nsmul_eq_mul] using this
-    have : (z : ℤ) ≤ D := by exact_mod_cast (show z ≤ D by omega)
-    linarith
+        · have : (R : ℤ) ≤ ((a : ℤ) + m - 1) * D := by rw [← hLz]; exact_mod_cast hcase
+          linarith
 
 /-- **Theorem 6**: let `a ≥ 3`, `m ≥ 4` have the same parity, `a' = a + m - 3` and
 `c₁ < -(a' + 3)(a - 2)`. For `c₂ ≤ c₁` (the range covered by the paper's four
@@ -554,7 +518,8 @@ theorem isLeast_disjRadoSet_pair (a m : ℕ) (c₁ c₂ : ℤ) (ha : 3 ≤ a) (h
       by_contra hlt
       exact h0 (radoGood_mono (by omega) hR.2)⟩
   -- the three-block colouring of `[1, R]`
-  have lower3 : ∀ R, R ≤ (a + k + 3) * d₁ → (d₂ ≤ d₁ + (a + k) ∨ R ≤ d₂) →
+  have lower3 : ∀ R, R ≤ (a + k + 3) * d₁ →
+      (d₂ ≤ d₁ + (a + k) ∨ R ≤ d₂ ∨ R ≤ (a + (k + 3) - 1) * d₁) →
       ¬ radoGood (k + 3) a {c₁, c₂} R := fun R hR hcase => by
     refine not_radoGood_of (fun t => decide (d₁ < t ∧ t ≤ (a + (k + 3) - 1) * d₁)) ?_
     intro c hc x y z hx hy hz hxc hzc he
@@ -593,18 +558,10 @@ theorem isLeast_disjRadoSet_pair (a m : ℕ) (c₁ c₂ : ℤ) (ha : 3 ≤ a) (h
         rw [ha'z, hc1z]; push_cast; ring
       rw [this, Int.toNat_natCast]
     rw [hN]
-    refine least _ (radoGood_pair (by omega) hc1d hc2d fun χ hV₁ hV₂ => ?_) ?_
-    · rw [show k + 3 - 2 = k + 1 by omega] at hV₁ hV₂
-      exact false_of_pair hV₁ hV₂ ha hodd hdA (Or.inl ⟨rfl, h2lo, h2hi⟩)
-    · refine not_radoGood_of (fun t => decide (d₁ < t)) ?_
-      intro c hc x y z hx hy hz hxc hzc he
-      rcases mem_insert.1 hc with rfl | hc
-      · exact block2 (by omega) le_rfl (by rw [hc1d]; ring)
-          (le_of_eq (by rw [show a + (k + 3) - 1 = a + k + 2 by omega])) x y z hx hy hz hxc hzc he
-      · rw [mem_singleton] at hc
-        subst hc
-        exact block2 (by omega) hd12 (by rw [hc2d]; ring)
-          (le_of_eq (by rw [show a + (k + 3) - 1 = a + k + 2 by omega])) x y z hx hy hz hxc hzc he
+    refine least _ (radoGood_pair (by omega) hc1d hc2d fun χ hV₁ hV₂ => ?_)
+      (lower3 _ (Nat.mul_le_mul_right _ (by omega)) (Or.inr (Or.inr le_rfl)))
+    rw [show k + 3 - 2 = k + 1 by omega] at hV₁ hV₂
+    exact false_of_pair hV₁ hV₂ ha hodd hdA (Or.inl ⟨rfl, h2lo, h2hi⟩)
   · -- (4c)
     have key1 : (a' + 3) * c₁ - a' * (a' + 2) = (a : ℤ) + k - (a + k + 3) * d₁ := by
       rw [ha'z, hc1z]; ring
@@ -623,7 +580,7 @@ theorem isLeast_disjRadoSet_pair (a m : ℕ) (c₁ c₂ : ℤ) (ha : 3 ≤ a) (h
       rw [this, Int.toNat_natCast]
     rw [hN]
     refine least _ (radoGood_pair (by omega) hc1d hc2d fun χ hV₁ hV₂ => ?_)
-      (lower3 _ h2hi.le (Or.inr le_rfl))
+      (lower3 _ h2hi.le (Or.inr (Or.inl le_rfl)))
     rw [show k + 3 - 2 = k + 1 by omega] at hV₁ hV₂
     exact false_of_pair hV₁ hV₂ ha hodd hdA (Or.inr ⟨rfl, h2lo, h2hi⟩)
   · -- (4d)
@@ -634,6 +591,6 @@ theorem isLeast_disjRadoSet_pair (a m : ℕ) (c₁ c₂ : ℤ) (ha : 3 ≤ a) (h
     have h2 : (a + k + 3) * d₁ ≤ d₂ := by
       have : ((a + k + 3) * d₁ : ℤ) ≤ d₂ := by linarith
       exact_mod_cast this
-    exact least _ upper (lower3 _ le_rfl (Or.inr h2))
+    exact least _ upper (lower3 _ le_rfl (Or.inr (Or.inl h2)))
 
 end MathlibExt.Combinatorics.DisjunctiveRadoWanted

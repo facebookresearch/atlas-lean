@@ -12,6 +12,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Order.UpperLowerSetTopology
 public import MathlibExt.Topology.DSpace
 import Mathlib.Topology.Algebra.Ring.Real
+import Mathlib.Topology.LocallyConstant.Basic
 import Mathlib.Topology.Sequences
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.SetTheory.Ordinal.FixedPointApproximants
@@ -207,27 +208,11 @@ private lemma cd_no_seq {D : Set X} (hD : CD D) {f : ℕ → X} {x : X}
 private lemma cd_of_seq {D : Set X}
     (h : ∀ (f : ℕ → X) x, Tendsto f atTop (𝓝 x) →
       (∀ k, f k ∈ D) → (∀ k, f k ≠ x) → False) : CD D := by
-  have hn (x : X) : x ∉ closure (D \ {x}) := by
-    intro hx
-    obtain ⟨f, hfD, hf⟩ := mem_closure_iff_seq_limit.mp hx
-    exact h f x hf (fun k => (hfD k).1) (fun k => (hfD k).2)
-  have hu (x : X) : ∃ U, IsOpen U ∧ x ∈ U ∧ U ∩ D ⊆ {x} := by
-    refine ⟨(closure (D \ {x}))ᶜ, isClosed_closure.isOpen_compl, hn x, ?_⟩
-    intro y hy
-    by_contra hne
-    exact hy.1 (subset_closure ⟨hy.2, hne⟩)
-  constructor
-  · apply isOpen_compl_iff.mp
-    apply isOpen_iff_mem_nhds.mpr
-    intro x hx
-    obtain ⟨U, hU, hxU, hUD⟩ := hu x
-    refine mem_of_superset (hU.mem_nhds hxU) ?_
-    intro y hy hyD
-    exact hx ((hUD ⟨hy, hyD⟩ : y = x) ▸ hyD)
-  · apply isDiscrete_iff_forall_mem_exists_isOpen.mpr
-    intro x hx
-    obtain ⟨U, hU, hxU, hUD⟩ := hu x
-    exact ⟨U, hU, hUD.antisymm (singleton_subset_iff.mpr ⟨hxU, hx⟩)⟩
+  refine isClosed_and_discrete_iff.mpr fun x => ?_
+  by_contra hx
+  obtain ⟨f, hfD, hf⟩ := mem_closure_iff_seq_limit.mp
+    (accPt_principal_iff_clusterPt.mp (neBot_iff.mpr (mt disjoint_iff.mpr hx))).mem_closure
+  exact h f x hf (fun k => (hfD k).1) (fun k => (hfD k).2)
 
 private lemma cd_iUnion_finite {ι : Type*} [Finite ι] (D : ι → Set X) (hD : ∀ i, CD (D i)) :
     CD (⋃ i, D i) :=
@@ -284,25 +269,9 @@ private lemma approximate_closures {f : ℕ → X} {x : X} {S : ℕ → Set X}
     (hf : Tendsto f atTop (𝓝 x)) (hS : ∀ k, f k ∈ closure (S k)) :
     ∃ (g : ℕ → ℕ) (q : ℕ → X), StrictMono g ∧
       (∀ k, q k ∈ S (g k)) ∧ Tendsto q atTop (𝓝 x) := by
-  have h (n : ℕ) : ∃ N, ∀ k ≥ N, f k ∈ box x n :=
-    eventually_atTop.mp (hf ((box_open x n).mem_nhds (self_box _ _)))
-  choose N hN using h
-  let g : ℕ → ℕ := fun n => n + ∑ j ∈ Finset.range (n + 1), N j
-  have hg : StrictMono g := by
-    apply strictMono_nat_of_lt_succ
-    intro k
-    dsimp [g]
-    rw [Finset.sum_range_succ (n := k + 1)]
-    omega
-  have hNg (k : ℕ) : N k ≤ g k := by
-    dsimp [g]
-    rw [Finset.sum_range_succ]
-    omega
-  have hex (k : ℕ) : ∃ q, q ∈ S (g k) ∧ q ∈ box x k := by
-    have hb := (box_open x k).mem_nhds (hN k _ (hNg k))
-    obtain ⟨q, hqB, hqS⟩ := mem_closure_iff_nhds.mp (hS (g k)) _ hb
-    exact ⟨q, hqS, hqB⟩
-  choose q hqS hqB using hex
+  obtain ⟨g, hg, hfg⟩ := extraction_forall_of_eventually
+    (fun n => hf ((box_open x n).mem_nhds (self_box _ _)))
+  choose q hqB hqS using fun k => mem_closure_iff.mp (hS (g k)) _ (box_open x k) (hfg k)
   exact ⟨g, q, hg, hqS, tendsto_of_box hqB⟩
 
 private def leA (A : Finset ℕ) (x y : X) : Prop := ∀ i ∈ A, x i ≤ y i
@@ -364,13 +333,12 @@ private lemma below_bottom {A : Finset ℕ} {T : Set X} {x y : X}
     (hx : x ∈ closure T) (hy : y ∈ bottom A T) (hxy : leA A x y) : eqA A x y :=
   hy.2 x (edge_down (closure_upper hx) hy.1 hxy) hxy
 
-private def plane (B : Finset ℕ) (w : X) : Set X := {x | eqA B x w}
-
-private lemma plane_closed (B : Finset ℕ) (w : X) : IsClosed (plane B w) := by
+private lemma fiber_closed (A : Finset ℕ) (w : A → ℝ) :
+    IsClosed {x : X | ∀ i : A, x i = w i} := by
   apply IsSeqClosed.isClosed
-  intro f x hf hlim i hi
+  intro f x hf hlim i
   apply tendsto_nhds_unique (coordinate_tendsto hlim i)
-  simpa only [hf _ i hi] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => w i) atTop (𝓝 (w i)))
+  simpa only [hf _ i] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => w i) atTop (𝓝 (w i)))
 
 private def broom (B : Finset ℕ) (P : Set X) : Prop := ∀ x ∈ P, ∀ y ∈ P, eqA B x y
 
@@ -380,9 +348,9 @@ private lemma broom_subset {B : Finset ℕ} {P Q : Set X} (h : broom B P) (hQ : 
 private lemma broom_closure {B : Finset ℕ} {P : Set X} (h : broom B P) : broom B (closure P) := by
   by_cases hP : P.Nonempty
   · obtain ⟨w, hw⟩ := hP
-    have hp : P ⊆ plane B w := fun x hx => h x hx w hw
-    have hc := closure_minimal hp (plane_closed B w)
-    exact fun x hx y hy i hi => (hc hx i hi).trans (hc hy i hi).symm
+    have hp : P ⊆ {x | ∀ i : B, x i = w i} := fun x hx i => h x hx w hw i i.2
+    have hc := closure_minimal hp (fiber_closed B (fun i => w i))
+    exact fun x hx y hy i hi => (hc hx ⟨i, hi⟩).trans (hc hy ⟨i, hi⟩).symm
   · have : P = ∅ := Set.not_nonempty_iff_eq_empty.mp hP
     simp [this, broom]
 
@@ -435,29 +403,21 @@ private lemma facet_comparable {A B : Finset ℕ} {T : Set X} {x y : X}
 
 private lemma facet_cover (A : Finset ℕ) (T : Set X) {x : X} (hx : x ∈ edge A T) :
     ∃ B : Finset ℕ, B ⊆ A ∧ B.Nonempty ∧ x ∈ facet A B T := by
-  classical
-  have hm : mobile A A T x := ⟨hx, x, hx, fun _ _ => rfl, by simp [ltA]⟩
-  have hex : ∃ n : ℕ, ∃ B : Finset ℕ, B ⊆ A ∧ B.card = n ∧ mobile A B T x :=
-    ⟨A.card, A, Finset.Subset.refl _, rfl, hm⟩
-  obtain ⟨B, hBA, hBn, hBx⟩ := Nat.find_spec hex
-  have hmin : ∀ C, C ⊂ B → ¬ mobile A C T x := by
-    intro C hCB hCx
-    have hh : ∃ D : Finset ℕ, D ⊆ A ∧ D.card = C.card ∧ mobile A D T x :=
-      ⟨C, hCB.1.trans hBA, rfl, hCx⟩
-    have := Nat.find_min' hex hh
-    have := Finset.card_lt_card hCB
-    omega
-  have hBne : B.Nonempty := by
-    by_contra h
-    have hb : B = ∅ := Finset.not_nonempty_iff_eq_empty.mp h
-    obtain ⟨y, hy, _, hlt⟩ := hBx.2
-    have hlt' : ltA A y x := by simpa [hb] using hlt
-    exact hx.2 (upper_lt_crown hy.1 hlt')
-  exact ⟨B, hBA, hBne, hBx, hmin⟩
+  obtain ⟨B, hBA, hB⟩ := exists_minimal_le_of_wellFoundedLT (fun B => mobile A B T x) A
+    ⟨hx, x, hx, fun _ _ => rfl, by simp [ltA]⟩
+  refine ⟨B, hBA, Finset.nonempty_iff_ne_empty.mpr ?_, hB.prop, fun C => hB.not_prop_of_lt⟩
+  rintro rfl
+  obtain ⟨y, hy, _, hlt⟩ := hB.prop.2
+  exact hx.2 (upper_lt_crown hy.1 (by simpa using hlt))
 
-private lemma facet_union_cd (A B : Finset ℕ) (T : Set X)
+/-- Let `A` and `B` be finite sets of coordinates. Suppose that any `x, y ∈ P` with `x i ≤ y i` for
+all `i ∈ A` agree on `B` (`hP`), and that for every `w : B → ℝ` the set `D w` is closed and discrete
+(`hD`) and lies in the closure of the points of `P` whose `B`-coordinates are given by `w` (`hsub`).
+Then `⋃ w, D w` is closed and discrete. -/
+private lemma fiber_union_cd {A B : Finset ℕ} (P : Set X)
+    (hP : ∀ x ∈ P, ∀ y ∈ P, leA A x y → eqA B x y)
     (D : (B → ℝ) → Set X) (hD : ∀ w, CD (D w))
-    (hsub : ∀ w, D w ⊆ closure (T ∩ facet A B T ∩ {x | ∀ i : B, x i = w i})) :
+    (hsub : ∀ w, D w ⊆ closure (P ∩ {x | ∀ i : B, x i = w i})) :
     CD (⋃ w, D w) := by
   apply cd_of_seq
   intro f x hf hmem hne
@@ -465,53 +425,20 @@ private lemma facet_union_cd (A B : Finset ℕ) (T : Set X)
   obtain ⟨g, q, hg, hq, hqt⟩ := approximate_closures hf (fun k => hsub (w k) (hw k))
   obtain ⟨k, hk, hkA⟩ := descending_subseq A hqt
   have heq (j : ℕ) : w (g (k j)) = w (g (k 0)) := by
-    have hc := facet_comparable (hq (k j)).1.2 (hq (k 0)).1.2
-      (fun i hi => hkA i hi (Nat.zero_le j))
+    have hc := hP _ (hq (k j)).1 _ (hq (k 0)).1 (fun i hi => hkA i hi (Nat.zero_le j))
     funext i
     exact ((hq (k j)).2 i).symm.trans ((hc i i.2).trans ((hq (k 0)).2 i))
   exact cd_no_seq (hD (w (g (k 0)))) (hf.comp (hg.comp hk).tendsto_atTop)
     (fun j => heq j ▸ hw (g (k j))) (fun j => hne (g (k j)))
 
-private lemma bottom_union_cd (A : Finset ℕ) (T : Set X) (D : (A → ℝ) → Set X)
-    (hD : ∀ w, CD (D w))
-    (hsub : ∀ w, D w ⊆ bottom A T ∩ {x | ∀ i : A, x i = w i}) :
-    CD (⋃ w, D w) := by
-  apply cd_of_seq
-  intro f x hf hmem hne
-  choose w hw using fun k => mem_iUnion.mp (hmem k)
-  obtain ⟨g, hg, hgA⟩ := descending_subseq A hf
-  have heq (j : ℕ) : w (g j) = w (g 0) := by
-    have hc := (hsub (w (g 0)) (hw (g 0))).1.2 (f (g j))
-      (hsub (w (g j)) (hw (g j))).1.1 (fun i hi => hgA i hi (Nat.zero_le j))
-    funext i
-    exact ((hsub _ (hw (g j))).2 i).symm.trans
-      ((hc i i.2).trans ((hsub _ (hw (g 0))).2 i))
-  exact cd_no_seq (hD (w (g 0))) (hf.comp hg.tendsto_atTop)
-    (fun j => heq j ▸ hw (g j)) (fun j => hne (g j))
-
-private lemma fiber_closed (A : Finset ℕ) (w : A → ℝ) :
-    IsClosed {x : X | ∀ i : A, x i = w i} := by
-  apply IsSeqClosed.isClosed
-  intro f x hf hlim i
-  apply tendsto_nhds_unique (coordinate_tendsto hlim i)
-  simpa only [hf _ i] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => w i) atTop (𝓝 (w i)))
-
 private lemma upper_congr {A : Finset ℕ} {T : Set X} {x y : X} (h : eqA A x y) :
-    x ∈ upper A T ↔ y ∈ upper A T := by
-  constructor
-  · intro hx e he
-    obtain ⟨t, ht, htx⟩ := hx e he
-    exact ⟨t, ht, fun i hi => h i hi ▸ htx i hi⟩
-  · intro hy e he
-    obtain ⟨t, ht, hty⟩ := hy e he
-    exact ⟨t, ht, fun i hi => (h i hi).symm ▸ hty i hi⟩
+    x ∈ upper A T ↔ y ∈ upper A T :=
+  forall₂_congr fun e _ => exists_congr fun t => and_congr_right fun _ =>
+    forall₂_congr fun i hi => by rw [h i hi]
 
 private lemma crown_congr {A : Finset ℕ} {T : Set X} {x y : X} (h : eqA A x y) :
-    x ∈ crown A T ↔ y ∈ crown A T := by
-  unfold crown ltA
-  simp only [mem_ofPred_eq]
-  congr! 3
-  exact forall_congr' (fun i => forall_congr' (fun hi => by rw [h i hi]))
+    x ∈ crown A T ↔ y ∈ crown A T :=
+  exists_congr fun t => and_congr_right fun _ => forall₂_congr fun i hi => by rw [h i hi]
 
 private lemma edge_congr {A : Finset ℕ} {T : Set X} {x y : X} (h : eqA A x y) :
     x ∈ edge A T ↔ y ∈ edge A T :=
@@ -619,14 +546,11 @@ private lemma prune_anti (U : X → Set X) (T : Set X) (K : Set X → Set X) :
   apply sdiff_subset_sdiff_right
   exact iUnion₂_mono' (fun c hc => ⟨c, hc.trans_le hab, subset_rfl⟩)
 
-private lemma prune_avoid (U : X → Set X) (hU : ∀ x, IsOpen (U x))
-    (T : Set X) (K : Set X → Set X) {a b : Ordinal.{0}} (hab : a < b) :
-    Disjoint (closure (pruneSeq U T K b)) (covers U (K (pruneSeq U T K a))) := by
-  apply Set.disjoint_left.mpr
-  have hh : pruneSeq U T K b ⊆ (covers U (K (pruneSeq U T K a)))ᶜ := by
-    rw [prune_eq U T K b]
-    exact fun x hx hc => hx.2 (mem_iUnion.mpr ⟨a, mem_iUnion.mpr ⟨hab, hc⟩⟩)
-  exact fun x hx => closure_minimal hh (covers_open hU _).isClosed_compl hx
+private lemma prune_disjoint (U : X → Set X) (T : Set X) (K : Set X → Set X)
+    {a b : Ordinal.{0}} (hab : a < b) :
+    Disjoint (pruneSeq U T K b) (covers U (K (pruneSeq U T K a))) := by
+  rw [prune_eq U T K b]
+  exact disjoint_sdiff_left.mono_right (subset_iUnion₂_of_subset a hab subset_rfl)
 
 private lemma prune_stops (U : X → Set X) (T : Set X) (K : Set X → Set X) :
     ∃ a : Ordinal.{0}, Disjoint (pruneSeq U T K a) (covers U (K (pruneSeq U T K a))) := by
@@ -636,10 +560,7 @@ private lemma prune_stops (U : X → Set X) (T : Set X) (K : Set X → Set X) :
   have hne' : a.val ≠ b.val := fun h => hne (Subtype.ext h)
   have h (a b : Ordinal.{0}) (hab : a < b) (heq : pruneSeq U T K a = pruneSeq U T K b) :
       Disjoint (pruneSeq U T K a) (covers U (K (pruneSeq U T K a))) := by
-    apply Set.disjoint_left.mpr
-    intro x hx hc
-    rw [heq, prune_eq U T K b] at hx
-    exact hx.2 (mem_iUnion.mpr ⟨a, mem_iUnion.mpr ⟨hab, hc⟩⟩)
+    simpa only [← heq] using prune_disjoint U T K hab
   rcases lt_or_gt_of_ne hne' with ha | hb
   · exact ⟨a.val, h a.val b.val ha hab⟩
   · exact ⟨b.val, h b.val a.val hb hab.symm⟩
@@ -675,7 +596,7 @@ private lemma prune_kernel (A : Finset ℕ) (U : X → Set X) (hU : ∀ x, IsOpe
     · intro b; exact (hFG _ (hSa b)).2.2.2.2.1
     · intro b; exact ((hFG _ (hSa b)).2.2.1).trans (covers_mono subset_union_left)
     · intro b; exact ((hFG _ (hSa b)).2.2.2.2.2).trans (covers_mono subset_union_right)
-    · intro b c hbc; exact prune_avoid U hU T K hbc
+    · intro b c hbc; exact (prune_disjoint U T K hbc).closure_left (covers_open hU _)
   have hDT : D ⊆ closure T := by
     rintro x hx
     obtain ⟨b, hb⟩ := mem_iUnion.mp hx
@@ -691,11 +612,7 @@ private lemma prune_kernel (A : Finset ℕ) (U : X → Set X) (hU : ∀ x, IsOpe
     obtain ⟨b, hb⟩ := mem_iUnion.mp hnx
     obtain ⟨hba, hb⟩ := mem_iUnion.mp hb
     exact covers_mono (subset_iUnion (fun c : Set.Iic a => K (S c)) ⟨b, hba.le⟩) hb
-  have haC : Disjoint (closure (S a)) (covers U (K (S a))) := by
-    apply Set.disjoint_left.mpr
-    have hh : S a ⊆ (covers U (K (S a)))ᶜ :=
-      fun x hx => Set.disjoint_left.mp ha hx
-    exact fun x hx => closure_minimal hh (covers_open hU _).isClosed_compl hx
+  have haC := ha.closure_left (covers_open hU _)
   refine ⟨S a, hSa a, D, hDc, hDT, hcov, ?_, ?_⟩
   · intro x hx
     by_contra hn
@@ -914,12 +831,12 @@ private lemma floor_bounds (m : ℕ) (x : ℝ) :
   · exact (le_div_iff₀ (rad_pos m)).mp (Int.floor_le _)
   · exact (div_lt_iff₀ (rad_pos m)).mp (Int.lt_floor_add_one _)
 
-private lemma label_box (A : Finset ℕ) (m : ℕ) (x : X) :
-    ∃ n, ∀ y ∈ box x n, label A m y = label A m x := by
+private lemma label_locallyConstant (A : Finset ℕ) (m : ℕ) : IsLocallyConstant (label A m) := by
+  refine (IsLocallyConstant.iff_eventually_eq _).mpr fun x => ?_
   obtain ⟨n, _, hn⟩ := finite_small A
     (fun i => ((⌊x i / rad m⌋ : ℝ) + 1) * rad m - x i)
     (fun i _ => sub_pos.mpr (floor_bounds m (x i)).2) 0
-  refine ⟨n, fun y hy => ?_⟩
+  refine (box_basis x).eventually_iff.mpr ⟨n, trivial, fun y hy => ?_⟩
   funext i
   apply Int.floor_eq_iff.mpr
   constructor
@@ -930,21 +847,6 @@ private lemma label_box (A : Finset ℕ) (m : ℕ) (x : X) :
     have := (hy i (hn i i.2).1).2
     have := (hn i i.2).2
     linarith
-
-private lemma cell_open (A : Finset ℕ) (m : ℕ) (w : A → ℤ) : IsOpen (cell A m w) := by
-  apply isOpen_iff_mem_nhds.mpr
-  intro x hx
-  obtain ⟨n, hn⟩ := label_box A m x
-  exact mem_of_superset ((box_open x n).mem_nhds (self_box _ _))
-    (fun y hy => (hn y hy).trans hx)
-
-private lemma cell_closed (A : Finset ℕ) (m : ℕ) (w : A → ℤ) : IsClosed (cell A m w) := by
-  apply isOpen_compl_iff.mp
-  apply isOpen_iff_mem_nhds.mpr
-  intro x hx
-  obtain ⟨n, hn⟩ := label_box A m x
-  exact mem_of_superset ((box_open x n).mem_nhds (self_box _ _))
-    (fun y hy heq => hx ((hn y hy).symm.trans heq))
 
 private lemma cell_lt {A : Finset ℕ} {m : ℕ} {w : A → ℤ} {x y : X}
     (hx : x ∈ cell A m w) (hy : y ∈ cell A m w) {i : ℕ} (hi : i ∈ A) :
@@ -967,8 +869,8 @@ private lemma cell_union_cd (A : Finset ℕ) (m : ℕ) (D : (A → ℤ) → Set 
     (hD : ∀ w, CD (D w)) (hsub : ∀ w, D w ⊆ cell A m w) : CD (⋃ w, D w) := by
   apply cd_of_seq
   intro f x hf hmem hne
-  have hx : x ∈ cell A m (label A m x) := rfl
-  obtain ⟨N, hN⟩ := eventually_atTop.mp (hf.eventually ((cell_open _ _ _).mem_nhds hx))
+  obtain ⟨N, hN⟩ := eventually_atTop.mp
+    (hf.eventually ((label_locallyConstant A m).eventually_eq x))
   apply cd_no_seq (hD (label A m x)) (hf.comp (strictMono_id.const_add N).tendsto_atTop)
     (fun j => ?_) (fun j => hne (N + j))
   obtain ⟨w, hw⟩ := mem_iUnion.mp (hmem (N + j))
@@ -1023,7 +925,8 @@ private lemma facet_kernel (U : X → Set X) (r : X → ℕ) (P : Set X) (hP : I
   refine ⟨F, ?_, ?_, ?_⟩
   · apply cd_iUnion_finite
     intro B
-    exact facet_union_cd A B.val S (D B) (hDc B) (hDs B)
+    exact fiber_union_cd (S ∩ facet A B.val S) (fun x hx y hy => facet_comparable hx.2 hy.2)
+      (D B) (hDc B) (hDs B)
   · intro x hx
     obtain ⟨B, hx⟩ := mem_iUnion.mp hx
     obtain ⟨w, hx⟩ := mem_iUnion.mp hx
@@ -1065,7 +968,8 @@ private lemma bottom_kernel (U : X → Set X) (P : Set X) (hP : IsClosed P)
       exact (hw ⟨x, hx.1.2, hx.2⟩).elim
   choose D hDc hDs hDf hcov using hchoice
   refine ⟨⋃ w, D w, ?_, iUnion_subset hDs, ?_⟩
-  · exact bottom_union_cd A S D hDc (fun w x hx => ⟨(hDs w hx).2, hDf w hx⟩)
+  · exact fiber_union_cd (bottom A S) (fun x hx y hy => hy.2 x hx.1) D hDc
+      (fun w x hx => subset_closure ⟨(hDs w hx).2, hDf w hx⟩)
   · intro x hx
     let w : A → ℝ := fun i => x i
     exact covers_mono (subset_iUnion D w) (hcov w ⟨hx, fun _ => rfl⟩)
@@ -1092,7 +996,8 @@ private lemma local_rank_kernel (U : X → Set X) (hU : ∀ x, IsOpen (U x))
   refine ⟨D ∪ E, cd_union hDc hEc, ?_, ?_⟩
   · intro x hx
     rcases hx with hx | hx
-    · exact ⟨closure_minimal hTR hRc (hDT hx), closure_minimal hTc (cell_closed A m w) (hDT hx)⟩
+    · exact ⟨closure_minimal hTR hRc (hDT hx),
+        closure_minimal hTc ((label_locallyConstant A m).isClosed_fiber w) (hDT hx)⟩
     · exact ⟨hTR (hQT (hEQ hx)), hTc (hQT (hEQ hx))⟩
   · intro x hx
     by_cases hxQ : x ∈ Q

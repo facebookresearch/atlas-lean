@@ -44,23 +44,6 @@ $m \equiv 1 \pmod 4$, then $f \equiv X^2 + X + (m - 1)/4 \pmod 2$, which is $X (
 irreducible $X^2 + X + 1$ when $m \equiv 5 \pmod 8$. These are the cases $\left(\frac{D}{2}\right) = 0$, $1$ and $-1$ of the
 Kronecker symbol at two, which is $0$ for even $D$, $1$ for $D \equiv \pm 1 \pmod 8$ and $-1$ for $D \equiv \pm 3 \pmod 8$.
 
-## Depends on
-
-- [Kronecker symbol](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md)
-- [Absolute norm of an ideal](../../../../RingTheory/dedekind-domains/ideal-absolute-norm.md), for the norms of the prime ideals
-
-## Proof depends on
-
-- [Integrality via the coefficients of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md), for the ring of integers $\mathbb{Z}[\omega]$
-- [Conductor ideal of the whole algebra](../../../../RingTheory/dedekind-domains/conductor-ideal/conductor-ideal-top.md), for the conductor of $\mathbb{Z}[\omega] = \mathcal{O}_K$, which makes the Kummer–Dedekind theorem apply to every $p$
-- [Kummer–Dedekind theorem](../../discriminants-ramification/kummer-dedekind-theorem.md), for the factorisation of $p\mathcal{O}_K$ from that of $f \bmod p$
-- [The absolute norm of a principal ideal](../../../../RingTheory/dedekind-domains/ideal-absolute-norm-principal.md), for $N(p\mathcal{O}_K) = p^2$
-- [Absolute norm of an ideal](../../../../RingTheory/dedekind-domains/ideal-absolute-norm.md), for $N(IJ) = N(I) N(J)$, which gives the norms of the prime factors of $p\mathcal{O}_K$
-- [Unique factorisation of ideals in a Dedekind domain](../../../../RingTheory/dedekind-domains/ideal-unique-factorization.md), for conjugation permuting the prime factors of $p\mathcal{O}_K$
-- [Kronecker symbol with a prime denominator](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym-prime.md)
-- [Kronecker symbol at a prime](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-at-prime.md)
-- [Kronecker symbol at two](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-at-two.md)
-
 ## Sources
 
 - F. Keune, *Number Fields*, Radboud University Press, Nijmegen (2023, version 2023-01), open access,

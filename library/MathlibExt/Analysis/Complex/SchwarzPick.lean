@@ -22,7 +22,7 @@ namespace MathlibExt.Analysis.Complex.SchwarzPick
 
 /-- Key norm-square identity for the disc automorphism:
 `‖1 - conj q * p‖² - ‖p - q‖² = (1 - ‖p‖²) * (1 - ‖q‖²)`. -/
-private lemma schwarzPick_normSq_key (p q : ℂ) :
+lemma schwarzPick_normSq_key (p q : ℂ) :
     Complex.normSq (1 - star q * p) - Complex.normSq (p - q)
       = (1 - Complex.normSq p) * (1 - Complex.normSq q) := by
   simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.one_re,
@@ -31,7 +31,7 @@ private lemma schwarzPick_normSq_key (p q : ℂ) :
   ring
 
 /-- For points of the open unit disc, the M\"obius denominator is nonzero. -/
-private lemma schwarzPick_denom_ne_zero {p q : ℂ} (hp : ‖p‖ < 1) (hq : ‖q‖ < 1) :
+lemma schwarzPick_denom_ne_zero {p q : ℂ} (hp : ‖p‖ < 1) (hq : ‖q‖ < 1) :
     1 - star q * p ≠ 0 := by
   intro h
   have h1 : star q * p = 1 := (sub_eq_zero.mp h).symm
@@ -44,8 +44,8 @@ private lemma schwarzPick_denom_ne_zero {p q : ℂ} (hp : ‖p‖ < 1) (hq : ‖
       _ < 1 := hp
   linarith
 
-/-- The M\"obius expression maps the disc into itself. -/
-private lemma schwarzPick_mobius_lt_one {p q : ℂ} (hp : ‖p‖ < 1) (hq : ‖q‖ < 1) :
+/-- For `‖p‖ < 1` and `‖q‖ < 1`, the point `(p - q) / (1 - conj q * p)` has modulus below one. -/
+lemma schwarzPick_mobius_lt_one {p q : ℂ} (hp : ‖p‖ < 1) (hq : ‖q‖ < 1) :
     ‖(p - q) / (1 - star q * p)‖ < 1 := by
   have hden : 1 - star q * p ≠ 0 := schwarzPick_denom_ne_zero hp hq
   rw [norm_div, div_lt_one (norm_pos_iff.mpr hden)]
@@ -58,8 +58,9 @@ private lemma schwarzPick_mobius_lt_one {p q : ℂ} (hp : ‖p‖ < 1) (hq : ‖
   rw [Complex.normSq_eq_norm_sq, Complex.normSq_eq_norm_sq] at hsq
   exact lt_of_pow_lt_pow_left₀ 2 (norm_nonneg _) hsq
 
-/-- The map `u ↦ (u + w) / (1 + conj w * u)` inverts `z ↦ (z - w) / (1 - conj w * z)`. -/
-private lemma schwarzPick_psi_phi {z w : ℂ} (hz : ‖z‖ < 1) (hw : ‖w‖ < 1) :
+/-- For `‖z‖ < 1` and `‖w‖ < 1`, setting `u = (z - w) / (1 - conj w * z)` gives
+`(u + w) / (1 + conj w * u) = z`. -/
+lemma schwarzPick_psi_phi {z w : ℂ} (hz : ‖z‖ < 1) (hw : ‖w‖ < 1) :
     ((z - w) / (1 - star w * z) + w) / (1 + star w * ((z - w) / (1 - star w * z))) = z := by
   have hd : 1 - star w * z ≠ 0 := schwarzPick_denom_ne_zero hz hw
   have hD : (1 - star w * z) + star w * (z - w) ≠ 0 := by

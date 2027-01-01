@@ -189,53 +189,16 @@ theorem aheadOf_setLocal_self {s : State N} {i k : Fin N} {c : ProgramCounter N}
 theorem aheadOf_step_other {s : State N} {p i : Fin N} {c : ProgramCounter N} {b : Bool} {n : ℕ}
     (hi : i ≠ p) (h : LocalStep s p c b n) (hb : AheadOf s i p) :
     AheadOf (setLocal s p c b n) i p := by
-  cases h with
-  | enter hp => simp [AheadOf, setLocal]
-  | read U m k hp hk =>
-    simp only [AheadOf, hp] at hb
-    simp only [AheadOf, setLocal, Function.update_self, Function.update_of_ne hi]
-    rcases hb with hU | hle
-    · by_cases hik : i = k
-      · subst hik; exact Or.inr (le_max_right _ _)
-      · exact Or.inl (Finset.mem_erase.mpr ⟨hik, hU⟩)
-    · exact Or.inr (le_max_of_le_left hle)
-  | endRead m hp =>
-    simp only [AheadOf, hp] at hb
-    simp only [AheadOf, setLocal, Function.update_self, Function.update_of_ne hi]
-    simpa using hb
-  | write m hp =>
-    simp only [AheadOf, hp] at hb
-    simp only [AheadOf, setLocal, Function.update_self, Function.update_of_ne hi]
-    exact Or.inl (by omega)
-  | exit hp =>
-    simp only [AheadOf, hp] at hb
-    simpa [AheadOf, setLocal, Function.update_of_ne hi] using hb
-  | l2 j hj hp _ =>
-    simp only [AheadOf, hp] at hb
-    simpa [AheadOf, setLocal, Function.update_of_ne hi] using hb
-  | l3 j hj hp _ =>
-    simp only [AheadOf, hp] at hb
-    simpa [AheadOf, setLocal, Function.update_of_ne hi] using hb
-  | enterCS hp =>
-    simp only [AheadOf, hp] at hb
-    simpa [AheadOf, setLocal, Function.update_of_ne hi] using hb
-  | leave hp => simp [AheadOf, setLocal]
-  | fail => simp [AheadOf, setLocal]
+  cases h <;> simp_all only [AheadOf, setLocal, Function.update_self, Function.update_of_ne hi]
+  case enter => exact Or.inl (Finset.mem_univ _)
+  case read => grind
+  case endRead => simpa using hb
+  case write => exact Or.inl (by omega)
 
 theorem waiting_step_other {s : State N} {p i : Fin N} {c : ProgramCounter N} {b : Bool} {n : ℕ}
     (h : LocalStep s p c b n) (hw : Waiting (s.pc p)) :
     AheadOf (setLocal s p c b n) i p ∨ Waiting ((setLocal s p c b n).pc p) := by
-  cases h with
-  | enter hp => simp [hp, Waiting] at hw
-  | read U m k hp hk => simp [hp, Waiting] at hw
-  | endRead m hp => simp [hp, Waiting] at hw
-  | write m hp => simp [hp, Waiting] at hw
-  | exit hp => simp [hp, Waiting] at hw
-  | l2 j hj hp _ => exact Or.inr (by simp [setLocal, Waiting])
-  | l3 j hj hp _ => exact Or.inr (by simp [setLocal, Waiting])
-  | enterCS hp => exact Or.inr (by simp [setLocal, Waiting])
-  | leave hp => exact Or.inl (by simp [AheadOf, setLocal])
-  | fail => exact Or.inl (by simp [AheadOf, setLocal])
+  cases h <;> simp_all [Waiting, setLocal, AheadOf]
 
 /-- **A step of another process preserves the invariant of process `i`.** -/
 theorem localInv_step_other {s : State N} {p i : Fin N} {c : ProgramCounter N} {b : Bool} {n : ℕ}
@@ -275,30 +238,11 @@ processes. -/
 theorem localInv_step_self {s : State N} {i : Fin N} {c : ProgramCounter N} {b : Bool} {n : ℕ}
     (h : LocalStep s i c b n) (hs : ∀ k, LocalInv s k) : LocalInv (setLocal s i c b n) i := by
   have hi := hs i
+  have h1 := hi.number_pos
+  have h2 := hi.choosing_eq
   cases h with
-  | enter hp =>
-    have h0 : s.number i = 0 := by
-      have := hi.number_pos; rw [hp] at this; simp [HasTicket] at this; omega
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [setLocal, HasTicket, InDoorway, h0]
-  | read U m k hp hk =>
-    have h1 := hi.number_pos; have h2 := hi.choosing_eq
-    rw [hp] at h1 h2
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [setLocal, HasTicket, InDoorway]
-  | endRead m hp =>
-    have h1 := hi.number_pos; have h2 := hi.choosing_eq
-    rw [hp] at h1 h2
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [setLocal, HasTicket, InDoorway]
-  | write m hp =>
-    have h2 := hi.choosing_eq
-    rw [hp] at h2
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [setLocal, HasTicket, InDoorway]
-  | exit hp =>
-    have h1 := hi.number_pos
-    rw [hp] at h1
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [setLocal, HasTicket, InDoorway]
   | l2 j hj hp hfree =>
     obtain ⟨-, hlt⟩ := hi.l2 j hp
-    have h1 := hi.number_pos; have h2 := hi.choosing_eq
     rw [hp] at h1 h2
     refine ⟨by simpa [setLocal, HasTicket] using h1, by simpa [setLocal, InDoorway] using h2,
       by simp [setLocal], fun j' hj' => ?_, by simp [setLocal]⟩
@@ -315,7 +259,6 @@ theorem localInv_step_self {s : State N} {i : Fin N} {c : ProgramCounter N} {b :
     cases hpk : s.pc ⟨j, hj⟩ <;> simp_all [AheadOf, Waiting, InDoorway]
   | l3 j hj hp hpass =>
     obtain ⟨hjN, hlt, hcur⟩ := hi.l3 j hp
-    have h1 := hi.number_pos; have h2 := hi.choosing_eq
     rw [hp] at h1 h2
     refine ⟨by simpa [setLocal, HasTicket] using h1, by simpa [setLocal, InDoorway] using h2,
       fun j' hj' => ?_, by simp [setLocal], by simp [setLocal]⟩
@@ -336,17 +279,12 @@ theorem localInv_step_self {s : State N} {i : Fin N} {c : ProgramCounter N} {b :
         cases hpk : s.pc ⟨j, hj⟩ <;> simp_all [AheadOf, Waiting, HasTicket]
   | enterCS hp =>
     obtain ⟨-, hlt⟩ := hi.l2 N hp
-    have h1 := hi.number_pos; have h2 := hi.choosing_eq
     rw [hp] at h1 h2
     refine ⟨by simpa [setLocal, HasTicket] using h1, by simpa [setLocal, InDoorway] using h2,
       by simp [setLocal], by simp [setLocal],
       fun _ k hki => (aheadOf_setLocal_self hki).mpr (hlt k k.isLt hki)⟩
-  | leave hp =>
-    have h2 := hi.choosing_eq
-    rw [hp] at h2
+  | _ =>
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp_all [setLocal, HasTicket, InDoorway]
-  | fail =>
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [setLocal, HasTicket, InDoorway]
 
 /-- **The bakery invariant holds in every reachable state.** -/
 theorem localInv_of_canReach {s : State N} (h : lts.CanReach init s) : ∀ i, LocalInv s i := by

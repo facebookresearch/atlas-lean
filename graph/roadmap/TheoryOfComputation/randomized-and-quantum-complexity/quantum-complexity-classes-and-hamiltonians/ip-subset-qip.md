@@ -4,14 +4,6 @@ Every language with a classical interactive proof belongs to $\mathsf{QIP}$:
 $\mathsf{IP} \subseteq \mathsf{QIP}$. In particular, the soundness bound of $1/3$ in the
 quantum proof must hold against every quantum prover, not just those sending classical replies.
 
-## Expansion
-
-The bound for a fixed classical game addresses the prover's power. A separate step is needed
-for the verifier: give a uniform circuit implementation of the classical transcript game with
-private coins and dephased messages. Account for the length cap, the treatment of invalid
-encodings and the zero-round case. Relate the optimum over classical strategies to the
-transcript functions quantified over in the definition of $\mathsf{IP}$.
-
 ## Depends on
 
 - [The class IP](../../complexity-classes/time-and-space-complexity-classes/ip.md)
@@ -22,6 +14,16 @@ transcript functions quantified over in the definition of $\mathsf{IP}$.
 - [Interactive-proof game](../../complexity-classes/time-and-space-complexity-classes/ipgame.md)
 - [Quantum interaction semantics](quantum-interaction-semantics.md)
 - [Quantum provers against a classical verifier](quantum-provers-against-a-classical-verifier.md)
+- [Polynomial-time maps have circuits generated in polynomial time](../../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/polynomial-time-maps-have-circuits-generated-in-polynomial-time.md), for the verifier's message and decision functions
+- [Value of a gate](../../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/gate-value.md), for those circuits
+- [Evaluating a circuit](../../np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/circuit-satisfiability/eval-circuit.md), for those circuits
+- [Polynomial-time computable functions](../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md), for the verifier's functions
+- [Encoding function of a bitstring encoding](../../complexity-classes/the-classes-p-np-and-conp/bit-encode.md), for the arguments and values of the verifier's functions
+- [Self-delimiting form of a bitstring](../../complexity-classes/the-classes-p-np-and-conp/delimit.md), for the encodings of pairs and lists
+- [Functions computable in polynomial time by multi-stack machines are closed under composition](../../turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/tm2-computable-in-poly-time-comp.md), for passing between message blocks and the arguments of the verifier's functions
+- [Reversible simulation of classical circuits](bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md), for the verifier's classical computations
+- [Unitary evolution and elementary gates](../../../QuantumInformation/quantum-foundations/unitary-evolution-and-elementary-gates.md), for NOT and CNOT from the verifier's gate set
+- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md), for dephasing by copying and discarding
 
 ## Sources
 

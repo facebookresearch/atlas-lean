@@ -5,16 +5,16 @@ Let $K$ be a [field](../../../Algebra/rings-and-fields/field.md) [complete](../.
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
+- [The axioms of an absolute value](../../../Analysis/normed-groups-and-fields/absolute-values-on-a-semiring/the-axioms-of-an-absolute-value.md)
+- [Topology induced by an absolute value](induced-topology.md)
 - [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that a series $\sum_{n \ge 0} a_n$ in $K$ converges if and only if $a_n \to 0$ (Conrad, 2025, Section 2, p. 1).
-- Prove that for every convergent series $\sum_{n \ge 0} a_n$ in $K$, $|\sum_{n \ge 0} a_n| \le \max_{n \ge 0} |a_n|$ (Conrad, 2025, Section 2, Theorem 2.1, pp. 1–2).
+- [Open subgroups as a neighbourhood basis](../../../Topology/topological-groups/nonarchimedean-topological-groups/open-subgroups-as-a-neighbourhood-basis.md), for the additive group of $K$
+- [The cofinite identity test](../../../Topology/infinite-sums/nonarchimedean-convergence-of-infinite-products/the-cofinite-identity-test.md), written additively: a family in $K$ has an unconditional sum exactly when all but finitely many of its terms lie in each neighbourhood of $0$
+- [Convergence of finite partial products](../../../Topology/infinite-sums/infinite-products-along-a-summation-filter/convergence-of-finite-partial-products.md), written additively, for unconditional sums over $\mathbb{N}\times\mathbb{N}$
+- [Convergence along natural initial intervals](../../../Topology/infinite-sums/initial-products-of-an-unconditional-product/convergence-along-natural-initial-intervals.md), written additively
 
 ## Sources
 

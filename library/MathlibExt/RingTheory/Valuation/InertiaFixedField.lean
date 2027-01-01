@@ -753,50 +753,12 @@ private theorem inertiaFixedIncl_coe
     ((inertiaFixedIncl A o : A) : L) =
       ((o : IntermediateField.fixedField (A.inertiaSubgroupIn K)) : L) := rfl
 
-private theorem inertiaFixedIncl_injective :
-    Function.Injective (inertiaFixedIncl (K := K) A) := by
-  intro x y h
-  have h1 : ((x : IntermediateField.fixedField (A.inertiaSubgroupIn K)) : L) =
-      ((y : IntermediateField.fixedField (A.inertiaSubgroupIn K)) : L) := by
-    rw [← inertiaFixedIncl_coe, ← inertiaFixedIncl_coe, h]
-  exact Subtype.ext (Subtype.ext h1)
-
-private theorem isUnit_iff_isUnit_inertiaFixedIncl
-    (o : A.comap (algebraMap (IntermediateField.fixedField (A.inertiaSubgroupIn K)) L)) :
-    IsUnit o ↔ IsUnit (inertiaFixedIncl A o) := by
-  refine ⟨fun h => h.map _, fun h => ?_⟩
-  have ho' : (o : IntermediateField.fixedField (A.inertiaSubgroupIn K)) ≠ 0 := by
-    intro h0
-    apply h.ne_zero
-    apply Subtype.ext
-    rw [inertiaFixedIncl_coe, h0]; rfl
-  obtain ⟨w, hw⟩ := h.exists_left_inv
-  have h1 : ((w : A) : L) * ((o : IntermediateField.fixedField (A.inertiaSubgroupIn K)) : L) =
-      1 := by
-    have := congrArg (fun a : A => (a : L)) hw
-    simpa [inertiaFixedIncl_coe] using this
-  have hwL : ((w : A) : L) =
-      (((o : IntermediateField.fixedField (A.inertiaSubgroupIn K)) : L))⁻¹ :=
-    eq_inv_of_mul_eq_one_left h1
-  have hinvA : algebraMap (IntermediateField.fixedField (A.inertiaSubgroupIn K)) L
-      ((o : IntermediateField.fixedField (A.inertiaSubgroupIn K))⁻¹) ∈ A := by
-    rw [map_inv₀]
-    change (((o : IntermediateField.fixedField (A.inertiaSubgroupIn K)) : L))⁻¹ ∈ A
-    rw [← hwL]; exact w.2
-  have hinvO : ((o : IntermediateField.fixedField (A.inertiaSubgroupIn K))⁻¹) ∈
-      A.comap (algebraMap (IntermediateField.fixedField (A.inertiaSubgroupIn K)) L) :=
-    ValuationSubring.mem_comap.mpr hinvA
-  refine IsUnit.of_mul_eq_one ⟨_, hinvO⟩ ?_
-  apply Subtype.ext
-  change (o : IntermediateField.fixedField (A.inertiaSubgroupIn K)) *
-    (o : IntermediateField.fixedField (A.inertiaSubgroupIn K))⁻¹ = 1
-  exact mul_inv_cancel₀ ho'
-
-private theorem mem_maximalIdeal_iff_inertiaFixedIncl
-    (o : A.comap (algebraMap (IntermediateField.fixedField (A.inertiaSubgroupIn K)) L)) :
-    o ∈ maximalIdeal _ ↔ inertiaFixedIncl A o ∈ maximalIdeal A := by
-  rw [mem_maximalIdeal, mem_maximalIdeal, _root_.mem_nonunits_iff, _root_.mem_nonunits_iff,
-    isUnit_iff_isUnit_inertiaFixedIncl]
+private theorem isLocalHom_inertiaFixedIncl : IsLocalHom (inertiaFixedIncl (K := K) A) := by
+  apply ((IsLocalRing.local_hom_tfae _).out 1 5).mpr
+  ext o
+  rw [Ideal.mem_comap, ← coe_mem_nonunits_iff, ← coe_mem_nonunits_iff]
+  change algebraMap (IntermediateField.fixedField (A.inertiaSubgroupIn K)) L o.val ∈ A.nonunits ↔ _
+  simp only [mem_nonunits_iff_or, mem_comap, map_inv₀, map_eq_zero]
 
 private theorem smul_sub_mem_maximalIdeal (τ : A.decompositionSubgroup K)
     (hτ : τ ∈ A.inertiaSubgroup K) (a : A) : τ • a - a ∈ maximalIdeal A := by
@@ -829,12 +791,13 @@ public theorem henselianLocalRing_comap_fixedField_inertiaSubgroupIn [IsAlgClose
   is_henselian f hf a₀ h₀ hu := by
     have : HenselianLocalRing A := ValuationSubring.henselianLocalRing_of_isAlgClosed A
     set ι := inertiaFixedIncl (K := K) A with hι
+    have : IsLocalHom ι := isLocalHom_inertiaFixedIncl (K := K) A
     set fA := f.map ι with hfA
     have hfAm : fA.Monic := hf.map ι
     have hev : ∀ o, fA.eval (ι o) = ι (f.eval o) := fun o => by
       rw [hfA, eval_map, eval₂_hom]
     have h₀A : fA.eval (ι a₀) ∈ maximalIdeal A := by
-      rw [hev]; exact (mem_maximalIdeal_iff_inertiaFixedIncl A _).mp h₀
+      rw [hev]; exact (map_mem_nonunits_iff ι _).mpr h₀
     have huA : IsUnit (fA.derivative.eval (ι a₀)) := by
       rw [hfA, derivative_map, eval_map, eval₂_hom]; exact hu.map ι
     obtain ⟨α, hα, hα₀⟩ := HenselianLocalRing.is_henselian fA hfAm (ι a₀) h₀A huA
@@ -861,13 +824,13 @@ public theorem henselianLocalRing_comap_fixedField_inertiaSubgroupIn [IsAlgClose
       ⟨⟨α, hαK⟩, ValuationSubring.mem_comap.mpr hαA⟩
     have ha : ι a = α := Subtype.ext rfl
     refine ⟨a, ?_, ?_⟩
-    · apply inertiaFixedIncl_injective (K := K) A
-      change ι (f.eval a) = ι 0
+    · have hinj : Function.Injective ι := fun _ _ h =>
+        Subtype.ext (Subtype.ext (congrArg (fun x : A => (x : L)) h))
+      apply hinj
       rw [map_zero, ← hev, ha]
       exact hα
-    · rw [mem_maximalIdeal_iff_inertiaFixedIncl, map_sub]
-      change ι a - ι a₀ ∈ maximalIdeal A
-      rw [ha]
+    · apply (map_mem_nonunits_iff ι _).mp
+      rw [map_sub, ha]
       exact hα₀
 
 end Henselian
@@ -917,7 +880,8 @@ public theorem exists_residue_algebraMap_fixedField_inertiaSubgroupIn_eq
         rintro _ ⟨y, rfl⟩
         by_cases h0 : red' y = 0
         · exact ⟨y, by rw [h0, inv_zero]⟩
-        · have hy : IsUnit y := (isUnit_iff_isUnit_inertiaFixedIncl A y).mpr
+        · have := isLocalHom_inertiaFixedIncl (K := ℚ) A
+          have hy : IsUnit y := (isUnit_map_iff (inertiaFixedIncl (K := ℚ) A) y).mp
             ((residue_ne_zero_iff_isUnit _).mp h0)
           exact ⟨↑hy.unit⁻¹, by rw [map_units_inv, IsUnit.unit_spec]⟩ }
   have hk'mem : ∀ y, red' y ∈ k' := fun y => ⟨y, rfl⟩
@@ -1055,9 +1019,6 @@ section Main
 
 variable (A : ValuationSubring (AlgebraicClosure ℚ)) {q : ℕ} [Fact q.Prime]
 
-private theorem isLocalHom_inertiaFixedIncl : IsLocalHom (inertiaFixedIncl (K := ℚ) A) :=
-  ⟨fun o ho => (isUnit_iff_isUnit_inertiaFixedIncl A o).mpr ho⟩
-
 /-- For a valuation subring `A` of `ℚ̄` lying over a prime, the residue field of the valuation
 ring of the subfield of `ℚ̄` fixed by the inertia subgroup of `A` is algebraically closed. -/
 public theorem isAlgClosed_residueField_comap_fixedField_inertiaSubgroupIn
@@ -1065,7 +1026,7 @@ public theorem isAlgClosed_residueField_comap_fixedField_inertiaSubgroupIn
     IsAlgClosed (ResidueField
       (A.comap (algebraMap (IntermediateField.fixedField (A.inertiaSubgroupIn ℚ))
         (AlgebraicClosure ℚ)))) := by
-  have := isLocalHom_inertiaFixedIncl A
+  have := isLocalHom_inertiaFixedIncl (K := ℚ) A
   have : IsAlgClosed (ResidueField A) := ValuationSubring.isAlgClosed_residueField A
   have hsurj : Function.Surjective (ResidueField.map (inertiaFixedIncl (K := ℚ) A)) := by
     intro r

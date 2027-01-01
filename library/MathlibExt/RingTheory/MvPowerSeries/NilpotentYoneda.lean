@@ -79,14 +79,17 @@ noncomputable def nilpotentEval {C : Type*} [CommRing C] [Algebra R C] [Finite �
 
 variable {C : Type*} [CommRing C] [Algebra R C]
 
+/-- If every coordinate of `x` lies in the ideal `J` of a commutative ring, then the monomial with
+exponents `d`, evaluated at `x`, lies in the power of `J` given by the total degree of `d`. -/
+private theorem prod_pow_mem_pow_degree (J : Ideal C) {x : σ → C} (hx : ∀ s, x s ∈ J)
+    (d : σ →₀ ℕ) : (d.prod fun s e => x s ^ e) ∈ J ^ d.degree := by
+  rw [Finsupp.prod, Finsupp.degree_apply, ← Finset.prod_pow_eq_pow_sum]
+  exact Ideal.prod_mem_prod fun s _ => Ideal.pow_mem_pow (hx s) _
+
 private theorem prod_pow_eq_zero_of_le_degree (J : Ideal C) {N : ℕ}
     (hN : J ^ N = ⊥) {x : σ → C} (hx : ∀ s, x s ∈ J) (d : σ →₀ ℕ)
     (hd : N ≤ d.degree) : (d.prod fun s e => x s ^ e) = 0 := by
-  have hmem : (d.prod fun s e => x s ^ e) ∈ J ^ d.degree := by
-    rw [Finsupp.prod, Finsupp.degree_apply, ← Finset.prod_pow_eq_pow_sum]
-    exact Ideal.prod_mem_prod fun s _ => Ideal.pow_mem_pow (hx s) _
-  have hle : J ^ d.degree ≤ J ^ N := Ideal.pow_le_pow_right hd
-  have := hle hmem
+  have := Ideal.pow_le_pow_right hd (prod_pow_mem_pow_degree J hx d)
   rwa [hN, Submodule.mem_bot] at this
 
 private theorem le_degree_of_notMem [Finite σ] {N : ℕ} {d : σ →₀ ℕ}
@@ -142,18 +145,8 @@ theorem nilpotentEval_mem [Finite σ] (J : Ideal C) (hJ : IsNilpotent J)
   by_cases hd : d = 0
   · subst hd
     simp [hf]
-  · obtain ⟨s, hs⟩ : ∃ s, d s ≠ 0 := by
-      by_contra h
-      push Not at h
-      exact hd (Finsupp.ext fun s => by simpa using h s)
-    refine Ideal.mul_mem_left _ _ ?_
-    rw [Finsupp.prod]
-    have hs' : s ∈ d.support := Finsupp.mem_support_iff.mpr hs
-    rw [← Finset.mul_prod_erase _ _ hs']
-    refine Ideal.mul_mem_right _ _ ?_
-    obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hs
-    rw [hk, pow_succ]
-    exact Ideal.mul_mem_left _ _ (hx s)
+  · exact Ideal.mul_mem_left _ _ (Ideal.pow_le_self (mt (Finsupp.degree_eq_zero_iff d).mp hd)
+      (prod_pow_mem_pow_degree J hx d))
 
 theorem map_nilpotentEval [Finite σ] {C' : Type*} [CommRing C'] [Algebra R C']
     (J : Ideal C) (J' : Ideal C') (hJ : IsNilpotent J) (hJ' : IsNilpotent J')
@@ -163,10 +156,8 @@ theorem map_nilpotentEval [Finite σ] {C' : Type*} [CommRing C'] [Algebra R C']
       nilpotentEval J' hJ' (fun s => φ (x s)) hx' f := by
   obtain ⟨N, hN⟩ := id hJ
   obtain ⟨N', hN'⟩ := id hJ'
-  have hM : J ^ max N N' = ⊥ := by
-    rw [show max N N' = N + (max N N' - N) by omega, pow_add, hN, zero_mul]; rfl
-  have hM' : J' ^ max N N' = ⊥ := by
-    rw [show max N N' = N' + (max N N' - N') by omega, pow_add, hN', zero_mul]; rfl
+  have hM : J ^ max N N' = ⊥ := pow_eq_zero_of_le (le_max_left N N') hN
+  have hM' : J' ^ max N N' = ⊥ := pow_eq_zero_of_le (le_max_right N N') hN'
   rw [nilpotentEval_eq_sum J hJ hM hx f _ fun d hd => le_degree_of_notMem hd,
     nilpotentEval_eq_sum J' hJ' hM' hx' f _ fun d hd => le_degree_of_notMem hd]
   simp only [map_sum, map_mul, AlgHom.commutes, Finsupp.prod, map_prod, map_pow]
@@ -273,8 +264,6 @@ namespace NilpotentYoneda
 
 open MvPolynomial (idealOfVars)
 
-section TestPairs
-
 variable {R : Type u} [CommRing R] {σ : Type}
 
 private noncomputable abbrev TestRing (R : Type u) [CommRing R] (σ : Type) (N : ℕ) : Type u :=
@@ -294,53 +283,14 @@ private theorem testIdeal_pow_eq_bot (N : ℕ) : testIdeal R σ N ^ N = ⊥ := b
 private theorem isNilpotent_testIdeal (N : ℕ) : IsNilpotent (testIdeal R σ N) :=
   ⟨N, testIdeal_pow_eq_bot N⟩
 
-private theorem X_mem_idealOfVars (s : σ) :
-    (MvPolynomial.X s : MvPolynomial σ R) ∈ idealOfVars σ R :=
-  Ideal.subset_span ⟨s, rfl⟩
-
 private theorem xbar_mem (N : ℕ) (s : σ) : xbar R σ N s ∈ testIdeal R σ N :=
-  Ideal.mem_map_of_mem _ (X_mem_idealOfVars s)
-
-private noncomputable def rep {N : ℕ} (q : TestRing R σ N) : MvPolynomial σ R :=
-  (Ideal.Quotient.mk_surjective q).choose
-
-private theorem mk_rep {N : ℕ} (q : TestRing R σ N) :
-    Ideal.Quotient.mk (idealOfVars σ R ^ N) (rep q) = q :=
-  (Ideal.Quotient.mk_surjective q).choose_spec
-
-private noncomputable def coeffQ {N : ℕ} (d : σ →₀ ℕ) (q : TestRing R σ N) : R :=
-  (rep q).coeff d
+  Ideal.mem_map_of_mem _ (Ideal.subset_span ⟨s, rfl⟩)
 
 private theorem aeval_xbar (N : ℕ) (p : MvPolynomial σ R) :
     MvPolynomial.aeval (xbar R σ N) p =
-      Ideal.Quotient.mk (idealOfVars σ R ^ N) p := by
-  have h : MvPolynomial.aeval (xbar R σ N) =
-      Ideal.Quotient.mkₐ R (idealOfVars σ R ^ N) := by
-    apply MvPolynomial.algHom_ext
-    intro s
-    simp [xbar]
-  rw [h]
-  rfl
-
-private noncomputable def transition {N M : ℕ} (h : N ≤ M) :
-    TestRing R σ M →ₐ[R] TestRing R σ N :=
-  Ideal.Quotient.factorₐ R (Ideal.pow_le_pow_right h)
-
-private theorem transition_mk {N M : ℕ} (h : N ≤ M) (p : MvPolynomial σ R) :
-    transition h (Ideal.Quotient.mk (idealOfVars σ R ^ M) p) =
       Ideal.Quotient.mk (idealOfVars σ R ^ N) p :=
-  rfl
-
-private theorem transition_xbar {N M : ℕ} (h : N ≤ M) (s : σ) :
-    transition h (xbar R σ M s) = xbar R σ N s :=
-  rfl
-
-private theorem transition_mem {N M : ℕ} (h : N ≤ M) {q : TestRing R σ M}
-    (hq : q ∈ testIdeal R σ M) : transition h q ∈ testIdeal R σ N := by
-  obtain ⟨p, hp, rfl⟩ :=
-    (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).mp hq
-  rw [transition_mk]
-  exact Ideal.mem_map_of_mem _ hp
+  (DFunLike.congr_fun
+    (MvPolynomial.aeval_unique (Ideal.Quotient.mkₐ R (idealOfVars σ R ^ N))) p).symm
 
 /-- For a commutative ring `R` and a commutative `R`-algebra `C`, evaluation at `x : σ → C`
 maps the ideal of variables into `J : Ideal C` if every coordinate `x s` belongs to `J`. -/
@@ -368,11 +318,6 @@ private theorem evalAt_mk {C : Type u} [CommRing C] [Algebra R C] (J : Ideal C)
       MvPolynomial.aeval x p :=
   rfl
 
-private theorem evalAt_xbar {C : Type u} [CommRing C] [Algebra R C] (J : Ideal C)
-    {M : ℕ} (hM : J ^ M = ⊥) (x : σ → C) (hx : ∀ s, x s ∈ J) (s : σ) :
-    evalAt J hM x hx (xbar R σ M s) = x s := by
-  rw [xbar, evalAt_mk]; simp
-
 private theorem evalAt_mem {C : Type u} [CommRing C] [Algebra R C] (J : Ideal C)
     {M : ℕ} (hM : J ^ M = ⊥) (x : σ → C) (hx : ∀ s, x s ∈ J)
     {q : TestRing R σ M} (hq : q ∈ testIdeal R σ M) :
@@ -382,24 +327,15 @@ private theorem evalAt_mem {C : Type u} [CommRing C] [Algebra R C] (J : Ideal C)
   rw [evalAt_mk]
   exact map_aeval_idealOfVars_le J x hx (Ideal.mem_map_of_mem _ hp)
 
-end TestPairs
-
-section Coefficients
-
-variable {R : Type u} [CommRing R] {σ : Type}
-
-private theorem coeffQ_mk {N : ℕ} {d : σ →₀ ℕ} (hd : d.degree < N)
-    (p : MvPolynomial σ R) :
-    coeffQ d (Ideal.Quotient.mk (idealOfVars σ R ^ N) p) =
-      p.coeff d := by
-  unfold coeffQ
-  have h : rep (Ideal.Quotient.mk (idealOfVars σ R ^ N) p) - p ∈
-      idealOfVars σ R ^ N :=
-    Ideal.Quotient.eq.mp (mk_rep _)
-  have h2 : (rep (Ideal.Quotient.mk (idealOfVars σ R ^ N) p)).coeff d -
-      p.coeff d = 0 := by
-    simpa using (MvPolynomial.mem_pow_idealOfVars_iff' N _).mp h d hd
-  exact sub_eq_zero.mp h2
+/-- If two polynomials `p` and `q` over a commutative ring have the same class modulo the `N`-th
+power of the ideal of variables, and the monomial `d` has total degree below `N`, then `p` and
+`q` have the same coefficient at `d`. -/
+private theorem coeff_eq_of_mk_eq {N : ℕ} {p q : MvPolynomial σ R}
+    (h : Ideal.Quotient.mk (idealOfVars σ R ^ N) p = Ideal.Quotient.mk (idealOfVars σ R ^ N) q)
+    {d : σ →₀ ℕ} (hd : d.degree < N) : p.coeff d = q.coeff d := by
+  have hmem : p - q ∈ idealOfVars σ R ^ N := Ideal.Quotient.eq.mp h
+  rw [← sub_eq_zero, ← MvPolynomial.coeff_sub]
+  exact (MvPolynomial.mem_pow_idealOfVars_iff' N _).mp hmem d hd
 
 private theorem nilpotentEval_xbar [Finite σ] (N : ℕ) (f : MvPowerSeries σ R) :
     nilpotentEval (testIdeal R σ N) (isNilpotent_testIdeal N) (xbar R σ N)
@@ -409,123 +345,71 @@ private theorem nilpotentEval_xbar [Finite σ] (N : ℕ) (f : MvPowerSeries σ R
     (isNilpotent_testIdeal N) (testIdeal_pow_eq_bot N) (xbar_mem N) f
     (truncTotal N f) (fun d hd => (coeff_truncTotal f hd).symm), aeval_xbar]
 
-private theorem coeffQ_nilpotentEval_xbar [Finite σ] {N : ℕ} (f : MvPowerSeries σ R)
-    {d : σ →₀ ℕ} (hd : d.degree < N) :
-    coeffQ d (nilpotentEval (testIdeal R σ N) (isNilpotent_testIdeal N)
-      (xbar R σ N) (xbar_mem N) f) = coeff d f := by
-  rw [nilpotentEval_xbar, coeffQ_mk hd, coeff_truncTotal f hd]
-
 private theorem eq_of_forall_nilpotentEval_xbar_eq [Finite σ] {f f' : MvPowerSeries σ R}
     (h : ∀ N, nilpotentEval (testIdeal R σ N) (isNilpotent_testIdeal N)
         (xbar R σ N) (xbar_mem N) f =
       nilpotentEval (testIdeal R σ N) (isNilpotent_testIdeal N) (xbar R σ N)
         (xbar_mem N) f') : f = f' := by
   ext d
-  have := congrArg (coeffQ d) (h (d.degree + 1))
-  rwa [coeffQ_nilpotentEval_xbar f (Nat.lt_succ_self _),
-    coeffQ_nilpotentEval_xbar f' (Nat.lt_succ_self _)] at this
-
-private theorem coeffQ_transition {N M : ℕ} (h : N ≤ M) (q : TestRing R σ M)
-    {d : σ →₀ ℕ} (hd : d.degree < N) :
-    coeffQ d (transition h q) = coeffQ d q := by
-  conv_rhs => rw [← mk_rep q]
-  conv_lhs => rw [← mk_rep q, transition_mk]
-  rw [coeffQ_mk hd, coeffQ_mk (lt_of_lt_of_le hd h)]
-
-private theorem evalAt_eq_aeval_of_forall_coeffQ [Finite σ] {C : Type u} [CommRing C]
-    [Algebra R C] (J : Ideal C) {M : ℕ} (hM : J ^ M = ⊥) (x : σ → C)
-    (hx : ∀ s, x s ∈ J) (q : TestRing R σ M) (p : MvPolynomial σ R)
-    (hqp : ∀ d : σ →₀ ℕ, d.degree < M → coeffQ d q =
-      p.coeff d) :
-    evalAt J hM x hx q = MvPolynomial.aeval x p := by
-  conv_lhs => rw [← mk_rep q, evalAt_mk]
-  have hdiff : ∀ d : σ →₀ ℕ, d.degree < M →
-      (rep q - p).coeff d = 0 := by
-    intro d hd
-    rw [show (rep q - p).coeff d = (rep q).coeff d - p.coeff d by simp, ← hqp d hd, sub_eq_zero]
-    have := coeffQ_mk hd (rep q) (R := R)
-    rw [mk_rep] at this
-    exact this.symm
-  have hval : MvPolynomial.aeval x (rep q - p) = 0 := by
-    have h := nilpotentEval_eq_aeval_of_forall_coeff J ⟨M, hM⟩ hM hx
-      (0 : MvPowerSeries σ R) (rep q - p) (fun d hd => by
-        rw [map_zero, hdiff d hd])
-    exact h.symm.trans (nilpotentEval_zero J ⟨M, hM⟩ hx)
-  rwa [map_sub, sub_eq_zero] at hval
-
-end Coefficients
+  have hd := Nat.lt_succ_self d.degree
+  have := h (d.degree + 1)
+  rw [nilpotentEval_xbar, nilpotentEval_xbar] at this
+  rw [← coeff_truncTotal f hd, coeff_eq_of_mk_eq this hd, coeff_truncTotal f' hd]
 
 section Series
 
-variable {R : Type u} [CommRing R] {σ : Type}
+variable (t : ∀ (C : Type u) [CommRing C] [Algebra R C], Ideal C → (σ → C) → C)
 
-private noncomputable def series
-    (t : ∀ (C : Type u) [CommRing C] [Algebra R C], Ideal C → (σ → C) → C) :
-    MvPowerSeries σ R :=
-  fun d => coeffQ d (t (TestRing R σ (d.degree + 1))
-    (testIdeal R σ (d.degree + 1)) (xbar R σ (d.degree + 1)))
+/-- For a commutative ring `R`, a polynomial representing the value of the rule `t` at the quotient
+of `MvPolynomial σ R` by the `M`-th power of the ideal of variables, the image of that ideal, and
+the classes of the variables. -/
+private noncomputable def testPoly (M : ℕ) : MvPolynomial σ R :=
+  Quotient.out (t (TestRing R σ M) (testIdeal R σ M) (xbar R σ M))
 
-private theorem coeff_series
-    (t : ∀ (C : Type u) [CommRing C] [Algebra R C], Ideal C → (σ → C) → C)
-    (ht_nat : ∀ (C C' : Type u) [CommRing C] [Algebra R C] [CommRing C']
-      [Algebra R C'] (J : Ideal C) (J' : Ideal C'), IsNilpotent J →
-      IsNilpotent J' → ∀ φ : C →ₐ[R] C', (∀ s ∈ J, φ s ∈ J') →
-        ∀ x : σ → C, (∀ s, x s ∈ J) → t C' J' (φ ∘ x) = φ (t C J x))
-    {M : ℕ} (d : σ →₀ ℕ) (hd : d.degree < M) :
-    coeff d (series t) =
-      coeffQ d (t (TestRing R σ M) (testIdeal R σ M) (xbar R σ M)) := by
-  change coeffQ d (t (TestRing R σ (d.degree + 1)) (testIdeal R σ (d.degree + 1))
-    (xbar R σ (d.degree + 1))) = _
-  have hle : d.degree + 1 ≤ M := hd
-  have hnat := ht_nat (TestRing R σ M) (TestRing R σ (d.degree + 1))
-    (testIdeal R σ M) (testIdeal R σ (d.degree + 1)) (isNilpotent_testIdeal M)
-    (isNilpotent_testIdeal _) (transition hle)
-    (fun s hs => transition_mem hle hs) (xbar R σ M) (xbar_mem M)
-  have hx : (⇑(transition (R := R) (σ := σ) hle) ∘ xbar R σ M) =
-      xbar R σ (d.degree + 1) := by
-    funext s; exact transition_xbar hle s
-  rw [hx] at hnat
-  rw [hnat, coeffQ_transition hle _ (Nat.lt_succ_self _)]
+/-- For a commutative ring `R`, the power series whose coefficient at a monomial `d` is that of
+`testPoly t N`, where `N` is one more than the total degree of `d`. -/
+private noncomputable def series : MvPowerSeries σ R :=
+  fun d => (testPoly t (d.degree + 1)).coeff d
+
+variable {t}
+  (ht_nat : ∀ (C C' : Type u) [CommRing C] [Algebra R C] [CommRing C']
+    [Algebra R C'] (J : Ideal C) (J' : Ideal C'), IsNilpotent J →
+    IsNilpotent J' → ∀ φ : C →ₐ[R] C', (∀ s ∈ J, φ s ∈ J') →
+      ∀ x : σ → C, (∀ s, x s ∈ J) → t C' J' (φ ∘ x) = φ (t C J x))
+
+include ht_nat
+
+/-- Suppose the rule `t` is natural in `R`-algebra maps carrying one nilpotent ideal into another,
+at points with every coordinate in the first ideal. If `J` is an ideal of the commutative
+`R`-algebra `C` with `J ^ M = ⊥` and every coordinate of `x` lies in `J`, then `t C J x` is the
+value at `x` of the polynomial `testPoly t M`. -/
+private theorem apply_eq_aeval_testPoly {C : Type u} [CommRing C] [Algebra R C]
+    (J : Ideal C) {M : ℕ} (hM : J ^ M = ⊥) {x : σ → C} (hx : ∀ s, x s ∈ J) :
+    t C J x = MvPolynomial.aeval x (testPoly t M) := by
+  have hnat := ht_nat (TestRing R σ M) C (testIdeal R σ M) J
+    (isNilpotent_testIdeal M) ⟨M, hM⟩ (evalAt J hM x hx)
+    (fun s hs => evalAt_mem J hM x hx hs) (xbar R σ M) (xbar_mem M)
+  have hx' : ⇑(evalAt (R := R) J hM x hx) ∘ xbar R σ M = x :=
+    funext fun s => MvPolynomial.aeval_X x s
+  rw [← evalAt_mk J hM x hx, testPoly, Ideal.Quotient.mk_out, ← hnat, hx']
+
+/-- Suppose the rule `t` is natural in `R`-algebra maps carrying one nilpotent ideal into another,
+at points with every coordinate in the first ideal. If the monomial `d` has total degree below `M`,
+then `series t` and `testPoly t M` have the same coefficient at `d`. -/
+private theorem coeff_series {M : ℕ} {d : σ →₀ ℕ} (hd : d.degree < M) :
+    coeff d (series t) = (testPoly t M).coeff d := by
+  refine coeff_eq_of_mk_eq (N := d.degree + 1) ?_ (Nat.lt_succ_self _)
+  have hN := testIdeal_pow_eq_bot (R := R) (σ := σ) (d.degree + 1)
+  rw [← aeval_xbar, ← aeval_xbar, ← apply_eq_aeval_testPoly ht_nat _ hN (xbar_mem _),
+    ← apply_eq_aeval_testPoly ht_nat _ (pow_eq_zero_of_le hd hN) (xbar_mem _)]
 
 private theorem apply_eq_nilpotentEval_series [Finite σ]
-    (t : ∀ (C : Type u) [CommRing C] [Algebra R C], Ideal C → (σ → C) → C)
-    (ht_nat : ∀ (C C' : Type u) [CommRing C] [Algebra R C] [CommRing C']
-      [Algebra R C'] (J : Ideal C) (J' : Ideal C'), IsNilpotent J →
-      IsNilpotent J' → ∀ φ : C →ₐ[R] C', (∀ s ∈ J, φ s ∈ J') →
-        ∀ x : σ → C, (∀ s, x s ∈ J) → t C' J' (φ ∘ x) = φ (t C J x))
     (C : Type u) [CommRing C] [Algebra R C] (J : Ideal C) (hJ : IsNilpotent J)
     (x : σ → C) (hx : ∀ s, x s ∈ J) :
     t C J x = nilpotentEval J hJ x hx (series t) := by
   obtain ⟨M, hM⟩ := id hJ
-  replace hM : J ^ M = ⊥ := hM
-  have hnat := ht_nat (TestRing R σ M) C (testIdeal R σ M) J
-    (isNilpotent_testIdeal M) hJ (evalAt J hM x hx)
-    (fun s hs => evalAt_mem J hM x hx hs) (xbar R σ M) (xbar_mem M)
-  have hx' : (⇑(evalAt (R := R) (σ := σ) J hM x hx) ∘ xbar R σ M) = x := by
-    funext s; exact evalAt_xbar J hM x hx s
-  rw [hx'] at hnat
-  rw [hnat, evalAt_eq_aeval_of_forall_coeffQ J hM x hx _ (truncTotal M (series t)),
-    nilpotentEval_eq_aeval_of_forall_coeff J hJ hM hx (series t)
-      (truncTotal M (series t))]
-  · intro d hd
-    exact (coeff_truncTotal (series t) hd).symm
-  · intro d hd
-    rw [coeff_truncTotal (series t) hd, coeff_series t ht_nat d hd]
-
-private theorem eq_series_of_forall_xbar [Finite σ]
-    (t : ∀ (C : Type u) [CommRing C] [Algebra R C], Ideal C → (σ → C) → C)
-    (ht_nat : ∀ (C C' : Type u) [CommRing C] [Algebra R C] [CommRing C']
-      [Algebra R C'] (J : Ideal C) (J' : Ideal C'), IsNilpotent J →
-      IsNilpotent J' → ∀ φ : C →ₐ[R] C', (∀ s ∈ J, φ s ∈ J') →
-        ∀ x : σ → C, (∀ s, x s ∈ J) → t C' J' (φ ∘ x) = φ (t C J x))
-    (f : MvPowerSeries σ R)
-    (hf : ∀ N, t (TestRing R σ N) (testIdeal R σ N) (xbar R σ N) =
-      nilpotentEval (testIdeal R σ N) (isNilpotent_testIdeal N) (xbar R σ N)
-        (xbar_mem N) f) : f = series t := by
-  refine eq_of_forall_nilpotentEval_xbar_eq fun N => ?_
-  rw [← hf N]
-  exact apply_eq_nilpotentEval_series t ht_nat _ _ (isNilpotent_testIdeal N) _
-    (xbar_mem N)
+  rw [apply_eq_aeval_testPoly ht_nat J hM hx, nilpotentEval_eq_aeval_of_forall_coeff J hJ hM hx
+    (series t) (testPoly t M) fun d hd => coeff_series ht_nat hd]
 
 end Series
 
@@ -551,13 +435,9 @@ theorem existsUnique_apply_eq_nilpotentEval_of_natural_of_isNilpotent
       ∀ (C : Type u) [CommRing C] [Algebra R C] (J : Ideal C)
         (hJ : IsNilpotent J) (x : σ → C) (hx : ∀ s, x s ∈ J),
           t C J x = nilpotentEval J hJ x hx f := by
-  refine ⟨NilpotentYoneda.series t,
-    fun C _ _ J hJ x hx =>
-      NilpotentYoneda.apply_eq_nilpotentEval_series t ht_nat C J hJ x hx, ?_⟩
-  intro f' hf'
-  exact NilpotentYoneda.eq_series_of_forall_xbar t ht_nat f' fun N =>
-    hf' (NilpotentYoneda.TestRing R σ N) (NilpotentYoneda.testIdeal R σ N)
-      (NilpotentYoneda.isNilpotent_testIdeal N) (NilpotentYoneda.xbar R σ N)
-      (NilpotentYoneda.xbar_mem N)
+  have hseries := NilpotentYoneda.apply_eq_nilpotentEval_series ht_nat
+  exact ⟨NilpotentYoneda.series t, hseries, fun f' hf' =>
+    NilpotentYoneda.eq_of_forall_nilpotentEval_xbar_eq fun N =>
+      (hf' _ _ _ _ _).symm.trans (hseries _ _ _ _ _)⟩
 
 end MvPowerSeries

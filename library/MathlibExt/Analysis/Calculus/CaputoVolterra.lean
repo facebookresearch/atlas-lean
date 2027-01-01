@@ -33,7 +33,7 @@ namespace MetaMathlibExt
 
 /-- For a real function `g` and reference value `b`, the generalized Volterra potential at `z`
 is `z - b - ∫ s in b..z, g b / g s`, with an oriented interval integral. Its application
-below uses positive `b,z` and a positive continuous strictly increasing `g` on `(0,∞)`.
+below uses positive `b,z` and a positive continuous monotone (non-decreasing) `g` on `(0,∞)`.
 
 Sources: Boukhouima, Hattaf, Lotfi, Mahrouf, Torres and Yousfi, *Lyapunov functions for
 fractional-order systems in biology*, equation (3), https://doi.org/10.1016/j.chaos.2020.110224. -/
@@ -41,10 +41,10 @@ def volterraPotential (g : ℝ → ℝ) (b z : ℝ) : ℝ :=
   z - b - ∫ s in b..z, g b / g s
 
 private theorem potential_deriv {g : ℝ → ℝ} {b z : ℝ} (hb : 0 < b) (hz : 0 < z)
-    (hg : ContinuousOn g (Ioi 0)) (hp : ∀ s ∈ Ioi 0, 0 < g s) :
+    (hg : ContinuousOn g (Ioi 0)) (hp : ∀ s ∈ Ioi 0, g s ≠ 0) :
     HasDerivAt (volterraPotential g b) (1 - g b / g z) z := by
   have hc : ContinuousOn (fun s => g b / g s) (Ioi 0) :=
-    continuousOn_const.div hg (fun s hs => (hp s hs).ne')
+    continuousOn_const.div hg hp
   have hs : [[b, z]] ⊆ Ioi (0 : ℝ) := fun _ h => lt_of_lt_of_le (lt_min hb hz) h.1
   have hi := intervalIntegral.integral_hasDerivAt_right ((hc.mono hs).intervalIntegrable)
     (hc.stronglyMeasurableAtFilter isOpen_Ioi z hz) (hc.continuousAt (Ioi_mem_nhds hz))
@@ -57,7 +57,7 @@ private theorem potential_support {g : ℝ → ℝ} {b z u : ℝ} (hb : 0 < b) (
   let D := fun s => 1 - g b / g s
   have hD : MonotoneOn D (Ioi 0) := fun v hv w hw hvw =>
     sub_le_sub_left (div_le_div_of_nonneg_left (hp b hb).le (hp v hv) (hm hv hw hvw)) 1
-  have hd s (hs : 0 < s) := potential_deriv hb hs hg hp
+  have hd s (hs : 0 < s) := potential_deriv hb hs hg (fun s hs => (hp s hs).ne')
   have aux {v w : ℝ} (hv : 0 < v) (hvw : v < w) :
       ∃ c ∈ Ioo v w, volterraPotential g b w - volterraPotential g b v = D c * (w - v) := by
     obtain ⟨c, hc, he⟩ := exists_hasDerivAt_eq_slope (volterraPotential g b) D hvw
@@ -74,11 +74,15 @@ private theorem potential_support {g : ℝ → ℝ} {b z u : ℝ} (hb : 0 < b) (
     have hh := mul_le_mul_of_nonneg_right (hD (hu.trans hc.1) hz hc.2.le) (sub_nonneg.mpr h.le)
     linarith only [he, hh]
 
-private theorem weighted_nonneg_of_tails {a b : ℝ} {w f : ℝ → ℝ} (hab : a < b)
-    (hw : MonotoneOn w (Ico a b)) (ha : 0 ≤ w a) (hm : Measurable w)
+private theorem weighted_nonneg_of_tails {a b : ℝ} {w f : ℝ → ℝ} (hab : a ≤ b)
+    (hw : MonotoneOn w (Ico a b)) (ha : 0 ≤ w a)
     (hf : IntervalIntegrable f volume a b)
-    (hI : IntervalIntegrable (fun s => w s * f s) volume a b)
     (hF : ∀ c ∈ Icc a b, 0 ≤ ∫ s in c..b, f s) : 0 ≤ ∫ s in a..b, w s * f s := by
+  rcases hab.eq_or_lt with rfl | hab
+  · simp
+  by_cases hI : IntervalIntegrable (fun s => w s * f s) volume a b
+  swap
+  · rw [intervalIntegral.integral_undef hI]
   let W (n : ℕ) (s : ℝ) : ℝ := if s < b then min (w s) n else n
   have hW n : MonotoneOn (W n) (Icc a b) := by
     intro x hx y hy hxy
@@ -98,8 +102,10 @@ private theorem weighted_nonneg_of_tails {a b : ℝ} {w f : ℝ → ℝ} (hab : 
     (fun s => ‖w s * f s‖)
   · apply Eventually.of_forall
     intro n
-    have hM : Measurable (W n) := Measurable.ite measurableSet_Iio (hm.min measurable_const)
-      measurable_const
+    have hM : AEMeasurable (W n) (volume.restrict (Ι a b)) := by
+      rw [uIoc_of_le hab.le]
+      exact (aemeasurable_restrict_of_monotoneOn measurableSet_Icc (hW n)).mono_measure
+        (Measure.restrict_mono Ioc_subset_Icc_self le_rfl)
     exact hM.aestronglyMeasurable.mul hf.def'.aestronglyMeasurable
   · apply Eventually.of_forall
     intro n
@@ -117,40 +123,42 @@ private theorem weighted_nonneg_of_tails {a b : ℝ} {w f : ℝ → ℝ} (hab : 
     filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (w s)] with n hn
     simp [W, lt_of_le_of_ne hs.2 hne, min_eq_left hn]
 
-private theorem unweight {u t : ℝ} {f : ℝ → ℝ} (hu : 0 < u) (ht : 0 < t)
+private theorem unweight {u t : ℝ} {f : ℝ → ℝ} (hu : 0 ≤ u) (ht : 0 ≤ t)
     (hi : IntervalIntegrable (fun s => (t - s) ^ (-u) * f s) volume 0 t) :
     IntervalIntegrable f volume 0 t := by
   have hc : Continuous (fun s : ℝ => (t - s) ^ u) :=
-    (Real.continuous_rpow_const hu.le).comp (continuous_const.sub continuous_id)
+    (Real.continuous_rpow_const hu).comp (continuous_const.sub continuous_id)
   apply (hi.continuousOn_mul hc.continuousOn).congr_uIoo
-  rw [uIoo_of_le ht.le]
+  rw [uIoo_of_le ht]
   intro s hs
   dsimp
   rw [Real.rpow_neg (sub_nonneg.mpr hs.2.le), ← mul_assoc,
     mul_inv_cancel₀ (Real.rpow_pos_of_pos (sub_pos.mpr hs.2) _).ne', one_mul]
 
-/-- If `0 < u,t`, `F` is continuous on `[0,t]`, has derivative `f` on `(0,t)`, the weighted
-integrand `(t-s)^(-u) f(s)` is integrable, and `F` attains its maximum at `t`, its weighted
-integral is at least `t^(-u) (F(t)-F(0))`. No upper bound on `u` is needed if the integral exists.
+/-- If `0 ≤ u`, `0 ≤ t`, `F` is continuous on `[0,t]`, has derivative `f` on `(0,t)`, the
+weighted integrand `(t-s)^(-u) f(s)` is integrable, and `F` attains its maximum at `t`, its
+weighted integral is at least `t^(-u) (F(t)-F(0))`. No upper bound on `u` is needed if the
+integral exists. The case `0 < u`, `0 < t` is the one used for Caputo derivatives; at `t = 0`
+both sides vanish.
 
 Sources: derived here using the second mean value theorem for integrals; compare the boundary
 term in Boukhouima et al., equation (11), https://doi.org/10.1016/j.chaos.2020.110224. -/
-theorem caputoKernel_integral_ge_of_max {u t : ℝ} {F f : ℝ → ℝ} (hu : 0 < u) (ht : 0 < t)
+theorem caputoKernel_integral_ge_of_max {u t : ℝ} {F f : ℝ → ℝ} (hu : 0 ≤ u) (ht : 0 ≤ t)
     (hc : ContinuousOn F (Icc 0 t)) (hd : ∀ s ∈ Ioo 0 t, HasDerivAt F (f s) s)
     (hi : IntervalIntegrable (fun s => (t - s) ^ (-u) * f s) volume 0 t)
     (hmax : ∀ s ∈ Icc 0 t, F s ≤ F t) :
     t ^ (-u) * (F t - F 0) ≤ ∫ s in (0 : ℝ)..t, (t - s) ^ (-u) * f s := by
+  rcases ht.eq_or_lt with rfl | ht
+  · simp
   let k := fun s : ℝ => (t - s) ^ (-u)
   let w := fun s => k s - t ^ (-u)
-  have hf := unweight hu ht hi
+  have hf := unweight hu ht.le hi
   have hdiff : IntervalIntegrable (fun s => t ^ (-u) * f s) volume 0 t := hf.const_mul _
   have he s : w s * f s = k s * f s - t ^ (-u) * f s := sub_mul ..
-  have hI : IntervalIntegrable (fun s => w s * f s) volume 0 t := by
-    simpa only [he] using hi.sub hdiff
-  have h := weighted_nonneg_of_tails (w := w) ht (fun x _ y hy hxy =>
+  have h := weighted_nonneg_of_tails (w := w) ht.le (fun x _ y hy hxy =>
     sub_le_sub_right (Real.rpow_le_rpow_of_nonpos (sub_pos.mpr hy.2)
-      (sub_le_sub_left hxy t) (neg_nonpos.mpr hu.le)) _) (by simp [w, k])
-    (by dsimp [w, k]; fun_prop) hf hI (fun c hc' => by
+      (sub_le_sub_left hxy t) (neg_nonpos.mpr hu)) _) (by simp [w, k])
+    hf (fun c hc' => by
       rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hc'.2
         (hc.mono (Icc_subset_Icc_left hc'.1))
         (fun s hs => hd s ⟨hc'.1.trans_lt hs.1, hs.2⟩)
@@ -161,8 +169,8 @@ theorem caputoKernel_integral_ge_of_max {u t : ℝ} {F f : ℝ → ℝ} (hu : 0 
     intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.le hc hd hf] at h
   exact sub_nonneg.mp h
 
-/-- Suppose `b > 0`, `g` is positive, continuous and strictly increasing on `(0,∞)`, and the
-positive path `x` is continuous on `[0,t]` and has Caputo derivative `v` of order `u` there
+/-- Suppose `b > 0`, `g` is positive, continuous and monotone (non-decreasing) on `(0,∞)`, and
+the positive path `x` is continuous on `[0,t]` and has Caputo derivative `v` of order `u` there
 (lower terminal zero, `t > 0`, `0 < u ≤ 1`). Then the Caputo derivative of `volterraPotential g b`
 composed with `x` exists and is at most `(1 - g b / g (x t)) * v`. In fractional order the input
 Caputo derivative includes integrability of the weighted ordinary derivative; no continuous
@@ -170,18 +178,19 @@ derivative of `x` is assumed. At order one this is the ordinary chain rule.
 
 Sources: Boukhouima, Hattaf, Lotfi, Mahrouf, Torres and Yousfi, *Lyapunov functions for
 fractional-order systems in biology*, Lemma 2.1, equation (8),
-https://doi.org/10.1016/j.chaos.2020.110224. The paper assumes `g` is differentiable; here
-continuity suffices. The input Caputo integral is required to exist as a Lebesgue integral. -/
+https://doi.org/10.1016/j.chaos.2020.110224. The paper assumes `g` is differentiable and
+strictly increasing; that lemma is the special case of this one, which needs only continuity
+and monotonicity. The input Caputo integral is required to exist as a Lebesgue integral. -/
 theorem HasCaputoDerivAt.volterra {g x : ℝ → ℝ} {u t v b : ℝ} (hx : HasCaputoDerivAt u x v t)
     (hb : 0 < b) (hg : ContinuousOn g (Ioi 0)) (hp : ∀ s ∈ Ioi 0, 0 < g s)
-    (hm : StrictMonoOn g (Ioi 0)) (hc : ContinuousOn x (Icc 0 t))
+    (hm : MonotoneOn g (Ioi 0)) (hc : ContinuousOn x (Icc 0 t))
     (hxpos : ∀ s ∈ Icc 0 t, 0 < x s) :
     ∃ q, HasCaputoDerivAt u (fun s => volterraPotential g b (x s)) q t ∧
       q ≤ (1 - g b / g (x t)) * v := by
   obtain ⟨ht, hx⟩ := hx
   let P := volterraPotential g b
   let D := fun s => 1 - g b / g (x s)
-  have hPd s hs := potential_deriv hb (hxpos s hs) hg hp
+  have hPd s hs := potential_deriv hb (hxpos s hs) hg (fun s hs => (hp s hs).ne')
   have ht' : t ∈ Icc 0 t := ⟨ht.le, le_rfl⟩
   by_cases h1 : u = 1
   · rw [ite_eq_left h1] at hx
@@ -212,14 +221,14 @@ theorem HasCaputoDerivAt.volterra {g x : ℝ → ℝ} {u t v b : ℝ} (hx : HasC
   let F := fun s => D t * x s - y s
   let f := fun s => D t * deriv x s - deriv y s
   have hF s (hs : s ∈ Icc 0 t) : F s ≤ F t := by
-    have h := potential_support hb (hxpos t ht') (hxpos s hs) hg hp hm.monotoneOn
+    have h := potential_support hb (hxpos t ht') (hxpos s hs) hg hp hm
     dsimp [F, y, P, D]
     linarith only [h]
   have hdiff : IntervalIntegrable (fun s => D t * (k s * deriv x s)) volume 0 t := hi.const_mul _
   have he s : k s * f s = D t * (k s * deriv x s) - k s * deriv y s := by dsimp [f]; ring
   have hfi : IntervalIntegrable (fun s => k s * f s) volume 0 t := by
     simpa only [he] using hdiff.sub hyi
-  have hh := caputoKernel_integral_ge_of_max hu ht
+  have hh := caputoKernel_integral_ge_of_max hu.le ht.le
     ((continuousOn_const.mul hc).sub hyc : ContinuousOn F _)
     (fun s hs => (((hxd s hs).differentiableAt (isOpen_Ioo.mem_nhds hs)).hasDerivAt.const_mul
       (D t)).sub (hy s hs).differentiableAt.hasDerivAt) hfi hF
@@ -243,18 +252,19 @@ def HasCaputoDerivFromAt (u a : ℝ) (x : ℝ → ℝ) (v t : ℝ) : Prop :=
   if a = t then if u = 1 then HasDerivAt x v t else 0 < u ∧ u < 1 ∧ v = 0
   else HasCaputoDerivAt u (fun s => x (a + s)) v (t - a)
 
-/-- Suppose `b > 0`, `g` is positive, continuous and strictly increasing on `(0,∞)`, and `x`
-is positive and continuous on `[a,t]` and has Caputo derivative `v` there, of order `0 < u ≤ 1`
+/-- Suppose `b > 0`, `g` is positive, continuous and monotone (non-decreasing) on `(0,∞)`, and
+`x` is positive and continuous on `[a,t]` and has Caputo derivative `v` there, of order `0 < u ≤ 1`
 with lower terminal `a ≤ t`. The Caputo derivative `q` of the generalized Volterra potential
 along `x` exists and `q ≤ (1 - g(b)/g(x(t))) v`. At the initial instant of a fractional order,
 both derivatives vanish; at order one the chain rule gives equality.
 
 Sources: Boukhouima et al., Lemma 2.1, equation (8), https://doi.org/10.1016/j.chaos.2020.110224,
 with existence of the input Lebesgue integral made explicit. The paper assumes `g` is
-differentiable; here continuity suffices alongside positivity and strict increase. -/
+differentiable and strictly increasing; that lemma is the special case of this one, which needs
+only continuity, positivity and monotonicity. -/
 theorem HasCaputoDerivFromAt.volterra {g x : ℝ → ℝ} {u a t v b : ℝ}
     (hx : HasCaputoDerivFromAt u a x v t) (hb : 0 < b) (hg : ContinuousOn g (Ioi 0))
-    (hp : ∀ s ∈ Ioi 0, 0 < g s) (hm : StrictMonoOn g (Ioi 0))
+    (hp : ∀ s ∈ Ioi 0, 0 < g s) (hm : MonotoneOn g (Ioi 0))
     (hc : ContinuousOn x (Icc a t)) (hxpos : ∀ s ∈ Icc a t, 0 < x s) :
     ∃ q, HasCaputoDerivFromAt u a (fun s => volterraPotential g b (x s)) q t ∧
       q ≤ (1 - g b / g (x t)) * v := by
@@ -266,7 +276,8 @@ theorem HasCaputoDerivFromAt.volterra {g x : ℝ → ℝ} {u a t v b : ℝ}
     · rw [ite_eq_left h1] at hx
       refine ⟨_, ?_, le_rfl⟩
       rw [ite_eq_left h1]
-      exact (potential_deriv hb (hxpos t ⟨le_rfl, le_rfl⟩) hg hp).comp t hx
+      exact (potential_deriv hb (hxpos t ⟨le_rfl, le_rfl⟩) hg
+        (fun s hs => (hp s hs).ne')).comp t hx
     · rw [ite_eq_right h1] at hx
       refine ⟨0, ?_, by simp [hx.2.2]⟩
       rw [ite_eq_right h1]

@@ -22,16 +22,6 @@ $$
 
 Integral curves $(x(t), \xi(t))$ of $H_f$ satisfy Hamilton's equations $\dot{x}_j = \partial_{\xi_j} f$, $\dot{\xi}_j = -\partial_{x_j} f$, preserve $f$ and $\omega$, and are homogeneous if $f$ is positively homogeneous of degree $1$ in $\xi$.
 
-## Depends on
-
-- [Symplectic 2-form fields](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/is-symplectic-on.md)
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
-
-## Proof depends on
-
-- [Symplectic 2-form fields](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/is-symplectic-on.md)
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
-
 ## Sources
 
 - Lars Hörmander, *The Analysis of Linear Partial Differential Operators III: Pseudo-Differential Operators*, Classics in Mathematics, Springer, 2007, Section 21.1, [DOI: 10.1007/978-3-540-49938-1](https://doi.org/10.1007/978-3-540-49938-1).

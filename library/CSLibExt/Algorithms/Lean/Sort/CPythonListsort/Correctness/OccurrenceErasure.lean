@@ -245,6 +245,25 @@ def eraseOccurrenceReverseSliceResult
   { slice := eraseOccurrenceSlice result.slice
     fuelExhausted := result.fuelExhausted }
 
+-- A search that returns only control data needs no erasure of its own.
+private theorem eraseOccurrenceBindUnchanged {α β γ : Type*}
+    {step : Option α} {erase : β → γ} {next : α → Option β} {plainNext : α → Option γ}
+    (hnext : ∀ x, plainNext x = (next x).map erase) :
+    step.bind plainNext = (step.bind next).map erase := by
+  rw [Option.map_bind]
+  exact Option.bind_congr fun x _ => hnext x
+
+-- Erasure commutes with a sequence of fallible steps if it commutes with
+-- the first step and with the continuation at every successful result.
+private theorem eraseOccurrenceBind {α β γ δ : Type*}
+    {tagged : Option α} {plain : Option β} {erase : α → β} {eraseResult : γ → δ}
+    {next : α → Option γ} {plainNext : β → Option δ}
+    (hstep : plain = tagged.map erase)
+    (hnext : ∀ x, plainNext (erase x) = (next x).map eraseResult) :
+    plain.bind plainNext = (tagged.bind next).map eraseResult := by
+  rw [hstep, Option.bind_map]
+  exact eraseOccurrenceBindUnchanged hnext
+
 @[simp]
 theorem eraseOccurrenceSlice_copyFrom
     (destination source : SortSlice (Occurrence alpha) nu) (dst src : Int) :
@@ -252,12 +271,8 @@ theorem eraseOccurrenceSlice_copyFrom
         (eraseOccurrenceSlice source) dst src =
       (destination.copyFrom? source dst src).map eraseOccurrenceSlice := by
   unfold SortSlice.copyFrom?
-  rw [eraseOccurrenceSlice_read]
-  cases hread : source.read? src with
-  | none => simp
-  | some entry =>
-      simp only [Option.map_some]
-      exact eraseOccurrenceSlice_write destination dst entry
+  exact eraseOccurrenceBind (eraseOccurrenceSlice_read source src)
+    (eraseOccurrenceSlice_write destination dst)
 
 @[simp]
 theorem eraseOccurrenceSlice_copy
@@ -274,10 +289,8 @@ theorem eraseOccurrenceSlice_copyFromIncr
       (destination.copyFromIncr? source dst src).map
         eraseOccurrenceCursorResult := by
   unfold SortSlice.copyFromIncr?
-  rw [eraseOccurrenceSlice_copyFrom]
-  cases hcopy : destination.copyFrom? source dst src with
-  | none => simp
-  | some updated => simp [eraseOccurrenceCursorResult]
+  exact eraseOccurrenceBind (eraseOccurrenceSlice_copyFrom destination source dst src)
+    fun _ => rfl
 
 @[simp]
 theorem eraseOccurrenceSlice_copyFromDecr
@@ -287,10 +300,8 @@ theorem eraseOccurrenceSlice_copyFromDecr
       (destination.copyFromDecr? source dst src).map
         eraseOccurrenceCursorResult := by
   unfold SortSlice.copyFromDecr?
-  rw [eraseOccurrenceSlice_copyFrom]
-  cases hcopy : destination.copyFrom? source dst src with
-  | none => simp
-  | some updated => simp [eraseOccurrenceCursorResult]
+  exact eraseOccurrenceBind (eraseOccurrenceSlice_copyFrom destination source dst src)
+    fun _ => rfl
 
 @[simp]
 theorem eraseOccurrenceSlice_copyIncr
@@ -316,10 +327,8 @@ theorem eraseOccurrenceSlice_memcpyCore (count : Nat)
   | zero => rfl
   | succ count ih =>
       simp only [SortSlice.memcpyCore?]
-      rw [eraseOccurrenceSlice_copyFrom]
-      cases hcopy : destination.copyFrom? source dst src with
-      | none => simp
-      | some updated => simp [ih]
+      exact eraseOccurrenceBind (eraseOccurrenceSlice_copyFrom destination source dst src)
+        fun updated => ih updated (dst + 1) (src + 1)
 
 theorem eraseOccurrenceSlice_memmoveForward (count : Nat)
     (slice : SortSlice (Occurrence alpha) nu) (dst src : Int) :
@@ -330,10 +339,8 @@ theorem eraseOccurrenceSlice_memmoveForward (count : Nat)
   | zero => rfl
   | succ count ih =>
       simp only [SortSlice.memmoveForward?]
-      rw [eraseOccurrenceSlice_copy]
-      cases hcopy : slice.copy? dst src with
-      | none => simp
-      | some updated => simp [ih]
+      exact eraseOccurrenceBind (eraseOccurrenceSlice_copy slice dst src)
+        fun updated => ih updated (dst + 1) (src + 1)
 
 theorem eraseOccurrenceSlice_memmoveBackward (count : Nat)
     (slice : SortSlice (Occurrence alpha) nu) (dst src : Int) :
@@ -344,11 +351,8 @@ theorem eraseOccurrenceSlice_memmoveBackward (count : Nat)
   | zero => rfl
   | succ count ih =>
       simp only [SortSlice.memmoveBackward?]
-      rw [eraseOccurrenceSlice_copy]
-      cases hcopy : slice.copy? (dst + Int.ofNat count)
-          (src + Int.ofNat count) with
-      | none => simp
-      | some updated => simp [ih]
+      exact eraseOccurrenceBind (eraseOccurrenceSlice_copy slice _ _)
+        fun updated => ih updated dst src
 
 @[simp]
 theorem eraseOccurrenceSlice_memmove
@@ -636,6 +640,14 @@ theorem eraseOccurrenceGallopRight
 
 variable {alpha : Type u} {nu : Type v}
 
+-- For a common guard, prove erasure on each branch without splitting the
+-- continuations nested inside it.
+private theorem eraseOccurrenceIf {α β : Type*} {erase : α → β}
+    {p : Prop} [dec : Decidable p] {t e : Option α} {plainThen plainElse : Option β}
+    (ht : plainThen = t.map erase) (he : plainElse = e.map erase) :
+    (if p then plainThen else plainElse) = (if p then t else e).map erase := by
+  rw [ht, he, apply_ite (Option.map erase)]
+
 /-! ## Slice reversal -/
 
 theorem eraseOccurrenceReverseSliceLoop (fuel : Nat)
@@ -647,28 +659,12 @@ theorem eraseOccurrenceReverseSliceLoop (fuel : Nat)
   | zero => rfl
   | succ fuel ih =>
       simp only [reverseSliceLoop?]
-      by_cases hactive : lo < hi
-      · rw [if_pos hactive, if_pos hactive]
-        rw [eraseOccurrenceSlice_read]
-        cases hleft : slice.read? lo with
-        | none => simp
-        | some left =>
-            simp only [Option.map_some]
-            rw [eraseOccurrenceSlice_read]
-            cases hright : slice.read? hi with
-            | none => simp
-            | some right =>
-                cases hwriteLeft : slice.write? lo right with
-                | none => simp [hwriteLeft, eraseOccurrenceSlice_write]
-                | some afterLeft =>
-                    cases hwriteRight : afterLeft.write? hi left with
-                    | none =>
-                        simp [hwriteLeft, hwriteRight,
-                          eraseOccurrenceSlice_write]
-                    | some afterRight =>
-                        simp [hwriteLeft, hwriteRight,
-                          eraseOccurrenceSlice_write, ih]
-      · simp [hactive, eraseOccurrenceReverseSliceResult]
+      refine eraseOccurrenceIf ?_ rfl
+      refine eraseOccurrenceBind (eraseOccurrenceSlice_read slice lo) fun left => ?_
+      refine eraseOccurrenceBind (eraseOccurrenceSlice_read slice hi) fun right => ?_
+      refine eraseOccurrenceBind (eraseOccurrenceSlice_write slice lo right) fun afterLeft => ?_
+      exact eraseOccurrenceBind (eraseOccurrenceSlice_write afterLeft hi left)
+        fun afterRight => ih afterRight (lo + 1) (hi - 1)
 
 @[simp]
 theorem eraseOccurrenceReverseSlice
@@ -676,13 +672,8 @@ theorem eraseOccurrenceReverseSlice
     reverseSlice? (eraseOccurrenceSlice slice) lo hi =
       (reverseSlice? slice lo hi).map eraseOccurrenceReverseSliceResult := by
   unfold reverseSlice?
-  by_cases horder : lo ≤ hi
-  · rw [if_pos horder, if_pos horder]
-    by_cases hactive : lo < hi
-    · rw [if_pos hactive, if_pos hactive]
-      exact eraseOccurrenceReverseSliceLoop (hi - lo).toNat slice lo (hi - 1)
-    · simp [hactive, eraseOccurrenceReverseSliceResult]
-  · simp [horder]
+  refine eraseOccurrenceIf ?_ rfl
+  exact eraseOccurrenceIf (eraseOccurrenceReverseSliceLoop (hi - lo).toNat slice lo (hi - 1)) rfl
 
 @[simp]
 theorem eraseOccurrenceSortsliceReverse
@@ -770,6 +761,10 @@ theorem iflt_eraseOccurrenceEntry_occurrenceComparator
       iflt (occurrenceComparator lt) left.key right.key := by
   rfl
 
+private theorem countRunBindOptionAcross_eq_bind {α β : Type*} (x : Option α) (f : α → Option β) :
+    countRunBindOptionAcross x f = x.bind f := by
+  cases x <;> rfl
+
 theorem eraseOccurrenceAscendingScan (lt : BoolComparator alpha)
     (fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
     (nremaining n : Nat) :
@@ -780,22 +775,9 @@ theorem eraseOccurrenceAscendingScan (lt : BoolComparator alpha)
   induction fuel generalizing n with
   | zero => rfl
   | succ fuel ih =>
-      simp only [ascendingScan?]
-      by_cases hscan : n < nremaining
-      · rw [if_pos hscan, if_pos hscan]
-        rw [eraseOccurrenceSlice_read]
-        cases hprevious : slice.read? (base + Int.ofNat (n - 1)) with
-        | none => rfl
-        | some previous =>
-            simp only [Option.map_some, countRunBindOptionAcross]
-            rw [eraseOccurrenceSlice_read]
-            cases hnext : slice.read? (base + Int.ofNat n) with
-            | none => rfl
-            | some next =>
-                simp only [Option.map_some]
-                rw [iflt_eraseOccurrenceEntry_occurrenceComparator]
-                split <;> simp [ih]
-      · simp [hscan]
+      simp only [ascendingScan?, countRunBindOptionAcross_eq_bind,
+        eraseOccurrenceSlice_read, Option.bind_map, Function.comp_def,
+        iflt_eraseOccurrenceEntry_occurrenceComparator, ih]
 
 @[simp]
 theorem eraseOccurrenceReverseLastEqual
@@ -804,17 +786,8 @@ theorem eraseOccurrenceReverseLastEqual
       (reverseLastEqual? slice base n neq).map
         eraseOccurrenceReverseEqualResult := by
   unfold reverseLastEqual?
-  by_cases heq : neq = 0
-  · simp [heq, eraseOccurrenceReverseEqualResult]
-  · rw [if_neg heq, if_neg heq]
-    dsimp only
-    rw [eraseOccurrenceSortsliceReverse]
-    cases hreversed : sortsliceReverse? slice
-        (base + Int.ofNat n - Int.ofNat (neq + 1)) (neq + 1) with
-    | none => simp
-    | some reversed =>
-        simp [eraseOccurrenceReverseEqualResult,
-          eraseOccurrenceReverseSliceResult]
+  refine eraseOccurrenceIf rfl ?_
+  exact eraseOccurrenceBind (eraseOccurrenceSortsliceReverse slice _ _) fun _ => rfl
 
 theorem eraseOccurrenceDescendingScan (lt : BoolComparator alpha)
     (fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
@@ -827,41 +800,15 @@ theorem eraseOccurrenceDescendingScan (lt : BoolComparator alpha)
   | zero => rfl
   | succ fuel ih =>
       simp only [descendingScan?]
-      by_cases hscan : n < nremaining
-      · rw [if_pos hscan, if_pos hscan]
-        rw [eraseOccurrenceSlice_read]
-        cases hprevious : slice.read? (base + Int.ofNat (n - 1)) with
-        | none => simp
-        | some previous =>
-            simp only [Option.map_some]
-            rw [eraseOccurrenceSlice_read]
-            cases hnext : slice.read? (base + Int.ofNat n) with
-            | none => simp
-            | some next =>
-                simp only [Option.map_some, Option.bind_eq_bind,
-                  Option.bind_some]
-                rw [iflt_eraseOccurrenceEntry_occurrenceComparator]
-                by_cases hless :
-                    iflt (occurrenceComparator lt) next.key previous.key = true
-                · simp only [iflt_eq] at hless
-                  simp only [iflt_eq]
-                  rw [eraseOccurrenceReverseLastEqual]
-                  cases hreversed : reverseLastEqual? slice base n neq with
-                  | none => simp [hless]
-                  | some reversed =>
-                      cases hfuel : reversed.fuelExhausted <;>
-                        simp [hless, hfuel,
-                          eraseOccurrenceReverseEqualResult,
-                          eraseOccurrenceDescendingScanResult, ih]
-                · rw [iflt_eraseOccurrenceEntry_occurrenceComparator]
-                  by_cases hgreater :
-                      iflt (occurrenceComparator lt) previous.key next.key = true
-                  · simp only [iflt_eq] at hless hgreater
-                    simp [iflt_eq, hless, hgreater,
-                      eraseOccurrenceDescendingScanResult]
-                  · simp only [iflt_eq] at hless hgreater
-                    simp [iflt_eq, hless, hgreater, ih]
-      · simp [hscan, eraseOccurrenceDescendingScanResult]
+      refine eraseOccurrenceIf ?_ rfl
+      refine eraseOccurrenceBind (eraseOccurrenceSlice_read slice _) fun previous => ?_
+      refine eraseOccurrenceBind (eraseOccurrenceSlice_read slice _) fun next => ?_
+      simp only [iflt_eraseOccurrenceEntry_occurrenceComparator]
+      refine eraseOccurrenceIf ?_ ?_
+      · refine eraseOccurrenceBind (eraseOccurrenceReverseLastEqual slice base n neq)
+          fun reversed => ?_
+        exact eraseOccurrenceIf rfl (ih reversed.slice (n + 1) 0)
+      · exact eraseOccurrenceIf rfl (ih slice (n + 1) (neq + 1))
 
 theorem eraseOccurrenceFinishDescending (lt : BoolComparator alpha)
     (state : MergeState (Occurrence alpha) nu)
@@ -875,56 +822,18 @@ theorem eraseOccurrenceFinishDescending (lt : BoolComparator alpha)
   unfold finishDescending?
   simp only [eraseOccurrenceMergeState_key_compare, hcompare,
     eraseOccurrenceComparator_occurrenceComparator]
-  rw [eraseOccurrenceDescendingScan]
-  cases hdescending : descendingScan? nremaining
-      (occurrenceComparator lt) slice base nremaining n 0 with
-  | none => simp
-  | some descending =>
-      by_cases hfuel : descending.fuelExhausted = true
-      · simp [hfuel, eraseOccurrenceDescendingScanResult,
-          eraseOccurrenceCountRunResult]
-      · cases hequal : reverseLastEqual? descending.slice base
-            descending.length descending.equalTail with
-        | none =>
-            simp [hfuel, hequal, eraseOccurrenceDescendingScanResult]
-        | some equalReversed =>
-            by_cases hequalFuel : equalReversed.fuelExhausted = true
-            · simp [hfuel, hequal, hequalFuel,
-                eraseOccurrenceDescendingScanResult,
-                eraseOccurrenceReverseEqualResult,
-                eraseOccurrenceCountRunResult]
-            · cases hwhole : sortsliceReverse? equalReversed.slice base
-                  descending.length with
-              | none =>
-                  simp [hfuel, hequal, hequalFuel, hwhole,
-                    eraseOccurrenceDescendingScanResult,
-                    eraseOccurrenceReverseEqualResult]
-              | some wholeReversed =>
-                  by_cases hwholeFuel : wholeReversed.fuelExhausted = true
-                  · simp [hfuel, hequal, hequalFuel, hwhole, hwholeFuel,
-                      eraseOccurrenceDescendingScanResult,
-                      eraseOccurrenceReverseEqualResult,
-                      eraseOccurrenceReverseSliceResult,
-                      eraseOccurrenceCountRunResult]
-                  · simp only [hfuel, Bool.false_eq_true, if_false,
-                      Option.map_some, Option.bind_eq_bind, Option.bind_some,
-                      eraseOccurrenceDescendingScanResult_fuel,
-                      eraseOccurrenceDescendingScanResult_slice,
-                      eraseOccurrenceDescendingScanResult_length,
-                      eraseOccurrenceDescendingScanResult_equalTail]
-                    rw [eraseOccurrenceReverseLastEqual]
-                    simp only [hequal, Option.map_some, Option.bind_some,
-                      eraseOccurrenceReverseEqualResult_fuel,
-                      eraseOccurrenceReverseEqualResult_slice, hequalFuel,
-                      Bool.false_eq_true, if_false]
-                    rw [eraseOccurrenceSortsliceReverse]
-                    simp only [hwhole, Option.map_some, Option.bind_some,
-                      eraseOccurrenceReverseSliceResult, hwholeFuel,
-                      Bool.false_eq_true, if_false]
-                    rw [eraseOccurrenceAscendingScan]
-                    cases hascending : ascendingScan? nremaining
-                        (occurrenceComparator lt) wholeReversed.slice base
-                        nremaining descending.length <;> rfl
+  refine eraseOccurrenceBind (eraseOccurrenceDescendingScan lt nremaining slice base nremaining n 0)
+    fun descending => ?_
+  refine eraseOccurrenceIf (p := descending.fuelExhausted) rfl ?_
+  refine eraseOccurrenceBind (eraseOccurrenceReverseLastEqual descending.slice base
+    descending.length descending.equalTail) fun equalReversed => ?_
+  refine eraseOccurrenceIf (p := equalReversed.fuelExhausted) rfl ?_
+  refine eraseOccurrenceBind (eraseOccurrenceSortsliceReverse equalReversed.slice base
+    descending.length) fun wholeReversed => ?_
+  refine eraseOccurrenceIf (p := wholeReversed.fuelExhausted) rfl ?_
+  simp only [eraseOccurrenceReverseSliceResult, eraseOccurrenceDescendingScanResult_length,
+    eraseOccurrenceAscendingScan, countRunBindOptionAcross_eq_bind]
+  exact eraseOccurrenceBindUnchanged fun _ => rfl
 
 theorem eraseOccurrenceCountRun (lt : BoolComparator alpha)
     (state : MergeState (Occurrence alpha) nu)
@@ -937,63 +846,22 @@ theorem eraseOccurrenceCountRun (lt : BoolComparator alpha)
         eraseOccurrenceCountRunResult := by
   unfold countRun?
   simp only [eraseOccurrenceMergeState_key_compare, hcompare,
-    eraseOccurrenceComparator_occurrenceComparator]
-  by_cases hvalid : 0 < nremaining ∧ nremaining ≤ PY_SSIZE_T_MAX
-  · rw [if_pos hvalid, if_pos hvalid, eraseOccurrenceAscendingScan]
-    cases hascending : ascendingScan? nremaining
-        (occurrenceComparator lt) slice base nremaining 1 with
-    | none => simp [countRunBindOptionAcross]
-    | some ascending =>
-        cases hfuel : ascending.fuelExhausted with
-        | true =>
-            simp [countRunBindOptionAcross, hfuel,
-              eraseOccurrenceCountRunResult]
-        | false =>
-            by_cases hcomplete : ascending.length = nremaining
-            · simp [countRunBindOptionAcross, hfuel, hcomplete,
-                eraseOccurrenceCountRunResult]
-            · by_cases hlong : 1 < ascending.length
-              · simp only [countRunBindOptionAcross, hfuel,
-                    Bool.false_eq_true, if_false, hcomplete, hlong, if_true]
-                rw [eraseOccurrenceSlice_read]
-                cases hfirst : slice.read? base with
-                | none => simp
-                | some first =>
-                    simp only [Option.map_some]
-                    rw [eraseOccurrenceSlice_read]
-                    cases hlast : slice.read?
-                        (base + Int.ofNat (ascending.length - 1)) with
-                    | none => simp
-                    | some last =>
-                        simp only [Option.map_some, Option.bind_eq_bind,
-                          Option.bind_some]
-                        rw [iflt_eraseOccurrenceEntry_occurrenceComparator]
-                        by_cases hordered :
-                            occurrenceComparator lt first.key last.key = true
-                        · simp [hordered, iflt,
-                            eraseOccurrenceCountRunResult]
-                        · cases hreversed : sortsliceReverse? slice base
-                              ascending.length with
-                          | none => simp [hordered, iflt, hreversed]
-                          | some reversed =>
-                              cases hreverseFuel : reversed.fuelExhausted with
-                              | true =>
-                                  simp [hordered, iflt, hreversed,
-                                    hreverseFuel,
-                                    eraseOccurrenceReverseSliceResult,
-                                    eraseOccurrenceCountRunResult]
-                              | false =>
-                                  simp [hordered, iflt, hreversed,
-                                    hreverseFuel,
-                                    eraseOccurrenceReverseSliceResult,
-                                    eraseOccurrenceFinishDescending lt state
-                                      reversed.slice base nremaining
-                                      (ascending.length + 1) hcompare]
-              · simp only [countRunBindOptionAcross, hfuel,
-                    Bool.false_eq_true, if_false, hcomplete, hlong]
-                exact eraseOccurrenceFinishDescending lt state slice base
-                  nremaining (ascending.length + 1) hcompare
-  · simp [hvalid]
+    eraseOccurrenceComparator_occurrenceComparator, eraseOccurrenceAscendingScan,
+    countRunBindOptionAcross_eq_bind]
+  refine eraseOccurrenceIf ?_ rfl
+  refine eraseOccurrenceBindUnchanged fun ascending => ?_
+  refine eraseOccurrenceIf (p := ascending.fuelExhausted) rfl ?_
+  refine eraseOccurrenceIf (p := ascending.length = nremaining) rfl ?_
+  have finish := fun s => eraseOccurrenceFinishDescending lt state s base nremaining
+    (ascending.length + 1) hcompare
+  refine eraseOccurrenceIf ?_ (finish slice)
+  refine eraseOccurrenceBind (eraseOccurrenceSlice_read slice base) fun first => ?_
+  refine eraseOccurrenceBind (eraseOccurrenceSlice_read slice _) fun last => ?_
+  rw [iflt_eraseOccurrenceEntry_occurrenceComparator]
+  refine eraseOccurrenceIf rfl ?_
+  refine eraseOccurrenceBind (eraseOccurrenceSortsliceReverse slice base ascending.length)
+    fun reversed => ?_
+  exact eraseOccurrenceIf rfl (finish reversed.slice)
 
 /-! ## Stable binary insertion -/
 
@@ -1014,6 +882,10 @@ theorem eraseOccurrenceBinarysortResult_fuel
     (eraseOccurrenceBinarysortResult result).fuelExhausted =
       result.fuelExhausted := rfl
 
+private theorem binarysortBindOptionAcross_eq_bind {α β : Type*} (x : Option α) (f : α → Option β) :
+    binarysortBindOptionAcross x f = x.bind f := by
+  cases x <;> rfl
+
 theorem eraseOccurrenceBinarysortSearch (lt : BoolComparator alpha)
     (fuel : Nat) (slice : SortSlice (Occurrence alpha) nu) (base : Int)
     (pivot : SortSliceEntry (Occurrence alpha) nu) (left right : Nat) :
@@ -1024,17 +896,9 @@ theorem eraseOccurrenceBinarysortSearch (lt : BoolComparator alpha)
   induction fuel generalizing left right with
   | zero => rfl
   | succ fuel ih =>
-      simp only [binarysortSearch?]
-      by_cases hsearch : left < right
-      · rw [if_pos hsearch, if_pos hsearch, eraseOccurrenceSlice_read]
-        cases hread : slice.read?
-            (base + Int.ofNat ((left + right) / 2)) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, binarysortBindOptionAcross]
-            rw [iflt_eraseOccurrenceEntry_occurrenceComparator]
-            split <;> simp [ih]
-      · simp [hsearch]
+      simp only [binarysortSearch?, binarysortBindOptionAcross_eq_bind,
+        eraseOccurrenceSlice_read, Option.bind_map, Function.comp_def,
+        iflt_eraseOccurrenceEntry_occurrenceComparator, ih]
 
 theorem eraseOccurrenceBinarysortLoop (lt : BoolComparator alpha)
     (fuel : Nat) (state : MergeState (Occurrence alpha) nu)
@@ -1047,42 +911,17 @@ theorem eraseOccurrenceBinarysortLoop (lt : BoolComparator alpha)
   induction fuel generalizing slice ok with
   | zero => rfl
   | succ fuel ih =>
-      simp only [binarysortLoop?]
-      by_cases hloop : ok < n
-      · rw [if_pos hloop, if_pos hloop, eraseOccurrenceSlice_read]
-        cases hpivot : slice.read? (base + Int.ofNat ok) with
-        | none => simp [binarysortBindOptionAcross]
-        | some pivot =>
-            simp only [Option.map_some, binarysortBindOptionAcross]
-            simp only [eraseOccurrenceMergeState_key_compare, hcompare,
-              eraseOccurrenceComparator_occurrenceComparator]
-            rw [eraseOccurrenceBinarysortSearch]
-            cases hsearch : binarysortSearch? (ok + 1)
-                (occurrenceComparator lt) slice base pivot 0 ok with
-            | none => simp
-            | some search =>
-                cases hfuel : search.fuelExhausted with
-                | true =>
-                    simp [hfuel, eraseOccurrenceBinarysortResult]
-                | false =>
-                    simp only [hfuel, Bool.false_eq_true, if_false]
-                    rw [eraseOccurrenceSlice_memmove]
-                    cases hmove : slice.memmove?
-                        (base + Int.ofNat (search.position + 1))
-                        (base + Int.ofNat search.position)
-                        (ok - search.position) with
-                    | none => simp
-                    | some moved =>
-                        simp only [Option.map_some, Int.ofNat_eq_natCast,
-                          Option.bind_eq_bind, Option.bind_some,
-                          eraseOccurrenceSlice_write, Option.map_bind,
-                          Function.comp_apply]
-                        rw [Option.bind_map]
-                        apply Option.bind_congr
-                        intro inserted _
-                        exact ih inserted (ok + 1)
-      · rw [if_neg hloop, if_neg hloop]
-        rfl
+      simp only [binarysortLoop?, binarysortBindOptionAcross_eq_bind,
+        eraseOccurrenceMergeState_key_compare, hcompare,
+        eraseOccurrenceComparator_occurrenceComparator]
+      refine eraseOccurrenceIf ?_ rfl
+      refine eraseOccurrenceBind (eraseOccurrenceSlice_read slice _) fun pivot => ?_
+      rw [eraseOccurrenceBinarysortSearch]
+      refine eraseOccurrenceBindUnchanged fun search => ?_
+      refine eraseOccurrenceIf rfl ?_
+      refine eraseOccurrenceBind (eraseOccurrenceSlice_memmove slice _ _ _) fun moved => ?_
+      exact eraseOccurrenceBind (eraseOccurrenceSlice_write moved _ pivot)
+        fun inserted => ih inserted (ok + 1)
 
 @[simp]
 theorem eraseOccurrenceBinarysort (lt : BoolComparator alpha)
@@ -1094,12 +933,8 @@ theorem eraseOccurrenceBinarysort (lt : BoolComparator alpha)
       (binarysort? state slice base n ok).map
         eraseOccurrenceBinarysortResult := by
   unfold binarysort?
-  by_cases hvalid : 1 ≤ n ∧ ok ≤ n ∧ n ≤ MAX_MINRUN.toNat
-  · rw [if_pos hvalid, if_pos hvalid]
-    split <;>
-      apply eraseOccurrenceBinarysortLoop lt n state slice base n <;>
-      exact hcompare
-  · simp [hvalid]
+  refine eraseOccurrenceIf ?_ rfl
+  exact eraseOccurrenceBinarysortLoop lt n state slice base n _ hcompare
 
 
 end CPythonListsort

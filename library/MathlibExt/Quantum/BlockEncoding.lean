@@ -249,74 +249,12 @@ theorem projEncoding_mem_unitaryGroup {P : Matrix ι ι ℂ} (hP : IsStarProject
   ext p q
   obtain ⟨a, i⟩ := p
   obtain ⟨b, j⟩ := q
-  show (∑ x : Fin 2 × ι, (projEncoding P) (a, i) x * (projEncoding P) x (b, j)) =
-    (1 : Matrix (Fin 2 × ι) (Fin 2 × ι) ℂ) (a, i) (b, j)
-  rw [Fintype.sum_prod_type]
-  fin_cases a <;> fin_cases b
-  · show (∑ c : Fin 2, ∑ k : ι,
-        (if (0 : Fin 2) = c then P i k else (1 - P) i k) *
-        (if c = (0 : Fin 2) then P k j else (1 - P) k j)) =
-        (if ((0 : Fin 2), i) = ((0 : Fin 2), j) then (1 : ℂ) else 0)
-    rw [Fin.sum_univ_two]
-    simp only [eq_self_iff_true, ite_true, h01, h10, ite_false]
-    simp only [← Matrix.mul_apply, hPP, hQQ]
-    by_cases h : i = j
-    · rw [h]
-      show P j j + (1 - P) j j = (if ((0 : Fin 2), j) = ((0 : Fin 2), j) then (1 : ℂ) else 0)
-      rw [ite_eq_left rfl]
-      show P j j + ((if j = j then (1 : ℂ) else 0) - P j j) = 1
-      rw [ite_eq_left rfl]
-      ring
-    · show P i j + (1 - P) i j = (if ((0 : Fin 2), i) = ((0 : Fin 2), j) then (1 : ℂ) else 0)
-      have hne : ((0 : Fin 2), i) ≠ ((0 : Fin 2), j) := fun he => h (congrArg Prod.snd he)
-      rw [ite_eq_right hne]
-      show P i j + ((if i = j then (1 : ℂ) else 0) - P i j) = 0
-      rw [ite_eq_right h]
-      ring
-  · show (∑ c : Fin 2, ∑ k : ι,
-        (if (0 : Fin 2) = c then P i k else (1 - P) i k) *
-        (if c = (1 : Fin 2) then P k j else (1 - P) k j)) =
-        (if ((0 : Fin 2), i) = ((1 : Fin 2), j) then (1 : ℂ) else 0)
-    have hne : ((0 : Fin 2), i) ≠ ((1 : Fin 2), j) := fun he => h01 (congrArg Prod.fst he)
-    rw [ite_eq_right hne]
-    rw [Fin.sum_univ_two]
-    simp only [eq_self_iff_true, ite_true, h01, h10, ite_false]
-    simp only [← Matrix.mul_apply, hPQ, hQP]
-    show (0 : Matrix ι ι ℂ) i j + (0 : Matrix ι ι ℂ) i j = (0 : ℂ)
-    show (0 : ℂ) + (0 : ℂ) = (0 : ℂ)
-    exact add_zero _
-  · show (∑ c : Fin 2, ∑ k : ι,
-        (if (1 : Fin 2) = c then P i k else (1 - P) i k) *
-        (if c = (0 : Fin 2) then P k j else (1 - P) k j)) =
-        (if ((1 : Fin 2), i) = ((0 : Fin 2), j) then (1 : ℂ) else 0)
-    have hne : ((1 : Fin 2), i) ≠ ((0 : Fin 2), j) := fun he => h10 (congrArg Prod.fst he)
-    rw [ite_eq_right hne]
-    rw [Fin.sum_univ_two]
-    simp only [eq_self_iff_true, ite_true, h01, h10, ite_false]
-    simp only [← Matrix.mul_apply, hPQ, hQP]
-    show (0 : Matrix ι ι ℂ) i j + (0 : Matrix ι ι ℂ) i j = (0 : ℂ)
-    show (0 : ℂ) + (0 : ℂ) = (0 : ℂ)
-    exact add_zero _
-  · show (∑ c : Fin 2, ∑ k : ι,
-        (if (1 : Fin 2) = c then P i k else (1 - P) i k) *
-        (if c = (1 : Fin 2) then P k j else (1 - P) k j)) =
-        (if ((1 : Fin 2), i) = ((1 : Fin 2), j) then (1 : ℂ) else 0)
-    rw [Fin.sum_univ_two]
-    simp only [eq_self_iff_true, ite_true, h01, h10, ite_false]
-    simp only [← Matrix.mul_apply, hPP, hQQ]
-    by_cases h : i = j
-    · rw [h]
-      show (1 - P) j j + P j j = (if ((1 : Fin 2), j) = ((1 : Fin 2), j) then (1 : ℂ) else 0)
-      rw [ite_eq_left rfl]
-      show ((if j = j then (1 : ℂ) else 0) - P j j) + P j j = 1
-      rw [ite_eq_left rfl]
-      ring
-    · show (1 - P) i j + P i j = (if ((1 : Fin 2), i) = ((1 : Fin 2), j) then (1 : ℂ) else 0)
-      have hne : ((1 : Fin 2), i) ≠ ((1 : Fin 2), j) := fun he => h (congrArg Prod.snd he)
-      rw [ite_eq_right hne]
-      show ((if i = j then (1 : ℂ) else 0) - P i j) + P i j = 0
-      rw [ite_eq_right h]
-      ring
+  rw [Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two]
+  simp only [projEncoding, Matrix.of_apply]
+  fin_cases a, b <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, h01, h10, ↓reduceIte,
+      ← Matrix.mul_apply, hPP, hPQ, hQP, hQQ] <;>
+    simp [Matrix.one_apply]
 
 /-- Scaled projections: `α • P` has the `(α, 1, 0)` encoding `projEncoding P`. -/
 theorem isBlockEncoding_smul_projection {P : Matrix ι ι ℂ} (hP : IsStarProjection P)

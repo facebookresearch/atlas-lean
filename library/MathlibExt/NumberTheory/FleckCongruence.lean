@@ -25,7 +25,8 @@ $X-1$ is why each further block of $p-1$ powers gives another factor of $p$.
 
 ## References
 
-* A. Granville, *Binomial coefficients modulo prime powers*, §1, manuscript p. 5, (12).
+* A. Granville, *Arithmetic Properties of Binomial Coefficients I: Binomial Coefficients
+  modulo prime powers*, §1, (1.12).
 -/
 
 namespace Nat
@@ -74,15 +75,14 @@ private lemma fleck_power (hX : X ^ p = 1) (q : ℕ) :
 
 end Ring
 
-/-- **Fleck's congruence.** Let $p$ be prime, $0\le j<p$, and $n>p-1$. Then
+/-- **Fleck's congruence.** Let $p$ be prime and $j,n$ be natural numbers with $n>p-1$. Then
 $p^{\lfloor(n-1)/(p-1)\rfloor}$ divides the sum of $(-1)^k\binom nk$ over the integers
 $0\le k\le n$ with $k\equiv j\pmod p$.
 
-The bound $j<p$ selects the standard representative of the residue class; the proof does not use
-this bound.
-
-Source: A. Granville, [*Binomial coefficients modulo prime powers*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/granville-ocr.pdf), §1, p. 5, equation (12). -/
-public theorem fleck_dvd_sum_choose {p : ℕ} (hp : p.Prime) {j n : ℕ} (_hj : j < p)
+Source: A. Granville, *Arithmetic Properties of Binomial Coefficients I: Binomial Coefficients
+modulo prime powers*, [§1, equation (1.12)](https://www.cecm.sfu.ca/organics/papers/granville/paper/binomial/html/node2.html),
+uses $0\le j<p$. The congruence for every natural representative $j$ is proved here. -/
+public theorem fleck_dvd_sum_choose {p : ℕ} (hp : p.Prime) {j n : ℕ}
     (hn : p - 1 < n) : (p : ℤ)^((n-1)/(p-1)) ∣
       ∑ k ∈ (range (n+1)).filter (fun k => k ≡ j [MOD p]), (-1 : ℤ)^k * n.choose k := by
   let X : AddMonoidAlgebra ℤ (ZMod p) := AddMonoidAlgebra.single 1 1

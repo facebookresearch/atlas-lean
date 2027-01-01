@@ -11,7 +11,9 @@ public import Mathlib.Topology.Instances.Matrix
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIteration
 import Mathlib.Dynamics.FixedPoints.Topology
+import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Order.MonotoneConvergence
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -23,8 +25,17 @@ lies in $(0,\sqrt 3)$, then the Newton–Schulz iterates of `X` converge to the 
 `X.polarFactor`, which equals `U * Vᵀ`. This includes the case where the number of columns
 `r` is zero.
 
-See Bernstein and Newhouse, *Old Optimizer, New Norm*, arXiv:2409.20325v2, Appendix A,
-equations (36)–(37), for Newton–Schulz and its convergence interval.
+Outside the sufficient interval, we exhibit one scalar orbit that reaches $1$ in two steps
+and another that converges to $-1$. Both examples are deduced here from the cubic.
+
+## References
+
+* [J. Bernstein and L. Newhouse, *Old Optimizer, New Norm: An Anthology*
+  (Appendix A, equations (36)–(37))][bernstein2024oldoptimizer] for the cubic and its
+  sufficient convergence interval.
+* [N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express: Optimal Matrix Sign
+  Methods and Their Application to the Muon Algorithm* (§2)][amsel2026polarexpress] for
+  the action of odd polynomials on singular values.
 -/
 
 namespace Matrix
@@ -75,6 +86,35 @@ private lemma newtonSchulz_tendsto_of_mem_Ioo (x : ℝ) (hx : x ∈ Ioo 0 (Real.
     (polarNewtonSchulzScalar_mem_Ioc hx.1 hx.2)
   apply (tendsto_add_atTop_iff_nat 1).mp
   simpa only [Nat.add_comm, iterate_succ_apply] using ht
+
+/-- The interval $(0,\sqrt 3)$ is sufficient, not necessary, for the scalar cubic iteration
+to converge to $1$. An initial $x>\sqrt 3$ with $x^3-3x-4=0$ maps to $-2$ and then to $1$.
+In contrast, $9/5$ maps to $-27/125$ and converges to $-1$, by oddness and the positive basin.
+Both examples follow from the scalar Newton–Schulz formula. -/
+public theorem polarNewtonSchulzScalar_outside_basin :
+    (∃ x : ℝ, Real.sqrt 3 < x ∧ x ^ 3 - 3 * x - 4 = 0 ∧
+      polarNewtonSchulzScalar x = -2 ∧ (polarNewtonSchulzScalar^[2]) x = 1) ∧
+    Tendsto (fun k : ℕ => (polarNewtonSchulzScalar^[k]) (9 / 5)) atTop (𝓝 (-1 : ℝ)) := by
+  constructor
+  · have hc : Continuous polarNewtonSchulzScalar :=
+      ((continuous_const.mul continuous_id).sub (continuous_id.pow 3)).div_const 2
+    obtain ⟨x, hx, hstep⟩ := intermediate_value_Icc' (by norm_num : (2 : ℝ) ≤ 3) hc.continuousOn
+      (show (-2 : ℝ) ∈ Icc (polarNewtonSchulzScalar 3) (polarNewtonSchulzScalar 2) by
+        norm_num [mem_Icc, polarNewtonSchulzScalar])
+    have hsqrt : Real.sqrt 3 < 2 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+    refine ⟨x, hsqrt.trans_le hx.1, ?_, hstep, ?_⟩
+    · unfold polarNewtonSchulzScalar at hstep
+      linarith only [hstep]
+    · change polarNewtonSchulzScalar (polarNewtonSchulzScalar x) = 1
+      rw [hstep]
+      norm_num [polarNewtonSchulzScalar]
+  · have hpos := newtonSchulz_tendsto_of_mem_Ioc (27 / 125) (by norm_num [mem_Ioc])
+    have hneg : Function.Commute polarNewtonSchulzScalar Neg.neg := polarNewtonSchulzScalar_neg
+    apply (tendsto_add_atTop_iff_nat 1).mp
+    change Tendsto (fun k : ℕ => (polarNewtonSchulzScalar^[k]) (polarNewtonSchulzScalar (9 / 5)))
+      atTop _
+    rw [show polarNewtonSchulzScalar (9 / 5) = -(27 / 125) by norm_num [polarNewtonSchulzScalar]]
+    exact hpos.neg.congr fun k => (hneg.iterate_left k (27 / 125)).symm
 
 private lemma newtonSchulz_tendsto_compact_product {m n r : ℕ}
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ)

@@ -36,7 +36,7 @@ private theorem hsq' (y : ℝ) : HasFDerivAt sq' (sq'' y) y := by
 
 -- `y ↦ y²` is convex, from its Hessian `2 ≥ 0`.
 example : ConvexOn ℝ Set.univ (fun x : ℝ => x ^ 2) :=
-  convexOn_of_hessian_nonneg isOpen_univ convex_univ (fun y _ => hsq y) (fun y _ => hsq' y)
+  convexOn_of_hessian_nonneg convex_univ (fun y _ => hsq y) (fun y _ => hsq' y)
     (fun y _ v => by
       change 0 ≤ ((ContinuousLinearMap.id ℝ ℝ).smulRight ((2 : ℝ) • ContinuousLinearMap.id ℝ ℝ)
         v) v
@@ -47,7 +47,7 @@ example : ConvexOn ℝ Set.univ (fun x : ℝ => x ^ 2) :=
 example : ¬ ConvexOn ℝ Set.univ (fun x : ℝ => -x ^ 2) := by
   intro h
   have hneg := hessian_nonneg_of_convexOn (f' := fun y => -sq' y) (f'' := fun y => -sq'' y)
-    isOpen_univ h (fun z _ => (hsq z).neg) (Set.mem_univ 0) (hsq' 0).neg 1
+    ⟨0, by simp⟩ h (fun z _ => (hsq z).neg) (Set.mem_univ 0) (hsq' 0).neg 1
   change 0 ≤ (-((ContinuousLinearMap.id ℝ ℝ).smulRight ((2 : ℝ) • ContinuousLinearMap.id ℝ ℝ))
     1) 1 at hneg
   simp at hneg

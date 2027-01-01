@@ -1,12 +1,14 @@
 # Maximum-likelihood degree of Brownian motion tree models on star trees and root invariance
 
-**Model.** Let $\mathcal{T}$ be a rooted phylogenetic tree with leaves $1,\ldots,n$ and nonnegative edge lengths $t_e$. The *Brownian motion tree (BMT) model* is the Gaussian model of trait values at the leaves under Brownian motion along $\mathcal{T}$: the covariance matrix $\Sigma$ has
+**Model.** Let $\mathcal{T}$ be a phylogenetic tree with observed leaves $1,\ldots,n$ ($n\ge 1$), an extra leaf $0$ as root $\rho$, and nonnegative edge lengths $t_e$. Each internal vertex has degree at least three. The *Brownian motion tree (BMT) model* is the Gaussian model of trait values at the observed leaves under Brownian motion along $\mathcal{T}$: the covariance matrix $\Sigma$ has
 
 $$\Sigma_{ij} = \sum_{e \in \mathrm{path}(\rho,\ \mathrm{mrca}(i,j))} t_e ,$$
 
-the length shared by the root-to-leaf paths of $i$ and $j$. Equivalently one adds the root as an extra leaf $0$ and parametrizes the concentration matrix $K = \Sigma^{-1}$ by edge parameters $\theta_e$. The *ML degree* is the number of complex critical points of the log-likelihood $\ell(K\mid S) = \log\det K - \operatorname{tr}(SK)$ on the model for a generic sample covariance $S$.
+the length shared by the root-to-leaf paths of $i$ and $j$. The *ML degree* counts the distinct invertible complex critical matrices of $\ell(K\mid S)=\log\det K-\operatorname{tr}(SK)$ on the model, with $K=\Sigma^{-1}$ and variations in all complex edge lengths. The count is taken for generic symmetric sample covariance $S$, meaning on a nonempty Zariski open subset of the complex symmetric matrices.
 
-**Theorem (star trees).** The ML degree of the BMT model on the star tree with $n+1$ leaves (root included as leaf $0$) is
+**Path coordinates.** The concentration parametrization uses complex edge parameters $\theta_e$. Set $p_{ij}=\prod_{e\in i\leadsto j}\theta_e$ for distinct leaves, including leaf $0$. The matrix $K_{\mathcal T}(\theta)=(k_{ij})_{i,j=1}^n$ has $k_{ij}=-p_{ij}$ for $i\ne j$ and $\sum_j k_{ij}=p_{0i}$. Its image has the same Zariski closure as the concentrations of the Gaussian model.
+
+**Theorem (star trees).** The ML degree of the BMT model on the star tree with $n+1$ leaves ($n\ge 2$, root included as leaf $0$) is
 
 $$2^{n+1} - 2(n+1) - 1 .$$
 
@@ -16,15 +18,11 @@ $$2^{n+1} - 2(n+1) - 1 .$$
 
 $$\det K_{\mathcal{T}}(\theta) = \Big(\prod_{e} \theta_e\Big)\prod_{v\ \mathrm{internal}}\Big(\sum_{\ell\ \mathrm{leaf}}\ \prod_{e \in v \leadsto \ell}\theta_e\Big)^{\deg(v)-2};$$
 
-for the star tree this is $\prod_{i=0}^n\theta_i\,\big(\sum_{i=0}^n\theta_i\big)^{n-1}$, and the score equations read
+for the star tree with $n\ge 2$ this is $\prod_{i=0}^n\theta_i\,\big(\sum_{i=0}^n\theta_i\big)^{n-1}$. For any symmetric complex $S=(s_{ij})$, when each $\theta_i$ and their sum are nonzero, the score equations read
 
-$$\frac{1}{\theta_i} + \frac{n-1}{\theta_0+\cdots+\theta_n} - \sum_{j\ne i} c_{ij}\theta_j = 0,\qquad i = 0,\ldots,n,$$
+$$\frac{\partial\ell}{\partial\theta_i}=\frac{1}{\theta_i} + \frac{n-1}{\theta_0+\cdots+\theta_n} - \sum_{j\ne i} c_{ij}\theta_j = 0,\qquad i = 0,\ldots,n,$$
 
-with $c_{0j} = c_{j0} = s_{jj}$ and $c_{ij} = s_{ii}+s_{jj}-2s_{ij}$ for $i, j > 0$.
-
-## Expansion
-
-In the coordinates $p_{ij} = -k_{ij}$ ($i,j>0$) and $p_{0i} = \sum_j k_{ij}$, the model is toric: $p_{ij}$ is the product of edge parameters along the path from $i$ to $j$, symmetric in all $n+1$ leaves including the root, which is why the ML degree depends only on the unrooted topology. The path map is $2^{\#\mathrm{internal}}$-to-one, so critical points can be counted in $\theta$ coordinates and divided by that factor. For the star tree the score equations are counted by a Bézout bound minus the solutions at infinity and on coordinate hyperplanes, whose multiplicities are computed by standard monomials in local rings, leaving $2^{n+1}-2(n+1)-1$.
+with $c_{0j} = c_{j0} = s_{jj}$ for $j>0$ and $c_{ij} = s_{ii}+s_{jj}-2s_{ij}$ for $i, j > 0$.
 
 ## Sources
 

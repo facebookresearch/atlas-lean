@@ -98,11 +98,6 @@ private theorem deriv_cos_x1 (A k l ω y τ u : ℝ) :
       (-A * k) * Real.sin (k * u + l * y - ω * τ) :=
   deriv_const_mul_cos_comp (phase_hasDerivAt_x k l ω y τ u) A
 
-private theorem deriv_cos_y1 (A k l ω x τ v : ℝ) :
-    deriv (fun v' => A * Real.cos (k * x + l * v' - ω * τ)) v =
-      (-A * l) * Real.sin (k * x + l * v - ω * τ) :=
-  deriv_const_mul_cos_comp (phase_hasDerivAt_y k l ω x τ v) A
-
 /-- If `φ` has derivative `c` at every point, then
 `d²/ds² (A cos (φ s)) = -A c² cos (φ s)` at every `s`. -/
 private theorem deriv_deriv_const_mul_cos_comp {φ : ℝ → ℝ} {c : ℝ}

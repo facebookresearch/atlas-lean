@@ -32,7 +32,7 @@ namespace MetaMathlibExt
 
 open Real Filter Topology
 
-private lemma alternating_eq {q m : ℕ} (hq : Even q) (hq0 : q ≠ 0) (hm : 1 ≤ m) :
+private lemma alternating_eq {q m : ℕ} (hq : Even q) :
     (∑ l ∈ Finset.Icc 1 m,
       ((∫ x in (((l : ℝ) - 1) * π / ((2 * m + 1 : ℝ) - 1))..((l : ℝ) * π / ((2 * m + 1 : ℝ) + 1)),
           (cos (q * x) - cos (q * (2 * m + 1 : ℝ) * x))) -
@@ -43,6 +43,16 @@ private lemma alternating_eq {q m : ℕ} (hq : Even q) (hq0 : q ≠ 0) (hm : 1 �
           cot ((q * π / 2) / ((2 * m + 1 : ℝ) - 1)) +
           (1 / (2 * m + 1 : ℝ) + 1) *
           cot ((q * π / 2) / ((2 * m + 1 : ℝ) + 1))) := by
+  rcases eq_or_ne q 0 with rfl | hq0
+  · simp
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · split_ifs with h4
+    · simp
+    · obtain ⟨j, rfl⟩ : ∃ j, q = 4 * j + 2 := ⟨q / 4, by rcases hq with ⟨r, hr⟩; omega⟩
+      have hc : cos ((4 * (j : ℝ) + 2) * π / 2 / (1 + 1)) = 0 := by
+        rw [Real.cos_eq_zero_iff]
+        exact ⟨j, by push_cast; ring⟩
+      simp [Real.cot_eq_cos_div_sin, hc]
   let k : ℝ := 2 * m + 1
   let F (x : ℝ) := sin (q * x) / q - sin (q * k * x) / (q * k)
   let A (l : ℕ) := F (l * π / (k + 1))
@@ -161,14 +171,12 @@ public theorem tendsto_sum_integral_cos_sub_cos_odd_even {q : ℕ} (hq : Even q)
         ∫ x in ((l : ℝ) * π / ((2 * m + 1 : ℝ) + 1))..((l : ℝ) * π / ((2 * m + 1 : ℝ) - 1)),
           (cos (q * x) - cos (q * (2 * m + 1 : ℝ) * x)))) atTop
       (𝓝 (if q % 4 = 0 then 0 else 16 / ((q : ℝ) ^ 2 * π))) := by
-  by_cases hq0 : q = 0
-  · simp [hq0]
   by_cases hmod : q % 4 = 0
   · rw [ite_eq_left hmod]
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with m hm
-    rw [alternating_eq hq hq0 hm, ite_eq_left hmod]
+    refine tendsto_const_nhds.congr fun m => ?_
+    rw [alternating_eq hq, ite_eq_left hmod]
   · rw [ite_eq_right hmod]
+    have hq0 : q ≠ 0 := by rintro rfl; exact hmod rfl
     have hqR : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hq0
     have hx : (q : ℝ) * π / 2 ≠ 0 := by positivity
     have hodd : Tendsto (fun m : ℕ => 2 * m + 1) atTop atTop :=
@@ -177,9 +185,8 @@ public theorem tendsto_sum_integral_cos_sub_cos_odd_even {q : ℕ} (hq : Even q)
     simp only [Function.comp_apply, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one] at h
     rw [show (2 / (q : ℝ)) * (4 / (q * π / 2)) = 16 / ((q : ℝ) ^ 2 * π) by
       field_simp; ring] at h
-    refine h.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with m hm
-    rw [alternating_eq hq hq0 hm, ite_eq_right hmod]
+    refine h.congr fun m => ?_
+    rw [alternating_eq hq, ite_eq_right hmod]
 
 end
 

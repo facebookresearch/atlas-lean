@@ -31,9 +31,12 @@ namespace MathlibExt.Analysis.FlatLittlewood
 open Real Finset
 open MathlibExt.Combinatorics.Discrepancy
 
-private theorem norm_exp_sub_sum_le {t : ℝ} (ht : |t| ≤ 1 / 4) {n : ℕ} (hn : 1 ≤ n) :
+private theorem norm_exp_sub_sum_le {t : ℝ} (ht : |t| ≤ 1 / 4) {n : ℕ} :
     ‖Complex.exp (t * Complex.I) - ∑ ℓ ∈ range n, ((t : ℂ) * Complex.I) ^ ℓ / ℓ.factorial‖ ≤
       2 * (1 / 4) ^ n := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn'
+  · norm_num [Complex.norm_exp_ofReal_mul_I]
+  have hn : 1 ≤ n := by omega
   have hnorm : ‖(t : ℂ) * Complex.I‖ = |t| := by
     rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
   have hle : ‖(t : ℂ) * Complex.I‖ ≤ 1 := by rw [hnorm]; linarith
@@ -81,10 +84,11 @@ private theorem re_im_mul_exp (r φ : ℝ) :
 
 /-- **Rounding an odd sine polynomial to signs (a form of Balister et al., Lemmas 5.4 and 5.5; the
 version for an arbitrary $x_0$ with an unspecified constant $E$ is derived here).** There is
-$E \ge 0$ such that for every $n \ge 1$ and every $x_0 \in [-1, 1]^n$ some $x \in \{-1, 1\}^n$ has
+$E \ge 0$ such that for every $n$ and every $x_0 \in [-1, 1]^n$ some $x \in \{-1, 1\}^n$ has
 $\left|\sum_{j < n} (x_j - x_{0,j}) \sin((2j + 1)\theta)\right| \le E\sqrt n$ for all
-$\theta \in [0, \pi/2]$. -/
-theorem exists_sign_close : ∃ E : ℝ, 0 ≤ E ∧ ∀ n : ℕ, 1 ≤ n →
+$\theta \in [0, \pi/2]$. For $n = 0$ the sum
+is empty. -/
+theorem exists_sign_close : ∃ E : ℝ, 0 ≤ E ∧ ∀ n : ℕ,
     ∀ x₀ : Fin n → ℝ, (∀ j, |x₀ j| ≤ 1) → ∃ x : Fin n → ℝ, (∀ j, x j = 1 ∨ x j = -1) ∧
       ∀ θ : ℝ, 0 ≤ θ → θ ≤ π / 2 →
         |∑ j : Fin n, (x j - x₀ j) * sin ((2 * (j : ℝ) + 1) * θ)| ≤ E * √n := by
@@ -98,7 +102,10 @@ theorem exists_sign_close : ∃ E : ℝ, 0 ≤ E ∧ ∀ n : ℕ, 1 ≤ n →
   set C : ℝ := A * κ + 1 + D with hC
   have hκ0 : 0 ≤ κ := by positivity
   have hC0 : 0 ≤ C := by positivity
-  refine ⟨4 * A + 4 * C + 4, by positivity, fun n hn x₀ hx₀ => ?_⟩
+  refine ⟨4 * A + 4 * C + 4, by positivity, fun n x₀ hx₀ => ?_⟩
+  rcases Nat.eq_zero_or_pos n with rfl | hn'
+  · exact ⟨x₀, fun j => j.elim0, fun θ _ _ => by simp⟩
+  have hn : 1 ≤ n := by omega
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   have hn0' : (n : ℝ) ≠ 0 := hn0.ne'
   -- frequencies, grid points and the constraint vectors
@@ -284,7 +291,7 @@ theorem exists_sign_close : ∃ E : ℝ, 0 ≤ E ∧ ∀ n : ℕ, 1 ≤ n →
       _ ≤ (1 / 4) ^ ℓ := pow_le_pow_left₀ (by positivity) hδ1 ℓ
   have hR : ∀ j, ‖R j‖ ≤ 2 * (1 / 4) ^ n := fun j => by
     simp only [hRdef]
-    apply norm_exp_sub_sum_le _ hn
+    apply norm_exp_sub_sum_le
     rw [abs_of_nonneg (mul_nonneg (hm0 j) hδ0)]
     have := mul_le_mul_of_nonneg_right (hm1 j) hδ0
     linarith

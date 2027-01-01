@@ -3,7 +3,7 @@
 - [Perron's irreducibility criterion](perron-irreducible.md)
 - [Irreducibility of polynomials with coefficients in an arithmetic progression](arith-prog-poly-irreducible.md)
 - [The arithmetic-progression quartic is not a product of two quadratics](arith-prog-poly-four-not-mul-quadratics.md)
-- [Irreducibility when $d$ has a primitive-root prime factor](arith-prog-poly-irreducible-of-primitive.md)
+- [Irreducibility when $d$ has a primitive-root divisor](arith-prog-poly-irreducible-of-primitive.md)
 - [The arithmetic-progression polynomial times $(x - 1)^2$](arith-prog-poly-mul-sub-one-sq.md)
 - [Power identity at the roots of an arithmetic-progression polynomial](arith-prog-poly-root-pow-eq.md)
 - [The auxiliary equation has a unique positive root, which exceeds $1$](arith-prog-poly-eq3-exists-unique-pos.md)

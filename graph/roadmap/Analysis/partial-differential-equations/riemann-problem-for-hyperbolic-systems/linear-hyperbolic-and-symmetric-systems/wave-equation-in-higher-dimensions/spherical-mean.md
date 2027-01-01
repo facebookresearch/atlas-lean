@@ -8,7 +8,9 @@ $$
 
 whenever the integrand is integrable. For $r\ne0$ this averages $h$ over the sphere of radius $|r|$ about $x$, with total weight one; $M_0h(x)=h(x)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Unit sphere in Euclidean space](../../../../../Topology/manifolds-geometric-topology/annulus-theorem/sph.md)
 - [Surface measure on the boundary](../../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)

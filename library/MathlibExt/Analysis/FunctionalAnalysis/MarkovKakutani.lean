@@ -22,17 +22,6 @@ open Set
 
 namespace MathlibExt.Analysis.FunctionalAnalysis.MarkovKakutani
 
-private theorem affSubAux
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (T : E →ᴬ[ℝ] E) (x y : E) :
-    T x - T y = T.toAffineMap.linear (x - y) := by
-  have h := AffineMap.map_vadd T.toAffineMap y (x - y)
-  simp only [vadd_eq_add, sub_add_cancel] at h
-  have h2 : T.toAffineMap x - T.toAffineMap y = T.toAffineMap.linear (x - y) := by
-    rw [h]
-    exact add_sub_cancel_right _ _
-  exact h2
-
 private theorem convexFixAux
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (T : E →ᴬ[ℝ] E) : Convex ℝ {x : E | T x = x} := by

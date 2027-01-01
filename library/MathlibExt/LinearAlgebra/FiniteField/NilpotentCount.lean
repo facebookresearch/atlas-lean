@@ -10,6 +10,7 @@ module
 
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RingTheory.Nilpotent.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -30,6 +31,10 @@ decomposition splits any endomorphism into its nilpotent and invertible parts. C
 parts, and counting the ways to choose bases of their complementary spaces, gives the identity
 $q^{n^2}/G_n = \sum_{k=0}^n N_k/G_k$. Subtracting the identity in consecutive dimensions
 yields the Fine–Herstein formula without enumerating similarity classes.
+
+For a pair satisfying $AB=BA=0$, the other operator vanishes on each invertible Fitting summand.
+Splitting first for $A$ and then for $B$ gives a convolution relating all such pairs to those
+for which both operators are nilpotent.
 -/
 
 open Module LinearMap
@@ -470,5 +475,279 @@ public theorem natCard_isNilpotent (K : Type*) [Field K] [Finite K] (n : ℕ) :
     (fun x => (IsNilpotent.map_iff (f := e) e.injective).symm)
   exact (Nat.card_congr f).trans (by
     simpa using Module.End.natCard_isNilpotent K (Fin n → K))
+
+end Matrix
+
+namespace FiniteNilpotentCount
+
+variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
+
+-- The flag lets the same Fitting argument keep, or omit, nilpotence of the second member.
+private abbrev Partner {R : Type*} [Semiring R] (j : Bool) (A : R) :=
+  {B : R // A * B = 0 ∧ B * A = 0 ∧ (j = true → IsNilpotent B)}
+private abbrev Pairs (R : Type*) [Semiring R] (i j : Bool) :=
+  {p : R × R // p.1 * p.2 = 0 ∧ p.2 * p.1 = 0 ∧
+    (i = true → IsNilpotent p.1) ∧ (j = true → IsNilpotent p.2)}
+
+private def pairsEquiv {R S : Type*} [Semiring R] [Semiring S] (e : R ≃+* S) (i j : Bool) :
+    Pairs R i j ≃ Pairs S i j :=
+  (e.toEquiv.prodCongr e.toEquiv).subtypeEquiv fun p => by
+    change _ ↔ e p.1 * e p.2 = 0 ∧ e p.2 * e p.1 = 0 ∧
+      (i = true → IsNilpotent (e p.1)) ∧ (j = true → IsNilpotent (e p.2))
+    simp only [← map_mul, map_eq_zero_iff e e.injective, IsNilpotent.map_iff e.injective]
+
+private def partnersEquiv {R S : Type*} [Semiring R] [Semiring S] (e : R ≃+* S) (A : R)
+    (j : Bool) : Partner j A ≃ Partner j (e A) := e.toEquiv.subtypeEquiv fun B => by
+  change _ ↔ e A * e B = 0 ∧ e B * e A = 0 ∧ (j = true → IsNilpotent (e B))
+  simp only [← map_mul, map_eq_zero_iff e e.injective, IsNilpotent.map_iff e.injective]
+
+private def pad (D : End K V) : End K (V × W) := D.prodMap 0
+
+private lemma nil_pad (D : End K V) : IsNilpotent (pad (W := W) D) ↔ IsNilpotent D := by
+  have hp (k : ℕ) : (pad (W := W) D) ^ (k + 1) = (D ^ (k + 1)).prodMap 0 := by
+    induction k with
+    | zero => simp [pad]
+    | succ k ih => rw [pow_succ _ (k + 1), ih, pad, prodMap_mul, mul_zero, ← pow_succ]
+  constructor
+  · rintro ⟨k, hk⟩
+    have h : (D ^ (k + 1)).prodMap (0 : End K W) = 0 := by rw [← hp, pow_succ, hk, zero_mul]
+    exact ⟨k + 1, LinearMap.ext fun x => congrArg Prod.fst (LinearMap.congr_fun h (x, 0))⟩
+  · rintro ⟨k, hk⟩; exact ⟨k + 1, by rw [hp, pow_succ, hk, zero_mul, prodMap_zero]⟩
+
+/-- The other operator is supported on the first summand: the two zero products kill its
+second row and its second column, respectively. -/
+private def blockPartner (A : End K V) (g : W ≃ₗ[K] W) (j : Bool) :
+    Partner j A ≃ Partner j (A.prodMap g.toLinearMap) := by
+  let small (B : End K (V × W)) := fst K V W ∘ₗ B ∘ₗ inl K V W
+  have recover (B : Partner j (A.prodMap g.toLinearMap)) : pad (small B.val) = B.val := by
+    apply LinearMap.ext; rintro ⟨v, w⟩
+    have hz : B.val (0, w) = 0 := by
+      have h := LinearMap.congr_fun B.prop.2.1 (0, g.symm w)
+      change B.val (A 0, g (g.symm w)) = 0 at h; simpa using h
+    have h := congrArg Prod.snd (LinearMap.congr_fun B.prop.1 (v, 0))
+    have hs : (B.val (v, 0)).2 = 0 := g.injective (by simpa using h)
+    have hd : B.val (v, w) = B.val (v, 0) := by
+      conv_lhs => rw [show (v, w) = (v, 0) + (0, w) by simp, map_add, hz, add_zero]
+    rw [hd]; exact Prod.ext rfl hs.symm
+  refine {
+    toFun D := ⟨pad D.val, ?_, ?_, fun hj => (nil_pad D.val).mpr (D.prop.2.2 hj)⟩
+    invFun B := ⟨small B.val, ?_, ?_, fun hj => (nil_pad (W := W) _).mp (recover B ▸ B.prop.2.2 hj)⟩
+    left_inv _ := Subtype.ext (LinearMap.ext fun _ => rfl)
+    right_inv B := Subtype.ext (recover B) }
+  · rw [pad, prodMap_mul, D.prop.1, mul_zero, prodMap_zero]
+  · rw [pad, prodMap_mul, D.prop.2.1, zero_mul, prodMap_zero]
+  · have h := B.prop.1; rw [← recover B, pad, prodMap_mul] at h
+    exact LinearMap.ext fun x => congrArg Prod.fst (LinearMap.congr_fun h (x, 0))
+  · have h := B.prop.2.1; rw [← recover B, pad, prodMap_mul] at h
+    exact LinearMap.ext fun x => congrArg Prod.fst (LinearMap.congr_fun h (x, 0))
+
+private abbrev Decor (s : Spl K V) (j : Bool) :=
+  Pairs (End K s.1.1) true j × (s.1.2 ≃ₗ[K] s.1.2)
+
+private def localDecor (s : Spl K V) (j : Bool) :
+    Decor s j ≃ Σ b : Part s, Partner j b.1.val where
+  toFun z := ⟨(⟨z.1.val.1, z.1.prop.2.2.1 rfl⟩, z.2),
+    ⟨z.1.val.2, z.1.prop.1, z.1.prop.2.1, z.1.prop.2.2.2⟩⟩
+  invFun z := (⟨(z.1.1.val, z.2.val), z.2.prop.1, z.2.prop.2.1, fun _ => z.1.1.prop,
+    z.2.prop.2.2⟩, z.1.2)
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private noncomputable def decoratedEquiv [FiniteDimensional K V] (j : Bool) :
+    (Σ s : Spl K V, Decor s j) ≃ Pairs (End K V) false j := by
+  let F := Equiv.ofBijective (fun d : Σ s : Spl K V, Part s => assemble d.1 d.2)
+    ⟨assemble_injective, assemble_surjective⟩
+  let fiber (d : Σ s : Spl K V, Part s) : Partner j d.2.1.val ≃ Partner j (F d) :=
+    (blockPartner d.2.1.val d.2.2 j).trans
+      (partnersEquiv ((d.1.1.1.prodEquivOfIsCompl d.1.1.2 d.1.2).conjRingEquiv) _ j)
+  let pack : (Σ A : End K V, Partner j A) ≃ Pairs (End K V) false j := {
+    toFun d := ⟨(d.1, d.2.val), d.2.prop.1, d.2.prop.2.1, by simp, d.2.prop.2.2⟩
+    invFun p := ⟨p.val.1, ⟨p.val.2, p.prop.1, p.prop.2.1, p.prop.2.2.2⟩⟩
+    left_inv _ := rfl
+    right_inv _ := rfl }
+  exact (Equiv.sigmaCongrRight fun s => localDecor s j).trans
+    ((Equiv.sigmaAssoc (fun s b => Partner j (b : Part s).1.val)).symm.trans
+      ((Equiv.sigmaCongr F fiber).trans pack))
+
+private noncomputable abbrev mass (K : Type*) [Field K] (i j : Bool) (n : ℕ) : ℚ :=
+  (Nat.card (Pairs (End K (Space K n)) i j) : ℚ) / G K n
+
+private theorem mass_prefix (K : Type*) [Field K] [Finite K] (j : Bool) (n : ℕ) :
+    mass K false j n = ∑ k ∈ Finset.range (n + 1), mass K true j k := by
+  classical
+  let V := Space K n
+  let D (s : Spl K V) := finrank K s.1.1
+  have : Finite (Submodule K V) := Finite.of_injective _ SetLike.coe_injective
+  let _ := Fintype.ofFinite (Spl K V)
+  have (s : Spl K V) : Finite (Decor s j) := by
+    have : Finite (End K s.val.1) := Finite.of_injective _ DFunLike.coe_injective
+    have : Finite (s.val.2 ≃ₗ[K] s.val.2) := Finite.of_injective _ DFunLike.coe_injective
+    infer_instance
+  let N' (k : ℕ) := Nat.card (Pairs (End K (Space K k)) true j)
+  have term (s : Spl K V) {k : ℕ} (hk : D s = k) :
+      Nat.card (Decor s j) = N' k * G K (n - k) := by
+    let l : s.1.1 ≃ₗ[K] Space K k := LinearEquiv.ofFinrankEq _ _ (hk.trans (by simp [Space]))
+    let r : s.1.2 ≃ₗ[K] Space K (n - k) := LinearEquiv.ofFinrankEq _ _ (by
+      have h := Submodule.finrank_add_eq_of_isCompl s.2
+      change finrank K s.1.1 = k at hk; rw [hk] at h
+      simp [V, Space] at h ⊢; omega)
+    exact Nat.card_congr ((pairsEquiv l.conjRingEquiv true j).prodCongr (autEquivOfLinearEquiv r))
+      |>.trans (Nat.card_prod _ _)
+  have hn (s : Spl K V) : D s ∈ Finset.range (n + 1) := by
+    have h := s.1.1.finrank_le; simpa [D, V, Space] using Nat.lt_succ_of_le h
+  have count := (Nat.card_congr (decoratedEquiv (K := K) (V := V) j)).symm
+  rw [Nat.card_sigma, ← Finset.sum_fiberwise_of_maps_to (g := D) (fun s _ => hn s)] at count
+  have byDim (k : ℕ) : ∑ s ∈ Finset.univ.filter (fun s => D s = k), Nat.card (Decor s j) =
+      splitCount K n k * (N' k * G K (n - k)) := by
+    calc
+      _ = ∑ _s ∈ Finset.univ.filter (fun s => D s = k), N' k * G K (n - k) :=
+        Finset.sum_congr rfl fun s hs => term s (Finset.mem_filter.mp hs).2
+      _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, splitCount, Nat.card_eq_fintype_card,
+                    Fintype.card_subtype]; rfl
+  simp_rw [byDim] at count
+  unfold mass
+  rw [count, Nat.cast_sum, div_eq_mul_inv, Finset.sum_mul]
+  apply Finset.sum_congr rfl; intro k hk
+  change _ = (N' k : ℚ) / G K k
+  rw [← div_eq_mul_inv]; push_cast
+  have hf := splitCount_mul_G_mul_G K n k (by simpa using hk)
+  have hf' : (splitCount K n k : ℚ) * G K k * G K (n - k) = G K n := by exact_mod_cast hf
+  apply (div_eq_div_iff (by exact_mod_cast (G_pos K n).ne') (by exact_mod_cast (G_pos K k).ne')).mpr
+  rw [← hf']; ring
+
+end FiniteNilpotentCount
+
+namespace FiniteNilpotentCount
+
+private def swapPairs {R : Type*} [Semiring R] (i j : Bool) : Pairs R i j ≃ Pairs R j i where
+  toFun p := ⟨p.val.swap, p.prop.2.1, p.prop.1, p.prop.2.2.2, p.prop.2.2.1⟩
+  invFun p := ⟨p.val.swap, p.prop.2.1, p.prop.1, p.prop.2.2.2, p.prop.2.2.1⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private lemma prefix_twice (f : ℕ → ℚ) (n : ℕ) :
+    (∑ l ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (l + 1), f k) =
+      ∑ k ∈ Finset.range (n + 1), ((n - k + 1 : ℕ) : ℚ) * f k := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih, Finset.sum_range_succ (f := f), ← add_assoc,
+      ← Finset.sum_add_distrib, Finset.sum_range_succ (f := fun k =>
+      ((n + 1 - k + 1 : ℕ) : ℚ) * f k)]
+    congr 1
+    · apply Finset.sum_congr rfl; intro k hk
+      have h : n + 1 - k + 1 = (n - k + 1) + 1 := by have := Finset.mem_range.mp hk; omega
+      rw [h]; push_cast; ring
+    · simp
+
+private lemma half_prefix (K : Type*) [Field K] [Finite K] (n : ℕ) :
+    mass K true false n = ∑ k ∈ Finset.range (n + 1), mass K true true k := by
+  have h := Nat.card_congr (swapPairs (R := End K (Space K n)) true false)
+  change (_ : ℚ) / _ = _; rw [h]; exact mass_prefix K true n
+
+private lemma mass_zero (K : Type*) [Field K] : mass K false false 0 = 1 := by
+  let V := Space K 0
+  have : Nonempty (Pairs (End K V) false false) := ⟨⟨(0, 0), by simp⟩⟩
+  change (Nat.card (Pairs (End K V) false false) : ℚ) / Nat.card (V ≃ₗ[K] V) = 1
+  simp [Nat.card_unique]
+
+end FiniteNilpotentCount
+
+namespace Matrix
+
+/-- **Normalized count of mutually annihilating matrix pairs.** For a finite field $K$, $t_n$ is
+the number of ordered pairs of $n\times n$ matrices with $AB=BA=0$, divided by $|\mathrm{GL}_n(K)|$.
+
+Source: Y. Huang, *Mutually annihilating matrices, and a Cohen–Lenstra series for the nodal
+singularity*, Journal of Algebra 619 (2023), 26–50,
+[DOI](https://doi.org/10.1016/j.jalgebra.2022.11.021), read in
+[arXiv:2110.15566v3](https://arxiv.org/pdf/2110.15566v3#page=4), (1.14), p. 4. The mass $t_n$
+is the coefficient of $x^n$ on the left. -/
+@[expose] public noncomputable def annihilatingPairMass (K : Type*) [Field K] (n : ℕ) : ℚ :=
+  (Nat.card {p : Matrix (Fin n) (Fin n) K × Matrix (Fin n) (Fin n) K //
+    p.1 * p.2 = 0 ∧ p.2 * p.1 = 0} : ℚ) / Nat.card (Matrix.GeneralLinearGroup (Fin n) K)
+
+/-- **Normalized count of nilpotent mutually annihilating pairs.** For a finite field $K$, $u_n$
+is the number of ordered pairs of nilpotent $n\times n$ matrices with $AB=BA=0$, divided by
+$|\mathrm{GL}_n(K)|$.
+
+Source: Y. Huang, *Mutually annihilating matrices, and a Cohen–Lenstra series for the nodal
+singularity*, Journal of Algebra 619 (2023), 26–50,
+[DOI](https://doi.org/10.1016/j.jalgebra.2022.11.021), read in
+[arXiv:2110.15566v3](https://arxiv.org/pdf/2110.15566v3#page=4), (1.15), p. 4. The mass $u_n$
+is the coefficient of $x^n$ on the left. -/
+@[expose] public noncomputable def nilpotentAnnihilatingPairMass (K : Type*) [Field K]
+    (n : ℕ) : ℚ :=
+  (Nat.card {p : Matrix (Fin n) (Fin n) K × Matrix (Fin n) (Fin n) K //
+    p.1 * p.2 = 0 ∧ p.2 * p.1 = 0 ∧ IsNilpotent p.1 ∧ IsNilpotent p.2} : ℚ) /
+    Nat.card (Matrix.GeneralLinearGroup (Fin n) K)
+
+open FiniteNilpotentCount
+
+private theorem masses_matrix (K : Type*) [Field K] (n : ℕ) :
+    annihilatingPairMass K n = mass K false false n ∧
+    nilpotentAnnihilatingPairMass K n = mass K true true n := by
+  let M := Matrix (Fin n) (Fin n) K
+  let e := (Matrix.toLinAlgEquiv' (R := K) (n := Fin n)).toRingEquiv
+  let g := (Matrix.GeneralLinearGroup.toLin (n := Fin n) (R := K)).trans
+    (LinearMap.GeneralLinearGroup.generalLinearEquiv K (Space K n))
+  have hG := Nat.card_congr g.toEquiv
+  have a : {p : M × M // p.1 * p.2 = 0 ∧ p.2 * p.1 = 0} ≃ Pairs M false false :=
+    Equiv.subtypeEquivRight (fun p => by simp)
+  have b : {p : M × M // p.1 * p.2 = 0 ∧ p.2 * p.1 = 0 ∧ IsNilpotent p.1 ∧ IsNilpotent p.2} ≃
+      Pairs M true true := Equiv.subtypeEquivRight (fun p => by simp)
+  constructor
+  · unfold annihilatingPairMass mass G; rw [Nat.card_congr (a.trans (pairsEquiv e _ _)), hG]
+  · unfold nilpotentAnnihilatingPairMass mass G
+    rw [Nat.card_congr (b.trans (pairsEquiv e _ _)), hG]
+
+/-- **Convolution for mutually annihilating matrix pairs.** Over a finite field let $t_n$ count
+ordered pairs $AB=BA=0$ of size $n$, divided by $|\mathrm{GL}_n|$, and define $u_n$ likewise
+with both matrices nilpotent. Then
+
+$$t_n=\sum_{k=0}^n(n - k+1)u_k.$$
+
+Source: Y. Huang, *Mutually annihilating matrices, and a Cohen–Lenstra series for the nodal
+singularity*, Journal of Algebra 619 (2023), 26–50,
+[DOI](https://doi.org/10.1016/j.jalgebra.2022.11.021), read in
+[arXiv:2110.15566v3](https://arxiv.org/pdf/2110.15566v3#page=4), (1.14)–(1.15), p. 4, and
+[(5.1)–(5.4), p. 18](https://arxiv.org/pdf/2110.15566v3#page=18). Huang's series satisfy
+$\sum_{n\ge0}u_nx^n=(1-x)^2\sum_{n\ge0}t_nx^n$. The displayed finite convolution is derived
+here. -/
+public theorem annihilatingPairMass_eq_sum (K : Type*) [Field K] [Finite K] (n : ℕ) :
+    annihilatingPairMass K n = ∑ k ∈ Finset.range (n + 1),
+      ((n - k + 1 : ℕ) : ℚ) * nilpotentAnnihilatingPairMass K k := by
+  simp_rw [(masses_matrix K _).1, (masses_matrix K _).2]
+  rw [mass_prefix]; simp_rw [half_prefix]; exact prefix_twice _ _
+
+/-- **Recovering the nilpotent count by a second difference.** Write $t_n,u_n$ for the counts of
+all and nilpotent mutually annihilating ordered matrix pairs over a finite field, respectively,
+each divided by $|\mathrm{GL}_n|$. Then $u_0=t_0=1$, $u_1=t_1-2t_0$, and for every $n\ge0$,
+$u_{n + 2}=t_{n + 2}-2t_{n + 1}+t_n$.
+
+Source: Y. Huang, *Mutually annihilating matrices, and a Cohen–Lenstra series for the nodal
+singularity*, Journal of Algebra 619 (2023), 26–50,
+[DOI](https://doi.org/10.1016/j.jalgebra.2022.11.021), read in
+[arXiv:2110.15566v3](https://arxiv.org/pdf/2110.15566v3#page=18), (1.14)–(1.15), p. 4, and
+(5.1)–(5.4), p. 18. The second difference and its initial values are derived here. -/
+public theorem nilpotentAnnihilatingPairMass_secondDifference (K : Type*) [Field K] [Finite K] :
+    let t := annihilatingPairMass K
+    let u := nilpotentAnnihilatingPairMass K
+    t 0 = 1 ∧ u 0 = 1 ∧ u 1 = t 1 - 2 * t 0 ∧
+      ∀ n, u (n + 2) = t (n + 2) - 2 * t (n + 1) + t n := by
+  dsimp only; simp_rw [(masses_matrix K _).1, (masses_matrix K _).2]
+  let t := mass K false false; let h := mass K true false; let u := mass K true true
+  have dt (n : ℕ) : t (n + 1) = t n + h (n + 1) := by
+    rw [show t (n + 1) = _ from mass_prefix K false (n + 1), Finset.sum_range_succ,
+      ← mass_prefix]
+  have dh (n : ℕ) : h (n + 1) = h n + u (n + 1) := by
+    rw [show h (n + 1) = _ from half_prefix K (n + 1), Finset.sum_range_succ, ← half_prefix]
+  have ht : t 0 = h 0 := (mass_prefix K false 0).trans (by simp [h])
+  have hu : h 0 = u 0 := (half_prefix K 0).trans (by simp [u])
+  change t 0 = 1 ∧ u 0 = 1 ∧ u 1 = t 1 - 2 * t 0 ∧ _
+  refine ⟨mass_zero K, hu.symm.trans (ht.symm.trans (mass_zero K)), ?_, ?_⟩
+  · linarith only [dt 0, dh 0, ht]
+  · intro n; change u (n + 2) = t (n + 2) - 2 * t (n + 1) + t n
+    linarith only [dt n, dt (n + 1), dh (n + 1)]
 
 end Matrix

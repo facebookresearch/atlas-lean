@@ -22,7 +22,7 @@ $$
 
 ## Depends on
 
-- [Radial and vertical oscillations about a circular orbit](oscillations-about-a-circular-orbit.md)
+- [The fixed-momentum Hessian and planar decoupling of circular orbits](the-fixed-momentum-hessian-and-planar-decoupling-of-circular-orbits.md)
 
 ## Proof depends on
 

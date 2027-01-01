@@ -6,7 +6,8 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 
 - [Cut sizes and minimum degree for a zero-divisor graph](cut-parameters.md)
 - [Counting the neighbors of a zero divisor by its annihilator](degree-from-an-annihilator.md)
-- [The annihilator count for a finite local ring](common-annihilator.md)
+- [The nilpotency index of the maximal ideal of a finite local ring](nilpotency-index-of-the-maximal-ideal.md)
+- [The annihilator count for a finite local ring](nonzero-annihilator-count.md)
 - [Common annihilators lie in every separating vertex cut](vertices-required-in-a-cut.md)
 - [The common-annihilator lower bound on vertex connectivity](local-connectivity-bounds.md)
 
@@ -25,6 +26,16 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 - [The neighbor set of a zero divisor from its annihilator](neighbor-set-from-an-annihilator.md)
+- [A surviving neighbor when there is no annihilator witness](surviving-neighbor-without-an-annihilator-witness.md)
+- [Paths to the square of the maximal ideal at nilpotency index four](paths-to-the-square-at-index-four.md)
+- [Paths to a product at nilpotency index at least five](paths-to-a-product-at-index-at-least-five.md)
+- [Vertices of a finite local zero-divisor graph](finite-local-zero-divisor-vertices.md)
+- [Noncompleteness when the maximal ideal has nonzero square](noncomplete-when-maximal-ideal-square-nonzero.md)
+- [Separating vertex sets in a zero-divisor graph](separating-vertex-sets.md)
+- [Inclusion-minimal edge cuts in a zero-divisor graph](inclusion-minimal-edge-cuts.md)
+- [An annihilator witness in a local principal ideal ring](principal-ideal-ring-annihilator-witness.md)
+- [Cut size bounds the side opposite a dominant vertex](cut-size-bounds-opposite-side.md)
+- [Minimum-degree bound for the size of an edge cut](minimum-degree-bound-for-an-edge-cut.md)
 
 ## Sources
 

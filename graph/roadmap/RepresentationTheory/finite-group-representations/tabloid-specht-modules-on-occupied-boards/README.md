@@ -19,7 +19,6 @@
 - [Polytabloid](polytabloid.md)
 - [Specht Subrepresentation](specht-subrepresentation.md)
 - [Specht](specht.md)
-- [Specht Representation](specht-representation.md)
 - [Specht Representation inner](specht-representation-inner.md)
 - [Relabel](relabel.md)
 - [Board](board.md)

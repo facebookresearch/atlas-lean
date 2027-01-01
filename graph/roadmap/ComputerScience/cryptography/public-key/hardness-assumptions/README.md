@@ -44,7 +44,18 @@
 - [Random LWE experiment](lwe-rand.md)
 - [Decision LWE advantage](lwe-advantage.md)
 - [Decision learning-with-errors assumption](learning-with-errors.md)
-- [Regev's public-key encryption from learning with errors](regev-s-public-key-encryption-from-learning.md)
+- [Regev's LWE public-key cryptosystem](regev-lwe-cryptosystem.md)
+- [Decryption error of Regev's cryptosystem](regev-decryption-error.md)
+- [The periodic normal distribution and its discretization](periodic-normal-distribution-and-its-discretization.md)
+- [Sums of independent periodic normal samples](sums-of-periodic-normal-samples.md)
+- [Discretizing samples one at a time moves their sum by at most their number](discretizing-samples-one-at-a-time.md)
+- [The number of samples of Regev's cryptosystem is below p/32](regev-samples-below-p-over-32.md)
+- [Regev's parameters make decryption errors negligible](regev-parameters-negligible-decryption-error.md)
+- [Telling encryptions of 0 from uniform pairs suffices](telling-encryptions-of-zero-from-uniform-pairs-suffices.md)
+- [A bounded function with a large mean is often large](a-bounded-function-with-a-large-mean-is-often-large.md)
+- [Random subset sums of uniform group elements are nearly uniform](random-subset-sums-are-nearly-uniform.md)
+- [Encryptions of 0 under a uniform public key are nearly uniform](encryptions-of-zero-under-a-uniform-key-are-nearly-uniform.md)
+- [Semantic security of Regev's cryptosystem from learning with errors](regev-semantic-security.md)
 
 ## Key-indexed trapdoor functions
 

@@ -96,32 +96,16 @@ theorem imageGraph_adj_pos_iff (d : Fin (m + 3) → Fin 4)
     (imageGraph (walkP d hclosed hsimple)).Adj (posSite d k) q ↔
       q = posSite d (k - 1) ∨ q = posSite d (k + 1) := by
   constructor
-  · change (∃ i j : Fin (m + 3), (cycleGraph (m + 3)).Adj i j ∧
-      posSite d i = posSite d k ∧ posSite d j = q) → _
-    rintro ⟨i, j, hij, hi, hj⟩
-    have hik : i = k := posSite_injective d hsimple hi
-    subst i
-    rw [cycleGraph_adj] at hij
-    rcases hij with hij | hij
-    · left
-      rw [← hj]
-      congr 1
-      have hjk : j + 1 = k := by
-        simpa [add_comm] using (sub_eq_iff_eq_add.mp hij).symm
-      exact eq_sub_of_add_eq hjk
-    · right
-      rw [← hj]
-      congr 1
-      simpa [add_comm] using sub_eq_iff_eq_add.mp hij
+  · rintro ⟨i, j, hij, hi, rfl⟩
+    obtain rfl : i = k := posSite_injective d hsimple hi
+    exact (cycleGraph_adj.mp hij).imp
+      (fun h ↦ congrArg (posSite d) (eq_sub_of_add_eq (sub_eq_iff_eq_add'.mp h).symm))
+      (fun h ↦ congrArg (posSite d) (sub_eq_iff_eq_add'.mp h))
   · rintro (rfl | rfl)
-    · rw [imageGraph_adj]
-      refine ⟨k, k - 1, ?_, rfl, rfl⟩
-      change (cycleGraph (m + 3)).Adj k (k - 1)
-      rw [cycleGraph_adj]
-      left
-      simp
-    · rw [← SimpleGraph.mem_edgeSet]
-      exact walkEdge_mem_imageGraph d hclosed hsimple k
+    · have h := walkEdge_mem_imageGraph d hclosed hsimple (k - 1)
+      rw [sub_add_cancel, SimpleGraph.mem_edgeSet] at h
+      exact h.symm
+    · exact walkEdge_mem_imageGraph d hclosed hsimple k
 
 /-- Horizontally adjacent cells joined in the face graph have the same ray parity. -/
 theorem rayParity_eq_of_faceAdj_right (d : Fin (m + 3) → Fin 4)
@@ -136,22 +120,10 @@ theorem rayParity_eq_of_faceAdj_right (d : Fin (m + 3) → Fin 4)
   have hy := vert_y_step d hclosed k hk
   have hedge : s(posSite d k, posSite d (k + 1)) =
       sharedPrimalEdge (cellFace (a, b)) (cellFace (a + 1, b)) := by
-    change s(posSite d k, posSite d (k + 1)) = sharedPrimalEdge ![a, b] ![a + 1, b]
-    rw [sharedPrimalEdge_right]
-    unfold faceCorner10 faceCorner11
-    have hk0 : posSite d k = ![a + 1, (pos d k).2] := by
-      funext i; fin_cases i <;> simp [posSite, hcol]
-    rcases hy with hy | hy
-    · have hk1 : posSite d (k + 1) = ![a + 1, (pos d k).2 + 1] := by
-        funext i; fin_cases i <;> simp [posSite, hx, hcol, hy]
-      rw [hk0, hk1, Sym2.eq_iff]
-      left
-      constructor <;> funext i <;> fin_cases i <;> simp <;> omega
-    · have hk1 : posSite d (k + 1) = ![a + 1, (pos d k).2 - 1] := by
-        funext i; fin_cases i <;> simp [posSite, hx, hcol, hy]
-      rw [hk0, hk1, Sym2.eq_iff]
-      right
-      constructor <;> funext i <;> fin_cases i <;> simp <;> omega
+    refine Eq.trans ?_ (sharedPrimalEdge_right a b).symm
+    simp only [Sym2.eq_iff, funext_iff, Fin.forall_fin_two, posSite_zero, posSite_one, faceCorner10,
+      faceCorner11, Matrix.cons_val_zero, Matrix.cons_val_one]
+    omega
   rw [whb_faceRegion_adj] at hadj
   exact hadj.2 (hedge ▸ walkEdge_mem_imageGraph d hclosed hsimple k)
 
@@ -168,22 +140,10 @@ theorem rayParity_eq_of_faceAdj_top (d : Fin (m + 3) → Fin 4)
   have hx := horiz_x_step d hclosed k hk
   have hedge : s(posSite d k, posSite d (k + 1)) =
       sharedPrimalEdge (cellFace (a, b)) (cellFace (a, b + 1)) := by
-    change s(posSite d k, posSite d (k + 1)) = sharedPrimalEdge ![a, b] ![a, b + 1]
-    rw [sharedPrimalEdge_top]
-    unfold faceCorner01 faceCorner11
-    have hk0 : posSite d k = ![(pos d k).1, b + 1] := by
-      funext i; fin_cases i <;> simp [posSite, hheight]
-    rcases hx with hx | hx
-    · have hk1 : posSite d (k + 1) = ![(pos d k).1 + 1, b + 1] := by
-        funext i; fin_cases i <;> simp [posSite, hx, hy, hheight]
-      rw [hk0, hk1, Sym2.eq_iff]
-      left
-      constructor <;> funext i <;> fin_cases i <;> simp <;> omega
-    · have hk1 : posSite d (k + 1) = ![(pos d k).1 - 1, b + 1] := by
-        funext i; fin_cases i <;> simp [posSite, hx, hy, hheight]
-      rw [hk0, hk1, Sym2.eq_iff]
-      right
-      constructor <;> funext i <;> fin_cases i <;> simp <;> omega
+    refine Eq.trans ?_ (sharedPrimalEdge_top a b).symm
+    simp only [Sym2.eq_iff, funext_iff, Fin.forall_fin_two, posSite_zero, posSite_one, faceCorner01,
+      faceCorner11, Matrix.cons_val_zero, Matrix.cons_val_one]
+    omega
   rw [whb_faceRegion_adj] at hadj
   exact hadj.2 (hedge ▸ walkEdge_mem_imageGraph d hclosed hsimple k)
 
@@ -192,36 +152,17 @@ theorem rayParity_eq_of_faceAdj (d : Fin (m + 3) → Fin 4)
     (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d))
     {f g : Site 2} (hadj : (walkRegionGraph d hclosed hsimple).Adj f g) :
     rayParity d (f 0) (f 1) = rayParity d (g 0) (g 1) := by
+  wlog hlt : f 0 + f 1 < g 0 + g 1 generalizing f g
+  · have hlat := hadj.1
+    rw [hypercubicLattice_adj, Fin.sum_univ_two] at hlat
+    exact (this hadj.symm (by omega)).symm
+  obtain ⟨⟨a, b⟩, rfl⟩ := cellFace.surjective f
+  obtain ⟨⟨a', b'⟩, rfl⟩ := cellFace.surjective g
   have hlat := hadj.1
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hlat
-  by_cases hx : f 0 = g 0
-  · have hy : f 1 = g 1 + 1 ∨ g 1 = f 1 + 1 := by
-      have : (f 1 - g 1).natAbs = 1 := by omega
-      rcases Int.natAbs_eq_iff.mp this with h | h <;> omega
-    rcases hy with hy | hy
-    · have hadj' : (walkRegionGraph d hclosed hsimple).Adj
-          (cellFace (g 0, g 1)) (cellFace (g 0, g 1 + 1)) := by
-        convert hadj.symm using 1 <;> funext i <;> fin_cases i <;> simp_all
-      simpa [hx, hy] using
-        (rayParity_eq_of_faceAdj_top d hclosed hsimple (g 0) (g 1) hadj').symm
-    · have hadj' : (walkRegionGraph d hclosed hsimple).Adj
-          (cellFace (f 0, f 1)) (cellFace (f 0, f 1 + 1)) := by
-        convert hadj using 1 <;> funext i <;> fin_cases i <;> simp_all
-      simpa [hx, hy] using rayParity_eq_of_faceAdj_top d hclosed hsimple (f 0) (f 1) hadj'
-  · have hy : f 1 = g 1 := by omega
-    have hx' : f 0 = g 0 + 1 ∨ g 0 = f 0 + 1 := by
-      have : (f 0 - g 0).natAbs = 1 := by omega
-      rcases Int.natAbs_eq_iff.mp this with h | h <;> omega
-    rcases hx' with hx' | hx'
-    · have hadj' : (walkRegionGraph d hclosed hsimple).Adj
-          (cellFace (g 0, g 1)) (cellFace (g 0 + 1, g 1)) := by
-        convert hadj.symm using 1 <;> funext i <;> fin_cases i <;> simp_all
-      simpa [hy, hx'] using
-        (rayParity_eq_of_faceAdj_right d hclosed hsimple (g 0) (g 1) hadj').symm
-    · have hadj' : (walkRegionGraph d hclosed hsimple).Adj
-          (cellFace (f 0, f 1)) (cellFace (f 0 + 1, f 1)) := by
-        convert hadj using 1 <;> funext i <;> fin_cases i <;> simp_all
-      simpa [hy, hx'] using rayParity_eq_of_faceAdj_right d hclosed hsimple (f 0) (f 1) hadj'
+  simp only [hypercubicLattice_adj, Fin.sum_univ_two, cellFace_zero, cellFace_one] at hlat hlt ⊢
+  obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ : a' = a ∧ b' = b + 1 ∨ a' = a + 1 ∧ b' = b := by omega
+  · exact rayParity_eq_of_faceAdj_top d hclosed hsimple _ _ hadj
+  · exact rayParity_eq_of_faceAdj_right d hclosed hsimple _ _ hadj
 
 /-- Ray parity is constant on connected components of the face graph. -/
 theorem rayParity_eq_of_reachable (d : Fin (m + 3) → Fin 4)

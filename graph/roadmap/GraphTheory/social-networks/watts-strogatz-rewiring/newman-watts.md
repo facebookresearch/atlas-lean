@@ -1,9 +1,9 @@
 # Newman–Watts shortcut graph law
 
 Begin with the ring lattice and make $nk$ fresh
-shortcut trials. With probability $p$ a trial selects an unordered pair of distinct vertices
-uniformly; otherwise it adds nothing. Take the union with the original edges. Repeated
-shortcuts are independent proposals but give just one edge in the resulting simple graph.
+shortcut trials. For $n\ge2$ a trial selects a uniform unordered pair of distinct vertices with
+probability $p$ and otherwise adds nothing; for $n=1$ it always adds nothing. Take the union
+with the original edges. Repeated shortcuts are independent proposals but give just one edge in the resulting simple graph.
 
 ## Sources
 

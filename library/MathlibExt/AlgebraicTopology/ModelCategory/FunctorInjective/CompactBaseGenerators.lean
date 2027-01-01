@@ -246,10 +246,8 @@ end CompactBaseGeneratorData
 section InternalScalarSelection
 
 variable (C : Type uC) [Category.{vC} C] [CategoryWithCofibrations C]
-  (χ : Cardinal.{w}) [Fact χ.IsRegular]
-  [(cofibrations C).RespectsIso] [IsCardinalLocallyPresentable C χ]
+  (χ : Cardinal.{w}) [Fact χ.IsRegular] [IsCardinalLocallyPresentable C χ]
 
-omit [(cofibrations C).RespectsIso] in
 /-- The scalar compact class is essentially working-small by the actual whole Arrow bound. -/
 theorem compactBaseCofibrationArrows_essentiallySmall :
     ObjectProperty.EssentiallySmall.{w} (compactBaseCofibrationArrows C χ) := by
@@ -261,23 +259,25 @@ theorem compactBaseCofibrationArrows_essentiallySmall :
   change IsCardinalPresentable p χ
   exact Comma.isCardinalPresentable_mk (F₁ := 𝟭 C) (F₂ := 𝟭 C) (κ := χ) p.hom
 
-/-- The auxiliary compact scalar family is selected internally from the actual original class. -/
+/-- The auxiliary compact scalar family is selected internally from the actual original class.
+  The base cofibrations need not be closed under isomorphisms: the representatives form a small
+  subclass whose isomorphism closure contains the whole compact class. -/
 def compactBaseGeneratorData : CompactBaseGeneratorData C χ := by
-  let _ : ObjectProperty.EssentiallySmall.{w} (compactBaseCofibrationArrows C χ) :=
+  have _ : ObjectProperty.EssentiallySmall.{w} (compactBaseCofibrationArrows C χ) :=
     compactBaseCofibrationArrows_essentiallySmall C χ
-  let h := ObjectProperty.EssentiallySmall.exists_eq_isoClosure_ofObj.{w}
+  have h := ObjectProperty.EssentiallySmall.exists_small_le.{w}
     (compactBaseCofibrationArrows C χ)
-  let ι := h.choose
-  let f := h.choose_spec.choose
-  have hf := h.choose_spec.choose_spec
-  refine { index := ι, arrow := f, membership := ?_, covers := ?_ }
-  · intro k
-    rw [hf]
-    exact ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply f k)
-  · intro p hp
-    rw [hf] at hp
-    obtain ⟨q, ⟨k⟩, ⟨e⟩⟩ := hp
-    exact ⟨k, ⟨e⟩⟩
+  let Q := Classical.choose h
+  have hQ := Classical.choose_spec h
+  have _ : ObjectProperty.Small.{w} Q := Classical.choose hQ
+  have hle := Classical.choose_spec hQ
+  exact
+    { index := Shrink.{w} (Subtype Q)
+      arrow := fun k ↦ ((equivShrink (Subtype Q)).symm k).1
+      membership := fun k ↦ hle.1 _ ((equivShrink (Subtype Q)).symm k).2
+      covers := fun p hp ↦ by
+        obtain ⟨q, hq, ⟨e⟩⟩ := hle.2 p hp
+        exact ⟨equivShrink (Subtype Q) ⟨q, hq⟩, ⟨e.trans (eqToIso (by simp))⟩⟩ }
 
 end InternalScalarSelection
 

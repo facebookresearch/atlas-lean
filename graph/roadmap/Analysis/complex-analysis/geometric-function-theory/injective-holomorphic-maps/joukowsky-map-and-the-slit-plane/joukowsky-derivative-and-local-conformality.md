@@ -21,7 +21,7 @@ It vanishes precisely at $1$ and $-1$. The map is conformal, meaning that it pre
 - The square roots of unity in $\mathbb C$ (`sq_eq_one_iff`) for the zeros of the derivative.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the derivative multiplies both tangent vectors in the angle-preservation criterion.
 - [Local angle preservation at a point of nonzero complex derivative](../../../cauchy-theory/cauchy-riemann-equations/holomorphic-maps-preserve-angles.md): the criterion at a noncritical point.
-- [Orientation-preserving conformal matrices in the plane](../../../cauchy-theory/cauchy-riemann-equations/conformality-and-complex-differentiability/orientation-preserving-conformal-matrices-in-the-plane.md): the rotation and positive scaling preserve the sense of the angle.
+- [Orientation-preserving conformal matrices in the plane](../../../cauchy-theory/cauchy-riemann-equations/conformality-and-complex-differentiability/angle-preserving-matrices-and-positive-scaled-rotations.md): the rotation and positive scaling preserve the sense of the angle.
 
 ## Sources
 

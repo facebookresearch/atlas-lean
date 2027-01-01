@@ -7,8 +7,8 @@ This chapter develops higher-category constructions and their comparison theorem
 - [Pseudofunctor](pseudofunctors-transformations.md)
 - [Monads, lax monad maps and represented modules](bicategorical-adjunctions-monads.md)
 - [Biequivalence and bicategory strictification](biequivalence-strictification.md)
-- [Tricategories and the boundary of strictification](tricategories-gray-boundary.md)
-- [Strict higher categories and groupoids by dimension](strict-higher-categories-groupoids.md)
+- [Tricategories and the boundary of strictification](tricategories/README.md)
+- [Strict higher categories and groupoids](strict-higher-categories-and-groupoids/README.md)
 
 - [Development of model categories](../../../Topology/homotopical-algebra/model-category-development/README.md)
 

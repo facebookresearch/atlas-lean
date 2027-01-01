@@ -20,9 +20,17 @@ The count on the right uses isomorphisms of diagrams, not just equality of point
 
 ## Expansion
 
-Separate the universal deformation calculation when the only automorphisms on reduction are $\pm1$ from
-the passage to a rigid cover in the presence of more automorphisms. For the latter, III §6 uses a full auxiliary
-level at least $3$, prime to $N$ and the residue characteristic, and sums over the pullback of $X$.
+- First compare the statement with Proposition (6.1), in particular how its hypotheses give the diagrams over $W$ that
+  represent the two sections, since the right side counts homomorphisms between the reductions of such diagrams.
+- State and prove the moduli input of III §6 for the rigid cover: for an integer $M\ge3$ prime to $N$ and to the residue
+  characteristic, the cyclic isogenies of degree $N$ of elliptic curves with a full level-$M$ structure on the source
+  are classified, over $W$, by a regular scheme that is finite over the noncuspidal part of the integral model, and the
+  noncuspidal part is its quotient by the action of $\operatorname{GL}_2(\mathbb Z/M\mathbb Z)/\{\pm1\}$, which has generic
+  degree equal to the order of this group.
+
+For sections that are represented by diagrams over $W$, the pages under Proof depends on reduce the formula to this
+input at every regular noncuspidal point. The universal deformation calculation then needs no separate treatment when
+the only automorphisms on reduction are $\pm1$.
 
 ## Depends on
 
@@ -33,7 +41,12 @@ level at least $3$, prime to $N$ and the residue characteristic, and sums over t
 
 ## Proof depends on
 
-The deformation space and the intersection projection formula for the finite cover are the inputs to III (6.1)–(6.2).
+- [The intersection of two sections counts the congruences between them](congruence-count-for-two-sections.md)
+- [Isomorphisms of isogeny diagrams counted by full level structures](isomorphisms-of-diagrams-and-full-level-structures.md), over $W/\pi^n$
+- [Congruences between sections pulled back along a finite group quotient](congruences-of-sections-under-a-finite-quotient.md), for the projection formula along the cover
+- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for the étale group schemes of $M$-torsion over $W$
+
+The rigid cover described under Expansion is the remaining input to III (6.1)–(6.2).
 
 ## Sources
 

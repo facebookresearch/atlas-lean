@@ -65,25 +65,26 @@ private theorem arrange_mem (side : Bool) (w : List ℕ) (x : ℕ) :
         | exact Or.inr (List.mem_of_mem_filter hx)
         | exact Or.inr (List.mem_of_mem_filter (ih' hx))
 
-private theorem arrange_block (side : Bool) (a : ℕ) (u v : List ℕ)
+private theorem filter_block (side : Bool) (a : ℕ) (u v : List ℕ)
     (hu : ∀ x ∈ u, a < x) (hv : ∀ x ∈ v, x < a) :
-    arrange side (a :: (if !side then v ++ u else u ++ v)) =
-      a :: (if side then v ++ arrange side u else arrange side u ++ v) := by
+    (if side then v ++ u else u ++ v).filter (a < ·) = u ∧
+      (if side then v ++ u else u ++ v).filter (· < a) = v := by
   have huf : u.filter (fun x => decide (a < x)) = u :=
     List.filter_eq_self.mpr (by simpa using hu)
   have hvf : v.filter (fun x => decide (x < a)) = v :=
     List.filter_eq_self.mpr (by simpa using hv)
-  have hul : u.filter (fun x => decide (x < a)) = [] := by
-    apply List.filter_eq_nil_iff.mpr
-    intro x hx
-    simp only [Bool.not_eq_true, decide_eq_false_iff_not]
-    exact Nat.not_lt.mpr (hu x hx).le
-  have hvh : v.filter (fun x => decide (a < x)) = [] := by
-    apply List.filter_eq_nil_iff.mpr
-    intro x hx
-    simp only [Bool.not_eq_true, decide_eq_false_iff_not]
-    exact Nat.not_lt.mpr (hv x hx).le
-  cases side <;> simp [arrange, List.filter_append, huf, hvf, hul, hvh]
+  have hul : u.filter (fun x => decide (x < a)) = [] :=
+    List.filter_eq_nil_iff.mpr (by simpa using fun x hx => (hu x hx).le)
+  have hvh : v.filter (fun x => decide (a < x)) = [] :=
+    List.filter_eq_nil_iff.mpr (by simpa using fun x hx => (hv x hx).le)
+  cases side <;> simp [List.filter_append, huf, hvf, hul, hvh]
+
+private theorem arrange_block (side : Bool) (a : ℕ) (u v : List ℕ)
+    (hu : ∀ x ∈ u, a < x) (hv : ∀ x ∈ v, x < a) :
+    arrange side (a :: (if !side then v ++ u else u ++ v)) =
+      a :: (if side then v ++ arrange side u else arrange side u ++ v) := by
+  obtain ⟨hh, hl⟩ := filter_block (!side) a u v hu hv
+  rw [arrange, hl, hh]
 
 private theorem arrange_shape {side : Bool} {b : ℕ} {w : List ℕ}
     (h : Shape (!side) b w) : Shape side b (arrange side w) := by
@@ -119,29 +120,10 @@ private theorem shape_nodup {side : Bool} {b : ℕ} {w : List ℕ}
   | nil => simp
   | @cons b a u v ha hu hv hs h ih =>
     have hn : v.Nodup := hs.imp (fun h => Nat.ne_of_gt h)
-    have hd : List.Disjoint u v := by
-      rw [List.disjoint_left]
-      intro x hx hy
-      have := hu x hx
-      have := hv x hy
-      omega
-    have hu' : a ∉ u := by intro hm; have := hu a hm; omega
-    have hv' : a ∉ v := by intro hm; have := hv a hm; omega
-    cases side
-    · simp only [Bool.false_eq_true, ↓reduceIte, List.nodup_cons, List.mem_append,
-        not_or, hu', hv', and_self]
-      refine ⟨not_false, ?_⟩
-      exact List.nodup_append.mpr ⟨ih, hn, by
-        intro x hx y hy hxy
-        subst y
-        exact hd hx hy⟩
-    · simp only [↓reduceIte, List.nodup_cons, List.mem_append,
-        not_or, hu', hv', and_self]
-      refine ⟨not_false, ?_⟩
-      exact List.nodup_append.mpr ⟨hn, ih, by
-        intro x hx y hy hxy
-        subst y
-        exact hd hy hx⟩
+    have hd : List.Disjoint u v := fun x hx hy => (hu x hx).asymm (hv x hy)
+    have hu' : a ∉ u := fun hm => (hu a hm).false
+    have hv' : a ∉ v := fun hm => (hv a hm).false
+    cases side <;> simp [List.nodup_append', hu', hv', ih, hn, hd, hd.symm]
 
 private def StepBound (b prev : ℕ) : List ℕ → Prop
   | [] => True
@@ -301,25 +283,16 @@ private theorem tail_order {side : Bool} {w : List ℕ}
     (h : ∀ p ∈ patterns side, ¬ ContainsPattern (0 :: w) p) :
     OrderAvoid side w := by
   intro a b c ht hb
-  rcases hb with ⟨hbc, hca⟩ | hb
+  rcases hb with hb | hb
   · apply h [2, 0, 1] (by cases side <;> simp [patterns])
     refine ⟨[a, b, c], ht.cons 0, rfl, ?_⟩
     simp only [List.length_cons, List.length_nil, Nat.forall_lt_succ_left]
     simp [List.getD]
     omega
-  · cases side
-    · simp only [Bool.false_eq_true, ↓reduceIte] at hb
-      apply h [1, 0, 2] (by simp [patterns])
-      refine ⟨[a, b, c], ht.cons 0, rfl, ?_⟩
-      simp only [List.length_cons, List.length_nil, Nat.forall_lt_succ_left]
-      simp [List.getD]
-      omega
-    · simp only [↓reduceIte] at hb
-      apply h [1, 2, 0] (by simp [patterns])
-      refine ⟨[a, b, c], ht.cons 0, rfl, ?_⟩
-      simp only [List.length_cons, List.length_nil, Nat.forall_lt_succ_left]
-      simp [List.getD]
-      omega
+  · apply h (if side then [1, 2, 0] else [1, 0, 2]) (by cases side <;> simp [patterns])
+    refine ⟨[a, b, c], ht.cons 0, by cases side <;> rfl, ?_⟩
+    cases side <;> simp only [Bool.false_eq_true, ↓reduceIte, List.length_cons,
+      List.length_nil, Nat.forall_lt_succ_left] at hb ⊢ <;> simp [List.getD] <;> omega
 
 private theorem ordered_filter (p : ℕ → Bool) (w : List ℕ)
     (h : ∀ x y, [x, y].Sublist w → p x = false → p y = true → False) :
@@ -348,37 +321,20 @@ private theorem order_split {side : Bool} {a : ℕ} {t : List ℕ}
     intro x hx hxa
     subst x
     exact (List.nodup_cons.mp hn).1 hx
-  cases side
-  · have hh := ordered_filter (fun x => decide (a < x)) t (by
-      intro x y ht hx hy
-      have hn' := hm x (ht.subset (by simp))
-      have hb := threshold_pair h ht
-      simp only [decide_eq_false_iff_not, decide_eq_true_eq] at hx hy
-      simp only [Bool.false_eq_true, ↓reduceIte] at hb
-      omega)
-    have hf : t.filter (fun x => !decide (a < x)) = t.filter (· < a) := by
-      apply List.filter_congr
-      intro x hx
-      have := hm x hx
-      apply Bool.eq_iff_iff.mpr
-      simp
-      omega
-    simpa only [Bool.false_eq_true, ↓reduceIte, hf] using hh
-  · have hh := ordered_filter (fun x => decide (x < a)) t (by
-      intro x y ht hx hy
-      have hn' := hm x (ht.subset (by simp))
-      have hb := threshold_pair h ht
-      simp only [decide_eq_false_iff_not, decide_eq_true_eq] at hx hy
-      simp only [↓reduceIte] at hb
-      omega)
-    have hf : t.filter (fun x => !decide (x < a)) = t.filter (a < ·) := by
-      apply List.filter_congr
-      intro x hx
-      have := hm x hx
-      apply Bool.eq_iff_iff.mpr
-      simp
-      omega
-    simpa only [↓reduceIte, hf] using hh
+  have hh := ordered_filter (fun x => decide (if side then x < a else a < x)) t (by
+    intro x y ht hx hy
+    have hn' := hm x (ht.subset (by simp))
+    have hb := threshold_pair h ht
+    cases side <;> simp at hx hy hb <;> omega)
+  have hf : t.filter (fun x => !decide (if side then x < a else a < x)) =
+      t.filter (fun x => decide (if side then a < x else x < a)) := by
+    apply List.filter_congr
+    intro x hx
+    have := hm x hx
+    apply Bool.eq_iff_iff.mpr
+    cases side <;> simp <;> omega
+  rw [hf] at hh
+  cases side <;> simpa using hh
 
 private theorem shape_of_order {side : Bool} {b : ℕ} {w : List ℕ}
     (hn : w.Nodup) (h : OrderAvoid side w) (hb : StepBound b 0 w) :
@@ -400,84 +356,40 @@ private theorem shape_of_order {side : Bool} {b : ℕ} {w : List ℕ}
         omega) (hn.sublist hsub) (orderAvoid_sub h hsub) hb'.2
       simpa only [← ht] using Shape.cons hb'.1 hu hv hs hi
 
-private theorem order_of_sorted {side : Bool} {w : List ℕ}
-    (h : w.Pairwise (· > ·)) : OrderAvoid side w := by
-  intro x y z ht hb
-  have hs := h.sublist ht
-  simp only [List.pairwise_cons, List.mem_cons, forall_eq_or_imp] at hs
-  cases side <;> simp only [Bool.false_eq_true, ↓reduceIte] at hb <;> omega
-
 private theorem order_block (side : Bool) (a : ℕ) (u v : List ℕ)
     (hu : ∀ x ∈ u, a < x) (hv : ∀ x ∈ v, x < a) (hs : v.Pairwise (· > ·))
     (h : OrderAvoid side u) :
     OrderAvoid side (a :: (if side then v ++ u else u ++ v)) := by
+  have hm : ∀ x ∈ (if side then v ++ u else u ++ v), x ≠ a := by
+    intro x hx
+    have : x ∈ u ∨ x ∈ v := by cases side <;> simpa [or_comm] using hx
+    exact this.elim (fun hx => (hu x hx).ne') (fun hx => (hv x hx).ne)
+  have hp : (if side then v ++ u else u ++ v).Pairwise (fun x y =>
+      (if side then a < x → a < y else x < a → y < a) ∧ (x < a → y < a → y < x)) := by
+    have hu' : u.Pairwise (fun x y => a < x ∧ a < y) :=
+      List.pairwise_of_forall_mem_list fun x hx y hy => ⟨hu x hx, hu y hy⟩
+    have hv' : v.Pairwise (fun x y => y < x ∧ x < a ∧ y < a) :=
+      hs.imp_of_mem fun hx hy hxy => ⟨hxy, hv _ hx, hv _ hy⟩
+    cases side
+    · exact List.pairwise_append.mpr ⟨hu'.imp (by simp; omega), hv'.imp (by simp; omega),
+        fun x hx y hy => by have := hu x hx; have := hv y hy; simp; omega⟩
+    · exact List.pairwise_append.mpr ⟨hv'.imp (by simp; omega), hu'.imp (by simp; omega),
+        fun x hx y hy => by have := hv x hx; have := hu y hy; simp; omega⟩
+  have hf := (filter_block side a u v hu hv).1
+  generalize (if side then v ++ u else u ++ v) = t at hm hp hf ⊢
   intro x y z ht hb
-  cases side
-  · simp only [Bool.false_eq_true, ↓reduceIte] at ht hb h
-    rcases List.cons_sublist_cons'.mp ht with htriple | ⟨heq, hpair⟩
-    · have ht' : [x, y, z].Sublist u ∨ ([x, y].Sublist u ∧ z ∈ v) ∨
-        (x ∈ u ∧ [y, z].Sublist v) ∨ [x, y, z].Sublist v := by
-        simpa [List.cons_eq_append_iff, or_and_right, exists_or, and_assoc,
-          or_comm, or_left_comm, or_assoc] using List.sublist_append_iff.mp htriple
-      rcases ht' with ht | ⟨hxy, hz⟩ | ⟨hx, hyz⟩ | ht
-      · exact h x y z ht hb
-      · have hx' := hu x (hxy.subset (by simp))
-        have hy' := hu y (hxy.subset (by simp))
-        have hz' := hv z hz
-        omega
-      · have hx' := hu x hx
-        have hy' := hv y (hyz.subset (by simp))
-        have hz' := hv z (hyz.subset (by simp))
-        have hyz' : y > z := by simpa using hs.sublist hyz
-        omega
-      · exact order_of_sorted (side := false) hs x y z ht hb
-    · subst x
-      have ht' : [y, z].Sublist u ∨ (y ∈ u ∧ z ∈ v) ∨ [y, z].Sublist v := by
-        simpa [List.cons_eq_append_iff, or_and_right, exists_or, and_assoc,
-          or_comm, or_left_comm] using List.sublist_append_iff.mp hpair
-      rcases ht' with ht | ⟨hy, hz⟩ | ht
-      · have hy' := hu y (ht.subset (by simp))
-        have hz' := hu z (ht.subset (by simp))
-        omega
-      · have hy' := hu y hy
-        have hz' := hv z hz
-        omega
-      · have hy' := hv y (ht.subset (by simp))
-        have hz' := hv z (ht.subset (by simp))
-        have hyz' : y > z := by simpa using hs.sublist ht
-        omega
-  · simp only [↓reduceIte] at ht hb h
-    rcases List.cons_sublist_cons'.mp ht with htriple | ⟨heq, hpair⟩
-    · have ht' : [x, y, z].Sublist v ∨ ([x, y].Sublist v ∧ z ∈ u) ∨
-        (x ∈ v ∧ [y, z].Sublist u) ∨ [x, y, z].Sublist u := by
-        simpa [List.cons_eq_append_iff, or_and_right, exists_or, and_assoc,
-          or_comm, or_left_comm, or_assoc] using List.sublist_append_iff.mp htriple
-      rcases ht' with ht | ⟨hxy, hz⟩ | ⟨hx, hyz⟩ | ht
-      · exact order_of_sorted (side := true) hs x y z ht hb
-      · have hx' := hv x (hxy.subset (by simp))
-        have hy' := hv y (hxy.subset (by simp))
-        have hz' := hu z hz
-        omega
-      · have hx' := hv x hx
-        have hy' := hu y (hyz.subset (by simp))
-        have hz' := hu z (hyz.subset (by simp))
-        omega
-      · exact h x y z ht hb
-    · subst x
-      have ht' : [y, z].Sublist v ∨ (y ∈ v ∧ z ∈ u) ∨ [y, z].Sublist u := by
-        simpa [List.cons_eq_append_iff, or_and_right, exists_or, and_assoc,
-          or_comm, or_left_comm] using List.sublist_append_iff.mp hpair
-      rcases ht' with ht | ⟨hy, hz⟩ | ht
-      · have hy' := hv y (ht.subset (by simp))
-        have hz' := hv z (ht.subset (by simp))
-        have hyz' : y > z := by simpa using hs.sublist ht
-        omega
-      · have hy' := hv y hy
-        have hz' := hu z hz
-        omega
-      · have hy' := hu y (ht.subset (by simp))
-        have hz' := hu z (ht.subset (by simp))
-        omega
+  rcases List.cons_sublist_cons'.mp ht with ht' | ⟨rfl, ht'⟩
+  · have hh : ¬ (a < x ∧ a < y ∧ a < z) := fun ⟨hx, hy, hz⟩ => h x y z (by
+      simpa [hf, hx, hy, hz] using ht'.filter (fun w => decide (a < w))) hb
+    have := hm x (ht'.subset (by simp))
+    have := hm y (ht'.subset (by simp))
+    have := hm z (ht'.subset (by simp))
+    have hp' := hp.sublist ht'
+    cases side <;> simp at hb hp' <;> omega
+  · have := hm y (ht'.subset (by simp))
+    have := hm z (ht'.subset (by simp))
+    have hp' := hp.sublist ht'
+    cases side <;> simp at hb hp' <;> omega
 
 private theorem order_of_shape {side : Bool} {b : ℕ} {w : List ℕ}
     (h : Shape side b w) : OrderAvoid side w := by

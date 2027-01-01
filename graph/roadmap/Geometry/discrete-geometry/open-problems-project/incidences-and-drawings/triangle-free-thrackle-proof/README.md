@@ -5,6 +5,8 @@ Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Up
 ## Proof steps
 
 - [The edge bound for triangle-free thrackles](edge-bound.md)
+- [Subgraphs inherit topological thrackle drawings](subgraphs-inherit-thrackle-drawings.md)
+- [Edge bound across a one-vertex separation](edge-bound-across-one-vertex-separation.md)
 - [A vertex-minimal counterexample is 2-connected](vertex-minimal-counterexample.md)
 - [Faces of a parity embedding have even size](even-faces.md)
 - [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md)
@@ -14,6 +16,9 @@ Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Up
 - [The final 1/288 face-charge transfer](third-face-charge.md)
 - [Final face charges in the thrackle edge bound](final-face-charge.md)
 - [Euler’s inequality for the parity embedding](projective-plane-euler-inequality.md)
+- [Separating circles have zero mod-two class in the projective plane](projective-plane-circles-and-mod-two-class.md) — Characterize the zero class by separation and show that a circle with an annular neighborhood has class zero.
+- [Facial walks have zero mod-two homology class](facial-walks-have-zero-mod-two-class.md) — Read a facial walk from a boundary circle of a regular neighborhood, without assuming that the walk is a cycle or that the face is a disk.
+- [The mod-two class of a closed walk detects its length parity](closed-walk-parity-and-mod-two-class.md) — Extend the parity rule for simple cycles to walks that may repeat vertices or edges.
 
 ## Earlier steps used in the proof
 
@@ -22,7 +27,7 @@ Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Up
 - [Generalized thrackles and parity embeddings](../thrackle-parity-embeddings/fulek-pach-equivalence.md).
 - [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
-- [Adjacent large faces cannot both have first charge seven](../adjacent-large-faces-cannot-both-have-charge-seven.md).
+- [Adjacent large faces of first charge seven force the exceptional counts](../adjacent-large-face-charge/fulek-pach-adjacent-large-face-charge.md).
 
 ## Sources
 

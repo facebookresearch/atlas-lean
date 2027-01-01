@@ -315,12 +315,13 @@ theorem ctmcPath_eq_ite (i : ι) (ω : ℕ → (ι → ι) × ℝ) (t : ℝ≥0)
     rw [hT1, add_tsub_cancel_of_le hle] at this
     exact this
 
-/-- Prepend a step to a step sequence: `cons a ω 0 = a`, `cons a ω (n + 1) = ω n`. -/
-private def ctmcCons (a : (ι → ι) × ℝ) (ω : ℕ → (ι → ι) × ℝ) : ℕ → (ι → ι) × ℝ
+/-- Prepend the step `a` to `ω`: the zeroth step is `a` and step `n + 1` is `ω n`. -/
+public def ctmcCons (a : (ι → ι) × ℝ) (ω : ℕ → (ι → ι) × ℝ) : ℕ → (ι → ι) × ℝ
   | 0 => a
   | n + 1 => ω n
 
-private lemma ctmcShift_one_ctmcCons (a : (ι → ι) × ℝ) (ω : ℕ → (ι → ι) × ℝ) :
+/-- Shifting a step sequence by one drops the prepended step. -/
+public lemma ctmcShift_one_ctmcCons (a : (ι → ι) × ℝ) (ω : ℕ → (ι → ι) × ℝ) :
     ctmcShift 1 (ctmcCons a ω) = ω := by
   funext m
   simp only [ctmcShift, Nat.add_comm 1 m]
@@ -1343,7 +1344,8 @@ private lemma prod_real_eq_integral (hQ : IsRateMatrix Q)
   exact this
 
 omit [Fintype ι] [DecidableEq ι] [DiscreteMeasurableSpace ι] in
-private lemma measurable_ctmcCons :
+/-- Prepending a step is jointly measurable in the step and the remaining sequence. -/
+public lemma measurable_ctmcCons :
     Measurable fun p : ((ι → ι) × ℝ) × (ℕ → (ι → ι) × ℝ) => ctmcCons p.1 p.2 := by
   refine Measurable.of_eval fun n => ?_
   cases n with

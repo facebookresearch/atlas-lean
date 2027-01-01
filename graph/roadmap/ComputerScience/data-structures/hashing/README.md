@@ -20,3 +20,8 @@ Chaining, open addressing, linear probing, cuckoo hashing, FKS perfect hashing, 
 - [Random-Walk Insertion for d-ary Cuckoo Hashing](random-walk-cuckoo-insertion/README.md)
 - [Stable Hash Tables, Iceberg Hashing and Tiny Pointers](stable-and-tiny-pointer-hash-tables/README.md)
 - [Tombstones, Anti-Clustering and Graveyard Hashing](tombstones-and-anti-clustering/README.md)
+- [Pătraşcu–Thorup: the power of simple tabulation hashing](simple-tabulation-hashing.md)
+- [Pagh–Pagh–Ružić: linear probing with 5-wise independence](five-wise-linear-probing.md)
+- [Pătraşcu–Thorup: 4-wise independence does not suffice for linear probing](four-wise-linear-probing-fails.md)
+- [Dietzfelbinger et al.: dynamic perfect hashing](dietzfelbinger-dynamic-perfect-hashing.md)
+- [Kirsch–Mitzenmacher–Wieder: cuckoo hashing with a stash](cuckoo-hashing-with-a-stash.md)

@@ -636,11 +636,6 @@ private lemma differentiableAt_bodyAngularVelocity_of_entries (M : RigidBodyMoti
 
 end EulerHelpers
 
-/-- A time increment is its value times the unit time. -/
-private lemma time_eq_val_smul_one (h : Time) : h = h.val • (1 : Time) := by
-  ext
-  simp [Time.smul_real_val, Time.one_val]
-
 /-- The derivative of `(A f) · (B f)` along a curve `f`, for constant matrices `A` and `B`: its
 value on a time increment `h` is `h (A f' · B f + A f · B f')`. -/
 private lemma hasFDerivAt_dotProduct_mulVec {f : Time → Fin 3 → ℝ} {t : Time}
@@ -672,7 +667,7 @@ private lemma hasFDerivAt_dotProduct_mulVec {f : Time → Fin 3 → ℝ} {t : Ti
     simp [dotProduct, Finset.sum_apply]
   · -- on the increment `h`, the derivative of `f` is `h.val • ∂ₜ f t`
     have h1 : f' h = h.val • ∂ₜ f t := by
-      conv_lhs => rw [time_eq_val_smul_one h]
+      conv_lhs => rw [Time.eq_one_smul h]
       rw [map_smul]
       rfl
     simp only [sum_apply, add_apply, smul_apply, ContinuousLinearMap.comp_apply,

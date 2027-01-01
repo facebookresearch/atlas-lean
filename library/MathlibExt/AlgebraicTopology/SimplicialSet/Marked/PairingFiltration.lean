@@ -15,10 +15,11 @@ import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.RelativeCellCom
 # Original marked filtrations of a regular pairing
 
 The native natural-number rank filtration carries the marking inherited
-from the actual target. If all target marks lie in the original source,
-its native underlying colimit is the same marked colimit and every
-successor inclusion covers the target marks. No critical-horn lifting,
-marked weak class or model structure is assumed here.
+from the actual target. Its native underlying colimit is always the same
+marked colimit, since every target mark lies in some rank stage. If all
+target marks lie in the original source, every successor inclusion also
+covers the target marks. No critical-horn lifting, marked weak class or
+model structure is assumed here.
 -/
 
 noncomputable section
@@ -42,25 +43,29 @@ def pairingFiltrationCocone : Cocone (pairingFiltration X A P) :=
 def pairingFiltrationIsoBot : (pairingFiltration X A P).obj 0 ≅ comap X A.ι :=
   (subcomplexFunctor X).mapIso (eqToIso P.rankFunction.filtration_bot)
 
-/-- Original mark coverage makes the complete native pairing cocone a genuine marked colimit. -/
-def pairingFiltrationIsColimit
-    (hA : ∀ e : X.toSSet _⦋1⦌, e ∈ X.marking → e ∈ A.obj (op ⦋1⦌)) :
+/-- The complete native pairing cocone is a genuine marked colimit: every target mark already
+lies in some rank stage, so no mark-coverage hypothesis on the original source is needed. The
+case where all target marks lie in the original source is a special case. -/
+def pairingFiltrationIsColimit :
     IsColimit (pairingFiltrationCocone X A P) := by
-  apply subcomplexCoconeIsColimit X P.rankFunction.filtration_monotone.functor 0
-  · intro e he
-    change e ∈ (P.rankFunction.filtration 0).obj (op ⦋1⦌)
-    have h : P.rankFunction.filtration 0 = A := P.rankFunction.filtration_bot
-    exact (congrArg (fun S : X.toSSet.Subcomplex => e ∈ S.obj (op ⦋1⦌)) h).to_iff.mpr (hA e he)
-  · exact P.rankFunction.relativeCellComplex.isColimit
+  refine isColimitOfUnderlyingMarking (c := pairingFiltrationCocone X A P)
+    P.rankFunction.relativeCellComplex.isColimit ?_
+  intro e he
+  obtain ⟨j, hj⟩ : ∃ j : ℕ, (e : X.toSSet _⦋1⦌) ∈ (P.rankFunction.filtration j).obj (op ⦋1⦌) := by
+    have h : (e : X.toSSet _⦋1⦌) ∈ (⨆ i : ℕ, P.rankFunction.filtration i).obj (op ⦋1⦌) := by
+      rw [P.rankFunction.iSup_filtration]; trivial
+    rw [Subfunctor.iSup_obj] at h
+    exact Set.mem_iUnion.mp h
+  exact ⟨j, ⟨e, hj⟩, he, rfl⟩
 
-/-- The original marked source inclusion is the actual natural-rank transfinite composition of these same stage maps. -/
-def pairingFiltrationTransfiniteComposition
-    (hA : ∀ e : X.toSSet _⦋1⦌, e ∈ X.marking → e ∈ A.obj (op ⦋1⦌)) :
+/-- The original marked source inclusion is the actual natural-rank transfinite composition of
+these same stage maps, with no mark-coverage hypothesis on the original source. -/
+def pairingFiltrationTransfiniteComposition :
     CategoryTheory.TransfiniteCompositionOfShape ℕ (comapHom X A.ι) where
   F := pairingFiltration X A P
   isoBot := pairingFiltrationIsoBot X A P
   incl := (pairingFiltrationCocone X A P).ι
-  isColimit := pairingFiltrationIsColimit X A P hA
+  isColimit := pairingFiltrationIsColimit X A P
   fac := by
     apply Hom.ext
     change Subcomplex.toSSetFunctor.map (eqToHom P.rankFunction.filtration_bot.symm) ≫
@@ -71,6 +76,7 @@ def pairingFiltrationTransfiniteComposition
 theorem pairingFiltration_step_markingSurjective
     (hA : ∀ e : X.toSSet _⦋1⦌, e ∈ X.marking → e ∈ A.obj (op ⦋1⦌)) (j : ℕ) :
     MarkingSurjective ((pairingFiltration X A P).map (homOfLE (Nat.le_succ j))) :=
-  subcomplexFunctor_map_markingSurjective X A hA _ (P.rankFunction.le_filtration j)
+  subcomplexFunctor_map_markingSurjective X _ fun e he =>
+    P.rankFunction.le_filtration j (op ⦋1⦌) (hA e he)
 
 end SSet.Marked

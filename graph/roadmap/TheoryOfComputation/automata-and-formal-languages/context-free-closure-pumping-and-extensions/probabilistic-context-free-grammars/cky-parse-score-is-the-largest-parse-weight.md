@@ -36,23 +36,6 @@ The weights of the rules of each nonterminal sum to $1$, and every rule has one 
 
 By induction on $j - i$, following the source. A one-word span has at most one tree rooted at $X$, the leaf for $X \to x_i$, since a binary node yields at least two words; its weight is the leaf weight. For $i < j$, no leaf yields $x_i \dots x_j$, and every tree in $T(i, j, X)$ consists of a rule $X \to Y\,Z$, a split point $s$, a tree in $T(i, s, Y)$ and a tree in $T(s + 1, j, Z)$, with weight $q(X \to Y\,Z)$ times the weights of the two subtrees; conversely every such choice gives a tree in $T(i, j, X)$. For a fixed rule and split with nonempty child tree sets, all factors are nonnegative, so choosing a largest-weight tree on each side attains the largest product. It need not be the only way to attain it: a zero rule weight makes every such product zero. A choice for which one side has no tree contributes the value $0$ to the maximum, which never exceeds the weight of a tree; when $T(i, j, X)$ is empty, every choice is of this kind, or there is none, and the score is $0$.
 
-## Depends on
-
-- [Max-product CKY parse score of a span](max-product-cky-parse-score.md)
-- [Chomsky normal form](../../context-free-grammars-and-parsing/chomsky-normal-form/is-chomsky-normal-form.md)
-- [Normalized PCFG](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/is-normalized.md)
-- [Valid derivation trees](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/is-valid-tree.md)
-- [Root of a derivation tree](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/root-of.md)
-- [Yield of a derivation tree](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/yield-of.md)
-- [Weight of a derivation tree](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/weight-of.md)
-
-## Proof depends on
-
-- [Max-product CKY parse score of a span](max-product-cky-parse-score.md): unfold the defining recurrence on each shorter span.
-- [Every derivation tree yields a nonempty word](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/yield-of-ne-nil.md)
-- [Binary rule bodies are exactly the binary rules](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/mem-bin-rules-iff.md).
-- [Valid trees have nonnegative weight under nonnegative rule weights](../../context-free-grammars-and-parsing/probabilistic-context-free-grammars-the-inside-r/weight-of-nonneg-of-valid.md)
-
 ## Sources
 
 - Michael Collins, [*Probabilistic Context-Free Grammars (PCFGs)*](https://www.cs.columbia.edu/~mcollins/courses/nlp2011/notes/pcfgs.pdf), Columbia University lecture notes: §3.2, Definition 1, p. 7, PCFGs and the probability of a tree as the product of its rule parameters; §3.4.1, Definition 2, p. 11, Chomsky normal form; §3.4.2, pp. 12–13, $T(i, j, X)$, $\pi(i, j, X)$ as the highest score of a tree in $T(i, j, X)$ with $\pi(i, j, X) = 0$ when $T(i, j, X)$ is empty, the base case and equation (1); Figure 6, p. 14, whose output is $\pi(1, n, S) = \max_{t \in T(s)} p(t)$; §3.4.3, pp. 15–16, the justification of the recursion.

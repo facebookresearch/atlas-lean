@@ -28,11 +28,12 @@ import Mathlib.Tactic.Ring
 For `k` strings and a pairwise scoring `s` on `Option α` (`none` is a gap)
 with zero self-costs (`s x x = 0`, in particular `s none none = 0`), the triangle inequality,
 and symmetry, let the center `X c` be an input string minimizing the total optimal-pairwise
-distance `∑ⱼ D(X c, Xⱼ)` over the inputs (Gusfield's selection rule) and let `Ac` be a multiple
-alignment whose projection onto the rows `c` and `i` is an optimal pairwise alignment of `X c` and
-`X i` for every `i`, as for the center-star alignment built by merging optimal pairwise alignments
-to `X c` (Lemma 3.1). With `V` the sum-of-pairs value and `A*` an optimal multiple alignment,
-`k * V(Ac) ≤ 2 * (k - 1) * V(A*)`, i.e. `V(Ac) / V(A*) ≤ 2 * (k - 1) / k < 2`.
+distance `∑ⱼ D(X c, Xⱼ)` over the inputs (Gusfield's selection rule) and let `Ac` be any multiple
+alignment whose induced pairwise cost between rows `c` and `i` equals `D(X c, X i)` for every `i`
+(`hproj`; in the special case of Gusfield's Lemma 3.1, `Ac` is built by merging optimal pairwise
+alignments to `X c`). With `V` the sum-of-pairs value and any valid multiple alignment `A*` of `X`
+(in particular an optimal one), `k * V(Ac) ≤ 2 * (k - 1) * V(A*)`, i.e.
+`V(Ac) / V(A*) ≤ 2 * (k - 1) / k < 2` when `V(A*) > 0`.
 
 This file defines pairwise alignments (`PairAlignment`), their value (`alignValue`), row erasure
 (`erasesTo`), pairwise validity (`IsPairAlignmentOf`), the optimal pairwise value (`pairDist`),
@@ -242,96 +243,6 @@ private theorem induced_ge_pairDist (s : Option α → Option α → ℝ) {k : �
       (X i) (X j) := ⟨hac i, hac j⟩
   exact hD_le (X i) (X j) _ hval
 
-private theorem sum_partition {k : ℕ} (g : Fin k × Fin k → ℝ) :
-    ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)), g p =
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-        fun p => p.1 < p.2, g p +
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-        fun p => p.2 < p.1, g p +
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-        fun p => p.1 = p.2, g p := by
-  have h1 : ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 < p.2, g p +
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => ¬ p.1 < p.2, g p =
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)), g p :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have h2 : ∑ p ∈ ((Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => ¬ p.1 < p.2).filter fun p => p.2 < p.1, g p +
-      ∑ p ∈ ((Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => ¬ p.1 < p.2).filter fun p => ¬ p.2 < p.1, g p =
-      ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => ¬ p.1 < p.2, g p :=
-    Finset.sum_filter_add_sum_filter_not _ _ _
-  have hG : ((Finset.univ : Finset (Fin k × Fin k)).filter
-      (fun p => ¬ p.1 < p.2)).filter (fun p => p.2 < p.1) =
-      (Finset.univ : Finset (Fin k × Fin k)).filter
-      (fun p => p.2 < p.1) := by
-    ext p
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro h
-      exact h.2
-    · intro h
-      exact ⟨not_lt.mpr (le_of_lt h), h⟩
-  have hD : ((Finset.univ : Finset (Fin k × Fin k)).filter
-      (fun p => ¬ p.1 < p.2)).filter (fun p => ¬ p.2 < p.1) =
-      (Finset.univ : Finset (Fin k × Fin k)).filter
-      (fun p => p.1 = p.2) := by
-    ext p
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · intro h
-      exact le_antisymm (not_lt.mp h.2) (not_lt.mp h.1)
-    · intro h
-      rw [h]
-      exact ⟨lt_irrefl _, lt_irrefl _⟩
-  rw [hG, hD] at h2
-  linarith [h1, h2]
-
-private theorem sum_swap_eq {k : ℕ} (g : Fin k × Fin k → ℝ) :
-    ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.2 < p.1, g p =
-    ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 < p.2, g p.swap := by
-  apply Finset.sum_bij (fun p _ => p.swap)
-  · intro p hp
-    obtain ⟨a, b⟩ := p
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
-    exact hp
-  · intro p _ q _ h
-    have h2 := congrArg Prod.swap h
-    simpa using h2
-  · intro q hq
-    obtain ⟨a, b⟩ := q
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq
-    exact ⟨(b, a), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hq⟩, rfl⟩
-  · intro p _
-    rw [Prod.swap_swap]
-
-private theorem sum_diag_eq {k : ℕ} (g : Fin k × Fin k → ℝ) :
-    ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
-      fun p => p.1 = p.2, g p =
-    ∑ i, g (i, i) := by
-  apply Finset.sum_bij (fun p _ => p.1)
-  · intro p _
-    exact Finset.mem_univ _
-  · intro p hp q hq h
-    obtain ⟨a, b⟩ := p
-    obtain ⟨c, d⟩ := q
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp hq h
-    rw [Prod.mk.injEq]
-    constructor
-    · exact h
-    · rw [← hp, ← hq, h]
-  · intro b _
-    exact ⟨(b, b), Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
-  · intro a ha
-    obtain ⟨x, y⟩ := a
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
-    subst ha
-    rfl
-
 /-- If `g : Fin k × Fin k → ℝ` satisfies `g (b, a) = g (a, b)` for all `a b`, then its sum over
 all pairs is twice its sum over the pairs with `p.1 < p.2` plus its diagonal sum
 `∑ i, g (i, i)`. -/
@@ -344,11 +255,18 @@ private theorem sum_eq_two_mul_sum_lt_add_diag {k : ℕ} (g : Fin k × Fin k →
       fun p => p.2 < p.1, g p =
       ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
       fun p => p.1 < p.2, g p := by
-    rw [sum_swap_eq g]
-    apply Finset.sum_congr rfl
-    rintro ⟨a, b⟩ -
-    exact hg a b
-  linarith [sum_partition g, hswap, sum_diag_eq g]
+    apply Finset.sum_equiv (Equiv.prodComm _ _)
+    · intro p; simp
+    · exact fun p _ => hg p.2 p.1
+  rw [two_mul, ← Finset.sum_diag Finset.univ g, Finset.diag_eq_filter, Finset.univ_product_univ]
+  rw (occs := .pos [1]) [← hswap]
+  simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  rintro ⟨i, j⟩ -
+  rcases lt_trichotomy i j with h | rfl | h
+  · simp [h, h.not_gt, h.ne]
+  · simp
+  · simp [h, h.not_gt, h.ne']
 
 private theorem sum_unordered_add {k : ℕ} (f : Fin k → ℝ) :
     ∑ p ∈ (Finset.univ : Finset (Fin k × Fin k)).filter
@@ -397,25 +315,23 @@ private theorem sum_all_eq_two_unordered {k : ℕ} (d : Fin k → Fin k → ℝ)
   simp [hself] at hsplit
   linarith [hsplit, hfull]
 
--- The `DecidableEq` instance is part of the pinned statement signature.
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq α] in
 /-- **Center-star approximation** (Gusfield 1993, Theorem 3.1): hypotheses are
-a gap scoring with `s none none = 0` (`hgap`) and zero self-costs `s x x = 0` for every
-`x : Option α` (`hdiag`), the triangle inequality
-(`htria`), explicit symmetry (`hsymm`), at least two strings (`hk`), the
-`pairDist` characterization (`hD_le`, `hD_att`), a center index `c : Fin k`
+a gap scoring with zero self-costs `s x x = 0` for every `x : Option α` (`hdiag`, which covers
+`s none none = 0`), the triangle inequality (`htria`), explicit symmetry (`hsymm`), at least two
+strings (`hk`), the `pairDist` characterization (`hD_le`, `hD_att`), a center index `c : Fin k`
 whose input string minimizes the center total over the inputs,
 `∑ j, D (X c) (X j) ≤ ∑ j, D (X i) (X j)` for every `i : Fin k` (`hcenter`, Gusfield's selection
-rule), a multiple alignment `Ac` of `X` (`hac`) whose projection onto the center row `c` and
-each row `i` is an optimal pairwise alignment, `inducedValue s Ac c i = D (X c) (X i)` for every
-`i` (`hproj`, the center-star property of Gusfield's Lemma 3.1), and an optimal alignment `Astar`
-valid for `X` and minimal (`hopt`). Conclusion: `k * V(Ac) ≤ 2 * (k - 1) * V(Astar)`. The star
+rule), an alignment `Ac` whose induced pairwise cost satisfies
+`inducedValue s Ac c i = D (X c) (X i)` for every `i` (`hproj`; `Ac` itself is not required to
+erase to `X`), and any alignment `Astar` whose rows erase to `X` (`hstar`; optimality is not
+assumed, with optimal alignments as a special case). Conclusion:
+`k * V(Ac) ≤ 2 * (k - 1) * V(Astar)`. The star
 bound `V_{ij}(Ac) ≤ D (X c) (X i) + D (X c) (X j)` is not assumed; it follows from `hproj` and the
 triangle inequality.
 
 Source: Gusfield (1993), Theorem 3.1 (via Lemma 3.1). -/
 theorem centerStar_bound (s : Option α → Option α → ℝ)
-    (hgap : s none none = 0)
     (hdiag : ∀ x : Option α, s x x = 0)
     (htria : ∀ x y z : Option α, s x z ≤ s x y + s y z)
     (hsymm : ∀ x y : Option α, s x y = s y x)
@@ -428,17 +344,10 @@ theorem centerStar_bound (s : Option α → Option α → ℝ)
     (c : Fin k)
     (hcenter : ∀ i : Fin k, centerTotal s X (X c) ≤ centerTotal s X (X i))
     (Ac : MSAlignment α k)
-    (hac : msErasesTo Ac X)
     (hproj : ∀ i, inducedValue s Ac c i = pairDist s (X c) (X i))
     (Astar : MSAlignment α k)
-    (hastar : msErasesTo Astar X)
-    (hopt : ∀ A' : MSAlignment α k, msErasesTo A' X →
-      msaValue s Astar ≤ msaValue s A') :
+    (hastar : msErasesTo Astar X) :
     (k : ℝ) * msaValue s Ac ≤ 2 * ((k : ℝ) - 1) * msaValue s Astar := by
-  have _ : DecidableEq α := by assumption
-  have _ := hgap
-  have _ := hac
-  have _ := hopt
   have hstar : ∀ i j : Fin k, inducedValue s Ac i j ≤
       pairDist s (X c) (X i) + pairDist s (X c) (X j) := by
     intro i j

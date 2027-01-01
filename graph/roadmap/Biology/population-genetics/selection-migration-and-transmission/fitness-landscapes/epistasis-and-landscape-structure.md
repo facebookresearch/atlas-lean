@@ -23,27 +23,23 @@ Reciprocal sign epistasis means both inequalities.
    of the full cube. The example extends to every $L>3$ by adding the
    positive term $8\sum_{j=4}^L2^{j-4}x_j$.
 
+## Depends on
+
+- [Hypercube graph](../../../../GraphTheory/extremal-graph-theory/tur-n-problems-in-the-hypercube/hypercube-graph.md)
+
+## Proof depends on
+
+- [Vertices of the path extracted from a walk](../../../../GraphTheory/paths-cycles-connectivity/walks-and-distances/walks-and-paths/vertices-of-the-path-extracted-from-a-walk.md)
+
 ## Expansion
 
-The square equivalence follows by comparing the two edge effects for each
-coordinate: with a scalar fitness and no ties, both reversals force one
-opposite pair to exceed the other pair. For necessity in any dimension,
-choose a simple path between two distinct peaks whose minimum fitness is
-as large as possible. Its unique minimum $w$ is an interior vertex, since
-each endpoint is a peak. The two path neighbors of $w$ are distinct and
-have higher fitness. They differ from $w$ at different coordinates and
-have a second common neighbor $z$ on their square. If $f(z)>f(w)$,
-replace the two-edge segment through $w$ by that through $z$, removing loops
-if necessary. This gives a path with strictly larger minimum, a
-contradiction. Distinctness implies $f(z)<f(w)$, so the two path neighbors
-are opposite peaks of that square and give reciprocal sign epistasis.
-
-In the three-cube example all vertical edges increase fitness, and the
-upper face has only the peak $111$. This proves the stated limitation of
-one face, not the blanket claim that no local condition can ever suffice.
-Ties, neutral plateaus and other notions of neighborhood need separate
-formulations.
+- The opposite-corner criterion for two peaks on a square.
+- Existence of a simple path with maximal minimum label between distinct peaks.
+- The opposite peaks of the square at the minimum of such a path.
+- Failure of the converse in every dimension at least three.
 
 ## Sources
 
-- F. J. Poelwijk, S. Tănase-Nicola, D. J. Kiviet and S. J. Tans, "Reciprocal sign epistasis is a necessary condition for multi-peaked fitness landscapes", Journal of Theoretical Biology 272 (2011), 141–144, <https://doi.org/10.1016/j.jtbi.2010.12.015>, abstract (the necessity result). The finite-graph proof and the precise non-sufficiency example are supplied above; the paper's broader Morse-theoretic claim is not invoked.
+The finite-cube results are derived here. The following credit concerns only the necessity statement.
+
+- F. J. Poelwijk, S. Tănase-Nicola, D. J. Kiviet and S. J. Tans, "Reciprocal sign epistasis is a necessary condition for multi-peaked fitness landscapes", Journal of Theoretical Biology 272 (2011), 141–144, <https://doi.org/10.1016/j.jtbi.2010.12.015>, abstract (not read; unverified).

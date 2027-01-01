@@ -59,7 +59,8 @@ Reductio steps, each proving that a structure or a hypothesis set is empty:
   unique primal infinite cluster and on FKG, translation invariance and a unique infinite cluster
   for the dual measure.
 
-Constructions used by later files (`Sheffield.AdaptiveEndpoint`, `Sheffield.NormalRotatedSlack`):
+Constructions used by later files (`Sheffield.AdaptiveEndpoint`, `Sheffield.NormalRotatedSlack`,
+`Sheffield.CrossNestedEndpoint`):
 
 - `exists_alignedExactExtentPairedMixedBoundaryScores_thresholds`: conditional on translation
   invariance of `mu` and `muDual`.
@@ -68,7 +69,8 @@ Constructions used by later files (`Sheffield.AdaptiveEndpoint`, `Sheffield.Norm
   conditional on FKG and translation invariance of `mu`, plus (first) a unique primal infinite
   cluster and boundary-band scores tending to one, or (second) template hitting and pair-merge
   limits as hypotheses.
-- `exists_recursiveDependentRadiusFirstAdjacentEndpointRows_with_limits`: conditional on a unique
+- `exists_recursiveDependentRadiusFirstAdjacentEndpointRows_with_limits` and
+  `exists_carriedAsymmetricEndpointCoordinates_with_radius_requirements`: conditional on a unique
   primal infinite cluster and on FKG, translation invariance and a unique infinite cluster for
   `muDual`.
 - `PeriodicPlanarDualPair.pointwiseRecursiveRectangleArray_false_of_normal_rotated_limits` and
@@ -721,8 +723,9 @@ noncomputable def pairedWideRightAtExtentX
 
 /-- Exact-extent paired mixed boundary scores aligned with step `k` of a paired margin schedule: the
 primal and dual source grids start at the base corners of the normal boundary-band families
-shifted inward by the schedule margins, end at the matching corners of the `extentX × extentY`
-rectangle, and the wide sides are `pairedWideLeftAtExtentX` and `pairedWideRightAtExtentX`. -/
+shifted inward by the schedule margins, end at the right and top base corners, placed at the far
+sides of the `extentX × extentY` rectangle and likewise shifted inward by the margins, and the wide
+sides are `pairedWideLeftAtExtentX` and `pairedWideRightAtExtentX`. -/
 structure AlignedExactExtentPairedMixedBoundaryScores
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -2165,8 +2168,9 @@ lemma AlignedExactExtentPairedMixedBoundaryScores.dualHorizontalMerge_transport_
 
 /-- A normal and an axis-swapped (rotated) aligned exact-extent score at the same schedule step,
 matched so that the normal wide span equals the rotated height plus `2 * padding` and the
-rotated wide span equals the normal height. The rotated rectangle then sits across the normal
-one with inset `padding`. -/
+rotated wide span equals the normal height. Up to a translation, the rotated rectangle then sits
+across the normal one with inset `padding`; the two equations match only lengths, so the rectangles
+themselves need not be in that position. -/
 structure AlignedNormalRotatedInsetPairedMixedBoundaryScores
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -2733,7 +2737,6 @@ lemma PeriodicPlaneEmbedding.exists_commonSquareNormalBoundaryBands_outward
     (data : forall n, E.CommonSquareNormalBoundaryBandData
       mu (P.orbitBox n) (margin n) (M n) (score n))
     (hscore : Tendsto score atTop (nhds 1))
-    (_hscore_le : forall n, score n <= 1)
     (pad : Nat -> Int) (hpad : forall n, 0 <= pad n) :
     exists radius : Nat -> Nat, forall
       (width height : Nat -> Nat)
@@ -2826,7 +2829,6 @@ lemma PeriodicPlaneEmbedding.exists_pointwise_commonSquareNormalBoundaryBands_ou
     (data : forall k n, E.CommonSquareNormalBoundaryBandData
       mu (P.orbitBox n) (margin k n) (M k n) (score k n))
     (hscore : forall k, Tendsto (score k) atTop (nhds 1))
-    (hscore_le : forall k n, score k n <= 1)
     (pad : Nat -> Nat -> Int) (hpad : forall k n, 0 <= pad k n)
     (width height : Nat -> Nat -> Nat)
     (hwidth : forall k n, 0 < width k n)
@@ -2848,7 +2850,7 @@ lemma PeriodicPlaneEmbedding.exists_pointwise_commonSquareNormalBoundaryBands_ou
         atTop (nhds 1) := by
   have hexists (k : Nat) :=
     E.exists_commonSquareNormalBoundaryBands_outward mu hFKG hTI hunique
-      (score k) (margin k) (M k) (data k) (hscore k) (hscore_le k)
+      (score k) (margin k) (M k) (data k) (hscore k)
       (pad k) (hpad k)
   let radius : Nat -> Nat -> Nat := fun k => Classical.choose (hexists k)
   have hcross (k : Nat) := Classical.choose_spec (hexists k)
@@ -3574,7 +3576,7 @@ lemma endpoint_transitionCoordinates_of_mergeLimits
     (data : AlignedCrossNestedPairedSequence E Edual mu muDual
       p pDual family familyDual padding)
     (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
-    (hp : Tendsto p atTop (nhds 1)) (_hp_le : forall n, p n <= 1)
+    (hp : Tendsto p atTop (nhds 1))
     (hmergeVertical : Tendsto (fun n => mu.real
       (E.rectanglePairMergeErrorUnion
         (data.triple n).previous.raw.data.wideLeft
@@ -3746,7 +3748,6 @@ lemma dual_endpoint_transitionCoordinates_of_mergeLimits
       p pDual family familyDual padding)
     (hFKG : Universality.PositivelyAssociated muDual) (hTI : Pdual.IsTranslationInvariant muDual)
     (hp : Tendsto pDual atTop (nhds 1))
-    (_hp_le : forall n, pDual n <= 1)
     (hmergeVertical : Tendsto (fun n => muDual.real
       (Edual.rectanglePairMergeErrorUnion
         (data.triple n).previous.raw.data.wideLeft
@@ -3919,7 +3920,7 @@ lemma exists_endpoint_transitionCoordinates_of_connectorContainment
       p pDual family familyDual padding)
     (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (hp : Tendsto p atTop (nhds 1)) (hp_le : forall n, p n <= 1) :
+    (hp : Tendsto p atTop (nhds 1)) :
     exists verticalRadius horizontalRadius : Nat -> Nat,
       (forall n, n <= verticalRadius n) /\
       (forall n, n <= horizontalRadius n) /\
@@ -3983,7 +3984,7 @@ lemma exists_endpoint_transitionCoordinates_of_connectorContainment
       obtain ⟨u, hu, rfl⟩ := hv
       exact hhorizontalBox n hu)
   apply data.endpoint_transitionCoordinates_of_mergeLimits
-    hFKG hTI hp hp_le
+    hFKG hTI hp
   · simpa only [bottom, top, z, i, hshiftImage] using hmergeVertical
   · simpa only [left, right, z, i, hshiftImage] using hmergeHorizontal
 
@@ -4003,8 +4004,7 @@ lemma exists_dual_endpoint_transitionCoordinates_of_connectorContainment
       p pDual family familyDual padding)
     (hFKG : Universality.PositivelyAssociated muDual) (hTI : Pdual.IsTranslationInvariant muDual)
     (hunique : muDual {eta | Pdual.HasUniqueInfiniteCluster eta} = 1)
-    (hp : Tendsto pDual atTop (nhds 1))
-    (hp_le : forall n, pDual n <= 1) :
+    (hp : Tendsto pDual atTop (nhds 1)) :
     exists verticalRadius horizontalRadius : Nat -> Nat,
       (forall n, n <= verticalRadius n) /\
       (forall n, n <= horizontalRadius n) /\
@@ -4069,7 +4069,7 @@ lemma exists_dual_endpoint_transitionCoordinates_of_connectorContainment
       obtain ⟨u, hu, rfl⟩ := hv
       exact hhorizontalBox n hu)
   apply data.dual_endpoint_transitionCoordinates_of_mergeLimits
-    hFKG hTI hp hp_le
+    hFKG hTI hp
   · simpa only [bottom, top, z, i, hshiftImage] using hmergeVertical
   · simpa only [left, right, z, i, hshiftImage] using hmergeHorizontal
 
@@ -6805,7 +6805,6 @@ lemma AlignedCrossNestedPairedSequence.false_of_primalAdjacent_and_dualMergeLimi
     (hFKGDual : Universality.PositivelyAssociated (D.dualMeasure mu))
     (hTIDual : Pdual.IsTranslationInvariant (D.dualMeasure mu))
     (hpDual : Tendsto pDual atTop (nhds 1))
-    (hpDual_le : forall n, pDual n <= 1)
     (B : Real) (hBpos : 0 < B)
     (hBp : forall {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
       |D.primalEmbedding.coordinates
@@ -6847,7 +6846,7 @@ lemma AlignedCrossNestedPairedSequence.false_of_primalAdjacent_and_dualMergeLimi
   have hprimal' := data.primalAdjacent_transitionCoordinates hprimal
   obtain ⟨hdualV, hdualH⟩ :=
     data.dual_endpoint_transitionCoordinates_of_mergeLimits
-      hFKGDual hTIDual hpDual hpDual_le hmergeVertical hmergeHorizontal
+      hFKGDual hTIDual hpDual hmergeVertical hmergeHorizontal
   have hdualV' : Tendsto (fun n => mu.real
       ((dualConfigEquiv D.edgeDual) ⁻¹'
         D.dualEmbedding.verticalCrossingEvent
@@ -6897,7 +6896,6 @@ lemma AlignedCrossNestedPairedSequence.exists_mixedEndpointRadii_false_of_primal
     (huniqueDual : (D.dualMeasure mu)
       {eta | Pdual.HasUniqueInfiniteCluster eta} = 1)
     (hpDual : Tendsto pDual atTop (nhds 1))
-    (hpDual_le : forall n, pDual n <= 1)
     (B : Real) (hBpos : 0 < B)
     (hBp : forall {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
       |D.primalEmbedding.coordinates
@@ -6938,7 +6936,7 @@ lemma AlignedCrossNestedPairedSequence.exists_mixedEndpointRadii_false_of_primal
   obtain ⟨verticalRadius, horizontalRadius, hverticalRadius,
       hhorizontalRadius, hendpoints⟩ :=
     data.exists_dual_endpoint_transitionCoordinates_of_connectorContainment
-      hFKGDual hTIDual huniqueDual hpDual hpDual_le
+      hFKGDual hTIDual huniqueDual hpDual
   refine ⟨verticalRadius, horizontalRadius, hverticalRadius,
     hhorizontalRadius, ?_⟩
   intro hverticalBox hhorizontalBox
@@ -9651,6 +9649,167 @@ lemma exists_recursiveDependentRadiusFirstAdjacentEndpointRows_with_limits
 
 /-! ## S. Assembly from uniqueness of the infinite cluster -/
 
+/-- For `mu` with almost surely exactly one infinite cluster and, for the dual measure `muDual`,
+positive association (FKG), translation invariance and almost surely exactly one infinite cluster:
+choose radii, widths and heights (with width requirements depending on the radius) such that the
+template merge errors at the chosen radii tend to zero and the dual vertical and horizontal
+crossings of the carried endpoint rectangles tend to one, together with the coordinate inequalities
+needed later. -/
+lemma exists_carriedAsymmetricEndpointCoordinates_with_radius_requirements
+    (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (muDual : Measure (ConfigSpace (Sym2 W)))
+      [IsProbabilityMeasure muDual]
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    (hFKGDual : Universality.PositivelyAssociated muDual)
+    (hTIDual : Pdual.IsTranslationInvariant muDual)
+    (huniqueDual :
+      muDual {eta | Pdual.HasUniqueInfiniteCluster eta} = 1)
+    (B : Nat) (hBpos : 0 < B)
+    (hB : forall {x z : W} (hxz : Pdual.graph.Adj x z)
+      (u) (i : Fin 2),
+      |Edual.coordinates (Edual.edgeArc hxz u - Edual.vertex x) i| <= B)
+    (template : Nat -> Finset V)
+    (minimumWidth targetY : Nat -> Nat -> Nat)
+    (hminimumWidth : forall n radius,
+      3 * B + 1 <= minimumWidth n radius)
+    (htargetY : forall n radius, 20 * B + 1 <= targetY n radius) :
+    exists radius width height : Nat -> Nat,
+      Tendsto radius atTop atTop /\
+      (forall n, minimumWidth n (radius n) <= width n) /\
+      (forall q : Nat -> Fin 2 × (Fin 3 × Fin 3),
+        Tendsto (fun n => mu.real
+          (P.pairMergeErrorUnion (template (n + 1))
+            ((template (n + 1)).image (P.shift
+              (preferenceKingOffset (q (n + 1)).2 +
+                if (q (n + 1)).1.val = 0 then 0
+                else verticalShift (height n))))
+            (radius (n + 1)))) atTop (nhds 0)) /\
+      Tendsto (fun n => muDual.real (Edual.verticalCrossingEvent
+        (4 * B) (4 * B + width n) (-4 * B)
+          (targetY n (radius n) + 4 * B))) atTop (nhds 1) /\
+      Tendsto (fun n => muDual.real (Edual.horizontalCrossingEvent
+        (-4 * B) (width n + 12 * B) (4 * B)
+          (4 * B + height n))) atTop (nhds 1) /\
+      (forall n, (0 : Real) + 5 * B < width n + 8 * B - 5 * B) /\
+      (forall n, -(4 * B : Real) + 5 * B <
+        targetY n (radius n) + 4 * B - 5 * B) /\
+      (forall n, -(4 * B : Real) + 5 * B <
+        width n + 12 * B - 5 * B) /\
+      (forall n, (0 : Real) + 5 * B <
+        targetY n (radius n) + height n - 5 * B) /\
+      (forall _n : Nat, (0 : Real) + 4 * B <= 4 * B) /\
+      (forall n, (4 * B : Real) + width n <=
+        width n + 8 * B - 4 * B) /\
+      (forall _n : Nat, (0 : Real) + 4 * B <= 4 * B) /\
+      (forall n, (4 * B : Real) + height n <=
+        targetY n (radius n) + height n - 4 * B) := by
+  let r : Nat -> Int -> Nat -> Real := fun _ _ _ => 4 * B
+  let y : Nat -> Int -> Nat -> Real := fun _ _ _ => 4 * B
+  let s : Nat -> Int -> Nat -> Real := fun n _ radius =>
+    -(targetY n radius : Real) - 12 * B
+  let t : Nat -> Int -> Nat -> Int := fun n _ radius =>
+    (3 * targetY n radius + 24 * B : Nat)
+  let minimumWidth' : Nat -> Int -> Nat -> Nat := fun n _ radius =>
+    minimumWidth n radius
+  let minimumHeight : Nat -> Int -> Nat -> Nat := fun _ _ _ => 0
+  let horizontalLeft : Nat -> Int -> Nat -> Nat -> Int := fun _ _ _ _ =>
+    -(4 * (B : Int))
+  let horizontalRight : Nat -> Int -> Nat -> Nat -> Int := fun _ _ _ w =>
+    w + 12 * (B : Int)
+  have ht (n : Nat) (step : Int) (radius : Nat) :
+      3 * (B : Real) < t n step radius := by
+    dsimp only [t]
+    push_cast
+    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
+    have hy : (20 * B + 1 : Real) <= targetY n radius := by
+      exact_mod_cast htargetY n radius
+    nlinarith
+  have hhorizontalSpan (n : Nat) (step : Int) (radius width : Nat)
+      (_hwidth : minimumWidth' n step radius <= width) :
+      3 * (B : Real) <
+        horizontalRight n step radius width -
+          horizontalLeft n step radius width := by
+    dsimp only [horizontalRight, horizontalLeft]
+    push_cast
+    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
+    have hw : (0 : Real) <= width := by positivity
+    nlinarith
+  obtain ⟨state, rows, _hstate0, hstateSucc, _hstepNonneg,
+      hradius, _hmerge, hmergeShift, hvertical, hhorizontal⟩ :=
+    exists_recursiveDependentRadiusFirstAdjacentEndpointRows_with_limits
+      E Edual mu muDual hunique hFKGDual hTIDual huniqueDual
+      (B : Real) (by positivity) hB template 0 (by omega)
+      r y s t ht minimumWidth' minimumHeight horizontalLeft horizontalRight
+        hhorizontalSpan
+  let radius : Nat -> Nat := fun n => (rows n).radius
+  let width : Nat -> Nat := fun n => (rows n).width
+  let height : Nat -> Nat := fun n => (rows n).height
+  have hstateStep (n : Nat) : (state (n + 1)).1 = (height n : Int) := by
+    rw [hstateSucc n]
+  have hmergeCarried (q : Nat -> Fin 2 × (Fin 3 × Fin 3)) :
+      Tendsto (fun n => mu.real
+        (P.pairMergeErrorUnion (template (n + 1))
+          ((template (n + 1)).image (P.shift
+            (preferenceKingOffset (q (n + 1)).2 +
+              if (q (n + 1)).1.val = 0 then 0
+              else verticalShift (height n))))
+          (radius (n + 1)))) atTop (nhds 0) := by
+    apply (hmergeShift q).congr'
+    filter_upwards [] with n
+    simp only [hstateStep n, radius]
+  have hvertical' : Tendsto (fun n => muDual.real
+      (Edual.verticalCrossingEvent (4 * B) (4 * B + width n)
+        (-4 * B) (targetY n (radius n) + 4 * B))) atTop (nhds 1) := by
+    apply hvertical.congr'
+    filter_upwards [] with n
+    congr 2 <;> dsimp only [r, s, t, width] <;> push_cast <;> ring
+  have hhorizontal' : Tendsto (fun n => muDual.real
+      (Edual.horizontalCrossingEvent (-4 * B) (width n + 12 * B)
+        (4 * B) (4 * B + height n))) atTop (nhds 1) := by
+    apply hhorizontal.congr'
+    filter_upwards [] with n
+    congr 2 <;>
+      dsimp only [horizontalLeft, horizontalRight, y, width, height] <;>
+      push_cast <;> ring
+  have hwidthLower (n : Nat) : minimumWidth n (radius n) <= width n :=
+    (rows n).minimumWidth_le
+  refine ⟨radius, width, height, hradius, hwidthLower, hmergeCarried,
+    hvertical', hhorizontal', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro n
+    have hw0 : 3 * B + 1 <= width n :=
+      (hminimumWidth n (radius n)).trans (hwidthLower n)
+    have hw : (3 * B + 1 : Real) <= width n := by exact_mod_cast hw0
+    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
+    norm_num at hw ⊢
+    linarith
+  · intro n
+    have hy : (20 * B + 1 : Real) <= targetY n (radius n) := by
+      exact_mod_cast htargetY n (radius n)
+    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
+    nlinarith
+  · intro n
+    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
+    have hw : (0 : Real) <= width n := by positivity
+    linarith
+  · intro n
+    have hy : (20 * B + 1 : Real) <= targetY n (radius n) := by
+      exact_mod_cast htargetY n (radius n)
+    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
+    have hh : (0 : Real) <= height n := by positivity
+    nlinarith
+  · intro n
+    norm_num
+  · intro n
+    have hBreal : (0 : Real) <= B := by positivity
+    linarith
+  · intro n
+    norm_num
+  · intro n
+    have hy : (20 * B + 1 : Real) <= targetY n (radius n) := by
+      exact_mod_cast htargetY n (radius n)
+    linarith
+
 lemma exists_carriedAsymmetricEndpointCoordinates_with_limits
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
@@ -9697,119 +9856,10 @@ lemma exists_carriedAsymmetricEndpointCoordinates_with_limits
       (forall _n : Nat, (0 : Real) + 4 * B <= 4 * B) /\
       (forall n, (4 * B : Real) + height n <=
         targetY n + height n - 4 * B) := by
-  dsimp only
-  let targetY : Nat -> Nat := fun n => 20 * B + n + 1
-  let r : Nat -> Int -> Nat -> Real := fun _ _ _ => 4 * B
-  let y : Nat -> Int -> Nat -> Real := fun _ _ _ => 4 * B
-  let s : Nat -> Int -> Nat -> Real := fun n _ _ =>
-    -(targetY n : Real) - 12 * B
-  let t : Nat -> Int -> Nat -> Int := fun n _ _ =>
-    (3 * targetY n + 24 * B : Nat)
-  let minimumWidth : Nat -> Int -> Nat -> Nat := fun _ _ _ => 3 * B + 1
-  let minimumHeight : Nat -> Int -> Nat -> Nat := fun _ _ _ => 0
-  let horizontalLeft : Nat -> Int -> Nat -> Nat -> Int := fun _ _ _ _ =>
-    -(4 * (B : Int))
-  let horizontalRight : Nat -> Int -> Nat -> Nat -> Int := fun _ _ _ w =>
-    w + 12 * (B : Int)
-  have ht (n : Nat) (step : Int) (radius : Nat) :
-      3 * (B : Real) < t n step radius := by
-    dsimp only [t, targetY]
-    push_cast
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hn : (0 : Real) <= n := by positivity
-    nlinarith
-  have hhorizontalSpan (n : Nat) (step : Int) (radius width : Nat)
-      (_hwidth : minimumWidth n step radius <= width) :
-      3 * (B : Real) <
-        horizontalRight n step radius width -
-          horizontalLeft n step radius width := by
-    dsimp only [horizontalRight, horizontalLeft]
-    push_cast
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hw : (0 : Real) <= width := by positivity
-    nlinarith
-  obtain ⟨state, rows, _hstate0, hstateSucc, _hstepNonneg,
-      hradius, _hmerge, hmergeShift, hvertical, hhorizontal⟩ :=
-    exists_recursiveDependentRadiusFirstAdjacentEndpointRows_with_limits
-      E Edual mu muDual hunique hFKGDual hTIDual huniqueDual
-      (B : Real) (by positivity) hB template 0 (by omega)
-      r y s t ht minimumWidth minimumHeight horizontalLeft horizontalRight
-        hhorizontalSpan
-  let radius : Nat -> Nat := fun n => (rows n).radius
-  let width : Nat -> Nat := fun n => (rows n).width
-  let height : Nat -> Nat := fun n => (rows n).height
-  have hstateStep (n : Nat) : (state (n + 1)).1 = (height n : Int) := by
-    rw [hstateSucc n]
-  have hmergeCarried
-      (q : Nat -> Fin 2 × (Fin 3 × Fin 3)) :
-      Tendsto (fun n => mu.real
-        (P.pairMergeErrorUnion (template (n + 1))
-          ((template (n + 1)).image (P.shift
-            (preferenceKingOffset (q (n + 1)).2 +
-              if (q (n + 1)).1.val = 0 then 0
-              else verticalShift (height n))))
-          (radius (n + 1)))) atTop (nhds 0) := by
-    apply (hmergeShift q).congr'
-    filter_upwards [] with n
-    simp only [hstateStep n, radius]
-  have hvertical' : Tendsto (fun n => muDual.real
-      (Edual.verticalCrossingEvent (4 * B) (4 * B + width n)
-        (-4 * B) (targetY n + 4 * B))) atTop (nhds 1) := by
-    apply hvertical.congr'
-    filter_upwards [] with n
-    congr 2 <;> dsimp only [r, s, t, targetY, width] <;> push_cast <;> ring
-  have hhorizontal' : Tendsto (fun n => muDual.real
-      (Edual.horizontalCrossingEvent (-4 * B) (width n + 12 * B)
-        (4 * B) (4 * B + height n))) atTop (nhds 1) := by
-    apply hhorizontal.congr'
-    filter_upwards [] with n
-    congr 2 <;>
-      dsimp only [horizontalLeft, horizontalRight, y, width, height] <;>
-      push_cast <;> ring
-  have hwidthLower (n : Nat) : 3 * B + 1 <= width n :=
-    (rows n).minimumWidth_le
-  refine ⟨radius, width, height, hradius, hwidthLower, hmergeCarried,
-    hvertical', hhorizontal', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n
-    have hw : (3 * B + 1 : Real) <= width n := by exact_mod_cast hwidthLower n
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    norm_num at hw ⊢
-    linarith
-  · intro n
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hn : (0 : Real) <= n := by positivity
-    push_cast
-    nlinarith
-  · intro n
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hw : (0 : Real) <= width n := by positivity
-    linarith
-  · intro n
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hy : (10 * B : Real) < targetY n := by
-      dsimp only [targetY]
-      push_cast
-      have hn : (0 : Real) <= n := by positivity
-      nlinarith
-    have hh : (0 : Real) <= height n := by positivity
-    push_cast
-    linarith
-  · intro n
-    norm_num
-  · intro n
-    have hBreal : (0 : Real) <= B := by positivity
-    linarith
-  · intro n
-    norm_num
-  · intro n
-    have hy : (8 * B : Real) <= targetY n := by
-      dsimp only [targetY]
-      push_cast
-      have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-      have hn : (0 : Real) <= n := by positivity
-      nlinarith
-    push_cast
-    linarith
+  exact exists_carriedAsymmetricEndpointCoordinates_with_radius_requirements
+    E Edual mu muDual hunique hFKGDual hTIDual huniqueDual B hBpos hB template
+    (fun _ _ => 3 * B + 1) (fun n _ => 20 * B + n + 1) (fun _ _ => le_rfl)
+    (fun n _ => Nat.add_le_add_right (Nat.le_add_right _ n) 1)
 
 /-- Assuming a unique primal infinite cluster, and FKG, translation invariance and a unique infinite
 cluster for the dual measure, there are radii and rectangle sizes with vanishing merge errors

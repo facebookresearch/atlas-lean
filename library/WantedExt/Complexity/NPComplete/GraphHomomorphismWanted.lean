@@ -35,20 +35,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
-polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
-(`Cslib.CookLevin.satDec`). `graphHomomorphism_mem_NP` is proved in
+The polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`) is proved in
+`CSLibExt.Complexity.NPComplete.GraphHomomorphismSatDecPolyManyOneRedGraphHomomorphism`.
+The other half of NP-completeness, `graphHomomorphism_mem_NP`, is proved in
 `CSLibExt.Complexity.NPComplete.GraphHomomorphismMemNP`.
 -/
-
-/-- **SAT reduces to GRAPH HOMOMORPHISM.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), GRAPH HOMOMORPHISM; P. Hell and J. Nesetril, "On the complexity of
-H-coloring" (1990). -/
-public theorem_wanted satDec_polyManyOneRed_graphHomomorphism :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec graphHomomorphismDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphHomomorphism

@@ -159,9 +159,10 @@ theorem sum_cubeVal_fourth_le (T : ℕ) :
       ← Finset.mul_sum, ← Finset.mul_sum, hcard2, pow_succ, hcast]
     linarith [ih, sum_cubeVal_sq n, hN]
 
-/-- Moment algebra: two Cauchy-Schwarz bounds combine to `B ^ 3 ≤ A ^ 2 * C`. -/
+/-- Moment algebra: two Cauchy-Schwarz bounds combine to `B ^ 3 ≤ A ^ 2 * C` for `A, B, C ≥ 0`
+and arbitrary real `M`. -/
 theorem moment_algebra (A B C M : ℝ) (hAnn : 0 ≤ A) (hBnn : 0 ≤ B)
-    (hCnn : 0 ≤ C) (_hMnn : 0 ≤ M) (hB2 : B ^ 2 ≤ A * M)
+    (hCnn : 0 ≤ C) (hB2 : B ^ 2 ≤ A * M)
     (hM2 : M ^ 2 ≤ B * C) : B ^ 3 ≤ A ^ 2 * C := by
   have hBMC : (B * M) ^ 2 ≤ (A * C) * (B * M) := by
     have z1 : 0 ≤ B ^ 2 * (B * C - M ^ 2) :=
@@ -170,7 +171,7 @@ theorem moment_algebra (A B C M : ℝ) (hAnn : 0 ≤ A) (hBnn : 0 ≤ B)
       mul_nonneg (mul_nonneg hBnn hCnn) (by linarith [hB2])
     linarith [z1, z2]
   have hBM : B * M ≤ A * C := by
-    nlinarith [hBMC, mul_nonneg hBnn _hMnn, mul_nonneg hAnn hCnn]
+    nlinarith [hBMC, mul_nonneg hAnn hCnn]
   have z1 : B * (B ^ 2 - A * M) ≤ 0 := by
     have h' : 0 ≤ B * (A * M - B ^ 2) :=
       mul_nonneg hBnn (by linarith [hB2])
@@ -219,15 +220,6 @@ theorem khintchine_lower (T : ℕ) :
             = ((∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 2) ^ 2 := by ring
         rw [h4]
         exact sq_nonneg _)
-    have hMnn : 0 ≤ ∑ σ : Fin T → Bool,
-        |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 3 :=
-      Finset.sum_nonneg (fun σ _ => by
-        have h3 : |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 3
-            = |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 2
-              * |∑ t : Fin T, BooleanCube.cubeVal (σ t)| := by
-          ring
-        rw [h3]
-        exact mul_nonneg (sq_nonneg _) (abs_nonneg _))
     have hM2 : ((∑ σ : Fin T → Bool,
           |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 3)) ^ 2
         ≤ (∑ σ : Fin T → Bool,
@@ -254,7 +246,7 @@ theorem khintchine_lower (T : ℕ) :
         ≤ (∑ σ : Fin T → Bool, |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2
           * (∑ σ : Fin T → Bool,
             (∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 4) :=
-      moment_algebra _ _ _ _ hAnn hBnn hCnn hMnn hB2 hM2
+      moment_algebra _ _ _ _ hAnn hBnn hCnn hB2 hM2
     have hST : (∑ t : Fin T,
         BooleanCube.cubeVal ((fun _ => true) t)) = (T : ℝ) := by
       simp only [BooleanCube.cubeVal, Finset.sum_const, Finset.card_univ,

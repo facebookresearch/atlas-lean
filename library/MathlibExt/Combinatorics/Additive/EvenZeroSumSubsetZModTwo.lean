@@ -12,9 +12,9 @@ public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Group.Pi.Basic
 public import Mathlib.Algebra.Group.Even
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.Finite
 
 /-!
 # Even zero-sum subsets of binary vectors
@@ -40,96 +40,16 @@ theorem exists_even_card_sum_eq_zero_zmod_two {r : ℕ} (S : Finset (Fin r → Z
     (hS : r + 2 ≤ S.card) :
     ∃ T ⊆ S, T.Nonempty ∧ Even T.card ∧ T.card ≤ r + 2 ∧
       ∑ x ∈ T, x = 0 := by
-  obtain ⟨S₀, hS₀, hS₀card⟩ := Finset.exists_subset_card_eq hS
-  let incidence : (S₀ → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2) :=
-    LinearMap.lsum (ZMod 2) (fun _ : S₀ => ZMod 2) (ZMod 2)
-      (fun x => LinearMap.toSpanSingleton (ZMod 2) (Fin r → ZMod 2)
-        (x : Fin r → ZMod 2))
-  let aug : (S₀ → ZMod 2) →ₗ[ZMod 2] ((Fin r → ZMod 2) × ZMod 2) :=
-    incidence.prod
-      (Fintype.linearCombination (ZMod 2) (fun _ : S₀ => (1 : ZMod 2)))
-  have htarget : Module.finrank (ZMod 2) ((Fin r → ZMod 2) × ZMod 2) = r + 1 := by
-    rw [Module.finrank_prod, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
-    norm_num
-  have hsource : Module.finrank (ZMod 2) (S₀ → ZMod 2) = S₀.card := by
-    simp
-  have hker : aug.ker ≠ ⊥ := by
-    apply LinearMap.ker_ne_bot_of_finrank_lt
-    rw [htarget, hsource, hS₀card]
-    omega
-  obtain ⟨c, hc_mem, hc_ne⟩ := (Submodule.ne_bot_iff _).mp hker
-  let U := S₀.attach.filter fun x => c x ≠ 0
-  let T : Finset (Fin r → ZMod 2) := U.map ⟨Subtype.val, Subtype.val_injective⟩
-  have hUne : U.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    intro hU
-    apply hc_ne
-    ext x
-    have hx : x ∉ U := by simp [hU]
-    simp only [U, Finset.mem_filter, Finset.mem_attach, true_and] at hx
-    exact Classical.not_not.mp hx
-  have hTne : T.Nonempty := by
-    simpa [T] using hUne
-  have hTsub : T ⊆ S := by
-    intro x hx
-    simp only [T, Finset.mem_map] at hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    exact hS₀ y.2
-  have hTcard : T.card = U.card := by simp [T]
-  have hTle : T.card ≤ r + 2 := by
-    calc
-      T.card = U.card := hTcard
-      _ ≤ S₀.attach.card := Finset.card_filter_le _ _
-      _ = S₀.card := Finset.card_attach
-      _ = r + 2 := hS₀card
-  have hsumc : ∑ x : S₀, c x = 0 := by
-    have ha := LinearMap.mem_ker.mp hc_mem
-    have hsnd := congrArg Prod.snd ha
-    simpa [aug, Fintype.linearCombination_apply] using hsnd
-  have hchar (a : ZMod 2) : a = 0 ∨ a = 1 := by
-    have hval : a.val ≤ 1 := by
-      have := ZMod.val_lt a
-      omega
-    interval_cases hv : a.val
-    · left
-      rw [← a.natCast_zmod_val, hv]
-      simp
-    · right
-      rw [← a.natCast_zmod_val, hv]
-      simp
-  have hcount : (U.card : ZMod 2) = 0 := by
-    calc
-      (U.card : ZMod 2) = ∑ x ∈ S₀.attach, if c x ≠ 0 then 1 else 0 := by
-        rw [Finset.sum_boole]
-      _ = ∑ x ∈ S₀.attach, c x := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        rcases hchar (c x) with h0 | h1
-        · simp [h0]
-        · simp [h1]
-      _ = 0 := by simpa using hsumc
-  have hTeven : Even T.card := by
-    rw [hTcard]
-    exact ZMod.natCast_eq_zero_iff_even.mp hcount
-  have hTsum : ∑ x ∈ T, x = 0 := by
-    have ha := LinearMap.mem_ker.mp hc_mem
-    have hfst := congrArg Prod.fst ha
-    have hinc : incidence c = ∑ x ∈ U, (x : Fin r → ZMod 2) := by
-      rw [show incidence c = ∑ x ∈ S₀.attach, c x • (x : Fin r → ZMod 2) by
-        simp [incidence, LinearMap.lsum_apply]]
-      calc
-        (∑ x ∈ S₀.attach, c x • (x : Fin r → ZMod 2)) =
-            ∑ x ∈ S₀.attach, if c x ≠ 0 then (x : Fin r → ZMod 2) else 0 := by
-              apply Finset.sum_congr rfl
-              intro x hx
-              rcases hchar (c x) with h0 | h1
-              · simp [h0]
-              · simp [h1]
-        _ = ∑ x ∈ U, (x : Fin r → ZMod 2) := by
-              rw [Finset.sum_filter]
-    rw [show ∑ x ∈ T, x = ∑ x ∈ U, (x : Fin r → ZMod 2) by simp [T]]
-    rw [← hinc]
-    simpa [aug] using hfst
-  exact ⟨T, hTsub, hTne, hTeven, hTle, hTsum⟩
+  obtain ⟨S₀, hS₀, hS₀card⟩ := exists_subset_card_eq hS
+  obtain ⟨f, hfsmul, hfsum, y, hy, hfy⟩ :=
+    Module.exists_nontrivial_relation_sum_zero_of_finrank_succ_lt_card (R := ZMod 2) (t := S₀)
+      (by simp [hS₀card])
+  have hf : ∀ x ∈ ({x ∈ S₀ | f x ≠ 0} : Finset _), f x = 1 := fun x hx =>
+    Fin.eq_one_of_ne_zero (f x) (mem_filter.mp hx).2
+  refine ⟨{x ∈ S₀ | f x ≠ 0}, (filter_subset _ _).trans hS₀, ⟨y, mem_filter.mpr ⟨hy, hfy⟩⟩,
+    ZMod.natCast_eq_zero_iff_even.mp ?_, (card_filter_le _ _).trans hS₀card.le, ?_⟩
+  · rw [cast_card, ← sum_congr rfl hf, sum_filter_ne_zero, hfsum]
+  · rw [← hfsmul, ← sum_filter_of_ne fun x _ hx => left_ne_zero_of_smul hx]
+    exact sum_congr rfl fun x hx => by rw [hf x hx, one_smul]
 
 end Finset

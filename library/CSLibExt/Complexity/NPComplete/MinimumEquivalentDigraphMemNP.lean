@@ -18,7 +18,11 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 public import Cslib.Foundations.Data.List.IsChainFromTo
 public import MathlibExt.Computability.TuringMachine.Composition
 
@@ -30,25 +34,19 @@ A certificate for an instance `(n, E, K)` is a list `F` of kept arcs and, for ea
 and in `W` followed by `b` each vertex either repeats or is joined to the next one by an arc of
 `F`. The check `check i c` asks that the arcs of `E` are distinct and have distinct endpoints
 below `n`, that every kept arc is an arc of `E`, that at most `K` arcs are kept, and that every arc
-has its walk. Vertices are only compared, never enumerated, so the certificate stays short when
-`n` is large.
+has its walk. The check compares vertices without enumerating all `n` of them.
 
 * `check_sound`: the arcs of `E` that a passing certificate keeps form a sublist of `E` with at
   most `K` arcs and the same reachability: each arc of `E` is replaced by its walk, and a walk
   from a vertex below `n` along arcs with endpoints below `n` shortens to a path without repeated
   vertices (`List.IsChainFromTo.exists_nodup`), which has at most `n` vertices.
-* `check_complete`: a well-formed feasible instance passes the certificate of a feasible sublist
-  and, for each arc, a path along it without repeated vertices, which has at most `|E| + 1`
-  vertices; such a certificate has at most `64 (|x| + 1)³` bits on an encoding `x`
-  (`length_certificate_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq`
-  relates it to `check`. Kept arcs are matched against the arcs of the instance, and the steps
-  of the walks against the kept arcs, by their decoded values (`pairEqRaw`). The distinctness of
-  the arcs is tested on their canonical codes, which a finite-state scan writes (`scan_arc`),
-  with the frame multiplicity check of `Cslib.Complexity.PolynomialEncoding.FrameCount`
-  (`countCheck_canonArcs`).
-* `minimumEquivalentDigraph_mem_NP`: MINIMUM EQUIVALENT DIGRAPH belongs to NP.
+* `check_complete`: a well-formed feasible instance has a passing certificate consisting of a
+  feasible sublist and, for each arc, a path along that sublist without repeated vertices. Each
+  path lists at most `|E| + 1` vertices, all below `n`. For an instance with canonical encoding
+  `x`, this witness uses at most `8 (|x| + 1)³` bits (`length_certificate_le`).
+* `polyCheck`: the check on decoded instances and certificates is raw polynomial-time.
+* `minimumEquivalentDigraph_mem_NP`: `mem_NP_of_polyRaw` turns this check into a polynomial-time
+  verifier on bit strings, rejecting failed decodes.
 -/
 
 @[expose] public section
@@ -320,7 +318,7 @@ private theorem check_complete {i : MinimumEquivalentDigraphInstance} (hw : Well
     exact ⟨(length_le_of_nodup hc hnd').trans (by have := hFE.length_le; omega),
       lt_of_mem_chain hF hc (hE e he).1⟩
 
-/-! ### The check on raw bit strings -/
+/-! ### Arc and walk tests on raw bit strings -/
 
 /-- The raw arcs `k` and `e`, read on `delimit k ++ e`, have the same endpoints as decoded
 naturals. -/
@@ -333,9 +331,6 @@ def arcOkRaw (N a : List Bool) : Bool :=
   decide (decodeNat (firstFrame a) < decodeNat N) &&
     decide (decodeNat (afterFrame a) < decodeNat N) &&
       !decide (decodeNat (firstFrame a) = decodeNat (afterFrame a))
-
-/-- A kept arc `f`, read on `delimit E ++ f`, is an arc of `E`. -/
-private def memRaw (E f : List Bool) : Bool := anyF pairEqRaw f E
 
 /-- A step from `p` to `q`, read on `delimit F ++ delimit p ++ q`, stays or follows a kept arc. -/
 def stepOkRaw (F p q : List Bool) : Bool :=
@@ -495,21 +490,7 @@ theorem exists_polyNodupPairs :
       (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
   · simp only [countCheck_canonArcs h, decide_eq_true_iff]
 
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  allF arcOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false
-      (canonArcs (firstFrame (afterFrame x))) [true, true] &&
-    allF memRaw (firstFrame (afterFrame x)) (firstFrame w) &&
-    !frameLt (afterFrame (afterFrame x)) (firstFrame w) &&
-    all2 walkOkRaw (firstFrame w) (firstFrame (afterFrame x)) (afterFrame w)
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MinimumEquivalentDigraphInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
+/-! ### Correctness of the raw arc and walk tests -/
 
 private theorem pairEqRaw_eq (k : List Bool) {e : List Bool} {a : ℕ × ℕ}
     (he : bitDecode e = some a) :
@@ -534,13 +515,6 @@ theorem arcOkRaw_eq (N : List Bool) {a : List Bool} {e : ℕ × ℕ}
     (ha : bitDecode a = some e) : arcOkRaw N a = arcOk (decodeNat N) e := by
   obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
   simp only [arcOkRaw, arcOk, Option.some.inj ha₁, Option.some.inj ha₂]
-
-private theorem memRaw_eq {Ew f : List Bool} {E : List (ℕ × ℕ)} {a : ℕ × ℕ}
-    (hE : bitDecode Ew = some E) (hf : bitDecode f = some a) :
-    memRaw Ew f = DAdj E a.1 a.2 := by
-  obtain ⟨hf₁, hf₂⟩ := decode_pair_fields hf
-  rw [memRaw, anyF_decode hE (fun e b he => pairEqRaw_eq f he), Option.some.inj hf₁,
-    Option.some.inj hf₂, any_pairEq]
 
 public theorem stepOkRaw_eq {Fw : List Bool} {F : List (ℕ × ℕ)} (hF : bitDecode Fw = some F)
     (p q : List Bool) : stepOkRaw Fw p q = stepOk F (decodeNat p) (decodeNat q) := by
@@ -586,35 +560,7 @@ theorem walkOkRaw_eq {Fw a W : List Bool} {F : List (ℕ × ℕ)} {e : ℕ × �
         rw [stepOkRaw_eq hF, Option.some.inj hp, Option.some.inj hq]),
     Option.some.inj ha₂]
 
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : MinimumEquivalentDigraphInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkRaw x w = check i c := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨F, Ws⟩ := c
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, hK⟩ := decode_pair_fields hx₁
-  obtain ⟨hF, hWs⟩ := decode_pair_fields hw
-  rw [checkRaw, check, allF_decode hE (fun a e ha => arcOkRaw_eq _ ha),
-    countCheck_canonArcs hE, allF_decode hF (fun f a hf => memRaw_eq hE hf),
-    frameLt_decode hF, all2_decode hE hWs (fun a W e Wl ha hW => walkOkRaw_eq hF ha hW),
-    Option.some.inj hN, Option.some.inj hK]
-
-private theorem verify_of_decode {x w : List Bool} {i : MinimumEquivalentDigraphInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = check i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := MinimumEquivalentDigraphInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
+/-! ### Polynomial time for the raw arc and walk tests -/
 
 public theorem polyPairEqRaw : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) := by
   have hF := polyFirstFrame
@@ -642,47 +588,19 @@ theorem polyWalkOkRaw : IsPolyTime fun s => walkOkRaw (firstFrame s) (firstFrame
         (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend ((hA.comp hA).comp hA)
           (((hA.comp hF).comp hA).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit)))
 
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hMem : IsPolyTime fun s => memRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF polyPairEqRaw hA hF
-  have hN := hX.comp hF
-  have hE := (hX.comp hA).comp hF
-  have hK := (hX.comp hA).comp hA
-  have hFw := hW.comp hF
-  have hWs := hW.comp hA
-  have hCount : IsPolyTime fun s => Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck
-      false (canonArcs (firstFrame (afterFrame (X s)))) [true, true] :=
-    (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
-      (hE.comp (Cslib.Complexity.PolynomialEncoding.FrameMap.polyFrameMap _ _ _))
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
-      (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyAllF polyArcOkRaw hN hE) hCount) (polyAllF hMem hE hFw)) (polyNotB (polyFrameLt hK hFw)))
-    (polyAll2 polyWalkOkRaw hFw hE hWs)
+/-! ### The typed verifier -/
 
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable MinimumEquivalentDigraphInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      polyDecodable_nat)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      polyDecodable_nat)) (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+open Cslib.Complexity.PolynomialEncoding
 
-/-! ### The certificate is short -/
+attribute [local fun_prop] PolyRaw.zip PolyRaw.tail
+
+private theorem polyCheck : PolyRaw (fun z : MinimumEquivalentDigraphInstance × Certificate =>
+    check z.1 z.2) := by
+  unfold check arcOk walkOk stepOk DAdj
+  simp only [List.contains_eq_mem, ← List.dedup_eq_self]
+  fun_prop
+
+/-! ### Encoded length of the witness from completeness -/
 
 /-- A list of entries encoded in at most `B` bits each uses at most `2 * B + 1` bits per
 entry with delimiters. -/
@@ -705,52 +623,29 @@ public theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.leng
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
-/-- **The certificate is short.** Let `x` be a bit string that decodes to an instance
-`(n, E, K)` whose arcs have both endpoints below `n`. A certificate whose kept arcs form a
-sublist of `E` and whose walks, one for each arc of `E`, each list at most `|E| + 1` vertices,
-all below `n`, has an encoding of at most `64 (|x| + 1)³` bits. -/
-private theorem length_certificate_le {x : List Bool} {i : MinimumEquivalentDigraphInstance}
-    (hx : bitDecode x = some i) (hE : ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1) {c : Certificate}
+open Cslib.Complexity.PolyTimeKit in
+/-- For an instance `(n, E, K)` with canonical encoding `x`, the witness from `check_complete`
+uses at most `8 (|x| + 1)³` bits. It suffices that the kept arcs form a sublist of `E` and
+that there are `|E|` walks, each listing at most `|E| + 1` vertices, all below `n`. -/
+private theorem length_certificate_le {i : MinimumEquivalentDigraphInstance} {c : Certificate}
     (hF : c.1.Sublist i.2.1) (hWs : c.2.length = i.2.1.length)
     (hW : ∀ W ∈ c.2, W.length ≤ i.2.1.length + 1 ∧ ∀ w ∈ W, w < i.1) :
-    (bitEncode c).length ≤ 64 * (x.length + 1) ^ 3 := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨F, Ws⟩ := c
-  obtain ⟨Np, r₁, rfl, hNp, hr₁⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  obtain ⟨Ep, Kp, rfl, hEp, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₁
-  have en : decodeNat Np = n := Option.some.inj hNp
-  dsimp only at hE hF hWs hW ⊢
-  have hL : E.length ≤ Ep.length := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hEp
-  have hS : n.size ≤ Np.length + 1 := en ▸ size_decodeNat_le Np
-  -- Each kept arc and each walk has a short code.
-  have hFa : ∀ f ∈ F, (bitEncode f).length ≤ 3 * n.size + 1 := by
-    intro f hf
-    have h₁ := Nat.size_le_size (hE f (hF.subset hf)).1.le
-    have h₂ := Nat.size_le_size (hE f (hF.subset hf)).2.le
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    omega
-  have hWa : ∀ W ∈ Ws, (bitEncode W).length ≤ (E.length + 1) * (2 * n.size + 1) := by
-    intro W hW'
-    obtain ⟨hlen, hlt⟩ := hW W hW'
-    exact (Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le W n.size
-      fun w hw => Nat.size_le_size (hlt w hw).le).trans (Nat.mul_le_mul_right _ hlen)
-  have h₁ := length_encode_list_le F _ hFa
-  have h₂ := length_encode_list_le Ws _ hWa
-  have hFl := hF.length_le
-  have he : bitEncode (F, Ws) = delimit (bitEncode F) ++ bitEncode Ws := rfl
-  rw [he, List.length_append, length_delimit]
-  simp only [List.length_append, length_delimit]
-  set X := 2 * Np.length + 1 + (2 * Ep.length + 1 + Kp.length)
-  have hLX : E.length ≤ X := by omega
-  have hSX : n.size ≤ X := by omega
-  have h₃ : F.length * (2 * (3 * n.size + 1) + 1) ≤ X * (6 * X + 3) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  have h₄ : Ws.length * (2 * ((E.length + 1) * (2 * n.size + 1)) + 1) ≤
-      X * (2 * ((X + 1) * (2 * X + 1)) + 1) :=
-    Nat.mul_le_mul (by omega) (by
-      have := Nat.mul_le_mul (Nat.add_le_add_right hLX 1) (Nat.add_le_add_right
-        (Nat.mul_le_mul_left 2 hSX) 1)
-      omega)
+    (bitEncode c).length ≤ 8 * ((bitEncode i).length + 1) ^ 3 := by
+  set N := (bitEncode i).length
+  have hE : (bitEncode i.2.1).length ≤ N := by
+    simp only [N, length_bitEncode_prod]; omega
+  have hV : i.1.size ≤ N := by
+    simp only [N, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]; omega
+  have hL := (PolyRaw.length_le_encode_list i.2.1).trans hE
+  have hwalk (W) (hw : W ∈ c.2) : (bitEncode W).length ≤ (N + 1) * (2 * N + 1) := by
+    obtain ⟨hlen, hlt⟩ := hW W hw
+    refine (length_encode_list_le W N ?_).trans (Nat.mul_le_mul_right _ (by omega))
+    intro w hw'
+    rw [BinaryNatEncoding.length_bitEncode]
+    exact (Nat.size_le_size (hlt w hw').le).trans hV
+  have h₁ := (length_bitEncode_sublist hF).trans hE
+  have h₂ := (length_encode_list_le c.2 _ hwalk).trans (Nat.mul_le_mul_right _ (hWs.le.trans hL))
+  rw [length_bitEncode_prod]
   nlinarith
 
 /-- **MINIMUM EQUIVALENT DIGRAPH belongs to NP.** A yes-instance has a polynomially bounded
@@ -758,25 +653,19 @@ certificate checkable in polynomial time. -/
 public theorem minimumEquivalentDigraph_mem_NP :
     minimumEquivalentDigraphDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MinimumEquivalentDigraphInstance) x with
-  | none =>
-    simp [minimumEquivalentDigraphDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [minimumEquivalentDigraphDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hF, hWs, hW⟩ := check_complete hw hf
-      refine ⟨bitEncode c, ?_, ?_⟩
-      · simpa using length_certificate_le hx (fun e he => ⟨(hw.2 e he).1, (hw.2 e he).2.1⟩)
-          hF hWs hW
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hA := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hD := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ MinimumEquivalentDigraphFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hA polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hD polyDecodable_nat))
+    (polyCanonical_prod hA (polyCanonical_list (polyCanonical_list polyCanonical_nat)))
+    (polyDecodable_prod hD (polyDecodable_list (polyDecodable_list polyDecodable_nat)))
+    ?_ polyCheck (fun _ _ => check_sound) (Polynomial.C 8 * (Polynomial.X + 1) ^ 3) ?_
+  · intro x
+    cases hx : bitDecode (α := MinimumEquivalentDigraphInstance) x <;>
+      simp [minimumEquivalentDigraphDec, hx]
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨c, hc, hF, hWs, hW⟩ := check_complete hw hf
+    exact ⟨c, hc, by simpa using length_certificate_le hF hWs hW⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumEquivalentDigraph

@@ -174,15 +174,15 @@ private lemma outgoing_zero (n : ℕ) : (X.K R n).d n ((ComplexShape.down ℕ).n
     rw [show (ComplexShape.down ℕ).next (n + 1) = n by simp]
     exact (X.term_zero R (Nat.lt_succ_self n)).eq_zero_of_tgt _
 
-end Chains
-
-variable {C : Type w} [Category.{v} C] [Abelian C] [HasCoproducts.{u} C] (R : C)
+section Homology
+variable [CategoryWithHomology C]
 
 /-- **Top relative homology between successive skeleta is normalized chains.** For a simplicial
-set $X$, $n\ge0$, and an object $R$ of an abelian category with the required coproducts, the
-relative degree-$n$ simplicial homology of the $n$-skeleton modulo the $(n-1)$-skeleton is
-canonically isomorphic to the coproduct of copies of $R$ indexed by nondegenerate $n$-simplices.
-The lower skeleton is empty for $n=0$.
+set $X$, $n\ge0$, and an object $R$ of a preadditive category with the required coproducts in
+which homology exists, the relative degree-$n$ simplicial homology of the $n$-skeleton modulo
+the $(n-1)$-skeleton is canonically isomorphic to the coproduct of copies of $R$ indexed by
+nondegenerate $n$-simplices. The lower skeleton is empty for $n=0$. Coefficients in an abelian
+category, such as the integers, are a special case.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, Lemma 2.34(a), pp. 137–138, for the integral homology of CW skeleta.
@@ -191,6 +191,41 @@ def skeletalTopHomologyIso (n : ℕ) : (X.skeletalPair n).homology R n ≅
     (X.normalizedChainComplex R).X n :=
   ((X.K R n).isoHomologyπ (n + 1) n (by simp) (X.incoming_zero R n)).symm ≪≫
     (X.K R n).iCyclesIso n _ rfl (X.outgoing_zero R n) ≪≫ X.skeletalTopChainIso R n
+
+/-- **Homology above the dimension of a simplicial skeleton vanishes.** For a simplicial set
+$X$, the $n$-skeleton has zero simplicial homology in every degree $k>n$, with coefficients
+in any object of a preadditive category admitting the coproducts for simplicial chains and in
+which homology exists. Coefficients in an abelian category, such as the integers, are a special
+case.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, Lemma 2.34(b), pp. 137–138, for integral singular homology of CW
+skeleta. The simplicial-set version with coefficient objects is derived here. -/
+theorem isZero_skeletonHomology {n k : ℕ} (hk : n < k) :
+    IsZero ((X.skeleton (n + 1) : SSet).homology R k) := by
+  have := X.dimSk (n + 1)
+  exact (X.layer (n + 1)).isZero_homology_of_hasDimensionLT R k (n + 1) hk
+
+private lemma relative_zero {n k : ℕ} (hk : k < n) :
+    IsZero ((X.skeleton n).pair.homology R k) :=
+  (exactAt_iff_isZero_homology ..).mp (.of_isZero
+    ((X.skeleton n).pair.isZero_chainX_of_surjective R k
+      (fun x => ⟨⟨x, X.mem_skeleton x hk⟩, rfl⟩)))
+
+private lemma represent {A : C} (n : ℕ) (a : A ⟶ (X.K R n).X n)
+    (k : ℕ) (hk : (ComplexShape.down ℕ).next n = k) (ha : a ≫ (X.K R n).d n k = 0) :
+    (X.K R n).liftCycles a k hk ha ≫ (X.K R n).homologyπ n ≫
+      (X.skeletalTopHomologyIso R n).hom = a ≫ (X.skeletalTopChainIso R n).hom := by
+  let e := (X.K R n).isoHomologyπ (n + 1) n (by simp) (X.incoming_zero R n)
+  change _ ≫ e.hom ≫ e.inv ≫ _ = _
+  rw [Iso.hom_inv_id_assoc, Iso.trans_hom, ← Category.assoc]
+  exact congrArg (· ≫ (X.skeletalTopChainIso R n).hom) (liftCycles_i ..)
+
+end Homology
+
+end Chains
+
+variable {C : Type w} [Category.{v} C] [Abelian C] [HasCoproducts.{u} C] (R : C)
 
 /-- **Relative homology of successive simplicial skeleta vanishes outside the cell degree.**
 Let $X$ be a simplicial set and $R$ an object of an abelian category with the coproducts
@@ -210,24 +245,6 @@ theorem isZero_skeletalPairHomology {n k : ℕ} (h : k ≠ n) :
     exact ((X.skeletalPair n).homology_exact₃ R _ m).isZero_of_both_isZero
       ((X.layer (n + 1)).isZero_homology_of_hasDimensionLT R _ (n + 1) (by omega))
       ((X.layer n).isZero_homology_of_hasDimensionLT R _ n (by omega))
-
-/-- **Homology above the dimension of a simplicial skeleton vanishes.** For a simplicial set
-$X$, the $n$-skeleton has zero simplicial homology in every degree $k>n$, with coefficients
-in any object of an abelian category admitting the coproducts for simplicial chains.
-
-Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, Lemma 2.34(b), pp. 137–138, for integral singular homology of CW
-skeleta. The simplicial-set version with coefficient objects is derived here. -/
-theorem isZero_skeletonHomology {n k : ℕ} (hk : n < k) :
-    IsZero ((X.skeleton (n + 1) : SSet).homology R k) := by
-  have := X.dimSk (n + 1)
-  exact (X.layer (n + 1)).isZero_homology_of_hasDimensionLT R k (n + 1) hk
-
-private lemma relative_zero {n k : ℕ} (hk : k < n) :
-    IsZero ((X.skeleton n).pair.homology R k) :=
-  (exactAt_iff_isZero_homology ..).mp (.of_isZero
-    ((X.skeleton n).pair.isZero_chainX_of_surjective R k
-      (fun x => ⟨⟨x, X.mem_skeleton x hk⟩, rfl⟩)))
 
 /-- **Skeletal inclusion induces an epimorphism through the skeleton's dimension.**
 For a simplicial set $X$, the inclusion of its $n$-skeleton induces an epimorphism to the
@@ -257,15 +274,6 @@ theorem isIso_skeletonHomologyMap {k n : ℕ} (hk : k < n) :
     ((X.skeleton (n + 1)).pair.homology_exact₁ R (k + 1) k).mono_g
       ((X.relative_zero R (Nat.succ_lt_succ hk)).eq_zero_of_src _)
   exact isIso_of_mono_of_epi _
-
-private lemma represent {A : C} (n : ℕ) (a : A ⟶ (X.K R n).X n)
-    (k : ℕ) (hk : (ComplexShape.down ℕ).next n = k) (ha : a ≫ (X.K R n).d n k = 0) :
-    (X.K R n).liftCycles a k hk ha ≫ (X.K R n).homologyπ n ≫
-      (X.skeletalTopHomologyIso R n).hom = a ≫ (X.skeletalTopChainIso R n).hom := by
-  let e := (X.K R n).isoHomologyπ (n + 1) n (by simp) (X.incoming_zero R n)
-  change _ ≫ e.hom ≫ e.inv ≫ _ = _
-  rw [Iso.hom_inv_id_assoc, Iso.trans_hom, ← Category.assoc]
-  exact congrArg (· ≫ (X.skeletalTopChainIso R n).hom) (liftCycles_i ..)
 
 private abbrev simplexInLayer {n : ℕ} (x : X _⦋n⦌) : X.layer (n + 1) _⦋n⦌ :=
   ⟨x, X.mem_skeleton x⟩

@@ -9,6 +9,8 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 - [Products across two distinct minimal primes over a two-absorbing ideal](products-across-minimal-primes.md)
 - [A two-absorbing ideal has at most two minimal primes](minimal-prime-count.md)
 - [The two radical shapes and their product containments](radical-and-prime-products.md)
+- [Power witnesses characterize minimal primes over an ideal](minimal-prime-power-witness.md) — detect minimality by multiplying a power by an element outside the prime.
+- [Reducing a power witness to exponent one outside a prime](reduce-power-witness.md) — reduce the exponent without changing the multiplier.
 
 ## Nonradical ideals and their colons
 
@@ -30,6 +32,12 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 ## Related results
 
 - [Divided-power operations on an ideal](../divided-powers-on-ideals/operations-on-an-ideal.md), a structure on an ideal rather than a test on triple products.
+- [Multiplying a radical element by either minimal prime lands in the ideal](radical-elements-times-minimal-primes.md)
+- [A product in a radical colon with both factors outside the minimal primes](radical-colon-factors-outside-minimal-primes.md)
+- [The sum step transfers colon membership outside the minimal primes](radical-colon-sum-transfer.md)
+- [Mixed products with one factor in both minimal primes](mixed-products-with-an-intersection-factor.md)
+- [Choosing a pair through a factor inside the radical](pair-through-factor-in-radical.md)
+- [Multiplier transfer outside a prime radical](multiplier-transfer-outside-prime-radical.md)
 
 ## Sources
 

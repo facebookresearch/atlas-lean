@@ -14,10 +14,15 @@ $(((A, B), C), (D, E))$ has probability greater than $(1 - \varepsilon)/60$, whi
 ## Proof depends on
 
 - [Random-joining probability as a fraction of ranked histories](random-joining-real.md)
+- [Lower bound for the unmerged root configuration](ancestral-configurations-of-gene-trees/unmerged-root-configuration-lower-bound.md)
 
 ## Related topics
 
 - [The four-species anomaly zone](caterpillar-exists-anomalous-iff.md)
+
+## Expansion
+
+The root-configuration bound shows why shortening all three internal branches makes it arbitrarily likely that all five lineages reach the root unmerged. The remaining steps are to derive the five-taxon Yule topology probabilities from ranked histories and to show how the strict Yule comparison persists after accounting for coalescences below the root.
 
 ## Sources
 

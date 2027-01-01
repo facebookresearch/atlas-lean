@@ -13,7 +13,7 @@ None; this page defines the object.
 
 ## Expansion
 
-Use the sign of the matrix entry for the direction of each arrow, rather than the signs of exponents in an arbitrarily reordered exchange product.
+The [ordering criterion for acyclic exchange matrices](ordering-criterion-for-acyclic-exchange-matrices.md) gives an equivalent test using a simultaneous relabeling of the rows and columns. The remaining step is to explain how the signs in an exchange column distinguish the two exchange summands without using the order in which they are written.
 
 ## Sources
 

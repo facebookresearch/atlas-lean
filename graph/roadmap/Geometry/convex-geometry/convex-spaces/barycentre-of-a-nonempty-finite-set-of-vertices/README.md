@@ -9,3 +9,4 @@ Only the vertices in $S$ share the unit weight, so the ambient vertex set can be
 ## Statements
 
 - [Uniform simplex weights on a finite vertex set (`Convexity.StdSimplex.subBarycenter`)](uniform-simplex-weights-on-a-finite-vertex-set.md)
+- [Every vertex of the full simplex has the same barycentric weight (`Convexity.StdSimplex.weights_barycenter_apply`)](every-vertex-of-the-full-simplex-has-the-same-barycentric-weight.md)

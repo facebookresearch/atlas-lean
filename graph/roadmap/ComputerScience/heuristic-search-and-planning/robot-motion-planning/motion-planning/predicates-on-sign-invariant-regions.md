@@ -11,14 +11,6 @@ $$
 \forall x\in R,\qquad \varphi(x)\ \Longleftrightarrow\ \varphi(s).
 $$
 
-## Depends on
-
-- [Rational polynomial predicates for motion planning](rational-polynomial-predicates.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. M. LaValle, *Planning Algorithms*, Cambridge University Press, 2006,

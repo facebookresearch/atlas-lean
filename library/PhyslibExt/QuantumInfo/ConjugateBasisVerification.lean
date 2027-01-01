@@ -229,11 +229,6 @@ private lemma top_vec (A : HermitianMat (n × n) ℂ) :
   rw [hi, eg]
   funext j
   rfl
-private lemma unit_norm {a : Type} [Fintype a] (v : Ket a) : star v.vec ⬝ᵥ v.vec = 1 := by
-  classical
-  have h := (MState.pure v).tr'
-  change (vecMulVec v.vec (star v.vec)).trace = 1 at h
-  rwa [trace_vecMulVec, dotProduct_comm] at h
 private lemma qform {a : Type} [Fintype a] [DecidableEq a] (A : HermitianMat a ℂ) (v : Ket a) :
     inner ℝ (MState.pure v).M A = (star v.vec ⬝ᵥ (A.mat *ᵥ v.vec)).re := by
   rw [HermitianMat.inner_eq_re_trace, trace_mul_comm]
@@ -264,11 +259,12 @@ private lemma ray (u : g → unitaryGroup n ℂ) (p : ProbDistribution g) (hd : 
     have z : target *ᵥ v.vec = 0 := (smul_eq_zero.mp kill).resolve_left (by exact_mod_cast pos.ne')
     change vecMulVec φ (star φ) *ᵥ v.vec = 0 at z; rw [vecMulVec_mulVec] at z
     have ort := (smul_eq_zero.mp z).resolve_right (fun h ↦ by
-      have a := unit_norm (Ket.MES n)
+      have a := Braket.dot_self_eq_one (Ket.MES n)
       change star φ ⬝ᵥ φ = 1 at a; rw [h] at a; simp at a)
     have orth : star φ ⬝ᵥ v.vec = 0 := congrArg MulOpposite.unop ort
     refine ⟨v, orth, ?_⟩
-    rw [equal v orth, hv, dotProduct_smul, unit_norm, smul_eq_mul, mul_one, Complex.ofReal_re]
+    rw [equal v orth, hv, dotProduct_smul, show star v.vec ⬝ᵥ v.vec = 1 from
+      Braket.dot_self_eq_one v, smul_eq_mul, mul_one, Complex.ofReal_re]
   · rintro _ ⟨v, hv, rfl⟩
     rw [equal v hv, ← qform]
     simpa only [HermitianMat.inner_smul_right, HermitianMat.inner_one,
@@ -430,8 +426,8 @@ private lemma second_eq {a : Type} [Fintype a] [DecidableEq a] (hd : 1 < Fintype
   have ip (x y : E) : inner ℂ x y = star x.ofLp ⬝ᵥ y.ofLp := dotProduct_comm ..
   have hv : inner ℂ W V = 0 := (ip ..).trans perp
   have hwv : inner ℂ V W = 0 := inner_eq_zero_symm.mp hv
-  have ww : inner ℂ W W = 1 := (ip ..).trans (unit_norm w)
-  have vv : inner ℂ V V = 1 := (ip ..).trans (unit_norm v)
+  have ww : inner ℂ W W = 1 := (ip ..).trans (Braket.dot_self_eq_one w)
+  have vv : inner ℂ V V = 1 := (ip ..).trans (Braket.dot_self_eq_one v)
   have lW : L W = W := congrArg (WithLp.toLp 2) bw
   have lV : L V = (b : ℂ) • V := congrArg (WithLp.toLp 2) bv
   have rq (x : E) : rayleighForm L x = (star x.ofLp ⬝ᵥ (A *ᵥ x.ofLp)).re := by
@@ -494,7 +490,7 @@ public theorem worstPass_eq_second (hd : 2 ≤ Fintype.card n)
         rw [Fintype.card_prod]; nlinarith⟩ := by
   let A := T u p; let B := verificationOperator u p; let b := top A
   have hm := ray u p hd; obtain ⟨v, orth, qv⟩ := hm.1
-  have hb := le_top A
+  have hb := le_top A; have vv : star v.vec ⬝ᵥ v.vec = 1 := Braket.dot_self_eq_one v
   have eq : B *ᵥ v.vec = A.mat *ᵥ v.vec := by
     have t : target *ᵥ v.vec = 0 := by
       change vecMulVec φ (star φ) *ᵥ v.vec = 0
@@ -505,7 +501,7 @@ public theorem worstPass_eq_second (hd : 2 ≤ Fintype.card n)
   have z := D.dotProduct_mulVec_nonneg v.vec
   have zr : (star v.vec ⬝ᵥ ((b • (1 : M n) - A.mat) *ᵥ v.vec)).re = 0 := by
     rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul,
-      unit_norm, ← eq]
+      vv, ← eq]
     simp [Complex.real_smul, qv]
   have zz := D.dotProduct_mulVec_zero_iff.mp (Complex.ext zr (Complex.nonneg_iff.mp z).2.symm)
   have eig : B *ᵥ v.vec = (b : ℂ) • v.vec := by
@@ -516,7 +512,7 @@ public theorem worstPass_eq_second (hd : 2 ≤ Fintype.card n)
     have cmp :=
       (Matrix.nonneg_iff_posSemidef.mp (sub_nonneg.mpr (op_le u p))).re_dotProduct_nonneg v.vec
     change 0 ≤ (star v.vec ⬝ᵥ ((1 - B) *ᵥ v.vec)).re at cmp
-    rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub, unit_norm, Complex.sub_re,
+    rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub, vv, Complex.sub_re,
       Complex.one_re, ← qv] at cmp
     linarith
   refine ⟨opH u p, ?_⟩; rw [worst_top u p hd]; symm

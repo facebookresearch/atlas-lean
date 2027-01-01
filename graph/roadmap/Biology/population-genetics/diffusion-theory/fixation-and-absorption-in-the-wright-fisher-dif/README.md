@@ -41,7 +41,7 @@
 
 - [Fixation probability in a population of changing size](fixation-probability-in-a-population-of-changing-size.md)
 
-- [Every solution of the time-changed neutral martingale problem is a time-changed Wright–Fisher diffusion](characterization-every-solution-of-the-time-chan.md)
+- [Transferring path laws](transferring-path-laws/README.md): [the calendar-time law of a neutral Wright–Fisher solution](transferring-path-laws/calendar-time-law.md)
 - [Deterministic clock change for martingale problems](deterministic-clock-change-for-martingale-proble.md)
 - [Doob h-transform: the Wright–Fisher diffusion conditioned on fixation](conditioned-on-fixation-martingale-problem.md)
 - [Occupation times and mean absorption time conditioned on fixation](occupation-times-conditioned-on-fixation.md)

@@ -18,7 +18,8 @@ public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Exp
 # Commuting with a normal operator and with its exponential
 
 Let `N` be a normal bounded operator on a complex Hilbert space whose imaginary part has spectrum in
-`(0, π)`. Then an operator `A` commutes with `exp N` if and only if it commutes with `N`.
+`(-π, π)`. Then an operator `A` commutes with `exp N` if and only if it commutes with `N`. The case
+where the imaginary part has spectrum in `(0, π)` is the special case `(0, π) ⊆ (-π, π)`.
 
 ## Main declarations
 
@@ -32,12 +33,13 @@ open scoped ComplexStarModule
 
 namespace ContinuousLinearMap
 
-/-- For a normal operator `N` whose imaginary part has spectrum in `(0, π)`, `A` commutes with
-`exp N` if and only if `A` commutes with `N`. -/
+/-- For a normal operator `N` whose imaginary part has spectrum in `(-π, π)`, `A` commutes with
+`exp N` if and only if `A` commutes with `N`. In particular, this holds when the imaginary part of
+`N` has spectrum in `(0, π)`. -/
 theorem commute_exp_iff_of_spectrum_im_subset {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H]
     [CompleteSpace H] (A N : H →L[ℂ] H) (hN : IsStarNormal N)
-    (hσ : spectrum ℝ (ℑ N : H →L[ℂ] H) ⊆ Set.Ioo 0 Real.pi) :
+    (hσ : spectrum ℝ (ℑ N : H →L[ℂ] H) ⊆ Set.Ioo (-Real.pi) Real.pi) :
     A * exp N = exp N * A ↔ A * N = N * A := by
   constructor
   · intro hA
@@ -46,8 +48,7 @@ theorem commute_exp_iff_of_spectrum_im_subset {H : Type*} [NormedAddCommGroup H]
       have hzim : z.im ∈ spectrum ℝ (ℑ N : H →L[ℂ] H) := by
         rw [spectrum_imaginaryPart' N hN]
         exact ⟨z, hz, rfl⟩
-      have hzBounds := hσ hzim
-      exact ⟨lt_trans (neg_lt_zero.mpr Real.pi_pos) hzBounds.1, hzBounds.2⟩
+      exact hσ hzim
     have hlogCont : ContinuousOn Complex.log (Complex.exp '' spectrum ℂ N) := by
       intro w hw
       obtain ⟨z, hz, rfl⟩ := hw

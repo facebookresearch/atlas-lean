@@ -309,7 +309,8 @@ def rootPushoutSymmetry :
       · simp [rootPushoutDiagram, reverseRootPushoutDiagram, Under.pushout,
           Under.post, Category.assoc])
 
-/-- The native under-presentation and both left adjoints give the actual rotated colimit. -/
+/-- The native under-presentation, the pushout left adjoint and the forgetful functor (which
+preserves connected colimits) give the actual rotated colimit. -/
 abbrev reverseRootPushoutPresentation :
     ColimitPresentation (Under i) (pushout (A.presentation.ι.app i) U.hom) where
   diag := reverseRootPushoutDiagram chi A i U
@@ -328,34 +329,22 @@ abbrev rootPushoutPresentation :
   ((reverseRootPushoutPresentation chi A i U).changeDiag
     (rootPushoutSymmetry chi A i U)).ofIso (pushoutSymmetry (A.presentation.ι.app i) U.hom)
 
+private theorem rootPushoutPresentation_app (j : Under i) :
+    (rootPushoutPresentation chi A i U).ι.app j =
+      ((pushoutSymmetry U.hom (A.presentation.diag.map j.hom)).hom ≫
+        pushout.desc (A.presentation.ι.app j.right ≫ pushout.inl (A.presentation.ι.app i) U.hom)
+          (pushout.inr (A.presentation.ι.app i) U.hom) (by
+            rw [← Category.assoc, A.presentation.w j.hom]
+            exact pushout.condition)) ≫
+        (pushoutSymmetry (A.presentation.ι.app i) U.hom).hom := rfl
+
 /-- Every original stage leg retains the original coefficient object's pushout inclusion. -/
 @[reassoc]
 theorem rootPushoutPresentation_inl (j : Under i) :
     pushout.inl U.hom (A.presentation.diag.map j.hom) ≫
       (rootPushoutPresentation chi A i U).ι.app j =
         pushout.inl U.hom (A.presentation.ι.app i) := by
-  change pushout.inl U.hom (A.presentation.diag.map j.hom) ≫
-    (((rootPushoutSymmetry chi A i U).hom ≫
-      (reverseRootPushoutPresentation chi A i U).ι).app j ≫
-        (pushoutSymmetry (A.presentation.ι.app i) U.hom).hom) = _
-  rw [NatTrans.comp_app (rootPushoutSymmetry chi A i U).hom
-    (reverseRootPushoutPresentation chi A i U).ι j]
-  have hSym : (rootPushoutSymmetry chi A i U).hom.app j =
-      (pushoutSymmetry U.hom (A.presentation.diag.map j.hom)).hom := rfl
-  rw [hSym]
-  rw [Functor.mapCocone_ι_app (Under.forget U.right),
-    Functor.mapCocone_ι_app (Under.pushout U.hom)]
-  have hCondition : A.presentation.diag.map j.hom ≫
-      (A.presentation.ι.app j.right ≫ pushout.inl (A.presentation.ι.app i) U.hom) =
-        U.hom ≫ pushout.inr (A.presentation.ι.app i) U.hom := by
-    rw [← Category.assoc, A.presentation.w j.hom]
-    exact pushout.condition
-  change pushout.inl U.hom (A.presentation.diag.map j.hom) ≫
-    (((pushoutSymmetry U.hom (A.presentation.diag.map j.hom)).hom ≫
-      pushout.desc (A.presentation.ι.app j.right ≫
-        pushout.inl (A.presentation.ι.app i) U.hom)
-        (pushout.inr (A.presentation.ι.app i) U.hom) hCondition) ≫
-        (pushoutSymmetry (A.presentation.ι.app i) U.hom).hom) = _
+  rw [rootPushoutPresentation_app]
   simp only [← Category.assoc, inl_comp_pushoutSymmetry_hom, pushout.inr_desc,
     inr_comp_pushoutSymmetry_hom]
 
@@ -365,28 +354,7 @@ theorem rootPushoutPresentation_inr (j : Under i) :
     pushout.inr U.hom (A.presentation.diag.map j.hom) ≫
       (rootPushoutPresentation chi A i U).ι.app j =
         A.presentation.ι.app j.right ≫ pushout.inr U.hom (A.presentation.ι.app i) := by
-  change pushout.inr U.hom (A.presentation.diag.map j.hom) ≫
-    (((rootPushoutSymmetry chi A i U).hom ≫
-      (reverseRootPushoutPresentation chi A i U).ι).app j ≫
-        (pushoutSymmetry (A.presentation.ι.app i) U.hom).hom) = _
-  rw [NatTrans.comp_app (rootPushoutSymmetry chi A i U).hom
-    (reverseRootPushoutPresentation chi A i U).ι j]
-  have hSym : (rootPushoutSymmetry chi A i U).hom.app j =
-      (pushoutSymmetry U.hom (A.presentation.diag.map j.hom)).hom := rfl
-  rw [hSym]
-  rw [Functor.mapCocone_ι_app (Under.forget U.right),
-    Functor.mapCocone_ι_app (Under.pushout U.hom)]
-  have hCondition : A.presentation.diag.map j.hom ≫
-      (A.presentation.ι.app j.right ≫ pushout.inl (A.presentation.ι.app i) U.hom) =
-        U.hom ≫ pushout.inr (A.presentation.ι.app i) U.hom := by
-    rw [← Category.assoc, A.presentation.w j.hom]
-    exact pushout.condition
-  change pushout.inr U.hom (A.presentation.diag.map j.hom) ≫
-    (((pushoutSymmetry U.hom (A.presentation.diag.map j.hom)).hom ≫
-      pushout.desc (A.presentation.ι.app j.right ≫
-        pushout.inl (A.presentation.ι.app i) U.hom)
-        (pushout.inr (A.presentation.ι.app i) U.hom) hCondition) ≫
-        (pushoutSymmetry (A.presentation.ι.app i) U.hom).hom) = _
+  rw [rootPushoutPresentation_app]
   simp only [← Category.assoc]
   rw [inr_comp_pushoutSymmetry_hom, pushout.inl_desc, Category.assoc,
     inl_comp_pushoutSymmetry_hom]
@@ -881,7 +849,8 @@ section ActualMovingMapTranspose
 variable [HasPushouts C] (chi : Cardinal.{w}) [Fact chi.IsRegular] {X : C}
   (A : CompactApproximation chi X)
 
-/-- Transpose a whole actual moving-root arrow to its receiver's native pushout object. -/
+/-- Transpose a whole actual moving-root arrow to a map from its sender's native pushout, along the
+root transition, to its receiver. -/
 abbrev transposeMovingMap {U V : Comma A.presentation.diag (𝟭 C)} (f : U ⟶ V) :
     (Under.pushout (A.presentation.diag.map (homOfLE (leOfHom f.left)))).obj (Under.mk U.hom) ⟶
       (Under.mk V.hom : Under (A.presentation.diag.obj V.left)) :=
@@ -957,6 +926,60 @@ theorem originalPastMap_heq
   cases hEta
   rfl
 
+/-- Each actual past colimit leg retains its entire original comparison in Under X. -/
+@[reassoc]
+theorem originalPastComparison_leg (b : J) :
+    (Under.pushout (A.presentation.ι.app i)).map
+      ((workingUnderColimit (raisedDiagram chi A D i hi)).cocone.ι.app b) ≫
+      (originalPastComparison chi A D E eta c i hi).hom =
+    (originalPastIso chi A D E eta i hi).hom.app b ≫ c.cocone.ι.app b :=
+  IsColimit.comp_coconePointsIsoOfNatIso_hom
+    (isColimitOfPreserves (Under.pushout (A.presentation.ι.app i))
+      (workingUnderColimit (raisedDiagram chi A D i hi)).isColimit)
+    c.isColimit (originalPastIso chi A D E eta i hi) b
+
+/-- Native transposition and the actual UP preserve every whole original coefficient leg. -/
+@[reassoc]
+theorem originalPastMap_leg (b : J) :
+    ((workingUnderColimit (raisedDiagram chi A D i hi)).cocone.ι.app b).right ≫
+      (originalPastMap chi A D E eta c i hi).right =
+    pushout.inl ((raisedDiagram chi A D i hi).obj b).hom (A.presentation.ι.app i) ≫
+      ((originalPastIso chi A D E eta i hi).hom.app b).right ≫ (c.cocone.ι.app b).right := by
+  let adj := Under.mapPushoutAdj (A.presentation.ι.app i)
+  have h := (adj.homEquiv_naturality_left
+    ((workingUnderColimit (raisedDiagram chi A D i hi)).cocone.ι.app b)
+    (originalPastComparison chi A D E eta c i hi).hom).symm.trans
+      (congrArg (adj.homEquiv ((raisedDiagram chi A D i hi).obj b) c.cocone.pt)
+        (originalPastComparison_leg chi A D E eta c i hi b))
+  exact (congrArg Under.Hom.right h).trans
+    (nativePushoutHomEquiv_right (A.presentation.ι.app i) _ _ _)
+
+/-- Every original moving-root coefficient survives the actual past colimit and root changes. -/
+@[reassoc]
+theorem originalPastMap_coefficient (b : J) :
+    pushout.inl (D.obj b).hom (A.presentation.diag.map (homOfLE (hi b))) ≫
+      ((workingUnderColimit (raisedDiagram chi A D i hi)).cocone.ι.app b).right ≫
+      (originalPastMap chi A D E eta c i hi).right =
+    pushout.inl (D.obj b).hom (A.presentation.ι.app (D.obj b).left) ≫
+      (eta.hom.app b).right ≫ (c.cocone.ι.app b).right := by
+  let k := pushout.inl (D.obj b).hom (A.presentation.diag.map (homOfLE (hi b)))
+  let l := pushout.inl ((raisedDiagram chi A D i hi).obj b).hom (A.presentation.ι.app i)
+  let z := (raisedComponentIso chi A D i hi b).hom.right
+  let e := (eta.hom.app b).right
+  let p := (c.cocone.ι.app b).right
+  let k' := pushout.inl (D.obj b).hom (A.presentation.ι.app (D.obj b).left)
+  have h₁ : (k ≫ l) ≫ z = k' := raisedComponentIso_inl chi A D i hi b
+  have hCompare : k ≫ l ≫ (z ≫ e) = k' ≫ e :=
+    (Category.assoc k l (z ≫ e)).symm.trans
+      ((Category.assoc (k ≫ l) z e).symm.trans (congrArg (fun m => m ≫ e) h₁))
+  have hLeg := congrArg (fun m => k ≫ m) (originalPastMap_leg chi A D E eta c i hi b)
+  change k ≫ _ ≫ _ = k' ≫ e ≫ p
+  have hAssoc : k ≫ l ≫ ((z ≫ e) ≫ p) = (k ≫ l ≫ (z ≫ e)) ≫ p :=
+    ((Category.assoc k (l ≫ (z ≫ e)) p).trans
+      (congrArg (fun m => k ≫ m) (Category.assoc l (z ≫ e) p))).symm
+  exact hLeg.trans (hAssoc.trans
+    ((congrArg (fun m => m ≫ p) hCompare).trans (Category.assoc k' e p)))
+
 end OriginalPastComparisonValues
 
 section ActualBirthPredecessors
@@ -975,7 +998,8 @@ abbrev birthPastInclusion : LowerSet.Iio a.1 ⥤ B where
 abbrev birthPastDiagram : LowerSet.Iio a.1 ⥤ Comma A.presentation.diag (𝟭 C) :=
   birthPastInclusion B a ⋙ D
 
-/-- The genuine existing diagram supplies every actual predecessor-to-vertex arrow. -/
+/-- The arrow `b ⟶ a` of the label order `B` for a strict predecessor `b` of `a`; a diagram `D`
+sends it to its predecessor-to-vertex arrow. -/
 abbrev birthPastArrow (b : LowerSet.Iio a.1) :
     (birthPastInclusion B a).obj b ⟶ a := homOfLE b.2.le
 
@@ -1218,9 +1242,10 @@ theorem PrefixCore.birthOriginalComparison_leg {B : LowerSet P} (S : PrefixCore 
       ((birthPredecessor chi A B S.diagram a).cocone.ι.app b) ≫
       (S.birthOriginalComparison chi A T a).hom =
     (S.birthOriginalIso chi A T a).hom.app b ≫ (T.predecessor a.1).cocone.ι.app b :=
-  (isColimitOfPreserves (Under.pushout (A.presentation.ι.app (S.diagram.obj a).left))
-    (birthPredecessor chi A B S.diagram a).isColimit).comp_coconePointsIsoOfNatIso_hom
-      (T.predecessor a.1).isColimit (S.birthOriginalIso chi A T a) b
+  originalPastComparison_leg chi A (birthPastDiagram chi A B S.diagram a)
+    (restriction T.diagram (LowerSet.Iio a.1))
+    (Functor.isoWhiskerLeft (birthPastInclusion B a) S.comparison) (T.predecessor a.1)
+    (S.diagram.obj a).left (birthPastRootBound chi A B S.diagram a) b
 
 /-- The exact native Hom bijection retains the full original coefficient map on each birth leg. -/
 @[reassoc]
@@ -1231,15 +1256,11 @@ theorem PrefixCore.birthOriginalMap_leg {B : LowerSet P} (S : PrefixCore chi A T
     pushout.inl ((birthPredecessorDiagram chi A B S.diagram a).obj b).hom
       (A.presentation.ι.app (S.diagram.obj a).left) ≫
     ((S.birthOriginalIso chi A T a).hom.app b).right ≫
-      ((T.predecessor a.1).cocone.ι.app b).right := by
-  let adj := Under.mapPushoutAdj (A.presentation.ι.app (S.diagram.obj a).left)
-  have h := (adj.homEquiv_naturality_left
-    ((birthPredecessor chi A B S.diagram a).cocone.ι.app b)
-    (S.birthOriginalComparison chi A T a).hom).symm.trans
-      (congrArg (adj.homEquiv ((birthPredecessorDiagram chi A B S.diagram a).obj b)
-        (T.predecessorObj a.1)) (S.birthOriginalComparison_leg chi A T a b))
-  exact (congrArg Under.Hom.right h).trans
-    (nativePushoutHomEquiv_right (A.presentation.ι.app (S.diagram.obj a).left) _ _ _)
+      ((T.predecessor a.1).cocone.ι.app b).right :=
+  originalPastMap_leg chi A (birthPastDiagram chi A B S.diagram a)
+    (restriction T.diagram (LowerSet.Iio a.1))
+    (Functor.isoWhiskerLeft (birthPastInclusion B a) S.comparison) (T.predecessor a.1)
+    (S.diagram.obj a).left (birthPastRootBound chi A B S.diagram a) b
 
 /-- Internal prefix data keep the old labels, real root transitions and actual cell squares. -/
 structure PrefixLift (B : LowerSet P) where
@@ -1271,14 +1292,19 @@ def emptyPrefixLift : PrefixLift chi A T (⊥ : LowerSet P) where
     exact False.elim (LowerSet.notMem_bot a.2))
   cell a := False.elim (LowerSet.notMem_bot a.2)
 
-/-- Prefix states retain both the actual diagram and the entire original comparison. -/
-theorem PrefixLift.ext {B : LowerSet P} {S R : PrefixLift chi A T B}
-    (h : S.diagram = R.diagram) (hCompare : HEq S.comparison R.comparison) : S = R := by
+private theorem PrefixLift.core_injective {B : LowerSet P} {S R : PrefixLift chi A T B}
+    (h : S.core chi A T = R.core chi A T) : S = R := by
   cases S
   cases R
-  cases h
-  cases hCompare
+  unfold PrefixLift.core at h
+  injection h
+  subst_vars
   rfl
+
+/-- Prefix states retain both the actual diagram and the entire original comparison. -/
+theorem PrefixLift.ext {B : LowerSet P} {S R : PrefixLift chi A T B}
+    (h : S.diagram = R.diagram) (hCompare : HEq S.comparison R.comparison) : S = R :=
+  PrefixLift.core_injective chi A T (PrefixCore.ext chi A T h hCompare)
 
 /-- Restrict the internally built state to literal original labels, retaining every birth cell. -/
 def PrefixLift.restrict {B E : LowerSet P} (S : PrefixLift chi A T B) (h : E ≤ B) :
@@ -1340,24 +1366,8 @@ theorem PrefixLift.comparedDiagram_restrict {B E : LowerSet P} (S : PrefixLift c
 
 /-- The full compared diagram determines both actual primary data of an internal prefix state. -/
 theorem PrefixLift.comparedDiagram_injective {B : LowerSet P} {S R : PrefixLift chi A T B}
-    (h : S.comparedDiagram chi A T = R.comparedDiagram chi A T) : S = R := by
-  have hD : S.diagram = R.diagram := congrArg
-    (fun F => F ⋙ Comma.fst (originalBaseChange chi A) T.diagram) h
-  cases S with | mk D eta hCell =>
-    cases R with | mk E theta hCell' =>
-      dsimp only at hD
-      cases hD
-      have hCompare : eta = theta := by
-        apply Iso.ext
-        apply NatTrans.ext
-        funext a
-        have hObj := Functor.congr_obj h a
-        have hHom : HEq (eta.hom.app a) (theta.hom.app a) := by
-          injection hObj with _ _ hValue
-          exact heq_of_eq hValue
-        exact eq_of_heq hHom
-      cases hCompare
-      rfl
+    (h : S.comparedDiagram chi A T = R.comparedDiagram chi A T) : S = R :=
+  PrefixLift.core_injective chi A T (PrefixCore.comparedDiagram_injective chi A T h)
 
 /-- The genuine internally built states form the actual inverse restriction system. -/
 def prefixLiftRestrictionFunctor : (LowerSet P)ᵒᵖ ⥤ Type (max w u v) where
@@ -1410,66 +1420,37 @@ theorem birthRaiseIso_inl (a : B) (b : LowerSet.Iio a.1) :
     (fun b => hi ((birthPastInclusion B a).obj b)) (S.diagram.obj a).left
     (birthPastRootBound chi A B S.diagram a) (hi a) b
 
+omit [HasColimitsOfSize.{w, w} C] in
+private theorem iteratedPushout_hom_ext {X Y Z : C} (r : X ⟶ Y) (q : Y ⟶ Z)
+    (U : Under X) {V : Under Z} (f g : (Under.pushout q).obj ((Under.pushout r).obj U) ⟶ V)
+    (h : pushout.inl U.hom r ≫ pushout.inl ((Under.pushout r).obj U).hom q ≫ f.right =
+      pushout.inl U.hom r ≫ pushout.inl ((Under.pushout r).obj U).hom q ≫ g.right) : f = g := by
+  apply Under.UnderMorphism.ext
+  apply ((root_isPushout r U).paste_vert (root_isPushout q _)).hom_ext
+  · exact (Category.assoc _ _ _).trans (h.trans (Category.assoc _ _ _).symm)
+  · exact (Under.w f).trans (Under.w g).symm
+
 /-- The actual original predecessor-to-vertex leg is retained across the common receiving root. -/
 theorem birthRaiseIso_leg (a : B) (b : LowerSet.Iio a.1) :
     (birthRaiseIso chi A T B S i hi a).hom.app b ≫
       (raisedDiagram chi A S.diagram i hi).map (birthPastArrow B a b) =
     (Under.pushout (birthRootTransition chi A T B S i hi a)).map
       (birthPredecessorLeg chi A B S.diagram a b) := by
-  let f := (birthRaiseIso chi A T B S i hi a).hom.app b ≫
-    (raisedDiagram chi A S.diagram i hi).map (birthPastArrow B a b)
-  let g := (Under.pushout (birthRootTransition chi A T B S i hi a)).map
-    (birthPredecessorLeg chi A B S.diagram a b)
-  have hRoot := (Under.w f).trans (Under.w g).symm
-  apply Under.UnderMorphism.ext
-  change f.right = g.right
-  apply pushout.hom_ext
-  · apply pushout.hom_ext
-    · change _ ≫ _ ≫ f.right = _ ≫ _ ≫ g.right
-      let a₀ := pushout.inl ((birthPastDiagram chi A B S.diagram a).obj b).hom
-        (A.presentation.diag.map (homOfLE (birthPastRootBound chi A B S.diagram a b)))
-      let a₁ := pushout.inl ((birthPredecessorDiagram chi A B S.diagram a).obj b).hom
-        (birthRootTransition chi A T B S i hi a)
-      let c := ((birthRaiseIso chi A T B S i hi a).hom.app b).right
-      let v := ((raisedDiagram chi A S.diagram i hi).map (birthPastArrow B a b)).right
-      let l := (birthPredecessorLeg chi A B S.diagram a b).right
-      let a' := pushout.inl ((birthPastDiagram chi A B S.diagram a).obj b).hom
-        (A.presentation.diag.map (homOfLE (hi ((birthPastInclusion B a).obj b))))
-      let b' := pushout.inl (S.diagram.obj a).hom (birthRootTransition chi A T B S i hi a)
-      have h₁ : a₀ ≫ a₁ ≫ c = a' := birthRaiseIso_inl chi A T B S i hi a b
-      have h₂ : a' ≫ v = (S.diagram.map (birthPastArrow B a b)).right ≫ b' :=
-        raisedDiagram_inl chi A S.diagram i hi (birthPastArrow B a b)
-      have h₃ : a₁ ≫ g.right = l ≫ b' :=
-        inl_map (birthRootTransition chi A T B S i hi a)
-          (birthPredecessorLeg chi A B S.diagram a b)
-      have h₄ : a₀ ≫ l = (S.diagram.map (birthPastArrow B a b)).right :=
-        birthPredecessorLeg_inl chi A B S.diagram a b
-      have hLeft : a₀ ≫ a₁ ≫ f.right = (S.diagram.map (birthPastArrow B a b)).right ≫ b' := by
-        change a₀ ≫ a₁ ≫ (c ≫ v) = _
-        calc
-          _ = (a₀ ≫ a₁ ≫ c) ≫ v :=
-            ((Category.assoc a₀ (a₁ ≫ c) v).trans
-              (congrArg (fun p => a₀ ≫ p) (Category.assoc a₁ c v))).symm
-          _ = a' ≫ v := congrArg (fun p => p ≫ v) h₁
-          _ = _ := h₂
-      have hRight : a₀ ≫ a₁ ≫ g.right = (S.diagram.map (birthPastArrow B a b)).right ≫ b' :=
-        (congrArg (fun p => a₀ ≫ p) h₃).trans
-          ((Category.assoc _ _ _).symm.trans (congrArg (fun p => p ≫ b') h₄))
-      exact hLeft.trans hRight.symm
-    · have e : ((birthPredecessorDiagram chi A B S.diagram a).obj b).hom ≫
-          pushout.inl ((birthPredecessorDiagram chi A B S.diagram a).obj b).hom
-            (birthRootTransition chi A T B S i hi a) =
-        birthRootTransition chi A T B S i hi a ≫
-          pushout.inr ((birthPredecessorDiagram chi A B S.diagram a).obj b).hom
-            (birthRootTransition chi A T B S i hi a) := pushout.condition
-      have h₁ := congrArg (fun p => p ≫ f.right) e
-      have h₂ := congrArg (fun p => p ≫ g.right) e
-      exact (Category.assoc _ _ _).symm.trans
-        (h₁.trans ((Category.assoc _ _ _).trans
-          ((congrArg (fun p => birthRootTransition chi A T B S i hi a ≫ p) hRoot).trans
-            ((Category.assoc _ _ _).symm.trans
-              (h₂.symm.trans (Category.assoc _ _ _))))))
-  · exact hRoot
+  let u := pushout.inl ((birthPastDiagram chi A B S.diagram a).obj b).hom
+    (A.presentation.diag.map (homOfLE (birthPastRootBound chi A B S.diagram a b)))
+  let v := ((raisedDiagram chi A S.diagram i hi).map (birthPastArrow B a b)).right
+  let l := birthPredecessorLeg chi A B S.diagram a b
+  apply iteratedPushout_hom_ext
+    (A.presentation.diag.map (homOfLE (birthPastRootBound chi A B S.diagram a b)))
+    (birthRootTransition chi A T B S i hi a)
+    (Under.mk ((birthPastDiagram chi A B S.diagram a).obj b).hom)
+  have hLeft := (birthRaiseIso_inl_assoc chi A T B S i hi a b v).trans
+    (raisedDiagram_inl chi A S.diagram i hi (birthPastArrow B a b))
+  have hRight := (congrArg (fun m => u ≫ m)
+    (inl_map (birthRootTransition chi A T B S i hi a) l)).trans
+      (birthPredecessorLeg_inl_assoc chi A B S.diagram a b _)
+  erw [Category.assoc] at hLeft
+  exact hLeft.trans hRight.symm
 
 /-- The genuine inverse comparison retains every actual original predecessor leg. -/
 @[reassoc]
@@ -1972,26 +1953,14 @@ def limitPrefixLift : PrefixLift chi A T (originalPrefix gamma) where
 /-- The constructed limit state retains the entire glued comparison functor. -/
 theorem limitPrefixLift_comparedDiagram :
     (limitPrefixLift chi A T gamma hgamma x).comparedDiagram chi A T =
-      limitComparedDiagram chi A T gamma hgamma x := by
-  apply Functor.hext
-  · intro a
-    rfl
-  · intro a b f
-    apply heq_of_eq
-    apply Comma.hom_ext
-    · rfl
-    · exact Subsingleton.elim _ _
+      limitComparedDiagram chi A T gamma hgamma x :=
+  limitPrefixCore_comparedDiagram chi A T gamma hgamma x
 
 /-- Every full earlier state, including all comparison inverses and cell functions, is retained. -/
 theorem limitPrefixLift_restrict (delta : Set.Iio gamma) :
     (limitPrefixLift chi A T gamma hgamma x).restrict chi A T
-      (originalPrefix_mono delta.2.le) = x.val (Opposite.op delta) := by
-  apply PrefixLift.comparedDiagram_injective chi A T
-  exact ((limitPrefixLift chi A T gamma hgamma x).comparedDiagram_restrict chi A T
-    (originalPrefix_mono delta.2.le)).trans
-      ((congrArg (fun D => lowerInclusion (originalPrefix_mono delta.2.le) ⋙ D)
-        (limitPrefixLift_comparedDiagram chi A T gamma hgamma x)).trans
-          (limitComparedDiagram_restrict chi A T gamma hgamma x delta))
+      (originalPrefix_mono delta.2.le) = x.val (Opposite.op delta) :=
+  PrefixLift.core_injective chi A T (limitPrefixCore_restrict chi A T gamma hgamma x delta)
 
 end ActualLimitPrefixStates
 
@@ -2008,7 +1977,7 @@ abbrev commonPrefixRootCocone : Cocone (S.diagram ⋙ Comma.fst A.presentation.d
   IsCardinalFiltered.cocone (κ := chi) (S.diagram ⋙ Comma.fst A.presentation.diag (𝟭 C))
     ((hasCardinalLT_arrow_iff_of_isThin B chi (Fact.out : chi.IsRegular).aleph0_le).2 hB)
 
-/-- The selected root is the point of the actual entire root-diagram cone. -/
+/-- The selected root is the point of the chosen cocone on the entire root diagram. -/
 abbrev commonPrefixRoot : A.index := (commonPrefixRootCocone chi A T S hB).pt
 
 /-- Every actual original birth root has its genuine transition to that selected common root. -/
@@ -2077,10 +2046,11 @@ theorem nextPastOriginalComparison_leg (b : LowerSet.Iio a) :
       ((nextPastColimit chi A T B S a hPast i hi).cocone.ι.app b) ≫
     (nextPastOriginalComparison chi A T B S a hPast i hi).hom =
       (nextPastOriginalIso chi A T B S a hPast i hi).hom.app b ≫
-        (T.predecessor a).cocone.ι.app b := by
-  exact (isColimitOfPreserves (Under.pushout (A.presentation.ι.app i))
-    (nextPastColimit chi A T B S a hPast i hi).isColimit).comp_coconePointsIsoOfNatIso_hom
-      (T.predecessor a).isColimit (nextPastOriginalIso chi A T B S a hPast i hi) b
+        (T.predecessor a).cocone.ι.app b :=
+  originalPastComparison_leg chi A (nextPastDiagram chi A T B S a hPast)
+    (restriction T.diagram (LowerSet.Iio a))
+    (Functor.isoWhiskerLeft (nextPastInclusion B a hPast) S.comparison) (T.predecessor a) i
+    (fun b => hi ((nextPastInclusion B a hPast).obj b)) b
 
 /-- The actual original predecessor coefficient map under the common compact approximation root. -/
 abbrev nextPastOriginalMap :
@@ -2107,15 +2077,11 @@ theorem nextPastOriginalMap_leg (b : LowerSet.Iio a) :
     pushout.inl ((nextPastAtRoot chi A T B S a hPast i hi).obj b).hom
       (A.presentation.ι.app i) ≫
     ((nextPastOriginalIso chi A T B S a hPast i hi).hom.app b).right ≫
-      ((T.predecessor a).cocone.ι.app b).right := by
-  let adj := Under.mapPushoutAdj (A.presentation.ι.app i)
-  have h := (adj.homEquiv_naturality_left
-    ((nextPastColimit chi A T B S a hPast i hi).cocone.ι.app b)
-    (nextPastOriginalComparison chi A T B S a hPast i hi).hom).symm.trans
-      (congrArg (adj.homEquiv ((nextPastAtRoot chi A T B S a hPast i hi).obj b)
-        (T.predecessorObj a)) (nextPastOriginalComparison_leg chi A T B S a hPast i hi b))
-  exact (congrArg Under.Hom.right h).trans
-    (nativePushoutHomEquiv_right (A.presentation.ι.app i) _ _ _)
+      ((T.predecessor a).cocone.ι.app b).right :=
+  originalPastMap_leg chi A (nextPastDiagram chi A T B S a hPast)
+    (restriction T.diagram (LowerSet.Iio a))
+    (Functor.isoWhiskerLeft (nextPastInclusion B a hPast) S.comparison) (T.predecessor a) i
+    (fun b => hi ((nextPastInclusion B a hPast).obj b)) b
 
 /-- Each entire next predecessor comparison retains the same original coefficient and vertex leg. -/
 @[reassoc]
@@ -2127,31 +2093,11 @@ theorem nextPastOriginalMap_coefficient (b : LowerSet.Iio a) :
     pushout.inl ((nextPastDiagram chi A T B S a hPast).obj b).hom
       (A.presentation.ι.app ((nextPastDiagram chi A T B S a hPast).obj b).left) ≫
     (S.comparison.hom.app ((nextPastInclusion B a hPast).obj b)).right ≫
-    ((T.predecessor a).cocone.ι.app b).right := by
-  let k := pushout.inl ((nextPastDiagram chi A T B S a hPast).obj b).hom
-    (A.presentation.diag.map (homOfLE (hi ((nextPastInclusion B a hPast).obj b))))
-  let l := pushout.inl ((nextPastAtRoot chi A T B S a hPast i hi).obj b).hom
-    (A.presentation.ι.app i)
-  let c := (raisedComponentIso chi A (nextPastDiagram chi A T B S a hPast) i
-    (fun b => hi ((nextPastInclusion B a hPast).obj b)) b).hom.right
-  let e := (S.comparison.hom.app ((nextPastInclusion B a hPast).obj b)).right
-  let p := ((T.predecessor a).cocone.ι.app b).right
-  let k' := pushout.inl ((nextPastDiagram chi A T B S a hPast).obj b).hom
-    (A.presentation.ι.app ((nextPastDiagram chi A T B S a hPast).obj b).left)
-  have h₁ : (k ≫ l) ≫ c = k' :=
-    raisedComponentIso_inl chi A (nextPastDiagram chi A T B S a hPast) i
-      (fun b => hi ((nextPastInclusion B a hPast).obj b)) b
-  have hCompare : k ≫ l ≫ (c ≫ e) = k' ≫ e :=
-    (Category.assoc k l (c ≫ e)).symm.trans
-      ((Category.assoc (k ≫ l) c e).symm.trans (congrArg (fun m => m ≫ e) h₁))
-  have hLeg := congrArg (fun m => k ≫ m)
-    (nextPastOriginalMap_leg chi A T B S a hPast i hi b)
-  change k ≫ _ ≫ _ = k' ≫ e ≫ p
-  have hAssoc : k ≫ l ≫ ((c ≫ e) ≫ p) = (k ≫ l ≫ (c ≫ e)) ≫ p :=
-    ((Category.assoc k (l ≫ (c ≫ e)) p).trans
-      (congrArg (fun m => k ≫ m) (Category.assoc l (c ≫ e) p))).symm
-  exact hLeg.trans (hAssoc.trans
-    ((congrArg (fun m => m ≫ p) hCompare).trans (Category.assoc k' e p)))
+    ((T.predecessor a).cocone.ι.app b).right :=
+  originalPastMap_coefficient chi A (nextPastDiagram chi A T B S a hPast)
+    (restriction T.diagram (LowerSet.Iio a))
+    (Functor.isoWhiskerLeft (nextPastInclusion B a hPast) S.comparison) (T.predecessor a) i
+    (fun b => hi ((nextPastInclusion B a hPast).obj b)) b
 
 variable (j : A.index) (hij : i ≤ j)
 
@@ -2501,7 +2447,9 @@ theorem extensionObject_new (b : ↥(B ⊔ LowerSet.Iic a)) (hb : b.1 ∉ B) :
   classical
   exact dite_eq_right hb
 
-/-- Every actual extension arrow is the original old map or its genuine predecessor cocone leg. -/
+/-- Every actual extension arrow is the old map between old labels, the predecessor cocone leg from
+an old label to the new one, or the identity of the cocone point at the new label (up to transport
+along the object equalities). -/
 abbrev extensionMap {b d : ↥(B ⊔ LowerSet.Iic a)} (f : b ⟶ d) :
     extensionObject B a hPast F c b ⟶ extensionObject B a hPast F c d := by
   classical
@@ -3014,36 +2962,6 @@ theorem nextPrefixBirthPredecessorMap_right :
       exact hActual.trans (colimitEquality_factor hF (congrArg Comma.right hV) v.right
         (WithInitial.of b) (birthPredecessorLeg chi A (B ⊔ LowerSet.Iic a) D a' b).right hHom).symm
 
-/-- The entire actual newly attached birth cell has its full derived pushout square. -/
-theorem nextPrefixBirthCell :
-    ∃ (g' : (s (T.label a)).left ⟶
-        (birthPredecessor chi A (B ⊔ LowerSet.Iic a)
-          (nextPrefixBirthDiagram chi A T B S a hPast i hi g hg ha)
-          (nextPrefixLabel B a)).cocone.pt.right)
-      (k' : (s (T.label a)).right ⟶
-        ((nextPrefixBirthDiagram chi A T B S a hPast i hi g hg ha).obj
-          (nextPrefixLabel B a)).right),
-      IsPushout g' (s (T.label a)).hom
-        (birthPredecessorMap chi A (B ⊔ LowerSet.Iic a)
-          (nextPrefixBirthDiagram chi A T B S a hPast i hi g hg ha)
-          (nextPrefixLabel B a)).right k' := by
-  let e := eqToIso (nextPrefixBirthPredecessor_right chi A T B S a hPast i hi g hg ha)
-  let z := eqToIso (congrArg Comma.right
-    (nextPrefixBirthDiagram_vertex chi A T B S a hPast i hi g hg ha)).symm
-  let v := newVertexMap chi A T a i (nextPastColimit chi A T B S a hPast i hi).cocone.pt g
-  let k := newVertexCell chi A T a i (nextPastColimit chi A T B S a hPast i hi).cocone.pt g
-  refine ⟨g ≫ e.inv, k ≫ z.hom, ?_⟩
-  apply (IsPushout.of_hasPushout g (s (T.label a)).hom).of_iso
-    (Iso.refl _) e.symm (Iso.refl _) z
-  · exact (Category.id_comp _).symm
-  · exact (Category.comp_id _).trans (Category.id_comp _).symm
-  · have h : (birthPredecessorMap chi A (B ⊔ LowerSet.Iic a)
-        (nextPrefixBirthDiagram chi A T B S a hPast i hi g hg ha) (nextPrefixLabel B a)).right =
-        e.hom ≫ v.right ≫ z.hom :=
-          nextPrefixBirthPredecessorMap_right chi A T B S a hPast i hi g hg ha
-    exact ((congrArg (fun m => e.inv ≫ m) h).trans (e.inv_hom_id_assoc _)).symm
-  · exact (Category.id_comp _).symm
-
 omit [HasColimitsOfSize.{w, w} C] in
 /-- Transporting an actual compared object to its equal original label retains the entire object. -/
 theorem comparedLabelObject_eq (U : Comma (originalBaseChange chi A) T.diagram) (b : P)
@@ -3125,16 +3043,9 @@ theorem nextPrefixCore_birthOriginalMap_right :
     ((nextPrefixCore chi A T B S a hPast i hi g hg ha).birthOriginalMap chi A T
       (nextPrefixLabel B a)).right =
     eqToHom (nextPrefixBirthPredecessor_right chi A T B S a hPast i hi g hg ha) ≫
-      (nextPastOriginalMap chi A T B S a hPast i hi).right := by
-  have h := (conj_eqToHom_iff_heq
-    ((nextPrefixCore chi A T B S a hPast i hi g hg ha).birthOriginalMap chi A T
-      (nextPrefixLabel B a)).right
-    (nextPastOriginalMap chi A T B S a hPast i hi).right
-    (nextPrefixBirthPredecessor_right chi A T B S a hPast i hi g hg ha) rfl).mpr
-      (nextPrefixCore_birthOriginalMap_heq chi A T B S a hPast i hi g hg ha)
-  exact h.trans (congrArg
-    (fun m => eqToHom (nextPrefixBirthPredecessor_right chi A T B S a hPast i hi g hg ha) ≫ m)
-    (Category.comp_id (nextPastOriginalMap chi A T B S a hPast i hi).right))
+      (nextPastOriginalMap chi A T B S a hPast i hi).right :=
+  eq_of_heq ((heq_eqToHom_comp_iff _ _ _).mpr
+    (nextPrefixCore_birthOriginalMap_heq chi A T B S a hPast i hi g hg ha))
 
 /-- The actual complete compared object at the original new label is retained verbatim. -/
 theorem nextPrefixCore_comparedPoint :
@@ -3153,21 +3064,10 @@ theorem nextPrefixCore_comparedCoefficientMap :
     eqToHom (congrArg Comma.right
       (nextPrefixBirthDiagram_vertex chi A T B S a hPast i hi g hg ha)) ≫
       PrefixCore.comparedCoefficientMap chi A T
-        (nextBirthComparedPoint chi A T B S a hPast i hi g hg) := by
-  have h := (conj_eqToHom_iff_heq
-    (PrefixCore.comparedCoefficientMap chi A T
-      (((nextPrefixCore chi A T B S a hPast i hi g hg ha).comparedDiagram chi A T).obj
-        (nextPrefixLabel B a)))
-    (PrefixCore.comparedCoefficientMap chi A T
-      (nextBirthComparedPoint chi A T B S a hPast i hi g hg))
-    (congrArg Comma.right (nextPrefixBirthDiagram_vertex chi A T B S a hPast i hi g hg ha)) rfl).mpr
-      (PrefixCore.comparedCoefficientMap_heq chi A T
-        (nextPrefixCore_comparedPoint chi A T B S a hPast i hi g hg ha))
-  exact h.trans (congrArg
-    (fun m => eqToHom (congrArg Comma.right
-      (nextPrefixBirthDiagram_vertex chi A T B S a hPast i hi g hg ha)) ≫ m)
-    (Category.comp_id (PrefixCore.comparedCoefficientMap chi A T
-      (nextBirthComparedPoint chi A T B S a hPast i hi g hg))))
+        (nextBirthComparedPoint chi A T B S a hPast i hi g hg) :=
+  eq_of_heq ((heq_eqToHom_comp_iff _ _ _).mpr
+    (PrefixCore.comparedCoefficientMap_heq chi A T
+      (nextPrefixCore_comparedPoint chi A T B S a hPast i hi g hg ha)))
 
 /-- The successor retains its same generator, full pushout and both original cell functions. -/
 theorem nextPrefixCore_birthCell :
@@ -3212,6 +3112,22 @@ theorem nextPrefixCore_birthCell :
         (nextBirthFactorEquation chi A T B S a hPast i hi g hg)
     exact h₁.trans (h₂.trans h₃)
 
+/-- The entire actual newly attached birth cell has its full derived pushout square. -/
+theorem nextPrefixBirthCell :
+    ∃ (g' : (s (T.label a)).left ⟶
+        (birthPredecessor chi A (B ⊔ LowerSet.Iic a)
+          (nextPrefixBirthDiagram chi A T B S a hPast i hi g hg ha)
+          (nextPrefixLabel B a)).cocone.pt.right)
+      (k' : (s (T.label a)).right ⟶
+        ((nextPrefixBirthDiagram chi A T B S a hPast i hi g hg ha).obj
+          (nextPrefixLabel B a)).right),
+      IsPushout g' (s (T.label a)).hom
+        (birthPredecessorMap chi A (B ⊔ LowerSet.Iic a)
+          (nextPrefixBirthDiagram chi A T B S a hPast i hi g hg ha)
+          (nextPrefixLabel B a)).right k' := by
+  obtain ⟨g', k', hPushout, _⟩ := nextPrefixCore_birthCell chi A T B S a hPast i hi g hg ha
+  exact ⟨g', k', hPushout⟩
+
 /-- Internally construct the entire next prefix, deriving each old and new birth-cell square. -/
 abbrev nextPrefixLift : PrefixLift chi A T (B ⊔ LowerSet.Iic a) where
   diagram := nextPrefixBirthDiagram chi A T B S a hPast i hi g hg ha
@@ -3234,46 +3150,14 @@ abbrev nextPrefixLift : PrefixLift chi A T (B ⊔ LowerSet.Iic a) where
 /-- The whole constructed successor state retains every actual old and new original comparison. -/
 theorem nextPrefixLift_comparedDiagram :
     (nextPrefixLift chi A T B S a hPast i hi g hg ha).comparedDiagram chi A T =
-      nextComparedDiagram chi A T B S a hPast i hi g hg ha := by
-  let Q := nextComparedDiagram chi A T B S a hPast i hi g hg ha
-  let hLabels := nextComparedDiagram_labels chi A T B S a hPast i hi g hg ha
-  have hObj : ∀ b,
-      ((nextPrefixLift chi A T B S a hPast i hi g hg ha).comparedDiagram chi A T).obj b =
-        Q.obj b := by
-    intro b
-    let hLabel : (Q.obj b).right = b.1 := Functor.congr_obj hLabels b
-    have hComponent :
-        (nextPrefixOriginalIso chi A T B S a hPast i hi g hg ha).hom.app b =
-        (Q.obj b).hom ≫ eqToHom (congrArg T.diagram.obj hLabel) := by
-      change (Q.obj b).hom ≫
-        (eqToHom (congrArg (fun F => F ⋙ T.diagram) hLabels)).app b = _
-      rw [eqToHom_app]
-    exact (congrArg (fun m : (originalBaseChange chi A).obj (Q.obj b).left ⟶ T.diagram.obj b.1 =>
-      (Comma.mk (Q.obj b).left b.1 m : Comma (originalBaseChange chi A) T.diagram))
-      hComponent).trans
-        (comparedLabelObject_eq chi A T (Q.obj b) b.1 hLabel)
-  refine Functor.ext hObj (fun b d f => ?_)
-  have hb : (eqToHom (hObj b)).left = 𝟙 (Q.obj b).left :=
-    (Comma.eqToHom_left _ _ _ _ (hObj b)).trans (eqToHom_refl _ _)
-  have hd : (eqToHom (hObj d).symm).left = 𝟙 (Q.obj d).left :=
-    (Comma.eqToHom_left _ _ _ _ (hObj d).symm).trans (eqToHom_refl _ _)
-  apply Comma.hom_ext
-  · have h : 𝟙 (Q.obj b).left ≫ (Q.map f).left ≫ 𝟙 (Q.obj d).left = (Q.map f).left :=
-      (Category.id_comp _).trans (Category.comp_id _)
-    have hRight := congrArg₂ (fun l r => l ≫ (Q.map f).left ≫ r) hb hd
-    exact h.symm.trans hRight.symm
-  · exact Subsingleton.elim _ _
+      nextComparedDiagram chi A T B S a hPast i hi g hg ha :=
+  nextPrefixCore_comparedDiagram chi A T B S a hPast i hi g hg ha
 
 /-- Exact successor restriction retains the complete preceding state, including all inverse maps. -/
 theorem nextPrefixLift_restrict :
     (nextPrefixLift chi A T B S a hPast i hi g hg ha).restrict chi A T
-      (le_sup_left : B ≤ B ⊔ LowerSet.Iic a) = S := by
-  apply PrefixLift.comparedDiagram_injective chi A T
-  exact ((nextPrefixLift chi A T B S a hPast i hi g hg ha).comparedDiagram_restrict chi A T
-    (le_sup_left : B ≤ B ⊔ LowerSet.Iic a)).trans
-      ((congrArg (fun F => lowerInclusion (le_sup_left : B ≤ B ⊔ LowerSet.Iic a) ⋙ F)
-        (nextPrefixLift_comparedDiagram chi A T B S a hPast i hi g hg ha)).trans
-          (nextComparedDiagram_restrict chi A T B S a hPast i hi g hg ha))
+      (le_sup_left : B ≤ B ⊔ LowerSet.Iic a) = S :=
+  PrefixLift.core_injective chi A T (nextPrefixCore_restrict chi A T B S a hPast i hi g hg ha)
 
 end ActualNewBirthCocones
 
@@ -3731,71 +3615,6 @@ theorem lowerComparison_endpoint_iso :
 
 end NativeRootPushoutComparisons
 
-section NativeOriginalPastCoefficientEquations
-
-variable [HasPushouts C] [HasColimitsOfSize.{w, w} C]
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] {X : C}
-  (A : CompactApproximation chi X) {J : Type w} [Category.{w} J]
-  (D : J ⥤ Comma A.presentation.diag (𝟭 C)) (E : J ⥤ Under X)
-  (eta : D ⋙ originalBaseChange chi A ≅ E) (c : ColimitCocone E)
-  (i : A.index) (hi : ∀ b, (D.obj b).left ≤ i)
-
-/-- Each actual past colimit leg retains its entire original comparison in Under X. -/
-@[reassoc]
-theorem originalPastComparison_leg (b : J) :
-    (Under.pushout (A.presentation.ι.app i)).map
-      ((workingUnderColimit (raisedDiagram chi A D i hi)).cocone.ι.app b) ≫
-      (originalPastComparison chi A D E eta c i hi).hom =
-    (originalPastIso chi A D E eta i hi).hom.app b ≫ c.cocone.ι.app b :=
-  IsColimit.comp_coconePointsIsoOfNatIso_hom
-    (isColimitOfPreserves (Under.pushout (A.presentation.ι.app i))
-      (workingUnderColimit (raisedDiagram chi A D i hi)).isColimit)
-    c.isColimit (originalPastIso chi A D E eta i hi) b
-
-/-- Native transposition and the actual UP preserve every whole original coefficient leg. -/
-@[reassoc]
-theorem originalPastMap_leg (b : J) :
-    ((workingUnderColimit (raisedDiagram chi A D i hi)).cocone.ι.app b).right ≫
-      (originalPastMap chi A D E eta c i hi).right =
-    pushout.inl ((raisedDiagram chi A D i hi).obj b).hom (A.presentation.ι.app i) ≫
-      ((originalPastIso chi A D E eta i hi).hom.app b).right ≫ (c.cocone.ι.app b).right := by
-  let adj := Under.mapPushoutAdj (A.presentation.ι.app i)
-  have h := (adj.homEquiv_naturality_left
-    ((workingUnderColimit (raisedDiagram chi A D i hi)).cocone.ι.app b)
-    (originalPastComparison chi A D E eta c i hi).hom).symm.trans
-      (congrArg (adj.homEquiv ((raisedDiagram chi A D i hi).obj b) c.cocone.pt)
-        (originalPastComparison_leg chi A D E eta c i hi b))
-  exact (congrArg Under.Hom.right h).trans
-    (nativePushoutHomEquiv_right (A.presentation.ι.app i) _ _ _)
-
-/-- Every original moving-root coefficient survives the actual past colimit and root changes. -/
-@[reassoc]
-theorem originalPastMap_coefficient (b : J) :
-    pushout.inl (D.obj b).hom (A.presentation.diag.map (homOfLE (hi b))) ≫
-      ((workingUnderColimit (raisedDiagram chi A D i hi)).cocone.ι.app b).right ≫
-      (originalPastMap chi A D E eta c i hi).right =
-    pushout.inl (D.obj b).hom (A.presentation.ι.app (D.obj b).left) ≫
-      (eta.hom.app b).right ≫ (c.cocone.ι.app b).right := by
-  let k := pushout.inl (D.obj b).hom (A.presentation.diag.map (homOfLE (hi b)))
-  let l := pushout.inl ((raisedDiagram chi A D i hi).obj b).hom (A.presentation.ι.app i)
-  let z := (raisedComponentIso chi A D i hi b).hom.right
-  let e := (eta.hom.app b).right
-  let p := (c.cocone.ι.app b).right
-  let k' := pushout.inl (D.obj b).hom (A.presentation.ι.app (D.obj b).left)
-  have h₁ : (k ≫ l) ≫ z = k' := raisedComponentIso_inl chi A D i hi b
-  have hCompare : k ≫ l ≫ (z ≫ e) = k' ≫ e :=
-    (Category.assoc k l (z ≫ e)).symm.trans
-      ((Category.assoc (k ≫ l) z e).symm.trans (congrArg (fun m => m ≫ e) h₁))
-  have hLeg := congrArg (fun m => k ≫ m) (originalPastMap_leg chi A D E eta c i hi b)
-  change k ≫ _ ≫ _ = k' ≫ e ≫ p
-  have hAssoc : k ≫ l ≫ ((z ≫ e) ≫ p) = (k ≫ l ≫ (z ≫ e)) ≫ p :=
-    ((Category.assoc k (l ≫ (z ≫ e)) p).trans
-      (congrArg (fun m => k ≫ m) (Category.assoc l (z ≫ e) p))).symm
-  exact hLeg.trans (hAssoc.trans
-    ((congrArg (fun m => m ≫ p) hCompare).trans (Category.assoc k' e p)))
-
-end NativeOriginalPastCoefficientEquations
-
 section NativeFlatOriginalCellComparisons
 
 variable [HasPushouts C] (chi : Cardinal.{w}) [Fact chi.IsRegular] {X : C}
@@ -3862,21 +3681,10 @@ theorem normalizedPredecessorOriginalComparison_unit (a : B) :
     (normalizedPredecessorOriginalComparison chi A i T B S hi a).hom.right =
       ((S.core chi A T).birthOriginalMap chi A T a).right := by
   let U := (birthPredecessor chi A B S.diagram a).cocone.pt
-  let q := birthRootTransition chi A T B S i hi a
-  let e₀ := approximationFlatIso chi A (S.diagram.obj a).left i (hi a) U
   let e := (S.core chi A T).birthOriginalComparison chi A T a
-  let u₁ := pushout.inl U.hom q
-  let u₂ := pushout.inl ((Under.pushout q).obj U).hom (A.presentation.ι.app i)
-  have hFlat₀ : u₁ ≫ u₂ ≫ e₀.hom.right =
-      pushout.inl U.hom (A.presentation.ι.app (S.diagram.obj a).left) :=
-    approximationFlatIso_inl_flat chi A (S.diagram.obj a).left i (hi a) U
-  have hFlat : u₁ ≫ u₂ ≫ e₀.hom.right ≫ e.hom.right =
-      pushout.inl U.hom (A.presentation.ι.app (S.diagram.obj a).left) ≫ e.hom.right :=
-    ((Category.assoc u₁ (u₂ ≫ e₀.hom.right) e.hom.right).trans
-      (congrArg (fun f => u₁ ≫ f) (Category.assoc u₂ e₀.hom.right e.hom.right))).symm.trans
-        (congrArg (fun f => f ≫ e.hom.right) hFlat₀)
-  change u₁ ≫ u₂ ≫ (e₀.hom.right ≫ e.hom.right) = _
-  exact hFlat.trans (nativePushoutHomEquiv_right
+  have h := approximationFlatIso_inl_flat_assoc chi A (S.diagram.obj a).left i (hi a) U e.hom.right
+  erw [Category.assoc] at h
+  exact h.trans (nativePushoutHomEquiv_right
     (A.presentation.ι.app (S.diagram.obj a).left) U (T.predecessorObj a.1) e.hom).symm
 
 /-- The whole normalized vertex comparison retains both actual coefficient inclusions. -/
@@ -3886,16 +3694,9 @@ theorem normalizedOriginalIso_coefficient (a : B) :
       ((normalizedOriginalIso chi A T B S i hi).hom.app a).right =
     pushout.inl (S.diagram.obj a).hom (A.presentation.ι.app (S.diagram.obj a).left) ≫
       (S.comparison.hom.app a).right := by
-  let k := pushout.inl (S.diagram.obj a).hom (birthRootTransition chi A T B S i hi a)
-  let l := pushout.inl ((normalizedTree chi A T B S i hi).vertex a).hom (A.presentation.ι.app i)
-  let z := (raisedComponentIso chi A S.diagram i hi a).hom.right
-  let e := (S.comparison.hom.app a).right
-  have h : (k ≫ l) ≫ z =
-      pushout.inl (S.diagram.obj a).hom (A.presentation.ι.app (S.diagram.obj a).left) :=
-    raisedComponentIso_inl chi A S.diagram i hi a
-  change k ≫ l ≫ (z ≫ e) = _
-  exact (Category.assoc k l (z ≫ e)).symm.trans
-    ((Category.assoc (k ≫ l) z e).symm.trans (congrArg (fun m => m ≫ e) h))
+  have h := raisedComponentIso_inl_flat_assoc chi A S.diagram i hi a (S.comparison.hom.app a).right
+  erw [Category.assoc] at h
+  exact h
 
 /-- Every normalized predecessor coefficient leg retains its actual birth leg and root unit. -/
 theorem normalizedPredecessor_coefficient (a : B) (b : LowerSet.Iio a.1) :
@@ -3978,59 +3779,18 @@ theorem normalizedPredecessorOriginalComparison_leg (a : B) (b : LowerSet.Iio a)
     (normalizedOriginalIso chi A T B S i hi).hom.app b.1 ≫
       (T.predecessor a.1).cocone.ι.app ((CellTreeLowerRestriction.predecessorOrderIso B a) b) := by
   let R := normalizedTree chi A T B S i hi
-  let F := Under.pushout (A.presentation.ι.app i)
   let b' := (CellTreeLowerRestriction.predecessorOrderIso B a) b
   let l := (R.predecessor a).cocone.ι.app b
   let e := normalizedPredecessorOriginalComparison chi A i T B S hi a
-  let eta := normalizedOriginalIso chi A T B S i hi
-  let f := F.map l ≫ e.hom
-  let g := eta.hom.app b.1 ≫ (T.predecessor a.1).cocone.ι.app b'
-  have hRoot := (Under.w f).trans (Under.w g).symm
-  apply Under.UnderMorphism.ext
-  change f.right = g.right
-  apply pushout.hom_ext
-  · apply pushout.hom_ext
-    · let u := pushout.inl (S.diagram.obj b.1).hom
-        (birthRootTransition chi A T B S i hi b.1)
-      let v := pushout.inl (R.vertex b.1).hom (A.presentation.ι.app i)
-      let p := pushout.inl (R.predecessorObj a).hom (A.presentation.ι.app i)
-      let z := (eta.hom.app b.1).right
-      let t := ((T.predecessor a.1).cocone.ι.app b').right
-      let u' := pushout.inl (S.diagram.obj b.1).hom
-        (A.presentation.ι.app (S.diagram.obj b.1).left)
-      let m := (F.map l).right
-      have hSquare : v ≫ m = l.right ≫ p := inl_map (A.presentation.ι.app i) l
-      have hLeft : u ≫ v ≫ f.right = u ≫ l.right ≫ p ≫ e.hom.right := by
-        change u ≫ v ≫ (m ≫ e.hom.right) = _
-        exact (congrArg (fun q => u ≫ q) (Category.assoc v m e.hom.right).symm).trans
-          ((congrArg (fun q => u ≫ q ≫ e.hom.right) hSquare).trans
-            (congrArg (fun q => u ≫ q) (Category.assoc l.right p e.hom.right)))
-      have hCoefficient : u ≫ l.right ≫ p ≫ e.hom.right =
-          u' ≫ (S.comparison.hom.app b.1).right ≫ t :=
-        normalizedPredecessorOriginalComparison_coefficient chi A i T B S hi a b'
-      have hVertex : u ≫ v ≫ z = u' ≫ (S.comparison.hom.app b.1).right :=
-        normalizedOriginalIso_coefficient chi A i T B S hi b.1
-      have hRight : u ≫ v ≫ g.right = u' ≫ (S.comparison.hom.app b.1).right ≫ t := by
-        change u ≫ v ≫ (z ≫ t) = _
-        have hAssoc : u ≫ v ≫ (z ≫ t) = (u ≫ v ≫ z) ≫ t :=
-          ((Category.assoc u (v ≫ z) t).trans
-            (congrArg (fun q => u ≫ q) (Category.assoc v z t))).symm
-        exact hAssoc.trans ((congrArg (fun q => q ≫ t) hVertex).trans
-          (Category.assoc u' (S.comparison.hom.app b.1).right t))
-      exact hLeft.trans (hCoefficient.trans hRight.symm)
-    · let v := pushout.inl (R.vertex b.1).hom (A.presentation.ι.app i)
-      let p := pushout.inr (R.vertex b.1).hom (A.presentation.ι.app i)
-      have hCondition : (R.vertex b.1).hom ≫ v = A.presentation.ι.app i ≫ p :=
-        pushout.condition
-      have h₁ := congrArg (fun q => q ≫ f.right) hCondition
-      have h₂ := congrArg (fun q => q ≫ g.right) hCondition
-      change (R.vertex b.1).hom ≫ v ≫ f.right = (R.vertex b.1).hom ≫ v ≫ g.right
-      exact (Category.assoc (R.vertex b.1).hom v f.right).symm.trans
-        (h₁.trans ((Category.assoc (A.presentation.ι.app i) p f.right).trans
-          ((congrArg (fun q => A.presentation.ι.app i ≫ q) hRoot).trans
-            ((Category.assoc (A.presentation.ι.app i) p g.right).symm.trans
-              (h₂.symm.trans (Category.assoc (R.vertex b.1).hom v g.right))))))
-  · exact hRoot
+  let t := ((T.predecessor a.1).cocone.ι.app b').right
+  let u := pushout.inl (S.diagram.obj b.1).hom (birthRootTransition chi A T B S i hi b.1)
+  apply iteratedPushout_hom_ext (birthRootTransition chi A T B S i hi b.1)
+    (A.presentation.ι.app i) (Under.mk (S.diagram.obj b.1).hom)
+  have hLeft := congrArg (fun m => u ≫ m) (inl_map_assoc (A.presentation.ι.app i) l e.hom.right)
+  have hRight := congrArg (fun m => m ≫ t) (normalizedOriginalIso_coefficient chi A i T B S hi b.1)
+  erw [Category.assoc, Category.assoc] at hLeft hRight
+  have hCoeff := normalizedPredecessorOriginalComparison_coefficient chi A i T B S hi a b'
+  exact hLeft.trans (hCoeff.trans (hRight.trans (Category.assoc _ _ _)).symm)
 
 /-- The two genuine predecessor UPs construct the comparison on every actual predecessor label. -/
 abbrev normalizedPredecessorUPComparison (a : B) :
@@ -4076,13 +3836,9 @@ theorem normalizedPredecessorOriginalComparison_leg_inv (a : B) (b : LowerSet.Ii
     (normalizedOriginalIso chi A T B S i hi).inv.app b.1 ≫
       (Under.pushout (A.presentation.ι.app i)).map
         (((normalizedTree chi A T B S i hi).predecessor a).cocone.ι.app b) := by
-  rw [normalizedPredecessorOriginalComparison_eq_UP]
-  exact IsColimit.comp_coconePointsIsoOfNatIso_inv
-    (isColimitOfPreserves (Under.pushout (A.presentation.ι.app i))
-      ((normalizedTree chi A T B S i hi).predecessor a).isColimit)
-    (CellTreeLowerRestriction.predecessor T B a).isColimit
-    (Functor.isoWhiskerLeft (inclusion ((LowerSet.Iio a) : Set B))
-      (normalizedOriginalIso chi A T B S i hi)) b
+  apply ((normalizedOriginalIso chi A T B S i hi).app b.1).eq_inv_comp.mpr
+  exact (Category.assoc _ _ _).symm.trans ((Iso.comp_inv_eq _).mpr
+    (normalizedPredecessorOriginalComparison_leg chi A i T B S hi a b).symm)
 
 /-- The whole actual structural predecessor map is retained by its original colimit UP. -/
 theorem normalizedPredecessorOriginalComparison_map (a : B) :
@@ -4125,67 +3881,22 @@ theorem normalizedAttaching_original (a : B) :
       pushout.inl ((normalizedTree chi A T B S i hi).predecessorObj a).hom
         (A.presentation.ι.app i) ≫
       (normalizedPredecessorOriginalComparison chi A i T B S hi a).hom.right =
-        T.attaching a.1 := by
-  let U := (birthPredecessor chi A B S.diagram a).cocone.pt
-  let q := birthRootTransition chi A T B S i hi a
-  let e₀ := approximationFlatIso chi A (S.diagram.obj a).left i (hi a) U
-  let e := (S.core chi A T).birthOriginalComparison chi A T a
-  let g := (S.cell a).choose
-  let u₁ := pushout.inl U.hom q
-  let u₂ := pushout.inl ((Under.pushout q).obj U).hom (A.presentation.ι.app i)
-  have hFlat₀ : u₁ ≫ u₂ ≫ e₀.hom.right =
-      pushout.inl U.hom (A.presentation.ι.app (S.diagram.obj a).left) :=
-    approximationFlatIso_inl_flat chi A (S.diagram.obj a).left i (hi a) U
-  have hFlat : u₁ ≫ u₂ ≫ e₀.hom.right ≫ e.hom.right =
-      pushout.inl U.hom (A.presentation.ι.app (S.diagram.obj a).left) ≫ e.hom.right :=
-    ((Category.assoc u₁ (u₂ ≫ e₀.hom.right) e.hom.right).trans
-      (congrArg (fun f => u₁ ≫ f) (Category.assoc u₂ e₀.hom.right e.hom.right))).symm.trans
-        (congrArg (fun f => f ≫ e.hom.right) hFlat₀)
-  have hUnit := nativePushoutHomEquiv_right (A.presentation.ι.app (S.diagram.obj a).left)
-    U (T.predecessorObj a.1) e.hom
-  change (g ≫ pushout.inl U.hom q) ≫
-    pushout.inl ((Under.pushout q).obj U).hom (A.presentation.ι.app i) ≫
-    (e₀.hom.right ≫ e.hom.right) = T.attaching a.1
-  calc
-    _ = g ≫ (pushout.inl U.hom q ≫
-        pushout.inl ((Under.pushout q).obj U).hom (A.presentation.ι.app i) ≫
-        e₀.hom.right ≫ e.hom.right) := by simp only [Category.assoc]
-    _ = g ≫ (pushout.inl U.hom (A.presentation.ι.app (S.diagram.obj a).left) ≫
-        e.hom.right) := congrArg (fun f => g ≫ f) hFlat
-    _ = g ≫ ((S.core chi A T).birthOriginalMap chi A T a).right :=
-      congrArg (fun f => g ≫ f) hUnit.symm
-    _ = T.attaching a.1 := (S.cell a).choose_spec.choose_spec.2.1
+        T.attaching a.1 :=
+  (Category.assoc (S.cell a).choose _ _).trans
+    ((congrArg (fun f => (S.cell a).choose ≫ f)
+      (normalizedPredecessorOriginalComparison_unit chi A i T B S hi a)).trans
+        (S.cell a).choose_spec.choose_spec.2.1)
 
 /-- The same selected original target-cell function survives both actual native root changes. -/
 theorem normalizedCell_original (a : B) :
     (normalizedTree chi A T B S i hi).cell a ≫
       pushout.inl ((normalizedTree chi A T B S i hi).vertex a).hom
         (A.presentation.ι.app i) ≫
-      ((normalizedOriginalIso chi A T B S i hi).hom.app a).right = T.cell a.1 := by
-  let U := S.diagram.obj a
-  let q := birthRootTransition chi A T B S i hi a
-  let e₀ := raisedComponentIso chi A S.diagram i hi a
-  let e := S.comparison.app a
-  let k := (S.cell a).choose_spec.choose
-  let u₁ := pushout.inl U.hom q
-  let u₂ := pushout.inl ((Under.pushout q).obj (Under.mk U.hom)).hom (A.presentation.ι.app i)
-  have hFlat₀ : u₁ ≫ u₂ ≫ e₀.hom.right = pushout.inl U.hom (A.presentation.ι.app U.left) :=
-    raisedComponentIso_inl_flat chi A S.diagram i hi a
-  have hFlat : u₁ ≫ u₂ ≫ e₀.hom.right ≫ e.hom.right =
-      pushout.inl U.hom (A.presentation.ι.app U.left) ≫ e.hom.right :=
-    ((Category.assoc u₁ (u₂ ≫ e₀.hom.right) e.hom.right).trans
-      (congrArg (fun f => u₁ ≫ f) (Category.assoc u₂ e₀.hom.right e.hom.right))).symm.trans
-        (congrArg (fun f => f ≫ e.hom.right) hFlat₀)
-  change (k ≫ pushout.inl U.hom q) ≫
-    pushout.inl ((Under.pushout q).obj (Under.mk U.hom)).hom (A.presentation.ι.app i) ≫
-    (e₀.hom.right ≫ e.hom.right) = T.cell a.1
-  calc
-    _ = k ≫ (pushout.inl U.hom q ≫
-        pushout.inl ((Under.pushout q).obj (Under.mk U.hom)).hom (A.presentation.ι.app i) ≫
-        e₀.hom.right ≫ e.hom.right) := by simp only [Category.assoc]
-    _ = k ≫ (pushout.inl U.hom (A.presentation.ι.app U.left) ≫ e.hom.right) :=
-      congrArg (fun f => k ≫ f) hFlat
-    _ = T.cell a.1 := (S.cell a).choose_spec.choose_spec.2.2
+      ((normalizedOriginalIso chi A T B S i hi).hom.app a).right = T.cell a.1 :=
+  (Category.assoc (S.cell a).choose_spec.choose _ _).trans
+    ((congrArg (fun f => (S.cell a).choose_spec.choose ≫ f)
+      (normalizedOriginalIso_coefficient chi A i T B S hi a)).trans
+        (S.cell a).choose_spec.choose_spec.2.2)
 
 end NativeFlatOriginalCellComparisons
 

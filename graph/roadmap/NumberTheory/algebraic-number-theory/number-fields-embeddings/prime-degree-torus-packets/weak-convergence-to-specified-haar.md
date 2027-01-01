@@ -20,3 +20,4 @@ Prove uniqueness of the normalized invariant measure on this quotient and identi
 ## Sources
 
 - [DukePrimeDegree.lean — `prime_degree_packet_measures_tendsto_haar_unconditional`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DukePrimeDegree.lean#L213-L228)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

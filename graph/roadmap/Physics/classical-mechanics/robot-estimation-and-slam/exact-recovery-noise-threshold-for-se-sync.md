@@ -25,6 +25,7 @@ A modular breakdown into self-contained concept pages requires:
 
 ## Proof depends on
 
+- [Rank of the column Gram matrix](../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank-of-the-column-gram-matrix.md)
 - [SE-Sync Shor semidefinite relaxation and global optimality certificate](se-sync-shor-semidefinite-relaxation-and-dual-certificate.md)
 
 ## Sources

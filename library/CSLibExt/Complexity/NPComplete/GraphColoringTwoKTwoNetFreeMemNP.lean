@@ -9,11 +9,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GraphColoringTwoKTwoNetFreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
@@ -28,90 +26,35 @@ addition to the ordinary sparse GRAPH COLORING certificate, with no extra witnes
 
 namespace MetaMathlibExt.Complexity.NPComplete.GraphColoringTwoKTwoNetFree
 
-open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory Computability
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst)
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
+open Cslib.Complexity.PolynomialEncoding.Decoded
 open GraphColoring (GraphColoringInstance Graph graphColoringDec)
 
 /-! ## Polynomial tests with a decoded edge list -/
 
--- `E` locates the edge list in the current input, which may also hold endpoints chosen by
--- outer scans. The unrestricted coloring verifier already rejects all decoding failures.
-private def Checks (E : Bits → Bits) (P : Bits → List (ℕ × ℕ) → Prop) : Prop :=
-  ∃ b : Bits → Bool, IsPolyTime b ∧ ∀ s es, bitDecode (E s) = some es → (b s = true ↔ P s es)
+-- The decoded input grows by one edge at each nested scan. `E` reads the original edge list.
+variable {Γ : Type} [BitstringEncoding Γ] {E : Γ → List (ℕ × ℕ)}
 
-variable {E : Bits → Bits} {P Q : Bits → List (ℕ × ℕ) → Prop}
-
-private theorem Checks.congr (h : Checks E P) (he : ∀ s es, P s es ↔ Q s es) : Checks E Q := by
-  obtain ⟨b, hb, h⟩ := h
-  exact ⟨b, hb, fun s es hd => (h s es hd).trans (he s es)⟩
-
-private theorem Checks.and (hp : Checks E P) (hq : Checks E Q) :
-    Checks E fun s es => P s es ∧ Q s es := by
-  obtain ⟨p, hp, hp'⟩ := hp
-  obtain ⟨q, hq, hq'⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.and hp hq, fun s es hd => by
-    simp only [Bool.and_eq_true, hp' s es hd, hq' s es hd]⟩
-
-private theorem Checks.or (hp : Checks E P) (hq : Checks E Q) :
-    Checks E fun s es => P s es ∨ Q s es := by
-  obtain ⟨p, hp, hp'⟩ := hp
-  obtain ⟨q, hq, hq'⟩ := hq
-  exact ⟨_, IsPolyTime.combine Bool.or hp hq, fun s es hd => by
-    simp only [Bool.or_eq_true, hp' s es hd, hq' s es hd]⟩
-
-private theorem Checks.not (hp : Checks E P) : Checks E fun s es => ¬ P s es := by
-  obtain ⟨p, hp, hp'⟩ := hp
-  exact ⟨_, polyNotB hp, fun s es hd => by simp [← hp' s es hd]⟩
-
-private theorem Checks.iffConst (hp : Checks E P) (A : Prop) :
-    Checks E fun s es => (P s es ↔ A) := by
+private theorem test_iff_const {P : Γ → Prop} (hp : Test P) (A : Prop) :
+    Test fun x => (P x ↔ A) := by
   by_cases h : A
-  · exact hp.congr fun _ _ => by simp [h]
-  · exact hp.not.congr fun _ _ => by simp [h]
+  · simpa [h] using hp
+  · simpa [h] using hp.not
 
-private theorem Checks.each {V : Type} [Finite V] {R : V → Bits → List (ℕ × ℕ) → Prop}
-    (h : ∀ v, Checks E (R v)) : Checks E fun s es => ∀ v, R v s es := by
+private theorem test_each {V : Type} [Finite V] {R : Γ → V → Prop}
+    (h : ∀ v, Test fun x => R x v) : Test fun x => ∀ v, R x v := by
   classical
   let := Fintype.ofFinite V
-  suffices ∀ S : Finset V, Checks E fun s es => ∀ v ∈ S, R v s es from
-    (this Finset.univ).congr fun _ _ => by simp
+  suffices ∀ S : Finset V, Test fun x => ∀ v ∈ S, R x v by simpa using this Finset.univ
   intro S
   induction S using Finset.induction_on with
-  | empty => exact ⟨_, polyHead (polyConst [true]), fun _ _ _ => by simp⟩
-  | insert v _ _ ih => exact ((h v).and ih).congr fun _ _ => by rw [Finset.forall_mem_insert]
+  | empty => simpa using Test.eq (Γ := Γ) (.const 0) (.const 0)
+  | insert v _ _ ih => simpa only [Finset.forall_mem_insert] using (h v).and ih
 
-private theorem Checks.eqNat {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    Checks E fun s _ => decodeNat (a s) = decodeNat (b s) :=
-  ⟨_, polyNatEq ha hb, fun _ _ _ => decide_eq_true_iff⟩
-
--- Pack the old input and each edge together, so an inner test can read both.
-private theorem Checks.someEdge (hE : IsPolyTime E) (R : Bits → List (ℕ × ℕ) → ℕ × ℕ → Prop)
-    (h : Checks (E ∘ firstFrame) fun t es => R (firstFrame t) es
-      (decodeNat (firstFrame (afterFrame t)), decodeNat (afterFrame (afterFrame t)))) :
-    Checks E fun s es => ∃ e ∈ es, R s es e := by
-  classical
-  obtain ⟨b, hb, hs⟩ := h
-  let test := fun c e => b (delimit c ++ e)
-  have hid : IsPolyTime (id : Bits → Bits) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  refine ⟨_, polyAnyF (P := test) ((polyPack polyFirstFrame polyAfterFrame).comp hb) hid hE, ?_⟩
-  intro s es hd
-  rw [anyF_decode (Q := fun e => decide (R s es e)) hd]
-  · simp [List.any_eq_true]
-  · rintro e ⟨u, v⟩ he
-    obtain ⟨hu, hv⟩ := decode_pair_fields he
-    have hu' : decodeNat (firstFrame e) = u := Option.some.inj hu
-    have hv' : decodeNat (afterFrame e) = v := Option.some.inj hv
-    rw [Bool.eq_iff_iff, decide_eq_true_iff]
-    simpa [test, hu', hv'] using hs (delimit s ++ e) es (by simp [hd])
-
-private theorem Checks.memEdge (hE : IsPolyTime E) {a b : Bits → Bits}
-    (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    Checks E fun s es => (decodeNat (a s), decodeNat (b s)) ∈ es := by
-  have h := Checks.someEdge hE (fun s _ e => decodeNat (a s) = e.1 ∧ decodeNat (b s) = e.2)
-    ((Checks.eqNat (polyFirstFrame.comp ha) (polyAfterFrame.comp polyFirstFrame)).and
-      (Checks.eqNat (polyFirstFrame.comp hb) (polyAfterFrame.comp polyAfterFrame)))
-  exact h.congr fun _ _ => by simp
+private theorem test_mem_edge (hE : Readable E) {a b : Γ → ℕ} (ha : Readable a)
+    (hb : Readable b) : Test fun x => (a x, b x) ∈ E x := by
+  simpa using Test.ex (R := fun x e => a x = e.1 ∧ b x = e.2) hE
+    ((Test.eq ha.lift Readable.input.snd.fst).and (Test.eq hb.lift Readable.input.snd.snd))
 
 /-! ## Searching for a fixed pattern -/
 
@@ -122,14 +65,13 @@ private def Matches (f : V → ℕ) (es : List (ℕ × ℕ)) : Prop :=
   ∀ u v, (f u = f v ↔ u = v) ∧
     ((f u ≠ f v ∧ ((f u, f v) ∈ es ∨ (f v, f u) ∈ es)) ↔ H.Adj u v)
 
-private theorem checks_matches [Finite V] (hE : IsPolyTime E) (g : V → Bits → Bits)
-    (hg : ∀ v, IsPolyTime (g v)) :
-    Checks E fun s es => Matches H (fun v => decodeNat (g v s)) es := by
+private theorem checks_matches [Finite V] (hE : Readable E) (g : Γ → V → ℕ)
+    (hg : ∀ v, Readable fun x => g x v) : Test fun x => Matches H (g x) (E x) := by
   unfold Matches
-  refine Checks.each fun u => Checks.each fun v => ?_
-  have he := Checks.eqNat (E := E) (hg u) (hg v)
-  have ha := (Checks.memEdge hE (hg u) (hg v)).or (Checks.memEdge hE (hg v) (hg u))
-  exact (he.iffConst (u = v)).and ((he.not.and ha).iffConst (H.Adj u v))
+  refine test_each fun u => test_each fun v => ?_
+  have he := Test.eq (hg u) (hg v)
+  have ha := (test_mem_edge hE (hg u) (hg v)).or (test_mem_edge hE (hg v) (hg u))
+  exact (test_iff_const he (u = v)).and (test_iff_const (he.not.and ha) (H.Adj u v))
 
 -- Choose images for S among the endpoints; the other images have already been assigned by g.
 private def Search (S : Finset V) (g : V → ℕ) (es : List (ℕ × ℕ)) : Prop :=
@@ -165,40 +107,22 @@ private theorem search_insert [DecidableEq V] {v : V} {S : Finset V} (hv : v ∉
       simp only [Finset.mem_insert, not_or] at hu
       rw [hg u hu.2, Function.update_of_ne hu.1]
 
-private theorem checks_search [Finite V] (S : Finset V) (hE : IsPolyTime E)
-    (g : V → Bits → Bits) (hg : ∀ v, IsPolyTime (g v)) :
-    Checks E fun s es => Search H S (fun v => decodeNat (g v s)) es := by
+private theorem checks_search [Finite V] (S : Finset V) (hE : Readable E)
+    (g : Γ → V → ℕ) (hg : ∀ v, Readable fun x => g x v) :
+    Test fun x => Search H S (g x) (E x) := by
   classical
-  induction S using Finset.induction_on generalizing E g with
-  | empty =>
-    apply (checks_matches H hE g hg).congr
-    intro s es
-    constructor
-    · exact fun hm => ⟨_, by simp, fun _ _ => rfl, hm⟩
-    · rintro ⟨f, -, hf, hm⟩
-      rwa [show (fun v => decodeNat (g v s)) = f from funext fun v => (hf v (by simp)).symm]
+  induction S using Finset.induction_on generalizing Γ with
+  | empty => simpa [Search, ← funext_iff] using checks_matches H hE g hg
   | @insert v S hv ih =>
-    let R := fun (s : Bits) es (z : ℕ) =>
-      Search H S (Function.update (fun u => decodeNat (g u s)) v z) es
-    have step (a : Bits → Bits) (ha : IsPolyTime a) :
-        Checks (E ∘ firstFrame) fun t es => R (firstFrame t) es (decodeNat (a t)) := by
-      let g' := Function.update (fun u => g u ∘ firstFrame) v a
-      have hg' : ∀ u, IsPolyTime (g' u) := by
-        intro u
-        by_cases huv : u = v
-        · simpa [g', huv] using ha
-        · simpa [g', huv] using polyFirstFrame.comp (hg u)
-      apply (ih (polyFirstFrame.comp hE) g' hg').congr
-      intro t es
-      have he : (fun u => decodeNat (g' u t)) =
-          Function.update (fun u => decodeNat (g u (firstFrame t))) v (decodeNat (a t)) := by
-        funext u
-        by_cases huv : u = v <;> simp [g', huv]
-      rw [he]
-    have h := Checks.someEdge hE (fun s es e => R s es e.1 ∨ R s es e.2)
-      ((step _ (polyAfterFrame.comp polyFirstFrame)).or
-        (step _ (polyAfterFrame.comp polyAfterFrame)))
-    exact h.congr fun _ _ => (search_insert H hv _ _).symm
+    simp only [search_insert H hv]
+    have step {a : Γ × (ℕ × ℕ) → ℕ} (ha : Readable a) :
+        Test fun t => Search H S (Function.update (g t.1) v (a t)) (E t.1) := by
+      apply ih hE.lift (fun t => Function.update (g t.1) v (a t))
+      intro u
+      by_cases huv : u = v
+      · simpa [huv] using ha
+      · simpa [huv] using (hg u).lift (β := ℕ × ℕ)
+    exact Test.ex hE ((step Readable.input.snd.fst).or (step Readable.input.snd.snd))
 
 -- On a well-formed graph the endpoints are all in range. Conversely, the hypothesis on H
 -- guarantees that the image of each pattern vertex really is an endpoint.
@@ -248,18 +172,13 @@ private theorem net_neighbors : ∀ v, ∃ w, net.Adj v w := by
 
 /-! ## Adding the restrictions to the coloring verifier -/
 
-private theorem restriction_test : ∃ b : Bits → Bool, IsPolyTime b ∧ ∀ x,
+private theorem restriction_test : ∃ b : List Bool → Bool, IsPolyTime b ∧ ∀ x,
     graphColoringTwoKTwoNetFreeDec x = true ↔ graphColoringDec x = true ∧ b x = true := by
-  let edges := firstFrame ∘ afterFrame
-  let colors := afterFrame ∘ afterFrame
-  have hE : IsPolyTime edges := polyAfterFrame.comp polyFirstFrame
-  have hK : IsPolyTime colors := polyAfterFrame.comp polyAfterFrame
-  have bounds : Checks edges fun x _ =>
-      0 < decodeNat (colors x) ∧ ¬ decodeNat (firstFrame x) < decodeNat (colors x) :=
-    Checks.and ⟨_, polyNatLt (polyConst []) hK, fun _ _ _ => decide_eq_true_iff⟩
-      (Checks.not ⟨_, polyNatLt polyFirstFrame hK, fun _ _ _ => decide_eq_true_iff⟩)
-  have noTwo := (checks_search twoKTwo Finset.univ hE (fun _ _ => []) (fun _ => polyConst [])).not
-  have noNet := (checks_search net Finset.univ hE (fun _ _ => []) (fun _ => polyConst [])).not
+  have hE : Readable (fun i : GraphColoringInstance => i.2.1) := Readable.input.snd.fst
+  have hK : Readable (fun i : GraphColoringInstance => i.2.2) := Readable.input.snd.snd
+  have bounds := (Test.lt (.const 0) hK).and (Test.le hK Readable.input.fst)
+  have noTwo := (checks_search twoKTwo Finset.univ hE (fun _ _ => 0) (fun _ => .const 0)).not
+  have noNet := (checks_search net Finset.univ hE (fun _ _ => 0) (fun _ => .const 0)).not
   obtain ⟨b, hb, htest⟩ := bounds.and (noTwo.and noNet)
   refine ⟨b, hb, fun x => ?_⟩
   unfold graphColoringTwoKTwoNetFreeDec graphColoringDec
@@ -269,15 +188,8 @@ private theorem restriction_test : ∃ b : Bits → Bool, IsPolyTime b ∧ ∀ x
     simp only [decide_eq_true_eq]
     unfold WellFormed
     by_cases hw : GraphColoring.WellFormed i
-    · obtain ⟨hn, hr⟩ := decode_pair_fields hd
-      obtain ⟨he, hk⟩ := decode_pair_fields hr
-      have hn' : decodeNat (firstFrame x) = i.1 := Option.some.inj hn
-      have hk' : decodeNat (colors x) = i.2.2 := Option.some.inj hk
-      have ht : b x = true ↔ (0 < i.2.2 ∧ i.2.2 ≤ i.1) ∧
-          ¬ twoKTwo.IsIndContained (Graph i) ∧ ¬ net.IsIndContained (Graph i) := by
-        rw [← search_iff twoKTwo twoKTwo_neighbors hw, ← search_iff net net_neighbors hw]
-        simpa only [hn', hk', not_lt, show decodeNat [] = 0 from rfl] using htest x i.2.1 he
-      rw [ht]
+    · simp only [htest x i hd, search_iff twoKTwo twoKTwo_neighbors hw,
+        search_iff net net_neighbors hw]
       tauto
     · simp [hw]
 

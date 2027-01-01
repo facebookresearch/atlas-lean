@@ -5,6 +5,14 @@ The first continued-fraction digit selects an interval on which the Gauss map re
 - [Inverse intervals and distortion for the Gauss map](inverse-intervals.md)
 - [A spectral gap for weighted Gauss branches](weighted-spectrum.md)
 - [Correlations and the absolutely continuous Gauss law](gauss-correlations.md)
+- [The inverse Gauss branch for a digit word](gauss-word-inverse.md)
+- [The absolute Jacobian of a Gauss inverse word](gauss-word-jacobian.md)
+- [The Gauss map preserves the Gauss probability](gauss-measure-invariance.md)
+- [Rényi bounds for Gauss cylinders at a fixed depth](gauss-cylinder-renyi-bounds.md)
+- [The real weighted Gauss transfer series](weighted-gauss-transfer.md)
+- [The log-Hölder cone](log-holder-cone.md)
+- [Projective diameter in a wider log-Hölder cone](log-holder-cone-diameter.md)
+- [A positive transfer series narrows the log-Hölder cone](transfer-narrows-log-holder-cone.md)
 
 ## Related topics
 
@@ -12,3 +20,4 @@ The interval system here is also the one in the [metric number theory roadmap](h
 
 - [Mass of a prescribed digit word](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-masses-of-continued-fraction-string/gauss-kuzmin-mass-eq-abs-logb.md) and [frequency of its occurrences along almost every expansion](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-masses-of-continued-fraction-string/gauss-kuzmin-string-frequency.md).
 - [The unweighted fixed function](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-wirsing-operator/is-eigenvalue-one.md) and [the Wirsing constant in the holomorphic model](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-wirsing-operator/wirsing-constant.md).
+- [Gauss correlation bounds with cylinder approximation error](gauss-cylinder-approximation-bounds.md)

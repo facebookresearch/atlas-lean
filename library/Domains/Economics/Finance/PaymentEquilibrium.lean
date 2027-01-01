@@ -269,16 +269,6 @@ private theorem totalObligation_zero (j : ι) :
     totalObligation 0 (fun j i => y i j) j = interbankLiabilities y j := by
   simp [totalObligation, interbankLiabilities]
 
--- Truncating at a nonnegative cap and at `0` commute.
-private theorem max_min_eq_min_max {Y h : ℝ} (hY : 0 ≤ Y) :
-    max (min Y h) 0 = min Y (max h 0) := by
-  rcases le_total Y h with hYh | hhY
-  · rw [min_eq_left hYh, max_eq_left hY, min_eq_left (hYh.trans (le_max_left h 0))]
-  · rw [min_eq_right hhY]
-    rcases le_total h 0 with h0 | h0
-    · rw [max_eq_right h0, min_eq_right hY]
-    · rw [max_eq_left h0, min_eq_right hhY]
-
 end Clearing
 
 /-- **Payment equilibria with senior debt and costly liquidation.** Consider finitely many banks
@@ -333,7 +323,7 @@ theorem exists_isPaymentEquilibrium_and_isPaymentEquilibrium_zero_iff (y : ι �
       fun j => ⟨le_max_right _ _, ?_⟩, hx⟩
     dsimp only
     rw [sum_relativeLiability_mul hx j, totalObligation_zero,
-      max_min_eq_min_max (interbankLiabilities_nonneg hy j)]
+      max_min_distrib_right, max_eq_left (interbankLiabilities_nonneg hy j)]
     simp [funds]
   · rintro ⟨rfl, p, hp, hx⟩
     refine ⟨fun j => (max_eq_right (min_le_right _ _)).symm, fun i j hij => ?_⟩
@@ -341,7 +331,7 @@ theorem exists_isPaymentEquilibrium_and_isPaymentEquilibrium_zero_iff (y : ι �
     congr 1
     have hpj := (hp j).2
     rw [sum_relativeLiability_mul hx j, totalObligation_zero,
-      ← max_min_eq_min_max (interbankLiabilities_nonneg hy j)] at hpj
+      ← max_eq_left (interbankLiabilities_nonneg hy j), ← max_min_distrib_right] at hpj
     rw [hpj]
     simp [funds]
 

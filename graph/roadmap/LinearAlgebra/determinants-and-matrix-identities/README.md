@@ -3,6 +3,7 @@
 Determinant expansions and identities, determinants of special products and exponentials, derivatives of determinants, and algebraic identities between matrices.
 
 - [Determinants of matrices](determinants-of-matrices/README.md)
+- [Cramer's rule](cramer-s-rule.md)
 - [Determinants of linear maps](determinants-of-linear-maps/README.md)
 - [Decomposition of the bit-swap permutation matrix](decomposition-of-the-bit-swap-permutation-matrix/README.md)
 - [Derivatives and first-order expansions of determinants](derivatives-of-determinants/README.md)

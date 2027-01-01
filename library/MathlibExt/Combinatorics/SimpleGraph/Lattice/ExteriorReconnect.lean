@@ -68,7 +68,7 @@ theorem jfd_not_edge_of_not_support (H : SimpleGraph (Site 2)) {u v : Site 2}
 
 theorem jfd_deleted_adj_of_exterior (H : SimpleGraph (Site 2)) (R : ℕ) (f0 g0 : Site 2)
     (hHR : ∀ v ∈ H.support, v ∈ box 2 R) (hf0 : f0 ∈ box 2 R) (hg0 : g0 ∈ box 2 R)
-    {a b : Site 2} (ha : a ∈ exterior 2 (R + 1)) (_hb : b ∈ exterior 2 (R + 1))
+    {a b : Site 2} (ha : a ∈ exterior 2 (R + 1))
     (hab : (hypercubicLattice 2).Adj a b) :
     ((whb_faceRegion H).deleteEdges {s(f0, g0)}).Adj a b := by
   rw [deleteEdges_adj, Set.mem_singleton_iff, whb_faceRegion_adj]
@@ -104,7 +104,7 @@ noncomputable def jfd_extToDeletedHom (H : SimpleGraph (Site 2)) (R : ℕ) (f0 g
   toFun v := (v : Site 2)
   map_rel' := by
     intro a b hab
-    exact jfd_deleted_adj_of_exterior H R f0 g0 hHR hf0 hg0 a.2 b.2 hab
+    exact jfd_deleted_adj_of_exterior H R f0 g0 hHR hf0 hg0 a.2 hab
 
 theorem jfd_exterior_reachable_deleted (H : SimpleGraph (Site 2)) (R : ℕ) (f0 g0 : Site 2)
     (hHR : ∀ v ∈ H.support, v ∈ box 2 R) (hf0 : f0 ∈ box 2 R) (hg0 : g0 ∈ box 2 R)

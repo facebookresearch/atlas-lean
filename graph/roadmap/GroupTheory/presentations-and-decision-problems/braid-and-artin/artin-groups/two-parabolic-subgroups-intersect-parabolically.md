@@ -10,8 +10,13 @@ Antolín and Foniqi (2022) write that "it is conjectured that the same result ho
 
 - [Artin group](artin-group.md)
 
+## Expansion
+
+The [even FC-type intersection theorem](even-fc-artin-parabolic-intersections.md) follows from an [intersection criterion for even Artin graphs](even-artin-parabolic-intersection-criterion.md) and a [rank-reduction step for even FC-type graphs](even-fc-artin-parabolic-rank-reduction.md) that uses a [two-generator calculation](even-dihedral-artin-generator-intersection.md). This route covers the even FC-type case only. The unrestricted statement still needs a proof decomposition that does not assume even labels or the FC-type condition.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.HarmonicArtin.ParabolicIntersections.unconditional_parabolic_intersections` in the challenge file [lean/ComparatorChallenges/ArtinParabolicIntersections.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.lean#L98-L103), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - Y. Antolín and I. Foniqi, *Intersection of parabolic subgroups in even Artin groups of FC-type*, Proc. Edinb. Math. Soc. (2) 65 (2022), 938–957, <https://doi.org/10.1017/S0013091522000414>: Section 1; read in the open-access version at that address.
 - OpenAI, *Parabolic Intersections in Artin Groups* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Parabolic-intersections-in-Artin-groups-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

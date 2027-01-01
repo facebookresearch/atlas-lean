@@ -5,7 +5,7 @@ Let $R$ be a finite commutative local ring with maximal ideal $\mathfrak m$ and 
 ## Depends on
 
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [The annihilator count for a finite local ring](common-annihilator.md)
+- [The annihilator count for a finite local ring](nonzero-annihilator-count.md)
 - [The zero-divisor graph](../zero-divisor-graph.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 - [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stvertex-cut.md)
@@ -13,15 +13,15 @@ Let $R$ be a finite commutative local ring with maximal ideal $\mathfrak m$ and 
 
 ## Proof depends on
 
-- [The Jacobson radical of an Artinian ring is nilpotent](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-jacobson-radical-nilpotent.md)
+- [The nilpotency index of the maximal ideal of a finite local ring](nilpotency-index-of-the-maximal-ideal.md), for the last nonzero power of the maximal ideal.
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
-- [Adjacency in the zero-divisor graph](../adj-iff.md)
-- [Vertex cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stvertex-cut.md)
+- [Vertices of a finite local zero-divisor graph](finite-local-zero-divisor-vertices.md)
 
 ## Expansion
 
-Use the nonzero penultimate power of the maximal ideal to produce a common annihilator. In this finite local ring the nonzero zero divisors are exactly the nonzero nonunits in the maximal ideal. If a common annihilator survives, every other surviving vertex is joined to it.
+
+The vertex-set description identifies the vertices with the nonzero elements of the maximal ideal. The nonemptiness step still relies on the common-annihilator argument: the last nonzero power of the maximal ideal is contained in its annihilator. If a nonzero common annihilator survives deletion, the adjacency criterion joins it to every other surviving vertex, so the deletion cannot separate two vertices.
 
 ## Sources
 

@@ -1,6 +1,7 @@
 # Constant-Depth Algebraic Algorithms
 
-- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](constant-depth-arithmetic-formula.md)
+- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](symbolic-arithmetic-ac0.md)
+- [Piecewise arithmetic AC0](piecewise-arithmetic-ac0.md)
 - [Ben-Or: depth-three formulas for elementary symmetric polynomials](benor-elementary-symmetric.md)
 - [Constant-depth formulas for power sums of roots](power-sums-from-coefficients.md)
 - [Interpolation adds constant depth to arithmetic formulas](interpolation-depth-overhead.md)

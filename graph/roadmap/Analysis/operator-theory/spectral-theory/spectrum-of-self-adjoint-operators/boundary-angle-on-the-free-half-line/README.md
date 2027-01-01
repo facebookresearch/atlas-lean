@@ -8,3 +8,7 @@ These pages describe how the boundary angle enters the free half-line solutions,
 - [Spectral measure normalized by the left solution](spectral-measure-normalized-by-the-left-solution.md)
 - [Spectral density at positive free energies](spectral-density-at-positive-free-energies.md)
 - [Boundary angle in the high-energy free coefficient](boundary-angle-in-the-high-energy-free-coefficient.md)
+- [Weighted bound for a Poisson integral over a bounded interval](compact-poisson-weighted-bound.md)
+- [Weighted Stieltjes inversion on bounded intervals](weighted-stieltjes-inversion-on-intervals.md)
+- [Imaginary part of the free Weyl coefficient](free-weyl-imaginary-part-identity.md)
+- [Regularized integral representation of the free Weyl coefficient](regularized-free-weyl-representation.md)

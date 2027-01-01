@@ -21,6 +21,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.LukasiewiczSatisfiabilityDefs
 public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Complexity.NPComplete.LukasiewiczSatisfiabilityLukasiewiczSatisfiabilityMemNP
 
 @[expose] public section
 
@@ -59,12 +60,10 @@ bitstrings decoding to malformed instances, are no-instances.
 The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
--/
 
-/-- **ŁUKASIEWICZ LOGIC SATISFIABILITY belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted lukasiewiczSatisfiability_mem_NP :
-    lukasiewiczSatisfiabilityDec ∈ Cslib.Complexity.NP
+NP-membership (`lukasiewiczSatisfiability_mem_NP`) is proved and re-exported by this module;
+only the SAT reduction remains wanted.
+-/
 
 /-- **SAT reduces to ŁUKASIEWICZ LOGIC SATISFIABILITY.** The reduction is polynomial-time and
 preserves the decision on every bit string.

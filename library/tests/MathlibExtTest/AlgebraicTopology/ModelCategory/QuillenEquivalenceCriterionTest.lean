@@ -22,16 +22,19 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
     (f : L.obj X ⟶ Y),
     weakEquivalences D f ↔ weakEquivalences C (adj.homEquiv X Y f))
 
--- The native constructor works without universal source cofibrancy.
+-- The native constructor works without universal source cofibrancy; the fibrant-target
+-- criterion is accepted as a special case of the bifibrant-target hypothesis.
 example : adj.IsQuillenEquivalence :=
-  Adjunction.IsQuillenEquivalence.mkOfFibrantSourceCriterion adj hcrit
+  Adjunction.IsQuillenEquivalence.mkOfFibrantSourceCriterion adj
+    (fun X Y _ _ _ _ f => hcrit X Y f)
 
 -- The class field retains each original cofibrant source and original arrow.
 example (X : C) (Y : D) [IsCofibrant X] [IsFibrant Y]
     (f : L.obj X ⟶ Y) :
     weakEquivalences D f ↔ weakEquivalences C (adj.homEquiv X Y f) := by
   let : adj.IsQuillenEquivalence :=
-    Adjunction.IsQuillenEquivalence.mkOfFibrantSourceCriterion adj hcrit
+    Adjunction.IsQuillenEquivalence.mkOfFibrantSourceCriterion adj
+      (fun X Y _ _ _ _ f => hcrit X Y f)
   exact Adjunction.IsQuillenEquivalence.homEquiv_weakEquivalence_iff f
 
 #print axioms CategoryTheory.Adjunction.IsQuillenEquivalence.mkOfFibrantSourceCriterion

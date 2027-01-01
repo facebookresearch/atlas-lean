@@ -7,7 +7,7 @@ Runge–Kutta methods whose Butcher matrix is not strictly lower triangular, and
 - [Runge–Kutta steps on the test equation multiply by a rational stability function](stability-function-of-a-runge-kutta-method.md)
 - [A-stability and L-stability of a Runge–Kutta method](a-stability-and-l-stability-of-a-runge-kutta-method.md)
 - [Consistent explicit Runge–Kutta methods are not A-stable](explicit-runge-kutta-methods-are-not-a-stable.md)
-- [Order and A-stability of the Gauss–Legendre Runge–Kutta methods](gauss-legendre-runge-kutta-methods.md)
+- [Gauss methods](gauss-methods/README.md)
 - [Embedded Runge–Kutta pairs and step-size prediction](embedded-runge-kutta-pairs-and-step-size-prediction.md)
 
 ## Related topics
@@ -19,7 +19,7 @@ Runge–Kutta methods whose Butcher matrix is not strictly lower triangular, and
 ## Sources
 
 - D. Kressner, *Advanced Numerical Analysis*, lecture notes, EPFL, spring 2015, Chapter 3, "Implicit Runge–Kutta methods" (chapter dated 12 March 2015), Sections 3.1–3.4. <https://epfl.ch/labs/anchp/wp-content/uploads/2018/05/part2-1.pdf>
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 6.5, "Adaptive Runge–Kutta", and Section 11.4, "Stiffness". <https://fncbook.com/adaptive-rk>, <https://fncbook.com/stiffness>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 6.5, "Adaptive Runge–Kutta", and Section 11.4, "Stiffness".
 
 - [Exists Unique is Stage Solution](exists-unique-is-stage-solution.md)
 

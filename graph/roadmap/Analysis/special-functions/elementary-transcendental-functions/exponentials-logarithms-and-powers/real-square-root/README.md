@@ -4,3 +4,4 @@ The square root of a nonnegative real number is its nonnegative square root; it 
 numbers.
 
 - [Real square root](sqrt.md)
+- [Equality with a real square root](sqrt-eq-iff-eq-sq.md)

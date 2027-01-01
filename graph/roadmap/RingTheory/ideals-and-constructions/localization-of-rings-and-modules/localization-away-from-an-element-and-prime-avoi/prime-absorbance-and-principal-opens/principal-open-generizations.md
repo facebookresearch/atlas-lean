@@ -15,11 +15,6 @@ The element $f$ may depend on $\mathfrak p$. The primes described are those **co
 ## Proof depends on
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
-
-## Expansion
-
-Intersect the primes not contained in $\mathfrak p$. Under absorbance this intersection cannot lie in $\mathfrak p$; an element of the difference yields the required open. Conversely the chosen element can only be omitted by primes below $\mathfrak p$. Relate the two pointwise containments to equality of subsets of the spectrum.
 
 ## Sources
 

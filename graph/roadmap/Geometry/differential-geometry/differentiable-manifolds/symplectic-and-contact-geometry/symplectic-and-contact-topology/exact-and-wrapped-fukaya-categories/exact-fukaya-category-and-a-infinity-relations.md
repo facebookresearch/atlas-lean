@@ -16,8 +16,8 @@ $$
 
 ## Depends on
 
-
-- [$A_\infty$-categories and the cohomological category](../a-infinity-structures-and-homological-perturbation/a-infinity-category-and-cohomological-category.md)
+- [$A_\infty$-categories and the cohomological category](../a-infinity-structures-and-homological-perturbation/a-infinity-category-and-cohomological-category.md), for the reduced degrees in item 1 and the signed product on cohomology in item 2.
+- [Integer powers of minus one](../../../../../../Algebra/rings-and-fields/powers-of-minus-one/integer-powers-of-minus-one.md), for the factor $(-1)^{\maltese_n}$ in item 1, with $\maltese_n=\sum_{j=1}^n (|x_j|-1)$ and $\maltese_0=0$.
 - [$A_\infty$-functors and quasi-equivalences](../a-infinity-structures-and-homological-perturbation/a-infinity-functors-and-quasi-equivalences.md)
 - [Perturbed pseudoholomorphic polygons and $A_\infty$ composition maps $\mu^d$](perturbed-pseudoholomorphic-polygons-and-a-infinity-maps.md)
 - [Liouville domains and symplectic completion](liouville-domain-and-symplectic-completion.md)
@@ -26,18 +26,18 @@ $$
 
 ## Proof depends on
 
-
-- [$A_\infty$-categories and the cohomological category](../a-infinity-structures-and-homological-perturbation/a-infinity-category-and-cohomological-category.md)
-- [$A_\infty$-functors and quasi-equivalences](../a-infinity-structures-and-homological-perturbation/a-infinity-functors-and-quasi-equivalences.md)
-- [Perturbed pseudoholomorphic polygons and $A_\infty$ composition maps $\mu^d$](perturbed-pseudoholomorphic-polygons-and-a-infinity-maps.md)
 - [Ends of one-dimensional Floer polygon moduli](ends-of-one-dimensional-polygon-moduli.md)
+- [Sign of a sum of integer exponents](../../../../../../Algebra/rings-and-fields/powers-of-minus-one/sign-of-a-sum-of-integer-exponents.md), for the product of the signs of two consecutive blocks of reduced degrees in the Koszul factor.
 
 ## Expansion
 
-- **Generic transversality:** Use Sard–Smale on Banach manifolds of $W^{1,p}$ maps to prove that generic universal consistent perturbation data are regular and give smooth polygon moduli of the expected dimensions for every $d\ge1$.
-- **Compactness and collar gluing:** Prove Gromov compactness for the one-dimensional moduli, including exclusion of sphere and disk bubbles by exactness. Establish the compact one-manifold structure and the gluing collars at strip breaks and at the two-level polygon configurations indexed by associahedron facets. The classification of polygon ends for $d\ge2$ assumes the compactification and expected codimension properties; the analytic compactification and gluing for $d=1$ also require proof.
-- **Coherent orientations and signs:** Construct coherent determinant-line orientations from the Spin structures and compute their gluing signs, including the Koszul factor $(-1)^{\maltese_n}$ in the Stasheff identity.
-- **Categorical continuation and units:** Construct the two-copy enlargement $\mathcal F^{\mathrm{tot}}$ and prove that the inclusions for the two choices of data give an $A_\infty$ quasi-equivalence. Prove that the once-punctured-disk count defines a degree-zero cocycle and that its class acts as a two-sided identity. Establish the induced action of exact symplectomorphisms, including Hamiltonian isotopies, on the split-closed derived category by exact triangulated autoequivalences.
+- Sard–Smale transversality on the $W^{1,p}$ mapping spaces, generic regularity of universal consistent perturbation data and smooth polygon moduli of the expected dimensions for all $d\ge 1$.
+- Gromov compactness, exclusion of sphere and disk bubbles, and the compact one-manifold structure with the expected boundary codimensions.
+- Gluing collars at strip breaks and at two-level polygon configurations over associahedron facets for $d\ge 2$, and compactification and gluing for $d=1$.
+- Coherent determinant-line orientations from the Spin structures and the gluing signs in the Stasheff relations.
+- The two-copy enlargement $\mathcal F^{\mathrm{tot}}$ and the continuation quasi-equivalence for the two choices of data.
+- The degree-zero cocycle from once-punctured disks and the cohomological unit property.
+- The action of exact symplectomorphisms, including Hamiltonian isotopies, by exact triangulated autoequivalences of the split-closed derived category.
 
 ## Sources
 

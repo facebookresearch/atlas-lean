@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/network-control-and-stability/critical-and-redundant-nodes-of-minimum-dominating-sets/all-critical-neighbours-make-a-node-redundant.md"}], "id": "af_86afbf724530d9e9b94fee87", "object": [{"location": {"declaration": "SimpleGraph.isDominationRedundant_of_forall_adj_critical"}}]}

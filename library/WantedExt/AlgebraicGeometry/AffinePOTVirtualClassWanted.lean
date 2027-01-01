@@ -46,11 +46,6 @@ open MathlibExt.AlgebraicGeometry.POTVirtualPullback
 variable {B : Type} [CommRing B] [Algebra ℂ B]
   (P : Algebra.Extension.{0} ℂ B) (F : ConePresentation P)
 
-/-- The actual POT atlas embeds as a closed cone in the obstruction bundle. -/
-public theorem_wanted cone_atlas_closed [IsNoetherianRing B]
-    (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
-    (_pot : IsObstructionTheory F) : Function.Surjective (atlasHom F)
-
 /-- Changing the actual splitting preserves the literal closed cone ideal. -/
 public theorem_wanted splitting_ideal_independence [IsNoetherianRing B]
     (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
@@ -58,25 +53,5 @@ public theorem_wanted splitting_ideal_independence [IsNoetherianRing B]
     (s : P.CotangentSpace →ₗ[B] (Fin F.zeroRank → B))
     (hs : F.zeroMap ∘ₗ s = LinearMap.id) :
     RingHom.ker (atlasHom F).toRingHom = RingHom.ker (atlasHom (changeSplitting F s hs)).toRingHom
-
-/-- An actual acyclic stabilization of the POT presentation preserves the
-computed virtual class, with no independently chosen class operator. -/
-public theorem_wanted acyclic_virtual_class_independence [IsNoetherianRing B]
-    (polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
-    (potF : IsObstructionTheory F) (G : ConePresentation P) (potG : IsObstructionTheory G)
-    (c : ℕ) (μ : (Fin c → B) →ₗ[B] P.Cotangent)
-    (a : AcyclicStabilization F G c μ)
-    (DF : ChowPullbackEquivalence (baseScheme (B := B)) (bundleScheme F)
-      (bundleMap F) F.negativeRank)
-    (DG : ChowPullbackEquivalence (baseScheme (B := B)) (bundleScheme G)
-      (bundleMap G) G.negativeRank)
-    (JF : ClosedCycleDescent (bundleScheme F) (coneMap F))
-    (JG : ClosedCycleDescent (bundleScheme G) (coneMap G)) :
-    virtualClass F DF JF potF polynomial =
-      gradedChowCast (baseScheme (B := B))
-        ((congrArg₂ (fun x y : ℕ => (x : ℤ) - y) a.zeroRank a.negativeRank).trans
-          ((congrArg₂ (· - ·) (Nat.cast_add (R := ℤ) F.zeroRank c)
-            (Nat.cast_add (R := ℤ) F.negativeRank c)).trans (add_sub_add_right_eq_sub _ _ _)))
-        (virtualClass G DG JG potG polynomial)
 
 end WantedExt.AlgebraicGeometry.AffinePOTVirtualClassWanted

@@ -12,14 +12,12 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoProcessorJobShopThreeTasksDefs
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.Karp.FlowShop.Hardness
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 import CSLibExt.Computability.Complexity.Karp.VetoManipulationMembershipMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
-import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # SAT reduces to two-processor job-shop scheduling with at most three tasks per job
@@ -90,58 +88,20 @@ private theorem separator_forced (as : List ℕ) (b : ℕ)
   change σ (separator as b 2) + b ≤ 3 * b at h2
   omega
 
-private theorem interval_capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
-    (hlo : ∀ j ∈ idx, lo ≤ t j) (hhi : ∀ j ∈ idx, t j + a j ≤ hi)
-    (hsep : ∀ j ∈ idx, ∀ k ∈ idx, j ≠ k →
-      t j + a j ≤ t k ∨ t k + a k ≤ t j) :
-    idx.sum a ≤ hi - lo := by
-  let slots (j : ℕ) := Finset.Ico (t j) (t j + a j)
-  have hd : (idx : Set ℕ).PairwiseDisjoint slots := by
-    intro j hj k hk hne
-    apply Finset.disjoint_left.mpr
-    intro z hz hzk
-    have hz' := Finset.mem_Ico.mp hz
-    have hzk' := Finset.mem_Ico.mp hzk
-    rcases hsep j hj k hk hne with h | h <;> omega
-  have hsub : idx.biUnion slots ⊆ Finset.Ico lo hi := by
-    intro z hz
-    obtain ⟨j, hj, hz⟩ := Finset.mem_biUnion.mp hz
-    obtain ⟨h₁, h₂⟩ := Finset.mem_Ico.mp hz
-    exact Finset.mem_Ico.mpr ⟨(hlo j hj).trans h₁, h₂.trans_le (hhi j hj)⟩
-  simpa [Finset.card_biUnion hd, slots] using Finset.card_le_card hsub
-
-private theorem map_range_getD (as : List ℕ) :
-    (List.range as.length).map (fun j => as.getD j 0) = as := by
-  induction as with
-  | nil => rfl
-  | cons a as ih =>
-    simp only [List.length_cons, List.range_succ_eq_map, List.map_cons, List.getD_cons_zero,
-      List.map_map, Function.comp_def, List.getD_cons_succ, ih]
-
-private theorem sum_range_getD (as : List ℕ) :
-    (Finset.range as.length).sum (fun j => as.getD j 0) = as.sum := by
-  induction as with
-  | nil => simp
-  | cons a as ih =>
-    simp only [List.length_cons, Finset.sum_range_succ', List.getD_cons_succ,
-      List.getD_cons_zero, List.sum_cons, ih, Nat.add_comm]
-
 private theorem gadget_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b)
     (h : JobShopSchedulingFeasible (gadget as b)) :
     ∃ s : List ℕ, s.Sublist as ∧ s.sum = b := by
-  classical
   obtain ⟨σ, hinj, hmachine, hchain, hdeadline⟩ := h
   have hb := separator_forced as b σ hchain hdeadline
   let t (j : ℕ) := if hj : j < as.length then σ (item as b ⟨j, hj⟩) else 0
-  let a (j : ℕ) := as.getD j 0
   have ht (j : ℕ) (hj : j < as.length) : t j = σ (item as b ⟨j, hj⟩) := by
     simp [t, hj]
   have ha (j : ℕ) (hj : j < as.length) :
-      a j = taskLength (gadget as b) (item as b ⟨j, hj⟩) := by
+      as.getD j 0 = taskLength (gadget as b) (item as b ⟨j, hj⟩) := by
     rw [item_length]
-    simp [a, List.get_eq_getElem, List.getD_eq_getElem?_getD, hj]
-  have hsplit (j : ℕ) (hj : j < as.length) :
-      t j + a j ≤ b ∨ 2 * b ≤ t j := by
+    simp [List.get_eq_getElem, List.getD_eq_getElem?_getD, hj]
+  refine FlowShop.sublist_of_two_windows (r := 2 * b) hsum t ?_ ?_ ?_
+  · intro j hj
     let it := item as b ⟨j, hj⟩
     have hp : taskProcessor (gadget as b) it =
         taskProcessor (gadget as b) (separator as b 1) := item_processor as b ⟨j, hj⟩
@@ -163,13 +123,12 @@ private theorem gadget_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b
       rw [ht j hj]
       dsimp [it] at hs
       omega
-  have hfinish (j : ℕ) (hj : j < as.length) : t j + a j ≤ 3 * b := by
+  · intro j hj
     have hd := hdeadline (item as b ⟨j, hj⟩).1 (item as b ⟨j, hj⟩).2 (by
       simp [item, gadget, List.get_eq_getElem])
-    rw [ht j hj, ha j hj]
+    rw [ht j hj, ha j hj, show 2 * b + b = 3 * b by omega]
     exact hd
-  have hsep (j : ℕ) (hj : j < as.length) (k : ℕ) (hk : k < as.length) (hne : j ≠ k) :
-      t j + a j ≤ t k ∨ t k + a k ≤ t j := by
+  · intro j hj k hk hjk
     have hp : taskProcessor (gadget as b) (item as b ⟨j, hj⟩) =
         taskProcessor (gadget as b) (item as b ⟨k, hk⟩) := by
       rw [item_processor, item_processor]
@@ -187,90 +146,6 @@ private theorem gadget_backward {as : List ℕ} {b : ℕ} (hsum : as.sum = 2 * b
       right
       rw [ht k hk, ha k hk, ht j hj]
       exact hs
-  let before (j : ℕ) := t j + a j ≤ b
-  let all := Finset.range as.length
-  let left := all.filter before
-  let right := all.filter (fun j => ¬before j)
-  have hl j (hj : j ∈ left) : j < as.length ∧ before j := by
-    simpa [left, all] using hj
-  have hr j (hj : j ∈ right) : j < as.length ∧ ¬before j := by
-    simpa [right, all] using hj
-  have hls : left.sum a ≤ b := by
-    simpa using interval_capacity (idx := left) (lo := 0) (hi := b)
-      (fun _ _ => Nat.zero_le _) (fun j hj => (hl j hj).2)
-      (fun j hj k hk => hsep j (hl j hj).1 k (hl k hk).1)
-  have hrs : right.sum a ≤ b := by
-    have hc := interval_capacity (idx := right) (lo := 2 * b) (hi := 3 * b)
-      (fun j hj => (hsplit j (hr j hj).1).resolve_left (hr j hj).2)
-      (fun j hj => hfinish j (hr j hj).1)
-      (fun j hj k hk => hsep j (hr j hj).1 k (hr k hk).1)
-    omega
-  have he : left.sum a + right.sum a = 2 * b := by
-    rw [Finset.sum_filter_add_sum_filter_not all before a]
-    exact (sum_range_getD as).trans hsum
-  let picked := (List.range as.length).filter (fun j => decide (before j))
-  have hset : picked.toFinset = left := by
-    ext j
-    simp [picked, left, all]
-  have hnodup : picked.Nodup := List.nodup_range.filter _
-  have hsub := (List.filter_sublist (p := fun j => decide (before j))
-    (l := List.range as.length)).map a
-  rw [map_range_getD as] at hsub
-  refine ⟨picked.map a, hsub, ?_⟩
-  rw [← List.sum_toFinset a hnodup, hset]
-  omega
-
-private theorem placeSublist {s as : List ℕ} (hs : s.Sublist as) {l r b d : ℕ}
-    (hr : b ≤ r) (hl : l + s.sum ≤ b) (hrest : r + (as.sum - s.sum) ≤ d) :
-    ∃ t : List ℕ, t.length = as.length ∧
-      (∀ j < as.length, (l ≤ t.getD j 0 ∧ t.getD j 0 + as.getD j 0 ≤ b) ∨
-        (r ≤ t.getD j 0 ∧ t.getD j 0 + as.getD j 0 ≤ d)) ∧
-      ∀ j < as.length, ∀ k < as.length, j < k →
-        t.getD j 0 + as.getD j 0 ≤ t.getD k 0 ∨
-          t.getD k 0 + as.getD k 0 ≤ t.getD j 0 := by
-  induction hs generalizing l r with
-  | slnil => exact ⟨[], rfl, by simp, by simp⟩
-  | @cons s as a hs ih =>
-    have hsmall := hs.sum_le_sum (fun _ _ => Nat.zero_le _)
-    simp only [List.sum_cons] at hrest
-    obtain ⟨t, ht, hwin, hpair⟩ :=
-      ih (l := l) (r := r + a) (by omega) hl (by omega)
-    refine ⟨r :: t, by simp [ht], ?_, ?_⟩
-    · rintro (_ | j) hj
-      · exact Or.inr ⟨le_rfl, by simpa using (show r + a ≤ d by omega)⟩
-      · simp only [List.getD_cons_succ]
-        rcases hwin j (by simpa using hj) with h | h
-        · exact Or.inl h
-        · exact Or.inr ⟨by omega, h.2⟩
-    · rintro (_ | j) hj (_ | k) hk hjk
-      · omega
-      · simp only [List.getD_cons_zero, List.getD_cons_succ]
-        rcases hwin k (by simpa using hk) with h | h
-        · exact Or.inr (h.2.trans hr)
-        · exact Or.inl h.1
-      · omega
-      · simpa only [List.getD_cons_succ] using
-          hpair j (by simpa using hj) k (by simpa using hk) (by omega)
-  | @cons_cons s as a hs ih =>
-    simp only [List.sum_cons] at hl hrest
-    obtain ⟨t, ht, hwin, hpair⟩ :=
-      ih (l := l + a) (r := r) hr (by omega) (by omega)
-    refine ⟨l :: t, by simp [ht], ?_, ?_⟩
-    · rintro (_ | j) hj
-      · exact Or.inl ⟨le_rfl, by simpa using (show l + a ≤ b by omega)⟩
-      · simp only [List.getD_cons_succ]
-        rcases hwin j (by simpa using hj) with h | h
-        · exact Or.inl ⟨by omega, h.2⟩
-        · exact Or.inr h
-    · rintro (_ | j) hj (_ | k) hk hjk
-      · omega
-      · simp only [List.getD_cons_zero, List.getD_cons_succ]
-        rcases hwin k (by simpa using hk) with h | h
-        · exact Or.inl h.1
-        · exact Or.inl (by omega)
-      · omega
-      · simpa only [List.getD_cons_succ] using
-          hpair j (by simpa using hj) k (by simpa using hk) (by omega)
 
 private theorem task_cases (as : List ℕ) (b : ℕ) (t : Task (gadget as b)) :
     (∃ k : Fin 3, t = separator as b k) ∨
@@ -294,7 +169,7 @@ private theorem gadget_forward {as : List ℕ} {b : ℕ} (hb : 0 < b)
     JobShopSchedulingFeasible (gadget as b) := by
   obtain ⟨s, hs, hsb⟩ := h
   obtain ⟨times, _, hwin, hpair⟩ :=
-    placeSublist hs (l := 0) (r := 2 * b) (b := b) (d := 3 * b)
+    FlowShop.placeSublist hs (l := 0) (r := 2 * b) (b := b) (d := 3 * b)
       (by omega) (by omega) (by omega)
   let σ (t : Task (gadget as b)) :=
     if t.1.val = 0 then b * t.2.val else times.getD (t.1.val - 1) 0

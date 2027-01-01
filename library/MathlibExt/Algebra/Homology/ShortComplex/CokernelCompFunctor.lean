@@ -184,22 +184,8 @@ cokernel representatives by $a \circ \pi_f = \pi_{g \circ f} \circ g$. -/
 lemma cokernelCompFunctor_obj_f (S : ComposableArrows C 2) :
     cokernel.π (S.map' 0 1) ≫ (cokernelCompFunctor (C := C).obj S).f =
       S.map' 1 2 ≫ cokernel.π (S.map' 0 2) := by
-  dsimp [cokernelCompFunctor]
-  let f01 := S.map' 0 1
-  let f02 := S.map' 0 2
-  let g12 := S.map' 1 2
-  have h02eq : f01 ≫ g12 = f02 := by
-    have h := ComposableArrows.map'_comp S 0 1 2
-    exact h.symm
-  have h01_zero : f01 ≫ (g12 ≫ cokernel.π f02) = 0 := by
-    calc f01 ≫ (g12 ≫ cokernel.π f02) =
-        (f01 ≫ g12) ≫ cokernel.π f02 := by rw [← Category.assoc]
-      _ = f02 ≫ cokernel.π f02 := by rw [h02eq]
-      _ = 0 := cokernel.condition _
-  have : cokernel.π f01 ≫
-      (cokernel.desc f01 (g12 ≫ cokernel.π f02) h01_zero) = g12 ≫ cokernel.π f02 :=
-    cokernel.π_desc _ _ _
-  exact this
+  exact ((coker.π C).naturality (ComposableArrows.arrowFunctor.map
+    ((ComposableArrows.mapFunctorArrows (C := C) 0 1 0 2 2).app S))).symm
 
 /-- For a composable pair $S_0 \xrightarrow{f} S_1 \xrightarrow{g} S_2$ in a category with zero
 morphisms and cokernels, the second arrow $b$ of its cokernel short complex satisfies $b \circ
@@ -207,37 +193,11 @@ morphisms and cokernels, the second arrow $b$ of its cokernel short complex sati
 lemma cokernelCompFunctor_obj_g (S : ComposableArrows C 2) :
     cokernel.π (S.map' 0 2) ≫ (cokernelCompFunctor (C := C).obj S).g =
       cokernel.π (S.map' 1 2) := by
-  dsimp [cokernelCompFunctor]
-  let f01 := S.map' 0 1
-  let f02 := S.map' 0 2
-  let g12 := S.map' 1 2
-  have h02eq : f01 ≫ g12 = f02 := by
-    have h := ComposableArrows.map'_comp S 0 1 2
-    exact h.symm
-  have h02_zero : f02 ≫ cokernel.π g12 = 0 := by
-    calc f02 ≫ cokernel.π g12 =
-        (f01 ≫ g12) ≫ cokernel.π g12 := by rw [← h02eq]
-      _ = f01 ≫ (g12 ≫ cokernel.π g12) := by rw [Category.assoc]
-      _ = f01 ≫ 0 := by rw [cokernel.condition _]
-      _ = 0 := by rw [comp_zero]
-  have h02_zero' : f02 ≫ (S.map' 2 2 ≫ cokernel.π g12) = 0 := by
-    have h22 : S.map' 2 2 = 𝟙 _ := ComposableArrows.map'_self S 2
-    calc f02 ≫ (S.map' 2 2 ≫ cokernel.π g12) =
-        f02 ≫ (𝟙 _ ≫ cokernel.π g12) := by rw [h22]
-      _ = f02 ≫ cokernel.π g12 := by rw [Category.id_comp]
-      _ = 0 := h02_zero
-  have h22 : S.map' 2 2 = 𝟙 _ := ComposableArrows.map'_self S 2
-  have hπ : cokernel.π f02 ≫
-      (cokernel.desc f02 (S.map' 2 2 ≫ cokernel.π g12) h02_zero') =
-      S.map' 2 2 ≫ cokernel.π g12 :=
-    cokernel.π_desc _ _ _
-  have h : cokernel.π f02 ≫
-      (cokernel.desc f02 (S.map' 2 2 ≫ cokernel.π g12) h02_zero') = cokernel.π g12 := by
-    calc cokernel.π f02 ≫ (cokernel.desc f02 (S.map' 2 2 ≫ cokernel.π g12) h02_zero') =
-        S.map' 2 2 ≫ cokernel.π g12 := hπ
-      _ = 𝟙 _ ≫ cokernel.π g12 := by rw [h22]
-      _ = cokernel.π g12 := by simp
-  exact h
+  calc
+    _ = S.map' 2 2 ≫ cokernel.π (S.map' 1 2) :=
+      ((coker.π C).naturality (ComposableArrows.arrowFunctor.map
+        ((ComposableArrows.mapFunctorArrows (C := C) 0 2 1 2 2).app S))).symm
+    _ = _ := by rw [ComposableArrows.map'_self S 2, Category.id_comp]
 
 end ShortComplex
 

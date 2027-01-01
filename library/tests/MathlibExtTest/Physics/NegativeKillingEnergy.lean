@@ -20,9 +20,9 @@ open MathlibExt.Hyperbolic
 open MathlibExt.Physics
 
 -- A purely spatial unit vector is spacelike, so some future timelike `p` has negative energy.
-example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
+example (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
     ∃ p : Minkowski n, IsFutureTimelike p ∧ -(lorentzForm p (0, v)) < 0 := by
-  obtain ⟨h1, _, _⟩ := negativeKillingEnergy n hdim (0, v)
+  obtain ⟨h1, _, _⟩ := negativeKillingEnergy n (0, v)
   have hξ : IsSpacelike ((0, v) : Minkowski n) := by
     rw [IsSpacelike, lorentzForm_self, hv]
     norm_num
@@ -31,9 +31,9 @@ example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v�
 
 -- The time axis is future timelike, so every nonzero future causal `p` has positive energy.
 -- Here `p = (2, v)` is timelike with a nonzero spatial part.
-example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
+example (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
     (0 : ℝ) < -(lorentzForm ((2, v) : Minkowski n) (1, 0)) := by
-  obtain ⟨_, h2, _⟩ := negativeKillingEnergy n hdim ((1, 0) : Minkowski n)
+  obtain ⟨_, h2, _⟩ := negativeKillingEnergy n ((1, 0) : Minkowski n)
   have hξ : IsFutureTimelike ((1, 0) : Minkowski n) := by
     rw [isFutureTimelike_iff]
     simp
@@ -50,9 +50,9 @@ example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v�
 
 -- The time axis is future timelike, so a future null `p` also has positive energy.
 -- Here `p = (1, v)` is null: the boundary case of the future causal hypothesis.
-example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
+example (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
     (0 : ℝ) < -(lorentzForm ((1, v) : Minkowski n) (1, 0)) := by
-  obtain ⟨_, h2, _⟩ := negativeKillingEnergy n hdim ((1, 0) : Minkowski n)
+  obtain ⟨_, h2, _⟩ := negativeKillingEnergy n ((1, 0) : Minkowski n)
   have hξ : IsFutureTimelike ((1, 0) : Minkowski n) := by
     rw [isFutureTimelike_iff]
     simp
@@ -69,9 +69,9 @@ example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v�
 
 -- A future null vector gives nonnegative energy on every future causal `p`.
 -- Here `ξ = (1, v)` is null and `p = (1, 0)` is timelike.
-example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
+example (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
     (0 : ℝ) ≤ -(lorentzForm ((1, 0) : Minkowski n) (1, v)) := by
-  obtain ⟨_, _, h3⟩ := negativeKillingEnergy n hdim ((1, v) : Minkowski n)
+  obtain ⟨_, _, h3⟩ := negativeKillingEnergy n ((1, v) : Minkowski n)
   have hξ0 : ((1, v) : Minkowski n) ≠ 0 := by
     intro h
     have h1 := congrArg Prod.fst h
@@ -87,9 +87,9 @@ example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v�
   exact (h3 hξ0 hξl hξ1 _ hfc).1
 
 -- Equality holds on the positive ray: `E (2 • ξ) = 0` for future null `ξ`.
-example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
+example (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
     -(lorentzForm ((2 : ℝ) • ((1, v) : Minkowski n)) (1, v)) = 0 := by
-  obtain ⟨_, _, h3⟩ := negativeKillingEnergy n hdim ((1, v) : Minkowski n)
+  obtain ⟨_, _, h3⟩ := negativeKillingEnergy n ((1, v) : Minkowski n)
   have hξ0 : ((1, v) : Minkowski n) ≠ 0 := by
     intro h
     have h1 := congrArg Prod.fst h
@@ -115,9 +115,9 @@ example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v�
 
 -- Zero energy on a nonzero future causal `p` forces `p` onto the positive ray.
 -- Here `ξ = (1, v)` is null and `p = (3, 3 • v)` has `E p = 0`, so `p = a • ξ` for some `a > 0`.
-example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
+example (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
     ∃ a : ℝ, 0 < a ∧ ((3, (3 : ℝ) • v) : Minkowski n) = a • ((1, v) : Minkowski n) := by
-  obtain ⟨_, _, h3⟩ := negativeKillingEnergy n hdim ((1, v) : Minkowski n)
+  obtain ⟨_, _, h3⟩ := negativeKillingEnergy n ((1, v) : Minkowski n)
   have hξ0 : ((1, v) : Minkowski n) ≠ 0 := by
     intro h
     have h1 := congrArg Prod.fst h
@@ -149,9 +149,9 @@ example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v�
   exact (hEq hp0).mp hE0
 
 -- Off the ray the energy is strict: `E (1, 0) ≠ 0` so `(1, 0)` is no positive multiple of `(1, v)`.
-example (n : ℕ) (hdim : 1 ≤ n) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
+example (n : ℕ) (v : EuclideanSpace ℝ (Fin n)) (hv : ‖v‖ = 1) :
     ¬∃ a : ℝ, 0 < a ∧ ((1, 0) : Minkowski n) = a • ((1, v) : Minkowski n) := by
-  obtain ⟨_, _, h3⟩ := negativeKillingEnergy n hdim ((1, v) : Minkowski n)
+  obtain ⟨_, _, h3⟩ := negativeKillingEnergy n ((1, v) : Minkowski n)
   have hξ0 : ((1, v) : Minkowski n) ≠ 0 := by
     intro h
     have h1 := congrArg Prod.fst h

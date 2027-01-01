@@ -25,13 +25,13 @@ private lemma h1 : (1 : ℝ) ∈ T := by constructor <;> norm_num
 
 -- With a decreasing first coordinate the inverse has derivative -1, not its absolute value.
 example : HasDerivAt (invFunOn coord T) (-1) (-1) := by
-  simpa [dcoord, coord] using (inverse_coordinate_on_interval hcoord hregular).2.2.2 1 h1
+  simpa [dcoord, coord] using (inverse_coordinate_on_interval hregular).2.2.2 1 h1
 
 example : HasDerivAt (height ∘ invFunOn coord T) (-2) (-1) := by
   have hh : deriv height 1 = 2 := by
     change deriv (fun t : ℝ => t^2) 1 = 2
     simp
-  have H := hasDerivAt_graph_at_coordinate hcoord hheight hregular h1
+  have H := hasDerivAt_graph_at_coordinate (hheight.differentiableOn one_ne_zero) hregular h1
   norm_num [hh, dcoord, coord] at H
   exact H
 

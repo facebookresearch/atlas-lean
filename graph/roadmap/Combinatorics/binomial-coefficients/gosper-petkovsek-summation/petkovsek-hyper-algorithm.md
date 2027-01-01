@@ -21,14 +21,14 @@ $$
 
 ## Depends on
 
-- [Hypergeometric term and term similarity](hypergeometric-term.md)
+- [Hypergeometric term](univariate-hypergeometric-term.md)
 - [Linear difference operator with polynomial coefficients](linear-difference-operator.md)
 - [Gosper–Petkovšek normal form of a rational function](gosper-petkovsek-normal-form.md)
 - [Degree bound for polynomial solutions of linear recurrences](petkovsek-polynomial-solutions-recurrence.md)
 
 ## Proof depends on
 
-- [Hypergeometric term and term similarity](hypergeometric-term.md)
+- [Hypergeometric term](univariate-hypergeometric-term.md)
 - [Linear difference operator with polynomial coefficients](linear-difference-operator.md)
 - [Gosper–Petkovšek normal form of a rational function](gosper-petkovsek-normal-form.md)
 - [Degree bound for polynomial solutions of linear recurrences](petkovsek-polynomial-solutions-recurrence.md)

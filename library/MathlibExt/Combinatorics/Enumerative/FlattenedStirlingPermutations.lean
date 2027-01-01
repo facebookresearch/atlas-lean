@@ -545,8 +545,6 @@ end
 
 namespace FlattenedStirlingMaximumRuns
 
-private theorem fin_lt_iff_val_lt {l : ℕ} {i j : Fin l} : i < j ↔ i.val < j.val := Iff.rfl
-
 -- A position carrying a letter has a different position with the same letter.
 private theorem has_other_occurrence {n : ℕ} {w : Fin (2 * n) → ℕ}
     (hw : IsStirlingPermutation n w) (i : Fin (2 * n)) :
@@ -574,23 +572,23 @@ private theorem no_isolated_peak {n : ℕ} {w : Fin (2 * n) → ℕ}
   have hqj : q ≠ j := fun e => hright.ne (e ▸ hq)
   rcases lt_or_gt_of_ne hqp with hlt | hgt
   · have hqiv : q.val ≠ i.val := fun e => hqi (Fin.ext e)
-    have hqi' : q < i := fin_lt_iff_val_lt.mpr (by
-      have := fin_lt_iff_val_lt.mp hlt
+    have hqi' : q < i := Fin.lt_def.mpr (by
+      have := Fin.lt_def.mp hlt
       omega)
     have hbad := hw.lt_of_eq_of_between hqi'
-      (show i < p from fin_lt_iff_val_lt.mpr (by omega)) hq
+      (show i < p from Fin.lt_def.mpr (by omega)) hq
     exact hleft.not_gt (by simpa only [hq] using hbad)
   · have hqjv : q.val ≠ j.val := fun e => hqj (Fin.ext e)
-    have hjq : j < q := fin_lt_iff_val_lt.mpr (by
-      have := fin_lt_iff_val_lt.mp hgt
+    have hjq : j < q := Fin.lt_def.mpr (by
+      have := Fin.lt_def.mp hgt
       omega)
     exact hright.not_gt (hw.lt_of_eq_of_between
-      (fin_lt_iff_val_lt.mpr (by omega)) hjq hq.symm)
+      (Fin.lt_def.mpr (by omega)) hjq hq.symm)
 
 private theorem not_adjacent_run_starts {n : ℕ} {w : Fin (2 * n) → ℕ}
     (hf : IsFlattenedWord w) {i j : Fin (2 * n)}
     (hi : wordRunStart w i) (hj : wordRunStart w j) (hij : i.val + 1 = j.val) : False := by
-  have hle := hf i j (fin_lt_iff_val_lt.mpr (by omega)) hi hj
+  have hle := hf i j (Fin.lt_def.mpr (by omega)) hi hj
   rcases hj with hj | ⟨p, hp, hpw⟩
   · omega
   · have hpi : p = i := Fin.ext (by omega)
@@ -599,7 +597,7 @@ private theorem not_adjacent_run_starts {n : ℕ} {w : Fin (2 * n) → ℕ}
 private theorem run_starts_separated {n : ℕ} {w : Fin (2 * n) → ℕ}
     (hw : IsStirlingPermutation n w) (hf : IsFlattenedWord w) {i j : Fin (2 * n)}
     (hi : wordRunStart w i) (hj : wordRunStart w j) (hij : i < j) : i.val + 3 ≤ j.val := by
-  have hlt := fin_lt_iff_val_lt.mp hij
+  have hlt := Fin.lt_def.mp hij
   by_contra h
   by_cases h1 : i.val + 1 = j.val
   · exact not_adjacent_run_starts hf hi hj h1
@@ -740,11 +738,11 @@ private theorem join_stirling {m k : ℕ} {u : Fin (2 * m) → ℕ} {v : Fin (2 
       | left l =>
         induction j using join_cases with
         | left j =>
-          simp only [fin_lt_iff_val_lt, val_leftPos] at hij hjl
+          simp only [Fin.lt_def, val_leftPos] at hij hjl
           simp only [joinWords_left] at hi hl ⊢
           simpa only [hi] using hu.lt_of_eq_of_between hij hjl (hi.trans hl.symm)
         | right j =>
-          simp only [fin_lt_iff_val_lt, val_rightPos, val_leftPos] at hjl
+          simp only [Fin.lt_def, val_rightPos, val_leftPos] at hjl
           have := l.isLt
           omega
       | right l =>
@@ -754,17 +752,17 @@ private theorem join_stirling {m k : ℕ} {u : Fin (2 * m) → ℕ} {v : Fin (2 
     | right i =>
       induction l using join_cases with
       | left l =>
-        simp only [fin_lt_iff_val_lt, val_rightPos, val_leftPos] at hij hjl
+        simp only [Fin.lt_def, val_rightPos, val_leftPos] at hij hjl
         have := l.isLt
         omega
       | right l =>
         induction j using join_cases with
         | left j =>
-          simp only [fin_lt_iff_val_lt, val_rightPos, val_leftPos] at hij
+          simp only [Fin.lt_def, val_rightPos, val_leftPos] at hij
           have := j.isLt
           omega
         | right j =>
-          simp only [fin_lt_iff_val_lt, val_rightPos] at hij hjl
+          simp only [Fin.lt_def, val_rightPos] at hij hjl
           simp only [joinWords_right] at hi hl ⊢
           have heq : v i = v l := by omega
           have h := hv.lt_of_eq_of_between (show i < j by omega) (show j < l by omega) heq
@@ -821,15 +819,15 @@ private theorem join_flat {m k : ℕ} {u : Fin (2 * m) → ℕ} {v : Fin (2 * k)
     IsFlattenedWord (joinWords u v) := by
   intro i j hij hi hj
   induction i using join_cases <;> induction j using join_cases
-  · simp only [fin_lt_iff_val_lt, val_leftPos] at hij
+  · simp only [Fin.lt_def, val_leftPos] at hij
     simpa only [joinWords_left] using
       hfu _ _ hij ((join_start_left _).1 hi) ((join_start_left _).1 hj)
   · simpa only [joinWords_left, joinWords_right] using (left_alphabet_lt_right hu hv _ _).le
   · rename_i j
-    simp only [fin_lt_iff_val_lt, val_rightPos, val_leftPos] at hij
+    simp only [Fin.lt_def, val_rightPos, val_leftPos] at hij
     have := j.isLt
     omega
-  · simp only [fin_lt_iff_val_lt, val_rightPos] at hij
+  · simp only [Fin.lt_def, val_rightPos] at hij
     obtain ⟨hne, hi'⟩ := (join_start_right hm hu hv _).1 hi
     have hj' := ((join_start_right hm hu hv _).1 hj).2
     simp only [joinWords_right]

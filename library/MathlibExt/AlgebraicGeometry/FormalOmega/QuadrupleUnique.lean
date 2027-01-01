@@ -42,6 +42,7 @@ import MathlibExt.AlgebraicGeometry.FormalOmega.InvertibleModule
 import MathlibExt.AlgebraicGeometry.FormalOmega.LatticeEdge
 import MathlibExt.AlgebraicGeometry.FormalOmega.EdgeChart
 import MathlibExt.AlgebraicGeometry.FormalOmega.EdgeNondegUnique
+import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleBaseChangeAux
 import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleUniqueAux
 import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleLocalAux
 
@@ -55,34 +56,6 @@ open scoped TensorProduct MatrixGroups Matrix
 open LT.LatticeTree CerednikDrinfeld CerednikDrinfeld.FormalOmega
 
 namespace CerednikDrinfeld.FormalOmega.QuadrupleUnique
-
-section Iota
-
-variable {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K]
-    {B : Type} [CommRing B] [Algebra 𝒪 B]
-variable {A : Type} [CommRing A] [Algebra 𝒪 A] [Algebra B A] [IsScalarTower 𝒪 B A]
-
-private def ιB (A : Type) [CommRing A] [Algebra 𝒪 A] [Algebra B A] [IsScalarTower 𝒪 B A]
-    (N : FullLattice 𝒪 K) :
-    latticeBaseChange 𝒪 K B N →ₗ[B] latticeBaseChange 𝒪 K A N where
-  toFun := LinearMap.rTensor (↥N.1) (IsScalarTower.toAlgHom 𝒪 B A).toLinearMap
-  map_add' a b := map_add _ a b
-  map_smul' b p := by
-    rw [rTensor_smul_left (IsScalarTower.toAlgHom 𝒪 B A) N b p, IsScalarTower.toAlgHom_apply,
-      algebraMap_smul]
-    rfl
-
-private theorem ιB_one_tmul (N : FullLattice 𝒪 K) (v : ↥N.1) :
-    ιB A N ((1 : B) ⊗ₜ[𝒪] v) = (1 : A) ⊗ₜ[𝒪] v :=
-  rTensor_one_tmul _ N v
-
-private theorem isLocalizedModule_ιB (S : Submonoid B) [IsLocalization S A]
-    (N : FullLattice 𝒪 K) : IsLocalizedModule S (ιB (𝒪 := 𝒪) A N) :=
-  (isLocalizedModule_iff_isBaseChange S A _).mpr
-    (IsBaseChange.of_equiv (TensorProduct.AlgebraTensorModule.cancelBaseChange 𝒪 B A A (↥N.1))
-      (fun p => cancelBaseChange_one_tmul (IsScalarTower.toAlgHom 𝒪 B A) (fun _ => rfl) N p))
-
-end Iota
 
 section Sat
 
@@ -128,6 +101,8 @@ private theorem mem_line_sup_of_smul_mem (d : DeligneDatum (K := K) π B) (M : F
 end Sat
 
 section Core
+
+open CerednikDrinfeld.FormalOmega.DrinfeldDatum.LocBC (ιB ιB_one_tmul isLocalizedModule_ιB)
 
 variable {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K] {π : 𝒪}
     {B : Type} [CommRing B] [Algebra 𝒪 B]

@@ -8,17 +8,6 @@ $$\Pi^{s^1}:\ i_\$, \emptyset, \qquad \Pi^{s^2}:\ i_\$, i_m, j_m, \emptyset.$$
 
 Then $C_b(\{i_m, j_m\}) = \{i_m\}$, while $C_b(\{i_\$, i_m, j_m\}) = \{i_\$, j_m\}$. With $Y = \{i_m\}$, $z = j_m$ and $z' = i_\$$, this violates [unilateral substitutability](unilateral-substitutability.md), although $i(z) = j \notin i(Y)$.
 
-## Depends on
-
-- [Matching with slot-specific priorities](matching-with-slot-specific-priorities.md)
-- [Unilateral substitutability of a branch choice function](unilateral-substitutability.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites.
-
-From $\{i_m, j_m\}$, slot $s^1$ finds no cash contract and stays empty, and $s^2$ takes $i_m$. From $\{i_\$, i_m, j_m\}$, $s^1$ takes $i_\$$. This removes $i$, so $s^2$ chooses from $\{j_m\}$ and takes it.
-
 ## Sources
 
 - Scott Duke Kominers and Tayfun Sönmez, "Matching with slot-specific priorities: Theory", Theoretical Economics 11 (2016), 683–710, Section 4, Example 5. <https://doi.org/10.3982/TE1839>

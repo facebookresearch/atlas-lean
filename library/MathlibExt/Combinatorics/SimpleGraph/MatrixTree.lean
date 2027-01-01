@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import MathlibExt.Combinatorics.SimpleGraph.TreewidthDuality
 
 @[expose] public section
 
@@ -128,68 +129,10 @@ private theorem reducedLaplacian_eq_of_sum_rows {V : Type*} [Fintype V] [Decidab
         ∑ u ∈ G.neighborFinset (v : V),
           (fun (w : { v : V // v ≠ root }) =>
             ((if w = v then (1 : ℤ) else 0) - (if (w : V) = u then 1 else 0)))) := by
-  apply Matrix.ext
-  intro vv ww
-  rw [reducedLaplacian_entry]
-  obtain ⟨v, hv⟩ := vv
-  obtain ⟨w, hw⟩ := ww
-  change laplacianInt G v w = _
-  simp only [Matrix.of_apply, Finset.sum_apply]
-  rw [Finset.sum_sub_distrib]
-  by_cases hwv : w = v
-  · have h1 : (∑ u ∈ G.neighborFinset v,
-        (if (⟨w, hw⟩ : { v : V // v ≠ root }) = (⟨v, hv⟩ : { v : V // v ≠ root })
-          then (1 : ℤ) else 0)) = (G.degree v : ℤ) := by
-      have heq : (⟨w, hw⟩ : { v : V // v ≠ root }) =
-          (⟨v, hv⟩ : { v : V // v ≠ root }) := by
-        simp [hwv]
-      simp [heq, Finset.sum_const, SimpleGraph.card_neighborFinset_eq_degree G v,
-        mul_one]
-    have h2 : (∑ u ∈ G.neighborFinset v, (if w = u then (1 : ℤ) else 0)) = 0 := by
-      apply Finset.sum_eq_zero
-      intro u hu
-      have hmem : G.Adj v u := (SimpleGraph.mem_neighborFinset G v u).mp hu
-      have hne : w ≠ u := by
-        rw [hwv]
-        intro heq
-        subst heq
-        exact (SimpleGraph.irrefl G) hmem
-      simp [hne]
-    have h2' : (∑ u ∈ G.neighborFinset v,
-        (if ((⟨w, hw⟩ : { v : V // v ≠ root }) : V) = u then (1 : ℤ) else 0)) = 0 := by
-      have hcongr : ∀ u ∈ G.neighborFinset v,
-          (if ((⟨w, hw⟩ : { v : V // v ≠ root }) : V) = u then (1 : ℤ) else 0) =
-          (if w = u then (1 : ℤ) else 0) := by
-        intro u _
-        rfl
-      rw [Finset.sum_congr rfl hcongr]
-      exact h2
-    rw [h1, h2']
-    simp [laplacianInt, Matrix.of_apply, hwv]
-  · have hvv : (⟨w, hw⟩ : { v : V // v ≠ root }) ≠
-        (⟨v, hv⟩ : { v : V // v ≠ root }) := by
-      simp [Subtype.ext_iff, hwv]
-    have h1 : (∑ u ∈ G.neighborFinset v,
-        (if (⟨w, hw⟩ : { v : V // v ≠ root }) = (⟨v, hv⟩ : { v : V // v ≠ root })
-          then (1 : ℤ) else 0)) = 0 := by
-      apply Finset.sum_eq_zero
-      intro u _
-      simp [hvv]
-    rw [h1, zero_sub]
-    have h2 : (∑ u ∈ G.neighborFinset v,
-        (if ((⟨w, hw⟩ : { v : V // v ≠ root }) : V) = u then (1 : ℤ) else 0))
-        = (∑ u ∈ G.neighborFinset v, (if w = u then (1 : ℤ) else 0)) := by
-      apply Finset.sum_congr rfl
-      intro u _
-      rfl
-    rw [h2, Finset.sum_ite_eq _ _ (fun _ => (1 : ℤ))]
-    simp only [SimpleGraph.mem_neighborFinset]
-    have hne : v ≠ w := by
-      intro heq
-      apply hwv
-      rw [heq]
-    simp [laplacianInt, Matrix.of_apply, hne]
-    by_cases hadj : G.Adj v w <;> simp [hadj]
+  ext v w
+  by_cases h : (w : V) = v
+  · simp [reducedLaplacian_entry, laplacianInt, Finset.sum_sub_distrib, Subtype.ext_iff, h]
+  · simp [reducedLaplacian_entry, laplacianInt, Subtype.ext_iff, h, Ne.symm h, neg_ite]
 
 /-- N2: det of the reduced Laplacian expands as a sum over parent maps. -/
 private theorem det_reducedLaplacian_eq_sum_parentMatrix {V : Type*} [Fintype V] [DecidableEq V]
@@ -198,100 +141,37 @@ private theorem det_reducedLaplacian_eq_sum_parentMatrix {V : Type*} [Fintype V]
       ∑ f ∈ Fintype.piFinset (fun v : { v : V // v ≠ root } => G.neighborFinset (v : V)),
         (parentMatrix root f).det := by
   rw [reducedLaplacian_eq_of_sum_rows]
-  -- rows of `Matrix.of` of row-sums are the row-sums
-  have hexpand := MultilinearMap.map_sum_finset
-    (↑(Matrix.detRowAlternating (n := { v : V // v ≠ root }) (R := ℤ)) :
-      (Π _ : { v : V // v ≠ root }, { v : V // v ≠ root } → ℤ) →ₘₗ[ℤ] ℤ)
-    (fun (v : { v : V // v ≠ root }) (u : V) =>
-      (fun (w : { v : V // v ≠ root }) =>
-        ((if w = v then (1 : ℤ) else 0) - (if (w : V) = u then 1 else 0))))
-    (fun (v : { v : V // v ≠ root }) => G.neighborFinset (v : V))
-  -- det = detRowAlternating applied to rows, by rfl
-  have hdet : ∀ (M : Matrix { v : V // v ≠ root } { v : V // v ≠ root } ℤ),
-      M.det = Matrix.detRowAlternating M.row := fun M => rfl
-  have hrow : ∀ (f : { v : V // v ≠ root } → V),
-      (parentMatrix root f).row =
-        (fun (v : { v : V // v ≠ root }) =>
-          (fun (w : { v : V // v ≠ root }) =>
-            ((if w = v then (1 : ℤ) else 0) - (if (w : V) = f v then 1 else 0)))) := by
-    intro f
-    rfl
-  simp only [hdet, hrow]
-  exact hexpand
+  exact Matrix.detRowAlternating.toMultilinearMap.map_sum_finset
+    (fun (v : { v : V // v ≠ root }) (u : V) (w : { v : V // v ≠ root }) =>
+      (if w = v then (1 : ℤ) else 0) - (if (w : V) = u then 1 else 0)) _
 
 /-- N5: rooted parent maps give determinant one. -/
 private theorem det_parentMatrix_of_isRootedMap {V : Type*} [Fintype V] [DecidableEq V]
     (root : V) (f : { v : V // v ≠ root } → V)
     (hroot : IsRootedMap root (parentExt root f)) :
     (parentMatrix root f).det = 1 := by
-  classical
-  obtain ⟨hgroot, hrank, hrank_lt⟩ := hroot
-  have hdrop : ∀ v : { v : V // v ≠ root }, hrank (f v) < hrank (v : V) := by
-    intro v
-    have hlt := hrank_lt (v : V) v.2
-    have hgv : parentExt root f (v : V) = f v := parentExt_apply root f v
-    rw [hgv] at hlt
-    exact hlt
-  set b : { v : V // v ≠ root } → ℕᵒᵈ :=
-    fun v => OrderDual.toDual (hrank (v : V)) with hb
-  have htri : (parentMatrix root f).BlockTriangular b := by
-    intro i j hij
-    have hlt : hrank (i : V) < hrank (j : V) := by
-      simp only [hb] at hij
-      exact (OrderDual.toDual_lt_toDual).mp hij
-    have hne_ij : j ≠ i := by
-      intro heq
-      subst heq
-      exact lt_irrefl _ hlt
-    have hne_val : (j : V) ≠ f i := by
-      intro heq
-      have h1 := hdrop i
-      rw [← heq] at h1
-      omega
-    change (parentMatrix root f) i j = 0
-    have hentry : (parentMatrix root f) i j =
-        ((if j = i then (1 : ℤ) else 0) - (if (j : V) = f i then 1 else 0)) := rfl
-    rw [hentry]
-    simp [hne_ij, hne_val]
-  have hblock : ∀ a : ℕᵒᵈ, (parentMatrix root f).toSquareBlock b a = 1 := by
-    intro a
-    apply Matrix.ext
-    intro i j
-    have hentry : (parentMatrix root f).toSquareBlock b a i j =
-        ((if (j.1 : { v : V // v ≠ root }) = (i.1 : { v : V // v ≠ root })
-          then (1 : ℤ) else 0) -
-         (if ((j.1 : { v : V // v ≠ root }) : V) = f (i.1 : { v : V // v ≠ root })
-          then 1 else 0)) := by
-      rw [Matrix.toSquareBlock_def]
-      simp only [Matrix.of_apply, parentMatrix, Matrix.of_apply]
-    have hrank_eq : hrank ((i.1 : { v : V // v ≠ root }) : V) =
-        hrank ((j.1 : { v : V // v ≠ root }) : V) := by
-      have h2 := i.2.trans j.2.symm
-      simp only [hb] at h2
-      exact congrArg OrderDual.ofDual h2
-    rw [hentry, Matrix.one_apply]
-    by_cases hij : (j.1 : { v : V // v ≠ root }) = (i.1 : { v : V // v ≠ root })
-    · have hfib : j = i := Subtype.ext hij
-      have hne2 : ((i.1 : { v : V // v ≠ root }) : V) ≠
-          f (i.1 : { v : V // v ≠ root }) := by
-        intro heq
-        have h1 := hdrop (i.1 : { v : V // v ≠ root })
-        rw [heq] at h1
-        exact lt_irrefl _ h1
-      rw [hfib]
-      simp [hne2]
-    · have hfib_ne : i ≠ j := fun h => hij ((congrArg Subtype.val h).symm)
-      have hne2 : ((j.1 : { v : V // v ≠ root }) : V) ≠
-          f (i.1 : { v : V // v ≠ root }) := by
-        intro heq
-        have h1 := hdrop (i.1 : { v : V // v ≠ root })
-        rw [← heq] at h1
-        omega
-      simp [hij, hfib_ne, hne2]
-  rw [Matrix.BlockTriangular.det htri]
-  apply Finset.prod_eq_one
-  intro a _
-  rw [hblock a, Matrix.det_one]
+  obtain ⟨-, hrank, hlt⟩ := hroot
+  have hdrop (v : { v : V // v ≠ root }) : hrank (f v) < hrank v := by
+    simpa using hlt v v.2
+  have hone (i : { v : V // v ≠ root }) : parentMatrix root f i i = 1 := by
+    have h : (i : V) ≠ f i := fun h => (hdrop i).ne' (congrArg hrank h)
+    simp [parentMatrix, h]
+  have hzero (i j : { v : V // v ≠ root }) (hij : j ≠ i) (hle : hrank i ≤ hrank j) :
+      parentMatrix root f i j = 0 := by
+    have h : (j : V) ≠ f i := fun h => ((hdrop i).trans_le hle).ne' (congrArg hrank h)
+    simp [parentMatrix, hij, h]
+  have htri : (parentMatrix root f).BlockTriangular fun v => OrderDual.toDual (hrank v) :=
+    fun i j hij => hzero i j (by rintro rfl; exact hij.false) (OrderDual.toDual_lt_toDual.mp hij).le
+  have hblock (a : ℕᵒᵈ) :
+      (parentMatrix root f).toSquareBlock (fun v => OrderDual.toDual (hrank v)) a = 1 := by
+    ext i j
+    obtain rfl | hij := eq_or_ne i j
+    · simp [Matrix.toSquareBlock_def, hone]
+    · rw [Matrix.one_apply_ne hij]
+      exact hzero i j (fun h => hij (Subtype.ext h.symm))
+        (OrderDual.toDual.injective (i.2.trans j.2.symm)).le
+  rw [htri.det]
+  exact Finset.prod_eq_one fun a _ => by rw [hblock, Matrix.det_one]
 
 /-- N3: reachability to the root yields a rank function. -/
 private theorem isRootedMap_of_forall_iterate {V : Type*} [Finite V]
@@ -335,123 +215,36 @@ private theorem IsRootedMap.induction {V : Type*} {root : V} {g : V → V}
       rw [hy] at hlt
       exact hstep y hyr (ih (hrank (g y)) hlt (g y) rfl)
 
-/-- N4: a rank function yields reachability to the root. -/
-private theorem forall_iterate_of_isRootedMap {V : Type*} [Finite V]
-    (rt : V) (g : V → V) (h : IsRootedMap rt g) :
-    ∀ x : V, ∃ k : ℕ, (g^[k]) x = rt := by
-  refine h.induction ⟨0, by simp⟩ fun y _ ⟨k, hk⟩ => ?_
-  exact ⟨k + 1, by rw [Function.iterate_succ_apply]; exact hk⟩
-
 /-- N6: non-rooted parent maps give determinant zero. -/
 private theorem det_parentMatrix_eq_zero_of_not_reach {V : Type*} [Fintype V] [DecidableEq V]
     (root : V) (f : { v : V // v ≠ root } → V)
     (hnot : ¬ ∀ x : V, ∃ k : ℕ, ((parentExt root f)^[k]) x = root) :
     (parentMatrix root f).det = 0 := by
   classical
-  have hR_root : (∃ k : ℕ, ((parentExt root f)^[k]) root = root) := ⟨0, by simp⟩
-  -- reachability transfers between v and f v
-  have htrans : ∀ v : { v : V // v ≠ root },
-      (∃ k : ℕ, ((parentExt root f)^[k]) (v : V) = root) ↔
-      (∃ k : ℕ, ((parentExt root f)^[k]) (f v) = root) := by
-    intro v
-    constructor
-    · intro ⟨k, hk⟩
-      cases k with
-      | zero =>
-        simp only [ne_eq, Function.iterate_zero, id_eq] at hk
-        exact absurd hk v.2
-      | succ k' =>
-        rw [Function.iterate_succ_apply] at hk
-        have hgv : parentExt root f (v : V) = f v := parentExt_apply root f v
-        rw [hgv] at hk
-        exact ⟨k', hk⟩
-    · intro ⟨k', hk'⟩
-      refine ⟨k' + 1, ?_⟩
-      rw [Function.iterate_succ_apply]
-      have hgv : parentExt root f (v : V) = f v := parentExt_apply root f v
-      rw [hgv]
-      exact hk'
-  -- indicator vector of non-reachability
-  set x0 : { v : V // v ≠ root } → ℤ :=
-    fun w => if (∃ k : ℕ, ((parentExt root f)^[k]) (w : V) = root) then 0 else 1 with hx0
-  -- its values agree with the indicator at f v
-  have hval : ∀ v : { v : V // v ≠ root },
-      x0 v = (if (∃ k : ℕ, ((parentExt root f)^[k]) (f v) = root) then (0 : ℤ) else 1) := by
-    intro v
-    simp only [hx0]
-    rw [htrans v]
-  have hx0_root : ∀ v : { v : V // v ≠ root }, f v = root → x0 v = 0 := by
-    intro v hfv
-    have h2 : (∃ k : ℕ, ((parentExt root f)^[k]) (f v) = root) := by
-      rw [hfv]
-      exact hR_root
-    rw [hval v]
-    simp [h2]
-  -- x0 is a kernel vector
-  have hmul : (parentMatrix root f).mulVec x0 = 0 := by
-    funext v
-    have hexpand : ∀ (w : { v : V // v ≠ root }),
-        (parentMatrix root f) v w * x0 w =
-          (if w = v then x0 w else 0) - (if (w : V) = f v then x0 w else 0) := by
-      intro w
-      change ((if w = v then (1 : ℤ) else 0) - (if (w : V) = f v then 1 else 0)) * x0 w = _
-      simp only [sub_mul, ite_mul, one_mul, zero_mul]
-    simp only [Matrix.mulVec, dotProduct, Finset.sum_congr rfl (fun w _ => hexpand w),
-      Finset.sum_sub_distrib, Pi.zero_apply]
-    have hfirst : (∑ w : { v : V // v ≠ root }, (if w = v then x0 w else 0)) = x0 v := by
-      rw [Finset.sum_ite_eq' Finset.univ v _]
-      simp
-    rw [hfirst]
-    by_cases hfv : f v = root
-    · have hsecond : (∑ w : { v : V // v ≠ root }, (if (w : V) = f v then x0 w else 0)) = 0 := by
-        apply Finset.sum_eq_zero
-        intro w _
-        have hne : ¬ ((w : V) = f v) := by
-          rw [hfv]
-          exact w.2
-        simp [hne]
-      rw [hsecond, hx0_root v hfv, sub_zero]
-    · have hsecond : (∑ w : { v : V // v ≠ root }, (if (w : V) = f v then x0 w else 0))
-          = x0 v := by
-        have hif : ((⟨f v, hfv⟩ : { v : V // v ≠ root }) : V) = f v := rfl
-        have hpack : x0 (⟨f v, hfv⟩ : { v : V // v ≠ root }) =
-            (if (∃ k : ℕ, ((parentExt root f)^[k]) (f v) = root) then (0:ℤ) else 1) := by
-          simp only [hx0]
-        have hsingle := Finset.sum_eq_single (⟨f v, hfv⟩ : { v : V // v ≠ root })
-          (s := Finset.univ)
-          (f := fun (w : { v : V // v ≠ root }) => if (w : V) = f v then x0 w else 0)
-          (fun w _ hne => by
-            have hne' : ¬ ((w : V) = f v) := by
-              intro heq
-              apply hne
-              exact Subtype.ext_iff.mpr heq
-            simp [hne'])
-          (fun hcon => absurd (Finset.mem_univ _) hcon)
-        rw [hsingle]
-        simp only [ite_true]
-        rw [hpack, hval v]
-      rw [hsecond, sub_self]
-  -- x0 is nonzero
-  have hne : x0 ≠ 0 := by
-    simp only [not_forall, not_exists] at hnot
-    obtain ⟨x, hx⟩ := hnot
-    have hxne : x ≠ root := by
-      intro heq
-      subst heq
-      have h0 := hx 0
-      simp [Function.iterate_zero] at h0
-    have hxval : x0 ⟨x, hxne⟩ = 1 := by
-      have hneg : ¬ (∃ k : ℕ, ((parentExt root f)^[k]) (x : V) = root) :=
-        fun ⟨k, hk⟩ => hx k hk
-      have hif : x0 ⟨x, hxne⟩ =
-          (if (∃ k : ℕ, ((parentExt root f)^[k]) (x : V) = root) then (0:ℤ) else 1) := by
-        simp only [hx0]
-      rw [hif]
-      simp [hneg]
-    intro h0
-    have hcon := congrFun h0 (⟨x, hxne⟩ : { v : V // v ≠ root })
-    simp [hxval] at hcon
-  exact Matrix.exists_mulVec_eq_zero_iff.mp ⟨x0, hne, hmul⟩
+  -- the indicator of the vertices that never reach the root is a kernel vector
+  set x : V → ℤ := fun w => if ∃ k : ℕ, ((parentExt root f)^[k]) w = root then 0 else 1 with hx
+  have hxroot : x root = 0 := ite_eq_left ⟨0, rfl⟩
+  have hxf (v : { v : V // v ≠ root }) : x (f v) = x v := by
+    have h : (∃ k : ℕ, ((parentExt root f)^[k]) (v : V) = root) ↔
+        ∃ k : ℕ, ((parentExt root f)^[k]) (f v) = root := by
+      rw [← Nat.or_exists_add_one]
+      simp [v.2]
+    simp only [hx, h]
+  have hsum (u : V) : ∑ w : { v : V // v ≠ root }, (if (w : V) = u then x w else 0) = x u := by
+    by_cases hu : u = root
+    · subst hu
+      simpa [hxroot] using Finset.sum_eq_zero fun w _ => ite_eq_right w.2
+    · lift u to { v : V // v ≠ root } using hu
+      simp [Subtype.coe_inj]
+  obtain ⟨y, hy⟩ := not_forall.mp hnot
+  have hxy : x y = 1 := ite_eq_right hy
+  refine Matrix.exists_mulVec_eq_zero_iff.mp ⟨fun w => x w, fun h => ?_, funext fun v => ?_⟩
+  · have hyroot : y ≠ root := by
+      rintro rfl
+      exact hy ⟨0, rfl⟩
+    simpa [hxy] using congrFun h ⟨y, hyroot⟩
+  · simp [parentMatrix, Matrix.mulVec, dotProduct, sub_mul, ite_mul, Finset.sum_sub_distrib, hsum,
+      hxf]
 
 open Classical in
 private theorem det_reducedLaplacian_eq_card_rooted {V : Type*} [Fintype V] [DecidableEq V]
@@ -477,128 +270,35 @@ private theorem det_reducedLaplacian_eq_card_rooted {V : Type*} [Fintype V] [Dec
       simp [h]
   rw [Finset.sum_congr rfl hterm, Finset.sum_boole]
 
-open Classical in
 private theorem isTree_fromRel_of_isRootedMap {V : Type*} [Finite V]
     (root : V) (g : V → V) (h : IsRootedMap root g) :
     (SimpleGraph.fromRel (fun u w => g u = w)).IsTree := by
-  have := Fintype.ofFinite V
-  classical
-  have hrooted := h
-  obtain ⟨hgroot, hrank, hrank_lt⟩ := h
-  have hne_self : ∀ x : V, x ≠ root → g x ≠ x := by
-    intro x hx hcon
-    have hlt := hrank_lt x hx
-    rw [hcon] at hlt
-    exact lt_irrefl _ hlt
-  have hReach : ∀ y : V, (SimpleGraph.fromRel (fun u w => g u = w)).Reachable y root := by
-    refine hrooted.induction SimpleGraph.Reachable.rfl fun y hyr ih => ?_
-    have hadj : (SimpleGraph.fromRel (fun u w => g u = w)).Adj y (g y) := by
-      rw [SimpleGraph.fromRel_adj]
-      exact ⟨Ne.symm (hne_self y hyr), Or.inl rfl⟩
-    exact SimpleGraph.Reachable.trans (SimpleGraph.Adj.reachable hadj) ih
-  have hconn : (SimpleGraph.fromRel (fun u w => g u = w)).Connected := by
-    rw [SimpleGraph.connected_iff_exists_forall_reachable]
-    exact ⟨root, fun w => SimpleGraph.Reachable.symm (hReach w)⟩
-  rw [SimpleGraph.isTree_iff_connected_and_card]
-  refine ⟨hconn, ?_⟩
-  have hbij : (Finset.univ.erase root).card =
-      (SimpleGraph.fromRel (fun u w => g u = w)).edgeFinset.card := by
-    apply Finset.card_bij (fun x _ => s(x, g x))
-    · intro x hx
-      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, SimpleGraph.fromRel_adj]
-      have hxne : x ≠ root := Finset.ne_of_mem_erase hx
-      exact ⟨Ne.symm (hne_self x hxne), Or.inl rfl⟩
-    · intro x hx y hy hxy
-      rw [Sym2.eq_iff] at hxy
-      cases hxy with
-      | inl h => exact h.1
-      | inr h =>
-        obtain ⟨h1, h2⟩ := h
-        have hxne : x ≠ root := Finset.ne_of_mem_erase hx
-        have hyne : y ≠ root := Finset.ne_of_mem_erase hy
-        have hgy := hrank_lt y hyne
-        have hgx := hrank_lt x hxne
-        rw [← h1] at hgy
-        rw [h2] at hgx
-        omega
-    · intro e he
-      induction e using Sym2.ind with
-      | _ u v =>
-        rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet,
-          SimpleGraph.fromRel_adj] at he
-        obtain ⟨hne, hor⟩ := he
-        cases hor with
-        | inl h =>
-          have hune : u ≠ root := by
-            intro hcon
-            subst hcon
-            rw [hgroot] at h
-            exact hne h
-          refine ⟨u, Finset.mem_erase.mpr ⟨hune, Finset.mem_univ _⟩, ?_⟩
-          show s(u, g u) = s(u, v)
-          rw [h]
-        | inr h =>
-          have hvne : v ≠ root := by
-            intro hcon
-            subst hcon
-            rw [hgroot] at h
-            exact hne h.symm
-          refine ⟨v, Finset.mem_erase.mpr ⟨hvne, Finset.mem_univ _⟩, ?_⟩
-          show s(v, g v) = s(u, v)
-          rw [h]
-          exact Sym2.eq_swap
-  have hcardV : 1 ≤ Fintype.card V := by
-    have hne : Nonempty V := ⟨root⟩
-    have hpos := (Fintype.card_pos_iff).mpr hne
-    omega
-  have huniv : (Finset.univ.erase root).card = Fintype.card V - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ root), Finset.card_univ]
-  rw [huniv] at hbij
-  have hedge : (SimpleGraph.fromRel (fun u w => g u = w)).edgeFinset.card =
-      Fintype.card ((SimpleGraph.fromRel (fun u w => g u = w)).edgeSet) := by
-    rw [SimpleGraph.edgeFinset_card]
-  rw [hedge] at hbij
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  omega
+  obtain ⟨hroot, d, hd⟩ := h
+  exact MetaMathlibExt.TreewidthDuality.ParentTree.isTree ⟨V, root, g, d, hroot, hd⟩
 
-private theorem fromRel_injective_on_rooted {V : Type*} [Finite V]
+/-- If `g` fixes `root` and `g x = y` with `x ≠ y`, then `x` is not the root. -/
+private theorem ne_root_of_parent_edge {V : Type*} {g : V → V} {root x y : V}
+    (hroot : g root = root) (hne : x ≠ y) (h : g x = y) : x ≠ root := by
+  rintro rfl
+  exact hne (hroot.symm.trans h)
+
+private theorem fromRel_injective_on_rooted {V : Type*}
     (root : V) (g₁ g₂ : V → V) (h₁ : g₁ root = root) (h₂ : IsRootedMap root g₂)
     (heq : SimpleGraph.fromRel (fun u w => g₁ u = w) =
       SimpleGraph.fromRel (fun u w => g₂ u = w)) : g₁ = g₂ := by
-  have := Fintype.ofFinite V
-  classical
   funext x
   refine h₂.induction (P := fun y => g₁ y = g₂ y) (by rw [h₁, h₂.1])
     (fun y hyr hih => ?_) x
-  obtain ⟨_, hrank, hrank_lt⟩ := h₂
-  have hne : g₂ y ≠ y := by
-    intro hcon
-    have hlt := hrank_lt y hyr
-    rw [hcon] at hlt
-    exact lt_irrefl _ hlt
-  have hadj2 : (SimpleGraph.fromRel (fun u w => g₂ u = w)).Adj y (g₂ y) := by
-    rw [SimpleGraph.fromRel_adj]
-    exact ⟨Ne.symm hne, Or.inl rfl⟩
-  have hadj1 : (SimpleGraph.fromRel (fun u w => g₁ u = w)).Adj y (g₂ y) := by
+  obtain ⟨rank, hdrop⟩ := h₂.2
+  have hlt := hdrop y hyr
+  have hadj : (SimpleGraph.fromRel (fun u w => g₁ u = w)).Adj y (g₂ y) := by
     rw [heq]
-    exact hadj2
-  rw [SimpleGraph.fromRel_adj] at hadj1
-  obtain ⟨_, hor⟩ := hadj1
-  cases hor with
-  | inl h => exact h
-  | inr h =>
-    set z := g₂ y with hz
-    have hzroot : z ≠ root := by
-      intro hcon
-      apply hyr
-      rw [← h, hcon, h₁]
-    have hlt : hrank z < hrank y := hrank_lt y hyr
-    have hgz : g₂ z = y := by
-      rw [← hih]
-      exact h
-    have hlt2 : hrank (g₂ z) < hrank z := hrank_lt z hzroot
-    rw [hgz] at hlt2
-    omega
+    exact ⟨fun h => hlt.ne' (congrArg rank h), Or.inl rfl⟩
+  obtain ⟨hne, h | h⟩ := hadj
+  · exact h
+  · have hlt' := hdrop _ (ne_root_of_parent_edge h₁ hne.symm h)
+    rw [← hih, h] at hlt'
+    exact (lt_asymm hlt hlt').elim
 
 /-- If `g` fixes `root` and every vertex `x ≠ root` is adjacent in `H` to `g x`, then the simple
 graph with edges `{x, g x}` for `x ≠ root` is a subgraph of `H`. -/
@@ -606,27 +306,9 @@ private theorem fromRel_le_of_adj {V : Type*} (root : V) (g : V → V) (hgroot :
     (H : SimpleGraph V) (hadj : ∀ x : V, x ≠ root → H.Adj x (g x)) :
     SimpleGraph.fromRel (fun u w => g u = w) ≤ H := by
   rw [SimpleGraph.le_iff_adj]
-  intro v w hadjvw
-  rw [SimpleGraph.fromRel_adj] at hadjvw
-  obtain ⟨hne, hor⟩ := hadjvw
-  cases hor with
-  | inl h =>
-    have hvne : v ≠ root := by
-      intro hcon
-      subst hcon
-      rw [hgroot] at h
-      exact hne h
-    rw [← h]
-    exact hadj v hvne
-  | inr h =>
-    have hwne : w ≠ root := by
-      intro hcon
-      subst hcon
-      rw [hgroot] at h
-      exact hne h.symm
-    have h2 : H.Adj w (g w) := hadj w hwne
-    rw [h] at h2
-    exact SimpleGraph.Adj.symm h2
+  rintro v w ⟨hne, h | h⟩
+  · exact h ▸ hadj v (ne_root_of_parent_edge hgroot hne h)
+  · exact h ▸ (hadj w (ne_root_of_parent_edge hgroot hne.symm h)).symm
 
 private theorem exists_rootedMap_of_isTree {V : Type*} [Finite V]
     (root : V) (H : SimpleGraph V) (hH : H.IsTree) :
@@ -659,23 +341,6 @@ private theorem exists_rootedMap_of_isTree {V : Type*} [Finite V]
     fun x hx => ((hg x).2 hx).2
   refine ⟨g, ⟨hgroot, fun x => H.dist x root, fun x hx => hdist x hx⟩, hadj, ?_⟩
   exact fromRel_le_of_adj root g hgroot H hadj
-
-/-- N11: two nested trees on the same vertices are equal. -/
-private theorem eq_of_le_of_isTree {V : Type*} [Finite V]
-    {H1 H2 : SimpleGraph V} (hle : H1 ≤ H2) (h1 : H1.IsTree) (h2 : H2.IsTree) :
-    H1 = H2 := by
-  have := Fintype.ofFinite V
-  classical
-  have hsub : H1.edgeFinset ⊆ H2.edgeFinset := by
-    rw [SimpleGraph.edgeFinset_subset_edgeFinset]
-    exact hle
-  have hc1 : H1.edgeFinset.card + 1 = Fintype.card V :=
-    SimpleGraph.IsTree.card_edgeFinset h1
-  have hc2 : H2.edgeFinset.card + 1 = Fintype.card V :=
-    SimpleGraph.IsTree.card_edgeFinset h2
-  have hfin : H1.edgeFinset = H2.edgeFinset :=
-    Finset.eq_of_subset_of_card_le hsub (by omega)
-  exact (SimpleGraph.edgeFinset_inj.mp hfin)
 
 open Classical in
 private theorem card_rooted_eq_card_trees_le {V : Type*} [Fintype V] [DecidableEq V]
@@ -717,7 +382,7 @@ private theorem card_rooted_eq_card_trees_le {V : Type*} [Fintype V] [DecidableE
     have htree : (SimpleGraph.fromRel (fun u w => g u = w)).IsTree :=
       isTree_fromRel_of_isRootedMap root g hg_rooted
     have hHeq : SimpleGraph.fromRel (fun u w => g u = w) = H :=
-      eq_of_le_of_isTree hleH htree hHt
+      (SimpleGraph.isTree_iff_minimal_connected.mp hHt).eq_of_le htree.connected hleH
     have hpar : parentExt root (fun v : { v : V // v ≠ root } => g (v : V)) = g := by
       funext x
       by_cases hx : x = root

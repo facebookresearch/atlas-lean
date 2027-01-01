@@ -18,9 +18,9 @@ check passes the square, in both directions, and the triangle `0, 1, 2` that the
 fails the square against the bound five, a list that repeats a vertex, a list with two consecutive
 vertices that are not joined, a list with a vertex out of range, a list of two vertices, and an
 instance whose edge list has a loop. A triangle among a million vertices, most of them isolated,
-passes with its three vertices. On raw strings, the check fails a certificate with a frame that is
-not the canonical form of its number and a canonical certificate that repeats a vertex, whatever the
-instance, and passes the canonical encoding of the square.
+passes with its three vertices. The list `0, 1, 2, 1`, which repeats a vertex, fails whatever the
+instance. The decision problem accepts the canonical encoding of the square with the bound four, and
+it belongs to NP.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.LongestCycleMemNP
@@ -62,19 +62,13 @@ example : check ((3, [(0, 1), (1, 1), (1, 2), (2, 0)], 3) : LongestCycleInstance
 example : check ((1000000, [(3, 500000), (500000, 999999), (999999, 3)], 3) :
     LongestCycleInstance) [3, 500000, 999999] = true := by decide
 
--- The frames `[]`, `[true]`, `[false]` and `[true, true]` decode to `0`, `1`, `2` and `3`, but the
--- canonical form of `2` is `[false, true]`, so the raw check fails, whatever the instance.
-example (x : List Bool) :
-    checkRaw x (delimit [] ++ delimit [true] ++ delimit [false] ++ delimit [true, true]) = false :=
-  rfl
+-- The list `0, 1, 2, 1` repeats `1`, so the check fails, whatever the instance.
+example (i : LongestCycleInstance) : check i [0, 1, 2, 1] = false := by simp [check]
 
--- The canonical frames of `0, 1, 2, 1` repeat the frame of `1`.
-example (x : List Bool) :
-    checkRaw x (delimit [] ++ delimit [true] ++ delimit [false, true] ++ delimit [true]) = false :=
-  rfl
+-- The decision problem accepts the canonical encoding of the square with the bound four.
+example : longestCycleDec (bitEncode (square 4)) = true := by
+  simpa [longestCycleDec] using check_sound (i := square 4) (c := [0, 1, 2, 3]) (by decide)
 
--- The canonical encoding of the square passes the raw check on the encoded instance.
-example : checkRaw (bitEncode (square 4)) (bitEncode ([0, 1, 2, 3] : List ℕ)) = true :=
-  (checkRaw_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)).mpr ⟨rfl, by decide⟩
+example : longestCycleDec ∈ Cslib.Complexity.NP := longestCycle_mem_NP
 
 end CSLibExtTest.Complexity.NPComplete.LongestCycleMemNP

@@ -18,12 +18,17 @@ Here the essential spectrum omits isolated eigenvalues of finite multiplicity.
 
 ## Proof depends on
 
+
 - [Vanishing cell masses preserve the free essential spectrum](vanishing-cell-masses-preserve-the-free-essential-spectrum.md): the truncation argument controls the form operator of a distant tail in norm; equality of essential spectra alone does not imply relative form compactness.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): on a unit-length cell the squared-mass bound implies the absolute-mass bound by (9.122).
+- [Relative form compactness at a real shift](relative-form-compactness.md)
+- [Absolute cell masses bound the tail form operator](line-potential-tail-form-bound.md)
+- [A relatively form-compact perturbation has form bound zero](form-compactness-gives-zero-form-bound.md)
+- [Compact inverse difference for form representatives](compact-form-perturbation-of-form-sum.md)
 
 ## Expansion
 
-Attach the compact-interior approximation and small-tail bound for the form operator of $q_2$ needed to apply the change-of-background result (6.45), Corollary 6.27 and Corollary 9.36, pp. 176–177, 251–252.
+For each positive integer $N$, establish compactness of the free form operator at a fixed real shift $\lambda>2$ for the interior potential equal to $q_2$ on $[-N,N]$ and zero outside. Use the tail bound to show that these compact operators converge in operator norm to the free form operator of $q_2$, giving relative form compactness in the sense of (6.45). The compact resolvent comparison for the interior in Lemma 9.35 does not establish compactness of its form operator. To complete the application of Corollary 6.27 to Corollary 9.36, supply the representation theorem for closed semibounded forms (Theorem 2.14) and KLMN (Theorem 6.24) for the two form sums. Then supply the form-sum resolvent formula (Theorem 6.25) to identify the compact difference of sandwiched inverses with the resolvent difference at a common shift, and Weyl’s theorem for compact resolvent differences (Theorem 6.19) to deduce equality of the essential spectra.
 
 ## Sources
 

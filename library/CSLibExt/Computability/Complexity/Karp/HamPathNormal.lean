@@ -145,8 +145,6 @@ theorem hpRo_inj {m i l l' : ℕ} {b : Bool} (hl : l ≤ 3 * m) (hl' : l' ≤ 3 
 theorem hpRo_ne_hpT {m i i' l : ℕ} {b : Bool} (hl : l ≤ 3 * m) : hpRo m i b l ≠ hpT m i' :=
   hpR_ne_hpT (by split <;> omega)
 
-theorem le_hpRo (m i : ℕ) (b : Bool) (l : ℕ) : m ≤ hpRo m i b l := le_hpR _ _ _
-
 theorem hpRo_lt_hpT_succ {m i l : ℕ} {b : Bool} (hl : l ≤ 3 * m) :
     hpRo m i b l < hpT m (i + 1) :=
   hpR_lt_hpT_succ (by split <;> omega)
@@ -336,7 +334,7 @@ theorem hpT_mem_dropClauses {i : ℕ} (hi : i ≤ (hamVars φ).length) :
 
 theorem hpRo_mem_dropClauses {i l : ℕ} {b : Bool} (hi : i < (hamVars φ).length)
     (hl : l ≤ 3 * φ.length) : hpRo φ.length i b l ∈ dropClauses φ p :=
-  (mem_dropClauses h).2 ⟨le_hpRo _ _ _ _,
+  (mem_dropClauses h).2 ⟨le_hpR _ _ _,
     lt_of_lt_of_le (hpRo_lt_hpT_succ hl) (le_trans (hpT_mono hi) (Nat.le_succ _))⟩
 
 /-! ### Each row is run from end to end -/
@@ -465,7 +463,7 @@ private theorem not_detour_against_run {i j : ℕ} {b : Bool} (hi : i < (hamVars
     (l : ℕ) (hl : l < 3 * φ.length) (hj : j < φ.length)
     (hdet : [hpRo φ.length i b (l + 1), j, hpRo φ.length i b l] <:+: p) : False :=
   not_pair_infix_swap (h.1.filter _) (row_run h hi hd h0 l hl)
-    (infix_dropClauses hdet hj (le_hpRo _ _ _ _) (le_hpRo _ _ _ _))
+    (infix_dropClauses hdet hj (le_hpR _ _ _) (le_hpR _ _ _))
 
 end Contract
 

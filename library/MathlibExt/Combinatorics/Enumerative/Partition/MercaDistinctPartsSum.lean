@@ -261,10 +261,6 @@ private theorem le_offset (j : Nat) : j ≤ offset j := by
   | zero => decide
   | succ j ih => rw [offset_succ]; omega
 
-private theorem offset_increases (j : Nat) : offset j < offset (j + 1) := by
-  rw [offset_succ]
-  omega
-
 private def lowerParts : List Nat → List Nat
   | [] => []
   | a :: as => if 2 ≤ a then (a - 1) :: lowerParts as else lowerParts as

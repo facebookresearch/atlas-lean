@@ -10,7 +10,8 @@ Write $P(k)$ for existence of a measurable positive-area set $E$ such that **eve
 
 ## Proof depends on
 
-- [Pesin’s entropy formula for area-preserving torus maps](pesin-formula-for-area-preserving-torus-maps.md)
+- [The Lyapunov pair for a smooth area-preserving torus map](torus-lyapunov-pair.md)
+- [Pesin’s entropy formula for smooth area-preserving torus maps](torus-entropy-formula.md)
 
 ## Expansion
 
@@ -20,3 +21,4 @@ Derive the cocycle matrix and identify the norm limit and exponents on a common 
 
 - OpenAI, [Comparator statement and definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/StandardMapLyapunov.lean#L19-L105) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/146.md).
 - OpenAI, [Positive Metric Entropy for the Standard Map at Large Parameters](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Positive-Metric-Entropy-for-the-Standard-Map-at-Large-Parameters-September-23-2026/paper.pdf) (September 23, 2026), accompanying preprint. The comparator above specifies the selected formal scope.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

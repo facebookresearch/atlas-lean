@@ -9,7 +9,6 @@ $$
 Let $\gamma$ be the genus of $K$ and let $S$ consist of the places of $K/k$ at which at least one of $x,y$ has a zero or a pole. Each place is counted just once. Then
 
 $$
-\gamma\le (\delta-1)^2,\qquad |S|\le4\delta,\qquad
 2\gamma-2+|S|\le 2\delta^2.
 $$
 
@@ -25,10 +24,13 @@ $$
 ## Proof depends on
 
 - [Degree of the pole divisor of a separating element](../../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/degrees-of-divisors-over-k-y-with-ramification-o/degree-eq-finrank-adjoin-of-eq-max-neg-o.md)
+- [Genus bound for two generators of equal degree](genus-bound-for-two-generators-of-equal-degree.md): this is where joint generation is needed.
+- [Zeros and poles of two functions of equal degree](zeros-and-poles-of-two-functions-of-equal-degree.md): count the union without multiplicity.
 
 ## Expansion
 
-Separate the equal-degree case of Castelnuovo’s genus inequality used on p. 193 from the bound on the number of places in the supports of the two principal divisors. Keep the generation hypothesis $K=k(x,y)$ in the genus estimate.
+Combine the genus and support estimates and check the resulting constant
+against the applications of the function-field unit bound in the cited paper.
 
 ## Sources
 

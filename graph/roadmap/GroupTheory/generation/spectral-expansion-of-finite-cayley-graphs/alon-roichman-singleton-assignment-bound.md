@@ -19,11 +19,16 @@ $$
 
 ## Proof depends on
 
-None.
+- [Subadditivity of reduced-word length](../../free-groups/reduced-word-length-in-a-free-group/length-of-product.md)
+- [Evaluation of free words by a group homomorphism](../../free-groups/reduced-words-and-normal-forms/universal-property-of-free-groups.md)
+- [Falling factorial count for embeddings](../../../Combinatorics/elementary-enumeration/counting-injections-between-finite-types/falling-factorial-count-for-embeddings.md)
+- [Conditional probability as a ratio of event weights](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/prob-cond-weights.md)
+- [Additivity of event weights over the fibres of a map](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/sum-prob-filter-eq.md)
 
 ## Expansion
 
-- Prove that, for a generator $\tau$ occurring exactly once in $W$, after exposing the assignments of the other generators occurring in $W$, the conditional probability of $g x(\tau)h=1_G$ is at most $1/(n-2m)$ for the known elements $g,h\in G$ (Alon and Roichman, 1994, Section 2.1, proof of Lemma 1, bound (5)).
+- Conditional uniformity of a singleton generator's image on the unused elements of $G$, given the reduced word and a feasible assignment to the other generators occurring in it.
+- Uniqueness, if it exists, of the image of a singleton generator that makes the reduced word evaluate to $1_G$, for either sign of its occurrence and fixed images of the other generators in the word.
 
 ## Sources
 

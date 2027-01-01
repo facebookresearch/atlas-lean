@@ -36,15 +36,12 @@ theorem eventually_wimanGrowth_regular
       ContDiff ℝ 2 (wimanGrowth f) ∧
       Tendsto (deriv (wimanGrowth f)) atTop atTop := by
   have hsupport := infinite_support_wimanTaylorCoefficient f hf htrans
-  have hne : ∃ n, wimanTaylorCoefficient f n ≠ 0 := by
-    obtain ⟨n, hn⟩ := hsupport.nonempty
-    exact ⟨n, by simpa only [Function.mem_support] using hn⟩
   have hC2 : ContDiff ℝ 2 (wimanGrowth f) := contDiff_two_wimanGrowth f hf
   have hDiff : Differentiable ℝ (wimanGrowth f) :=
     hC2.differentiable two_ne_zero
   have hDerivNonneg : ∀ x, 0 ≤ deriv (wimanGrowth f) x := by
     intro x
-    rw [deriv_wimanGrowth_eq_expectation f hf hne x]
+    rw [deriv_wimanGrowth_eq_expectation f hf x]
     exact integral_nonneg fun n : ℕ => Nat.cast_nonneg n
   have hGrowthMono : Monotone (wimanGrowth f) :=
     monotone_of_deriv_nonneg hDiff hDerivNonneg
@@ -57,7 +54,7 @@ theorem eventually_wimanGrowth_regular
     apply monotone_of_deriv_nonneg hDiffDeriv
     intro x
     rw [hSecondDeriv]
-    exact iteratedDeriv_two_wimanGrowth_nonneg f hf hne x
+    exact iteratedDeriv_two_wimanGrowth_nonneg f hf x
   have hConvex : ConvexOn ℝ Set.univ (wimanGrowth f) :=
     Monotone.convexOn_univ_of_deriv hDiff hDerivMono
   have hDerivAtTop : Tendsto (deriv (wimanGrowth f)) atTop atTop := by

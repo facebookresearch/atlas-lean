@@ -24,17 +24,6 @@ The $T_k b$ run through all $k$-covectors. Wedging with them separates $(n-k)$-c
 
 For a function $f$, the two sides in degree zero both give $(f\circ A)\det(A)\omega$. For a top form $f\omega$ they both give $f\circ A$, since $\det(A)^2=1$. In the standard plane the reflection $A(x,y)=(-x,y)$ makes the unsigned formula fail already on $dx$: $A^*(\star dx)=dy$, but $\star(A^*dx)=-dy$.
 
-## Depends on
-
-- [The Euclidean Hodge star in an oriented orthonormal coframe](euclidean-hodge-star-on-covectors.md)
-- [The determinant of a linear map](../../../determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md)
-
-## Proof depends on
-
-- [The determinant pairing on simple wedges](determinant-pairing-on-simple-wedges.md)
-- [Perfectness of the complementary-degree wedge pairing](perfect-wedge-pairing.md)
-- [The determinant of a linear map in a finite basis](../../../determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det-to-matrix.md)
-
 ## Sources
 
 - Reyer Sjamaar, *Manifolds and Differential Forms*, revised 2017, [§2.4, Example 2.12, p. 24](https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf#page=30), [Exercise 2.17(iii), p. 29](https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf#page=35), and [Exercise 3.20, p. 47](https://pi.math.cornell.edu/~sjamaar/manifolds/manifold.pdf#page=53). The last exercise asks for unsigned commutation under all orthogonal maps; the determinant factor above is a correction.

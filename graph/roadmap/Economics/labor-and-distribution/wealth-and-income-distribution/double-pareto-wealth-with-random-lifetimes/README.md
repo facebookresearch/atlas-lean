@@ -12,7 +12,6 @@ Away from the entry point of newborns, the stationary forward equation is a line
 - [The stationary log-wealth density is double exponential](the-stationary-log-wealth-density-is-double-exponential.md)
 - [Stationary wealth is double Pareto](stationary-wealth-is-double-pareto.md)
 - [Top wealth shares of the double Pareto distribution](top-wealth-shares-of-the-double-pareto-distribution.md)
-- [Log wealth with idiosyncratic returns and random lifetimes](log-wealth-with-idiosyncratic-returns-and-random-lifetimes.md): the definitions
 
 ## Sources
 - K. Kasa and X. Lei, "Risk, uncertainty, and the dynamics of inequality", *Journal of Monetary Economics* 94:60–78, 2018, <https://doi.org/10.1016/j.jmoneco.2017.11.008>

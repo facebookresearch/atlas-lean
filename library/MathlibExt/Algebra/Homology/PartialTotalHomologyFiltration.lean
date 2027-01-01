@@ -253,45 +253,10 @@ theorem partialTotalHomologyFiltrationObjIsoImage_hom_comp_ι
     (B.partialTotalHomologyFiltrationObjIsoImage n p).hom ≫
         image.ι (HomologicalComplex.homologyMap (B.partialTotalι p) n) =
       (B.partialTotalHomologyFiltration n).ι.app ((p : ℤ) : EInt) := by
-  let H := HomologicalComplex.homologyFunctor C
-    (ComplexShape.down ℕ) n
-  let e := H.mapIso (B.partialTotalEIntFiltrationObjIso p)
-  let f : H.obj (B.partialTotal p) ⟶
-      H.obj (B.total (ComplexShape.down ℕ)) :=
-    H.map (B.partialTotalι p)
-  let stage : H.obj (B.partialTotalEIntFiltration.obj ((p : ℤ) : EInt)) ⟶
-      H.obj (B.total (ComplexShape.down ℕ)) :=
-    (B.partialTotalHomologyToTotal n).app ((p : ℤ) : EInt)
-  have hstageRaw :
-      (B.partialTotalEIntFiltrationObjIso p).hom ≫
-          B.partialTotalι p =
-        (B.partialTotalEIntToTotal).app ((p : ℤ) : EInt) := by
-    rw [← cancel_epi (B.partialTotalEIntFiltrationObjIso p).inv]
-    change
-      (B.partialTotalEIntFiltrationObjIso p).inv ≫
-          ((B.partialTotalEIntFiltrationObjIso p).hom ≫
-            B.partialTotalι p) =
-        (B.partialTotalEIntFiltrationObjIso p).inv ≫
-          (B.partialTotalEIntFiltration.map
-            (homOfLE (show ((p : ℤ) : EInt) ≤ ⊤ by simp)) ≫ 𝟙 _)
-    rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp,
-      ← Category.assoc,
-      B.partialTotalEIntFiltrationObjIso_inv_comp_toTop p,
-      Category.comp_id]
-  have hstage : stage = e.hom ≫ f := by
-    change H.map ((B.partialTotalEIntToTotal).app ((p : ℤ) : EInt)) =
-      H.map (B.partialTotalEIntFiltrationObjIso p).hom ≫
-        H.map (B.partialTotalι p)
-    simpa only [Functor.map_comp] using
-      (congrArg (fun k => H.map k) hstageRaw).symm
-  change ((image.eqToIso hstage).hom ≫
-      (asIso (image.preComp e.hom f)).hom) ≫ image.ι f =
-    image.ι stage
-  rw [Category.assoc]
-  change (image.eqToIso hstage).hom ≫
-      (image.preComp e.hom f ≫ image.ι f) = image.ι stage
-  rw [image.preComp_ι]
-  exact (image.eq_fac hstage).symm
+  dsimp only [partialTotalHomologyFiltrationObjIsoImage, Iso.trans_hom, asIso_hom,
+    HomologicalComplex.homologyFunctor_map]
+  rw [Category.assoc, image.preComp_ι, ← image.eq_fac]
+  exact (B.partialTotalHomologyFiltration_ι_app n _).symm
 
 /-- The bottom stage of the partial-total homology filtration is zero. -/
 theorem isZero_partialTotalHomologyFiltration_obj_bot (n : ℕ) :

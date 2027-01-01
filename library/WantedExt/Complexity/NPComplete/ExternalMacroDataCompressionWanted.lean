@@ -26,6 +26,7 @@ public import CSLibExt.Complexity.NPComplete.MacroDataCompressionDefs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.ExternalMacroDataCompressionDefs
 
 @[expose] public section
 
@@ -60,34 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- External macro compression of `s ∈ {0, …, k - 1}*` with pointer cost `c` within the bound
-`B`: strings `D` and `C` over `Σ ∪ {p₁, …, p_|s|}` with
-`|D| + |C| + (c - 1) · (pointer occurrences in D and C) ≤ B`, and substrings `σ p` of `D` for the
-pointers, such that repeated replacement leads from `C` to `s`. -/
-def Compresses (k : ℕ) (s : List ℕ) (c B : ℕ) : Prop :=
-  ∃ D C : List MacroSymbol, IsOver k s.length D ∧ IsOver k s.length C ∧
-    D.length + C.length + (c - 1) * (pointerCount D + pointerCount C) ≤ B ∧
-    ∃ σ : ℕ → List MacroSymbol, (∀ p < s.length, σ p <:+: D) ∧
-      Relation.ReflTransGen (ReplaceStep σ) C (s.map Sum.inl)
-
-/-- `s` has an external macro compression with pointer cost `h` within the bound `B`. -/
-def ExternalMacroDataCompressionFeasible (i : ExternalMacroDataCompressionInstance) : Prop :=
-  Compresses i.1 i.2.1 i.2.2.1 i.2.2.2
-
-open Classical in
-/-- EXTERNAL MACRO DATA COMPRESSION as a decision problem over bitstrings. -/
-noncomputable def externalMacroDataCompressionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ExternalMacroDataCompressionInstance) x with
-  | some i => decide (WellFormed i ∧ ExternalMacroDataCompressionFeasible i)
-  | none => false
-
-/-- **EXTERNAL MACRO DATA COMPRESSION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted externalMacroDataCompression_mem_NP :
-    externalMacroDataCompressionDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to EXTERNAL MACRO DATA COMPRESSION.** The reduction is polynomial-time and
 preserves the decision on every bit string.

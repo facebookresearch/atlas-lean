@@ -1,6 +1,6 @@
 # Private learning requires log-star of the Littlestone dimension samples
 
-Every $(1/16, 1/16)$-accurate $(0.1, O(1/(n^2 \log n)))$-differentially private learner for a class $H$ of Littlestone dimension $d$, proper or improper, uses $n = \Omega(\log^* d)$ examples. In particular, the class of thresholds over $\mathbb{N}$ (VC dimension one, infinite Littlestone dimension) has no such learner at any sample size $n$, and every class that is privately learnable, in the sense of a family of learners with privacy $\varepsilon(n) = o(1)$ and negligible $\delta(n) = n^{-\omega(1)}$ at their own sample size $n$, has finite Littlestone dimension: for all large $n$ these learners are $(1/16, 1/16)$-accurate and $(0.1, 1/(n^2 \log n))$-differentially private, so the bound applies with $n$ fixed and gives $\log^* d = O(n)$. A $\delta$ that merely tends to zero is not enough for this conclusion (see the linked definition).
+Every $(1/16, 1/16)$-accurate $(0.1, O(1/(n^2 \log n)))$-differentially private learner for a class $H$ of Littlestone dimension $d$, proper or improper, uses $n = \Omega(\log^* d)$ examples. In particular, the class of thresholds over $\mathbb{N}$ (VC dimension one, infinite Littlestone dimension) has no such learner at any sample size $n$, and every class that is privately learnable, in the sense of a family of learners with privacy $\varepsilon(n) = o(1)$ and negligible $\delta(n) = n^{-\omega(1)}$ at their own sample size $n$, has finite Littlestone dimension: for all large $n$ these learners are $(1/16, 1/16)$-accurate and $(0.1, 1/(n^2 \log n))$-differentially private, so the bound applies with $n$ fixed and gives $\log^* d = O(n)$. A $\delta$ that merely tends to zero is not enough for this conclusion, as explained on [Finite Littlestone dimension implies private learnability](littlestone-classes-are-privately-learnable.md).
 
 ## Proof sketch
 
@@ -8,7 +8,9 @@ By the threshold lemma it suffices to show that privately learning thresholds on
 
 ## Depends on
 
-- [Private PAC learners and their sample complexity](private-pac-learner.md)
+- [Private PACLearner Model](private-paclearner-model.md)
+- [Is Proper](is-proper.md)
+- [Is Privately Learnable](is-privately-learnable.md)
 - [The Littlestone dimension is the optimal mistake bound](../../../../online-learning-and-boosting/online-classification-mistake-bounds-littlestone-dimension/the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 
 ## Proof depends on

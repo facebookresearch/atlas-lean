@@ -16,6 +16,8 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Computability.Partrec
 public import Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow
 public import CSLibExt.Computability.Complexity.PolyAdviceKernels
+public import Domains.Biology.ComputationalBiology.KFlowDecompositionNpSubsetCoNPPolyOfHasPolyKernelWeightSetKfdParam
+public import Domains.Biology.ComputationalBiology.KFlowDecompositionNpSubsetCoNPPolyOfHasPolyKernelWeightSetKfrParam
 
 @[expose] public section
 
@@ -32,9 +34,10 @@ NP-complete. This module states, for the decision problems of
 
 * fixed-parameter tractability of k-Flow Decomposition, in the padded-input form of
   `MetaMathlibExt.Complexity.KeyTheorems.Parameterized.FPT` (`fpt_kfdParam`);
-* no polynomial kernel for k-Flow Decomposition, U-k-Flow Decomposition or U-k-Flow Routing unless
-  NP ⊆ coNP/poly (`np_subset_coNPPoly_of_hasPolyKernel_kfdParam` and its two companions);
 * membership of k-Flow Weight Assignment in NP (`kfwaDec_mem_NP`).
+
+The conditional kernel lower bound for k-Flow Decomposition is proved in
+`Domains.Biology.ComputationalBiology.KFlowAndCompression`.
 
 The reduction from SAT to k-Flow Weight Assignment is proved in
 `Domains.Biology.ComputationalBiology.KFlowWeightAssignmentHardness`.
@@ -49,6 +52,10 @@ Source: K. Kloster, P. Kuinke, M. P. O'Brien, F. Reidl, F. Sánchez Villaamil, B
 A. van der Poel, *A practical fpt algorithm for Flow Decomposition and transcript assembly*,
 arXiv:1706.07851 (v3, 2017), Theorem 1, Lemma 4, Theorem 7, Theorem 14, Corollary 15 and
 Theorem 16, <https://doi.org/10.48550/arXiv.1706.07851>.
+
+Proved and moved to modules under `Domains.Biology.ComputationalBiology`:
+`KFlowDecompositionNpSubsetCoNPPolyOfHasPolyKernelWeightSetKfdParam` (`weightSetKfdParam`),
+`KFlowDecompositionNpSubsetCoNPPolyOfHasPolyKernelWeightSetKfrParam` (`weightSetKfrParam`).
 -/
 
 open Domains.Biology.ComputationalBiology.FlowDecomposition
@@ -67,35 +74,6 @@ and Theorem 7. -/
 public theorem_wanted fpt_kfdParam :
     ∃ f : ℕ → ℕ, Computable f ∧ ∃ A : List Bool × List Bool → Bool, IsPolyTime A ∧
       ∀ (x : List Bool) (k : ℕ), kfdParam x k = A (x, List.replicate (f k) true)
-
-/-- **No polynomial kernel for k-Flow Decomposition unless NP ⊆ coNP/poly.** If the k-Flow
-Decomposition problem `kfdParam`, parameterized by the number `k` of paths, has a polynomial
-kernel, then NP ⊆ coNP/poly.
-
-Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and transcript
-assembly*, arXiv:1706.07851 (2017), Theorem 14, by an AND-cross-composition and the source's
-Proposition 13, quoting H. L. Bodlaender, B. M. P. Jansen and S. Kratsch,
-*Kernelization lower bounds by cross-composition*, SIAM J. Discrete Math. 28 (2014), 277–305. -/
-public theorem_wanted np_subset_coNPPoly_of_hasPolyKernel_kfdParam :
-    HasPolyKernel kfdParam → Cslib.Complexity.NP ⊆ coNPPoly
-
-/-- **No polynomial kernel for U-k-Flow Decomposition unless NP ⊆ coNP/poly.** If the U-k-Flow
-Decomposition problem `weightSetKfdParam`, parameterized by the number `k` of paths, has a
-polynomial kernel, then NP ⊆ coNP/poly.
-
-Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and transcript
-assembly*, arXiv:1706.07851 (2017), Corollary 15. -/
-public theorem_wanted np_subset_coNPPoly_of_hasPolyKernel_weightSetKfdParam :
-    HasPolyKernel weightSetKfdParam → Cslib.Complexity.NP ⊆ coNPPoly
-
-/-- **No polynomial kernel for U-k-Flow Routing unless NP ⊆ coNP/poly.** If the U-k-Flow Routing
-problem `weightSetKfrParam`, parameterized by the number `k` of prescribed weights, has a
-polynomial kernel, then NP ⊆ coNP/poly.
-
-Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and transcript
-assembly*, arXiv:1706.07851 (2017), Corollary 15. -/
-public theorem_wanted np_subset_coNPPoly_of_hasPolyKernel_weightSetKfrParam :
-    HasPolyKernel weightSetKfrParam → Cslib.Complexity.NP ⊆ coNPPoly
 
 /-- **k-Flow Weight Assignment belongs to NP.** A yes-instance of the k-Flow Weight Assignment
 problem `kfwaDec` has a polynomially bounded certificate checkable in polynomial time.

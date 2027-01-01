@@ -14,24 +14,23 @@ The double is Hausdorff: points over distinct points of $C$ can be separated by 
 
 On this line the interchange is a nonidentity involution. It cannot be increasing: moving any point strictly up or down would move it farther in the same direction on the second application. It is therefore decreasing. Write the interchange as $s$ and choose a moved point $a$ with $s(a)>a$, exchanging the two points if necessary. The continuous function $x\mapsto x-s(x)$ is negative at $a$ and positive at $s(a)$, so it vanishes between them. Strict decrease of $s$ rules out a second fixed point. Its fixed set is exactly the seam. Removing that point leaves two open rays. Each ray, being connected, lies in just one of the two open interiors; the interchange exchanges the rays and the interiors. Thus each closed copy is a ray together with its endpoint. The line diffeomorphism restricts to a diffeomorphism on each closed side, including at the endpoint by the signed charts.
 
-## Expansion
-
-- Decompose a smooth one-manifold with boundary as the disjoint union of at most countably many open connected components: connected chart neighbourhoods make the components open, and each contains a distinct member of a countable base.
-- Construct the smooth boundaryless double of a connected one-manifold with nonempty boundary using disjoint half-interval charts; identify the smooth side inclusions and the boundary as the fixed set of the interchange.
-- Identify a noncompact connected component with nonempty boundary with a smooth closed ray by applying the boundaryless classification to its double and locating the unique fixed point on the line.
-- Count endpoints component by component. A compact total space has finitely many components by its open cover by components, so its boundary has twice as many points as there are segment components. Without compactness this parity need not hold: a circle and a segment together have two boundary points, and adjoining one ray gives three.
-
 ## Depends on
 
 - [Hausdorff separation](../../../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
+- [Second-countable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/second-countable-topological-space.md)
+- [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Compactness in terms of open covers](../../../../../Topology/topological-spaces/compact-space.md)
+- [Smooth manifolds](../../smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md)
+- [The half-space model](../../standard-examples/half-spaces-quadrants-and-intervals/half-space-model-with-corners.md)
+- [Manifold boundary](../../smooth-structures/interior-and-boundary-of-a-manifold/boundary-of-a-manifold.md)
+- [Diffeomorphisms](../../diffeomorphisms-and-local-diffeomorphisms/diffeomorphism/diffeomorphism-of-class-cn.md)
 
 ## Proof depends on
 
 - [Compact subsets of Hausdorff spaces are closed](../../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 - [Closed subsets of compact spaces are compact](../../../../../Topology/compactness/closed-subset-compact.md)
 - [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
-
+- [The smooth double of a one-manifold](smooth-double-of-a-one-manifold.md)
 - [Connected smooth one-manifolds without boundary](connected-boundaryless-one-manifold-clas.md)
 - [Compact connected smooth one-manifolds with possibly empty boundary](compact-connected-one-manifold-with-boun.md)
 

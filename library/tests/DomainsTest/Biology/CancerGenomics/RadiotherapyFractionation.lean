@@ -280,6 +280,69 @@ example : Pf.IsOptimal 1 (fun _ => Pf.dmax) ∧ ¬ Pf.IsOptimal 2 (two 1 (11 / 4
 
 end HypoFloor
 
+/-- At `α_T = 7/6`, one maximal dose and both orders of the two-dose schedule tie. -/
+example :
+    let T := { Pf with αT := 7 / 6, αT_pos := by norm_num }
+    T.IsOptimal 1 (fun _ => 3) ∧ T.IsOptimal 2 (two 1 (11 / 4)) ∧
+      T.IsOptimal 2 (two (11 / 4) 1) := by
+  intro T
+  obtain ⟨-, -, -, -, hneg, -⟩ := T.optimal_fractionation le_rfl
+    (by norm_num [Params.rho0, Params.phi0, T, Pf, mk])
+  obtain ⟨-, -, -, -, -, -, -, hp, ht⟩ := hneg Pf_fl (by norm_num [Params.omega, T, Pf, mk])
+  rw [show ⌊T.lambda0⌋₊ = 1 from Pf_floor.1, show ⌈T.lambda0⌉₊ = 2 from Pf_floor.2.1,
+    show T.hypoSchedule 2 = _ from Pf_hypo] at ht hp
+  have he : T.tumorEffect 1 (fun _ => T.dmax) = T.tumorEffect 2 (two 1 (11 / 4)) := by
+    norm_num [Params.tumorEffect, two, Fin.sum_univ_two, T, Pf, mk]
+  obtain ⟨hf, hc⟩ := ht he
+  have hs : two 1 (11 / 4) ∘ Equiv.swap (0 : Fin 2) 1 = two (11 / 4) 1 := by
+    funext i
+    fin_cases i <;> simp [two]
+  exact ⟨hf, hc, hs ▸ (hp (Equiv.swap 0 1)).mpr (fun _ => he.le)⟩
+
+/-- With the same budget and bounds, raising `α_T` from `1` to `3/2` changes the only optimal
+count from one to two, although `ω` remains negative. -/
+example :
+    let Q := { Pf with αT := 3 / 2, αT_pos := by norm_num }
+    (∀ {N d}, Pf.IsOptimal N d → N = 1) ∧ (∀ {N d}, Q.IsOptimal N d → N = 2) := by
+  intro Q
+  have hρ : 2 ≤ Pf.rho0 := by norm_num [Params.rho0, Params.phi0, Pf, mk]
+  obtain ⟨-, -, -, -, -, -, -, hP⟩ := Pf.optimal_fractionation le_rfl hρ
+  obtain ⟨-, -, -, -, -, -, -, hQ⟩ := Q.optimal_fractionation le_rfl hρ
+  have hω : Q.omega < 0 := by norm_num [Params.omega, Q, Pf, mk]
+  constructor
+  · intro N d h
+    rcases hP Pf_omega h with ⟨he, -⟩ | ⟨-, hc⟩
+    · exact he.trans Pf_floor.1
+    rw [Pf_floor.2.1, Pf_hypo] at hc
+    have hf : Pf.Feasible 1 (fun _ => 3) := by
+      refine ⟨le_rfl, fun _ => ?_, ?_⟩ <;> norm_num [Params.oarEffect, Pf, mk]
+    have := hc.2 _ _ hf
+    norm_num [Params.tumorEffect, two, Fin.sum_univ_two, Pf, mk] at this
+  · intro N d h
+    rcases hQ hω h with ⟨-, hf⟩ | ⟨he, -⟩
+    · rw [show ⌊Q.lambda0⌋₊ = 1 from Pf_floor.1] at hf
+      have hc := (Pf.feasible_hypoSchedule Pf_fl).1
+      rw [Pf_floor.2.1, Pf_hypo] at hc
+      have := hf.2 2 (two 1 (11 / 4)) hc
+      norm_num [Params.tumorEffect, two, Fin.sum_univ_two, Q, Pf, mk] at this
+    · exact he.trans Pf_floor.2.1
+
+/-- When even one maximal dose exceeds the budget, the ceiling schedule wins without a
+comparison with that infeasible treatment. -/
+example :
+    let Q := mk 1 2 3 6 one_pos two_pos (by norm_num) (by norm_num)
+    ¬ Q.Feasible 1 (fun _ => 3) ∧ Q.IsOptimal 1 (Q.hypoSchedule 1) := by
+  intro Q
+  have hl : Q.lambda0 = 1 := by norm_num [Params.lambda0, Params.phi0, Q, mk]
+  have hr : Q.rho0 = 3 := by norm_num [Params.rho0, Params.phi0, Q, mk]
+  have hn : ¬ Q.Feasible 1 (fun _ => 3) := fun h => by
+    have := h.2.2
+    norm_num [Params.oarEffect, Q, mk] at this
+  obtain ⟨-, -, -, -, hneg, -⟩ := Q.optimal_fractionation le_rfl (by rw [hr]; norm_num)
+  rw [hl, hr, Nat.floor_one, Nat.ceil_one] at hneg
+  obtain ⟨-, -, -, -, -, -, -, hp, -⟩ := hneg (by norm_num) (by norm_num [Params.omega, Q, mk])
+  exact ⟨hn, (hp (Equiv.refl _)).mpr fun h => (hn h).elim⟩
+
 section HypoExact
 
 /-- Theorem 8 ii): as `Pc` but `γ_OAR = 14`, so `(2 φ₀ d_max - γ_OAR) / (φ₀ d_max - φ₀ d_min) = 1`

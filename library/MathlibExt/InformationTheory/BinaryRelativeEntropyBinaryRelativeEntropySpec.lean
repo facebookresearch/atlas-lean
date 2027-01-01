@@ -142,207 +142,61 @@ public theorem binaryRelativeEntropy_spec (p q : unitInterval) :
     bot_lt_term _ _
   have hsum : (⊥ : EReal) < binaryRelativeEntropy p q :=
     bot_lt_iff_ne_bot.mpr (EReal.add_ne_bot_iff.mpr ⟨hT1.ne', hT2.ne'⟩)
-  have h0c : ((0 : unitInterval) : ℝ) = 0 := rfl
-  have h1c : ((1 : unitInterval) : ℝ) = 1 := rfl
-  have hkl : binaryRelativeEntropy p q =
-      (klDiv (ProbabilityTheory.bernoulliMeasure true false p)
-        (ProbabilityTheory.bernoulliMeasure true false q) : EReal) := by
-    have htop_iff := MathlibExt.InformationTheory.binaryRelativeEntropy_eq_top_iff p q
-    by_cases htop : MathlibExt.InformationTheory.binaryRelativeEntropy p q = ⊤
-    · have hLHS : binaryRelativeEntropy p q = ⊤ := by
-        rcases htop_iff.mp htop with ⟨rfl, hp⟩ | ⟨rfl, hp⟩
-        · have hp0 : (p:ℝ) ≠ 0 := fun h => hp (Subtype.ext (by simpa [h0c] using h))
-          have e1 : binaryRelativeEntropyTerm (p:ℝ) ((0 : unitInterval) : ℝ) = ⊤ := by
-            unfold binaryRelativeEntropyTerm
-            rw [ite_eq_right hp0, ite_eq_left h0c]
-          unfold binaryRelativeEntropy
-          rw [e1, EReal.top_add_of_ne_bot (term_ne_bot _ _)]
-        · have hp1 : (1:ℝ) - (p:ℝ) ≠ 0 := by
-            intro h
-            have hpp : (p:ℝ) = 1 := by linarith
-            exact hp (Subtype.ext (by simpa [h1c] using hpp))
-          have e2 : binaryRelativeEntropyTerm (1 - (p:ℝ))
-              (1 - ((1 : unitInterval) : ℝ)) = ⊤ := by
-            unfold binaryRelativeEntropyTerm
-            rw [ite_eq_right hp1,
-              ite_eq_left (show (1:ℝ) - ((1 : unitInterval) : ℝ) = 0 by simp)]
-          unfold binaryRelativeEntropy
-          rw [e2, EReal.add_top_of_ne_bot (term_ne_bot _ _)]
-      have hK : klDiv (ProbabilityTheory.bernoulliMeasure true false p)
-          (ProbabilityTheory.bernoulliMeasure true false q) = ⊤ := htop
-      rw [hLHS, hK, EReal.coe_ennreal_top]
-    · have h0 : q = 0 → p = 0 := by
-        intro hq
-        by_contra hp
-        exact htop (htop_iff.mpr (.inl ⟨hq, hp⟩))
-      have h1 : q = 1 → p = 1 := by
-        intro hq
-        by_contra hp
-        exact htop (htop_iff.mpr (.inr ⟨hq, hp⟩))
-      have hfin := MathlibExt.InformationTheory.binaryRelativeEntropy_eq_ofReal p q h0 h1
-      have hT1r : binaryRelativeEntropyTerm (p:ℝ) (q:ℝ) =
-          (((p:ℝ) * Real.log ((p:ℝ)/(q:ℝ)) : ℝ) : EReal) := by
-        unfold binaryRelativeEntropyTerm
-        by_cases hp0 : (p:ℝ) = 0
-        · rw [ite_eq_left hp0, hp0, zero_mul, EReal.coe_zero]
-        · have hq0 : (q:ℝ) ≠ 0 := by
-            intro h
-            have hq : q = 0 := Subtype.ext (by simpa [h0c] using h)
-            have hp : p = 0 := h0 hq
-            exact hp0 (by rw [hp]; exact h0c)
-          rw [ite_eq_right hp0, ite_eq_right hq0]
-      have hT2r : binaryRelativeEntropyTerm (1 - (p:ℝ)) (1 - (q:ℝ)) =
-          ((((1 - (p:ℝ)) * Real.log ((1 - (p:ℝ)) / (1 - (q:ℝ))) : ℝ)) : EReal) := by
-        unfold binaryRelativeEntropyTerm
-        by_cases hp1 : (1:ℝ) - (p:ℝ) = 0
-        · rw [ite_eq_left hp1, hp1, zero_mul, EReal.coe_zero]
-        · have hq1 : (1:ℝ) - (q:ℝ) ≠ 0 := by
-            intro h
-            have hqq : (q:ℝ) = 1 := by linarith
-            have hq : q = 1 := Subtype.ext (by simpa [h1c] using hqq)
-            have hp : p = 1 := h1 hq
-            have hpp : (1:ℝ) - (p:ℝ) = 0 := by rw [hp]; simp
-            exact hp1 hpp
-          rw [ite_eq_right hp1, ite_eq_right hq1]
-      have hLHS : binaryRelativeEntropy p q =
-          ((((p:ℝ) * Real.log ((p:ℝ)/(q:ℝ)) +
-            (1 - (p:ℝ)) * Real.log ((1 - (p:ℝ)) / (1 - (q:ℝ))) : ℝ)) : EReal) := by
-        unfold binaryRelativeEntropy
-        rw [hT1r, hT2r, ← EReal.coe_add]
-      have hK : klDiv (ProbabilityTheory.bernoulliMeasure true false p)
-          (ProbabilityTheory.bernoulliMeasure true false q) =
-          ENNReal.ofReal ((p:ℝ) * Real.log ((p:ℝ)/(q:ℝ)) +
-            (1 - (p:ℝ)) * Real.log ((1 - (p:ℝ)) / (1 - (q:ℝ)))) := hfin
-      have hnn : 0 ≤ (p:ℝ) * Real.log ((p:ℝ)/(q:ℝ)) +
-          (1 - (p:ℝ)) * Real.log ((1 - (p:ℝ)) / (1 - (q:ℝ))) := by
-        refine binary_gibbs p.2.1 p.2.2 q.2.1 q.2.2 ?_ ?_
-        · intro h
-          have hq : q = 0 := Subtype.ext (by simpa [h0c] using h)
-          have hp : p = 0 := h0 hq
-          rw [hp]
-          exact h0c
-        · intro h
-          have hq : q = 1 := Subtype.ext (by simpa [h1c] using h)
-          have hp : p = 1 := h1 hq
-          rw [hp]
-          exact h1c
-      rw [hLHS, hK, EReal.coe_ennreal_ofReal, max_eq_left hnn]
-  refine ⟨hT1, hT2, hsum, ?_, ?_, ?_, ?_, ?_, hkl, hkl ▸ EReal.coe_ennreal_nonneg _⟩
-  · intro hp0 hp1 hq0 hq1
-    have hp0' : (p : ℝ) ≠ 0 := ne_of_gt hp0
-    have hq0' : (q : ℝ) ≠ 0 := ne_of_gt hq0
-    have hp1' : (1 : ℝ) - (p : ℝ) ≠ 0 := by
-      intro h
-      exact (ne_of_lt hp1) (by linarith)
-    have hq1' : (1 : ℝ) - (q : ℝ) ≠ 0 := by
-      intro h
-      exact (ne_of_lt hq1) (by linarith)
-    unfold binaryRelativeEntropy binaryRelativeEntropyTerm
-    rw [ite_eq_right hp0', ite_eq_right hq0', ite_eq_right hp1', ite_eq_right hq1']
-    exact (EReal.coe_add _ _).symm
-  · by_cases hq : q = 1
-    · subst hq
-      rw [ite_eq_left rfl]
-      have e1 : binaryRelativeEntropyTerm ((0 : unitInterval) : ℝ)
-          ((1 : unitInterval) : ℝ) = 0 := by
-        unfold binaryRelativeEntropyTerm
-        rw [ite_eq_left h0c]
-      have e2 : binaryRelativeEntropyTerm (1 - ((0 : unitInterval) : ℝ))
-          (1 - ((1 : unitInterval) : ℝ)) = ⊤ := by
-        unfold binaryRelativeEntropyTerm
-        rw [h0c, h1c, ite_eq_right (show (1:ℝ) - 0 ≠ 0 by norm_num),
-          ite_eq_left (show (1:ℝ) - 1 = 0 by norm_num)]
-      unfold binaryRelativeEntropy
-      rw [e1, e2, zero_add]
-    · rw [ite_eq_right hq]
-      have hq1 : (1:ℝ) - (q:ℝ) ≠ 0 := by
-        intro h
-        have hqq : (q:ℝ) = 1 := by linarith
-        exact hq (Subtype.ext (by simpa [h1c] using hqq))
-      have e1 : binaryRelativeEntropyTerm ((0 : unitInterval) : ℝ) (q : ℝ) = 0 := by
-        unfold binaryRelativeEntropyTerm
-        rw [ite_eq_left h0c]
-      have e2 : binaryRelativeEntropyTerm (1 - ((0 : unitInterval) : ℝ)) (1 - (q : ℝ)) =
-          ((Real.log (1 / (1 - (q : ℝ))) : ℝ) : EReal) := by
-        unfold binaryRelativeEntropyTerm
-        rw [h0c, ite_eq_right (show (1:ℝ) - 0 ≠ 0 by norm_num), ite_eq_right hq1,
-          show (1:ℝ) - 0 = 1 by norm_num, one_mul]
-      unfold binaryRelativeEntropy
-      rw [e1, e2, zero_add]
-  · by_cases hq : q = 0
-    · subst hq
-      rw [ite_eq_left rfl]
-      have e1 : binaryRelativeEntropyTerm ((1 : unitInterval) : ℝ)
-          ((0 : unitInterval) : ℝ) = ⊤ := by
-        unfold binaryRelativeEntropyTerm
-        rw [h1c, ite_eq_right (show (1:ℝ) ≠ 0 by norm_num), ite_eq_left h0c]
-      have e2 : binaryRelativeEntropyTerm (1 - ((1 : unitInterval) : ℝ))
-          (1 - ((0 : unitInterval) : ℝ)) = 0 := by
-        unfold binaryRelativeEntropyTerm
-        rw [ite_eq_left (show (1:ℝ) - ((1 : unitInterval) : ℝ) = 0 by simp)]
-      unfold binaryRelativeEntropy
-      rw [e1, e2, add_zero]
-    · rw [ite_eq_right hq]
-      have hq0 : (q:ℝ) ≠ 0 := fun h => hq (Subtype.ext (by simpa [h0c] using h))
-      have e1 : binaryRelativeEntropyTerm ((1 : unitInterval) : ℝ) (q : ℝ) =
-          ((Real.log (1 / (q : ℝ)) : ℝ) : EReal) := by
-        unfold binaryRelativeEntropyTerm
-        rw [h1c, ite_eq_right (show (1:ℝ) ≠ 0 by norm_num), ite_eq_right hq0, one_mul]
-      have e2 : binaryRelativeEntropyTerm (1 - ((1 : unitInterval) : ℝ))
-          (1 - (q : ℝ)) = 0 := by
-        unfold binaryRelativeEntropyTerm
-        rw [ite_eq_left (show (1:ℝ) - ((1 : unitInterval) : ℝ) = 0 by simp)]
-      unfold binaryRelativeEntropy
-      rw [e1, e2, add_zero]
-  · by_cases hp : p = 0
-    · subst hp
-      rw [ite_eq_left rfl]
-      have e1 : binaryRelativeEntropyTerm ((0 : unitInterval) : ℝ)
-          ((0 : unitInterval) : ℝ) = 0 := by
-        unfold binaryRelativeEntropyTerm
-        rw [ite_eq_left h0c]
-      have e2 : binaryRelativeEntropyTerm (1 - ((0 : unitInterval) : ℝ))
-          (1 - ((0 : unitInterval) : ℝ)) = 0 := by
-        unfold binaryRelativeEntropyTerm
-        rw [h0c, ite_eq_right (show (1:ℝ) - 0 ≠ 0 by norm_num),
-          ite_eq_right (show (1:ℝ) - 0 ≠ 0 by norm_num)]
-        have hlog : Real.log ((1 - (0:ℝ)) / (1 - 0)) = 0 := by
-          rw [show ((1:ℝ) - 0) / (1 - 0) = 1 by norm_num, Real.log_one]
-        rw [hlog, mul_zero, EReal.coe_zero]
-      unfold binaryRelativeEntropy
-      rw [e1, e2, add_zero]
-    · rw [ite_eq_right hp]
-      have hp0 : (p:ℝ) ≠ 0 := fun h => hp (Subtype.ext (by simpa [h0c] using h))
-      have e1 : binaryRelativeEntropyTerm (p:ℝ) ((0 : unitInterval) : ℝ) = ⊤ := by
-        unfold binaryRelativeEntropyTerm
-        rw [ite_eq_right hp0, ite_eq_left h0c]
-      unfold binaryRelativeEntropy
-      rw [e1, EReal.top_add_of_ne_bot (term_ne_bot _ _)]
-  · by_cases hp : p = 1
-    · subst hp
-      rw [ite_eq_left rfl]
-      have e1 : binaryRelativeEntropyTerm ((1 : unitInterval) : ℝ)
-          ((1 : unitInterval) : ℝ) = 0 := by
-        unfold binaryRelativeEntropyTerm
-        rw [h1c, ite_eq_right (show (1:ℝ) ≠ 0 by norm_num),
-          ite_eq_right (show (1:ℝ) ≠ 0 by norm_num)]
-        rw [show (1:ℝ) / 1 = 1 by norm_num, Real.log_one, mul_zero, EReal.coe_zero]
-      have e2 : binaryRelativeEntropyTerm (1 - ((1 : unitInterval) : ℝ))
-          (1 - ((1 : unitInterval) : ℝ)) = 0 := by
-        unfold binaryRelativeEntropyTerm
-        rw [ite_eq_left (show (1:ℝ) - ((1 : unitInterval) : ℝ) = 0 by simp)]
-      unfold binaryRelativeEntropy
-      rw [e1, e2, add_zero]
-    · rw [ite_eq_right hp]
-      have hp1 : (1:ℝ) - (p:ℝ) ≠ 0 := by
-        intro h
-        have hpp : (p:ℝ) = 1 := by linarith
-        exact hp (Subtype.ext (by simpa [h1c] using hpp))
-      have e2 : binaryRelativeEntropyTerm (1 - (p:ℝ))
-          (1 - ((1 : unitInterval) : ℝ)) = ⊤ := by
-        unfold binaryRelativeEntropyTerm
-        rw [ite_eq_right hp1, ite_eq_left (show (1:ℝ) - ((1 : unitInterval) : ℝ) = 0 by simp)]
-      unfold binaryRelativeEntropy
-      rw [e2, EReal.add_top_of_ne_bot (term_ne_bot _ _)]
+  have hcompl (x : unitInterval) : 1 - (x : ℝ) = 0 ↔ x = 1 := by
+    rw [sub_eq_zero, eq_comm, Set.Icc.coe_eq_one]
+  have term_zero (b : ℝ) : binaryRelativeEntropyTerm 0 b = 0 := by
+    simp [binaryRelativeEntropyTerm]
+  have term_one (b : ℝ) : binaryRelativeEntropyTerm 1 b =
+      (if b = 0 then ⊤ else (Real.log (1 / b) : EReal)) := by
+    simp [binaryRelativeEntropyTerm]
+  have hreal (x y : unitInterval) (h0 : (y : ℝ) = 0 → (x : ℝ) = 0)
+      (h1 : (y : ℝ) = 1 → (x : ℝ) = 1) :
+      binaryRelativeEntropy x y =
+        (((x : ℝ) * Real.log ((x : ℝ) / (y : ℝ)) +
+          (1 - (x : ℝ)) * Real.log ((1 - (x : ℝ)) / (1 - (y : ℝ))) : ℝ) : EReal) := by
+    have term_finite {a b : ℝ} (h : b = 0 → a = 0) :
+        binaryRelativeEntropyTerm a b = ((a * Real.log (a / b) : ℝ) : EReal) := by
+      by_cases ha : a = 0
+      · rw [ha, term_zero, zero_mul, EReal.coe_zero]
+      · rw [binaryRelativeEntropyTerm, ite_eq_right ha, ite_eq_right (mt h ha)]
+    have hc : 1 - (y : ℝ) = 0 → 1 - (x : ℝ) = 0 := by
+      simpa only [hcompl, Set.Icc.coe_eq_one] using h1
+    rw [binaryRelativeEntropy, term_finite h0, term_finite hc, EReal.coe_add]
+  have hkl (x y : unitInterval) : binaryRelativeEntropy x y =
+      (MathlibExt.InformationTheory.binaryRelativeEntropy x y : EReal) := by
+    have htop_iff := MathlibExt.InformationTheory.binaryRelativeEntropy_eq_top_iff x y
+    by_cases htop : MathlibExt.InformationTheory.binaryRelativeEntropy x y = ⊤
+    · rw [htop, EReal.coe_ennreal_top, binaryRelativeEntropy, EReal.add_eq_top_iff]
+      rcases htop_iff.mp htop with ⟨rfl, hx⟩ | ⟨rfl, hx⟩
+      · exact .inl ⟨by simp [binaryRelativeEntropyTerm, hx], term_ne_bot _ _⟩
+      · exact .inr ⟨term_ne_bot _ _, by simp [binaryRelativeEntropyTerm, hcompl, hx]⟩
+    · have ⟨h0, h1⟩ : (y = 0 → x = 0) ∧ (y = 1 → x = 1) := by
+        simpa only [htop_iff, not_or, not_and, ne_eq, not_not] using htop
+      have h0r : (y : ℝ) = 0 → (x : ℝ) = 0 := by simpa only [Set.Icc.coe_eq_zero] using h0
+      have h1r : (y : ℝ) = 1 → (x : ℝ) = 1 := by simpa only [Set.Icc.coe_eq_one] using h1
+      have hnn := binary_gibbs x.2.1 x.2.2 y.2.1 y.2.2 h0r h1r
+      rw [hreal x y h0r h1r, MathlibExt.InformationTheory.binaryRelativeEntropy_eq_ofReal x y h0 h1,
+        EReal.coe_ennreal_ofReal, max_eq_left hnn]
+  have href (y : unitInterval) (hy : y = 0 ∨ y = 1) :
+      binaryRelativeEntropy p y = (if p = y then 0 else ⊤) := by
+    rw [hkl]
+    by_cases hp : p = y
+    · rw [ite_eq_left hp, EReal.coe_ennreal_eq_zero,
+        MathlibExt.InformationTheory.binaryRelativeEntropy_eq_zero_iff]
+      exact hp
+    · rw [ite_eq_right hp, EReal.coe_ennreal_eq_top_iff,
+        MathlibExt.InformationTheory.binaryRelativeEntropy_eq_top_iff]
+      rcases hy with rfl | rfl
+      · exact .inl ⟨rfl, hp⟩
+      · exact .inr ⟨rfl, hp⟩
+  refine ⟨hT1, hT2, hsum, ?_, ?_, ?_, href 0 (.inl rfl), href 1 (.inr rfl), hkl p q, ?_⟩
+  · intro _ _ hq0 hq1
+    exact hreal p q (fun h => (hq0.ne' h).elim) (fun h => (hq1.ne h).elim)
+  · simp only [binaryRelativeEntropy, Set.Icc.coe_zero, sub_zero, term_zero, zero_add,
+      term_one, hcompl]
+  · simp only [binaryRelativeEntropy, Set.Icc.coe_one, sub_self, term_zero, add_zero,
+      term_one, Set.Icc.coe_eq_zero]
+  · rw [hkl]
+    exact EReal.coe_ennreal_nonneg _
 
 end InformationTheory

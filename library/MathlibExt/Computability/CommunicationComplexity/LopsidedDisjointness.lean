@@ -49,8 +49,8 @@ $\mathrm{LSD}_{N,B}$ gives Alice a set $S$ of exactly $N$ elements of the univer
 $[N] \times [B]$ and Bob an arbitrary set $T \subseteq [N] \times [B]$, and has value $1$ if
 $S \cap T = \emptyset$ and $0$ otherwise. The definition does not need $N, B \ge 1$.
 
-Source: [M. Pătraşcu, *Unifying the Landscape of Cell-Probe Lower Bounds* (Section 1.2) (not read;
-unverified)][patrascu2011unifying]. -/
+Source: [M. Pătraşcu, *Unifying the Landscape of Cell-Probe Lower Bounds* (Section 1.2)
+(not read; unverified)][patrascu2011unifying]. -/
 def lopsidedDisjointness (N B : ℕ) (S : {S : Finset (Fin N × Fin B) // S.card = N})
     (T : Finset (Fin N × Fin B)) : Bool :=
   decide (Disjoint S.1 T)
@@ -62,8 +62,8 @@ Alice's set $S$ contains exactly one element of every block. Alice holds such a 
 $N$ elements, Bob holds an arbitrary set $T \subseteq [N] \times [B]$, and the value is that of
 $\mathrm{LSD}_{N,B}$ at $(S, T)$. The definition does not need $N, B \ge 1$.
 
-Source: [M. Pătraşcu, *Unifying the Landscape of Cell-Probe Lower Bounds* (Section 3) (not read;
-unverified)][patrascu2011unifying]. -/
+Source: [M. Pătraşcu, *Unifying the Landscape of Cell-Probe Lower Bounds* (Section 3)
+(not read; unverified)][patrascu2011unifying]. -/
 def blockedLopsidedDisjointness (N B : ℕ)
     (S : {S : {S : Finset (Fin N × Fin B) // S.card = N} //
       ∀ i : Fin N, (S.1.filter fun p => p.1 = i).card = 1})

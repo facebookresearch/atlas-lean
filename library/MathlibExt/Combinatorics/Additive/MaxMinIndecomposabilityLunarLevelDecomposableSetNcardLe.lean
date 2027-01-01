@@ -11,8 +11,9 @@ module
 public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarLevelBound
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarLevelSupport
+import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Set.Card
+import Mathlib.Data.Set.Card.Arithmetic
 import Mathlib.Tactic
 
 /-!
@@ -39,6 +40,11 @@ bound, with a spare factor `2 ^ (-5 / 6)`. The zero-degree case has no nontrivia
 For the low-degree bound use level one. The smaller span is at most `⌊v⌋₊`. The two deviation
 centers differ by `(b - 1) / b ≥ 1 / 2`, so each exceptional set has size at most `d + 1 / 2`.
 This saves one power of `n` across the two sets. Only digits on the support have a choice.
+
+Outside the level-decomposable set, one factor reaches the middle level at most once.
+If its degree exceeds `v`, the middle support of the product misses at least `v` positions
+outside a translated interval. Otherwise the low-degree estimate applies, and replacing
+`b - 1` by `b` in the exponential absorbs the extra factor of `n`.
 
 ## References
 
@@ -832,6 +838,209 @@ public theorem lunar_low_degree_factor_ncard_le {b : ℕ} (hb : 2 ≤ b) (n : �
   rw [show 2 * (d - 1 / 2) + 4 = 2 * d + 3 by ring] at hc
   exact hc.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (le_mul_of_one_le_left (by positivity) hv₁) (by positivity)) hM)
+
+/- A factor reaching the middle level at most once confines the product's middle
+support to a translate of the other factor's support. The second index is a nonzero
+position of the first factor, so it bounds the degree lost by the other factor. -/
+private def highWindow {n : ℕ} (b : ℕ) (v : ℝ) (p : Fin (n + 1) × Fin (n + 1)) :
+    Set (Fin (n + 1) → Fin b) :=
+  {h | v ≤ (p.2.val : ℝ) ∧ levelSupport (b / 2) h ⊆
+    Finset.Icc p.1.val (p.1.val + (n - p.2.val))}
+
+private theorem mem_highWindow {n b k : ℕ} (hb : 2 ≤ b) {v : ℝ}
+    {f g h : Fin (n + 1) → Fin b} (hk : k ∈ levelSupport 1 f) (hv : v ≤ k)
+    (hf : lunarLevelCount (b / 2) f ≤ 1)
+    (hdeg : ∀ t ∈ levelSupport 1 f + levelSupport 1 g, t ≤ n)
+    (he : levelSupport (b / 2) f + levelSupport (b / 2) g = levelSupport (b / 2) h) :
+    h ∈ ⋃ p, highWindow b v p := by
+  obtain ⟨i, hi⟩ := Finset.card_le_one_iff_subset_singleton.mp hf
+  have hkn := Finset.mem_range.mp (levelSupport_subset_range 1 f hk)
+  refine Set.mem_iUnion.mpr ⟨(i, ⟨k, hkn⟩), hv, ?_⟩
+  rw [← he]
+  intro t ht
+  obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.mp ht
+  obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hx
+  have hji : j = i := Finset.mem_singleton.mp (hi hj)
+  have hy' : y ∈ levelSupport 1 g := (mem_levelSupport one_pos g).mpr
+    (le_trans (by omega) ((mem_levelSupport (by omega : 0 < b / 2) g).mp hy))
+  have hky := hdeg _ (Finset.mem_add.mpr ⟨k, hk, y, hy', rfl⟩)
+  subst j
+  change i.val + y ∈ Finset.Icc i.val (i.val + (n - k))
+  rw [Finset.mem_Icc]
+  omega
+
+private theorem highWindow_ncard_le {n b : ℕ} (v : ℝ)
+    (p : Fin (n + 1) × Fin (n + 1)) :
+    ((highWindow b v p).ncard : ℝ) ≤ (2 : ℝ) ^ (-v) * (b : ℝ) ^ (n + 1) := by
+  classical
+  let W := highWindow b v p
+  rcases W.eq_empty_or_nonempty with hW | ⟨h, hh⟩
+  · change (W.ncard : ℝ) ≤ _
+    rw [hW, Set.ncard_empty, Nat.cast_zero]
+    positivity
+  let J := Finset.Icc p.1.val (p.1.val + (n - p.2.val))
+  let T := Finset.univ.filter (fun i : Fin (n + 1) => i.val ∈ J)
+  have hT : T.card ≤ n - p.2.val + 1 := by
+    have hle : T.card ≤ J.card := Finset.card_le_card_of_injOn Fin.val
+      (fun _ hi => (Finset.mem_filter.mp hi).2) Fin.val_injective.injOn
+    simpa [J, Nat.card_Icc, Nat.add_assoc] using hle
+  let K (i : Fin (n + 1)) := if i ∈ T then b else b / 2
+  let enc (f : W) (i : Fin (n + 1)) : Fin (K i) := ⟨(f.val i).val, by
+    unfold K
+    split_ifs with hi
+    · exact (f.val i).isLt
+    · exact lt_of_not_ge fun hge => hi (Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, f.prop.2 ((val_mem_support_iff _ i).mpr hge)⟩)⟩
+  have hinj : Function.Injective enc := by
+    intro f g he
+    apply Subtype.ext
+    funext i
+    exact Fin.ext (congrArg (@Fin.val (K i)) (congrFun he i))
+  have hc := Nat.card_le_card_of_injective enc hinj
+  rw [Nat.card_coe_set_eq, Nat.card_eq_fintype_card, Fintype.card_pi] at hc
+  simp only [Fintype.card_fin, K, Finset.prod_ite, Finset.filter_mem_eq_inter,
+    Finset.univ_inter, Finset.prod_const] at hc
+  have hcomp : (Finset.univ.filter fun i => i ∉ T) = Tᶜ := by ext; simp
+  rw [hcomp, Finset.card_compl, Fintype.card_fin] at hc
+  let m := n + 1 - T.card
+  have hm : v ≤ (m : ℝ) := hh.1.trans (by exact_mod_cast (show p.2.val ≤ m by
+    dsimp [m]; have := p.2.isLt; omega))
+  have ha : ((b / 2 : ℕ) : ℝ) ≤ (b : ℝ) / 2 := by
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 2)]
+    exact_mod_cast Nat.div_mul_le_self b 2
+  have hsum : T.card + m = n + 1 := by dsimp [m]; omega
+  calc
+    _ ≤ (b : ℝ) ^ T.card * ((b / 2 : ℕ) : ℝ) ^ m := by exact_mod_cast hc
+    _ ≤ (b : ℝ) ^ T.card * ((b : ℝ) / 2) ^ m := by gcongr
+    _ = (2 : ℝ) ^ (-(m : ℝ)) * (b : ℝ) ^ (n + 1) := by
+      rw [Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_natCast, div_pow,
+        ← mul_div_assoc, ← pow_add, hsum, div_eq_inv_mul]
+    _ ≤ _ := mul_le_mul_of_nonneg_right
+      (Real.rpow_le_rpow_of_exponent_le (by norm_num) (neg_le_neg hm)) (by positivity)
+
+/- With `r = (b - 1) / b`, the loss from replacing `b - 1` by `b` in a fiber
+absorbs the extra power of `n` in the low-degree estimate. -/
+private theorem exists_lift_constant {b : ℕ} (hb : 2 ≤ b) :
+    ∃ C : ℝ, 4 ≤ C ∧ ∀ n : ℕ, ∀ d : ℝ, 0 < d →
+      (n : ℝ) * ((b : ℝ) - 1) ^ (((b : ℝ) - 1) * n / b + d / 2) ≤
+        C * (b : ℝ) ^ (((b : ℝ) - 1) * n / b + d / 2) := by
+  have hb' : (2 : ℝ) ≤ b := by exact_mod_cast hb
+  let r := ((b : ℝ) - 1) / b
+  have hr : 0 < r := div_pos (by linarith) (by positivity)
+  have hr' : r < 1 := (div_lt_one (by positivity : (0 : ℝ) < b)).mpr (by linarith)
+  obtain ⟨M, hM⟩ := (tendsto_pow_const_mul_const_pow_of_lt_one 1
+    (by positivity) (Real.rpow_lt_one hr.le hr' hr)).bddAbove_range
+  refine ⟨max 4 M, le_max_left _ _, ?_⟩
+  intro n d hd
+  have hbound : (n : ℝ) * (r ^ r) ^ n ≤ M := by
+    simpa only [pow_one] using hM (Set.mem_range_self n)
+  rw [← div_le_iff₀ (by positivity : 0 < (b : ℝ) ^ (((b : ℝ) - 1) * n / b + d / 2)),
+    mul_div_assoc, ← Real.div_rpow (by linarith : 0 ≤ (b : ℝ) - 1) (by positivity)]
+  refine le_trans ?_ (hbound.trans (le_max_right _ _))
+  rw [← Real.rpow_mul_natCast hr.le]
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg n)
+  exact Real.rpow_le_rpow_of_exponent_ge hr hr'.le (by
+    dsimp [r]; rw [div_mul_eq_mul_div]; linarith)
+
+/-- **Bound on decomposable lunar numbers neither level decomposable nor extremal.** Fix an integer
+$b \ge 2$. For a natural number $n$ let $\mathcal{I}_b^n = \Sigma_b^n \setminus \mathcal{D}_b^n$,
+where $\Sigma_b^n$ is the set of decomposable lunar numbers of base $b$ and degree at most $n$ and
+$\mathcal{D}_b^n$ the set of level-decomposable ones, and for a real $d$ let $\mathcal{H}_b^n(d)$
+be the set of $d$-Hoeffding extremal ones. There is a constant $C > 0$ such that for every natural
+number $n$ and all reals $d > 0$ and $v > 0$,
+$$|\mathcal{I}_b^n \setminus \mathcal{H}_b^n(d)| \le
+C \Big(v n^{2d+2} 2^v b^{(b-1)n/b + d/2} + n^2 2^{-v} b^{n+1}\Big).$$
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Lemma 28 (`jis-2025-25.2.7-lem-28`). -/
+public theorem lunarIndecomposableLevel_diff_ncard_le {b : ℕ} (hb : 2 ≤ b) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ d v : ℝ, 0 < d → 0 < v →
+      (((lunarDecomposableSet b n \ lunarLevelDecomposableSet b n) \
+          lunarHoeffdingExtremalSet b n d).ncard : ℝ) ≤
+        C * (v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v *
+            (b : ℝ) ^ (((b : ℝ) - 1) * n / b + d / 2) +
+          (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v) * (b : ℝ) ^ (n + 1)) := by
+  obtain ⟨C, hC, hbound⟩ := exists_lift_constant hb
+  have hCpos : 0 < C := by linarith
+  refine ⟨C, hCpos, ?_⟩
+  intro n d v hd hv
+  let D := (lunarDecomposableSet b n \ lunarLevelDecomposableSet b n) \
+    lunarHoeffdingExtremalSet b n d
+  change (D.ncard : ℝ) ≤ _
+  by_cases hn : n = 0
+  · subst n
+    have he : D = ∅ := by
+      apply Set.eq_empty_of_forall_notMem
+      rintro h ⟨⟨⟨f, g, hf, _, _⟩, _⟩, _⟩
+      rw [lunarLevelCount_singleton] at hf
+      split at hf <;> omega
+    rw [he, Set.ncard_empty, Nat.cast_zero]
+    positivity
+  have hn' := Nat.pos_of_ne_zero hn
+  let W := ⋃ p : Fin (n + 1) × Fin (n + 1), highWindow b v p
+  have hsplit : D ⊆ (D \ W) ∪ W := by grind
+  have hc := (Set.ncard_le_ncard hsplit).trans (Set.ncard_union_le _ _)
+  rw [mul_add]
+  refine (show (D.ncard : ℝ) ≤ ((D \ W).ncard : ℝ) + W.ncard by exact_mod_cast hc).trans
+    (add_le_add ?_ ?_)
+  · have hlow : D \ W ⊆ {h | h ∈ lunarDecomposableSet b n \ lunarHoeffdingExtremalSet b n d ∧
+        ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount 1 f ∧ 2 ≤ lunarLevelCount 1 g ∧
+          (∀ k : Fin (n + 1), v < (k : ℝ) → (f k : ℕ) = 0) ∧
+          maxMinMul (digitSeq f) (digitSeq g) = digitSeq h} := by
+      rintro h ⟨⟨⟨hdec, hD⟩, hH⟩, hw⟩
+      refine ⟨⟨hdec, hH⟩, ?_⟩
+      obtain ⟨f, g, hf, hg, hfg⟩ := hdec
+      have ht : ∀ t ∈ levelSupport 1 f + levelSupport 1 g, t ≤ n := by
+        rw [levelSupport_add one_pos hfg]
+        exact fun _ hm => Nat.le_of_lt_succ (Finset.mem_range.mp (levelSupport_subset_range 1 h hm))
+      have he := levelSupport_add (by omega : 0 < b / 2) hfg
+      by_cases hfl : 2 ≤ lunarLevelCount (b / 2) f
+      · have hgl : lunarLevelCount (b / 2) g ≤ 1 := by
+          by_contra! hgl
+          exact hD ⟨f, g, hfl, hgl, hfg⟩
+        refine ⟨g, f, hg, hf, ?_, ?_⟩
+        · intro k hk
+          by_contra hne
+          rw [add_comm] at ht he
+          exact hw (mem_highWindow hb ((val_mem_support_iff g k).mpr (Nat.pos_of_ne_zero hne))
+            hk.le hgl ht he)
+        · rw [← hfg]
+          funext k
+          have swap (x y : ℕ → ℕ) : maxMinMul x y k ≤ maxMinMul y x k := by
+            apply Finset.sup_le
+            rintro ⟨i, j⟩ hij
+            change min (x i) (y j) ≤ _
+            rw [min_comm]
+            exact Finset.le_sup (f := fun p : ℕ × ℕ => min (y p.1) (x p.2)) (b := (j, i))
+              (Finset.mem_antidiagonal.mpr ((add_comm j i).trans (Finset.mem_antidiagonal.mp hij)))
+          exact le_antisymm (swap _ _) (swap _ _)
+      · refine ⟨f, g, hf, hg, ?_, hfg⟩
+        intro k hk
+        by_contra hne
+        exact hw (mem_highWindow hb ((val_mem_support_iff f k).mpr (Nat.pos_of_ne_zero hne))
+          hk.le (by omega) ht he)
+    refine (Nat.cast_le.mpr (Set.ncard_le_ncard hlow)).trans
+      ((lunar_low_degree_factor_ncard_le hb n hd hv).trans ?_)
+    have hpow : (n : ℝ) ^ (2 * d + 3) = (n : ℝ) ^ (2 * d + 2) * n := by
+      rw [show 2 * d + 3 = 2 * d + 2 + 1 by ring, Real.rpow_add (by positivity), Real.rpow_one]
+    rw [hpow]
+    have h := mul_le_mul_of_nonneg_left (hbound n d hd)
+      (by positivity : 0 ≤ v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v)
+    convert h using 1 <;> ring
+  · let M := (2 : ℝ) ^ (-v) * (b : ℝ) ^ (n + 1)
+    have hW := Set.ncard_iUnion_le_of_fintype (highWindow (n := n) b v)
+    calc
+      _ ≤ ∑ p : Fin (n + 1) × Fin (n + 1), ((highWindow b v p).ncard : ℝ) := by
+        exact_mod_cast hW
+      _ ≤ ∑ _p : Fin (n + 1) × Fin (n + 1), M :=
+        Finset.sum_le_sum fun p _ => highWindow_ncard_le v p
+      _ = ((n : ℝ) + 1) ^ 2 * M := by simp [sq]
+      _ ≤ C * (n : ℝ) ^ 2 * M := by
+        apply mul_le_mul_of_nonneg_right _ (by dsimp [M]; positivity)
+        have : (1 : ℝ) ≤ n := by exact_mod_cast hn'
+        nlinarith [mul_nonneg (sub_nonneg.mpr hC) (sq_nonneg (n : ℝ))]
+      _ = _ := by dsimp [M]; ring
 
 end
 

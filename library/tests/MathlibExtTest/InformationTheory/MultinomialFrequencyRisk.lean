@@ -13,5 +13,5 @@ open InformationTheory Real
 
 -- For four samples of a binary law the smoothed risk is 1/18 even at a point mass.
 example := (multinomial_frequency_risk (n := 4) (by decide)
-  (fun b : Bool => if b then (1:ℝ) else 0) (by intro b; cases b <;> norm_num)
+  (fun b : Bool => if b then (1:ℝ) else 0)
   (by norm_num)).2.2

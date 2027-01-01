@@ -6,14 +6,6 @@ $$
 2r(p,q+1)\ge r(p,q)+r(p,q+2),\qquad 2r(p+1,q)\ge r(p,q)+r(p+2,q).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Harm Derksen and Visu Makam, "Polynomial degree bounds for matrix semi-invariants", Advances in Mathematics 310 (2017), 44–63, doi:10.1016/j.aim.2017.01.018; arXiv:1512.03393v1, Definition 2.5, Remark 2.6 and Lemma 2.7(3)–(4), p. 5; Corollary 2.8, p. 6.

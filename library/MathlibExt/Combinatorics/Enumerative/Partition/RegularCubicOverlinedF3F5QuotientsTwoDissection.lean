@@ -16,6 +16,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3DivF1CubeTwoDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
@@ -59,6 +60,7 @@ open PowerSeries
 namespace MetaMathlibExt
 
 open QPochhammer
+open f1_mul_f3_two_dissection (norm_pow_lt_one)
 
 namespace f3_f5_quotients_two_dissection
 
@@ -67,10 +69,6 @@ local notation "P" => qPochhammerInfRaw
 local notation "θ" => ramanujanThetaRaw
 
 /-! ### q-Pochhammer products on the open unit disk -/
-
-private lemma norm_pow_lt {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
-  rw [norm_pow]
-  exact pow_lt_one₀ (norm_nonneg _) hq hk
 
 private lemma pochhammer_ne_zero {a r : ℂ} (ha : ‖a‖ < 1) (hr : ‖r‖ < 1) : P a r ≠ 0 := by
   rw [qPochhammerInfRaw_eq_tprod]
@@ -95,7 +93,7 @@ private lemma pochhammer_neg {a r : ℂ} (ha : ‖a‖ < 1) (hr : ‖r‖ < 1) :
   rw [eq_div_iff (pochhammer_ne_zero ha hr)]
   have hp := (hasProd_qPochhammerInf (-a) r hr).mul (hasProd_qPochhammerInf a r hr)
   apply hp.unique
-  exact (hasProd_qPochhammerInf (a ^ 2) (r ^ 2) (norm_pow_lt hr two_ne_zero)).congr_fun
+  exact (hasProd_qPochhammerInf (a ^ 2) (r ^ 2) (norm_pow_lt_one hr two_ne_zero)).congr_fun
     fun n => by ring
 
 private lemma pochhammer_split (a : ℂ) {r : ℂ} (hr : ‖r‖ < 1) (d : ℕ) [NeZero d] :
@@ -109,18 +107,18 @@ private lemma theta_one_five {q : ℂ} (hq : ‖q‖ < 1) :
     θ q (q ^ 5) * (P q q * P (q ^ 4) (q ^ 4) * P (q ^ 6) (q ^ 6)) =
       P (q ^ 2) (q ^ 2) ^ 2 * P (q ^ 3) (q ^ 3) * P (q ^ 12) (q ^ 12) := by
   have h6 : q * q ^ 5 = q ^ 6 := by ring
-  have hq6 := norm_pow_lt hq (k := 6) (by norm_num)
-  have hq12 := norm_pow_lt hq (k := 12) (by norm_num)
-  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (by rw [h6]; exact hq6), h6,
-    pochhammer_neg hq hq6, pochhammer_neg (norm_pow_lt hq (k := 5) (by norm_num)) hq6,
-    pochhammer_split q hq 12, pochhammer_split (q ^ 2) (norm_pow_lt hq (k := 2) (by norm_num)) 6,
-    pochhammer_split (q ^ 3) (norm_pow_lt hq (k := 3) (by norm_num)) 4,
-    pochhammer_split (q ^ 4) (norm_pow_lt hq (k := 4) (by norm_num)) 3,
+  have hq6 := norm_pow_lt_one hq (n := 6) (by norm_num)
+  have hq12 := norm_pow_lt_one hq (n := 12) (by norm_num)
+  rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (by rw [h6]; exact hq6), h6, pochhammer_neg hq hq6,
+    pochhammer_neg (norm_pow_lt_one hq (n := 5) (by norm_num)) hq6, pochhammer_split q hq 12,
+    pochhammer_split (q ^ 2) (norm_pow_lt_one hq (n := 2) (by norm_num)) 6,
+    pochhammer_split (q ^ 3) (norm_pow_lt_one hq (n := 3) (by norm_num)) 4,
+    pochhammer_split (q ^ 4) (norm_pow_lt_one hq (n := 4) (by norm_num)) 3,
     pochhammer_split (q ^ 6) hq6 2, pochhammer_split q hq6 2, pochhammer_split (q ^ 5) hq6 2]
   simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.val_zero, Fin.val_succ]
   ring_nf
   have hB (r : ℕ) (hr : r ≠ 0) : P (q ^ r) (q ^ 12) ≠ 0 :=
-    pochhammer_ne_zero (norm_pow_lt hq hr) hq12
+    pochhammer_ne_zero (norm_pow_lt_one hq hr) hq12
   field_simp [pochhammer_ne_zero hq hq12, hB 2 (by norm_num), hB 3 (by norm_num),
     hB 4 (by norm_num), hB 5 (by norm_num), hB 6 (by norm_num), hB 7 (by norm_num),
     hB 8 (by norm_num), hB 9 (by norm_num), hB 10 (by norm_num), hB 11 (by norm_num),
@@ -130,17 +128,17 @@ private lemma theta_one_five {q : ℂ} (hq : ‖q‖ < 1) :
 private lemma theta_one_two {q : ℂ} (hq : ‖q‖ < 1) :
     θ q (q ^ 2) * (P q q * P (q ^ 6) (q ^ 6)) = P (q ^ 2) (q ^ 2) * P (q ^ 3) (q ^ 3) ^ 2 := by
   have h3 : q * q ^ 2 = q ^ 3 := by ring
-  have hq3 := norm_pow_lt hq (k := 3) (by norm_num)
-  have hq6 := norm_pow_lt hq (k := 6) (by norm_num)
+  have hq3 := norm_pow_lt_one hq (n := 3) (by norm_num)
+  have hq6 := norm_pow_lt_one hq (n := 6) (by norm_num)
   rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (by rw [h3]; exact hq3), h3,
-    pochhammer_neg hq hq3, pochhammer_neg (norm_pow_lt hq (k := 2) (by norm_num)) hq3,
-    pochhammer_split q hq 6, pochhammer_split (q ^ 2) (norm_pow_lt hq (k := 2) (by norm_num)) 3,
+    pochhammer_neg hq hq3, pochhammer_neg (norm_pow_lt_one hq (n := 2) (by norm_num)) hq3,
+    pochhammer_split q hq 6, pochhammer_split (q ^ 2) (norm_pow_lt_one hq (n := 2) (by norm_num)) 3,
     pochhammer_split (q ^ 3) hq3 2, pochhammer_split q hq3 2,
     pochhammer_split (q ^ 2) hq3 2]
   simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.val_zero, Fin.val_succ]
   ring_nf
   have hB (r : ℕ) (hr : r ≠ 0) : P (q ^ r) (q ^ 6) ≠ 0 :=
-    pochhammer_ne_zero (norm_pow_lt hq hr) hq6
+    pochhammer_ne_zero (norm_pow_lt_one hq hr) hq6
   field_simp [pochhammer_ne_zero hq hq6, hB 2 (by norm_num), hB 3 (by norm_num),
     hB 4 (by norm_num), hB 5 (by norm_num), hB 6 (by norm_num)]
 
@@ -150,21 +148,21 @@ private lemma theta_pair_five {q : ℂ} (hq : ‖q‖ < 1) :
       P (q ^ 2) (q ^ 2) * P (q ^ 5) (q ^ 5) ^ 3 := by
   have h5 : q * q ^ 4 = q ^ 5 := by ring
   have h5' : q ^ 2 * q ^ 3 = q ^ 5 := by ring
-  have hq5 := norm_pow_lt hq (k := 5) (by norm_num)
-  have hq10 := norm_pow_lt hq (k := 10) (by norm_num)
+  have hq5 := norm_pow_lt_one hq (n := 5) (by norm_num)
+  have hq10 := norm_pow_lt_one hq (n := 10) (by norm_num)
   rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (a := q) (b := q ^ 4) (by rw [h5]; exact hq5),
     ramanujanThetaRaw_eq_qPochhammerInfRaw (a := q ^ 2) (b := q ^ 3) (by rw [h5']; exact hq5),
     h5, h5', pochhammer_neg hq hq5,
-    pochhammer_neg (norm_pow_lt hq (k := 2) (by norm_num)) hq5,
-    pochhammer_neg (norm_pow_lt hq (k := 3) (by norm_num)) hq5,
-    pochhammer_neg (norm_pow_lt hq (k := 4) (by norm_num)) hq5,
-    pochhammer_split q hq 10, pochhammer_split (q ^ 2) (norm_pow_lt hq (k := 2) (by norm_num)) 5,
+    pochhammer_neg (norm_pow_lt_one hq (n := 2) (by norm_num)) hq5,
+    pochhammer_neg (norm_pow_lt_one hq (n := 3) (by norm_num)) hq5,
+    pochhammer_neg (norm_pow_lt_one hq (n := 4) (by norm_num)) hq5, pochhammer_split q hq 10,
+    pochhammer_split (q ^ 2) (norm_pow_lt_one hq (n := 2) (by norm_num)) 5,
     pochhammer_split (q ^ 5) hq5 2, pochhammer_split q hq5 2, pochhammer_split (q ^ 2) hq5 2,
     pochhammer_split (q ^ 3) hq5 2, pochhammer_split (q ^ 4) hq5 2]
   simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.val_zero, Fin.val_succ]
   ring_nf
   have hB (r : ℕ) (hr : r ≠ 0) : P (q ^ r) (q ^ 10) ≠ 0 :=
-    pochhammer_ne_zero (norm_pow_lt hq hr) hq10
+    pochhammer_ne_zero (norm_pow_lt_one hq hr) hq10
   field_simp [pochhammer_ne_zero hq hq10, hB 2 (by norm_num), hB 3 (by norm_num),
     hB 4 (by norm_num), hB 5 (by norm_num), hB 6 (by norm_num), hB 7 (by norm_num),
     hB 8 (by norm_num), hB 9 (by norm_num), hB 10 (by norm_num)]
@@ -175,23 +173,23 @@ private lemma theta_pair_ten {q : ℂ} (hq : ‖q‖ < 1) :
       P (q ^ 2) (q ^ 2) ^ 2 * P (q ^ 5) (q ^ 5) * P (q ^ 20) (q ^ 20) := by
   have h10 : q * q ^ 9 = q ^ 10 := by ring
   have h10' : q ^ 3 * q ^ 7 = q ^ 10 := by ring
-  have hq10 := norm_pow_lt hq (k := 10) (by norm_num)
-  have hq20 := norm_pow_lt hq (k := 20) (by norm_num)
+  have hq10 := norm_pow_lt_one hq (n := 10) (by norm_num)
+  have hq20 := norm_pow_lt_one hq (n := 20) (by norm_num)
   rw [ramanujanThetaRaw_eq_qPochhammerInfRaw (a := q) (b := q ^ 9) (by rw [h10]; exact hq10),
     ramanujanThetaRaw_eq_qPochhammerInfRaw (a := q ^ 3) (b := q ^ 7) (by rw [h10']; exact hq10),
     h10, h10', pochhammer_neg hq hq10,
-    pochhammer_neg (norm_pow_lt hq (k := 9) (by norm_num)) hq10,
-    pochhammer_neg (norm_pow_lt hq (k := 3) (by norm_num)) hq10,
-    pochhammer_neg (norm_pow_lt hq (k := 7) (by norm_num)) hq10,
-    pochhammer_split q hq 20, pochhammer_split (q ^ 2) (norm_pow_lt hq (k := 2) (by norm_num)) 10,
-    pochhammer_split (q ^ 4) (norm_pow_lt hq (k := 4) (by norm_num)) 5,
-    pochhammer_split (q ^ 5) (norm_pow_lt hq (k := 5) (by norm_num)) 4,
+    pochhammer_neg (norm_pow_lt_one hq (n := 9) (by norm_num)) hq10,
+    pochhammer_neg (norm_pow_lt_one hq (n := 3) (by norm_num)) hq10,
+    pochhammer_neg (norm_pow_lt_one hq (n := 7) (by norm_num)) hq10, pochhammer_split q hq 20,
+    pochhammer_split (q ^ 2) (norm_pow_lt_one hq (n := 2) (by norm_num)) 10,
+    pochhammer_split (q ^ 4) (norm_pow_lt_one hq (n := 4) (by norm_num)) 5,
+    pochhammer_split (q ^ 5) (norm_pow_lt_one hq (n := 5) (by norm_num)) 4,
     pochhammer_split (q ^ 10) hq10 2, pochhammer_split q hq10 2, pochhammer_split (q ^ 9) hq10 2,
     pochhammer_split (q ^ 3) hq10 2, pochhammer_split (q ^ 7) hq10 2]
   simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, Fin.val_zero, Fin.val_succ]
   ring_nf
   have hB (r : ℕ) (hr : r ≠ 0) : P (q ^ r) (q ^ 20) ≠ 0 :=
-    pochhammer_ne_zero (norm_pow_lt hq hr) hq20
+    pochhammer_ne_zero (norm_pow_lt_one hq hr) hq20
   field_simp [pochhammer_ne_zero hq hq20, hB 2 (by norm_num), hB 3 (by norm_num),
     hB 4 (by norm_num), hB 5 (by norm_num), hB 6 (by norm_num), hB 7 (by norm_num),
     hB 8 (by norm_num), hB 9 (by norm_num), hB 10 (by norm_num), hB 11 (by norm_num),
@@ -205,7 +203,7 @@ private lemma theta_pair_ten {q : ℂ} (hq : ‖q‖ < 1) :
 private lemma theta_one_five_split {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
     θ q (q ^ 5) = θ (q ^ 8) (q ^ 16) + q * θ (q ^ 4) (q ^ 20) := by
   obtain ⟨-, hsum, hdiff⟩ := ramanujanTheta_entry30 q (q ^ 5)
-    (by rw [show q * q ^ 5 = q ^ 6 by ring]; exact norm_pow_lt hq (by norm_num))
+    (by rw [show q * q ^ 5 = q ^ 6 by ring]; exact norm_pow_lt_one hq (by norm_num))
   specialize hdiff hq0
   rw [show q ^ 3 * q ^ 5 = q ^ 8 by ring, show q * (q ^ 5) ^ 3 = q ^ 16 by ring] at hsum
   rw [show q ^ 5 / q = q ^ 4 by rw [div_eq_iff hq0]; ring,
@@ -217,7 +215,7 @@ private lemma theta_pair_ten_split {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) 
     θ q (q ^ 9) * θ (q ^ 3) (q ^ 7) =
       θ (q ^ 8) (q ^ 12) * θ (q ^ 4) (q ^ 16) + q * θ (q ^ 2) (q ^ 18) * θ (q ^ 6) (q ^ 14) := by
   have h := ramanujanTheta_mul_of_mul_eq (a := q) (b := q ^ 9) (c := q ^ 3) (d := q ^ 7) hq0
-    (by rw [show q * q ^ 9 = q ^ 10 by ring]; exact norm_pow_lt hq (by norm_num)) (by ring)
+    (by rw [show q * q ^ 9 = q ^ 10 by ring]; exact norm_pow_lt_one hq (by norm_num)) (by ring)
   rw [show q * q ^ 7 = q ^ 8 by ring, show q ^ 9 * q ^ 3 = q ^ 12 by ring,
     show q * q ^ 3 = q ^ 4 by ring, show q ^ 9 * q ^ 7 = q ^ 16 by ring,
     show q ^ 3 / q = q ^ 2 by rw [div_eq_iff hq0]; ring,
@@ -238,10 +236,10 @@ private lemma analytic_f3_div_f1 {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
           eulerFunction (q ^ 48) ^ 2) := by
   have hT := theta_one_five_split hq0 hq
   have h1 := theta_one_five hq
-  have hU := theta_one_two (norm_pow_lt hq (k := 8) (by norm_num))
-  have hV := theta_one_five (norm_pow_lt hq (k := 4) (by norm_num))
+  have hU := theta_one_two (norm_pow_lt_one hq (n := 8) (by norm_num))
+  have hV := theta_one_five (norm_pow_lt_one hq (n := 4) (by norm_num))
   simp only [← pow_mul, Nat.reduceMul] at hU hV
-  have he (k : ℕ) (hk : k ≠ 0) := qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt hq hk)
+  have he (k : ℕ) (hk : k ≠ 0) := qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq hk)
   rw [← qPochhammerInfRaw_eq_eulerFunction hq, ← he 2 (by norm_num), ← he 3 (by norm_num),
     ← he 4 (by norm_num), ← he 6 (by norm_num), ← he 8 (by norm_num), ← he 12 (by norm_num),
     ← he 16 (by norm_num), ← he 24 (by norm_num), ← he 48 (by norm_num)]
@@ -261,10 +259,10 @@ private lemma analytic_f5_div_f1 {q : ℂ} (hq0 : q ≠ 0) (hq : ‖q‖ < 1) :
         q * eulerFunction (q ^ 4) ^ 3 * eulerFunction (q ^ 10) * eulerFunction (q ^ 40) ^ 2) := by
   have hG := theta_pair_ten_split hq0 hq
   have h4 := theta_pair_ten hq
-  have hH := theta_pair_five (norm_pow_lt hq (k := 4) (by norm_num))
-  have hG2 := theta_pair_ten (norm_pow_lt hq (k := 2) (by norm_num))
+  have hH := theta_pair_five (norm_pow_lt_one hq (n := 4) (by norm_num))
+  have hG2 := theta_pair_ten (norm_pow_lt_one hq (n := 2) (by norm_num))
   simp only [← pow_mul, Nat.reduceMul] at hH hG2
-  have he (k : ℕ) (hk : k ≠ 0) := qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt hq hk)
+  have he (k : ℕ) (hk : k ≠ 0) := qPochhammerInfRaw_eq_eulerFunction (norm_pow_lt_one hq hk)
   rw [← qPochhammerInfRaw_eq_eulerFunction hq, ← he 2 (by norm_num), ← he 4 (by norm_num),
     ← he 5 (by norm_num), ← he 8 (by norm_num), ← he 10 (by norm_num), ← he 20 (by norm_num),
     ← he 40 (by norm_num)]
@@ -305,7 +303,7 @@ private lemma rescale_odd {k : ℕ} (ho : Odd k) :
 
 end f3_f5_quotients_two_dissection
 
-open f3_f5_quotients_two_dissection one_div_f1_pow_four_eight_twelve_two_dissection
+open f3_f5_quotients_two_dissection QSeriesTransfer
 
 @[expose] public section
 

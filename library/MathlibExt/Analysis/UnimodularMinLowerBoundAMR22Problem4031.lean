@@ -1,0 +1,68 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031
+
+/-!
+# Unimodular polynomials with large minimum on the circle (Hayman-Lingham, Problem 4.31, (D4))
+
+W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Problem 4.31 (P. Erdős and D.
+Newman), for `f(z) = ∑_{k=0}^{n} a_k z^k` with `|a_k| = 1` (D1): is there any `n`-th degree
+polynomial of the form (D1) for which `min_{|z|=1} |f(z)| > (1 - ε) n^{1/2}` (D4) for every positive
+`ε` if `n > n₀(ε)`? Perhaps there is an `n`-th degree polynomial of the form (D1) for which, for all
+`z`, `|z| = 1`, `(1 - ε) n^{1/2} < |f(z)| < (1 + ε) n^{1/2}` (D5).
+-/
+
+@[expose] public section
+
+namespace MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031Wanted
+
+/-!
+Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
+Edition (2019), arXiv:1809.07200, Problem 4.31 (P. Erdős and D. Newman). UnsolvedMath record
+UM-02304031 (`AMR-022-4031`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
+Only (D4) is stated here; (D5) is proved in
+`MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031`, which this module imports.
+The other parts of Problem 4.31: (D2) for unimodular
+coefficients is refuted (`MathlibExt.Analysis.UnimodularPolynomialSupNorm`, the same
+problem as Erdős Problem 230); (D2) for coefficients `±1` is the wanted entry
+WantedExt `ErdosProblem1150Wanted`; whether `n^{3/10+ε}` can be replaced by `n^ε` in (D3)
+and whether (D5) holds with `n^{1/2} + O(1)` are not stated here; (D2) for sparse `±1` polynomials
+is not formalized. '`n > n₀(ε)`' is read as: for every `ε > 0` there is `n₀` such that for every `n
+> n₀` some polynomial of degree `n` of the form (D1) satisfies the bound; the minimum over the
+circle exceeds a bound iff every value does, since the circle is compact.
+-/
+
+/-- Erdős–Newman's question (D4): for every `ε > 0` and every `n > n₀(ε)` there is a polynomial
+`f(z) = ∑_{k=0}^{n} a_k z^k` with `|a_k| = 1` and `min_{|z|=1} |f(z)| > (1 - ε) n^{1/2}`. -/
+def unimodularMinLowerBound : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ n₀ : ℕ, ∀ n : ℕ, n₀ < n → ∃ a : Fin (n + 1) → ℂ, (∀ k, ‖a k‖ = 1) ∧
+    ∀ z : ℂ, ‖z‖ = 1 → (1 - ε) * Real.sqrt n < ‖polyEval a z‖
+
+/--
+Resolved true: Kahane's ultraflat polynomials satisfy `|f(z)| = (1 + o(1)) n^{1/2}` uniformly on
+`|z| = 1`, so for every `ε > 0` and large `n` their minimum on the circle exceeds `(1 - ε) n^{1/2}`.
+Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
+Edition (2019), arXiv:1809.07200, Problem 4.31 (P. Erdős and D. Newman); resolution: J.-P. Kahane,
+Sur les polynômes à coefficients unimodulaires, Bull. London Math. Soc. 12 (1980), 321-342; as
+recorded on erdosproblems.com/230 (Problem 4.31 of Hayman's list), erdosproblems.com/230 (the
+Erdős–Newman conjecture, 'Problem 4.31 in [Ha74]'): 'Kahane constructed ultraflat polynomials P(z) =
+∑ a_k z^k with |a_k| = 1 such that P(z) = (1 + o(1)) √n uniformly for all z with |z| = 1'; Bombieri
+and Bourgain (JEMS 2009) improve the error to O(n^{7/18} (log n)^{O(1)}),
+https://www.erdosproblems.com/230.
+-/
+theorem unimodularMinLowerBound_holds : unimodularMinLowerBound := by
+  intro ε hε
+  obtain ⟨n₀, h⟩ := unimodularUltraflat_holds ε hε
+  refine ⟨n₀, fun n hn => ?_⟩
+  obtain ⟨a, ha, hz⟩ := h n hn
+  exact ⟨a, ha, fun z hz' => (hz z hz').1⟩
+
+end MathlibExt.Analysis.UltraflatUnimodularPolynomialsAMR22Problem4031Wanted

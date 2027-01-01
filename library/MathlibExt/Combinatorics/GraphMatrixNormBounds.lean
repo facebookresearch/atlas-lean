@@ -100,6 +100,25 @@ end
 /-! ### Counting the vertices of a family of copies -/
 
 open Classical in
+/-- Let `φ k` be injective labellings of `Fin t` in `Fin n`, indexed by a finite type with a map `r`
+to a linear order. The number of labels used is at most the total, over all `k`, of the number of
+vertices whose label in copy `k` does not occur in any copy `j` with `r j < r k`. -/
+private theorem card_biUnion_map_le_sum {t n : ℕ} {ι β : Type*} [Fintype ι] [LinearOrder β]
+    (r : ι → β) (φ : ι → Fin t ↪ Fin n) :
+    (Finset.univ.biUnion fun k ↦ Finset.univ.map (φ k)).card ≤
+      ∑ k, (Finset.univ.filter fun a ↦ ¬ ∃ j, r j < r k ∧ φ k a ∈ Set.range (φ j)).card := by
+  refine (Finset.card_le_card fun x hx ↦ ?_).trans
+    (Finset.card_biUnion_le.trans_eq (Finset.sum_congr rfl fun k _ ↦ Finset.card_map (φ k)))
+  simp only [Finset.mem_biUnion, Finset.mem_univ, Finset.mem_map, true_and] at hx
+  obtain ⟨k₀, a₀, rfl⟩ := hx
+  obtain ⟨k, hk, hmin⟩ := Finset.exists_min_image
+    (Finset.univ.filter fun k ↦ φ k₀ a₀ ∈ Set.range (φ k)) r ⟨k₀, by simp⟩
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk hmin
+  obtain ⟨a, ha⟩ := hk
+  simp only [Finset.mem_biUnion, Finset.mem_univ, Finset.mem_map, Finset.mem_filter, true_and]
+  exact ⟨k, a, fun ⟨j, hj, hmem⟩ ↦ (hmin j (ha ▸ hmem)).not_gt hj, ha⟩
+
+open Classical in
 /-- Let `φ k` be injective labellings of the shape, indexed by a finite type ranked by an
 injective `r`. Suppose that both ends of every edge of each copy are labels of one other copy,
 that every boundary vertex of each copy is a label of another copy, and that for each `k ∈ K` the
@@ -124,46 +143,10 @@ private theorem two_mul_card_add_le {t u v n : ℕ} (α : SimpleGraph (Fin t))
   set old : ι → Fin t → Prop := fun k a ↦ ∃ j, r j < r k ∧ φ k a ∈ Set.range (φ j)
   set fut : ι → Fin t → Prop := fun k a ↦ ∃ j, r k < r j ∧ φ k a ∈ Set.range (φ j)
   set W := Finset.univ.biUnion fun k ↦ Finset.univ.map (φ k)
-  have hfirst : W.card ≤ ∑ k, (Finset.univ.filter fun a ↦ ¬ old k a).card := by
-    calc W.card ≤ (Finset.univ.biUnion fun k ↦
-          (Finset.univ.filter fun a ↦ ¬ old k a).map (φ k)).card := by
-          apply Finset.card_le_card
-          intro x hx
-          simp only [W, Finset.mem_biUnion, Finset.mem_univ, Finset.mem_map, true_and] at hx
-          obtain ⟨k₀, a₀, -, rfl⟩ := hx
-          obtain ⟨k, hk, hmin⟩ := Finset.exists_min_image
-            (Finset.univ.filter fun k ↦ φ k₀ a₀ ∈ Set.range (φ k)) r ⟨k₀, by simp⟩
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk hmin
-          obtain ⟨a, ha⟩ := hk
-          simp only [Finset.mem_biUnion, Finset.mem_univ, Finset.mem_map, Finset.mem_filter,
-            true_and]
-          refine ⟨k, a, ?_, ha⟩
-          rintro ⟨j, hj, hmem⟩
-          rw [ha] at hmem
-          exact absurd (hmin j hmem) (not_le.mpr hj)
-      _ ≤ ∑ k, ((Finset.univ.filter fun a ↦ ¬ old k a).map (φ k)).card :=
-          Finset.card_biUnion_le
-      _ = _ := by simp
-  have hlast : W.card ≤ ∑ k, (Finset.univ.filter fun a ↦ ¬ fut k a).card := by
-    calc W.card ≤ (Finset.univ.biUnion fun k ↦
-          (Finset.univ.filter fun a ↦ ¬ fut k a).map (φ k)).card := by
-          apply Finset.card_le_card
-          intro x hx
-          simp only [W, Finset.mem_biUnion, Finset.mem_univ, Finset.mem_map, true_and] at hx
-          obtain ⟨k₀, a₀, -, rfl⟩ := hx
-          obtain ⟨k, hk, hmax⟩ := Finset.exists_max_image
-            (Finset.univ.filter fun k ↦ φ k₀ a₀ ∈ Set.range (φ k)) r ⟨k₀, by simp⟩
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk hmax
-          obtain ⟨a, ha⟩ := hk
-          simp only [Finset.mem_biUnion, Finset.mem_univ, Finset.mem_map, Finset.mem_filter,
-            true_and]
-          refine ⟨k, a, ?_, ha⟩
-          rintro ⟨j, hj, hmem⟩
-          rw [ha] at hmem
-          exact absurd (hmax j hmem) (not_le.mpr hj)
-      _ ≤ ∑ k, ((Finset.univ.filter fun a ↦ ¬ fut k a).map (φ k)).card :=
-          Finset.card_biUnion_le
-      _ = _ := by simp
+  have hfirst : W.card ≤ ∑ k, (Finset.univ.filter fun a ↦ ¬ old k a).card :=
+    card_biUnion_map_le_sum r φ
+  have hlast : W.card ≤ ∑ k, (Finset.univ.filter fun a ↦ ¬ fut k a).card :=
+    card_biUnion_map_le_sum (OrderDual.toDual ∘ r) φ
   have hsplit : ∀ k, (Finset.univ.filter fun a ↦ ¬ old k a).card +
       (Finset.univ.filter fun a ↦ ¬ fut k a).card +
       (Finset.univ.filter fun a ↦ old k a ∧ fut k a).card =
@@ -575,26 +558,21 @@ private theorem card_isChain_isPaired_le {t u v n L : ℕ} (hn : 0 < n) (hL : 0 
               simp only [Bool.false_eq_true, ↓reduceIte, add_zero, mul_eq_mul_left_iff,
                 OfNat.ofNat_ne_zero, or_false, Nat.add_right_cancel_iff] at h
             all_goals first | omega | exact Prod.ext (Fin.ext h) rfl
-          have hprev : ∀ k : Fin (L' + 1), ∃ k' : Fin (L' + 1),
-              p k.castSucc = p k'.succ ∧ (k.val ≠ 0 → k'.val + 1 = k.val) := by
-            intro k
-            by_cases hk : k.val = 0
-            · refine ⟨Fin.last L', ?_, fun h ↦ absurd hk h⟩
-              have : k = 0 := Fin.ext hk
-              rw [this, Fin.castSucc_zero, Fin.succ_last, hp0]
-            · refine ⟨⟨k.val - 1, by omega⟩, ?_, fun _ ↦ Nat.sub_add_cancel (by omega)⟩
-              congr 1
-              ext
-              simp only [Fin.val_castSucc, Fin.val_succ]
-              omega
-          have hnext : ∀ k : Fin (L' + 1), ∃ k' : Fin (L' + 1),
-              p k.succ = p k'.castSucc ∧ (k.val + 1 < L' + 1 → k'.val = k.val + 1) := by
-            intro k
-            by_cases hk : k.val + 1 < L' + 1
-            · exact ⟨⟨k.val + 1, hk⟩, by congr 1, fun _ ↦ rfl⟩
-            · refine ⟨0, ?_, fun h ↦ absurd h hk⟩
-              have : k = Fin.last L' := Fin.ext (by simp only [Fin.val_last]; omega)
-              rw [this, Fin.succ_last, Fin.castSucc_zero, hp0]
+          have hU : ∀ k b j, chainCopy c (k, b) (U j) ∈ Set.range (chainCopy c (k, !b)) :=
+            fun k b j ↦ ⟨U j, by cases b <;> simp [chainCopy, (hc k).1.1 j, (hc k).2.1 j]⟩
+          have hV : ∀ k j, chainCopy c (k, true) (V j) = chainCopy c (k + 1, false) (V j) := by
+            intro k j
+            have hp : p k.succ = p (k + 1).castSucc := by
+              rcases Fin.eq_castSucc_or_eq_last k with ⟨k, rfl⟩ | rfl
+              · rw [Fin.coeSucc_eq_succ, Fin.succ_castSucc]
+              · rw [Fin.last_add_one, Fin.succ_last, Fin.castSucc_zero, hp0]
+            simp [chainCopy, (hc k).2.2 j, (hc (k + 1)).1.2 j, hp]
+          have hprev : ∀ k j,
+              chainCopy c (k, false) (V j) ∈ Set.range (chainCopy c (k - 1, true)) :=
+            fun k j ↦ ⟨V j, by simpa using hV (k - 1) j⟩
+          have hnext : ∀ k j,
+              chainCopy c (k, true) (V j) ∈ Set.range (chainCopy c (k + 1, false)) :=
+            fun k j ↦ ⟨V j, (hV k j).symm⟩
           have hmain := two_mul_card_add_le α U V r hr (chainCopy c)
             (Finset.univ \ {(0, false), (Fin.last L', true)}) hpair ?_ ?_ ?_
           · have hK : (Finset.univ \ ({(0, false), (Fin.last L', true)} :
@@ -611,44 +589,20 @@ private theorem card_isChain_isPaired_le {t u v n L : ℕ} (hn : 0 < n) (hL : 0 
             rw [hD, hsub']
             rw [ha] at hmain
             nlinarith
-          · rintro ⟨k, b⟩ j
-            refine ⟨(k, !b), by simp, ?_⟩
-            cases b
-            · exact ⟨U j, by simp [chainCopy, (hc k).1.1 j, (hc k).2.1 j]⟩
-            · exact ⟨U j, by simp [chainCopy, (hc k).1.1 j, (hc k).2.1 j]⟩
-          · rintro ⟨k, b⟩ j
-            cases b
-            · obtain ⟨k', hk', -⟩ := hprev k
-              refine ⟨(k', true), by simp, V j, ?_⟩
-              simp [chainCopy, (hc k).1.2 j, (hc k').2.2 j, hk']
-            · obtain ⟨k', hk', -⟩ := hnext k
-              refine ⟨(k', false), by simp, V j, ?_⟩
-              simp [chainCopy, (hc k).2.2 j, (hc k').1.2 j, hk']
-          · rintro ⟨k, b⟩ hx
-            simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert,
-              Finset.mem_singleton, true_and, not_or] at hx
-            cases b
-            · have hk : k.val ≠ 0 := fun h ↦ hx.1 (by simp [Fin.ext_iff, h])
-              obtain ⟨k', hk', hk'v⟩ := hprev k
-              right
-              refine ⟨fun j ↦ ⟨(k, true), by simp [r], U j, ?_⟩, fun j ↦ ⟨(k', true), ?_, V j, ?_⟩⟩
-              · simp [chainCopy, (hc k).1.1 j, (hc k).2.1 j]
-              · simp only [↓reduceIte, Bool.false_eq_true, add_zero, r]
-                omega
-              · simp [chainCopy, (hc k).1.2 j, (hc k').2.2 j, hk']
-            · have hk : k.val + 1 < L' + 1 := by
-                have h1 : k ≠ Fin.last L' := fun h ↦ hx.2 (by simp [h])
-                have h2 := k.isLt
-                have h3 : k.val ≠ L' := fun h ↦ h1 (Fin.ext (by simp [h]))
-                omega
-              obtain ⟨k', hk', hk'v⟩ := hnext k
-              left
-              refine ⟨fun j ↦ ⟨(k, false), by simp [r], U j, ?_⟩,
-                fun j ↦ ⟨(k', false), ?_, V j, ?_⟩⟩
-              · simp [chainCopy, (hc k).1.1 j, (hc k).2.1 j]
-              · simp only [↓reduceIte, Bool.false_eq_true, add_zero, r]
-                omega
-              · simp [chainCopy, (hc k).2.2 j, (hc k').1.2 j, hk']
+          · exact fun ⟨k, b⟩ j ↦ ⟨(k, !b), by simp, hU k b j⟩
+          · rintro ⟨k, _ | _⟩ j
+            · exact ⟨_, by simp, hprev k j⟩
+            · exact ⟨_, by simp, hnext k j⟩
+          · rintro ⟨k, _ | _⟩ hx
+            · have hk : k ≠ 0 := by rintro rfl; simp at hx
+              have hk' := Fin.val_sub_one_of_ne_zero hk
+              have := Fin.val_ne_zero_iff.mpr hk
+              exact .inr ⟨fun j ↦ ⟨_, by simp [r], hU k false j⟩,
+                fun j ↦ ⟨_, by simp [r, hk']; omega, hprev k j⟩⟩
+            · have hk : k ≠ Fin.last L' := by rintro rfl; simp at hx
+              have hk' := Fin.val_add_one_of_lt (Fin.lt_last_iff_ne_last.mpr hk)
+              exact .inl ⟨fun j ↦ ⟨_, by simp [r], hU k true j⟩,
+                fun j ↦ ⟨_, by simp [r, hk']; omega, hnext k j⟩⟩
         · rintro ⟨p, c⟩ hpc ⟨p', c'⟩ hpc' heq
           simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hpc hpc'
           obtain ⟨⟨hp0, hc⟩, -⟩ := hpc

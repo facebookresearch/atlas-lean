@@ -20,20 +20,19 @@ Two facts the sources record with the definition, and which the other pages of t
 
 - [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
 - [Kernel of a homomorphism from a group](../../../../GroupTheory/group-basics/group-homomorphism-kernel.md), in additive notation, for the kernel on geometric points
+- [Nonconstant morphisms of smooth projective curves are surjective with a finite extension of function fields](../../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/function-fields-of-curves/nonconstant-morphisms-of-smooth-projective-curves.md), for the pull-back and the degree
 
 ## Proof depends on
 
-- [The principal polarization of an elliptic curve](../../principal-polarization-of-an-elliptic-curve.md), for the identification of $E(\bar k)$ with $\operatorname{Pic}^0(E_{\bar k})$
+- [Nonconstant morphisms of smooth projective curves are surjective with a finite extension of function fields](../../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/function-fields-of-curves/nonconstant-morphisms-of-smooth-projective-curves.md), for the surjectivity on geometric points
+- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), its item 1, for the homomorphism property
+- [The principal polarization of an elliptic curve](../../principal-polarization-of-an-elliptic-curve.md), its item 1, for an elliptic curve as an abelian variety with the chord-and-tangent law
 
-## Expansion
+## Related topics
 
-- Prove that a nonconstant rational map $\varphi\colon C_1\to C_2$ of smooth projective curves over $k$ is a morphism whose image is Zariski dense in $C_2$ (Galbraith, 2012, Lemma 8.1.3).
-- Prove that for a nonconstant rational map $\varphi\colon C_1\to C_2$ of curves over $k$, the pull-back $\varphi^*\colon k(C_2)\to k(C_1)$, $f\mapsto f\circ\varphi$, is an injective homomorphism of fields (Galbraith, 2012, Lemma 8.1.3 and Theorem 5.5.24).
-- Prove that for a nonconstant rational map $\varphi\colon C_1\to C_2$ of curves over $k$, the function field $k(C_1)$ is a finite extension of its subfield $\varphi^*k(C_2)$ (Galbraith, 2012, Theorem 8.1.5).
-
-A definition, stated in vocabulary that does not yet have pages of its own: morphisms of pointed elliptic curves viewed as smooth projective curves (rather than Weierstrass coefficients and point maps), the injection of function fields $\varphi^*$ that a nonconstant morphism induces, and the finiteness of that extension. Separability of the extension is the notion of the linked page on separable extensions, and the kernel is the kernel of the induced map on geometric points, a group homomorphism written additively.
-
-The two recorded facts need proofs. Surjectivity holds because a nonconstant morphism of smooth projective curves is surjective. The homomorphism property comes from the identification of $E(\bar k)$ with $\operatorname{Pic}^0(E_{\bar k})$: the page on the principal polarization gives the bijection $P\mapsto$ class of $(-P)-(O)$, the negative of the bijection $P\mapsto[P]-[O]$ that Galbraith uses, and either identification transports the group law, since negation is an automorphism of the group; a nonzero isogeny then acts on divisor classes of degree zero by push-forward, which is additive. A good expansion adds pages for morphisms of curves and their function-field degree, for the surjectivity of nonconstant morphisms, and for the compatibility of push-forward of divisor classes with this identification.
+- [The degree of a morphism of curves does not change under extension of the base field](../../../algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/function-fields-of-curves/degree-of-a-morphism-of-curves-under-extension-of-the-base-field.md): the degree with function fields over $k$.
+- [The pullback of functions along a nonzero isogeny](pullback.md), [The function field extension of an isogeny is finite](../finite-dimensional-field-range-pullback.md) and [The degree of an isogeny](degree.md): the same notions for Weierstrass
+  curves over a field, with the function fields over that field.
 
 ## Sources
 

@@ -49,9 +49,22 @@ universe u
 
 variable {ι : Type u}
 
--- A strict backward-induction profile: at every decision node, reached or not, the chosen action
--- gives the node's owner a strictly larger payoff than every other action, each action valued by
--- the payoff of its subtree under the profile.
+/-- **Strict backward-induction profile.** In a finite perfect-information game tree, whose
+nodes are leaves with a payoff for each player, decision nodes, each owned by one player, and
+chance nodes, a pure strategy profile $\sigma$ is a strict backward-induction profile when, at
+every decision node, reached or not, the action chosen by $\sigma$ gives the node's owner a
+strictly larger payoff than every other action, each action valued by the owner's expected payoff
+from its subtree when play follows $\sigma$ there and each chance node draws its children with its
+probabilities. Chance nodes impose no condition of their own.
+
+Allowing chance nodes is introduced here; the page's trees have none.
+
+Source: as stated on the repository page
+`uniqueness-of-the-subgame-perfect-equilibrium-without-continuation-ties.md` in the folder
+`extensive-form-and-sequence-form/perfect-information-refinements/` of
+`graph/roadmap/GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/`, which credits
+Martin J. Osborne, *An Introduction to Game Theory*, Oxford University Press, 2004 (Section 5.5,
+p. 170 and Proposition 172.1), and gives no full reference for it (not read; unverified). -/
 def IsStrictBackwardInduction : (t : PerfectInfoChanceGame ι) → (∀ i, Strategy t i) → Prop
   | leaf _, _ => True
   | node j child, σ =>

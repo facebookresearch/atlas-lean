@@ -13,3 +13,6 @@
 - [Space of circular split networks](space-of-circular-split-networks/README.md)
 - [Tropical PCA of phylogenetic tree spaces](tropical-pca-of-phylogenetic-tree-spaces/README.md)
 - [Phylogenetic Tree Space](phylogenetic-tree-space/README.md)
+- [Splits that a further element separates](splits-that-a-further-element-separates.md)
+- [Sides of compatible splits that isolate different elements are disjoint](sides-of-compatible-splits-that-isolate-elements.md)
+- [A weight-independent exchange for compatible split diversity](exchange-for-compatible-split-diversity.md)

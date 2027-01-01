@@ -27,3 +27,11 @@ example :
       (fun x ↦ x ^ 3 / (3 * Real.exp γ * L x) * (1 - γ / L x)) := by
   obtain ⟨_, _, hsum, hlast, hcount⟩ := sum_pow_cyclicNumbers_isEquivalent 2 (by decide)
   convert (hsum.trans hlast).trans hcount using 1; norm_num
+
+-- The levels share a factor, and 3 is a unit only at the first level.
+open DirichletCharacter in
+example (f : DirichletCharacter ℂ 4) (g : DirichletCharacter ℂ 6) :
+    (changeLevel (Nat.dvd_mul_right 4 6) f * changeLevel (Nat.dvd_mul_left 6 4) g)
+      (3 : ℕ) = 0 := by
+  rw [CyclicPowerSums.prodChar_apply, MulChar.map_nonunit g
+    (mt (ZMod.isUnit_iff_coprime 3 6).mp (by decide)), mul_zero]

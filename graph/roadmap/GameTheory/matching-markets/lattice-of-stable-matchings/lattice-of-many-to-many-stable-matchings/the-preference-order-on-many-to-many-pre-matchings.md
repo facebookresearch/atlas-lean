@@ -1,6 +1,6 @@
 # The preference order on many-to-many pre-matchings
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market, for [pre-matchings](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md) $\nu, \nu'$ put $\nu' \le \nu$ if every firm has $\nu(f) \mathrel{R(f)} \nu'(f)$ and every worker has $\nu'(w) \mathrel{R(w)} \nu(w)$. Moving up makes every firm weakly better off and every worker weakly worse off, now in the agents' own preferences.
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md), for [pre-matchings](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/pre-matching.md) $\nu, \nu'$ put $\nu' \le \nu$ if every firm has $\nu(f) \mathrel{R(f)} \nu'(f)$ and every worker has $\nu'(w) \mathrel{R(w)} \nu(w)$. Moving up makes every firm weakly better off and every worker weakly worse off, now in the agents' own preferences.
 
 For each agent $a$, $R(a)$ is the total order obtained by adjoining equality to the strict preference $P(a)$ over sets. Thus $A \mathrel{R(a)} D$ if and only if $A = D$ or $A \mathrel{P(a)} D$. A pre-matching is *acceptable* if every agent weakly prefers its assigned set to $\emptyset$.
 
@@ -10,7 +10,8 @@ The source's claims beyond the statement above. Echenique and Oviedo note that t
 
 ## Depends on
 
-- [The fixed-point operator of many-to-many matching](../../many-to-many-stability/the-fixed-point-operator-of-many-to-many-matching.md)
+- [Many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md)
+- [Many-to-many pre-matchings](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/pre-matching.md)
 
 ## Proof depends on
 

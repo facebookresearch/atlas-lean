@@ -414,29 +414,23 @@ private lemma cf_clique_priv {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     (hcf : cfClawFreeOn G S) :
     (∀ a ∈ cfPrivA G S u v, ∀ b ∈ cfPrivA G S u v, a ≠ b → G.Adj a b) ∧
     (∀ a ∈ cfPrivB G S u v, ∀ b ∈ cfPrivB G S u v, a ≠ b → G.Adj a b) := by
-  constructor
-  · intro a ha b hb hne
+  have h : ∀ p ∈ S, ∀ q ∈ S, G.Adj p q →
+      ∀ a ∈ cfPrivA G S p q, ∀ b ∈ cfPrivA G S p q, a ≠ b → G.Adj a b := by
+    intro p hp q hq hpq a ha b hb hne
     simp only [cfPrivA, Finset.mem_filter] at ha hb
-    obtain ⟨haS, haua, hanv, hnva⟩ := ha
-    obtain ⟨hbS, hub, hbnv, hnvb⟩ := hb
-    by_contra hnab
-    have h := hcf u hu v hv a haS b hbS hadj haua hub
-      hanv.symm hbnv.symm hne
-    rcases h with h1 | h1 | h1
-    · exact hnva h1
-    · exact hnvb h1
-    · exact hnab h1
-  · intro a ha b hb hne
-    simp only [cfPrivB, Finset.mem_filter] at ha hb
-    obtain ⟨haS, hava, hanu, hnua⟩ := ha
-    obtain ⟨hbS, hvb, hbnu, hnub⟩ := hb
-    by_contra hnab
-    have h := hcf v hv u hu a haS b hbS hadj.symm hava hvb
-      hanu.symm hbnu.symm hne
-    rcases h with h1 | h1 | h1
-    · exact hnua h1
-    · exact hnub h1
-    · exact hnab h1
+    obtain ⟨haS, hpa, haq, hqa⟩ := ha
+    obtain ⟨hbS, hpb, hbq, hqb⟩ := hb
+    rcases hcf p hp q hq a haS b hbS hpq hpa hpb haq.symm hbq.symm hne with h | h | h
+    exacts [absurd h hqa, absurd h hqb, h]
+  exact ⟨h u hu v hv hadj, h v hv u hu hadj.symm⟩
+
+/-- If `v` is adjacent to `c`, then erasing `c` from `S` does not change `cfDel G S v`. -/
+private lemma cf_del_erase {V : Type*} [DecidableEq V] (G : SimpleGraph V) (S : Finset V)
+    {v c : V} (hadj : G.Adj v c) : cfDel G (S.erase c) v = cfDel G S v := by
+  ext x
+  have hx : x = c → G.Adj v x := fun h => h ▸ hadj
+  simp only [cfDel, Finset.mem_filter, Finset.mem_erase]
+  tauto
 
 /-- Expansion of `cfZ` along a clique. -/
 private lemma cf_clique_expansion {V : Type*} [DecidableEq V] (G : SimpleGraph V)
@@ -470,24 +464,9 @@ private lemma cf_clique_expansion {V : Type*} [DecidableEq V] (G : SimpleGraph V
       ext x
       simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_insert]
       tauto
-    have hdel : ∀ c' ∈ C0, cfDel G (S.erase c) c' = cfDel G S c' := by
-      intro c' hc'
-      have hcc' : c ≠ c' := fun heq => hc0 (heq ▸ hc')
-      have hadj : G.Adj c c' :=
-        hclique c (Finset.mem_insert_self c C0) c' (Finset.mem_insert_of_mem hc') hcc'
-      ext x
-      simp only [cfDel, Finset.mem_filter]
-      constructor
-      · rintro ⟨hxE, hne2, hnadj⟩
-        exact ⟨Finset.mem_of_mem_erase hxE, hne2, hnadj⟩
-      · rintro ⟨hxS, hne2, hnadj⟩
-        refine ⟨?_, hne2, hnadj⟩
-        rw [Finset.mem_erase]
-        refine ⟨?_, hxS⟩
-        intro heq
-        apply hnadj
-        rw [heq]
-        exact hadj.symm
+    have hdel : ∀ c' ∈ C0, cfDel G (S.erase c) c' = cfDel G S c' := fun c' hc' =>
+      cf_del_erase G S (hclique c' (Finset.mem_insert_of_mem hc') c
+        (Finset.mem_insert_self c C0) (fun heq => hc0 (heq ▸ hc')))
     rw [hN1, hIH, hsdiff]
     have hsum : (∑ c' ∈ C0, (w c' : ℂ) * z * cfZ G w (cfDel G (S.erase c) c') z) =
         (∑ c' ∈ C0, (w c' : ℂ) * z * cfZ G w (cfDel G S c') z) :=
@@ -534,73 +513,45 @@ private lemma cf_contract_disjoint {V : Type*} [DecidableEq V] (G : SimpleGraph 
     Disjoint (cfR G S u v) (cfPrivA G S u v) ∧
     Disjoint (cfR G S u v) (cfPrivB G S u v) := by
   classical
-  have hAB : Disjoint (cfPrivA G S u v) (cfPrivB G S u v) := by
-    rw [Finset.disjoint_left]
-    intro x hxA hxB
-    rw [cf_mem_privA] at hxA
-    rw [cf_mem_privB] at hxB
-    obtain ⟨-, -, -, hnAdjV⟩ := hxA
-    obtain ⟨-, hAdjV, -, -⟩ := hxB
-    exact hnAdjV hAdjV
-  have hRA : Disjoint (cfR G S u v) (cfPrivA G S u v) := by
-    rw [Finset.disjoint_left]
-    intro x hxR hxA
-    rw [cf_mem_R] at hxR
-    rw [cf_mem_privA] at hxA
-    obtain ⟨-, ⟨⟨-, hnAdjU⟩, -⟩⟩ := hxR
-    obtain ⟨-, hAdjU, -, -⟩ := hxA
-    exact hnAdjU hAdjU
-  have hRB : Disjoint (cfR G S u v) (cfPrivB G S u v) := by
-    rw [Finset.disjoint_left]
-    intro x hxR hxB
-    rw [cf_mem_R] at hxR
-    rw [cf_mem_privB] at hxB
-    obtain ⟨-, -, ⟨-, hnAdjV⟩⟩ := hxR
-    obtain ⟨-, hAdjV, -, -⟩ := hxB
-    exact hnAdjV hAdjV
-  exact ⟨hAB, hRA, hRB⟩
+  simp only [Finset.disjoint_left, cf_mem_R, cf_mem_privA, cf_mem_privB]
+  refine ⟨?_, ?_, ?_⟩ <;> tauto
 
 /-- The contracted set is a strict subset missing `u` and `v`. -/
 private lemma cf_contract_ssubset {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     (S : Finset V) (u v : V) (hu : u ∈ S) :
     u ∉ cfS' G S u v ∧ v ∉ cfS' G S u v ∧ cfS' G S u v ⊆ S ∧ cfS' G S u v ⊂ S := by
   classical
-  have hsub : cfS' G S u v ⊆ S := by
-    intro x hx
-    rw [cf_mem_S'] at hx
-    obtain ((hR | hA) | hB) := hx
-    · rw [cf_mem_R] at hR
-      exact hR.1
-    · rw [cf_mem_privA] at hA
-      exact hA.1
-    · rw [cf_mem_privB] at hB
-      exact hB.1
-  have hnu : u ∉ cfS' G S u v := by
-    intro hu'
-    rw [cf_mem_S'] at hu'
-    obtain ((hR | hA) | hB) := hu'
-    · rw [cf_mem_R] at hR
-      exact hR.2.1.1 rfl
-    · rw [cf_mem_privA] at hA
-      exact G.ne_of_adj hA.2.1 rfl
-    · rw [cf_mem_privB] at hB
-      exact hB.2.2.1 rfl
-  have hnv : v ∉ cfS' G S u v := by
-    intro hv'
-    rw [cf_mem_S'] at hv'
-    obtain ((hR | hA) | hB) := hv'
-    · rw [cf_mem_R] at hR
-      exact hR.2.2.1 rfl
-    · rw [cf_mem_privA] at hA
-      exact hA.2.2.1 rfl
-    · rw [cf_mem_privB] at hB
-      exact G.ne_of_adj hB.2.1 rfl
-  have hss : cfS' G S u v ⊂ S := by
-    rw [Finset.ssubset_iff_subset_ne]
-    refine ⟨hsub, fun heq => hnu ?_⟩
-    rw [heq]
-    exact hu
-  exact ⟨hnu, hnv, hsub, hss⟩
+  have hmem := cf_mem_S' G S u v
+  simp only [cf_mem_R, cf_mem_privA, cf_mem_privB] at hmem
+  have hsub : cfS' G S u v ⊆ S := fun x hx => by
+    have h := (hmem x).mp hx
+    tauto
+  have hnu : u ∉ cfS' G S u v := by simp [hmem]
+  have hnv : v ∉ cfS' G S u v := by simp [hmem]
+  exact ⟨hnu, hnv, hsub, (Finset.ssubset_iff_of_subset hsub).mpr ⟨u, hu, hnu⟩⟩
+
+/-- Joining two cliques makes their union a clique, preserves all edges and adds
+no edges incident to a set disjoint from both. -/
+private lemma cf_contract_adjacency {V : Type*} [decEq : DecidableEq V] (G : SimpleGraph V)
+    {A B R : Finset V} (hA : ∀ x ∈ A, ∀ y ∈ A, x ≠ y → G.Adj x y)
+    (hB : ∀ x ∈ B, ∀ y ∈ B, x ≠ y → G.Adj x y) (hRA : Disjoint R A) (hRB : Disjoint R B) :
+    (∀ x ∈ A ∪ B, ∀ y ∈ A ∪ B, x ≠ y → (cfContract G A B).Adj x y) ∧
+    (∀ x y, ¬ (cfContract G A B).Adj x y → ¬ G.Adj x y) ∧
+    (∀ x y, x ∈ R ∨ y ∈ R → (cfContract G A B).Adj x y → G.Adj x y) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro x hx y hy hne
+    rw [Finset.mem_union] at hx hy
+    rw [cfContract, SimpleGraph.sup_adj, SimpleGraph.fromRel_adj]
+    rcases hx with hxA | hxB <;> rcases hy with hyA | hyB
+    · exact Or.inl (hA x hxA y hyA hne)
+    · exact Or.inr ⟨hne, Or.inl ⟨hxA, hyB⟩⟩
+    · exact Or.inr ⟨hne, Or.inr ⟨hyA, hxB⟩⟩
+    · exact Or.inl (hB x hxB y hyB hne)
+  · intro x y hn hxy
+    exact hn ((SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl hxy))
+  · rintro x y (hx | hy)
+    · simp [cfContract, Finset.disjoint_left.mp hRA hx, Finset.disjoint_left.mp hRB hx]
+    · simp [cfContract, Finset.disjoint_left.mp hRA hy, Finset.disjoint_left.mp hRB hy]
 
 /-- The contracted graph is claw-free on the contracted set. -/
 private lemma cf_contract_clawFreeOn {V : Type*} [DecidableEq V] (G : SimpleGraph V)
@@ -611,39 +562,7 @@ private lemma cf_contract_clawFreeOn {V : Type*} [DecidableEq V] (G : SimpleGrap
   have hSsub : cfS' G S u v ⊆ S := (cf_contract_ssubset G S u v hu).2.2.1
   obtain ⟨hdisjAB, hdisjRA, hdisjRB⟩ := cf_contract_disjoint G S u v
   obtain ⟨hclA, hclB⟩ := cf_clique_priv G S u v hu hv hadj hcf
-  have hcliqueAB : ∀ x ∈ cfPrivA G S u v ∪ cfPrivB G S u v,
-      ∀ y ∈ cfPrivA G S u v ∪ cfPrivB G S u v, x ≠ y →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y := by
-    intro x hx y hy hne
-    rw [Finset.mem_union] at hx hy
-    rcases hx with hxA | hxB <;> rcases hy with hyA | hyB
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl (hclA x hxA y hyA hne))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inr
-        ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inl ⟨hxA, hyB⟩⟩))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inr
-        ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inr ⟨hyA, hxB⟩⟩))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl (hclB x hxB y hyB hne))
-  have hGofG' : ∀ x y,
-      ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y →
-      ¬ G.Adj x y := by
-    intro x y hnn hadj2
-    exact hnn ((SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl hadj2))
-  have hGR : ∀ c w, (c ∈ cfR G S u v ∨ w ∈ cfR G S u v) →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c w → G.Adj c w := by
-    intro c w hR hcw
-    have hcw' := (SimpleGraph.sup_adj _ _ _ _).mp hcw
-    rcases hcw' with h | h
-    · exact h
-    · rw [SimpleGraph.fromRel_adj] at h
-      obtain ⟨hne, hnew | hnew⟩ := h
-      · obtain ⟨hcA, hwB⟩ := hnew
-        rcases hR with hcR | hwR
-        · exact absurd hcA (Finset.disjoint_left.mp hdisjRA hcR)
-        · exact absurd hwB (Finset.disjoint_left.mp hdisjRB hwR)
-      · obtain ⟨hwA, hcB⟩ := hnew
-        rcases hR with hcR | hwR
-        · exact absurd hcB (Finset.disjoint_left.mp hdisjRB hcR)
-        · exact absurd hwA (Finset.disjoint_left.mp hdisjRA hwR)
+  obtain ⟨hcliqueAB, hGofG', hGR⟩ := cf_contract_adjacency G hclA hclB hdisjRA hdisjRB
   have hABmem : ∀ x ∈ cfS' G S u v, x ∉ cfR G S u v →
       x ∈ cfPrivA G S u v ∪ cfPrivB G S u v := by
     intro x hx hxR
@@ -652,72 +571,23 @@ private lemma cf_contract_clawFreeOn {V : Type*} [DecidableEq V] (G : SimpleGrap
     · exact absurd hxR' hxR
     · exact Finset.mem_union_left _ hxA
     · exact Finset.mem_union_right _ hxB
-  have hlpR : ∀ c a b d, c ∈ cfR G S u v → a ∈ cfS' G S u v → b ∈ cfS' G S u v →
-      d ∈ cfS' G S u v →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c a →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c b →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c d →
-      a ≠ b → a ≠ d → b ≠ d →
-      ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj a b →
-      ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj a d →
-      ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj b d → False := by
-    intro c a b d hcR haS hbS hdS hca hcb hcd hab had hbd nab nad nbd
-    obtain ⟨hcS, -⟩ := (cf_mem_R G S u v c).mp hcR
-    have gca := hGR c a (Or.inl hcR) hca
-    have gcb := hGR c b (Or.inl hcR) hcb
-    have gcd := hGR c d (Or.inl hcR) hcd
-    have h := hcf c hcS a (hSsub haS) b (hSsub hbS) d (hSsub hdS)
-      gca gcb gcd hab had hbd
-    rcases h with h | h | h
-    · exact hGofG' a b nab h
-    · exact hGofG' a d nad h
-    · exact hGofG' b d nbd h
-  have hlpA : ∀ c x y, c ∈ cfPrivA G S u v → x ∈ cfR G S u v → y ∈ cfR G S u v →
-      x ≠ y →
+  have hlp : ∀ c x y, c ∈ cfPrivA G S u v ∪ cfPrivB G S u v → x ∈ cfR G S u v →
+      y ∈ cfR G S u v → x ≠ y →
       (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c x →
       (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c y →
       ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y → False := by
-    intro c x y hcA hxR hyR hxy hcx hcy hnxy
-    have hxRm : x ∈ cfR G S u v := hxR
-    have hyRm : y ∈ cfR G S u v := hyR
-    rw [cf_mem_privA] at hcA
+    intro c x y hc hxR hyR hxy hcx hcy hnxy
+    have hcx := hGR c x (Or.inr hxR) hcx
+    have hcy := hGR c y (Or.inr hyR) hcy
     rw [cf_mem_R] at hxR hyR
-    obtain ⟨hcS, hcuAdj, -, -⟩ := hcA
-    obtain ⟨hxS, ⟨⟨hxneU, hxnAdjU⟩, -⟩⟩ := hxR
-    obtain ⟨hyS, ⟨⟨hyneU, hynAdjU⟩, -⟩⟩ := hyR
-    have hcu : G.Adj c u := hcuAdj.symm
-    have hcx := hGR c x (Or.inr hxRm) hcx
-    have hcy := hGR c y (Or.inr hyRm) hcy
-    have hux : u ≠ x := fun heq => hxneU heq.symm
-    have huy : u ≠ y := fun heq => hyneU heq.symm
-    have h := hcf c hcS u hu x hxS y hyS hcu hcx hcy hux huy hxy
-    rcases h with h | h | h
-    · exact hxnAdjU h
-    · exact hynAdjU h
-    · exact hGofG' x y hnxy h
-  have hlpB : ∀ c x y, c ∈ cfPrivB G S u v → x ∈ cfR G S u v → y ∈ cfR G S u v →
-      x ≠ y →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c x →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c y →
-      ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y → False := by
-    intro c x y hcB hxR hyR hxy hcx hcy hnxy
-    have hxRm : x ∈ cfR G S u v := hxR
-    have hyRm : y ∈ cfR G S u v := hyR
-    rw [cf_mem_privB] at hcB
-    rw [cf_mem_R] at hxR hyR
-    obtain ⟨hcS, hcvAdj, -, -⟩ := hcB
-    obtain ⟨hxS, -, hxneV, hxnAdjV⟩ := hxR
-    obtain ⟨hyS, -, hyneV, hynAdjV⟩ := hyR
-    have hcv : G.Adj c v := hcvAdj.symm
-    have hcx := hGR c x (Or.inr hxRm) hcx
-    have hcy := hGR c y (Or.inr hyRm) hcy
-    have hvx : v ≠ x := fun heq => hxneV heq.symm
-    have hvy : v ≠ y := fun heq => hyneV heq.symm
-    have h := hcf c hcS v hv x hxS y hyS hcv hcx hcy hvx hvy hxy
-    rcases h with h | h | h
-    · exact hxnAdjV h
-    · exact hynAdjV h
-    · exact hGofG' x y hnxy h
+    obtain ⟨hxS, ⟨hxu, hux⟩, hxv, hvx⟩ := hxR
+    obtain ⟨hyS, ⟨hyu, huy⟩, hyv, hvy⟩ := hyR
+    rw [Finset.mem_union, cf_mem_privA, cf_mem_privB] at hc
+    rcases hc with ⟨hcS, huc, -, -⟩ | ⟨hcS, hvc, -, -⟩
+    · rcases hcf c hcS u hu x hxS y hyS huc.symm hcx hcy hxu.symm hyu.symm hxy with h | h | h
+      exacts [hux h, huy h, hGofG' x y hnxy h]
+    · rcases hcf c hcS v hv x hxS y hyS hvc.symm hcx hcy hxv.symm hyv.symm hxy with h | h | h
+      exacts [hvx h, hvy h, hGofG' x y hnxy h]
   intro c hcS a haS b hbS d hdS hca hcb hcd hab had hbd
   by_contra hcon
   rw [not_or, not_or] at hcon
@@ -741,21 +611,16 @@ private lemma cf_contract_clawFreeOn {V : Type*} [DecidableEq V] (G : SimpleGrap
       · have haAB := hABmem a haS haR
         have hbAB := hABmem b hbS hbR
         exact nab (hcliqueAB a haAB b hbAB hab)
-  have hcU : c ∈ cfS' G S u v := hcS
-  rw [cf_mem_S'] at hcU
-  rcases hpair with ⟨hxR, hyR⟩ | ⟨hxR, hyR⟩ | ⟨hxR, hyR⟩
-  · obtain ((hcR | hcA) | hcB) := hcU
-    · exact hlpR c a b d hcR haS hbS hdS hca hcb hcd hab had hbd nab nad nbd
-    · exact hlpA c a b hcA hxR hyR hab hca hcb nab
-    · exact hlpB c a b hcB hxR hyR hab hca hcb nab
-  · obtain ((hcR | hcA) | hcB) := hcU
-    · exact hlpR c a b d hcR haS hbS hdS hca hcb hcd hab had hbd nab nad nbd
-    · exact hlpA c a d hcA hxR hyR had hca hcd nad
-    · exact hlpB c a d hcB hxR hyR had hca hcd nad
-  · obtain ((hcR | hcA) | hcB) := hcU
-    · exact hlpR c a b d hcR haS hbS hdS hca hcb hcd hab had hbd nab nad nbd
-    · exact hlpA c b d hcA hxR hyR hbd hcb hcd nbd
-    · exact hlpB c b d hcB hxR hyR hbd hcb hcd nbd
+  by_cases hcR : c ∈ cfR G S u v
+  · rcases hcf c (hSsub hcS) a (hSsub haS) b (hSsub hbS) d (hSsub hdS)
+      (hGR c a (Or.inl hcR) hca) (hGR c b (Or.inl hcR) hcb) (hGR c d (Or.inl hcR) hcd)
+      hab had hbd with h | h | h
+    exacts [hGofG' a b nab h, hGofG' a d nad h, hGofG' b d nbd h]
+  · have hcAB := hABmem c hcS hcR
+    rcases hpair with ⟨hxR, hyR⟩ | ⟨hxR, hyR⟩ | ⟨hxR, hyR⟩
+    · exact hlp c a b hcAB hxR hyR hab hca hcb nab
+    · exact hlp c a d hcAB hxR hyR had hca hcd nad
+    · exact hlp c b d hcAB hxR hyR hbd hcb hcd nbd
 
 /-- Membership in `cfDel` is the defining conjunction. -/
 private lemma cf_mem_del {V : Type*} [DecidableEq V] (G : SimpleGraph V)
@@ -764,6 +629,23 @@ private lemma cf_mem_del {V : Type*} [DecidableEq V] (G : SimpleGraph V)
   classical
   unfold cfDel
   rw [Finset.mem_filter]
+
+/-- If `A` is a clique disjoint from `R`, then `cfZ` over `R ∪ A` is `cfZ` over `R` plus, for each
+`a ∈ A`, the term `w a * z` times `cfZ` over `cfDel G R a`. -/
+private lemma cf_union_clique_expansion {V : Type*} [DecidableEq V] (G : SimpleGraph V)
+    (w : V → ℝ) {R A : Finset V} (hRA : Disjoint R A)
+    (hclique : ∀ a ∈ A, ∀ b ∈ A, a ≠ b → G.Adj a b) (z : ℂ) :
+    cfZ G w (R ∪ A) z =
+      cfZ G w R z + ∑ a ∈ A, (w a : ℂ) * z * cfZ G w (cfDel G R a) z := by
+  rw [cf_clique_expansion G w (R ∪ A) A Finset.subset_union_right hclique z,
+    Finset.union_sdiff_cancel_right hRA]
+  refine congrArg _ (Finset.sum_congr rfl fun a ha => ?_)
+  have hdel : cfDel G (R ∪ A) a = cfDel G R a := by
+    ext x
+    have hx := hclique a ha x
+    simp only [cf_mem_del, Finset.mem_union]
+    grind
+  rw [hdel]
 
 /-- Contraction identity, plus positivity of the rescaled weight. -/
 private lemma cf_contract_identity {V : Type*} [DecidableEq V] (G : SimpleGraph V)
@@ -778,336 +660,48 @@ private lemma cf_contract_identity {V : Type*} [DecidableEq V] (G : SimpleGraph 
   obtain ⟨hdisjAB, hdisjRA, hdisjRB⟩ := cf_contract_disjoint G S u v
   obtain ⟨hclA, hclB⟩ := cf_clique_priv G S u v hu hv hadj hcf
   have hSsub : cfS' G S u v ⊆ S := (cf_contract_ssubset G S u v hu).2.2.1
-  have hstpos : 0 < s + t := add_pos hs ht
   have hDelU : cfDel G S u = cfR G S u v ∪ cfPrivB G S u v := by
     ext x
-    rw [cf_mem_del, Finset.mem_union]
-    constructor
-    · rintro ⟨hxS, hxneU, hxnAdjU⟩
-      by_cases hxAdjV : G.Adj v x
-      · exact Or.inr ((cf_mem_privB G S u v x).mpr ⟨hxS, hxAdjV, hxneU, hxnAdjU⟩)
-      · have hxneV : x ≠ v := by
-          intro heq
-          apply hxnAdjU
-          rw [heq]
-          exact hadj
-        exact Or.inl ((cf_mem_R G S u v x).mpr
-          ⟨hxS, ⟨hxneU, hxnAdjU⟩, ⟨hxneV, hxAdjV⟩⟩)
-    · rintro (hR | hB)
-      · rw [cf_mem_R] at hR
-        obtain ⟨hxS, ⟨⟨hxneU, hxnAdjU⟩, -⟩⟩ := hR
-        exact ⟨hxS, hxneU, hxnAdjU⟩
-      · rw [cf_mem_privB] at hB
-        obtain ⟨hxS, -, hxneU, hxnAdjU⟩ := hB
-        exact ⟨hxS, hxneU, hxnAdjU⟩
+    have hx : x = v → G.Adj u x := fun h => h ▸ hadj
+    simp only [cf_mem_del, Finset.mem_union, cf_mem_R, cf_mem_privB]
+    tauto
   have hDelV : cfDel G S v = cfR G S u v ∪ cfPrivA G S u v := by
     ext x
-    rw [cf_mem_del, Finset.mem_union]
-    constructor
-    · rintro ⟨hxS, hxneV, hxnAdjV⟩
-      by_cases hxAdjU : G.Adj u x
-      · exact Or.inr ((cf_mem_privA G S u v x).mpr ⟨hxS, hxAdjU, hxneV, hxnAdjV⟩)
-      · have hxneU : x ≠ u := by
-          intro heq
-          apply hxnAdjV
-          rw [heq]
-          exact hadj.symm
-        exact Or.inl ((cf_mem_R G S u v x).mpr
-          ⟨hxS, ⟨hxneU, hxAdjU⟩, ⟨hxneV, hxnAdjV⟩⟩)
-    · rintro (hR | hA)
-      · rw [cf_mem_R] at hR
-        obtain ⟨hxS, -, hxneV, hxnAdjV⟩ := hR
-        exact ⟨hxS, hxneV, hxnAdjV⟩
-      · rw [cf_mem_privA] at hA
-        obtain ⟨hxS, -, hxneV, hxnAdjV⟩ := hA
-        exact ⟨hxS, hxneV, hxnAdjV⟩
-  have hsdB : (cfR G S u v ∪ cfPrivB G S u v) \ cfPrivB G S u v = cfR G S u v := by
-    ext x
-    simp only [Finset.mem_sdiff, Finset.mem_union]
-    constructor
-    · rintro ⟨h | h, hnB⟩
-      · exact h
-      · exact absurd h hnB
-    · intro hxR
-      exact ⟨Or.inl hxR, Finset.disjoint_left.mp hdisjRB hxR⟩
-  have hsdA : (cfR G S u v ∪ cfPrivA G S u v) \ cfPrivA G S u v = cfR G S u v := by
-    ext x
-    simp only [Finset.mem_sdiff, Finset.mem_union]
-    constructor
-    · rintro ⟨h | h, hnA⟩
-      · exact h
-      · exact absurd h hnA
-    · intro hxR
-      exact ⟨Or.inl hxR, Finset.disjoint_left.mp hdisjRA hxR⟩
-  have hsdAB : cfS' G S u v \ (cfPrivA G S u v ∪ cfPrivB G S u v) = cfR G S u v := by
-    ext x
-    simp only [Finset.mem_sdiff, Finset.mem_union, cf_mem_S']
-    constructor
-    · rintro ⟨(hR | hA) | hB, hnAB⟩
-      · exact hR
-      · exact absurd (Or.inl hA) hnAB
-      · exact absurd (Or.inr hB) hnAB
-    · intro hxR
-      exact ⟨Or.inl (Or.inl hxR),
-        not_or.mpr ⟨Finset.disjoint_left.mp hdisjRA hxR,
-          Finset.disjoint_left.mp hdisjRB hxR⟩⟩
-  have hdelRB : ∀ b ∈ cfPrivB G S u v,
-      cfDel G (cfR G S u v ∪ cfPrivB G S u v) b = cfDel G (cfR G S u v) b := by
-    intro b hbB
-    ext x
-    rw [cf_mem_del, cf_mem_del, Finset.mem_union]
-    constructor
-    · rintro ⟨hR | hB, hxne, hxnadj⟩
-      · exact ⟨hR, hxne, hxnadj⟩
-      · exfalso
-        exact hxnadj (hclB b hbB x hB (Ne.symm hxne))
-    · rintro ⟨hR, hxne, hxnadj⟩
-      exact ⟨Or.inl hR, hxne, hxnadj⟩
-  have hdelRA : ∀ a ∈ cfPrivA G S u v,
-      cfDel G (cfR G S u v ∪ cfPrivA G S u v) a = cfDel G (cfR G S u v) a := by
-    intro a haA
-    ext x
-    rw [cf_mem_del, cf_mem_del, Finset.mem_union]
-    constructor
-    · rintro ⟨hR | hA, hxne, hxnadj⟩
-      · exact ⟨hR, hxne, hxnadj⟩
-      · exfalso
-        exact hxnadj (hclA a haA x hA (Ne.symm hxne))
-    · rintro ⟨hR, hxne, hxnadj⟩
-      exact ⟨Or.inl hR, hxne, hxnadj⟩
-  have hBsub : cfPrivB G S u v ⊆ cfR G S u v ∪ cfPrivB G S u v :=
-    fun x hx => Finset.mem_union.mpr (Or.inr hx)
-  have hAsub : cfPrivA G S u v ⊆ cfR G S u v ∪ cfPrivA G S u v :=
-    fun x hx => Finset.mem_union.mpr (Or.inr hx)
-  have hexpB := cf_clique_expansion G w
-    (cfR G S u v ∪ cfPrivB G S u v) (cfPrivB G S u v) hBsub hclB z
-  have eBsum : (∑ b ∈ cfPrivB G S u v, (w b : ℂ) * z *
-      cfZ G w (cfDel G (cfR G S u v ∪ cfPrivB G S u v) b) z) =
-      (∑ b ∈ cfPrivB G S u v, (w b : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) b) z) :=
-    Finset.sum_congr rfl (fun b hb => by rw [hdelRB b hb])
-  have hexpB' : cfZ G w (cfR G S u v ∪ cfPrivB G S u v) z = cfZ G w (cfR G S u v) z +
-      (∑ b ∈ cfPrivB G S u v, (w b : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) b) z) := by
-    rw [hexpB, hsdB, eBsum]
-  have hexpA := cf_clique_expansion G w
-    (cfR G S u v ∪ cfPrivA G S u v) (cfPrivA G S u v) hAsub hclA z
-  have eAsum : (∑ a ∈ cfPrivA G S u v, (w a : ℂ) * z *
-      cfZ G w (cfDel G (cfR G S u v ∪ cfPrivA G S u v) a) z) =
-      (∑ a ∈ cfPrivA G S u v, (w a : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) a) z) :=
-    Finset.sum_congr rfl (fun a ha => by rw [hdelRA a ha])
-  have hexpA' : cfZ G w (cfR G S u v ∪ cfPrivA G S u v) z = cfZ G w (cfR G S u v) z +
-      (∑ a ∈ cfPrivA G S u v, (w a : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) a) z) := by
-    rw [hexpA, hsdA, eAsum]
-  have hcliqueAB : ∀ x ∈ cfPrivA G S u v ∪ cfPrivB G S u v,
-      ∀ y ∈ cfPrivA G S u v ∪ cfPrivB G S u v, x ≠ y →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y := by
-    intro x hx y hy hne
-    rw [Finset.mem_union] at hx hy
-    rcases hx with hxA | hxB <;> rcases hy with hyA | hyB
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl (hclA x hxA y hyA hne))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inr
-        ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inl ⟨hxA, hyB⟩⟩))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inr
-        ((SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inr ⟨hyA, hxB⟩⟩))
-    · exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl (hclB x hxB y hyB hne))
-  have hGofG' : ∀ x y,
-      ¬ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj x y →
-      ¬ G.Adj x y := by
-    intro x y hnn hadj2
-    exact hnn ((SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl hadj2))
-  have hGR : ∀ c w, (c ∈ cfR G S u v ∨ w ∈ cfR G S u v) →
-      (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)).Adj c w → G.Adj c w := by
-    intro c w hR hcw
-    have hcw' := (SimpleGraph.sup_adj _ _ _ _).mp hcw
-    rcases hcw' with h | h
-    · exact h
-    · rw [SimpleGraph.fromRel_adj] at h
-      obtain ⟨hne, hnew | hnew⟩ := h
-      · obtain ⟨hcA, hwB⟩ := hnew
-        rcases hR with hcR | hwR
-        · exact absurd hcA (Finset.disjoint_left.mp hdisjRA hcR)
-        · exact absurd hwB (Finset.disjoint_left.mp hdisjRB hwR)
-      · obtain ⟨hwA, hcB⟩ := hnew
-        rcases hR with hcR | hwR
-        · exact absurd hcB (Finset.disjoint_left.mp hdisjRB hcR)
-        · exact absurd hwA (Finset.disjoint_left.mp hdisjRA hwR)
-  have hW : ∀ x ∈ cfR G S u v,
-      cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t x = w x := by
-    intro x hxR
-    have hnB : x ∉ cfPrivB G S u v := Finset.disjoint_left.mp hdisjRB hxR
-    have hnA : x ∉ cfPrivA G S u v := Finset.disjoint_left.mp hdisjRA hxR
-    unfold cfW
-    rw [ite_eq_right hnB, ite_eq_right hnA]
-  have hdelSub : ∀ x, cfDel G (cfR G S u v) x ⊆ cfR G S u v := by
-    intro x y hy
-    exact ((cf_mem_del G (cfR G S u v) x y).mp hy).1
-  have htrans : ∀ T : Finset V, T ⊆ cfR G S u v →
-      cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t) T z = cfZ G w T z := by
-    intro T hTR
-    apply cf_congr _ _ _ _ _
-    · intro x hxT y hyT
-      have hxR := hTR hxT
-      have hyR := hTR hyT
-      constructor
-      · intro hG'
-        exact hGR x y (Or.inl hxR) hG'
-      · intro hG
-        exact (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl hG)
-    · intro x hxT
-      exact hW x (hTR hxT)
-  have hABsub : cfPrivA G S u v ∪ cfPrivB G S u v ⊆ cfS' G S u v := by
-    intro y hyAB
-    rw [Finset.mem_union] at hyAB
-    rw [cf_mem_S']
-    rcases hyAB with hyA | hyB
-    · exact Or.inl (Or.inr hyA)
-    · exact Or.inr hyB
-  have hdelG' : ∀ x ∈ cfPrivA G S u v ∪ cfPrivB G S u v,
-      cfDel (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)) (cfS' G S u v) x =
-      cfDel G (cfR G S u v) x := by
-    intro x hxAB
-    ext y
-    rw [cf_mem_del, cf_mem_del]
-    constructor
-    · rintro ⟨hyS, hynex, hynG'⟩
-      rw [cf_mem_S'] at hyS
-      obtain ((hyR | hyA) | hyB) := hyS
-      · exact ⟨hyR, hynex, hGofG' x y hynG'⟩
-      · exfalso
-        exact hynG' (hcliqueAB x hxAB y
-          (Finset.mem_union_left _ hyA) (Ne.symm hynex))
-      · exfalso
-        exact hynG' (hcliqueAB x hxAB y
-          (Finset.mem_union_right _ hyB) (Ne.symm hynex))
-    · rintro ⟨hyR, hynex, hynG⟩
-      refine ⟨?_, hynex, ?_⟩
-      · rw [cf_mem_S']
-        exact Or.inl (Or.inl hyR)
-      · intro hG'
-        exact hynG (hGR x y (Or.inr hyR) hG')
-  have hexpG := cf_clique_expansion
-    (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-    (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t) (cfS' G S u v)
-    (cfPrivA G S u v ∪ cfPrivB G S u v) hABsub hcliqueAB z
-  have esumGA : (∑ x ∈ cfPrivA G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t x : ℝ) : ℂ) * z *
-      cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t)
-        (cfDel (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)) (cfS' G S u v) x) z) =
-      (∑ x ∈ cfPrivA G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t x : ℝ) : ℂ) * z *
-      cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t)
-        (cfDel G (cfR G S u v) x) z) :=
-    Finset.sum_congr rfl (fun x hx => by rw [hdelG' x (Finset.mem_union_left _ hx)])
-  have esumGB : (∑ x ∈ cfPrivB G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t x : ℝ) : ℂ) * z *
-      cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t)
-        (cfDel (cfContract G (cfPrivA G S u v) (cfPrivB G S u v)) (cfS' G S u v) x) z) =
-      (∑ x ∈ cfPrivB G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t x : ℝ) : ℂ) * z *
-      cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t)
-        (cfDel G (cfR G S u v) x) z) :=
-    Finset.sum_congr rfl (fun x hx => by rw [hdelG' x (Finset.mem_union_right _ hx)])
-  have hexpG1 : cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-      (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t) (cfS' G S u v) z =
-      cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t) (cfR G S u v) z +
-      ((∑ a ∈ cfPrivA G S u v,
-        ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t a : ℝ) : ℂ) * z *
-        cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-          (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t)
-          (cfDel G (cfR G S u v) a) z) +
-       (∑ b ∈ cfPrivB G S u v,
-        ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t b : ℝ) : ℂ) * z *
-        cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-          (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t)
-          (cfDel G (cfR G S u v) b) z)) := by
-    rw [hexpG, hsdAB, Finset.sum_union hdisjAB, esumGA, esumGB]
-  have hTR : cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-      (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t) (cfR G S u v) z =
-      cfZ G w (cfR G S u v) z :=
-    htrans _ Finset.Subset.rfl
-  have hTA : (∑ a ∈ cfPrivA G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t a : ℝ) : ℂ) * z *
-      cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t)
-        (cfDel G (cfR G S u v) a) z) =
-      (∑ a ∈ cfPrivA G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t a : ℝ) : ℂ) * z *
-      cfZ G w (cfDel G (cfR G S u v) a) z) :=
-    Finset.sum_congr rfl (fun a _ => by rw [htrans _ (hdelSub a)])
-  have hTB : (∑ b ∈ cfPrivB G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t b : ℝ) : ℂ) * z *
-      cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t)
-        (cfDel G (cfR G S u v) b) z) =
-      (∑ b ∈ cfPrivB G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t b : ℝ) : ℂ) * z *
-      cfZ G w (cfDel G (cfR G S u v) b) z) :=
-    Finset.sum_congr rfl (fun b _ => by rw [htrans _ (hdelSub b)])
-  have hWA : ∀ a ∈ cfPrivA G S u v,
-      cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t a = t / (s + t) * w a := by
-    intro a haA
-    have hnB : a ∉ cfPrivB G S u v := Finset.disjoint_left.mp hdisjAB haA
-    unfold cfW
-    rw [ite_eq_right hnB, ite_eq_left haA]
-  have hWB : ∀ b ∈ cfPrivB G S u v,
-      cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t b = s / (s + t) * w b := by
-    intro b hbB
-    unfold cfW
-    rw [ite_eq_left hbB]
-  have hstC : (((s + t : ℝ)) : ℂ) ≠ 0 := by
-    exact_mod_cast (ne_of_gt hstpos)
-  have ecs : ((s : ℂ) + (t : ℂ)) * ((((s / (s + t) : ℝ))) : ℂ) = (s : ℂ) := by
-    rw [← Complex.ofReal_add, Complex.ofReal_div, mul_div_cancel₀ _ hstC]
-  have ect : ((s : ℂ) + (t : ℂ)) * ((((t / (s + t) : ℝ))) : ℂ) = (t : ℂ) := by
-    rw [← Complex.ofReal_add, Complex.ofReal_div, mul_div_cancel₀ _ hstC]
-  have eTAw : (∑ a ∈ cfPrivA G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t a : ℝ) : ℂ) * z *
-      cfZ G w (cfDel G (cfR G S u v) a) z) =
-      ((((t / (s + t) : ℝ))) : ℂ) *
-      (∑ a ∈ cfPrivA G S u v, (w a : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) a) z) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro a haA
-    rw [hWA a haA, Complex.ofReal_mul]
+    have hx : x = u → G.Adj v x := fun h => h ▸ hadj.symm
+    simp only [cf_mem_del, Finset.mem_union, cf_mem_R, cf_mem_privA]
+    tauto
+  refine ⟨?_, fun x hx => ?_⟩
+  · rw [hDelU, hDelV, cfS', Finset.union_assoc]
+    generalize cfR G S u v = R, cfPrivA G S u v = A, cfPrivB G S u v = B at *
+    obtain ⟨hcliqueAB, -, hGR⟩ := cf_contract_adjacency G hclA hclB hdisjRA hdisjRB
+    have hadjR : ∀ x, ∀ y ∈ R, (cfContract G A B).Adj x y ↔ G.Adj x y := fun x y hy =>
+      ⟨hGR x y (Or.inr hy), fun h => (SimpleGraph.sup_adj _ _ _ _).mpr (Or.inl h)⟩
+    have htrans : ∀ T ⊆ R, cfZ (cfContract G A B) (cfW w A B s t) T z = cfZ G w T z :=
+      fun T hT => cf_congr _ _ _ _ _ _ (fun x _ y hy => hadjR x y (hT hy)) fun x hx => by
+        simp [cfW, Finset.disjoint_left.mp hdisjRA (hT hx),
+          Finset.disjoint_left.mp hdisjRB (hT hx)]
+    have hside : ∀ (C : Finset V) (c : ℝ), (∀ x ∈ C, cfW w A B s t x = c * w x) →
+        ∑ x ∈ C, (cfW w A B s t x : ℂ) * z *
+          cfZ (cfContract G A B) (cfW w A B s t) (cfDel (cfContract G A B) R x) z =
+        (c : ℂ) * ∑ x ∈ C, (w x : ℂ) * z * cfZ G w (cfDel G R x) z := by
+      intro C c hC
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun x hx => ?_
+      rw [hC x hx, cfDel_congr _ G R x (hadjR x),
+        htrans (cfDel G R x) (Finset.filter_subset _ _), Complex.ofReal_mul]
+      ring
+    have hst : (s : ℂ) + t ≠ 0 := by exact_mod_cast (add_pos hs ht).ne'
+    rw [cf_union_clique_expansion G w hdisjRB hclB, cf_union_clique_expansion G w hdisjRA hclA,
+      cf_union_clique_expansion _ _ (Finset.disjoint_union_right.mpr ⟨hdisjRA, hdisjRB⟩) hcliqueAB,
+      Finset.sum_union hdisjAB, htrans R Finset.Subset.rfl,
+      hside A (t / (s + t)) fun x hx => by simp [cfW, hx, Finset.disjoint_left.mp hdisjAB hx],
+      hside B (s / (s + t)) fun x hx => by simp [cfW, hx],
+      Complex.ofReal_div, Complex.ofReal_div, Complex.ofReal_add]
+    simp only [mul_add, ← mul_assoc, mul_div_cancel₀ _ hst]
     ring
-  have eTBw : (∑ b ∈ cfPrivB G S u v,
-      ((cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t b : ℝ) : ℂ) * z *
-      cfZ G w (cfDel G (cfR G S u v) b) z) =
-      ((((s / (s + t) : ℝ))) : ℂ) *
-      (∑ b ∈ cfPrivB G S u v, (w b : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) b) z) := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro b hbB
-    rw [hWB b hbB, Complex.ofReal_mul]
-    ring
-  have hid : (s : ℂ) * cfZ G w (cfDel G S u) z + (t : ℂ) * cfZ G w (cfDel G S v) z =
-      (((s + t : ℝ)) : ℂ) * cfZ (cfContract G (cfPrivA G S u v) (cfPrivB G S u v))
-        (cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t) (cfS' G S u v) z := by
-    rw [hDelU, hDelV, hexpB', hexpA', hexpG1, hTR, hTA, hTB, eTAw, eTBw,
-      Complex.ofReal_add]
-    linear_combination
-      (-(∑ a ∈ cfPrivA G S u v, (w a : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) a) z)) * ect +
-      (-(∑ b ∈ cfPrivB G S u v, (w b : ℂ) * z * cfZ G w (cfDel G (cfR G S u v) b) z)) * ecs
-  have hpos : ∀ x ∈ cfS' G S u v,
-      0 < cfW w (cfPrivA G S u v) (cfPrivB G S u v) s t x := by
-    intro x hxS
-    rw [cf_mem_S'] at hxS
-    obtain ((hxR | hxA) | hxB) := hxS
-    · rw [hW x hxR]
-      exact hw x (hSsub ((cf_mem_S' G S u v x).mpr (Or.inl (Or.inl hxR))))
-    · rw [hWA x hxA]
-      have hxS' : x ∈ S :=
-        hSsub ((cf_mem_S' G S u v x).mpr (Or.inl (Or.inr hxA)))
-      exact mul_pos (div_pos ht hstpos) (hw x hxS')
-    · rw [hWB x hxB]
-      have hxS' : x ∈ S := hSsub ((cf_mem_S' G S u v x).mpr (Or.inr hxB))
-      exact mul_pos (div_pos hs hstpos) (hw x hxS')
-  exact ⟨hid, hpos⟩
+  · have hwx := hw x (hSsub hx)
+    unfold cfW
+    split_ifs <;> positivity
 
 /-- Argument additivity along the preconnected domain `cfD`. -/
 private lemma cf_arg_add_on_D (g₁₂ g₂₃ g₁₃ : ℂ → ℂ)
@@ -1342,26 +936,6 @@ private lemma cf_sum_rays_ne_zero {ι : Type*} (s : Finset ι) (α : ι → ℝ)
   rw [hsum] at hpos
   simp at hpos
 
-/-- Corollary: the argument of a slit-plane-valued continuous function with
-positive-real value at `1` stays in `(-π, π)` on `cfD`. -/
-private lemma cf_arg_mem_Ioo (g : ℂ → ℂ) (hcont : ContinuousOn g cfD)
-    (hslit : ∀ z ∈ cfD, g z ∈ Complex.slitPlane)
-    (h1 : ∃ r : ℝ, 0 < r ∧ g 1 = (r : ℂ)) :
-    ∀ z ∈ cfD, Complex.arg (g z) ∈ Set.Ioo (-Real.pi) Real.pi := by
-  classical
-  have h1one : (1 : ℂ) ∈ Complex.slitPlane := by
-    rw [← Complex.ofReal_one, Complex.ofReal_mem_slitPlane]
-    exact one_pos
-  have h := cf_arg_add_on_D (fun _ => 1) g g continuous_const.continuousOn hcont
-    (fun z _ => (one_mul (g z)).symm) (fun z _ => h1one) hslit hslit
-    ⟨1, one_pos, Complex.ofReal_one.symm⟩ h1
-  intro z hz
-  obtain ⟨hIoo, -⟩ := h z hz
-  have hIoo' : Complex.arg (1 : ℂ) + Complex.arg (g z) ∈ Set.Ioo (-Real.pi) Real.pi :=
-    hIoo
-  rw [Complex.arg_one, zero_add] at hIoo'
-  exact hIoo'
-
 /-- Helper for the three-term compatibility lemma: a ratio `b / a` with `a + r * b ≠ 0` for all
 `r > 0` lies in the slit plane. -/
 private lemma cf_slit_of_pair (a b : ℂ) (ha : a ≠ 0) (hb : b ≠ 0)
@@ -1397,6 +971,35 @@ private lemma cf_slit_of_pair (a b : ℂ) (ha : a ≠ 0) (hb : b ≠ 0)
       exact add_neg_cancel _
     exact hp s hspos hcon2
 
+/-- A function `f` with a positive real value at `1` and no zero in the upper half-plane has no
+zero on `cfD`. -/
+private lemma cf_ne_zero_on_D {f : ℂ → ℂ} (h1 : ∃ r : ℝ, 0 < r ∧ f 1 = (r : ℂ))
+    (hnz : ∀ z : ℂ, 0 < z.im → f z ≠ 0) : ∀ z ∈ cfD, f z ≠ 0 := by
+  obtain ⟨r, hr, hr1⟩ := h1
+  rintro z (hz | rfl)
+  · exact hnz z hz
+  · rw [hr1]
+    exact Complex.ofReal_ne_zero.mpr hr.ne'
+
+/-- Let `f` and `g` be continuous, with positive real values at `1` and no zeros in the upper
+half-plane, and suppose that `f + r * g` has no zero there for any `r > 0`. Then `g / f` is
+continuous on `cfD`, maps `cfD` into the slit plane and has a positive real value at `1`. -/
+private lemma cf_quotient_on_D {f g : ℂ → ℂ} (hf : Continuous f) (hg : Continuous g)
+    (hf1 : ∃ r : ℝ, 0 < r ∧ f 1 = (r : ℂ)) (hg1 : ∃ r : ℝ, 0 < r ∧ g 1 = (r : ℂ))
+    (hf0 : ∀ z : ℂ, 0 < z.im → f z ≠ 0) (hg0 : ∀ z : ℂ, 0 < z.im → g z ≠ 0)
+    (hp : ∀ z : ℂ, 0 < z.im → ∀ r : ℝ, 0 < r → f z + (r : ℂ) * g z ≠ 0) :
+    ContinuousOn (fun z => g z / f z) cfD ∧ (∀ z ∈ cfD, g z / f z ∈ Complex.slitPlane) ∧
+      ∃ r : ℝ, 0 < r ∧ g 1 / f 1 = (r : ℂ) := by
+  have hfD := cf_ne_zero_on_D hf1 hf0
+  obtain ⟨a, ha, hfa⟩ := hf1
+  obtain ⟨b, hb, hgb⟩ := hg1
+  have h1 : g 1 / f 1 = ((b / a : ℝ) : ℂ) := by rw [hgb, hfa, Complex.ofReal_div]
+  refine ⟨hg.continuousOn.div hf.continuousOn hfD, ?_, b / a, div_pos hb ha, h1⟩
+  rintro z (hz | rfl)
+  · exact cf_slit_of_pair _ _ (hf0 z hz) (hg0 z hz) (hp z hz)
+  · rw [h1, Complex.ofReal_mem_slitPlane]
+    exact div_pos hb ha
+
 /-- Three-term compatibility from pairwise compatibility. -/
 private lemma cf_three_compat (f₁ f₂ f₃ : ℂ → ℂ)
     (hcont₁ : Continuous f₁) (hcont₂ : Continuous f₂) (hcont₃ : Continuous f₃)
@@ -1409,206 +1012,57 @@ private lemma cf_three_compat (f₁ f₂ f₃ : ℂ → ℂ)
     (hp₂₃ : ∀ z : ℂ, 0 < z.im → ∀ r : ℝ, 0 < r → f₂ z + (r : ℂ) * f₃ z ≠ 0) :
     ∀ z : ℂ, 0 < z.im → ∀ c₁ c₂ c₃ : ℝ, 0 < c₁ → 0 < c₂ → 0 < c₃ →
       (c₁ : ℂ) * f₁ z + (c₂ : ℂ) * f₂ z + (c₃ : ℂ) * f₃ z ≠ 0 := by
-  classical
-  obtain ⟨r₁, hr1pos, hr1eq⟩ := h1
-  obtain ⟨r₂, hr2pos, hr2eq⟩ := h2
-  obtain ⟨r₃, hr3pos, hr3eq⟩ := h3
-  have hne1 : ∀ z ∈ cfD, f₁ z ≠ 0 := by
-    intro z hz
-    have hzU : z ∈ ({z : ℂ | 0 < z.im} ∪ {1}) := hz
-    rw [Set.mem_union] at hzU
-    rcases hzU with hzH | rfl
-    · exact (hnz _ hzH).1
-    · rw [hr1eq]
-      exact Complex.ofReal_ne_zero.mpr (ne_of_gt hr1pos)
-  have hne2 : ∀ z ∈ cfD, f₂ z ≠ 0 := by
-    intro z hz
-    have hzU : z ∈ ({z : ℂ | 0 < z.im} ∪ {1}) := hz
-    rw [Set.mem_union] at hzU
-    rcases hzU with hzH | rfl
-    · exact (hnz _ hzH).2.1
-    · rw [hr2eq]
-      exact Complex.ofReal_ne_zero.mpr (ne_of_gt hr2pos)
-  have hne3 : ∀ z ∈ cfD, f₃ z ≠ 0 := by
-    intro z hz
-    have hzU : z ∈ ({z : ℂ | 0 < z.im} ∪ {1}) := hz
-    rw [Set.mem_union] at hzU
-    rcases hzU with hzH | rfl
-    · exact (hnz _ hzH).2.2
-    · rw [hr3eq]
-      exact Complex.ofReal_ne_zero.mpr (ne_of_gt hr3pos)
-  set g₁₂ : ℂ → ℂ := fun z => f₂ z / f₁ z
-  set g₂₃ : ℂ → ℂ := fun z => f₃ z / f₂ z
-  set g₁₃ : ℂ → ℂ := fun z => f₃ z / f₁ z
-  have hcont12 : ContinuousOn g₁₂ cfD := by
-    change ContinuousOn (fun z => f₂ z / f₁ z) cfD
-    exact hcont₂.continuousOn.div hcont₁.continuousOn (fun z hz => hne1 z hz)
-  have hcont23 : ContinuousOn g₂₃ cfD := by
-    change ContinuousOn (fun z => f₃ z / f₂ z) cfD
-    exact hcont₃.continuousOn.div hcont₂.continuousOn (fun z hz => hne2 z hz)
-  have hcont13 : ContinuousOn g₁₃ cfD := by
-    change ContinuousOn (fun z => f₃ z / f₁ z) cfD
-    exact hcont₃.continuousOn.div hcont₁.continuousOn (fun z hz => hne1 z hz)
-  have hg1 : ∃ rr : ℝ, 0 < rr ∧ g₁₂ 1 = (rr : ℂ) := by
-    refine ⟨r₂ / r₁, div_pos hr2pos hr1pos, ?_⟩
-    change f₂ 1 / f₁ 1 = ((r₂ / r₁ : ℝ) : ℂ)
-    rw [hr2eq, hr1eq, Complex.ofReal_div]
-  have hg2 : ∃ rr : ℝ, 0 < rr ∧ g₂₃ 1 = (rr : ℂ) := by
-    refine ⟨r₃ / r₂, div_pos hr3pos hr2pos, ?_⟩
-    change f₃ 1 / f₂ 1 = ((r₃ / r₂ : ℝ) : ℂ)
-    rw [hr3eq, hr2eq, Complex.ofReal_div]
-  have hg3 : ∃ rr : ℝ, 0 < rr ∧ g₁₃ 1 = (rr : ℂ) := by
-    refine ⟨r₃ / r₁, div_pos hr3pos hr1pos, ?_⟩
-    change f₃ 1 / f₁ 1 = ((r₃ / r₁ : ℝ) : ℂ)
-    rw [hr3eq, hr1eq, Complex.ofReal_div]
-  have hmul : ∀ z ∈ cfD, g₁₃ z = g₁₂ z * g₂₃ z := by
-    intro z hz
-    change f₃ z / f₁ z = (f₂ z / f₁ z) * (f₃ z / f₂ z)
-    rw [div_mul_div_cancel₀' (hne2 z hz) _ _]
-  have hs12 : ∀ z ∈ cfD, g₁₂ z ∈ Complex.slitPlane := by
-    intro z hz
-    change f₂ z / f₁ z ∈ Complex.slitPlane
-    have hzU : z ∈ ({z : ℂ | 0 < z.im} ∪ {1}) := hz
-    rw [Set.mem_union] at hzU
-    rcases hzU with hzH | rfl
-    · exact cf_slit_of_pair _ _ (hne1 z (Or.inl hzH)) (hne2 z (Or.inl hzH))
-        (hp₁₂ z hzH)
-    · change f₂ 1 / f₁ 1 ∈ Complex.slitPlane
-      rw [hr2eq, hr1eq, ← Complex.ofReal_div, Complex.ofReal_mem_slitPlane]
-      exact div_pos hr2pos hr1pos
-  have hs23 : ∀ z ∈ cfD, g₂₃ z ∈ Complex.slitPlane := by
-    intro z hz
-    change f₃ z / f₂ z ∈ Complex.slitPlane
-    have hzU : z ∈ ({z : ℂ | 0 < z.im} ∪ {1}) := hz
-    rw [Set.mem_union] at hzU
-    rcases hzU with hzH | rfl
-    · exact cf_slit_of_pair _ _ (hne2 z (Or.inl hzH)) (hne3 z (Or.inl hzH))
-        (hp₂₃ z hzH)
-    · change f₃ 1 / f₂ 1 ∈ Complex.slitPlane
-      rw [hr3eq, hr2eq, ← Complex.ofReal_div, Complex.ofReal_mem_slitPlane]
-      exact div_pos hr3pos hr2pos
-  have hs13 : ∀ z ∈ cfD, g₁₃ z ∈ Complex.slitPlane := by
-    intro z hz
-    change f₃ z / f₁ z ∈ Complex.slitPlane
-    have hzU : z ∈ ({z : ℂ | 0 < z.im} ∪ {1}) := hz
-    rw [Set.mem_union] at hzU
-    rcases hzU with hzH | rfl
-    · exact cf_slit_of_pair _ _ (hne1 z (Or.inl hzH)) (hne3 z (Or.inl hzH))
-        (hp₁₃ z hzH)
-    · change f₃ 1 / f₁ 1 ∈ Complex.slitPlane
-      rw [hr3eq, hr1eq, ← Complex.ofReal_div, Complex.ofReal_mem_slitPlane]
-      exact div_pos hr3pos hr1pos
-  intro z hz c₁ c₂ c₃ hc₁ hc₂ hc₃
+  have hnz1 := fun z hz => (hnz z hz).1
+  have hnz2 := fun z hz => (hnz z hz).2.1
+  have hnz3 := fun z hz => (hnz z hz).2.2
+  obtain ⟨hcont12, hs12, hg12⟩ := cf_quotient_on_D hcont₁ hcont₂ h1 h2 hnz1 hnz2 hp₁₂
+  obtain ⟨hcont23, hs23, hg23⟩ := cf_quotient_on_D hcont₂ hcont₃ h2 h3 hnz2 hnz3 hp₂₃
+  obtain ⟨-, hs13, -⟩ := cf_quotient_on_D hcont₁ hcont₃ h1 h3 hnz1 hnz3 hp₁₃
+  intro z hz c₁ c₂ c₃ hc₁ hc₂ hc₃ hcon
   have hzD : z ∈ cfD := Or.inl hz
-  have ha12 := cf_arg_mem_Ioo g₁₂ hcont12 hs12 hg1 z hzD
-  have ha23 := cf_arg_mem_Ioo g₂₃ hcont23 hs23 hg2 z hzD
-  have ha13 := cf_arg_mem_Ioo g₁₃ hcont13 hs13 hg3 z hzD
-  have hadd : Complex.arg (g₁₃ z) = Complex.arg (g₁₂ z) + Complex.arg (g₂₃ z) :=
-    (cf_arg_add_on_D g₁₂ g₂₃ g₁₃ hcont12 hcont23 hmul hs12 hs23 hs13 hg1 hg2
-      z hzD).2
-  have hA12 : |Complex.arg (g₁₂ z)| < Real.pi :=
-    abs_lt.mpr (Set.mem_Ioo.mp ha12)
-  have hA23 : |Complex.arg (g₂₃ z)| < Real.pi :=
-    abs_lt.mpr (Set.mem_Ioo.mp ha23)
-  have hA13 : |Complex.arg (g₁₃ z)| < Real.pi :=
-    abs_lt.mpr (Set.mem_Ioo.mp ha13)
-  have hdiff : Complex.arg (g₁₂ z) - Complex.arg (g₁₃ z) = -Complex.arg (g₂₃ z) := by
-    rw [hadd]; ring
-  have hdiff2 : Complex.arg (g₁₃ z) - Complex.arg (g₁₂ z) = Complex.arg (g₂₃ z) := by
-    rw [hadd]; ring
-  set α : Fin 3 → ℝ := ![0, Complex.arg (g₁₂ z), Complex.arg (g₁₃ z)]
-  set ρ : Fin 3 → ℝ := ![c₁, c₂ * ‖g₁₂ z‖, c₃ * ‖g₁₃ z‖]
-  have hmemα : ∀ i : Fin 3, α i = 0 ∨ α i = Complex.arg (g₁₂ z) ∨
-      α i = Complex.arg (g₁₃ z) := by
-    intro i
+  have hadd : Complex.arg (f₃ z / f₁ z) =
+      Complex.arg (f₂ z / f₁ z) + Complex.arg (f₃ z / f₂ z) :=
+    (cf_arg_add_on_D _ _ (fun z => f₃ z / f₁ z) hcont12 hcont23
+      (fun z hz => (div_mul_div_cancel₀' (cf_ne_zero_on_D h2 hnz2 z hz) _ _).symm)
+      hs12 hs23 hs13 hg12 hg23 z hzD).2
+  have harg : ∀ x ∈ Complex.slitPlane, |Complex.arg x| < Real.pi := fun x hx =>
+    abs_lt.mpr ⟨Complex.neg_pi_lt_arg x,
+      (Complex.arg_le_pi x).lt_of_ne (Complex.mem_slitPlane_iff_arg.mp hx).1⟩
+  have hA12 := harg _ (hs12 z hzD)
+  have hA23 := harg _ (hs23 z hzD)
+  have hA13 := harg _ (hs13 z hzD)
+  have hρ : ∀ c : ℝ, 0 < c → ∀ x ∈ Complex.slitPlane, 0 < c * ‖x‖ := fun c hc x hx =>
+    mul_pos hc (norm_pos_iff.mpr (Complex.slitPlane_ne_zero hx))
+  have hray : ∀ (c : ℝ) (x : ℂ),
+      ((c * ‖x‖ : ℝ) : ℂ) * Complex.exp ((Complex.arg x : ℂ) * Complex.I) = c * x := by
+    intro c x
+    rw [Complex.ofReal_mul, mul_assoc, Complex.norm_mul_exp_arg_mul_I]
+  refine cf_sum_rays_ne_zero (Finset.univ : Finset (Fin 3))
+    ![0, Complex.arg (f₂ z / f₁ z), Complex.arg (f₃ z / f₁ z)]
+    ![c₁, c₂ * ‖f₂ z / f₁ z‖, c₃ * ‖f₃ z / f₁ z‖] ⟨0, Finset.mem_univ 0⟩ ?_ ?_ ?_
+  · intro i _
     fin_cases i
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr rfl)
-  have hmemρ : ∀ i : Fin 3, ρ i = c₁ ∨ ρ i = c₂ * ‖g₁₂ z‖ ∨
-      ρ i = c₃ * ‖g₁₃ z‖ := by
-    intro i
-    fin_cases i
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr rfl)
-  have hkey : ∀ x y : ℝ, (x = 0 ∨ x = Complex.arg (g₁₂ z) ∨ x = Complex.arg (g₁₃ z)) →
-      (y = 0 ∨ y = Complex.arg (g₁₂ z) ∨ y = Complex.arg (g₁₃ z)) →
-      |x - y| < Real.pi := by
-    rintro x y (rfl | rfl | rfl) (rfl | rfl | rfl)
-    · rw [sub_self, abs_zero]
-      exact Real.pi_pos
-    · rw [zero_sub, abs_neg]
-      exact hA12
-    · rw [zero_sub, abs_neg]
-      exact hA13
-    · rw [sub_zero]
-      exact hA12
-    · rw [sub_self, abs_zero]
-      exact Real.pi_pos
-    · rw [hdiff, abs_neg]
-      exact hA23
-    · rw [sub_zero]
-      exact hA13
-    · rw [hdiff2]
-      exact hA23
-    · rw [sub_self, abs_zero]
-      exact Real.pi_pos
-  have hpair : ∀ i ∈ (Finset.univ : Finset (Fin 3)), ∀ j ∈ Finset.univ,
-      |α i - α j| < Real.pi := by
+    exacts [hc₁, hρ c₂ hc₂ _ (hs12 z hzD), hρ c₃ hc₃ _ (hs13 z hzD)]
+  · rw [hadd] at hA13 ⊢
     intro i _ j _
-    exact hkey _ _ (hmemα i) (hmemα j)
-  have hρpos : ∀ i ∈ (Finset.univ : Finset (Fin 3)), 0 < ρ i := by
-    intro i _
-    rcases hmemρ i with h | h | h
-    · rw [h]; exact hc₁
-    · rw [h]
-      exact mul_pos hc₂ (norm_pos_iff.mpr (Complex.slitPlane_ne_zero (hs12 z hzD)))
-    · rw [h]
-      exact mul_pos hc₃ (norm_pos_iff.mpr (Complex.slitPlane_ne_zero (hs13 z hzD)))
-  have hN9 := cf_sum_rays_ne_zero (Finset.univ : Finset (Fin 3)) α ρ
-    ⟨0, Finset.mem_univ 0⟩ hρpos hpair
-  rw [Fin.sum_univ_three] at hN9
-  have e12 : f₁ z * g₁₂ z = f₂ z := by
-    change f₁ z * (f₂ z / f₁ z) = f₂ z
-    exact mul_div_cancel₀ _ (hne1 z hzD)
-  have e13 : f₁ z * g₁₃ z = f₃ z := by
-    change f₁ z * (f₃ z / f₁ z) = f₃ z
-    exact mul_div_cancel₀ _ (hne1 z hzD)
-  have n12 : g₁₂ z = ↑‖g₁₂ z‖ * Complex.exp (↑(Complex.arg (g₁₂ z)) * Complex.I) :=
-    (Complex.norm_mul_exp_arg_mul_I _).symm
-  have n13 : g₁₃ z = ↑‖g₁₃ z‖ * Complex.exp (↑(Complex.arg (g₁₃ z)) * Complex.I) :=
-    (Complex.norm_mul_exp_arg_mul_I _).symm
-  have hS : (((c₁ : ℂ) * Complex.exp ((((0 : ℝ)) : ℂ) * Complex.I)) +
-      ((((c₂ * ‖g₁₂ z‖ : ℝ)) : ℂ) * Complex.exp ((Complex.arg (g₁₂ z) : ℂ) * Complex.I))) +
-      ((((c₃ * ‖g₁₃ z‖ : ℝ)) : ℂ) * Complex.exp ((Complex.arg (g₁₃ z) : ℂ) * Complex.I)) ≠
-      0 := hN9
-  have t0 : (c₁ : ℂ) * Complex.exp ((((0 : ℝ)) : ℂ) * Complex.I) = (c₁ : ℂ) := by
-    rw [Complex.ofReal_zero, zero_mul, Complex.exp_zero, mul_one]
-  have t1 : ((((c₂ * ‖g₁₂ z‖ : ℝ)) : ℂ) *
-      Complex.exp ((Complex.arg (g₁₂ z) : ℂ) * Complex.I)) = (c₂ : ℂ) * g₁₂ z := by
-    rw [Complex.ofReal_mul]
-    conv_rhs => rw [n12]
-    ring
-  have t2 : ((((c₃ * ‖g₁₃ z‖ : ℝ)) : ℂ) *
-      Complex.exp ((Complex.arg (g₁₃ z) : ℂ) * Complex.I)) = (c₃ : ℂ) * g₁₃ z := by
-    rw [Complex.ofReal_mul]
-    conv_rhs => rw [n13]
-    ring
-  have hfactor : (c₁ : ℂ) * f₁ z + (c₂ : ℂ) * f₂ z + (c₃ : ℂ) * f₃ z =
-      f₁ z * ((((c₁ : ℂ) * Complex.exp ((((0 : ℝ)) : ℂ) * Complex.I)) +
-      ((((c₂ * ‖g₁₂ z‖ : ℝ)) : ℂ) * Complex.exp ((Complex.arg (g₁₂ z) : ℂ) * Complex.I))) +
-      ((((c₃ * ‖g₁₃ z‖ : ℝ)) : ℂ) * Complex.exp ((Complex.arg (g₁₃ z) : ℂ) * Complex.I))) := by
-    rw [t0, t1, t2, ← e12, ← e13]
-    ring
-  intro hcon
-  have hzero : f₁ z * ((((c₁ : ℂ) * Complex.exp ((((0 : ℝ)) : ℂ) * Complex.I)) +
-      ((((c₂ * ‖g₁₂ z‖ : ℝ)) : ℂ) * Complex.exp ((Complex.arg (g₁₂ z) : ℂ) * Complex.I))) +
-      ((((c₃ * ‖g₁₃ z‖ : ℝ)) : ℂ) * Complex.exp ((Complex.arg (g₁₃ z) : ℂ) * Complex.I))) =
-      0 := by
-    rw [← hfactor]
-    exact hcon
-  exact mul_ne_zero (hne1 z hzD) hS hzero
+    fin_cases i <;> fin_cases j <;> simp [hA12, hA23, hA13, Real.pi_pos, -neg_add_rev]
+  · rw [Fin.sum_univ_three]
+    change (c₁ : ℂ) * Complex.exp ((0 : ℝ) * Complex.I) +
+      ((c₂ * ‖f₂ z / f₁ z‖ : ℝ) : ℂ) * Complex.exp (Complex.arg (f₂ z / f₁ z) * Complex.I) +
+      ((c₃ * ‖f₃ z / f₁ z‖ : ℝ) : ℂ) * Complex.exp (Complex.arg (f₃ z / f₁ z) * Complex.I) = 0
+    rw [hray, hray, Complex.ofReal_zero, zero_mul, Complex.exp_zero]
+    linear_combination (f₁ z)⁻¹ * hcon - (c₁ : ℂ) * mul_inv_cancel₀ (hnz1 z hz)
+
+/-- Vertex recurrence at `v ∈ S` for the weight that is `r` at `v` and `w` elsewhere, written with
+the sums for `w`. -/
+private lemma cf_update_recurrence {V : Type*} [DecidableEq V] (G : SimpleGraph V)
+    (w : V → ℝ) {S : Finset V} {v : V} (hv : v ∈ S) (r : ℝ) (z : ℂ) :
+    cfZ G (Function.update w v r) S z =
+      cfZ G w (S.erase v) z + (r : ℂ) * (z * cfZ G w (cfDel G S v) z) := by
+  rw [cf_vertex_recurrence G _ S v hv z, Function.update_self,
+    cf_congr_update_outside G w _ z v (Finset.notMem_erase v S) r,
+    cf_congr_update_outside G w _ z v (fun h => ((cf_mem_del G S v v).mp h).2.1 rfl) r,
+    mul_assoc]
 
 /-- The weighted independence sum has no zeros in the upper half-plane. -/
 private lemma cf_main_nonvanishing {V : Type*} [DecidableEq V] (S : Finset V)
@@ -1628,24 +1082,10 @@ private lemma cf_main_nonvanishing {V : Type*} [DecidableEq V] (S : Finset V)
       have hadj : G.Adj u v := hadjVU.symm
       have hneUV : u ≠ v := Ne.symm (G.ne_of_adj hadjVU)
       have huE : u ∈ S.erase v := Finset.mem_erase.mpr ⟨hneUV, huS⟩
-      have hDelU2 : cfDel G (S.erase v) u = cfDel G S u := by
-        ext x
-        rw [cf_mem_del, cf_mem_del]
-        constructor
-        · rintro ⟨hxE, hxne, hxnadj⟩
-          rw [Finset.mem_erase] at hxE
-          exact ⟨hxE.2, hxne, hxnadj⟩
-        · rintro ⟨hxS, hxne, hxnadj⟩
-          refine ⟨?_, hxne, hxnadj⟩
-          rw [Finset.mem_erase]
-          refine ⟨?_, hxS⟩
-          intro heq
-          apply hxnadj
-          rw [heq]
-          exact hadj
+      have hvE : v ∈ S.erase u := Finset.mem_erase.mpr ⟨hneUV.symm, hv⟩
       have hN1v := cf_vertex_recurrence G w S v hv z
       have hN1u := cf_vertex_recurrence G w (S.erase v) u huE z
-      rw [hDelU2] at hN1u
+      rw [cf_del_erase G S hadj] at hN1u
       have hz0 : ∀ z : ℂ, 0 < z.im → z ≠ 0 := by
         intro z hz heq
         rw [heq] at hz
@@ -1654,25 +1094,22 @@ private lemma cf_main_nonvanishing {V : Type*} [DecidableEq V] (S : Finset V)
         lt_trans (Finset.erase_ssubset huE) (Finset.erase_ssubset hv)
       have hsubEEsub : (S.erase v).erase u ⊆ S :=
         (Finset.erase_subset _ _).trans (Finset.erase_subset _ _)
-      have hDelUsub : cfDel G S u ⊂ S := by
-        rw [Finset.ssubset_iff_subset_ne]
-        refine ⟨fun x hx => ((cf_mem_del G S u x).mp hx).1, ?_⟩
-        intro heq
-        have hmem : u ∈ cfDel G S u := by
-          rw [heq]; exact huS
-        rw [cf_mem_del] at hmem
-        exact hmem.2.1 rfl
-      have hDelVsub : cfDel G S v ⊂ S := by
-        rw [Finset.ssubset_iff_subset_ne]
-        refine ⟨fun x hx => ((cf_mem_del G S v x).mp hx).1, ?_⟩
-        intro heq
-        have hmem : v ∈ cfDel G S v := by
-          rw [heq]; exact hv
-        rw [cf_mem_del] at hmem
-        exact hmem.2.1 rfl
-      have huDelU : u ∉ cfDel G S u := by
-        intro h
-        exact ((cf_mem_del G S u u).mp h).2.1 rfl
+      have hDelsub : ∀ p ∈ S, cfDel G S p ⊂ S := fun p hp =>
+        Finset.filter_ssubset.mpr ⟨p, hp, by simp⟩
+      have hnzDel : ∀ p ∈ S, ∀ z : ℂ, 0 < z.im → cfZ G w (cfDel G S p) z ≠ 0 := fun p hp =>
+        IH _ (hDelsub p hp) G w (cf_clawFree_mono G S _ hcf (hDelsub p hp).subset)
+          (fun x hx => hpos x ((hDelsub p hp).subset hx))
+      have hstep : ∀ p ∈ S, ∀ q ∈ S.erase p, ∀ r : ℝ, 0 < r → ∀ z : ℂ, 0 < z.im →
+          cfZ G w ((S.erase p).erase q) z +
+            (r : ℂ) * (z * cfZ G w (cfDel G (S.erase p) q) z) ≠ 0 := by
+        intro p hp q hq r hr z hz
+        rw [← cf_update_recurrence G w hq r z]
+        refine IH _ (Finset.erase_ssubset hp) G _
+          (cf_clawFree_mono G S _ hcf (Finset.erase_subset p S)) (fun x hx => ?_) z hz
+        rcases eq_or_ne x q with rfl | hxq
+        · rwa [Function.update_self]
+        · rw [Function.update_of_ne hxq]
+          exact hpos x (Finset.mem_of_mem_erase hx)
       have hnzF1 : ∀ z : ℂ, 0 < z.im → cfZ G w ((S.erase v).erase u) z ≠ 0 := by
         intro z hz
         exact IH _ hsubEE G w (cf_clawFree_mono G S _ hcf hsubEEsub)
@@ -1682,17 +1119,11 @@ private lemma cf_main_nonvanishing {V : Type*} [DecidableEq V] (S : Finset V)
         intro z hz
         exact mul_ne_zero (mul_ne_zero
           (Complex.ofReal_ne_zero.mpr (ne_of_gt (hpos u huS))) (hz0 z hz))
-          (IH _ hDelUsub G w
-            (cf_clawFree_mono G S _ hcf
-              (fun x hx => ((cf_mem_del G S u x).mp hx).1))
-            (fun x hx => hpos x ((cf_mem_del G S u x).mp hx).1) z hz)
+          (hnzDel u huS z hz)
       have hnzF3 : ∀ z : ℂ, 0 < z.im → z * cfZ G w (cfDel G S v) z ≠ 0 := by
         intro z hz
         exact mul_ne_zero (hz0 z hz)
-          (IH _ hDelVsub G w
-            (cf_clawFree_mono G S _ hcf
-              (fun x hx => ((cf_mem_del G S v x).mp hx).1))
-            (fun x hx => hpos x ((cf_mem_del G S v x).mp hx).1) z hz)
+          (hnzDel v hv z hz)
       have hc1 : Continuous (fun z => cfZ G w ((S.erase v).erase u) z) :=
         cf_continuous G w _
       have hc2 : Continuous
@@ -1703,9 +1134,9 @@ private lemma cf_main_nonvanishing {V : Type*} [DecidableEq V] (S : Finset V)
       obtain ⟨R1, hR1ge, hR1val⟩ := cf_at_one G w ((S.erase v).erase u)
         (fun x hx => (hpos x (hsubEEsub hx)).le)
       obtain ⟨R2, hR2ge, hR2val⟩ := cf_at_one G w (cfDel G S u)
-        (fun x hx => (hpos x ((cf_mem_del G S u x).mp hx).1).le)
+        (fun x hx => (hpos x ((hDelsub u huS).subset hx)).le)
       obtain ⟨R3, hR3ge, hR3val⟩ := cf_at_one G w (cfDel G S v)
-        (fun x hx => (hpos x ((cf_mem_del G S v x).mp hx).1).le)
+        (fun x hx => (hpos x ((hDelsub v hv).subset hx)).le)
       have hg1 : ∃ r : ℝ, 0 < r ∧
           (fun z => cfZ G w ((S.erase v).erase u) z) 1 = (r : ℂ) :=
         ⟨R1, lt_of_lt_of_le one_pos hR1ge, hR1val⟩
@@ -1732,91 +1163,17 @@ private lemma cf_main_nonvanishing {V : Type*} [DecidableEq V] (S : Finset V)
         intro z hz r hr
         change cfZ G w ((S.erase v).erase u) z +
           (r : ℂ) * ((w u : ℂ) * z * cfZ G w (cfDel G S u) z) ≠ 0
-        have h1N1 := cf_vertex_recurrence G (Function.update w u (r * w u))
-          (S.erase v) u huE z
-        have hwu : Function.update w u (r * w u) u = r * w u := by
-          simp only [Function.update_self]
-        have hUpdEE : cfZ G (Function.update w u (r * w u)) ((S.erase v).erase u) z =
-            cfZ G w ((S.erase v).erase u) z :=
-          cf_congr_update_outside G w ((S.erase v).erase u) z u
-            (Finset.notMem_erase u (S.erase v)) (r * w u)
-        have hUpdDel : cfZ G (Function.update w u (r * w u)) (cfDel G S u) z =
-            cfZ G w (cfDel G S u) z :=
-          cf_congr_update_outside G w (cfDel G S u) z u huDelU (r * w u)
-        have hposU' : ∀ x ∈ S.erase v, 0 < Function.update w u (r * w u) x := by
-          intro x hx
-          rw [Finset.mem_erase] at hx
-          by_cases hequ : x = u
-          · rw [hequ]
-            simp only [Function.update_self]
-            exact mul_pos hr (hpos u huS)
-          · rw [Function.update_of_ne hequ (r * w u) w]
-            exact hpos x hx.2
-        have eEq : cfZ G w ((S.erase v).erase u) z +
-            (r : ℂ) * ((w u : ℂ) * z * cfZ G w (cfDel G S u) z) =
-            cfZ G (Function.update w u (r * w u)) (S.erase v) z := by
-          rw [h1N1, hDelU2, ← hUpdEE, ← hUpdDel, hwu, Complex.ofReal_mul]
-          ring
-        rw [eEq]
-        exact IH _ (Finset.erase_ssubset hv) G (Function.update w u (r * w u))
-          (cf_clawFree_mono G S _ hcf (Finset.erase_subset v S)) hposU' z hz
+        have h := hstep v hv u huE (r * w u) (mul_pos hr (hpos u huS)) z hz
+        rw [cf_del_erase G S hadj, Complex.ofReal_mul] at h
+        simpa only [mul_assoc] using h
       have hp13 : ∀ z : ℂ, 0 < z.im → ∀ r : ℝ, 0 < r →
           (fun z => cfZ G w ((S.erase v).erase u) z) z +
           (r : ℂ) * ((fun z => z * cfZ G w (cfDel G S v) z) z) ≠ 0 := by
         intro z hz r hr
         change cfZ G w ((S.erase v).erase u) z +
           (r : ℂ) * (z * cfZ G w (cfDel G S v) z) ≠ 0
-        have hDelV2 : cfDel G (S.erase u) v = cfDel G S v := by
-          ext x
-          rw [cf_mem_del, cf_mem_del]
-          constructor
-          · rintro ⟨hxE, hxne, hxnadj⟩
-            rw [Finset.mem_erase] at hxE
-            exact ⟨hxE.2, hxne, hxnadj⟩
-          · rintro ⟨hxS, hxne, hxnadj⟩
-            refine ⟨?_, hxne, hxnadj⟩
-            rw [Finset.mem_erase]
-            refine ⟨?_, hxS⟩
-            intro heq
-            apply hxnadj
-            rw [heq]
-            exact hadjVU
-        have hvE : v ∈ S.erase u :=
-          Finset.mem_erase.mpr ⟨Ne.symm hneUV, hv⟩
-        have hEE : (S.erase u).erase v = (S.erase v).erase u :=
-          Finset.erase_right_comm
-        have h1N1 := cf_vertex_recurrence G (Function.update w v r)
-          (S.erase u) v hvE z
-        have hwv : Function.update w v r v = r := by
-          simp only [Function.update_self]
-        have hvEE : v ∉ (S.erase v).erase u :=
-          fun h => Finset.notMem_erase v S ((Finset.erase_subset _ _) h)
-        have hvDel : v ∉ cfDel G S v := by
-          intro h
-          exact ((cf_mem_del G S v v).mp h).2.1 rfl
-        have hUpdEE : cfZ G (Function.update w v r) ((S.erase v).erase u) z =
-            cfZ G w ((S.erase v).erase u) z :=
-          cf_congr_update_outside G w ((S.erase v).erase u) z v hvEE r
-        have hUpdDel : cfZ G (Function.update w v r) (cfDel G S v) z =
-            cfZ G w (cfDel G S v) z :=
-          cf_congr_update_outside G w (cfDel G S v) z v hvDel r
-        have hposU'' : ∀ x ∈ S.erase u, 0 < Function.update w v r x := by
-          intro x hx
-          rw [Finset.mem_erase] at hx
-          by_cases heqv : x = v
-          · rw [heqv]
-            simp only [Function.update_self]
-            exact hr
-          · rw [Function.update_of_ne heqv r w]
-            exact hpos x hx.2
-        have eEq : cfZ G w ((S.erase v).erase u) z +
-            (r : ℂ) * (z * cfZ G w (cfDel G S v) z) =
-            cfZ G (Function.update w v r) (S.erase u) z := by
-          rw [h1N1, hEE, hDelV2, ← hUpdEE, ← hUpdDel, hwv]
-          ring
-        rw [eEq]
-        exact IH _ (Finset.erase_ssubset huS) G (Function.update w v r)
-          (cf_clawFree_mono G S _ hcf (Finset.erase_subset u S)) hposU'' z hz
+        have h := hstep u huS v hvE r hr z hz
+        rwa [Finset.erase_right_comm, cf_del_erase G S hadjVU] at h
       have hp23 : ∀ z : ℂ, 0 < z.im → ∀ r : ℝ, 0 < r →
           (fun z => (w u : ℂ) * z * cfZ G w (cfDel G S u) z) z +
           (r : ℂ) * ((fun z => z * cfZ G w (cfDel G S v) z) z) ≠ 0 := by
@@ -2047,6 +1404,20 @@ private lemma cf_splits_of_no_roots_upperHalfPlane (p : Polynomial ℝ)
     Polynomial.map_injective Complex.ofRealHom hinj hqeq
   exact Polynomial.splits_iff_exists_multiset.mpr ⟨m, hp_eq⟩
 
+/-- The finset predicate in the independence sum agrees with graph independence. -/
+private lemma cfIndep_iff_isIndepSet {V : Type*} (G : SimpleGraph V) (s : Finset V) :
+    cfIndep G s ↔ G.IsIndepSet (s : Set V) :=
+  Iff.rfl
+
+/-- If every `k`-element set is independent, the independent `k`-sets are the full layer. -/
+private lemma cf_indepSetFinset_eq_powersetCard {V : Type*} [fin : Fintype V]
+    [decEq : DecidableEq V] (G : SimpleGraph V) [decAdj : DecidableRel G.Adj] (k : ℕ)
+    (hindep : ∀ s : Finset V, s.card = k → G.IsIndepSet (s : Set V)) :
+    G.indepSetFinset k = Finset.univ.powersetCard k := by
+  ext s
+  rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff, Finset.mem_powersetCard]
+  exact ⟨fun h => ⟨Finset.subset_univ s, h.2⟩, fun h => ⟨hindep s h.2, h.2⟩⟩
+
 @[expose] public section
 
 /-- **Chudnovsky–Seymour theorem.** Let $G$ be a claw-free simple graph on a finite vertex set
@@ -2083,15 +1454,7 @@ public theorem independencePoly_coeff {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) :
     (independencePoly G).coeff k = ((G.indepSetFinset k).card : ℤ) := by
   classical
-  have hindep : ∀ s : Finset V,
-      (∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬ G.Adj a b) ↔ G.IsIndepSet (s : Set V) := by
-    intro s
-    rw [SimpleGraph.isIndepSet_iff]
-    constructor
-    · intro h a ha b hb hne
-      exact h a (Finset.mem_coe.mp ha) b (Finset.mem_coe.mp hb) hne
-    · intro h a ha b hb hne
-      exact h (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hne
+  have hindep := cfIndep_iff_isIndepSet G
   have hcard : ∀ j : ℕ, (Finset.univ.filter
         (fun s : Finset V => s.card = j ∧ ∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬ G.Adj a b)).card
         = (G.indepSetFinset j).card := by
@@ -2140,15 +1503,7 @@ public theorem aeval_independencePoly {V : Type*} [Fintype V] [DecidableEq V]
       = ∑ s ∈ Finset.univ.filter (fun s : Finset V => G.IsIndepSet (s : Set V)),
         x ^ s.card := by
   classical
-  have hindep : ∀ s : Finset V,
-      (∀ a ∈ s, ∀ b ∈ s, a ≠ b → ¬ G.Adj a b) ↔ G.IsIndepSet (s : Set V) := by
-    intro s
-    rw [SimpleGraph.isIndepSet_iff]
-    constructor
-    · intro h a ha b hb hne
-      exact h a (Finset.mem_coe.mp ha) b (Finset.mem_coe.mp hb) hne
-    · intro h a ha b hb hne
-      exact h (Finset.mem_coe.mpr ha) (Finset.mem_coe.mpr hb) hne
+  have hindep := cfIndep_iff_isIndepSet G
   have hmem : ∀ s ∈ Finset.univ.filter (fun s : Finset V => G.IsIndepSet (s : Set V)),
       s.card ∈ Finset.range (Fintype.card V + 1) := by
     intro s _
@@ -2215,19 +1570,7 @@ public theorem independencePoly_bot {V : Type*} [Fintype V] [DecidableEq V] :
     rw [SimpleGraph.isIndepSet_iff]
     intro a _ b _ _
     simp only [SimpleGraph.bot_adj, not_false_eq_true]
-  have hset : (⊥ : SimpleGraph V).indepSetFinset k = Finset.univ.powersetCard k := by
-    ext s
-    constructor
-    · intro h
-      rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff] at h
-      obtain ⟨-, hcard⟩ := h
-      rw [Finset.mem_powersetCard]
-      exact ⟨Finset.subset_univ s, hcard⟩
-    · intro h
-      rw [Finset.mem_powersetCard] at h
-      obtain ⟨-, hcard⟩ := h
-      rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff]
-      exact ⟨hindep s, hcard⟩
+  have hset := cf_indepSetFinset_eq_powersetCard (⊥ : SimpleGraph V) k (fun s _ => hindep s)
   rw [independencePoly_coeff, Polynomial.coeff_one_add_X_pow, hset,
     Finset.card_powersetCard, Finset.card_univ]
 
@@ -2290,20 +1633,8 @@ public theorem independencePoly_top {V : Type*} [Fintype V] [DecidableEq V] :
       simp [hsing]
     · by_cases h1 : k = 1
       · subst h1
-        have hpow : (⊤ : SimpleGraph V).indepSetFinset 1 = Finset.univ.powersetCard 1 := by
-          ext s
-          constructor
-          · intro h
-            rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff] at h
-            obtain ⟨-, hcard⟩ := h
-            rw [Finset.mem_powersetCard]
-            exact ⟨Finset.subset_univ s, hcard⟩
-          · intro h
-            rw [Finset.mem_powersetCard] at h
-            obtain ⟨-, hcard⟩ := h
-            rw [SimpleGraph.mem_indepSetFinset_iff, SimpleGraph.isNIndepSet_iff]
-            refine ⟨(hindep s).mpr ?_, hcard⟩
-            rw [hcard]
+        have hpow := cf_indepSetFinset_eq_powersetCard (⊤ : SimpleGraph V) 1
+          (fun s hs => (hindep s).mpr hs.le)
         rw [hpow, Finset.card_powersetCard, Finset.card_univ, Nat.choose_one_right]
         simp
       · have hempty : (⊤ : SimpleGraph V).indepSetFinset k = ∅ := by
